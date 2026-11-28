@@ -3393,3 +3393,27 @@ $boost-colour: #5fc47a;
         }
     }
 }
+
+// Elite Advances panel: prerequisites with their status
+.application.dossier .elite-checks {
+    margin: 0 0 6px;
+    padding: 0;
+    list-style: none;
+    li {
+        padding: 1px 0;
+        b {
+            display: inline-block;
+            min-width: 1.8em;
+        }
+        &.is-met b {
+            color: #5fc47a;
+        }
+        &.is-unmet b,
+        &.is-conflict b {
+            color: #e06a62;
+        }
+        &.is-gm b {
+            color: var(--ds-gold);
+        }
+    }
+}

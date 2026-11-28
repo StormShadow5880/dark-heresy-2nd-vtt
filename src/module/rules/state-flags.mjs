@@ -7,6 +7,8 @@ export const STATE_FLAGS = [
     // character
     { key: 'xpLog', on: 'actor', label: 'Experience log', resettable: false, note: 'The record of all XP awards and purchases. Cannot be rebuilt.' },
     { key: 'creator', on: 'actor', label: 'Creation record', resettable: false, note: 'How the character was made (aptitudes, open rules). Cannot be rebuilt.' },
+    { key: 'eliteAdvances', on: 'actor', label: 'Elite Advances', resettable: false, note: 'The Elite Advances bought after the creation (who approved, when, the choice). Cannot be rebuilt.' },
+    { key: 'eliteRequests', on: 'actor', label: 'Elite Advance requests', resettable: false, note: 'Requests for Elite Advances with their status and the stored corruption roll. Cannot be rebuilt.' },
     { key: 'originUnlocked', on: 'actor', label: 'Origin unlocked', resettable: true, note: 'The GM lifted the lock of home world, background and role.' },
     { key: 'favoriteSkills', on: 'actor', label: 'Favourite skills', resettable: true, note: 'The key skills of the overview.' },
     // time based

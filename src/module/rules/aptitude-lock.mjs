@@ -11,5 +11,5 @@ export function aptitudesLocked(actor) {
     return !legacyEditable;
 }
 
-/** Items created by the wizard carry this flag and are always allowed */
-export const isCreatorGranted = (data) => !!data?.flags?.[SYSTEM_ID]?.creatorGranted;
+/** Items created by the wizard or by an approved Elite Advance carry a flag and are always allowed */
+export const isCreatorGranted = (data) => !!(data?.flags?.[SYSTEM_ID]?.creatorGranted || data?.flags?.[SYSTEM_ID]?.eliteGranted);

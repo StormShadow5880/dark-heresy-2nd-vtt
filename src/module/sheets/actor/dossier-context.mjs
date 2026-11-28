@@ -541,6 +541,7 @@ export function buildDevelopment(actor) {
         spentSkills: xp.spentSkills ?? 0,
         spentTalents: xp.spentTalents ?? 0,
         spentPsychicPowers: xp.spentPsychicPowers ?? 0,
+        spentElite: xp.spentElite ?? 0,
         pct: percent(xp.used, xp.total),
         mismatch: (xp.calculatedTotal ?? 0) !== (xp.used ?? 0),
         log,

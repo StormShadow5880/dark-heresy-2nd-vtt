@@ -14,6 +14,7 @@
                 <div><dt>Skills</dt><dd>{{dossier.development.spentSkills}}</dd></div>
                 <div><dt>Talents</dt><dd>{{dossier.development.spentTalents}}</dd></div>
                 <div><dt>Psychic</dt><dd>{{dossier.development.spentPsychicPowers}}</dd></div>
+                <div><dt>Elite</dt><dd>{{dossier.development.spentElite}}</dd></div>
                 <div><dt>Sum of entries</dt><dd class="{{#if dossier.development.mismatch}}warn{{/if}}" {{#if dossier.development.mismatch}}data-tooltip="Differs from 'Spent' - entries may have been edited manually"{{/if}}>{{dossier.development.calculatedTotal}}</dd></div>
             </dl>
             <div class="btn-row">
@@ -59,6 +60,41 @@
                 </ul>
             </div>
             <p class="hint">Hover a row for the required aptitudes. Talents are bought with "Spend EP" (tier and aptitudes come from the talent).</p>
+        </article>
+
+        <article class="panel panel--elite">
+            <h2 class="panel__title">Elite Advances <span class="panel__hint">GM consent required</span></h2>
+            <ul class="rows elite-list">
+                {{#each dossier.elite.list as |e|}}
+                    <li class="elite {{#if e.owned}}is-owned{{/if}}">
+                        <details>
+                            <summary>
+                                <span class="grow"><b>{{e.name}}</b> <small>{{e.source}}</small></span>
+                                <span class="pill">{{e.cost}} XP</span>
+                                {{#if e.owned}}<span class="pill">owned</span>{{/if}}
+                                {{#if e.pending}}<span class="pill warn">{{e.pending.status}}</span>{{/if}}
+                            </summary>
+                            <div class="detail">
+                                {{#unless e.available}}<p class="hint">{{e.reason}}</p>{{/unless}}
+                                <ul class="elite-checks">
+                                    {{#each e.lines as |l|}}<li class="is-{{l.status}}"><b>{{#if (eq l.status "met")}}✓{{else if (eq l.status "gm")}}GM{{else}}✗{{/if}}</b> {{l.text}}{{#if l.detail}} <small>{{l.detail}}</small>{{/if}}</li>{{/each}}
+                                </ul>
+                                {{#if e.grants.length}}<p><b>Gains:</b> {{#each e.grants as |g|}}{{g}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
+                                {{#if e.skipped.length}}<p class="hint">{{#each e.skipped as |g|}}{{g}}. {{/each}}</p>{{/if}}
+                                {{#if e.manual.length}}<p><b>By hand / automatic notes:</b></p><ul>{{#each e.manual as |m|}}<li><small>{{m}}</small></li>{{/each}}</ul>{{/if}}
+                                <div class="btn-row">
+                                    {{#if e.canRequest}}<button type="button" class="btn btn--primary" data-action="eliteAction" data-op="request" data-advance="{{e.id}}">Ask the GM</button>{{/if}}
+                                    {{#if e.canGrant}}<button type="button" class="btn" data-action="eliteAction" data-op="grant" data-advance="{{e.id}}">Grant (GM)</button>{{/if}}
+                                    {{#if e.canDecide}}<button type="button" class="btn btn--primary" data-action="eliteAction" data-op="approve" data-request="{{e.pending.id}}">Approve</button><button type="button" class="btn" data-action="eliteAction" data-op="decline" data-request="{{e.pending.id}}">Decline</button>{{/if}}
+                                    {{#if e.canCancel}}<button type="button" class="btn" data-action="eliteAction" data-op="cancel" data-request="{{e.pending.id}}">Cancel request</button>{{/if}}
+                                </div>
+                                {{#if e.pending}}<p class="hint">Requested by {{e.pending.userName}}{{#if e.pending.note}}: {{e.pending.note}}{{/if}}. Nothing is spent until the GM approves.</p>{{/if}}
+                            </div>
+                        </details>
+                    </li>
+                {{/each}}
+            </ul>
+            {{#if dossier.elite.history.length}}<p class="hint">{{#each dossier.elite.history as |h|}}{{h.label}} ({{h.date}}) · {{/each}}</p>{{/if}}
         </article>
 
         <article class="panel">

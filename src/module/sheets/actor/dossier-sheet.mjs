@@ -8,6 +8,8 @@ import { roles } from '../../rules/roles.mjs';
 import { ORIGIN_FIELDS, isUnlocked, originLocked, UNLOCK_FLAG } from '../../rules/origin-lock.mjs';
 import { groupedOptions, isDlc, sourceLabel } from '../../rules/sources.mjs';
 import { timerView } from '../../rules/fatigue.mjs';
+import { approveElite, cancelElite, declineElite, eliteHistory, eliteView, grantElite, requestElite } from '../../actions/elite-manager.mjs';
+import { defOf } from '../../rules/elite-purchase.mjs';
 import { reloadWeapon } from '../../actions/ammo-manager.mjs';
 import { requestInsanityRemoval } from '../../actions/origin-actions.mjs';
 import { sororitasInsanity, sororitasOffer } from '../../rules/origin-grants.mjs';
@@ -92,6 +94,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             toggleOriginLock: AcolyteDossierSheet.#onToggleOriginLock,
             fateFatigue: AcolyteDossierSheet.#onFateFatigue,
             removeInsanity: AcolyteDossierSheet.#onRemoveInsanity,
+            eliteAction: AcolyteDossierSheet.#onEliteAction,
             refundAction: AcolyteDossierSheet.#onRefundAction,
             resetAccount: AcolyteDossierSheet.#onResetAccount,
             adjustValue: AcolyteDossierSheet.#onAdjustValue,
@@ -175,6 +178,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             psychic: buildPsychic(actor),
             development: buildDevelopment(actor),
             progression: buildProgression(actor),
+            elite: { list: eliteView(actor), history: eliteHistory(actor) },
             equippedArmour: buildEquippedArmour(actor),
             relations: buildRelations(actor),
             favorites: getFavoriteSkills(actor),
@@ -607,6 +611,65 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             modal: false,
         });
         if (points) await requestInsanityRemoval(this.actor, points);
+    }
+
+    /** Elite Advances: request, grant (GM), approve, decline, cancel */
+    static async #onEliteAction(event, target) {
+        const { op, advance, request } = target.dataset;
+        const DialogV2 = foundry.applications.api.DialogV2;
+        const def = defOf(advance ?? this.actor.getFlag('dark-heresy-2nd', 'eliteRequests')?.find((r) => r.id === request)?.advance);
+        const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
+        // the choice (Forbidden Lore speciality of the Inquisitor)
+        const askChoice = async () => {
+            if (!def?.choice) return {};
+            const specs = Object.values(this.actor.system.skills?.forbiddenLore?.specialities ?? {}).map((s) => s.label);
+            const options = specs.map((l) => `<option value="${esc(l)}">${esc(l)}</option>`).join('');
+            const value = await DialogV2.prompt({
+                window: { title: `${def.name}: ${def.choice.label}` },
+                content: `<p>Choose the Forbidden Lore speciality of the Inquisitor (a known one, or write a new one).</p><label>Known <select name="known"><option value="">—</option>${options}</select></label><label>New <input type="text" name="other" maxlength="60" /></label>`,
+                ok: { label: 'Choose', callback: (e, button) => button.form.elements.other.value.trim() || button.form.elements.known.value },
+                rejectClose: false,
+                modal: false,
+            });
+            return value ? { [def.choice.id]: value } : null;
+        };
+        if (op === 'request') {
+            const choice = await askChoice();
+            if (choice === null) return;
+            const note = await DialogV2.prompt({
+                window: { title: `Ask the GM: ${def.name}` },
+                content: `<p>The GM decides. Nothing is spent and nothing changes until the GM approves.</p><label>Note for the GM <input type="text" name="note" maxlength="200" /></label>`,
+                ok: { label: 'Send request', callback: (e, button) => button.form.elements.note.value },
+                rejectClose: false,
+                modal: false,
+            });
+            if (note === null || note === undefined) return;
+            return requestElite(this.actor, def.id, choice, note);
+        }
+        if (op === 'cancel') return cancelElite(this.actor, request);
+        if (op === 'decline') {
+            const reason = await DialogV2.prompt({
+                window: { title: 'Decline' },
+                content: '<label>Reason (optional) <input type="text" name="reason" maxlength="200" /></label>',
+                ok: { label: 'Decline', callback: (e, button) => button.form.elements.reason.value },
+                rejectClose: false,
+                modal: false,
+            });
+            if (reason === null || reason === undefined) return;
+            return declineElite(this.actor, request, reason);
+        }
+        if (op === 'approve' || op === 'grant') {
+            const choice = op === 'grant' ? await askChoice() : (this.actor.getFlag('dark-heresy-2nd', 'eliteRequests')?.find((r) => r.id === request)?.choice ?? {});
+            if (choice === null) return;
+            const ok = await DialogV2.confirm({
+                window: { title: `${def.name}: ${op === 'grant' ? 'grant' : 'approve'}` },
+                content: `<p>${esc(this.actor.name)} pays <strong>${def.cost} XP</strong> for <strong>${esc(def.name)}</strong>.</p>${def.narrative ? `<p><em>${esc(def.narrative)}</em></p>` : ''}<p>Prerequisites and XP are checked again now. Everything is applied once.</p>`,
+                rejectClose: false,
+                modal: false,
+            });
+            if (!ok) return;
+            return op === 'grant' ? grantElite(this.actor, def.id, choice) : approveElite(this.actor, request);
+        }
     }
 
     static async #onSpendExperience() {

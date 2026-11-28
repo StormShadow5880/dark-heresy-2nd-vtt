@@ -9,6 +9,7 @@ import { eliteAdvances } from '../rules/elite-advances.mjs';
 import { fieldMatch } from '../rules/config.mjs';
 import { num, sumSpentXp } from '../rules/advancement.mjs';
 import { isPsychicPowerActive } from '../actions/psychic-effect-manager.mjs';
+import { ELITE_FLAG, isUntouchable, untouchableFellowship } from '../rules/elite-purchase.mjs';
 import { characteristicChoices } from '../rules/skill-characteristic.mjs';
 import { spendFatePoint } from '../rules/fate.mjs';
 import { prepareSimpleRoll } from '../prompts/simple-prompt.mjs';
@@ -290,6 +291,14 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
                 }
             }
 
+            // Untouchable (Elite Advance): the Fellowship counts as half, rounded up. The stored value stays; only the effective value is calculated.
+            if (name === 'fellowship' && isUntouchable(this.getFlag?.(SYSTEM_ID, ELITE_FLAG), this.bio?.elite)) {
+                characteristic.totalBeforeUntouchable = characteristic.total;
+                characteristic.untouchableHalved = true;
+                characteristic.total = untouchableFellowship(characteristic.total);
+                characteristic.bonus = Math.floor(characteristic.total / 10) + characteristic.unnatural;
+            }
+
             applyFatigue(characteristic, effectiveFatigue(this.fatigue.value, fatigueOrigin(this.bio).ignoredLevels));
         }
 
@@ -357,6 +366,9 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         if(!this.experience) return;
         // every value goes through num() (see sumSpentXp): missing or text values must never produce NaN
         Object.assign(this.experience, sumSpentXp(this.system, this.items));
+        // Elite Advances bought after the creation are part of the sum of the entries
+        this.experience.spentElite = (this.getFlag?.(SYSTEM_ID, ELITE_FLAG) ?? []).reduce((a, e) => a + num(e.cost), 0);
+        this.experience.calculatedTotal += this.experience.spentElite;
         this.experience.total = num(this.experience.total);
         this.experience.used = num(this.experience.used);
         this.experience.available = this.experience.total - this.experience.used;
