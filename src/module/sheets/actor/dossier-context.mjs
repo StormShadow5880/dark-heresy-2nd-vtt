@@ -1,3 +1,4 @@
+import { damageText } from '../../rules/unarmed.mjs';
 import { ammoView } from '../../actions/ammo-manager.mjs';
 import { defaultShort, overrideShort, standardShort } from '../../rules/skill-characteristic.mjs';
 import { fearInsanityBonus } from '../../rules/origin-costs.mjs';
@@ -284,9 +285,52 @@ export function buildQuickSkills(actor, skills) {
     return favorites.map((id) => skills.find((s) => s.id === id)).filter(Boolean);
 }
 
+/** The innate Unarmed Attack as a row of the weapon table: always there, once, not an inventory item */
+function unarmedRow(actor) {
+    const item = actor.unarmedWeapon;
+    if (!item) return null;
+    const profile = item.unarmedProfile;
+    const sb = actor.characteristics?.strength?.bonus ?? 0;
+    const ws = actor.characteristics?.weaponSkill?.total ?? 0;
+    return {
+        id: item.id,
+        innate: true,
+        name: item.name,
+        img: item.img,
+        class: 'Melee',
+        type: 'Unarmed',
+        isRanged: false,
+        range: '—',
+        // the Strength Bonus counts now (the melee damage rules add it once)
+        damage: damageText(profile, sb),
+        damageType: profile.damageType,
+        penetration: 0,
+        rateOfFire: '—',
+        usesAmmo: false,
+        clipValue: 0,
+        clipMax: 0,
+        reload: '',
+        specials: profile.primitive ? [`Primitive (${profile.primitive})`] : [],
+        ammo: null,
+        mods: [],
+        weaponSkill: ws,
+        profileNote: [`Weapon Skill ${ws}`, ...profile.sources, ...profile.notes].join(' · '),
+        equipped: true,
+    };
+}
+
 export function buildWeapons(actor) {
+    const unarmed = unarmedRow(actor);
+    return [
+        ...(unarmed ? [unarmed] : []),
+        ...buildInventoryWeapons(actor),
+    ];
+}
+
+function buildInventoryWeapons(actor) {
     return actor.items
-        .filter((item) => item.isWeapon)
+        // the former compendium item "Unarmed" is replaced by the innate attack: it is not listed a second time
+        .filter((item) => item.isWeapon && item.name !== 'Unarmed')
         .map((item) => {
             const sys = item.system;
             const rof = sys.rateOfFire ?? {};

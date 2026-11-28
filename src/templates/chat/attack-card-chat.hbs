@@ -14,6 +14,7 @@
 
             {{#if t.open}}
                 {{#each t.notes as |n|}}<p class="dh-note">{{n}}</p>{{/each}}
+                {{#if t.reroll.available}}<p class="dh-card__foot dh-card__foot--center"><button type="button" class="dh-btn dh-target__reroll" data-tooltip="Unarmed Specialist: roll the damage again, the new result counts. Once."><i class="fa-solid fa-dice"></i><span>Re-roll damage</span></button></p>{{/if}}
                 <footer class="dh-card__foot dh-card__foot--center dh-target__buttons">
                     {{#each t.choices as |c|}}
                         <button type="button" class="dh-btn dh-target__choice" data-choice="{{c.id}}">

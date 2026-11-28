@@ -25,6 +25,8 @@ export class Hit {
     location = 'Body';
 
     totalFatigue = 0;
+    /** Fatigue that depends on the damage after the reductions (Unarmed Attack: 1 when it is at least the Toughness Bonus of the target) */
+    conditionalFatigue = 0;
 
     damage = 0;
     damageRoll;
@@ -299,6 +301,12 @@ export class Hit {
         const sourceActor = attackData.rollData.sourceActor;
 
         this.damageType = actionItem.system.damageType;
+
+        // Unarmed Attack: 1 Fatigue for damage of at least the Toughness Bonus (decided when the damage is applied, AssignDamageData)
+        if (actionItem.isUnarmedAttack) {
+            this.conditionalFatigue = 1;
+            this.addEffect('Unarmed Attack', 'If the damage after the reductions is at least the Toughness Bonus of the target, the target gains 1 Fatigue.');
+        }
 
         if (attackData.rollData.action === 'All Out Attack' && sourceActor.hasTalent('Hammer Blow')) {
             if(!attackData.rollData.attackSpecials.find(s => s.name === 'Concussive')) {

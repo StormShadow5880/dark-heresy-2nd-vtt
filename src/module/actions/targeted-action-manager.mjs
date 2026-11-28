@@ -133,7 +133,7 @@ export class TargetedActionManager {
         }
 
         // Weapon
-        const weapons = weapon ? [weapon] : rollData.actor.items.filter((item) => item.type === 'weapon').filter((item) => item.system.equipped);
+        const weapons = weapon ? [weapon] : [...rollData.actor.items.filter((item) => item.type === 'weapon').filter((item) => item.system.equipped), ...(rollData.actor.unarmedWeapon ? [rollData.actor.unarmedWeapon] : [])];
         if (!weapons || weapons.length === 0) {
             ui.notifications.warn('Actor must have an equipped weapon!');
             return;

@@ -15,6 +15,7 @@ import { useReactionFor } from '../combat/action-account.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { damageLines, effectOfRoll, playBlast, playResolution } from '../vfx/vfx.mjs';
 import { toFormula } from '../rules/formula.mjs';
+import { rerolledHit } from '../rules/unarmed.mjs';
 import {
     SPREAD_RANGE_M,
     applyHits,
@@ -117,9 +118,40 @@ async function answerDefence(message, targetUuid, choice) {
 /** Only the active GM resolves; players' answers arrive here */
 export function registerCombatSocket() {
     game.socket.on(SOCKET, (data) => {
-        if (data?.type !== 'defence' || game.users.activeGM?.id !== game.user.id) return;
-        enqueue(() => resolveTarget(data.messageId, data.targetUuid, data.choice, data.userId));
+        if (game.users.activeGM?.id !== game.user.id) return;
+        if (data?.type === 'defence') enqueue(() => resolveTarget(data.messageId, data.targetUuid, data.choice, data.userId));
+        else if (data?.type === 'reroll') enqueue(() => rerollTarget(data.messageId, data.targetUuid, data.userId));
     });
+}
+
+/** Unarmed Specialist: the attacker re-rolls the damage of the open row once (GM client). The new roll replaces the old one. */
+async function rerollTarget(messageId, targetUuid, userId) {
+    const message = game.messages.get(messageId);
+    const attack = message?.getFlag(SYSTEM_ID, ATTACK);
+    const entry = attack?.targets.find((t) => t.uuid === targetUuid);
+    if (!entry || entry.state !== 'open' || !entry.reroll?.available) return;
+    const attacker = await actorFromUuid(attack.attackerUuid);
+    const user = game.users.get(userId);
+    if (!user?.isGM && !attacker?.testUserPermission(user, 'OWNER')) return ui.notifications.warn(`${user?.name ?? 'This user'} may not re-roll for ${attacker?.name ?? 'this attack'}.`);
+    // claimed before rolling: a repeated message finds it used
+    entry.reroll = { available: false, used: true, from: entry.hits.map((h) => h.totalDamage) };
+    entry.hits = await Promise.all(
+        entry.hits.map(async (hit) => {
+            if (!hit.damageFormula) return hit;
+            const roll = await new Roll(hit.damageFormula).evaluate();
+            return { ...rerolledHit(hit, roll.total), damageDice: String(roll.result ?? roll.total) };
+        }),
+    );
+    entry.reroll.to = entry.hits.map((h) => h.totalDamage);
+    entry.notes = [...(entry.notes ?? []), `Unarmed Specialist: damage re-rolled (${entry.reroll.from.join(', ')} → ${entry.reroll.to.join(', ')}). Righteous Fury of the first roll is not checked again: the GM decides.`];
+    await message.update({ content: await renderCard(attack), [`flags.${SYSTEM_ID}.${ATTACK}`]: attack });
+}
+
+async function answerReroll(message, targetUuid) {
+    if (game.user.isGM) return enqueue(() => rerollTarget(message.id, targetUuid, game.user.id));
+    if (!game.users.activeGM) return ui.notifications.warn('A GM has to be online.');
+    game.socket.emit(SOCKET, { type: 'reroll', messageId: message.id, targetUuid, userId: game.user.id });
+    return true;
 }
 
 /** GM client: roll the evasion test, apply the remaining hits, update the card */
@@ -139,7 +171,8 @@ async function resolveTarget(messageId, targetUuid, choice, userId) {
     if (choice === 'dodge' || choice === 'parry') {
         // a Dodge or Parry uses the Reaction of the round (once per attack and target: a repeated answer does not use a second one)
         if (!(await useReactionFor(target, `${messageId}:${targetUuid}`, choice === 'dodge' ? 'a Dodge' : 'a Parry'))) return;
-        const targetNumber = Number(target.skills?.[choice]?.current);
+        // the number of the card (a Parry of an unarmed defender against an armed attacker is already reduced by 20)
+        const targetNumber = Number(entry.choices.find((c) => c.id === choice)?.target ?? target.skills?.[choice]?.current);
         if (!Number.isFinite(targetNumber)) return ui.notifications.warn(`${target.name} has no ${choice} value.`);
         const check = await target.rollCheck(targetNumber);
         // the RULE degrees: a plain success is one degree and prevents one hit
@@ -176,6 +209,18 @@ export async function bindDefenceMessage(message, html) {
     if (!attack) return;
     html.querySelectorAll('.dh-target.is-open').forEach((row) => {
         const uuid = row.dataset.uuid;
+        // the attacker (or a GM) may re-roll the damage once (Unarmed Specialist)
+        const rerollButton = row.querySelector('.dh-target__reroll');
+        if (rerollButton) {
+            if (!game.user.isGM && !actorOf(attack.attackerUuid)?.isOwner) rerollButton.remove();
+            else
+                rerollButton.addEventListener('click', async (ev) => {
+                    ev.preventDefault();
+                    rerollButton.disabled = true;
+                    const sent = await answerReroll(message, uuid);
+                    if (sent === false) rerollButton.disabled = false;
+                });
+        }
         const buttons = row.querySelector('.dh-target__buttons');
         if (!buttons) return;
         if (!game.user.isGM && !actorOf(uuid)?.isOwner) {
@@ -230,7 +275,7 @@ export async function requestDefence(actionData) {
         attacker: rd.sourceActor,
         weaponName: rd.name,
         label: rd.weapon ? 'Attack' : attackItem.system?.attackType || 'Psychic attack',
-        targets: [{ target: rd.targetActor, hits, melee: kind.melee, storm }],
+        targets: [{ target: rd.targetActor, hits, melee: kind.melee, storm, attackerArmed: !!(kind.melee && rd.weapon && !rd.weapon.isUnarmedAttack), reroll: !!rd.weapon?.unarmedProfile?.reroll }],
         vfx: effectOfRoll(rd),
     });
     return true;

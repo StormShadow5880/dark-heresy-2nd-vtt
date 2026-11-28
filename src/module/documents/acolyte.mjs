@@ -9,6 +9,7 @@ import { eliteAdvances } from '../rules/elite-advances.mjs';
 import { fieldMatch } from '../rules/config.mjs';
 import { num, sumSpentXp } from '../rules/advancement.mjs';
 import { isPsychicPowerActive } from '../actions/psychic-effect-manager.mjs';
+import { UNARMED_FLAG, UNARMED_ID, UNARMED_NAME, unarmedProfile } from '../rules/unarmed.mjs';
 import { ELITE_FLAG, isUntouchable, untouchableFellowship } from '../rules/elite-purchase.mjs';
 import { characteristicChoices } from '../rules/skill-characteristic.mjs';
 import { spendFatePoint } from '../rules/fate.mjs';
@@ -158,9 +159,45 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         await prepareSimpleRoll(simpleSkillData);
     }
 
+    /**
+     * The innate Unarmed Attack as a virtual weapon (never stored, never in the inventory: no weight, no ammunition, nothing to equip or delete).
+     * It is built from the traits and talents the character has now, so it cannot appear twice and follows every update.
+     */
+    get unarmedWeapon() {
+        const names = (type) => new Set(this.items.filter((i) => i.type === type).map((i) => i.name.toLowerCase().replace(/[^a-z0-9]/g, '')));
+        const profile = unarmedProfile({ traits: names('trait'), talents: names('talent') });
+        const nested = profile.primitive ? [{ _id: 'UnarmedPrimitive', name: 'Primitive', type: 'attackSpecial', system: { hasLevel: true, level: profile.primitive, enabled: true } }] : [];
+        const item = new CONFIG.Item.documentClass(
+            {
+                _id: UNARMED_ID,
+                name: UNARMED_NAME,
+                type: 'weapon',
+                img: 'icons/svg/combat.svg',
+                system: {
+                    class: 'Melee',
+                    type: 'Unarmed',
+                    damage: profile.damage,
+                    damageType: profile.damageType,
+                    penetration: profile.penetration,
+                    attackBonus: 0,
+                    weight: 0,
+                    equipped: true,
+                    reload: '',
+                    clip: { max: 0, value: 0 },
+                    rateOfFire: { single: 1, burst: 0, full: 0 },
+                    source: 'Core Rulebook p. 228',
+                },
+                flags: { [SYSTEM_ID]: { [UNARMED_FLAG]: true, nested } },
+            },
+            { parent: this },
+        );
+        item.unarmedProfile = profile;
+        return item;
+    }
+
     async rollItem(itemId) {
         game.dh.log('RollItem', itemId);
-        const item = this.items.get(itemId);
+        const item = itemId === UNARMED_ID ? this.unarmedWeapon : this.items.get(itemId);
         switch (item.type) {
             case 'weapon':
                 if (!item.system.equipped) {
@@ -212,7 +249,7 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
     }
 
     async damageItem(itemId) {
-        const item = this.items.get(itemId);
+        const item = itemId === UNARMED_ID ? this.unarmedWeapon : this.items.get(itemId);
         switch (item.type) {
             case 'weapon':
                 await this.rollWeaponDamage(item);

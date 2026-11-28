@@ -1,5 +1,6 @@
 import { hitDropdown } from '../rules/hit-locations.mjs';
 import { getCriticalDamage } from '../rules/critical-damage.mjs';
+import { unarmedFatigue } from '../rules/unarmed.mjs';
 import { damageTypeDropdown } from '../rules/damage-type.mjs';
 
 export class AssignDamageData {
@@ -19,6 +20,7 @@ export class AssignDamageData {
 
     hasFatigueDamage = false;
     fatigueTaken = 0;
+    fatigueNote = '';
 
     hasDamage = false;
     damageTaken = 0;
@@ -101,6 +103,19 @@ export class AssignDamageData {
         if(this.hit.totalFatigue > 0) {
             this.hasFatigueDamage = true;
             this.fatigueTaken = this.hit.totalFatigue;
+        }
+
+        // Unarmed Attack: the damage AFTER the reductions decides (at least the Toughness Bonus of the target); it counts once per hit
+        if (this.hit.conditionalFatigue > 0) {
+            const tb = this.tb || (this.actor.characteristics?.toughness?.bonus ?? 0);
+            const extra = unarmedFatigue(this.reducedDamage, tb) * this.hit.conditionalFatigue;
+            if (extra > 0) {
+                this.hasFatigueDamage = true;
+                this.fatigueTaken += extra;
+                this.fatigueNote = `Unarmed Attack: ${this.reducedDamage} damage after the reductions, Toughness Bonus ${tb}: +${extra} Fatigue`;
+            } else {
+                this.fatigueNote = `Unarmed Attack: ${this.reducedDamage} damage after the reductions is below the Toughness Bonus ${tb}: no Fatigue`;
+            }
         }
 
         if(this.damageTaken > 0){

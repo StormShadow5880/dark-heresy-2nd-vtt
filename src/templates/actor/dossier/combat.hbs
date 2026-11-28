@@ -11,8 +11,8 @@
             <tbody>
                 {{#each dossier.weapons as |w|}}
                     {{#if w.equipped}}
-                        <tr class="item-drag" data-item-id="{{w.id}}" data-item-type="weapon">
-                            <td class="wtable__name" data-tooltip="{{w.class}}{{#if w.type}} · {{w.type}}{{/if}}"><img src="{{w.img}}" alt="" /> <span>{{w.name}}</span>{{#if w.ammo}} <small class="wtable__mods" data-tooltip="Loaded ammunition and the reserve of matching magazines in the inventory">· {{w.ammo.loaded}}, reserve {{w.ammo.reserveCount}} ({{w.ammo.reserveRounds}} rounds)</small>{{/if}}{{#if w.mods.length}} <small class="wtable__mods" data-tooltip="Installed modifications">+ {{#each w.mods as |m|}}{{m}}{{#unless @last}}, {{/unless}}{{/each}}</small>{{/if}}</td>
+                        <tr class="{{#unless w.innate}}item-drag{{/unless}} {{#if w.innate}}wtable__innate{{/if}}" {{#unless w.innate}}data-item-id="{{w.id}}" data-item-type="weapon"{{/unless}}>
+                            <td class="wtable__name" data-tooltip="{{#if w.innate}}{{w.profileNote}}{{else}}{{w.class}}{{#if w.type}} · {{w.type}}{{/if}}{{/if}}"><img src="{{w.img}}" alt="" /> <span>{{w.name}}</span>{{#if w.innate}} <small class="wtable__mods">· WS {{w.weaponSkill}}</small>{{/if}}{{#if w.ammo}} <small class="wtable__mods" data-tooltip="Loaded ammunition and the reserve of matching magazines in the inventory">· {{w.ammo.loaded}}, reserve {{w.ammo.reserveCount}} ({{w.ammo.reserveRounds}} rounds)</small>{{/if}}{{#if w.mods.length}} <small class="wtable__mods" data-tooltip="Installed modifications">+ {{#each w.mods as |m|}}{{m}}{{#unless @last}}, {{/unless}}{{/each}}</small>{{/if}}</td>
                             <td>{{w.damage}} <small>{{w.damageType}}</small></td>
                             <td>{{w.penetration}}</td>
                             <td>{{w.range}}</td>
@@ -23,14 +23,15 @@
                             <td class="wtable__act">
                                 <button type="button" class="icon-btn icon-btn--act item-roll" data-item-id="{{w.id}}" data-tooltip="Attack"><i class="fa-solid fa-crosshairs"></i></button>
                                 <button type="button" class="icon-btn icon-btn--act item-damage" data-item-id="{{w.id}}" data-tooltip="Damage"><i class="fa-solid fa-burst"></i></button>
+                                {{#unless w.innate}}
                                 {{#if w.usesAmmo}}<button type="button" class="icon-btn" data-action="reloadWeapon" data-item-id="{{w.id}}" data-tooltip="Reload"><i class="fa-solid fa-rotate"></i></button>{{/if}}
                                 <button type="button" class="icon-btn on" data-action="toggleEquipped" data-item-id="{{w.id}}" data-tooltip="Unequip" aria-pressed="true"><i class="fa-solid fa-hand-fist"></i></button>
                                 <button type="button" class="icon-btn item-edit" data-item-id="{{w.id}}" data-tooltip="Edit"><i class="fa-solid fa-pen"></i></button>
+                                {{/unless}}
                             </td>
                         </tr>
                     {{/if}}
                 {{/each}}
-                {{#unless dossier.hasEquippedWeapon}}<tr><td colspan="9" class="empty">No weapon equipped. Equip a weapon from the list below or from the Gear tab.</td></tr>{{/unless}}
             </tbody>
         </table>
     </article>

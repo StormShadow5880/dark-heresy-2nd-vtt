@@ -8,6 +8,7 @@
  *      the rest becomes critical damage (AssignDamageData) -> one summary of the damage
  */
 import { AssignDamageData } from '../rolls/assign-damage-data.mjs';
+import { fighterOf, parryMalus } from './unarmed.mjs';
 
 export const DEFENCES = {
     dodge: { label: 'Dodge', icon: 'fa-person-running', skill: 'dodge', meleeOnly: false },
@@ -19,7 +20,7 @@ export const DEFENCES = {
  * The defences of an actor against an attack: dodge always, parry only against melee attacks. Each with the target
  * number of the evasion test; defences without a trained skill or a value are not offered.
  */
-export function defenceChoices(actor, { melee = false, noDodge = false } = {}) {
+export function defenceChoices(actor, { melee = false, noDodge = false, attackerArmed = false } = {}) {
     const choices = [];
     for (const [id, def] of Object.entries(DEFENCES)) {
         if (id === 'dodge' && noDodge) continue;
@@ -28,8 +29,10 @@ export function defenceChoices(actor, { melee = false, noDodge = false } = {}) {
             continue;
         }
         if (def.meleeOnly && !melee) continue;
-        const target = Number(actor?.skills?.[def.skill]?.current);
+        let target = Number(actor?.skills?.[def.skill]?.current);
         if (!Number.isFinite(target) || target <= 0) continue;
+        // an unarmed defender who parries an armed attacker: -20 (only when the defender is known to be unarmed)
+        if (id === 'parry') target = Math.max(1, target + parryMalus(fighterOf(actor), attackerArmed).malus);
         choices.push({ id, label: def.label, icon: def.icon, target });
     }
     return choices;
@@ -50,6 +53,7 @@ export function serializeHit(hit) {
         totalDamage: Number(hit.totalDamage) || 0,
         totalPenetration: Number(hit.totalPenetration) || 0,
         totalFatigue: Number(hit.totalFatigue) || 0,
+        conditionalFatigue: Number(hit.conditionalFatigue) || 0,
         damageType: hit.damageType ?? 'Impact',
         fury: (hit.righteousFury ?? []).map((r) => r.effect).filter(Boolean),
         // how the damage came about (shown in the result card)
@@ -105,6 +109,7 @@ export async function applyHits(actor, hits) {
             critical: data.criticalDamageTaken,
             criticalEffect: data.criticalEffect,
             fatigue: data.fatigueTaken,
+            fatigueNote: data.fatigueNote ?? '',
             fury: hit.fury ?? [],
         });
     }
@@ -257,7 +262,8 @@ export function targetNotes({ name, hits, storm = false, area = null }) {
  * One row of the attack card.
  * @param target {{uuid: string, name: string, skills?: object}} the target actor
  */
-export function newTargetEntry({ target, hits, melee = false, storm = false, area = null }) {
+export function newTargetEntry({ target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false }) {
+    const parry = melee ? parryMalus(fighterOf(target), attackerArmed) : { malus: 0, note: '' };
     return {
         uuid: target.uuid,
         name: target.name,
@@ -265,8 +271,10 @@ export function newTargetEntry({ target, hits, melee = false, storm = false, are
         melee,
         storm,
         area,
-        choices: defenceChoices(target, { melee, noDodge: !!area && !area.canDodge }),
-        notes: targetNotes({ name: target.name, hits, storm, area }),
+        choices: defenceChoices(target, { melee, noDodge: !!area && !area.canDodge, attackerArmed }),
+        notes: [...targetNotes({ name: target.name, hits, storm, area }), ...(parry.note ? [parry.note] : [])],
+        // Unarmed Specialist: the attacker may re-roll the damage once (an option of the card)
+        reroll: reroll ? { available: true } : null,
         state: 'open',
     };
 }

@@ -124,6 +124,16 @@
                             </span>
                         </div>
                     {{/if}}
+                    {{#if this.weapon.isUnarmedAttack}}
+                        <div class="dh-field__wrapper">
+                            <span class="dh-field__span">Target armed (Melee / Pistol)?</span>
+                            <select class="dh-field__input" name="armedChoice" id="armedChoice" title="An unarmed attack against a target that wields a Melee or Pistol weapon is -20. Detected: {{this.armedText}}">
+                                <option value="auto" {{#if (eq this.armedChoice "auto")}}selected{{/if}}>Detected: {{this.armedText}}</option>
+                                <option value="yes" {{#if (eq this.armedChoice "yes")}}selected{{/if}}>Yes: −20</option>
+                                <option value="no" {{#if (eq this.armedChoice "no")}}selected{{/if}}>No: no modifier</option>
+                            </select>
+                        </div>
+                    {{/if}}
                     {{#if this.modifiers.attack}}
                         <div class="dh-field__wrapper">
                             <span class="dh-field__span">Attack Modifier</span>

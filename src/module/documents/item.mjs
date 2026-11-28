@@ -58,6 +58,11 @@ export class DarkHeresyItem extends DarkHeresyItemContainer {
         return this.type === 'criticalInjury';
     }
 
+    /** The innate unarmed attack of an actor (a virtual weapon, never stored) */
+    get isUnarmedAttack() {
+        return !!this.getFlag?.('dark-heresy-2nd', 'unarmedAttack');
+    }
+
     get isWeapon() {
         return this.type === 'weapon';
     }
