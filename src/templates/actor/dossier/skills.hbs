@@ -26,12 +26,12 @@
                         <i class="fa-{{#if s.favorite}}solid{{else}}regular{{/if}} fa-star"></i>
                     </button>
                     <button type="button" class="skill-name skill-toggle" data-action="toggleSkillDetail" data-skill-id="{{s.id}}" aria-expanded="false" data-tooltip="Show details"><i class="fa-solid fa-chevron-right"></i> {{s.label}}</button>
-                    {{#if s.charPath}}
-                        <select name="{{s.charPath}}" aria-label="Characteristic">
+                    {{#if (and s.charPath s.canOverride)}}
+                        <select name="{{s.charPath}}" aria-label="GM override of the characteristic" data-tooltip="GM override: a permanent change of the characteristic of this skill. Players pick an alternative for a single roll in the roll dialog.">
                             {{selectOptions (arrayToObject s.characteristicOptions) selected=s.characteristic}}
                         </select>
                     {{else}}
-                        <span>{{s.characteristic}}</span>
+                        <span {{#if s.overridden}}class="is-override" data-tooltip="GM override (standard: {{s.standardCharacteristic}})"{{else}}data-tooltip="Standard characteristic. An alternative can be chosen in the roll dialog for one roll."{{/if}}>{{s.characteristic}}{{#if s.overridden}}*{{/if}}</span>
                     {{/if}}
                     <span class="train" data-tooltip="{{s.training}}">
                         {{#each s.pips as |p|}}<button type="button" class="pip pip--btn {{#if p.filled}}on{{/if}}" data-action="setTraining" data-path="{{s.advancePath}}" data-level="{{p.level}}" aria-label="{{p.label}}" aria-pressed="{{p.filled}}" data-tooltip="{{p.label}}"></button>{{/each}}

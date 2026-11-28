@@ -1,3 +1,4 @@
+import { defaultShort, overrideShort, standardShort } from '../../rules/skill-characteristic.mjs';
 import { fearInsanityBonus } from '../../rules/origin-costs.mjs';
 import { TRAINING_LEVELS } from '../../rules/skill-training.mjs';
 /**
@@ -209,7 +210,7 @@ export function buildSkills(actor) {
     const rows = [];
 
     const makeRow = ({ id, skillKey, specKey, label, skill, basePath }) => {
-        const short = skill.characteristic || skill.characteristics?.[0] || '';
+        const short = defaultShort(skill) || '';
         const advance = toNumber(skill.advance);
         return {
             id,
@@ -217,6 +218,10 @@ export function buildSkills(actor) {
             specKey,
             label,
             characteristic: short,
+            standardCharacteristic: standardShort(skill),
+            // a stored value that differs from the standard is a GM override (kept as it is)
+            overridden: !!overrideShort(skill),
+            canOverride: !!game.user?.isGM,
             charOrder: charIndex(short),
             advance,
             training: TRAINING_LEVELS[advance] ?? advance,

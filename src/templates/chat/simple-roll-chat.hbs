@@ -4,6 +4,7 @@
         <h2 class="dh-card__name">{{name}}</h2>
         {{#if sheetName}}<div class="dh-card__sub">{{sheetName}}{{#if difficulty}} · {{lookup difficulties difficulty}}{{/if}}</div>
         {{else if difficulty}}<div class="dh-card__sub">{{lookup difficulties difficulty}}</div>{{/if}}
+        {{#if characteristicNote}}<div class="dh-card__sub">{{characteristicNote}}</div>{{/if}}
         <div class="dh-rule"></div>
         <div class="dh-vs">
             <div class="dh-vs__value" data-tooltip="Dice result (W100)"><span>Roll</span><strong>{{roll.total}}</strong></div>

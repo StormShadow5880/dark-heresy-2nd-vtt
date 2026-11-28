@@ -9,6 +9,7 @@ import { eliteAdvances } from '../rules/elite-advances.mjs';
 import { fieldMatch } from '../rules/config.mjs';
 import { num, sumSpentXp } from '../rules/advancement.mjs';
 import { isPsychicPowerActive } from '../actions/psychic-effect-manager.mjs';
+import { characteristicChoices } from '../rules/skill-characteristic.mjs';
 import { spendFatePoint } from '../rules/fate.mjs';
 import { prepareSimpleRoll } from '../prompts/simple-prompt.mjs';
 import { DHTargetedActionManager } from '../actions/targeted-action-manager.mjs';
@@ -137,6 +138,13 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
             label = `${label}: ${skill.label}`;
         }
         const simpleSkillData = new SimpleSkillData();
+        // the characteristic of this one test can be changed in the dialog (rules/skill-characteristic.mjs); nothing is stored
+        simpleSkillData.charChoices = characteristicChoices(
+            this.skills[skillName],
+            Object.entries(this.characteristics).map(([key, c]) => ({ key, short: c.short, label: c.label, total: c.total })),
+        );
+        simpleSkillData.trainingValue = this._skillAdvanceToValue(skill.advance);
+        simpleSkillData.plainLabel = label;
         simpleSkillData.skillKey = skillName;
         simpleSkillData.specKey = specialityName; // the relationship section of the dialog needs to know which skill this is
         simpleSkillData.relationPreset = options.relationPreset;

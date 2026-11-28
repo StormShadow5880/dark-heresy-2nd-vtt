@@ -2,6 +2,7 @@ import { moduleOn } from '../modules.mjs';
 import { sendActionDataToChat } from '../rolls/roll-helpers.mjs';
 import { actionDialog } from './dialog-helpers.mjs';
 import { isSocialSkill } from '../rules/relations.mjs';
+import { baseFor, choiceNote, optionText, rollLabel } from '../rules/skill-characteristic.mjs';
 import { applicableOriginBonuses, applyOriginResult, planOriginRoll } from '../rules/origin-bonuses.mjs';
 import { describeSpend } from '../rules/fate.mjs';
 import { toRuleDegrees } from '../rules/degrees.mjs';
@@ -29,6 +30,16 @@ export async function prepareSimpleRoll(simpleSkillData) {
             ctx = null;
         }
     }
+    // the characteristic of this test: the default is preselected, a change counts for this roll only
+    const choice = simpleSkillData.charChoices;
+    if (choice?.options?.length > 1) {
+        const esc = (t) => foundry.utils.escapeHTML?.(String(t)) ?? String(t);
+        const opts = choice.options
+            .map((o) => `<option value="${o.short}" data-base="${baseFor(o.total, simpleSkillData.trainingValue)}" ${o.selected ? 'selected' : ''}>${esc(optionText(o))}</option>`)
+            .join('');
+        const row = `<div class="dh-field__wrapper"><span class="dh-field__span">Characteristic</span><select class="dh-field__input" id="roll-characteristic" title="Alternative characteristic: this test only">${opts}</select></div>`;
+        content = content.replace(/(<div class="dh-field__wrapper">\s*<span class="dh-field__span">Difficulty<\/span>)/, `${row}$1`);
+    }
     // named origin bonuses and Fate options (rules/origin-bonuses.mjs); nothing is on by default
     const bio = actor?.system?.bio;
     const speciality = simpleSkillData.specKey;
@@ -45,6 +56,17 @@ export async function prepareSimpleRoll(simpleSkillData) {
             icon: 'fa-solid fa-dice-d20',
             callback: async (element) => {
                 const rollData = simpleSkillData.rollData;
+                // the chosen characteristic replaces the base for this roll only; rank bonus and all modifiers stay as they are
+                const picked = element.querySelector('#roll-characteristic')?.value;
+                if (choice && picked) {
+                    const o = choice.options.find((x) => x.short === picked);
+                    if (o) {
+                        rollData.baseTarget = baseFor(o.total, simpleSkillData.trainingValue);
+                        rollData.characteristicShort = o.short;
+                        rollData.characteristicNote = choiceNote(choice, picked);
+                        rollData.nameOverride = rollLabel(simpleSkillData.plainLabel ?? rollData.nameOverride, o.label);
+                    }
+                }
                 rollData.modifiers['difficulty'] = parseInt(element.querySelector('#difficulty').value);
                 rollData.modifiers['modifier'] = element.querySelector('#modifier').value;
                 const plan = planOriginRoll({
@@ -70,6 +92,7 @@ export async function prepareSimpleRoll(simpleSkillData) {
                     });
                     if (outcome === 'handled') {
                         if (plan.fate) ui.notifications.info('No Fate Point was spent: the GM resolves this test.');
+                        if (picked && choice && picked !== choice.default) ui.notifications.info('The alternative characteristic is not used: the GM resolves this relationship test with the standard value.');
                         return;
                     }
                 }
@@ -91,6 +114,12 @@ export async function prepareSimpleRoll(simpleSkillData) {
                 await sendActionDataToChat(simpleSkillData);
             },
         },
+    });
+    // the base shown in the dialog follows the chosen characteristic
+    dialog.element?.querySelector('#roll-characteristic')?.addEventListener('change', (ev) => {
+        const base = ev.target.selectedOptions[0]?.dataset.base;
+        const span = dialog.element.querySelector('#roll-base');
+        if (span && base !== undefined) span.textContent = base;
     });
     if (ctx) section = bindSection(dialog.element, ctx, { skillKey, skillLabel: simpleSkillData.rollData.nameOverride, base: simpleSkillData.rollData.baseTarget });
 }
