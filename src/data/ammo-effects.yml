@@ -1,0 +1,220 @@
+# Ammunition: effects, compatibility, status (the ONE source of ammunition effects)
+# ----------------------------------------------------------------------------------------------
+# One entry per ammunition (name exactly as in src/packs/ammo). The build writes the entry into the compendium item
+# (system.effects, system.compat, system.capacity, system.verification). The code never checks ammunition names.
+#
+# effects (see rules/ammo-model.mjs):
+#   { op: add, target: damage|penetration|attack, value: N }        add or subtract (perPsyRating: N multiplies with the Psy Rating)
+#   { op: set, target: damage|penetration, value: N|"1d10" }        replace the value of the weapon for this attack
+#   { op: set, target: fireRate, value: N }                         replace the number of hits per attack
+#   { op: damage-type, value: explosive }                           change the damage type
+#   { op: special-add, name: Tearing, level: 1 }                    add a weapon special (level optional)
+#   { op: special-remove, name: Reliable }                          remove a weapon special
+#   { op: manual, text: "...", test: "..." }                        needs the GM: a test or a situation the sheet cannot decide
+#   when: { targetTrait: Machine }                                  only against targets that own this trait
+#
+# verified (per effect):  derived = taken from the compendium data of this item (numbers, specials)
+#                         code    = taken from the former hard-coded rule, not found in the compendium data
+#                         text    = only the printed text of the item exists (always a manual effect)
+# verification (per item): derived | conflict | text-only. NOTHING here was checked against the printed rules in this environment:
+#   the rulebook is not accessible; the page of every entry is open (see docs/ammo.md). "conflict" = the data and the former code
+#   disagree, the compendium value is used until the book decides.
+#
+# Specials follow the compendium convention of the item data: a special with a level or `true` is added, `false` removes the special of the weapon.
+#
+# compat: names / types / nameIncludes of the weapons the compendium text names. Derived from the text "weapon_type" of the item.
+# capacity: 0 = no fixed magazine size (fills the weapon); a number = only for weapons with that magazine size.
+# ----------------------------------------------------------------------------------------------
+
+Amputator Shells:
+  verification: derived
+  compat: { names: [Stub Revolver, Stub Automatic, Shotgun, Shotgun (Combat), Sniper Rifle, Hand Cannon, Autopistol, Autogun] }
+  effects:
+    - { op: add, target: damage, value: 2, label: Amputator Shells, verified: derived }
+
+Ataractic Quill:
+  verification: derived
+  compat: { names: [Quillgun] }
+  effects:
+    - { op: special-add, name: Concussive, level: 5, verified: derived }
+    - { op: special-add, name: Reliable, verified: derived }
+
+Bleeder Rounds:
+  verification: text-only
+  compat: { names: [Stub Revolver, Stub Automatic, Hand Cannon, Autopistol, Autogun] }
+  effects:
+    - { op: manual, label: Bleeder Rounds, text: "If the target suffers damage, it also suffers Blood Loss for 1d5 rounds or until treated.", verified: text }
+
+Dumdum Bullets:
+  verification: derived
+  compat: { names: [Stub Revolver, Stub Automatic, Sniper Rifle, Hand Cannon] }
+  effects:
+    - { op: add, target: damage, value: 2, label: Dumdum Bullets, verified: derived }
+    - { op: manual, label: Dumdum Bullets, text: "The target gets double armour points against this hit.", verified: text }
+
+Emperors Light Thermal Bolts:
+  verification: derived
+  compat: { nameIncludes: [crossbow] }
+  effects:
+    - { op: set, target: damage, value: "1d10", label: Thermal Bolts, verified: derived }
+    - { op: set, target: penetration, value: 6, label: Thermal Bolts, verified: derived }
+    - { op: special-remove, name: Accurate, verified: derived }
+    - { op: special-add, name: Inaccurate, verified: derived }
+    - { op: special-add, name: Melta, verified: derived }
+    - { op: special-remove, name: Primitive, verified: derived }
+
+Emperors Wrath Shard Bolts:
+  verification: derived
+  compat: { nameIncludes: [crossbow] }
+  effects:
+    - { op: special-add, name: Crippling, level: 2, verified: derived }
+
+Expander Rounds:
+  verification: derived
+  compat: { names: [Stub Revolver, Stub Automatic, Sniper Rifle, Autopistol, Autogun] }
+  effects:
+    - { op: add, target: damage, value: 1, label: Expander Rounds, verified: derived }
+    - { op: add, target: penetration, value: 1, label: Expander Rounds, verified: derived }
+
+Explosive Arrows/Quarrels:
+  verification: derived
+  compat: { names: [Bow], nameIncludes: [crossbow] }
+  effects:
+    - { op: add, target: attack, value: -10, label: Explosive Arrows, verified: code }
+    - { op: damage-type, value: explosive, verified: derived }
+    - { op: special-add, name: Blast, level: 1, verified: derived }
+    - { op: special-remove, name: Primitive, verified: derived }
+
+Heretics Match Incendiary Rounds:
+  verification: derived
+  compat: { names: [Bow, Shotgun, Shotgun (Combat)], nameIncludes: [crossbow] }
+  effects:
+    - { op: special-remove, name: Blast, verified: derived }
+    - { op: special-add, name: Flame, verified: derived }
+    - { op: special-add, name: Unreliable, verified: derived }
+
+Hot-Shot Charge Packs:
+  # Open: the compendium stores damage +1 and penetration +4 (add or replace is not stated), reliable removed, tearing added.
+  # The former code also forced a single hit per attack: kept (code), the magazine size is not known.
+  verification: conflict
+  compat: { names: [Laspistol, Lasgun, Long-Las] }
+  effects:
+    - { op: add, target: damage, value: 1, label: Hot-Shot, verified: derived }
+    - { op: add, target: penetration, value: 4, label: Hot-Shot, verified: derived }
+    - { op: special-remove, name: Reliable, verified: derived }
+    - { op: special-add, name: Tearing, verified: derived }
+    - { op: set, target: fireRate, value: 1, label: Hot-Shot, verified: code }
+
+Inferno Shells:
+  verification: derived
+  compat: { names: [Shotgun, Shotgun (Combat)], types: [Bolt] }
+  effects:
+    - { op: special-add, name: Flame, verified: derived }
+
+Man-Stopper Bullets:
+  verification: derived
+  compat: { names: [Stub Revolver, Stub Automatic, Hand Cannon, Sniper Rifle, Autopistol, Autogun] }
+  effects:
+    - { op: add, target: penetration, value: 3, label: Man-Stopper, verified: derived }
+
+Purgatus Stakes:
+  verification: text-only
+  compat: { names: [Purgatus Crossbow] }
+  effects:
+    - { op: special-add, name: Sanctified, verified: derived }
+    - { op: manual, label: Purgatus Stakes, test: "Challenging (+0) Willpower test", text: "A target with the Psyker or Daemon trait that is struck must pass the test, otherwise it immediately rolls on the Psychic Phenomena table.", verified: text }
+
+Purity Bolts:
+  verification: derived
+  compat: { nameIncludes: [crossbow] }
+  effects:
+    - { op: special-add, name: Haywire, level: 2, verified: derived }
+
+Sanctified Ammunition:
+  verification: derived
+  compat: { names: [Bow], types: [Flame, Solid Projectile], nameIncludes: [crossbow] }
+  effects:
+    - { op: special-add, name: Sanctified, verified: derived }
+
+Scrambler Rounds:
+  verification: derived
+  compat: { types: [Bolt, Solid Projectile] }
+  effects:
+    - { op: special-add, name: Hallucinogenic, level: 2, verified: derived }
+    - { op: special-add, name: Recharge, verified: derived }
+
+Silver Stakes:
+  verification: text-only
+  compat: { nameIncludes: [crossbow] }
+  effects:
+    - { op: special-add, name: Sanctified, verified: derived }
+    - { op: manual, label: Silver Stakes, text: "Daemonic or Psyker entities take an additional 1d10 damage.", verified: text }
+
+Tempest Bolt Shells:
+  verification: derived
+  compat: { names: [Bolt Pistol, Boltgun, Heavy Bolter] }
+  effects:
+    - { op: damage-type, value: energy, verified: derived }
+    - { op: special-add, name: Shocking, verified: derived }
+    - { op: add, target: damage, value: 3, label: Tempest (Machine), when: { targetTrait: Machine }, verified: derived }
+
+Theta-Pattern Concussion Bolts:
+  verification: derived
+  compat: { nameIncludes: [crossbow] }
+  effects:
+    - { op: special-add, name: Blast, level: 5, verified: derived }
+    - { op: special-add, name: Concussive, level: 5, verified: derived }
+    - { op: manual, label: Concussion Bolts, test: "Hard (-20) Strength test", text: "Anyone within the blast radius who fails is thrown 1d5 metres away from the centre and knocked Prone.", verified: text }
+
+Theta-Pattern Shock Bolts:
+  verification: derived
+  compat: { nameIncludes: [crossbow] }
+  effects:
+    - { op: special-add, name: Shocking, verified: derived }
+    - { op: manual, label: Shock Bolts, text: "If the target fails the Toughness test of the Shocking effect by three or more degrees, it is Unconscious instead of Stunned for rounds equal to its degrees of failure.", verified: text }
+
+Tox Rounds:
+  # CONFLICT: the compendium stores damage -2, the former code used -1. The compendium value is used until the book decides.
+  verification: conflict
+  compat: { types: [Bolt, Solid Projectile] }
+  effects:
+    - { op: add, target: damage, value: -2, label: Tox Rounds, verified: derived }
+    - { op: special-add, name: Toxic, level: 1, verified: derived }
+
+Veneum Quill:
+  verification: derived
+  compat: { names: [Quillgun] }
+  effects:
+    - { op: special-add, name: Reliable, verified: derived }
+    - { op: special-add, name: Toxic, level: 4, verified: derived }
+
+Abyssal Bolt:
+  verification: derived
+  compat: { types: [Bolt], nameIncludes: [crossbow] }
+  effects:
+    - { op: special-add, name: Crippling, level: 2, verified: derived }
+    - { op: special-remove, name: Reliable, verified: derived }
+    - { op: special-remove, name: Sanctified, verified: derived }
+    - { op: special-add, name: Tainted, verified: derived }
+
+Nitidus Rounds:
+  verification: text-only
+  compat: { names: [Shotgun, Shotgun (Combat)] }
+  effects:
+    - { op: manual, label: Nitidus Rounds, test: "Difficult (-10) Willpower test", text: "A psyker that suffers damage must pass the test or be Stunned for rounds equal to its degrees of failure. A target with the Warp Instability trait that suffers damage immediately tests for Instability with a -10 penalty.", verified: text }
+
+Psybolts:
+  verification: derived
+  compat: { types: [Bolt] }
+  effects:
+    - { op: special-add, name: Daemonbane, verified: derived }
+    - { op: special-add, name: Sanctified, verified: derived }
+    - { op: add, target: damage, value: 1, perPsyRating: true, label: Psybolts (Psy Rating), verified: derived }
+    - { op: manual, label: Psybolts, text: "Ignores all protective benefits granted by psychic powers.", verified: text }
+
+Psyflame:
+  verification: text-only
+  compat: { types: [Flame] }
+  effects:
+    - { op: special-add, name: Sanctified, verified: derived }
+    - { op: manual, label: Psyflame, text: "Ignores protective benefits granted by psychic powers. Targets in the area of effect get a penalty to the Agility test to avoid being hit equal to 5 times the psyker's Psy Rating.", verified: text }

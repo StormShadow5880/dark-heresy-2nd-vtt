@@ -1,3 +1,4 @@
+import { ammoView } from '../../actions/ammo-manager.mjs';
 import { defaultShort, overrideShort, standardShort } from '../../rules/skill-characteristic.mjs';
 import { fearInsanityBonus } from '../../rules/origin-costs.mjs';
 import { TRAINING_LEVELS } from '../../rules/skill-training.mjs';
@@ -309,6 +310,7 @@ export function buildWeapons(actor) {
                 clipMax: sys.clip?.max ?? 0,
                 reload: sys.reload,
                 specials,
+                ammo: ammoView(actor, item),
                 // installed modifications (nested weapon modifications that are switched on)
                 mods: [...(item.items ?? [])].filter((n) => n.type === 'weaponModification' && (n.system?.equipped || n.system?.enabled)).map((n) => n.name),
                 equipped: item.equipped,

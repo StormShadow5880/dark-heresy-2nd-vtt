@@ -947,3 +947,24 @@ $cx-body: 'IM Fell DW Pica', 'Palatino Linotype', Georgia, 'Times New Roman', se
         padding-right: 2.2cqw;
     }
 }
+
+// effects of an ammunition item: automatic ones and those the GM resolves
+.dh-codex__effects {
+    margin: 0 0 1cqw;
+    padding: 0;
+    list-style: none;
+    li {
+        padding: 0.3cqw 0;
+        border-bottom: 1px solid rgba(141, 107, 52, 0.35);
+        b {
+            display: inline-block;
+            min-width: 3em;
+            color: var(--cx-red, #6b1c1c);
+            font-size: 0.8em;
+            text-transform: uppercase;
+        }
+        &.is-manual b {
+            color: #8d5a00;
+        }
+    }
+}

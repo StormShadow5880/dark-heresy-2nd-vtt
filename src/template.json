@@ -1058,7 +1058,12 @@
             "templates": ["physicalItem", "itemDescription", "damage", "attack", "action", "backpack"],
             "container": true,
             "containerTypes": ["attackSpecial"],
-            "weaponType": ""
+            "weaponType": "",
+            "rounds": -1,
+            "capacity": 0,
+            "compat": { "types": [], "names": [], "nameIncludes": [] },
+            "effects": [],
+            "verification": ""
         },
         "aptitude": {
             "templates": ["itemDescription"]

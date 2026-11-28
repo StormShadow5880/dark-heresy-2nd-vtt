@@ -1,5 +1,5 @@
 import { additionalHitLocations, getHitLocationForRoll } from '../rules/hit-locations.mjs';
-import { calculateAmmoDamageBonuses, calculateAmmoPenetrationBonuses, calculateAmmoSpecials } from '../rules/ammo.mjs';
+import { damageFormulaFor, penetrationFormulaFor, calculateAmmoDamageBonuses, calculateAmmoPenetrationBonuses, calculateAmmoSpecials } from '../rules/ammo.mjs';
 import { getCriticalDamage } from '../rules/critical-damage.mjs';
 import { toFormula } from '../rules/formula.mjs';
 import {
@@ -96,7 +96,7 @@ export class Hit {
             game.dh.log('_calculateDamage has vengeful: ', righteousFuryThreshold);
         }
 
-        const rollFormula = toFormula(actionItem.system.damage);
+        const rollFormula = toFormula(actionItem.isRanged ? damageFormulaFor(attackData.rollData, actionItem.system.damage) : actionItem.system.damage);
         this.damageRoll = new Roll(rollFormula, attackData.rollData);
 
         if (attackData.rollData.hasAttackSpecial('Tearing')) {
@@ -236,7 +236,7 @@ export class Hit {
         if (!actionItem) return;
         const sourceActor = attackData.rollData.sourceActor;
 
-        const rollFormula = actionItem.system.penetration;
+        const rollFormula = actionItem.isRanged ? penetrationFormulaFor(attackData.rollData, actionItem.system.penetration) : actionItem.system.penetration;
         if (Number.isInteger(rollFormula)) {
             this.penetration = rollFormula;
         } else if (rollFormula === '') {

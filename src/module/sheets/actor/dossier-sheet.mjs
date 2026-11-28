@@ -8,6 +8,7 @@ import { roles } from '../../rules/roles.mjs';
 import { ORIGIN_FIELDS, isUnlocked, originLocked, UNLOCK_FLAG } from '../../rules/origin-lock.mjs';
 import { groupedOptions, isDlc, sourceLabel } from '../../rules/sources.mjs';
 import { timerView } from '../../rules/fatigue.mjs';
+import { reloadWeapon } from '../../actions/ammo-manager.mjs';
 import { requestInsanityRemoval } from '../../actions/origin-actions.mjs';
 import { sororitasInsanity, sororitasOffer } from '../../rules/origin-grants.mjs';
 import { giveReactionBack, takeReaction, chooseAndSpend, refundAction, resetAccount, viewFor as accountViewFor } from '../../combat/action-account.mjs';
@@ -549,10 +550,8 @@ export class AcolyteDossierSheet extends AcolyteSheet {
     static async #onReloadWeapon(event, target) {
         const item = this.actor.items.get(target.dataset.itemId);
         if (!item?.usesAmmo) return;
-        const max = item.system.clip?.max ?? 0;
-        if (!max) return ui.notifications.warn(`${item.name} has no magazine size set.`);
-        await item.update({ 'system.clip.value': max });
-        ui.notifications.info(`${item.name} reloaded (${max}/${max}).`);
+        if (!(item.system.clip?.max ?? 0)) return ui.notifications.warn(`${item.name} has no magazine size set.`);
+        await reloadWeapon(this.actor, item);
     }
 
     /** +/- on the simple counters (fatigue, fate, corruption, insanity) */

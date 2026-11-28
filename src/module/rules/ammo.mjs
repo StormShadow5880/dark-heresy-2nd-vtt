@@ -1,4 +1,5 @@
-import { WeaponRollData } from '../rolls/roll-data.mjs';
+import { SYSTEM_ID } from '../system-id.mjs';
+import { effectiveProfile, effectsOf } from './ammo-model.mjs';
 
 export function ammoText(item) {
     game.dh.log('ammoText', item);
@@ -47,73 +48,68 @@ export async function refundAmmo(actionData) {
     }
 }
 
+/* ------------------------------------------------------------------------------------------------
+ * Effects of the loaded ammunition: ONE source, the `effects` of the ammunition item (rules/ammo-model.mjs). Nothing here
+ * looks at an ammunition name. The weapon is never changed; the profile is calculated for one attack.
+ * ------------------------------------------------------------------------------------------------ */
+
+const defaults = new Map();
+
+/** Compendium defaults (name -> effects) for copies of ammunition that carry no effects of their own (older characters) */
+export async function loadAmmoDefaults() {
+    const pack = game.packs.get(`${SYSTEM_ID}.ammo`);
+    if (!pack) return;
+    const index = await pack.getIndex({ fields: ['system.effects'] });
+    for (const entry of index) if (Array.isArray(entry.system?.effects) && entry.system.effects.length) defaults.set(entry.name, entry.system.effects);
+}
+
+export const loadedAmmo = (weapon) => weapon?.items?.find((i) => i.isAmmunition);
+
+/**
+ * The effective profile of one attack: weapon + loaded ammunition + target.
+ * @param weapon the weapon item
+ * @param specials the specials of the attack so far
+ * @param ctx { targetActor, sourceActor }
+ * @returns the profile of rules/ammo-model.mjs, or null without ammunition
+ */
+export function ammoProfile(weapon, specials, ctx = {}) {
+    const ammo = loadedAmmo(weapon);
+    if (!ammo) return null;
+    return effectiveProfile({ specials }, effectsOf(ammo, defaults), { targetActor: ctx.targetActor, psyRating: ctx.sourceActor?.psy?.rating });
+}
+
+const profileOf = (rollData) => ammoProfile(rollData.weapon, rollData.attackSpecials ?? [], { targetActor: rollData.targetActor, sourceActor: rollData.sourceActor });
+
+/** The damage and penetration formula of the weapon for this attack (a `set` effect of the ammunition replaces it) */
+export function damageFormulaFor(rollData, weaponFormula) {
+    return profileOf(rollData)?.damage.set ?? weaponFormula;
+}
+export function penetrationFormulaFor(rollData, weaponFormula) {
+    return profileOf(rollData)?.penetration.set ?? weaponFormula;
+}
+
 /**
  * @param rollData {WeaponRollData}
  */
 export async function calculateAmmoAttackBonuses(rollData) {
-    const weapon = rollData.weapon;
-    const ammo = weapon.items.find((i) => i.isAmmunition);
-    if (!ammo) return;
-
-    switch (ammo.name) {
-        case 'Explosive Arrows/Quarrels':
-            rollData.specialModifiers['explosive arrows'] = -10;
-            break;
-    }
+    const profile = loadedAmmo(rollData.weapon) ? profileOf(rollData) : null;
+    if (!profile) return;
+    for (const [label, value] of Object.entries(profile.attack)) rollData.specialModifiers[label.toLowerCase()] = value;
 }
 
 export async function calculateAmmoAttackSpecials(rollData) {
-    const weapon = rollData.weapon;
-    const ammo = weapon.items.find((i) => i.isAmmunition);
-    if (!ammo) return;
-
-    game.dh.log('calculateAmmoAttackSpecials', ammo.name);
-    switch (ammo.name) {
-        case 'Explosive Arrows/Quarrels':
-            rollData.attackSpecials.findSplice((i) => i.name === 'Primitive');
-            rollData.attackSpecials.push({
-                name: 'Blast',
-                level: 1,
-            });
-            break;
-        case 'Hot-Shot Charge Packs':
-            rollData.attackSpecials.findSplice((i) => i.name === 'Reliable');
-            rollData.attackSpecials.push({
-                name: 'Tearing',
-                level: true,
-            });
-            break;
-        case 'Inferno Shells':
-            rollData.attackSpecials.push({
-                name: 'Flame',
-                level: true,
-            });
-            break;
-        case 'Tox Rounds':
-            rollData.attackSpecials.push({
-                name: 'Toxic',
-                level: 1,
-            });
-            break;
-    }
+    const profile = loadedAmmo(rollData.weapon) ? profileOf(rollData) : null;
+    if (!profile) return;
+    rollData.attackSpecials = profile.specials;
 }
 
 export async function calculateAmmoSpecials(actionData, hit) {
-    const weapon = actionData.rollData.weapon;
-    const ammo = weapon.items.find((i) => i.isAmmunition);
-    if (!ammo) return;
-
-    switch (ammo.name) {
-        case 'Bleeder Rounds':
-            hit.addEffect('Bleeder Rounds', 'If the target takes damage, they suffer blood loss for [[1d5]] rounds.');
-            break;
-        case 'Dumdum Bullets':
-            hit.addEffect('Dumdum Bullets', 'Armour points count double against this hit.');
-            break;
-        case 'Explosive Arrows/Quarrels':
-            hit.damageType = 'Explosive';
-            break;
-    }
+    const rollData = actionData.rollData;
+    const profile = loadedAmmo(rollData.weapon) ? profileOf(rollData) : null;
+    if (!profile) return;
+    if (profile.damageType) hit.damageType = profile.damageType;
+    // what the sheet cannot decide goes to the GM as an effect of the hit
+    for (const note of profile.notes) hit.addEffect(note.label, note.test ? `${note.text} (${note.test})` : note.text);
 }
 
 /**
@@ -121,27 +117,9 @@ export async function calculateAmmoSpecials(actionData, hit) {
  * @param hit {Hit}
  */
 export async function calculateAmmoDamageBonuses(actionData, hit) {
-    const weapon = actionData.rollData.weapon;
-    const ammo = weapon.items.find((i) => i.isAmmunition);
-    if (!ammo) return;
-
-    switch (ammo.name) {
-        case 'Amputator Shells':
-            hit.modifiers['amputator shells'] = 2;
-            break;
-        case 'Dumdum Bullets':
-            hit.modifiers['dumdum bullets'] = 2;
-            break;
-        case 'Expander Rounds':
-            hit.modifiers['expander rounds'] = 1;
-            break;
-        case 'Hot-Shot Charge Packs':
-            hit.modifiers['hot-shot charge pack'] = 1;
-            break;
-        case 'Tox Rounds':
-            hit.modifiers['tox rounds'] = -1;
-            break;
-    }
+    const profile = loadedAmmo(actionData.rollData.weapon) ? profileOf(actionData.rollData) : null;
+    if (!profile) return;
+    for (const [label, value] of Object.entries(profile.damage.add)) hit.modifiers[label.toLowerCase()] = value;
 }
 
 /**
@@ -149,21 +127,9 @@ export async function calculateAmmoDamageBonuses(actionData, hit) {
  * @param hit {Hit}
  */
 export async function calculateAmmoPenetrationBonuses(actionData, hit) {
-    const weapon = actionData.rollData.weapon;
-    const ammo = weapon.items.find((i) => i.isAmmunition);
-    if (!ammo) return;
-
-    switch (ammo.name) {
-        case 'Expander Rounds':
-            hit.penetrationModifiers['expander rounds'] = 1;
-            break;
-        case 'Hot-Shot Charge Packs':
-            hit.penetrationModifiers['hot-shot charge pack'] = 4;
-            break;
-        case 'Man-Stopper Bullets':
-            hit.penetrationModifiers['man-stopper bullets'] = 3;
-            break;
-    }
+    const profile = loadedAmmo(actionData.rollData.weapon) ? profileOf(actionData.rollData) : null;
+    if (!profile) return;
+    for (const [label, value] of Object.entries(profile.penetration.add)) hit.penetrationModifiers[label.toLowerCase()] = value;
 }
 
 /**
@@ -211,14 +177,9 @@ export function calculateAmmoInformation(rollData) {
         fireRate = maximumHits;
     }
 
-    // Ammunition Modification
-    const ammunition = rollData.weapon.items.find((i) => i.isAmmunition);
-    if (ammunition) {
-        switch (ammunition.name) {
-            case 'Hot-Shot Charge Packs':
-                fireRate = 1;
-        }
-    }
+    // Ammunition that replaces the number of hits (effect `set fireRate`)
+    const set = loadedAmmo(rollData.weapon) ? profileOf(rollData)?.fireRate : null;
+    if (set !== null && set !== undefined) fireRate = set;
 
     rollData.ammoPerShot = ammoPerShot;
     rollData.fireRate = fireRate;

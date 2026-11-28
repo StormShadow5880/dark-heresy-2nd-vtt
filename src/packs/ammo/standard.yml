@@ -1,0 +1,1120 @@
+name: Standard Ammunition (Bolt Pistol)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Very Rare
+  effect: ''
+  special: {}
+  weapon_type: Bolt Pistol
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 8
+  compat:
+    names:
+      - Bolt Pistol
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Boltgun)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Very Rare
+  effect: ''
+  special: {}
+  weapon_type: Boltgun
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 24
+  compat:
+    names:
+      - Boltgun
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Godwyn-Deaz Bolt Pistol)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Extremely Rare
+  effect: ''
+  special: {}
+  weapon_type: Godwyn-Deaz Bolt Pistol
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 10
+  compat:
+    names:
+      - Godwyn-Deaz Bolt Pistol
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Godwyn-Deaz Bolter)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Very Rare
+  effect: ''
+  special: {}
+  weapon_type: Godwyn-Deaz Bolter
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 30
+  compat:
+    names:
+      - Godwyn-Deaz Bolter
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Godwyn-Deaz Heavy Bolter)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Extremely Rare
+  effect: ''
+  special: {}
+  weapon_type: Godwyn-Deaz Heavy Bolter
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 80
+  compat:
+    names:
+      - Godwyn-Deaz Heavy Bolter
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Godwyn-Deaz Storm Bolter)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Near Unique
+  effect: ''
+  special: {}
+  weapon_type: Godwyn-Deaz Storm Bolter
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 60
+  compat:
+    names:
+      - Godwyn-Deaz Storm Bolter
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Heavy Bolter)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Very Rare
+  effect: ''
+  special: {}
+  weapon_type: Heavy Bolter
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 60
+  compat:
+    names:
+      - Heavy Bolter
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Psycannon)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Near Unique
+  effect: ''
+  special: {}
+  weapon_type: Psycannon
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 40
+  compat:
+    names:
+      - Psycannon
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Storm Bolter)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Extremely Rare
+  effect: ''
+  special: {}
+  weapon_type: Storm Bolter
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 60
+  compat:
+    names:
+      - Storm Bolter
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Condemnor)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Rare
+  effect: ''
+  special: {}
+  weapon_type: Condemnor
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 1
+  compat:
+    names:
+      - Condemnor
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Firesprite Needler)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Extremely Rare
+  effect: ''
+  special: {}
+  weapon_type: Firesprite Needler
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 16
+  compat:
+    names:
+      - Firesprite Needler
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Grav Pistol)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Near Unique
+  effect: ''
+  special: {}
+  weapon_type: Grav Pistol
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 6
+  compat:
+    names:
+      - Grav Pistol
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Graviton Gun)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Extremely Rare
+  effect: ''
+  special: {}
+  weapon_type: Graviton Gun
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 9
+  compat:
+    names:
+      - Graviton Gun
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Integration Cannon)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Near Unique
+  effect: ''
+  special: {}
+  weapon_type: Integration Cannon
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 6
+  compat:
+    names:
+      - Integration Cannon
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Needle Pistol)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Very Rare
+  effect: ''
+  special: {}
+  weapon_type: Needle Pistol
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 6
+  compat:
+    names:
+      - Needle Pistol
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Needle Rifle)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Very Rare
+  effect: ''
+  special: {}
+  weapon_type: Needle Rifle
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 6
+  compat:
+    names:
+      - Needle Rifle
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Purgatus Crossbow)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Rare
+  effect: ''
+  special: {}
+  weapon_type: Purgatus Crossbow
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 5
+  compat:
+    names:
+      - Purgatus Crossbow
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Quillgun)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Very Rare
+  effect: ''
+  special: {}
+  weapon_type: Quillgun
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 3
+  compat:
+    names:
+      - Quillgun
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Silverseine Launcher)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Very Rare
+  effect: ''
+  special: {}
+  weapon_type: Silverseine Launcher
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 1
+  compat:
+    names:
+      - Silverseine Launcher
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Web Pistol)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Very Rare
+  effect: ''
+  special: {}
+  weapon_type: Web Pistol
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 1
+  compat:
+    names:
+      - Web Pistol
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Webber)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Rare
+  effect: ''
+  special: {}
+  weapon_type: Webber
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 1
+  compat:
+    names:
+      - Webber
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Cerberus Heavy Flamer)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Very Rare
+  effect: ''
+  special: {}
+  weapon_type: Cerberus Heavy Flamer
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 8
+  compat:
+    names:
+      - Cerberus Heavy Flamer
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Flamer)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Scarce
+  effect: ''
+  special: {}
+  weapon_type: Flamer
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 6
+  compat:
+    names:
+      - Flamer
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Gorgon Chemical Flamer)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Very Rare
+  effect: ''
+  special: {}
+  weapon_type: Gorgon Chemical Flamer
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 6
+  compat:
+    names:
+      - Gorgon Chemical Flamer
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Hand Flamer)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Rare
+  effect: ''
+  special: {}
+  weapon_type: Hand Flamer
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 2
+  compat:
+    names:
+      - Hand Flamer
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Heavy Flamer)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Rare
+  effect: ''
+  special: {}
+  weapon_type: Heavy Flamer
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 10
+  compat:
+    names:
+      - Heavy Flamer
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Hydra Flamer Array)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Very Rare
+  effect: ''
+  special: {}
+  weapon_type: Hydra Flamer Array
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 10
+  compat:
+    names:
+      - Hydra Flamer Array
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Incinerator)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Extremely Rare
+  effect: ''
+  special: {}
+  weapon_type: Incinerator
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 10
+  compat:
+    names:
+      - Incinerator
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Hot-shot Lasgun)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Rare
+  effect: ''
+  special: {}
+  weapon_type: Hot-shot Lasgun
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 30
+  compat:
+    names:
+      - Hot-shot Lasgun
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Hot-shot Laspistol)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Rare
+  effect: ''
+  special: {}
+  weapon_type: Hot-shot Laspistol
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 40
+  compat:
+    names:
+      - Hot-shot Laspistol
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Lasgun)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Common
+  effect: ''
+  special: {}
+  weapon_type: Lasgun
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 60
+  compat:
+    names:
+      - Lasgun
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Laslock)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Plentiful
+  effect: ''
+  special: {}
+  weapon_type: Laslock
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 1
+  compat:
+    names:
+      - Laslock
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Laspistol)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Common
+  effect: ''
+  special: {}
+  weapon_type: Laspistol
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 30
+  compat:
+    names:
+      - Laspistol
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Long-Las)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Scarce
+  effect: ''
+  special: {}
+  weapon_type: Long-Las
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 40
+  compat:
+    names:
+      - Long-Las
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Grenade Launcher)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Average
+  effect: ''
+  special: {}
+  weapon_type: Grenade Launcher
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 6
+  compat:
+    names:
+      - Grenade Launcher
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Missile Launcher)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Rare
+  effect: ''
+  special: {}
+  weapon_type: Missile Launcher
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 1
+  compat:
+    names:
+      - Missile Launcher
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Arquebus)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Common
+  effect: ''
+  special: {}
+  weapon_type: Arquebus
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 1
+  compat:
+    names:
+      - Arquebus
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Bow)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Common
+  effect: ''
+  special: {}
+  weapon_type: Bow
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 1
+  compat:
+    names:
+      - Bow
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Castigator Heavy Crossbow)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Scarce
+  effect: ''
+  special: {}
+  weapon_type: Castigator Heavy Crossbow
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 14
+  compat:
+    names:
+      - Castigator Heavy Crossbow
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Crossbow)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Common
+  effect: ''
+  special: {}
+  weapon_type: Crossbow
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 1
+  compat:
+    names:
+      - Crossbow
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Deliverance Light Crossbow)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Rare
+  effect: ''
+  special: {}
+  weapon_type: Deliverance Light Crossbow
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 1
+  compat:
+    names:
+      - Deliverance Light Crossbow
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Flintlock Pistol)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Common
+  effect: ''
+  special: {}
+  weapon_type: Flintlock Pistol
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 1
+  compat:
+    names:
+      - Flintlock Pistol
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Musket)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Common
+  effect: ''
+  special: {}
+  weapon_type: Musket
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 1
+  compat:
+    names:
+      - Musket
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Snapper Repeating Rifle)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Very Rare
+  effect: ''
+  special: {}
+  weapon_type: Snapper Repeating Rifle
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 8
+  compat:
+    names:
+      - Snapper Repeating Rifle
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Inferno Pistol)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Near Unique
+  effect: ''
+  special: {}
+  weapon_type: Inferno Pistol
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 3
+  compat:
+    names:
+      - Inferno Pistol
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Meltagun)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Very Rare
+  effect: ''
+  special: {}
+  weapon_type: Meltagun
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 5
+  compat:
+    names:
+      - Meltagun
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Plasma Gun)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Very Rare
+  effect: ''
+  special: {}
+  weapon_type: Plasma Gun
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 40
+  compat:
+    names:
+      - Plasma Gun
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Plasma Pistol)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Very Rare
+  effect: ''
+  special: {}
+  weapon_type: Plasma Pistol
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 10
+  compat:
+    names:
+      - Plasma Pistol
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Sentinel Plasma Rifle)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Extremely Rare
+  effect: ''
+  special: {}
+  weapon_type: Sentinel Plasma Rifle
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 40
+  compat:
+    names:
+      - Sentinel Plasma Rifle
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Autocannon)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Very Rare
+  effect: ''
+  special: {}
+  weapon_type: Autocannon
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 24
+  compat:
+    names:
+      - Autocannon
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Autogun)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Average
+  effect: ''
+  special: {}
+  weapon_type: Autogun
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 30
+  compat:
+    names:
+      - Autogun
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Autopistol)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Average
+  effect: ''
+  special: {}
+  weapon_type: Autopistol
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 18
+  compat:
+    names:
+      - Autopistol
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Hand Cannon)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Scarce
+  effect: ''
+  special: {}
+  weapon_type: Hand Cannon
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 5
+  compat:
+    names:
+      - Hand Cannon
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Heavy Stubber)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Rare
+  effect: ''
+  special: {}
+  weapon_type: Heavy Stubber
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 80
+  compat:
+    names:
+      - Heavy Stubber
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Shotgun)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Average
+  effect: ''
+  special: {}
+  weapon_type: Shotgun
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 8
+  compat:
+    names:
+      - Shotgun
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Shotgun (Combat))
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Scarce
+  effect: ''
+  special: {}
+  weapon_type: Shotgun (Combat)
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 18
+  compat:
+    names:
+      - Shotgun (Combat)
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Sniper Rifle)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Scarce
+  effect: ''
+  special: {}
+  weapon_type: Sniper Rifle
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 20
+  compat:
+    names:
+      - Sniper Rifle
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Stub Automatic)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Average
+  effect: ''
+  special: {}
+  weapon_type: Stub Automatic
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 9
+  compat:
+    names:
+      - Stub Automatic
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).
+---
+name: Standard Ammunition (Stub Revolver)
+type: ammunition
+img: systems/dark-heresy-2nd/icons/items/ammo/ammo_06.PNG
+data:
+  availability: Plentiful
+  effect: ''
+  special: {}
+  weapon_type: Stub Revolver
+  weight: 0
+  description: 'Standard ammunition: the base profile of the weapon, no modifiers. Generated from the weapon data; the magazine size is the one of the weapon.'
+  rounds: -1
+  capacity: 6
+  compat:
+    names:
+      - Stub Revolver
+  effects: []
+  verification: standard
+  source: Generated from the weapon data of this system (no printed term).

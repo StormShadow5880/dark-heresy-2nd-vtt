@@ -6,6 +6,10 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ## [1.9.0] – Unreleased
 
+### Ammunition
+
+- One data source for ammunition effects (`src/data/ammo-effects.yml`), effective profile per attack, 59 standard magazines, magazines in the inventory with a reload dialog and a reserve display. See `docs/ammo.md`.
+
 ### Origins, second pass
 
 - Shrine World: every Fate Point spend rolls 1d10 (1 = free), once per request. Highborn: `game.dh.loseInfluence`. Garden World: remove Insanity for 50 EP with GM approval. Exorcised: chosen malignancy, +2 Insanity Bonus helper for Fear. Private tables 8-15 / 8-16 as separate sources. See `docs/origin-special-rules.md`.
