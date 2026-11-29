@@ -335,3 +335,45 @@ test('the weapon is checked when the answer arrives: put away, changed or remove
     const old = cr.newTargetEntry({ target: d, hits: hits(1), melee: true });
     assert.ok(cr.freshChoice(d, old, 'parry', null));
 });
+
+/* ---- a failed melee attack: the opposed test is still made ---- */
+const failedRow = (extra = {}) => ({ ...row('opposed', 0, 0), attackRoll: { roll: 88, target: 55, degrees: 0, ruleDos: 0, failed: true, failedDegrees: 3 }, ...extra });
+
+test('failed attack: the defence is still rolled and compared, but the attack never hits', () => {
+    const win = cr.resolveRow(failedRow(), 'parry', check(true, 2, 14), 45);
+    assert.deepEqual([win.outcome.winner, win.outcome.missed, win.outcome.remaining.length, win.outcome.prevented], ['defender', true, 0, 0]);
+    assert.match(win.compare.text, /Attack 88 vs 55 failed · Parry 14 vs 45 \(2 degrees\) → the defence succeeds; the attack missed and cannot hit/);
+    const lose = cr.resolveRow(failedRow(), 'dodge', check(false, 0, 90), 40);
+    assert.deepEqual([lose.outcome.winner, lose.outcome.missed, lose.outcome.remaining.length], ['none', true, 0]);
+    assert.match(lose.compare.text, /both tests failed/);
+});
+
+test('a failed defence does not make the failed attack a hit (also with hits in the row by mistake)', () => {
+    const r = cr.resolveRow(failedRow({ hits: hits(2) }), 'parry', check(false, 0), 45);
+    assert.equal(r.outcome.remaining.length, 0);
+    assert.equal(r.outcome.missed, true);
+});
+
+test('Take the Hit is not an option after a failed attack while a defence is possible', () => {
+    const e = { ...entry(defender([sword()])), hits: [], attackRoll: failedRow().attackRoll };
+    assert.equal(om.defenceRequired(e), true);
+    const view = cr.attackCardView({ label: 'Attack', weaponName: 'Sword', attackerName: 'A', targets: [e] }).targets[0];
+    assert.deepEqual(view.choices.map((c) => c.id), ['dodge', 'parry']);
+    assert.equal(view.attackFailed, true);
+    // locked: only when no defence can be done at all, the row can be closed
+    e.locks = om.toggleLock(e.locks, 'all');
+    assert.equal(om.defenceRequired(e), false);
+    assert.ok(cr.attackCardView({ label: 'Attack', weaponName: 'Sword', attackerName: 'A', targets: [e] }).targets[0].choices.some((c) => c.id === 'none'));
+    // a successful attack and the DH2 mode keep Take the Hit
+    const hit = entry(defender([sword()]));
+    assert.equal(om.defenceRequired(hit), false);
+    assert.equal(om.defenceRequired({ ...e, mode: 'dh2' }), false);
+    assert.ok(cr.attackCardView({ label: 'a', weaponName: 'b', attackerName: 'c', targets: [hit] }).targets[0].choices.some((c) => c.id === 'none'));
+});
+
+test('failed attack: the DH2 mode is unchanged (no card, no test: the row logic only exists for the optional mode)', () => {
+    const dh2 = cr.newTargetEntry({ target: defender([sword()]), hits: hits(1), melee: true });
+    assert.equal(dh2.mode, 'dh2');
+    assert.equal(om.defenceRequired(dh2), false);
+    assert.equal(cr.usesReaction({ mode: 'dh2', choice: 'parry' }), true);
+});

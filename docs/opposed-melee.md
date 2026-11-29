@@ -5,7 +5,7 @@ Setting **Melee Combat Rules** (world setting, only a GM can change it): *Dark H
 Code: `rules/opposed-melee.mjs`, `resolveRow` / `usesReaction` / `newTargetEntry` in `rules/combat-resolution.mjs`, `actions/combat-resolution-manager.mjs`. Tests: `test/opposed-melee.test.mjs`.
 
 ## Flow (optional mode, melee attacks only)
-1. Target, melee weapon and action as before; the attacker rolls Weapon Skill. A failed attack never hits (no card): a failed defence cannot change that.
+1. Target, melee weapon and action as before; the attacker rolls Weapon Skill. **A failed attack is still answered on a card and the opposed test is still made** (the defender rolls Parry or Dodge, free); it never hits, a failed defence cannot change that. After a failed attack *Take the Hit* is not offered while a defence is possible (it is available only when every defence is locked or impossible, to close the row). Actions without damage (Feint, Stun, Knock Down) keep their own opposed tests.
 2. A successful attack creates the attack card. The target chooses **Parry**, **Dodge** or **Take the Hit**.
 3. Parry/Dodge are rolled with the real skill (training, modifiers, fatigue, and the modifiers below).
 4. The two tests are compared with the rule of the opposed tests of the project (`checkForOpposed`): the defender wins when the defence succeeds with **at least** as many degrees as the attack (**tie: the defender wins**).

@@ -9,7 +9,7 @@
  */
 import { AssignDamageData } from '../rolls/assign-damage-data.mjs';
 import { fighterOf, parryMalus } from './unarmed.mjs';
-import { attackParryable, compareText, defenceLocks, opposedOutcome, parryOptions, rowMode } from './opposed-melee.mjs';
+import { attackParryable, compareText, defenceLocks, defenceRequired, opposedOutcome, parryOptions, rowMode } from './opposed-melee.mjs';
 
 export const DEFENCES = {
     dodge: { label: 'Dodge', icon: 'fa-person-running', skill: 'dodge', meleeOnly: false },
@@ -250,7 +250,7 @@ export function resolveRow(row, choice, check, targetNumber) {
     const hits = row.hits;
     if (choice !== 'dodge' && choice !== 'parry') return { outcome: { prevented: 0, remaining: hits, missed: false }, compare: null };
     if (row.mode === 'opposed' && row.attackRoll) {
-        const outcome = opposedOutcome({ attack: { ruleDos: row.attackRoll.ruleDos }, defence: { success: check.success, ruleDos: check.ruleDos }, hits });
+        const outcome = opposedOutcome({ attack: { ruleDos: row.attackRoll.ruleDos, failed: !!row.attackRoll.failed }, defence: { success: check.success, ruleDos: check.ruleDos }, hits });
         const label = choice === 'dodge' ? 'Dodge' : 'Parry';
         return {
             outcome,
@@ -374,7 +374,7 @@ export function attackCardView(attack) {
         }
         return {
             ...t,
-            choices: (t.choices ?? []).map((c) => ({ ...c, locked: !!(t.locks && (c.id === 'parry' || c.id === 'dodge') && t.locks[c.id]), lockReason: t.locks?.reasons?.[c.id] ?? '' })),
+            choices: (t.choices ?? []).filter((c) => !(c.id === 'none' && defenceRequired(t))).map((c) => ({ ...c, locked: !!(t.locks && (c.id === 'parry' || c.id === 'dodge') && t.locks[c.id]), lockReason: t.locks?.reasons?.[c.id] ?? '' })),
             gmLockable: t.mode === 'opposed' && !done,
             lockedNote: t.locks && (t.locks.parry || t.locks.dodge) ? Object.values(t.locks.reasons ?? {}).filter((v, i, a) => a.indexOf(v) === i).join(' ') : '',
             open: !done,
@@ -389,6 +389,7 @@ export function attackCardView(attack) {
             damage: t.result?.damage ?? 0,
             critical: t.result?.critical ?? 0,
             opposedMelee: t.mode === 'opposed',
+            attackFailed: !!t.attackRoll?.failed,
             compareText: t.compare?.text ?? '',
         };
     });

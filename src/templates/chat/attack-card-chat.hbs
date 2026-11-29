@@ -8,7 +8,7 @@
         <section class="dh-target {{#if t.open}}is-open{{else}}is-done dh-target--{{t.verdict}}{{/if}}" data-uuid="{{t.uuid}}">
             <header class="dh-target__head">
                 <b>{{t.name}}</b>
-                <span class="dh-target__meta">{{t.hitCount}} hit{{#if t.manyHits}}s{{/if}}{{#if t.area}} · {{t.area.distance}} m from the centre{{/if}}</span>
+                <span class="dh-target__meta">{{#if t.attackFailed}}attack failed{{else}}{{t.hitCount}} hit{{#if t.manyHits}}s{{/if}}{{/if}}{{#if t.area}} · {{t.area.distance}} m from the centre{{/if}}</span>
                 {{#unless t.open}}<span class="dh-target__badge">{{#if t.missed}}missed{{else if t.partial}}{{t.damage}} wounds{{else}}{{t.damage}} wounds{{/if}}</span>{{/unless}}
             </header>
 

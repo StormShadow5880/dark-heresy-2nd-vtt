@@ -2,7 +2,8 @@
  * Optional melee rule "Dark Maledictum – Opposed Melee" (pure, no Foundry). A house rule inspired by the opposed melee test of Imperium
  * Maledictum, laid over the existing Dark Heresy 2E system. It is NOT a takeover of the IM combat system: DH2 values, dice, weapons and damage stay.
  *
- * Flow: the attacker rolls Weapon Skill as before. A successful MELEE attack is answered on the attack card with Parry, Dodge or Take the Hit.
+ * Flow: the attacker rolls Weapon Skill as before. A MELEE attack is answered on the attack card with Parry, Dodge or Take the Hit, also when the attack FAILED:
+ * the opposed test is always made (the defender may roll), a failed attack just never hits.
  * Parry / Dodge are rolled with the real skill (training, modifiers, weapon qualities). The two tests are compared like the opposed tests of DH2
  * (rules of the project: the defender wins on a tie of the degrees, as in `checkForOpposed`):
  *   - the defence fails: the attack hits (all hits stay, nothing is prevented)
@@ -124,6 +125,11 @@ export const isLocked = (locks, choice) => !!locks && (choice === 'parry' || cho
  * @returns {{ winner: 'attacker'|'defender', tie: boolean, prevented: number, remaining: object[], missed: boolean }}
  */
 export function opposedOutcome({ attack, defence, hits }) {
+    // a FAILED attack is still compared (the opposed test is always made), but it can never hit: nothing is prevented, nothing remains
+    if (attack?.failed) {
+        const defenderWon = !!defence?.success;
+        return { winner: defenderWon ? 'defender' : 'none', tie: false, prevented: 0, remaining: [], missed: true, attackFailed: true };
+    }
     const a = Math.max(0, Math.floor(Number(attack?.ruleDos) || 0));
     const d = defence?.success ? Math.max(0, Math.floor(Number(defence.ruleDos) || 0)) : 0;
     const defenderWins = !!defence?.success && d >= a;
@@ -134,9 +140,22 @@ export function opposedOutcome({ attack, defence, hits }) {
 
 /** The line of the card: both tests, the degrees, the comparison and the hits that remain */
 export function compareText({ attack, defence, outcome, total, label }) {
+    if (attack.failed) {
+        const d = defence.success ? `${label} ${defence.roll} vs ${defence.target} (${defence.degrees} degree${defence.degrees === 1 ? '' : 's'})` : `${label} ${defence.roll} vs ${defence.target} failed`;
+        return `Attack ${attack.roll} vs ${attack.target} failed · ${d} → ${defence.success ? 'the defence succeeds' : 'both tests failed'}; the attack missed and cannot hit`;
+    }
     const atk = `Attack ${attack.roll} vs ${attack.target} (${attack.degrees} degree${attack.degrees === 1 ? '' : 's'})`;
     const def = defence.success ? `${label} ${defence.roll} vs ${defence.target} (${defence.degrees} degree${defence.degrees === 1 ? '' : 's'})` : `${label} ${defence.roll} vs ${defence.target} failed`;
     const verdict = outcome.winner === 'defender' ? `defence wins${outcome.tie ? ' (tie: the defender wins)' : ''}` : defence.success ? 'attack wins' : 'defence failed: the attack hits';
     const hitsText = total > 1 ? ` · ${outcome.prevented} of ${total} hits parried or dodged, ${outcome.remaining.length} remain` : outcome.missed ? ' · the attack is avoided' : ' · the attack hits';
     return `${atk} · ${def} → ${verdict}${hitsText}`;
+}
+
+/**
+ * After a FAILED attack the opposed test must be made: "Take the Hit" is not offered (there is nothing to take, and the defence roll is the test).
+ * Only when no defence can be done at all (locked, not possible) the row can be closed with it.
+ */
+export function defenceRequired(row) {
+    if (row?.mode !== 'opposed' || !row.attackRoll?.failed) return false;
+    return (row.choices ?? []).some((c) => (c.id === 'parry' || c.id === 'dodge') && !row.locks?.[c.id]);
 }

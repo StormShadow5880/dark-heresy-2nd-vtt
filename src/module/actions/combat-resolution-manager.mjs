@@ -14,7 +14,7 @@
 import { reactionForfeited, useReactionFor } from '../combat/action-account.mjs';
 import { meleeRulesMode } from '../melee-mode.mjs';
 import { consumeFeint, inStance } from '../combat/feint.mjs';
-import { isLocked, toggleLock } from '../rules/opposed-melee.mjs';
+import { defenceRequired, isLocked, toggleLock } from '../rules/opposed-melee.mjs';
 import { fighterOf } from '../rules/unarmed.mjs';
 import { feintAttack } from '../rules/feint.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
@@ -185,10 +185,12 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
     const user = game.users.get(userId);
     if (!user?.isGM && !target.testUserPermission(user, 'OWNER')) return ui.notifications.warn(`${user?.name ?? 'This user'} may not answer for ${target.name}.`);
     if (!entry.choices.some((c) => c.id === choice && (c.weaponId ?? null) === (weaponId ?? null))) return ui.notifications.warn(`${target.name} cannot choose ${choice} here.`);
+    // after a failed attack the opposed test must be made: Take the Hit is not an option while a defence is possible
+    if (choice === 'none' && defenceRequired(entry)) return ui.notifications.warn('The attack missed: the defence has to be rolled (Parry or Dodge).');
     // a defence the GM locked for this attack (or a Feint) cannot be done, by anybody; Take the Hit stays possible
     if (entry.mode === 'opposed' && isLocked(entry.locks, choice)) return ui.notifications.warn(entry.locks.reasons?.[choice] ?? 'This defence is locked for this attack.');
 
-    let outcome = { prevented: 0, remaining: entry.hits, missed: false };
+    let outcome = { prevented: 0, remaining: entry.hits, missed: entry.hits.length === 0 };
     let evasion = null;
     if (choice === 'dodge' || choice === 'parry') {
         if (!usesReaction({ mode: entry.mode, choice })) {
@@ -300,24 +302,28 @@ export async function requestDefence(actionData) {
     if (autoCombatEnabled() && rd?.targetActor && rd.weapon && feintAttack({ melee: rd.weapon.isMelee, action: rd.action }) && meleeRulesMode() === 'opposed') {
         followsFeint = await consumeFeint(rd.sourceActor, rd.targetActor);
     }
-    if (!autoCombatEnabled() || !attackItem || !rd.targetActor || !rd.success || !hits.length) return false;
+    if (!autoCombatEnabled() || !attackItem || !rd.targetActor) return false;
+    // optional melee rules: the opposed test is made also when the melee attack FAILED (the defender may still roll); a failed attack never hits.
+    // Actions without damage (Feint, Stun, Knock Down) have their own opposed tests and are not part of it.
+    const opposedMiss = !rd.success && !!rd.weapon?.isMelee && !rd.ignoreDamage && !rd.isOpposed && meleeRulesMode() === 'opposed';
+    if (!(rd.success && hits.length) && !opposedMiss) return false;
     const kind = automatedAttack(attackItem);
     if (!kind.automated) {
         if (kind.reason) ui.notifications.info(kind.reason);
         return false;
     }
     // Spray (flame weapons) hits everybody in a cone: no cone targeting yet
-    if (rd.weapon && rd.hasAttackSpecial?.('Spray')) {
+    if (rd.weapon && rd.success && rd.hasAttackSpecial?.('Spray')) {
         ui.notifications.info('Spray attacks hit a whole cone: not automated yet, use the hit buttons of the attack card.');
         return false;
     }
     // Weapons with the Blast quality: the area around the target is checked like a psychic blast
-    if (rd.weapon && rd.hasAttackSpecial?.('Blast')) {
+    if (rd.weapon && rd.success && rd.hasAttackSpecial?.('Blast')) {
         const level = Number(rd.getAttackSpecial('Blast')?.level);
         return requestBlast({ rd, hits, radius: Number.isFinite(level) && level > 0 ? level : null, label: 'Blast' });
     }
-    if (kind.blast) return requestBlast({ rd, hits, radius: await blastRadius(attackItem, rd.pr), label: 'Psychic Blast' });
-    if (kind.spread && hits.length > 1) return requestSpread({ rd, hits, attackItem });
+    if (kind.blast && rd.success) return requestBlast({ rd, hits, radius: await blastRadius(attackItem, rd.pr), label: 'Psychic Blast' });
+    if (kind.spread && rd.success && hits.length > 1) return requestSpread({ rd, hits, attackItem });
     const storm = String(attackItem.system?.attackType ?? '').toLowerCase() === 'psychic storm';
     // one target: a single hit, or several hits of one attack (bursts, Swift / Lightning Attack, Barrage, Storm)
     await createAttackCard({
@@ -327,7 +333,7 @@ export async function requestDefence(actionData) {
         targets: [
             {
                 target: rd.targetActor,
-                hits,
+                hits: rd.success ? hits : [],
                 melee: kind.melee,
                 storm,
                 // armed: wields a melee weapon; in the optional mode a character with natural weapons counts as armed even for the unarmed attack
@@ -338,7 +344,7 @@ export async function requestDefence(actionData) {
                 // the optional melee rules: only for a melee WEAPON attack (by its real class), the mode is read now and kept on the card
                 meleeMode: kind.melee && rd.weapon ? meleeRulesMode() : 'dh2',
                 attackerSpecials: rd.attackSpecials ?? [],
-                attackRoll: { roll: rd.roll?.total, target: rd.modifiedTarget, degrees: rd.ruleDos, ruleDos: rd.ruleDos },
+                attackRoll: { roll: rd.roll?.total, target: rd.modifiedTarget, degrees: rd.success ? rd.ruleDos : 0, ruleDos: rd.success ? rd.ruleDos : 0, failed: !rd.success, failedDegrees: rd.success ? 0 : rd.ruleDof },
                 blockedReason: kind.melee && rd.weapon && meleeRulesMode() === 'opposed' && reactionForfeited(rd.targetActor) ? `${rd.targetActor.name} has given up the Reaction this round (All Out Attack): no Evasion.` : '',
             },
         ],
