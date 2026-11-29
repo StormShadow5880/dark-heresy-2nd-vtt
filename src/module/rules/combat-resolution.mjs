@@ -9,6 +9,7 @@
  */
 import { AssignDamageData } from '../rolls/assign-damage-data.mjs';
 import { fighterOf, parryMalus } from './unarmed.mjs';
+import { unwieldyBlocksParry } from './combat-talents.mjs';
 import { attackParryable, compareText, defenceLocks, defenceRequired, opposedOutcome, parryOptions, rowMode } from './opposed-melee.mjs';
 
 export const DEFENCES = {
@@ -46,6 +47,8 @@ export function defenceChoices(actor, { melee = false, noDodge = false, attacker
                 }
                 continue;
             }
+            // an Unwieldy weapon cannot be used to Parry (both modes)
+            if (unwieldyBlocksParry(fighter?.weapons)) continue;
             choices.push({ id, label: def.label, icon: def.icon, target: Math.max(1, base + malus) });
             continue;
         }

@@ -181,6 +181,18 @@ export class DarkHeresySettings {
             default: true,
             type: Boolean,
         });
+        // Swift Attack and Lightning Attack need their talent (on by default; off = the old behaviour for existing characters)
+        game.settings.register(SYSTEM_ID, 'combat-talent-gating', {
+            name: 'Combat Actions Need Their Talent',
+            hint: 'Swift Attack and Lightning Attack can only be chosen by a character with the talent (the action stays visible, disabled, with the reason). Switch off to keep the old behaviour for existing characters. Switching on lists the characters that used an action without its talent. Nothing about the characters is changed.',
+            scope: 'world',
+            config: true,
+            default: true,
+            type: Boolean,
+            onChange: async (value) => {
+                if (value) (await import('./combat/talent-gating.mjs')).announceGating();
+            },
+        });
         // Character creation wizard
         game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.creatorStartingXp, {
             name: 'Creation: Starting XP',

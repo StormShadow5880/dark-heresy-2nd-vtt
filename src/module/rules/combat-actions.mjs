@@ -1,3 +1,6 @@
+import { actionOptions } from './combat-talents.mjs';
+import { talentsOf } from './talent-query.mjs';
+import { talentGatingEnabled } from '../combat/talent-gating.mjs';
 import { WeaponRollData } from '../rolls/roll-data.mjs';
 import { hitLocationNames } from './hit-locations.mjs';
 
@@ -39,9 +42,6 @@ export function updateAvailableCombatActions(rollData) {
             }
         });
 
-    if (rollData.hasAttackSpecial('Unbalanced') || rollData.hasAttackSpecial('Unwieldy')) {
-        actions.findSplice((action) => action.name === 'Lightning Attack');
-    }
 
     if (rollData.weapon.isRanged) {
         if (rollData.weapon.system.rateOfFire.burst <= 0) {
@@ -54,9 +54,16 @@ export function updateAvailableCombatActions(rollData) {
         }
     }
 
+    // Swift / Lightning Attack: the talent and the weapon qualities (rules/combat-talents.mjs). Not choosable actions stay in the list, disabled, with the reason.
+    const options = actionOptions(actions, {
+        talents: talentsOf(rollData.sourceActor?.items),
+        specials: rollData.attackSpecials ?? [],
+        gating: talentGatingEnabled(),
+    });
+    rollData.actionOptions = options;
     rollData.actions = {};
     rollData.combatActionInformation = actions;
-    for (let action of actions) {
+    for (const action of options.filter((o) => !o.disabled)) {
         rollData.actions[action.name] = action.name;
     }
 

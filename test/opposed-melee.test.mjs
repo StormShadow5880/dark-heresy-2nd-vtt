@@ -286,9 +286,11 @@ test('the weapon is checked when the answer arrives: put away, changed or remove
     assert.equal(cr.freshChoice(d, e, 'parry', 'w1'), null);
     assert.equal(cr.freshChoice(defender(withIds([sword()])), e, 'dodge', null, { forfeited: true }), null, 'Reaction given up meanwhile');
     assert.ok(cr.freshChoice(defender(withIds([sword()])), e, 'none', null), 'Take the Hit stays');
-    // DH2: the choice of the card, unchanged
+    // DH2: the choice of the card; an Unwieldy weapon cannot Parry in both modes (the shield is Unwieldy here), a defender with a suitable weapon can
     const old = cr.newTargetEntry({ target: d, hits: hits(1), melee: true });
-    assert.ok(cr.freshChoice(d, old, 'parry', null));
+    assert.equal(old.choices.some((c) => c.id === 'parry'), false);
+    const free = cr.newTargetEntry({ target: defender(withIds([sword()])), hits: hits(1), melee: true });
+    assert.ok(cr.freshChoice(defender(withIds([sword()])), free, 'parry', null));
 });
 
 /* ---- a failed melee attack: the opposed test is still made ---- */

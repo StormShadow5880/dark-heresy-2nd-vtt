@@ -97,7 +97,7 @@
                                 ({{fireRate}}
                                 hit(s) max){{/if}}</span>
                         <select class="dh-field__input" name="action" id="action">
-                            {{selectOptions actions selected=this.action}}
+                            {{#each actionOptions as |o|}}<option value="{{o.name}}" {{#if (eq o.name @root.action)}}selected{{/if}} {{#if o.disabled}}disabled{{/if}}>{{o.label}}</option>{{/each}}
                         </select>
                     </div>
                     {{#if this.isCalledShot}}
