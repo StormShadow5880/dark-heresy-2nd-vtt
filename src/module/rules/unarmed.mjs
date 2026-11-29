@@ -103,7 +103,15 @@ export function fighterOf(actor) {
     const items = [...(actor.items ?? [])];
     return {
         isAcolyte: actor.type === 'acolyte',
-        weapons: items.filter((i) => i.type === 'weapon').map((i) => ({ class: i.system?.class, equipped: !!i.system?.equipped })),
+        weapons: items
+            .filter((i) => i.type === 'weapon')
+            .map((i) => ({
+                name: i.name,
+                class: i.system?.class,
+                equipped: !!i.system?.equipped,
+                // the specials of the weapon (nested items that are switched on)
+                specials: [...(i.items ?? [])].filter((n) => n.type === 'attackSpecial' && (n.system?.enabled || n.system?.equipped)).map((n) => n.name),
+            })),
         traits: new Set(items.filter((i) => i.type === 'trait').map((i) => norm(i.name))),
     };
 }

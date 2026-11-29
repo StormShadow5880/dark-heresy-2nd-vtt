@@ -11,7 +11,8 @@
  *
  * The rules (what a defence prevents, armour and toughness, distances) are in rules/combat-resolution.mjs.
  */
-import { useReactionFor } from '../combat/action-account.mjs';
+import { reactionForfeited, useReactionFor } from '../combat/action-account.mjs';
+import { meleeModeOf } from '../rules/opposed-melee.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { damageLines, effectOfRoll, playBlast, playResolution } from '../vfx/vfx.mjs';
 import { toFormula } from '../rules/formula.mjs';
@@ -24,6 +25,8 @@ import {
     blastDodge,
     distanceProblem,
     evasionOutcome,
+    resolveRow,
+    usesReaction,
     groupHitsByTarget,
     inBlastRadius,
     newTargetEntry,
@@ -38,6 +41,15 @@ const BLAST = 'blast';
 const BLAST_RESOLVES = 'blastResolves';
 const SOCKET = `system.${SYSTEM_ID}`;
 const CARD = 'systems/dark-heresy-2nd/templates/chat/attack-card-chat.hbs';
+
+/** The melee rules of the world (read when an attack card is made; a card keeps its mode) */
+export const meleeRulesMode = () => {
+    try {
+        return meleeModeOf(game.settings.get(SYSTEM_ID, 'melee-rules'));
+    } catch {
+        return 'dh2';
+    }
+};
 
 export const autoCombatEnabled = () => {
     try {
@@ -169,14 +181,21 @@ async function resolveTarget(messageId, targetUuid, choice, userId) {
     let outcome = { prevented: 0, remaining: entry.hits, missed: false };
     let evasion = null;
     if (choice === 'dodge' || choice === 'parry') {
-        // a Dodge or Parry uses the Reaction of the round (once per attack and target: a repeated answer does not use a second one)
-        if (!(await useReactionFor(target, `${messageId}:${targetUuid}`, choice === 'dodge' ? 'a Dodge' : 'a Parry'))) return;
+        if (!usesReaction({ mode: entry.mode, choice })) {
+            // Opposed Melee: the defence is free (no Reaction used), but a character that gave up its Reaction (All Out Attack) cannot evade
+            if (reactionForfeited(target)) return ui.notifications.warn(`${target.name} has given up the Reaction this round: no Evasion.`);
+        } else if (!(await useReactionFor(target, `${messageId}:${targetUuid}`, choice === 'dodge' ? 'a Dodge' : 'a Parry'))) {
+            // a Dodge or Parry uses the Reaction of the round (once per attack and target: a repeated answer does not use a second one)
+            return;
+        }
         // the number of the card (a Parry of an unarmed defender against an armed attacker is already reduced by 20)
         const targetNumber = Number(entry.choices.find((c) => c.id === choice)?.target ?? target.skills?.[choice]?.current);
         if (!Number.isFinite(targetNumber)) return ui.notifications.warn(`${target.name} has no ${choice} value.`);
         const check = await target.rollCheck(targetNumber);
         // the RULE degrees: a plain success is one degree and prevents one hit
-        outcome = evasionOutcome({ success: check.success, ruleDos: check.ruleDos, hits: entry.hits, storm: !!entry.storm });
+        const resolved = resolveRow(entry, choice, check, targetNumber);
+        outcome = resolved.outcome;
+        if (resolved.compare) entry.compare = resolved.compare;
         evasion = { label: choice === 'dodge' ? 'Dodge' : 'Parry', roll: check.roll.total, target: targetNumber, success: check.success, degrees: check.ruleDos };
     }
     const result = outcome.missed ? null : await applyHits(target, outcome.remaining);
@@ -275,7 +294,21 @@ export async function requestDefence(actionData) {
         attacker: rd.sourceActor,
         weaponName: rd.name,
         label: rd.weapon ? 'Attack' : attackItem.system?.attackType || 'Psychic attack',
-        targets: [{ target: rd.targetActor, hits, melee: kind.melee, storm, attackerArmed: !!(kind.melee && rd.weapon && !rd.weapon.isUnarmedAttack), reroll: !!rd.weapon?.unarmedProfile?.reroll }],
+        targets: [
+            {
+                target: rd.targetActor,
+                hits,
+                melee: kind.melee,
+                storm,
+                attackerArmed: !!(kind.melee && rd.weapon && !rd.weapon.isUnarmedAttack),
+                reroll: !!rd.weapon?.unarmedProfile?.reroll,
+                // the optional melee rules: only for a melee WEAPON attack (by its real class), the mode is read now and kept on the card
+                meleeMode: kind.melee && rd.weapon ? meleeRulesMode() : 'dh2',
+                attackerSpecials: rd.attackSpecials ?? [],
+                attackRoll: { roll: rd.roll?.total, target: rd.modifiedTarget, degrees: rd.ruleDos, ruleDos: rd.ruleDos },
+                blockedReason: kind.melee && rd.weapon && meleeRulesMode() === 'opposed' && reactionForfeited(rd.targetActor) ? `${rd.targetActor.name} has given up the Reaction this round (All Out Attack): no Evasion.` : '',
+            },
+        ],
         vfx: effectOfRoll(rd),
     });
     return true;

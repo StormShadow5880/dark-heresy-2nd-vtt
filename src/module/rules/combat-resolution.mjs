@@ -9,6 +9,7 @@
  */
 import { AssignDamageData } from '../rolls/assign-damage-data.mjs';
 import { fighterOf, parryMalus } from './unarmed.mjs';
+import { attackParryable, compareText, opposedOutcome, parryWeaponModifier, rowMode } from './opposed-melee.mjs';
 
 export const DEFENCES = {
     dodge: { label: 'Dodge', icon: 'fa-person-running', skill: 'dodge', meleeOnly: false },
@@ -20,10 +21,13 @@ export const DEFENCES = {
  * The defences of an actor against an attack: dodge always, parry only against melee attacks. Each with the target
  * number of the evasion test; defences without a trained skill or a value are not offered.
  */
-export function defenceChoices(actor, { melee = false, noDodge = false, attackerArmed = false } = {}) {
+export function defenceChoices(actor, { melee = false, noDodge = false, attackerArmed = false, opposed = null } = {}) {
     const choices = [];
+    const fighter = fighterOf(actor);
     for (const [id, def] of Object.entries(DEFENCES)) {
         if (id === 'dodge' && noDodge) continue;
+        // optional melee mode: a defence that is not allowed in this situation is not offered (a forbidden Evasion, a weapon that cannot be parried)
+        if (opposed && def.skill && (opposed.blocked || (id === 'parry' && !opposed.parryable))) continue;
         if (!def.skill) {
             choices.push({ id, label: def.label, icon: def.icon, target: null });
             continue;
@@ -32,7 +36,12 @@ export function defenceChoices(actor, { melee = false, noDodge = false, attacker
         let target = Number(actor?.skills?.[def.skill]?.current);
         if (!Number.isFinite(target) || target <= 0) continue;
         // an unarmed defender who parries an armed attacker: -20 (only when the defender is known to be unarmed)
-        if (id === 'parry') target = Math.max(1, target + parryMalus(fighterOf(actor), attackerArmed).malus);
+        if (id === 'parry') target = Math.max(1, target + parryMalus(fighter, attackerArmed).malus);
+        if (id === 'parry' && opposed) {
+            const w = parryWeaponModifier(fighter?.weapons);
+            if (!w.allowed) continue;
+            target = Math.max(1, target + w.modifier);
+        }
         choices.push({ id, label: def.label, icon: def.icon, target });
     }
     return choices;
@@ -208,6 +217,36 @@ export function evasionOutcome({ success, ruleDos, hits, storm = false }) {
     return { prevented, remaining, missed: remaining.length === 0 };
 }
 
+/** Does this answer use a Reaction? Parry and Dodge do, except against a melee attack in the optional melee mode (free defence). */
+export const usesReaction = ({ mode, choice }) => (choice === 'dodge' || choice === 'parry') && mode !== 'opposed';
+
+/**
+ * What an answer of the target does to the hits of one row (the one place where the DH2 evasion and the optional opposed melee are told apart).
+ * @param row { mode, hits, storm, attackRoll: {roll, target, degrees, ruleDos} }  the row as stored on the card (its mode was fixed when the card was made)
+ * @param choice 'none' | 'dodge' | 'parry'
+ * @param check { success, ruleDos, roll: {total} } the evasion test, the target number that was used
+ * @returns {{ outcome: {prevented, remaining, missed}, compare: object|null }}
+ */
+export function resolveRow(row, choice, check, targetNumber) {
+    const hits = row.hits;
+    if (choice !== 'dodge' && choice !== 'parry') return { outcome: { prevented: 0, remaining: hits, missed: false }, compare: null };
+    if (row.mode === 'opposed' && row.attackRoll) {
+        const outcome = opposedOutcome({ attack: { ruleDos: row.attackRoll.ruleDos }, defence: { success: check.success, ruleDos: check.ruleDos }, hits });
+        const label = choice === 'dodge' ? 'Dodge' : 'Parry';
+        return {
+            outcome,
+            compare: {
+                winner: outcome.winner,
+                tie: outcome.tie,
+                prevented: outcome.prevented,
+                remaining: outcome.remaining.length,
+                text: compareText({ attack: row.attackRoll, defence: { success: check.success, roll: check.roll.total, target: targetNumber, degrees: check.ruleDos }, outcome, total: hits.length, label }),
+            },
+        };
+    }
+    return { outcome: evasionOutcome({ success: check.success, ruleDos: check.ruleDos, hits, storm: !!row.storm }), compare: null };
+}
+
 /**
  * Blast and spray: a successful dodge only helps if the character can reach the edge of the area and leave it. The way to the edge
  * may not be longer than the Agility Bonus in metres; an obstacle on the way makes dodging impossible.
@@ -262,8 +301,21 @@ export function targetNotes({ name, hits, storm = false, area = null }) {
  * One row of the attack card.
  * @param target {{uuid: string, name: string, skills?: object}} the target actor
  */
-export function newTargetEntry({ target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false }) {
+export function newTargetEntry({ target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false, meleeMode = 'dh2', attackerSpecials = [], attackRoll = null, blockedReason = '' }) {
     const parry = melee ? parryMalus(fighterOf(target), attackerArmed) : { malus: 0, note: '' };
+    // the mode of THIS row is fixed when the card is made (a later change of the setting does not touch a running card)
+    const mode = rowMode({ mode: meleeMode, melee });
+    const opposedCtx = mode === 'opposed' ? { parryable: attackParryable(attackerSpecials).ok, blocked: !!blockedReason } : null;
+    const weapon = mode === 'opposed' ? parryWeaponModifier(fighterOf(target)?.weapons) : null;
+    const modeNotes = mode === 'opposed'
+        ? [
+              'Dark Maledictum – Opposed Melee: Parry or Dodge is free (no Reaction) and is compared with the attack; the defender wins a tie.',
+              ...(blockedReason ? [blockedReason] : []),
+              ...(attackParryable(attackerSpecials).ok ? [] : [attackParryable(attackerSpecials).reason]),
+              ...(weapon?.reason ? [weapon.reason] : []),
+              ...(weapon?.notes ?? []),
+          ]
+        : [];
     return {
         uuid: target.uuid,
         name: target.name,
@@ -271,8 +323,10 @@ export function newTargetEntry({ target, hits, melee = false, storm = false, are
         melee,
         storm,
         area,
-        choices: defenceChoices(target, { melee, noDodge: !!area && !area.canDodge, attackerArmed }),
-        notes: [...targetNotes({ name: target.name, hits, storm, area }), ...(parry.note ? [parry.note] : [])],
+        choices: defenceChoices(target, { melee, noDodge: !!area && !area.canDodge, attackerArmed, opposed: opposedCtx }),
+        notes: [...targetNotes({ name: target.name, hits, storm, area }), ...(parry.note ? [parry.note] : []), ...modeNotes],
+        mode,
+        attackRoll: mode === 'opposed' ? attackRoll : null,
         // Unarmed Specialist: the attacker may re-roll the damage once (an option of the card)
         reroll: reroll ? { available: true } : null,
         state: 'open',
@@ -303,6 +357,8 @@ export function attackCardView(attack) {
             preventedText: done && t.outcome?.prevented > 0 ? `${t.outcome.prevented} of ${t.hits.length} hit${t.hits.length > 1 ? 's' : ''} prevented` : '',
             damage: t.result?.damage ?? 0,
             critical: t.result?.critical ?? 0,
+            opposedMelee: t.mode === 'opposed',
+            compareText: t.compare?.text ?? '',
         };
     });
     const answered = targets.filter((t) => !t.open).length;

@@ -24,6 +24,7 @@
                 </footer>
                 <p class="dh-detail-line dh-target__wait"></p>
             {{else}}
+                {{#if t.opposedMelee}}<p class="dh-note">Dark Maledictum – Opposed Melee{{#if t.compareText}}: {{t.compareText}}{{else}}: Take the Hit, the attack stands.{{/if}}</p>{{/if}}
                 <p class="dh-detail-line">
                     {{#if t.tookHit}}Took the hit.{{else}}{{t.evasionText}}{{#if t.preventedText}} · {{t.preventedText}}{{/if}}{{/if}}
                     {{#if t.missed}} <b>The attack missed.</b>{{else}} <b>{{t.damage}} wounds</b>{{#if t.critical}} + <span class="warn">{{t.critical}} critical</span>{{/if}} · {{t.result.wounds}} / {{t.maxWounds}}{{/if}}

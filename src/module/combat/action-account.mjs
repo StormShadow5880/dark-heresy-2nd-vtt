@@ -220,3 +220,9 @@ export const giveExtraReaction = (actor) => changeReaction(actor, (s) => addExtr
 export const giveUpReaction = (actor) => changeReaction(actor, (s) => forfeitReaction(s));
 export const giveReactionBack = (actor) => changeReaction(actor, (s) => restoreReaction(s));
 export const takeReaction = async (actor) => useReactionFor(actor, `manual:${foundry.utils.randomID()}`, 'this reaction');
+
+/** Has the character given up its Reaction this round (All Out Attack)? Then no Evasion is possible, also not a free one. Does not use anything. */
+export function reactionForfeited(actor) {
+    const combatant = combatantOfActor(actor);
+    return !!combatant && reactionOf(combatant).forfeited;
+}

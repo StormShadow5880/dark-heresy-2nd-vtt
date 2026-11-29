@@ -6,6 +6,10 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ## [1.9.0] – Unreleased
 
+### Optional melee rules
+
+- World setting *Melee Combat Rules*: Dark Heresy 2E (default) or *Dark Maledictum – Opposed Melee* (opposed attack/defence, free Parry/Dodge, house rule for several hits). See `docs/opposed-melee.md`.
+
 ### Ammunition
 
 - One data source for ammunition effects (`src/data/ammo-effects.yml`), effective profile per attack, 59 standard magazines, magazines in the inventory with a reload dialog and a reserve display. See `docs/ammo.md`.
