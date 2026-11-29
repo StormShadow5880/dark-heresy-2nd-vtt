@@ -8,6 +8,8 @@ import { calculateAmmoAttackBonuses, calculateAmmoInformation } from '../rules/a
 import { calculateWeaponModifiersAttackBonuses, updateWeaponModifiers } from '../rules/weapon-modifiers.mjs';
 import { hitDropdown } from '../rules/hit-locations.mjs';
 import { DarkHeresy } from '../rules/config.mjs';
+import { evaluateTalentRules } from '../rules/talent-rules.mjs';
+import { talentsOf, traitSet } from '../rules/talent-query.mjs';
 import { meleeRulesMode } from '../melee-mode.mjs';
 import { armedStateText, fighterOf, targetArmedState, unarmedAttackMalus } from '../rules/unarmed.mjs';
 import { toFormula } from '../rules/formula.mjs';
@@ -212,6 +214,11 @@ export class WeaponRollData extends RollData {
     lasMode = 'Standard';
     /** Unarmed Attack: is the target armed? 'auto' (detected) | 'yes' | 'no' */
     armedChoice = 'auto';
+    /** Combat talents (rules/talent-rules.mjs): the boxes the player ticked and the evaluated plan */
+    talentSelected = {};
+    talentPlan = null;
+    talentOptions = [];
+    talentAttackKeys = [];
     armedState = 'unknown';
     armedText = '';
 
@@ -265,6 +272,7 @@ export class WeaponRollData extends RollData {
             }
         }
 
+        this.evaluateTalents();
         await updateWeaponModifiers(this);
         await updateAttackSpecials(this);
         updateAvailableCombatActions(this);
@@ -277,6 +285,30 @@ export class WeaponRollData extends RollData {
         }
         await calculateWeaponRange(this);
         this.updateBaseTarget();
+    }
+
+    /** The combat talents of the character for this weapon, action and target (the named boxes of the dialog and what they do) */
+    evaluateTalents() {
+        const actor = this.sourceActor;
+        if (!actor || !this.weapon) return;
+        const bonusOf = (key) => actor.characteristics?.[key]?.bonus ?? 0;
+        this.talentPlan = evaluateTalentRules({
+            talents: talentsOf(actor.items),
+            weapon: { isMelee: !!this.weapon.isMelee, isRanged: !!this.weapon.isRanged, type: this.weapon.system?.type },
+            action: this.action,
+            target: this.targetActor ? { traits: traitSet(this.targetActor.items) } : null,
+            bonuses: { weaponSkill: bonusOf('weaponSkill'), intelligence: bonusOf('intelligence'), willpower: bonusOf('willpower') },
+            selected: this.talentSelected,
+            fate: Number(actor.system?.fate?.value ?? 0),
+        });
+        this.talentOptions = this.talentPlan.options;
+        for (const key of this.talentAttackKeys) delete this.modifiers[key];
+        this.talentAttackKeys = [];
+        for (const [label, value] of Object.entries(this.talentPlan.effects.attack)) {
+            const key = `talent: ${label}`;
+            this.modifiers[key] = value;
+            this.talentAttackKeys.push(key);
+        }
     }
 
     initialize() {

@@ -581,3 +581,19 @@
     opacity: 0.45;
     cursor: not-allowed;
 }
+
+// named boxes of the combat talents in the attack dialog
+.dh-talents {
+    display: grid;
+    gap: 4px;
+    margin: 4px 0;
+    &__row {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        font-size: 0.85em;
+        i {
+            opacity: 0.7;
+        }
+    }
+}

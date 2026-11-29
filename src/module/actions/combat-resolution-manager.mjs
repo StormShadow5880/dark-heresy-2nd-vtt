@@ -11,6 +11,7 @@
  *
  * The rules (what a defence prevents, armour and toughness, distances) are in rules/combat-resolution.mjs.
  */
+import { evasionPenalty } from '../rules/talent-rules.mjs';
 import { reactionForfeited, useReactionFor } from '../combat/action-account.mjs';
 import { meleeRulesMode } from '../melee-mode.mjs';
 import { consumeFeint, inStance } from '../combat/feint.mjs';
@@ -341,6 +342,9 @@ export async function requestDefence(actionData) {
                 // armed: wields a melee weapon; in the optional mode a character with natural weapons counts as armed even for the unarmed attack
                 attackerArmed: !!(kind.melee && rd.weapon && (!rd.weapon.isUnarmedAttack || (meleeRulesMode() === 'opposed' && ['naturalweapons', 'deadlynaturalweapons'].some((n) => fighterOf(rd.sourceActor)?.traits?.has(n))))),
                 feint: followsFeint,
+                // combat talents: Inescapable Attack (-10 per degree of a successful attack to every evasion), Killing Strike (cannot be avoided)
+                evasionPenalty: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }),
+                unavoidable: !!(rd.weapon?.isMelee && rd.talentPlan?.effects.unavoidable),
                 stance: kind.melee && rd.weapon && meleeRulesMode() === 'opposed' && inStance(rd.targetActor),
                 reroll: !!rd.weapon?.unarmedProfile?.reroll,
                 // the optional melee rules: only for a melee WEAPON attack (by its real class), the mode is read now and kept on the card

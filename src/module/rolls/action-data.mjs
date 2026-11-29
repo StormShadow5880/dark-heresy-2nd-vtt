@@ -7,6 +7,7 @@ import { requestDefence } from '../actions/combat-resolution-manager.mjs';
 import { PsychicRollData, RollData, WeaponRollData } from './roll-data.mjs';
 import { Hit, PsychicDamageData, scatterDirection, WeaponDamageData } from './damage-data.mjs';
 import { getOpposedDegrees, roll1d100, sendActionDataToChat, uuid } from './roll-helpers.mjs';
+import { spendTalentFate } from '../rules/talent-rules.mjs';
 import { refundAmmo, useAmmo } from '../rules/ammo.mjs';
 import { DHBasicActionManager } from '../actions/basic-action-manager.mjs';
 import { SYSTEM_ID } from '../hooks-manager.mjs';
@@ -179,6 +180,13 @@ export class ActionData {
             this.rollData.dos = degreesOfSuccess(this.rollData.roll.total, this.rollData.modifiedTarget);
             this.rollData.ruleDos = toRuleDegrees(this.rollData.dos);
             this.rollData.ruleDof = 0;
+            // One-on-One: extra degrees of success on a successful melee attack (a chosen option of the dialog)
+            const extraDegrees = this.rollData.talentPlan?.effects.degrees ?? 0;
+            if (extraDegrees > 0) {
+                this.rollData.dos += extraDegrees;
+                this.rollData.ruleDos += extraDegrees;
+                this.addEffect('One-on-One', `+${extraDegrees} degree${extraDegrees > 1 ? 's' : ''} of success.`);
+            }
 
             if (actionItem) {
                 if (this.rollData.action === 'Semi-Auto Burst' ||
@@ -297,6 +305,10 @@ export class ActionData {
         // Expend Ammo
         await useAmmo(this);
 
+        // Fate Points of the chosen talents: Killing Strike is spent when the attack is made (hit or miss), Instrument of His Will only after a success.
+        // One Fate Point per chosen use, once (the request id is the attack and the talent).
+        await this.spendTalentFate();
+
         // Use a Fate for Eye of Vengeance
         if(this.rollData.eyeOfVengeance) {
             const spent = await this.rollData.sourceActor.spendFate({ label: 'Eye of Vengeance' });
@@ -304,7 +316,28 @@ export class ActionData {
         }
     }
 
+    async spendTalentFate() {
+        this.talentFateSpent = [];
+        if (!this.rollData.sourceActor) return;
+        const results = await spendTalentFate({
+            plan: this.rollData.talentPlan,
+            success: this.rollData.success,
+            spend: (o) => this.rollData.sourceActor.spendFate(o),
+            prefix: this.id,
+        });
+        for (const { use, result } of results) {
+            if (result.ok) {
+                this.talentFateSpent.push({ id: use.id, cost: result.cost });
+                this.addEffect(use.label, result.cost ? 'Fate Point spent.' : 'Fate Point not spent (Faith in the Creed).');
+            } else ui.notifications.warn(`${use.label}: ${result.reason}`);
+        }
+    }
+
     async refundResources() {
+        // a re-roll gives the Fate Points of the talents back (they are spent again with the new attack)
+        const back = (this.talentFateSpent ?? []).reduce((a, f) => a + f.cost, 0);
+        if (back > 0 && this.rollData.sourceActor) await this.rollData.sourceActor.update({ 'system.fate.value': this.rollData.sourceActor.system.fate.value + back });
+        this.talentFateSpent = [];
         // Refund Ammo
         await refundAmmo(this);
 

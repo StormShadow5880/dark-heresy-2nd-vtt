@@ -45,6 +45,11 @@ export async function updateAttackSpecials(rollData) {
     }
 
     await calculateWeaponModifiersAttackSpecials(rollData);
+
+    // talents that give a weapon quality (Purity of Hatred: Vengeful 9, Daemonhunter: Proven 3); a quality the weapon already has stays as it is
+    for (const special of rollData.talentPlan?.effects.specials ?? []) {
+        if (!rollData.attackSpecials.some((i) => i.name === special.name)) rollData.attackSpecials.push({ name: special.name, level: special.level });
+    }
 }
 
 /**

@@ -125,6 +125,8 @@ export async function calculateWeaponRange(rollData) {
         if (aiming && (rollData.hasWeaponModification('Telescopic Sight') || rollData.hasWeaponModification('Omni-Scope'))) {
             rollData.rangeBonus = 0;
         }
+        // Marksman: no penalties for firing at long or extreme range
+        if (rollData.talentPlan?.effects.noRangePenalty) rollData.rangeBonus = 0;
     }
 }
 

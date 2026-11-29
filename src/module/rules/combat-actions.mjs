@@ -26,6 +26,8 @@ export function calculateCombatActionModifier(rollData) {
     } else {
         rollData.modifiers['attack'] = 0;
     }
+    // Precision Killer: no penalty for a Called Shot, melee or ranged
+    if (rollData.action === 'Called Shot' && rollData.talentPlan?.effects.freeCalledShot) rollData.modifiers['attack'] = 0;
 }
 
 /**

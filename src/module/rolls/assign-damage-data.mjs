@@ -21,6 +21,7 @@ export class AssignDamageData {
     hasFatigueDamage = false;
     fatigueTaken = 0;
     fatigueNote = '';
+    directDamage = 0;
 
     hasDamage = false;
     damageTaken = 0;
@@ -64,7 +65,9 @@ export class AssignDamageData {
         const reduction = usableArmour + this.tb;
         this.usableArmour = usableArmour;
         this.reduction = reduction;
-        const reducedDamage = totalDamage - reduction;
+        // direct damage (Instrument of His Will) ignores armour and Toughness Bonus: it comes on top of the reduced damage
+        this.directDamage = Number(this.hit.directDamage) || 0;
+        const reducedDamage = this.directDamage > 0 ? Math.max(0, totalDamage - reduction) + this.directDamage : totalDamage - reduction;
         this.reducedDamage = Math.max(0, reducedDamage);
         this.woundsBefore = this.actor.system.wounds.value;
         // We have damage to process

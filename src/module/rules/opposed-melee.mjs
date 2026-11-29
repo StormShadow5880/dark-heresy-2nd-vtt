@@ -89,15 +89,19 @@ export function parryOptions(fighter) {
  * @param manual { parry, dodge } set by the GM on the card (Frenzy, surprise, incapacitated, anything the system does not track)
  * @param feint the attack follows a successful Feint: it cannot be Evaded (Parry and Dodge)
  */
-export function defenceLocks({ manual = {}, feint = false } = {}) {
+export function defenceLocks({ manual = {}, feint = false, unavoidable = false } = {}) {
     const reasons = {};
+    if (unavoidable) {
+        reasons.parry = 'Killing Strike: this attack cannot be avoided.';
+        reasons.dodge = 'Killing Strike: this attack cannot be avoided.';
+    }
     if (feint) {
         reasons.parry = 'Feint: this attack cannot be Evaded.';
         reasons.dodge = 'Feint: this attack cannot be Evaded.';
     }
     if (manual.parry) reasons.parry = reasons.parry ? `${reasons.parry} GM: Parry locked.` : 'GM: Parry is locked for this attack.';
     if (manual.dodge) reasons.dodge = reasons.dodge ? `${reasons.dodge} GM: Dodge locked.` : 'GM: Dodge is locked for this attack.';
-    return { parry: !!reasons.parry, dodge: !!reasons.dodge, feint: !!feint, manual: { parry: !!manual.parry, dodge: !!manual.dodge }, reasons };
+    return { parry: !!reasons.parry, dodge: !!reasons.dodge, feint: !!feint, unavoidable: !!unavoidable, manual: { parry: !!manual.parry, dodge: !!manual.dodge }, reasons };
 }
 
 /** The GM toggles a lock on the card: 'parry', 'dodge', 'all' (both) or 'feint' (the attack follows a Feint that the system could not record) */
@@ -111,7 +115,7 @@ export function toggleLock(locks, kind) {
         manual.parry = !both;
         manual.dodge = !both;
     } else if (kind === 'feint') feint = !feint;
-    return defenceLocks({ manual, feint });
+    return defenceLocks({ manual, feint, unavoidable: !!locks?.unavoidable });
 }
 
 /** Is this answer locked? (the check of the GM side) */

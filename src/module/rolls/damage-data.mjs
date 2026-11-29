@@ -27,6 +27,8 @@ export class Hit {
     totalFatigue = 0;
     /** Fatigue that depends on the damage after the reductions (Unarmed Attack: 1 when it is at least the Toughness Bonus of the target) */
     conditionalFatigue = 0;
+    /** Damage that ignores armour and Toughness Bonus (Instrument of His Will) */
+    directDamage = 0;
 
     damage = 0;
     damageRoll;
@@ -55,8 +57,10 @@ export class Hit {
     static async createHit(attackData, hitNumber) {
         const hit = new Hit();
         await hit._calculateDamage(attackData);
+        hit._applyTalentDamage(attackData, hitNumber);
         hit._totalDamage();
         await hit._calculatePenetration(attackData);
+        hit._applyTalentPenetration(attackData);
         hit._totalPenetration();
         await hit._calculateSpecials(attackData);
 
@@ -73,6 +77,27 @@ export class Hit {
         }
 
         return hit;
+    }
+
+    /** Talents of the chosen boxes (Weapon-Tech, Instrument of His Will); only a weapon attack has a plan */
+    _applyTalentDamage(attackData, hitNumber) {
+        const plan = attackData.rollData.talentPlan;
+        if (!plan) return;
+        for (const [label, value] of Object.entries(plan.effects.damage)) this.modifiers[label.toLowerCase()] = value;
+        // direct damage ignores armour and Toughness Bonus; only the first hit of the attack
+        if (hitNumber === 0) {
+            const direct = Object.values(plan.effects.direct).reduce((a, b) => a + b, 0);
+            if (direct > 0) {
+                this.directDamage = direct;
+                this.addEffect('Direct damage', `${direct} damage ignores armour and Toughness Bonus (Instrument of His Will).`);
+            }
+        }
+    }
+
+    _applyTalentPenetration(attackData) {
+        const plan = attackData.rollData.talentPlan;
+        if (!plan) return;
+        for (const [label, value] of Object.entries(plan.effects.penetration)) this.penetrationModifiers[label.toLowerCase()] = value;
     }
 
     _totalDamage() {

@@ -22,7 +22,7 @@ export const DEFENCES = {
  * The defences of an actor against an attack: dodge always, parry only against melee attacks. Each with the target
  * number of the evasion test; defences without a trained skill or a value are not offered.
  */
-export function defenceChoices(actor, { melee = false, noDodge = false, attackerArmed = false, opposed = null } = {}) {
+export function defenceChoices(actor, { melee = false, noDodge = false, attackerArmed = false, opposed = null, evasionPenalty = 0, unavoidable = false } = {}) {
     const choices = [];
     const fighter = fighterOf(actor);
     for (const [id, def] of Object.entries(DEFENCES)) {
@@ -34,7 +34,10 @@ export function defenceChoices(actor, { melee = false, noDodge = false, attacker
             continue;
         }
         if (def.meleeOnly && !melee) continue;
-        const base = Number(actor?.skills?.[def.skill]?.current);
+        // Killing Strike (DH2 mode): the attack cannot be avoided, no Evasion is offered (the optional mode locks it on the card instead)
+        if (unavoidable && !opposed) continue;
+        // Inescapable Attack: -10 per degree of success of the attack to every evasion attempt (both modes)
+        const base = Number(actor?.skills?.[def.skill]?.current) - (Number(evasionPenalty) || 0);
         if (!Number.isFinite(base) || base <= 0) continue;
         if (id === 'parry') {
             // an unarmed defender who parries an armed attacker: -20 (only when the defender is known to be unarmed)
@@ -73,6 +76,7 @@ export function serializeHit(hit) {
         totalPenetration: Number(hit.totalPenetration) || 0,
         totalFatigue: Number(hit.totalFatigue) || 0,
         conditionalFatigue: Number(hit.conditionalFatigue) || 0,
+        directDamage: Number(hit.directDamage) || 0,
         damageType: hit.damageType ?? 'Impact',
         fury: (hit.righteousFury ?? []).map((r) => r.effect).filter(Boolean),
         // how the damage came about (shown in the result card)
@@ -236,7 +240,7 @@ export function freshChoice(target, entry, choice, weaponId, { forfeited = false
     const wanted = (c) => c.id === choice && (c.weaponId ?? null) === (weaponId ?? null);
     if (entry.mode !== 'opposed') return entry.choices.find(wanted) ?? null;
     const opposed = { parryable: attackParryable((entry.attackerSpecials ?? []).map((name) => ({ name }))).ok, blocked: !!forfeited };
-    return defenceChoices(target, { melee: true, attackerArmed: !!entry.attackerArmed, opposed }).find(wanted) ?? null;
+    return defenceChoices(target, { melee: true, attackerArmed: !!entry.attackerArmed, opposed, evasionPenalty: entry.evasionPenalty ?? 0, unavoidable: false }).find(wanted) ?? null;
 }
 
 /** Does this answer use a Reaction? Parry and Dodge do, except against a melee attack in the optional melee mode (free defence). */
@@ -330,7 +334,7 @@ export function targetNotes({ name, hits, storm = false, area = null }) {
  * One row of the attack card.
  * @param target {{uuid: string, name: string, skills?: object}} the target actor
  */
-export function newTargetEntry({ target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false, meleeMode = 'dh2', attackerSpecials = [], attackRoll = null, blockedReason = '', feint = false, stance = false }) {
+export function newTargetEntry({ target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false, meleeMode = 'dh2', attackerSpecials = [], attackRoll = null, blockedReason = '', feint = false, stance = false, evasionPenalty = 0, unavoidable = false }) {
     const parry = melee ? parryMalus(fighterOf(target), attackerArmed) : { malus: 0, note: '' };
     // the mode of THIS row is fixed when the card is made (a later change of the setting does not touch a running card)
     const mode = rowMode({ mode: meleeMode, melee });
@@ -357,14 +361,16 @@ export function newTargetEntry({ target, hits, melee = false, storm = false, are
         melee,
         storm,
         area,
-        choices: defenceChoices(target, { melee, noDodge: !!area && !area.canDodge, attackerArmed, opposed: opposedCtx }),
-        notes: [...targetNotes({ name: target.name, hits, storm, area }), ...(parry.note ? [parry.note] : []), ...modeNotes],
+        choices: defenceChoices(target, { melee, noDodge: !!area && !area.canDodge, attackerArmed, opposed: opposedCtx, evasionPenalty, unavoidable }),
+        notes: [...targetNotes({ name: target.name, hits, storm, area }), ...(parry.note ? [parry.note] : []), ...modeNotes, ...(evasionPenalty > 0 ? [`Inescapable Attack: every Dodge or Parry against this attack is −${evasionPenalty}.`] : []), ...(unavoidable && mode !== 'opposed' ? ['Killing Strike: this attack cannot be avoided.'] : [])],
         mode,
         attackerArmed,
         attackerSpecials: mode === 'opposed' ? attackerSpecials.map((x) => x.name ?? x) : [],
         attackRoll: mode === 'opposed' ? attackRoll : null,
         // defences that are locked for THIS attack (Feint, set by the GM); stored with the attack and checked again on the GM side
-        locks: mode === 'opposed' ? defenceLocks({ feint }) : null,
+        locks: mode === 'opposed' ? defenceLocks({ feint, unavoidable }) : null,
+        evasionPenalty,
+        unavoidable,
         // Unarmed Specialist: the attacker may re-roll the damage once (an option of the card)
         reroll: reroll ? { available: true } : null,
         state: 'open',

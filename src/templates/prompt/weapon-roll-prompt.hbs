@@ -134,6 +134,23 @@
                             </select>
                         </div>
                     {{/if}}
+                    {{#if this.talentOptions.length}}
+                        <div class="dh-talents">
+                            <span class="dh-field__span">Talents</span>
+                            {{#each this.talentOptions as |o|}}
+                                <label class="dh-talents__row" title="{{o.talent}} · {{o.source}}">
+                                    <input type="checkbox" data-dtype="Boolean" name="talentSelected.{{o.tick}}" {{checked o.checked}} {{#if o.auto}}disabled{{/if}} {{#if o.disabled}}disabled{{/if}} />
+                                    <span>{{o.label}}{{#if o.auto}} <i>(certain: the target has the trait)</i>{{/if}}{{#if o.fate}} <i>· {{#if (eq o.fate "declare")}}Fate Point when the attack is made{{else}}Fate Point only after a success{{/if}}</i>{{/if}}{{#if o.disabled}} <i>· {{o.disabled}}</i>{{/if}}</span>
+                                </label>
+                            {{/each}}
+                        </div>
+                    {{/if}}
+                    {{#if this.talentPlan.applied.length}}
+                        <div class="dh-field__wrapper">
+                            <span class="dh-field__span">Talents applied</span>
+                            <span class="dh-field__span">{{#each this.talentPlan.applied as |a|}}{{a.talent}}{{#if a.group}} ({{a.group}}){{/if}}{{#unless @last}}, {{/unless}}{{/each}}</span>
+                        </div>
+                    {{/if}}
                     {{#if this.modifiers.attack}}
                         <div class="dh-field__wrapper">
                             <span class="dh-field__span">Attack Modifier</span>
