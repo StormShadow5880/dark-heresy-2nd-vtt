@@ -239,7 +239,21 @@ export class ActionData {
         }
     }
 
+    /**
+     * Optional melee rules: a FAILED melee attack on a target still has one preliminary hit. It only counts if the attacker wins the opposed test
+     * (a failed attack can hit when the defender does worse). It is not shown as a hit of the attack roll.
+     */
+    keepsPreliminaryHit() {
+        const rd = this.rollData;
+        return !rd.success && meleeRulesMode() === 'opposed' && !!rd.weapon?.isMelee && !!rd.targetActor && !rd.ignoreDamage && !rd.isOpposed;
+    }
+
     async calculateHits() {
+        if (this.keepsPreliminaryHit()) {
+            this.preliminaryHit = true;
+            this.damageData.hits.push(await Hit.createHit(this, 0));
+            return;
+        }
         if (this.rollData.success || this.rollData.isThrown) {
             let hit = await Hit.createHit(this, 0);
             this.damageData.hits.push(hit);

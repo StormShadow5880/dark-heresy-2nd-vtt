@@ -63,7 +63,7 @@
         {{/unless}}
     {{/with}}
 
-    {{#unless rollData.ignoreDamage}}
+    {{#unless rollData.ignoreDamage}}{{#unless preliminaryHit}}
         {{#with damageData}}
             <div id="{{@root.id}}" class="dh-detail" style="display: none">
                 {{#if @root.psychicEffect}}
@@ -108,5 +108,6 @@
                 {{/each}}
             </div>
         {{/with}}
+    {{/unless}}
     {{/unless}}
 </div>

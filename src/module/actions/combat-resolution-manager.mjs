@@ -190,7 +190,7 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
     // a defence the GM locked for this attack (or a Feint) cannot be done, by anybody; Take the Hit stays possible
     if (entry.mode === 'opposed' && isLocked(entry.locks, choice)) return ui.notifications.warn(entry.locks.reasons?.[choice] ?? 'This defence is locked for this attack.');
 
-    let outcome = { prevented: 0, remaining: entry.hits, missed: entry.hits.length === 0 };
+    let outcome = resolveRow(entry, choice, null, null).outcome;
     let evasion = null;
     if (choice === 'dodge' || choice === 'parry') {
         if (!usesReaction({ mode: entry.mode, choice })) {
@@ -306,7 +306,9 @@ export async function requestDefence(actionData) {
     // optional melee rules: the opposed test is made also when the melee attack FAILED (the defender may still roll); a failed attack never hits.
     // Actions without damage (Feint, Stun, Knock Down) have their own opposed tests and are not part of it.
     const opposedMiss = !rd.success && !!rd.weapon?.isMelee && !rd.ignoreDamage && !rd.isOpposed && meleeRulesMode() === 'opposed';
-    if (!(rd.success && hits.length) && !opposedMiss) return false;
+    if (!rd.success && !opposedMiss) return false;
+    // a failed attack in the optional mode carries the preliminary hit: it only counts if the attacker wins the comparison
+    if (!hits.length) return false;
     const kind = automatedAttack(attackItem);
     if (!kind.automated) {
         if (kind.reason) ui.notifications.info(kind.reason);
@@ -333,7 +335,7 @@ export async function requestDefence(actionData) {
         targets: [
             {
                 target: rd.targetActor,
-                hits: rd.success ? hits : [],
+                hits,
                 melee: kind.melee,
                 storm,
                 // armed: wields a melee weapon; in the optional mode a character with natural weapons counts as armed even for the unarmed attack
@@ -344,7 +346,7 @@ export async function requestDefence(actionData) {
                 // the optional melee rules: only for a melee WEAPON attack (by its real class), the mode is read now and kept on the card
                 meleeMode: kind.melee && rd.weapon ? meleeRulesMode() : 'dh2',
                 attackerSpecials: rd.attackSpecials ?? [],
-                attackRoll: { roll: rd.roll?.total, target: rd.modifiedTarget, degrees: rd.success ? rd.ruleDos : 0, ruleDos: rd.success ? rd.ruleDos : 0, failed: !rd.success, failedDegrees: rd.success ? 0 : rd.ruleDof },
+                attackRoll: { roll: rd.roll?.total, target: rd.modifiedTarget, failed: !rd.success },
                 blockedReason: kind.melee && rd.weapon && meleeRulesMode() === 'opposed' && reactionForfeited(rd.targetActor) ? `${rd.targetActor.name} has given up the Reaction this round (All Out Attack): no Evasion.` : '',
             },
         ],

@@ -248,18 +248,25 @@ export const usesReaction = ({ mode, choice }) => (choice === 'dodge' || choice 
  */
 export function resolveRow(row, choice, check, targetNumber) {
     const hits = row.hits;
-    if (choice !== 'dodge' && choice !== 'parry') return { outcome: { prevented: 0, remaining: hits, missed: false }, compare: null };
+    if (choice !== 'dodge' && choice !== 'parry') {
+        // Take the Hit: no defence. A successful attack stands; a failed attack (optional mode) misses, there is nothing to compare.
+        const failed = row.mode === 'opposed' && !!row.attackRoll?.failed;
+        return { outcome: { prevented: 0, remaining: failed ? [] : hits, missed: failed || hits.length === 0 }, compare: null };
+    }
     if (row.mode === 'opposed' && row.attackRoll) {
-        const outcome = opposedOutcome({ attack: { ruleDos: row.attackRoll.ruleDos, failed: !!row.attackRoll.failed }, defence: { success: check.success, ruleDos: check.ruleDos }, hits });
         const label = choice === 'dodge' ? 'Dodge' : 'Parry';
+        const defence = { roll: check.roll.total, target: targetNumber, success: check.success, ruleDos: check.ruleDos };
+        const outcome = opposedOutcome({ attack: { roll: row.attackRoll.roll, target: row.attackRoll.target }, defence, hits });
         return {
             outcome,
             compare: {
                 winner: outcome.winner,
                 tie: outcome.tie,
+                attackLevel: outcome.attackLevel,
+                defenceLevel: outcome.defenceLevel,
                 prevented: outcome.prevented,
                 remaining: outcome.remaining.length,
-                text: compareText({ attack: row.attackRoll, defence: { success: check.success, roll: check.roll.total, target: targetNumber, degrees: check.ruleDos }, outcome, total: hits.length, label }),
+                text: compareText({ attack: row.attackRoll, defence, outcome, total: hits.length, label }),
             },
         };
     }

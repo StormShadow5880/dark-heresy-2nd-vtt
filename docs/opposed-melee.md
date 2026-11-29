@@ -4,19 +4,24 @@
 Setting **Melee Combat Rules** (world setting, only a GM can change it): *Dark Heresy 2E* (default for every old and new world, the existing behaviour) or *Dark Maledictum – Opposed Melee*.
 Code: `rules/opposed-melee.mjs`, `resolveRow` / `usesReaction` / `newTargetEntry` in `rules/combat-resolution.mjs`, `actions/combat-resolution-manager.mjs`. Tests: `test/opposed-melee.test.mjs`.
 
-## Flow (optional mode, melee attacks only)
-1. Target, melee weapon and action as before; the attacker rolls Weapon Skill. **A failed attack is still answered on a card and the opposed test is still made** (the defender rolls Parry or Dodge, free); it never hits, a failed defence cannot change that. After a failed attack *Take the Hit* is not offered while a defence is possible (it is available only when every defence is locked or impossible, to close the row). Actions without damage (Feint, Stun, Knock Down) keep their own opposed tests.
-2. A successful attack creates the attack card. The target chooses **Parry**, **Dodge** or **Take the Hit**.
-3. Parry/Dodge are rolled with the real skill (training, modifiers, fatigue, and the modifiers below).
-4. The two tests are compared with the rule of the opposed tests of the project (`checkForOpposed`): the defender wins when the defence succeeds with **at least** as many degrees as the attack (**tie: the defender wins**).
-   - defence fails → the attack hits
-   - defence wins → the attack is avoided
-   - attack has more degrees → the attack hits
-5. Take the Hit: no defence, the attack stands. A hit goes to the normal DH2 damage; the difference of the degrees is **not** added to the damage.
-6. **No Reaction is used** by Parry / Dodge against a melee attack in this mode. All other reactions and their use are unchanged. A character that has **given up its Reaction** (All Out Attack) **cannot evade**, also not for free (checked when the card is made and again when it is answered, without using anything).
+## Flow (optional mode, melee attacks only) – Imperium-Maledictum-faithful comparison
+In IM a melee attack can hit although the attacker failed his own test: what counts is who wins the comparison. This mode takes that over.
+1. Target, melee weapon and action as before; the attacker rolls Weapon Skill. **The opposed test is always made, also when the attack test failed:** the card is created and the defender rolls **Parry or Dodge** (free, no Reaction; the card shows "attack test failed · 1 possible hit").
+2. Both tests are compared by their **signed level**: the tens digit of the target number minus the tens digit of the roll (the IM success level; it is the same number as the DH2 degrees: degrees of success = level, degrees of failure = −level). Example: attack 51 vs 40 = −1, Dodge 83 vs 40 = −4.
+3. **The higher level wins; on a tie the defender wins** (the tie rule of the opposed tests of the project, `checkForOpposed`). Two failed tests also have a winner: in the example the attacker wins by 3 and **hits** although his test failed; a Dodge at 0 or +1 would have avoided it.
+4. The attacker wins → the attack hits; the defender wins → it is avoided. A successful attack against a failed defence wins as before.
+5. **Take the Hit** (no defence): a successful attack stands, a failed attack misses (nothing to compare). After a failed attack Take the Hit is not offered while a defence is possible (only when every defence is locked or impossible, to close the row).
+6. A hit goes to the normal **DH2 damage**; the difference of the levels is **not** added to the damage.
+7. **No Reaction is used** by Parry / Dodge against a melee attack in this mode. All other reactions are unchanged. A character that has **given up its Reaction** (All Out Attack) **cannot evade**, also not for free (checked when the card is made and again when it is answered, without using anything).
+
+**Decisions made here (project decisions, because IM success levels and DH2 degrees are not simply the same thing):**
+- *Level:* `tens(target) − tens(roll)`; this is exactly the DH2 degrees of success / failure, so no conversion is invented. The rule degrees of DH2 (level + 1) are only used for the number of prevented hits.
+- *Natural results:* a roll of 01 counts at least as level 0, a roll of 100 at most as level −1 (the automatic success / failure of DH2).
+- *Tie:* the defender wins (the existing DH2 opposed-test rule). IM's own tie-break is not implemented.
+- *A failed attack that wins:* it gets **one hit** (the preliminary hit, rolled with the normal DH2 damage rules and the location of the attack roll). Swift / Lightning Attack and other extra hits need degrees of success, so a failed attack has none. The preliminary hit is not shown as a hit of the attack roll; it exists only on the card.
 
 ## Several hits (HOUSE RULE of Dark Maledictum)
-Swift Attack, Lightning Attack and other melee attacks with several hits: the attack is resolved as before to get the preliminary number of hits. If the attacker wins the comparison all hits stay. If the defence wins it prevents **one hit per degree of success it scored**, at most all hits; the other hits are applied normally. A failed defence prevents nothing. The DH2 handling in the standard mode is unchanged.
+Swift Attack, Lightning Attack and other melee attacks with several hits: the attack is resolved as before to get the number of hits (a successful attack; a failed one has one). If the attacker wins the comparison all hits stay. If the defence wins it prevents **one hit per degree of success it scored (rule degrees), at least one** (it won, the attack is repelled), at most all; the other hits are applied normally. A defence that won with a failed test prevents one hit. The DH2 handling in the standard mode is unchanged.
 
 ## What counts as melee
 By the real class of the weapon (`isMelee`), never by a display name. Ranged weapons, thrown weapons and psychic attacks always follow the DH2 handling (also with the option on; tested).
@@ -48,7 +53,7 @@ By the real class of the weapon (`isMelee`), never by a display name. Ranged wea
 | **Defensive Stance** (action text: extra Reaction, opponents −20 Weapon Skill) | The extra Reaction stays (existing). The system did not and does not apply the −20 to the attack test or the attack ban: the card of a melee attack against a character in Defensive Stance (recorded for the round) says that the GM applies the −20 by hand. | GM input |
 | **Talents with extra Dodge/Parry per round** (*Step Aside*, PG 131) | The system never gave extra attempts. In the optional mode every melee defence is free and one per attack, so nothing is added. Its other effect (more attempts in the DH2 mode / for other reactions) is unchanged. | nothing to do |
 | **Shield Wall** (PG 61 EB: re-roll one failed Evasion to Parry per round) | Not implemented in either mode; stays a manual re-roll at the table, also in the optional mode (a lost Parry is still compared). | GM input |
-| **Counter Attack** (PG 125: Standard Attack after a successful Parry, −20) | Not implemented in either mode. A *successful Parry* in the optional mode is a defence that wins the comparison. | GM input |
+| **Counter Attack** (PG 125: Standard Attack after a successful Parry, −20) | Not implemented in either mode. A *successful Parry* in the optional mode is a Parry that wins the comparison (also with a failed test against a worse attack: the GM decides). | GM input |
 | **Bodyguard** (PG 60 EB), **Deny the Witch**, **Leaping Dodge** | Other situations (interposing, psychic attacks, Spray): unchanged. | unchanged |
 | **Inescapable Attack** (PG 128: −10 per degree of the attack to all Evasion tests) | Not implemented in either mode (it would change the DH2 mode); the GM applies the penalty by hand. | GM input |
 
