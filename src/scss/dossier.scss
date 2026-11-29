@@ -3233,11 +3233,53 @@
     &__btns {
         display: flex;
         gap: 6px;
+        margin-left: auto;
+
     }
 
+    // same width in both rows, so the texts line up
     &__pips {
         display: flex;
+        align-items: center;
         gap: 6px;
+        min-width: 56px;
+        padding: 0 4px;
+    }
+
+    // the Reaction is a row of its own (pips, text, buttons), not three loose blocks inside the row of the actions
+    &__reaction {
+        display: flex;
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px 16px;
+        padding-top: 6px;
+        border-top: 1px solid var(--ds-line, rgba(182, 154, 98, 0.35));
+    }
+}
+
+// the buttons of the account: the text button ("Take an action") is as wide as its text (the sheet gives icon buttons a fixed width)
+.application.dossier .action-account__btns .icon-btn {
+    flex: none;
+    width: auto;
+    min-width: 26px;
+    padding: 0 8px;
+    white-space: nowrap;
+    gap: 6px;
+}
+
+// the pips of the account: filled when available (the sheet style of .pip would draw them empty)
+.application.dossier .action-account .pip {
+    width: 11px;
+    height: 11px;
+    margin: 0 3px;
+    background: #0c0c0b;
+    &.is-on {
+        background: var(--ds-gold, #c9a14a);
+    }
+    &.pip--reaction.is-on {
+        background: #5fa8d8;
+        border-color: #5fa8d8;
     }
 }
 
