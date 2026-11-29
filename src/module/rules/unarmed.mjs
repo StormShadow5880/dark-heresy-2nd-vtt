@@ -52,11 +52,12 @@ const isMeleeOrPistol = (w) => ['melee', 'pistol'].includes(String(w?.class ?? '
  * an actor without weapon data (an NPC, a creature) or with Natural Weapons is 'unknown', the attacker decides in the dialog.
  * @param actor { isAcolyte, weapons: [{ class, equipped }], traits: Set }
  */
-export function targetArmedState(actor) {
+export function targetArmedState(actor, { naturalCountsAsArmed = false } = {}) {
     if (!actor) return 'unknown';
     const weapons = (actor.weapons ?? []).filter((w) => w.equipped);
     if (weapons.some(isMeleeOrPistol)) return 'armed';
-    if (actor.traits && has(actor.traits, 'Natural Weapons')) return 'unknown';
+    // Natural Weapons: "counts as being armed even when not wielding weapons" (stored text). Used by the optional melee rules; the DH2 handling keeps 'unknown'.
+    if (actor.traits && (has(actor.traits, 'Natural Weapons') || has(actor.traits, 'Deadly Natural Weapons'))) return naturalCountsAsArmed ? 'armed' : 'unknown';
     return actor.isAcolyte ? 'unarmed' : 'unknown';
 }
 
@@ -106,6 +107,7 @@ export function fighterOf(actor) {
         weapons: items
             .filter((i) => i.type === 'weapon')
             .map((i) => ({
+                id: i.id,
                 name: i.name,
                 class: i.system?.class,
                 equipped: !!i.system?.equipped,
@@ -113,5 +115,6 @@ export function fighterOf(actor) {
                 specials: [...(i.items ?? [])].filter((n) => n.type === 'attackSpecial' && (n.system?.enabled || n.system?.equipped)).map((n) => n.name),
             })),
         traits: new Set(items.filter((i) => i.type === 'trait').map((i) => norm(i.name))),
+        talents: new Set(items.filter((i) => i.type === 'talent').map((i) => norm(i.name))),
     };
 }

@@ -20,6 +20,8 @@ export const STATE_FLAGS = [
     // combat
     { key: 'actionAccount', on: 'combatant', label: 'Action account', resettable: true, note: 'Actions spent in the current turn.' },
     { key: 'reactionState', on: 'combatant', label: 'Reaction', resettable: true, note: 'Reaction used in the current round.' },
+    { key: 'feint', on: 'combatant', label: 'Prepared Feint', resettable: true, note: 'A won Feint (target, round, turn): the next melee Standard Attack against that target this turn cannot be Evaded (optional melee rules).' },
+    { key: 'defensiveStance', on: 'combatant', label: 'Defensive Stance', resettable: true, note: 'The round in which Defensive Stance was taken (optional melee rules: shown on attack cards).' },
     { key: 'sustainTurn', on: 'combatant', label: 'Sustained powers answered', resettable: true, note: 'The question about sustained powers was answered in this turn.' },
     // psychic powers
     { key: 'sustainedActive', on: 'item', label: 'Sustained (power)', resettable: true, note: 'The power counts as sustained. Reset together with the sustained count of the psyker.' },

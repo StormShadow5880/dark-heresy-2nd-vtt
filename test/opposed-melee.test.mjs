@@ -123,10 +123,16 @@ test('not allowed: an Unwieldy weapon cannot Parry; a Flexible weapon cannot be 
     assert.ok(blocked.notes.some((n) => /All Out Attack/.test(n)));
 });
 
-test('several wielded melee weapons: no modifier is guessed, the GM is told', () => {
-    const e = entry(defender([sword(['Balanced']), { ...sword(['Unbalanced']), name: 'Axe' }]));
-    assert.equal(target(e, 'parry'), 45);
-    assert.ok(e.notes.some((n) => /Several melee weapons/.test(n)));
+test('several suitable weapons: the defender chooses, each option has its own modifiers; one weapon is used automatically', () => {
+    const two = entry(defender([{ ...sword(['Balanced']), id: 'w1' }, { ...sword(['Unbalanced']), id: 'w2', name: 'Axe' }]));
+    const parries = two.choices.filter((c) => c.id === 'parry');
+    assert.deepEqual(parries.map((c) => [c.weaponId, c.target, c.label]), [['w1', 55, 'Parry (Sword)'], ['w2', 35, 'Parry (Axe)']]);
+    assert.ok(two.notes.some((n) => /chooses the weapon/.test(n)));
+    const one = entry(defender([{ ...sword(['Balanced']), id: 'w1' }]));
+    assert.deepEqual(one.choices.filter((c) => c.id === 'parry').map((c) => [c.weaponId, c.target, c.label]), [['w1', 55, 'Parry']]);
+    // dodge needs no weapon choice
+    assert.equal(two.choices.filter((c) => c.id === 'dodge').length, 1);
+    assert.equal(two.choices.find((c) => c.id === 'dodge').weaponId, undefined);
 });
 
 test('an unarmed defender against an armed attacker: the existing -20 stays in the optional mode', () => {
@@ -165,4 +171,167 @@ test('the card view marks the optional mode and carries the comparison text', ()
     const view = cr.attackCardView({ label: 'Attack', weaponName: 'Sword', attackerName: 'A', targets: [e] });
     assert.equal(view.targets[0].opposedMelee, true);
     assert.match(view.targets[0].compareText, /defence wins/);
+});
+
+
+/* ---- the decisions: locks, weapon choice, Natural Weapons, Feint, Stance ---- */
+const feint = await import('../src/module/rules/feint.mjs');
+const unarmed = await import('../src/module/rules/unarmed.mjs');
+
+const withIds = (items) => items.map((i, n) => ({ ...i, id: i.id ?? `w${n}` }));
+
+test('GM locks: Parry and/or Dodge can be locked for one attack, Take the Hit stays; locked answers are refused', () => {
+    let locks = om.toggleLock(entry(defender([sword()])).locks, 'parry');
+    assert.deepEqual([locks.parry, locks.dodge], [true, false]);
+    assert.equal(om.isLocked(locks, 'parry'), true);
+    assert.equal(om.isLocked(locks, 'dodge'), false);
+    assert.equal(om.isLocked(locks, 'none'), false, 'Take the Hit is never locked');
+    locks = om.toggleLock(locks, 'all');
+    assert.deepEqual([locks.parry, locks.dodge], [true, true]);
+    locks = om.toggleLock(locks, 'all');
+    assert.deepEqual([locks.parry, locks.dodge], [false, false]);
+    locks = om.toggleLock(locks, 'dodge');
+    assert.deepEqual([locks.manual.parry, locks.manual.dodge], [false, true]);
+    assert.match(locks.reasons.dodge, /GM: Dodge is locked/);
+    assert.equal(om.toggleLock(null, 'parry').parry, true, 'also on a row without locks');
+});
+
+test('the card shows locked defences as not executable, with the reason; DH2 rows have no locks', () => {
+    const e = entry(defender([sword()]));
+    e.locks = om.toggleLock(e.locks, 'parry');
+    const view = cr.attackCardView({ label: 'Attack', weaponName: 'Sword', attackerName: 'A', targets: [e] });
+    const t = view.targets[0];
+    assert.equal(t.choices.find((c) => c.id === 'parry').locked, true);
+    assert.equal(t.choices.find((c) => c.id === 'dodge').locked, false);
+    assert.equal(t.choices.find((c) => c.id === 'none').locked, false);
+    assert.equal(t.gmLockable, true);
+    assert.match(t.lockedNote, /Parry is locked/);
+    const dh2 = cr.newTargetEntry({ target: defender([sword()]), hits: hits(1), melee: true });
+    assert.equal(dh2.locks, null);
+    assert.equal(cr.attackCardView({ label: 'x', weaponName: 'y', attackerName: 'z', targets: [dh2] }).targets[0].gmLockable, false);
+});
+
+test('a lock is checked again when the answer arrives (not only hidden on the card)', () => {
+    const e = entry(defender([sword()]));
+    e.locks = om.toggleLock(e.locks, 'all');
+    // the answer of the server side refuses both; Take the Hit is not locked
+    assert.deepEqual(['parry', 'dodge', 'none'].map((c) => om.isLocked(e.locks, c)), [true, true, false]);
+});
+
+test('Feint: an attack after a Feint cannot be Evaded; stored with the row; DH2 rows are not touched', () => {
+    const e = entry(defender([sword()]), { feint: true });
+    assert.deepEqual([e.locks.parry, e.locks.dodge, e.locks.feint], [true, true, true]);
+    assert.ok(e.notes.some((n) => /follows a successful Feint/.test(n)));
+    assert.equal(cr.newTargetEntry({ target: defender([sword()]), hits: hits(1), melee: true, feint: true }).locks, null);
+    // the GM can mark it by hand when the system could not record the Feint
+    const marked = om.toggleLock(entry(defender([sword()])).locks, 'feint');
+    assert.deepEqual([marked.parry, marked.dodge, marked.feint], [true, true, true]);
+});
+
+test('Feint record: only for the same target, combat, round and turn; used by a melee Standard Attack only', () => {
+    const rec = feint.feintRecord({ targetUuid: 't1', combatId: 'c', round: 2, turn: 1 });
+    assert.equal(feint.feintApplies(rec, { targetUuid: 't1', combatId: 'c', round: 2, turn: 1 }), true);
+    for (const other of [{ targetUuid: 't2' }, { combatId: 'x' }, { round: 3 }, { turn: 2 }]) {
+        assert.equal(feint.feintApplies(rec, { targetUuid: 't1', combatId: 'c', round: 2, turn: 1, ...other }), false);
+    }
+    assert.equal(feint.feintApplies(null, {}), false);
+    assert.equal(feint.feintAttack({ melee: true, action: 'Standard Attack' }), true);
+    assert.equal(feint.feintAttack({ melee: true, action: 'All Out Attack' }), false);
+    assert.equal(feint.feintAttack({ melee: false, action: 'Standard Attack' }), false, 'a ranged attack does not use it');
+});
+
+/** The Foundry side: a combatant that stores flags */
+const combatant = (actorId) => {
+    const flags = {};
+    return { actorId, isDefeated: false, getFlag: (s, k) => flags[k], async setFlag(s, k, v) { flags[k] = v; }, async unsetFlag(s, k) { delete flags[k]; } };
+};
+async function feintWorld() {
+    const c = combatant('a1');
+    globalThis.game.combat = { id: 'c', started: true, round: 1, turn: 0, combatants: { find: (fn) => [c].find(fn) } };
+    globalThis.game.settings = { get: () => true };
+    const f = await import('../src/module/combat/feint.mjs');
+    return { f, c };
+}
+
+test('Feint is consumed only by the matching attack, once; another target keeps it; a new turn drops it', async () => {
+    const { f } = await feintWorld();
+    const attacker = { id: 'a1', uuid: 'A.a1' };
+    const t1 = { uuid: 'T.t1' };
+    const t2 = { uuid: 'T.t2' };
+    assert.equal(await f.recordFeint(attacker, t1), true);
+    assert.equal(await f.consumeFeint(attacker, t2), false, 'another target');
+    assert.equal(await f.consumeFeint(attacker, t1), true, 'the right target');
+    assert.equal(await f.consumeFeint(attacker, t1), false, 'used up: only the attack that belongs to it');
+    await f.recordFeint(attacker, t1);
+    game.combat.turn = 1; // the turn is over
+    assert.equal(await f.consumeFeint(attacker, t1), false);
+    game.combat.turn = 0;
+    assert.equal(await f.consumeFeint(attacker, t1), false, 'the stale Feint was removed');
+});
+
+test('no combat, no recorded Feint: nothing is assumed', async () => {
+    await feintWorld();
+    game.combat = null;
+    const f = await import('../src/module/combat/feint.mjs');
+    assert.equal(await f.recordFeint({ id: 'a1' }, { uuid: 'x' }), false);
+});
+
+test('Defensive Stance counts for the round it was taken', () => {
+    assert.equal(feint.stanceActive(feint.stanceRecord(3), 3), true);
+    assert.equal(feint.stanceActive(feint.stanceRecord(3), 4), false);
+    assert.equal(feint.stanceActive(null, 3), false);
+    const e = entry(defender([sword()]), { stance: true });
+    assert.ok(e.notes.some((n) => /Defensive Stance/.test(n) && /by hand/.test(n)));
+    assert.equal(entry(defender([sword()])).notes.some((n) => /Defensive Stance/.test(n)), false);
+});
+
+test('Frenzy: a note for the GM (the state is not tracked); Battle Rage allows Parry while Frenzied', () => {
+    const frenzy = { type: 'acolyte', items: [{ type: 'talent', name: 'Frenzy' }], skills: { dodge: { current: 40 }, parry: { current: 45 } } };
+    assert.ok(entry(frenzy).notes.some((n) => /Frenzy/.test(n) && /locks Parry/.test(n)));
+    const rage = { ...frenzy, items: [{ type: 'talent', name: 'Frenzy' }, { type: 'talent', name: 'Battle Rage' }] };
+    assert.equal(entry(rage).notes.some((n) => /Frenzy/.test(n)), false);
+});
+
+test('Natural Weapons: no Parry with them, Dodge stays, Parry with an additional suitable weapon stays', () => {
+    const natural = (extra = []) => ({ type: 'acolyte', items: [{ type: 'trait', name: 'Natural Weapons' }, ...extra], skills: { dodge: { current: 40 }, parry: { current: 45 } } });
+    const bare = entry(natural());
+    assert.equal(target(bare, 'parry'), undefined);
+    assert.equal(target(bare, 'dodge'), 40);
+    assert.ok(bare.notes.some((n) => /Natural weapons cannot be used to Parry/.test(n)));
+    const armed = entry(natural([{ ...sword(['Balanced']), id: 'w1' }]));
+    assert.equal(target(armed, 'parry'), 55);
+    const deadly = { type: 'acolyte', items: [{ type: 'trait', name: 'Deadly Natural Weapons' }], skills: { dodge: { current: 40 }, parry: { current: 45 } } };
+    assert.equal(target(entry(deadly), 'parry'), undefined, 'Deadly Natural Weapons gain all benefits (and limits) of Natural Weapons');
+    // the DH2 mode keeps its behaviour
+    assert.equal(target(entry(natural(), { meleeMode: 'dh2' }), 'parry'), 45);
+    // the unarmed attack of the Unarmed Specialist is not a natural weapon trait: unarmed Parry stays possible
+    const specialist = { type: 'acolyte', items: [{ type: 'talent', name: 'Unarmed Specialist' }], skills: { dodge: { current: 40 }, parry: { current: 45 } } };
+    assert.equal(target(entry(specialist), 'parry'), 45);
+});
+
+test('Natural Weapons count as armed for the unarmed attack rule in the optional mode only', () => {
+    const f = unarmed.fighterOf({ type: 'acolyte', items: [{ type: 'trait', name: 'Natural Weapons' }] });
+    assert.equal(unarmed.targetArmedState(f, { naturalCountsAsArmed: true }), 'armed');
+    assert.equal(unarmed.targetArmedState(f), 'unknown', 'DH2: unchanged');
+    const deadly = unarmed.fighterOf({ type: 'acolyte', items: [{ type: 'trait', name: 'Deadly Natural Weapons' }] });
+    assert.equal(unarmed.targetArmedState(deadly, { naturalCountsAsArmed: true }), 'armed');
+});
+
+test('the weapon is checked when the answer arrives: put away, changed or removed weapons are refused, the number is the current one', () => {
+    const d = defender(withIds([sword(['Balanced']), { ...sword(['Defensive']), name: 'Shield' }]));
+    const e = entry(d);
+    assert.equal(cr.freshChoice(d, e, 'parry', 'w0').target, 55);
+    assert.equal(cr.freshChoice(d, e, 'parry', 'w1').target, 60);
+    // the sword is put away meanwhile
+    d.items[0].system.equipped = false;
+    assert.equal(cr.freshChoice(d, e, 'parry', 'w0'), null);
+    assert.equal(cr.freshChoice(d, e, 'parry', 'w1').target, 60, 'the other weapon is still fine');
+    // the defender becomes unwieldy-only / gives up the Reaction
+    d.items[1].items = [{ type: 'attackSpecial', name: 'Unwieldy', system: { enabled: true } }];
+    assert.equal(cr.freshChoice(d, e, 'parry', 'w1'), null);
+    assert.equal(cr.freshChoice(defender(withIds([sword()])), e, 'dodge', null, { forfeited: true }), null, 'Reaction given up meanwhile');
+    assert.ok(cr.freshChoice(defender(withIds([sword()])), e, 'none', null), 'Take the Hit stays');
+    // DH2: the choice of the card, unchanged
+    const old = cr.newTargetEntry({ target: d, hits: hits(1), melee: true });
+    assert.ok(cr.freshChoice(d, old, 'parry', null));
 });

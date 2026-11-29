@@ -34,35 +34,87 @@ export function attackParryable(attackerSpecials = []) {
     return { ok: true, reason: '' };
 }
 
-/**
- * The modifier of the Parry test of a defender from the weapon that is used (stored texts of the weapon qualities):
- * Balanced +10 (once), Defensive +15, Unbalanced −10, Unwieldy: cannot be used to Parry.
- * Only with exactly ONE wielded melee weapon the modifier is applied; several weapons are a decision of the GM (not guessed); none = unarmed.
- * @param weapons [{ name, class, equipped, specials: [name] }]
- * @returns {{ allowed: boolean, modifier: number, notes: string[], reason: string }}
- */
-export function parryWeaponModifier(weapons = []) {
-    const melee = weapons.filter((w) => w.equipped && String(w.class ?? '').toLowerCase() === 'melee');
-    if (melee.length === 0) return { allowed: true, modifier: 0, notes: [], reason: '' };
-    if (melee.length > 1) return { allowed: true, modifier: 0, notes: ['Several melee weapons are wielded: the GM decides which one parries and its modifier (Balanced +10, Defensive +15, Unbalanced −10, Unwieldy cannot parry).'], reason: '' };
-    const set = new Set((melee[0].specials ?? []).map(norm));
-    if (set.has('unwieldy')) return { allowed: false, modifier: 0, notes: [], reason: `${melee[0].name}: an Unwieldy weapon cannot be used to Parry.` };
+const NATURAL = ['naturalweapons', 'deadlynaturalweapons'];
+
+/** Parry modifier of ONE weapon from its own qualities (stored texts): Balanced +10, Defensive +15, Unbalanced −10 */
+export function weaponParryModifier(specials = []) {
+    const set = new Set(specials.map(norm));
     let modifier = 0;
-    const notes = [];
+    const parts = [];
     if (set.has('balanced')) {
         modifier += 10;
-        notes.push('Balanced +10');
+        parts.push('Balanced +10');
     }
     if (set.has('defensive')) {
         modifier += 15;
-        notes.push('Defensive +15');
+        parts.push('Defensive +15');
     }
     if (set.has('unbalanced')) {
         modifier -= 10;
-        notes.push('Unbalanced −10');
+        parts.push('Unbalanced −10');
     }
-    return { allowed: true, modifier, notes: notes.length ? [`Parry with ${melee[0].name}: ${notes.join(', ')}`] : [], reason: '' };
+    return { modifier, parts };
 }
+
+/**
+ * What a defender can parry with (optional mode). Stored rules: Unwieldy weapons cannot be used to Parry; natural weapons (Natural Weapons,
+ * Deadly Natural Weapons) cannot be used to Parry: a character with them can still Dodge and still Parry with an additional suitable weapon he wields.
+ *   - one suitable wielded melee weapon: used automatically
+ *   - several suitable weapons: the defender chooses (one option per weapon, its own modifiers)
+ *   - no weapon wielded: an unarmed Parry, unless the character has natural weapons
+ * @param fighter { weapons: [{ id, name, class, equipped, specials }], traits: Set } (rules/unarmed.mjs fighterOf)
+ * @returns {{ options: {weaponId: string|null, name: string, modifier: number, notes: string[]}[], reason: string }}
+ */
+export function parryOptions(fighter) {
+    const weapons = (fighter?.weapons ?? []).filter((w) => w.equipped && String(w.class ?? '').toLowerCase() === 'melee');
+    const natural = NATURAL.some((n) => fighter?.traits?.has?.(n));
+    const suitable = weapons.filter((w) => !(w.specials ?? []).map(norm).includes('unwieldy'));
+    if (suitable.length > 0) {
+        return {
+            options: suitable.map((w) => {
+                const m = weaponParryModifier(w.specials);
+                return { weaponId: w.id ?? null, name: w.name, modifier: m.modifier, notes: m.parts.length ? [`Parry with ${w.name}: ${m.parts.join(', ')}`] : [] };
+            }),
+            reason: '',
+        };
+    }
+    if (weapons.length > 0) return { options: [], reason: `${weapons[0].name}: an Unwieldy weapon cannot be used to Parry.` };
+    if (natural) return { options: [], reason: 'Natural weapons cannot be used to Parry (Natural Weapons). Dodge, or Parry with an additional suitable weapon, is possible.' };
+    return { options: [{ weaponId: null, name: 'Unarmed', modifier: 0, notes: [] }], reason: '' };
+}
+
+/**
+ * The locks of a row of the card: which defences are not allowed for THIS attack. Stored with the attack, checked again when an answer arrives.
+ * @param manual { parry, dodge } set by the GM on the card (Frenzy, surprise, incapacitated, anything the system does not track)
+ * @param feint the attack follows a successful Feint: it cannot be Evaded (Parry and Dodge)
+ */
+export function defenceLocks({ manual = {}, feint = false } = {}) {
+    const reasons = {};
+    if (feint) {
+        reasons.parry = 'Feint: this attack cannot be Evaded.';
+        reasons.dodge = 'Feint: this attack cannot be Evaded.';
+    }
+    if (manual.parry) reasons.parry = reasons.parry ? `${reasons.parry} GM: Parry locked.` : 'GM: Parry is locked for this attack.';
+    if (manual.dodge) reasons.dodge = reasons.dodge ? `${reasons.dodge} GM: Dodge locked.` : 'GM: Dodge is locked for this attack.';
+    return { parry: !!reasons.parry, dodge: !!reasons.dodge, feint: !!feint, manual: { parry: !!manual.parry, dodge: !!manual.dodge }, reasons };
+}
+
+/** The GM toggles a lock on the card: 'parry', 'dodge', 'all' (both) or 'feint' (the attack follows a Feint that the system could not record) */
+export function toggleLock(locks, kind) {
+    const manual = { ...(locks?.manual ?? { parry: false, dodge: false }) };
+    let feint = !!locks?.feint;
+    if (kind === 'parry') manual.parry = !manual.parry;
+    else if (kind === 'dodge') manual.dodge = !manual.dodge;
+    else if (kind === 'all') {
+        const both = manual.parry && manual.dodge;
+        manual.parry = !both;
+        manual.dodge = !both;
+    } else if (kind === 'feint') feint = !feint;
+    return defenceLocks({ manual, feint });
+}
+
+/** Is this answer locked? (the check of the GM side) */
+export const isLocked = (locks, choice) => !!locks && (choice === 'parry' || choice === 'dodge') && !!locks[choice];
 
 /**
  * The result of the comparison of the two tests against the hits of one target.

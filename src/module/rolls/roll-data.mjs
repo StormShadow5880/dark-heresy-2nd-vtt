@@ -8,6 +8,7 @@ import { calculateAmmoAttackBonuses, calculateAmmoInformation } from '../rules/a
 import { calculateWeaponModifiersAttackBonuses, updateWeaponModifiers } from '../rules/weapon-modifiers.mjs';
 import { hitDropdown } from '../rules/hit-locations.mjs';
 import { DarkHeresy } from '../rules/config.mjs';
+import { meleeRulesMode } from '../melee-mode.mjs';
 import { armedStateText, fighterOf, targetArmedState, unarmedAttackMalus } from '../rules/unarmed.mjs';
 import { toFormula } from '../rules/formula.mjs';
 import { summariseModifiers } from '../rules/roll-summary.mjs';
@@ -233,7 +234,7 @@ export class WeaponRollData extends RollData {
         }
         // Unarmed Attack: -20 against a target that wields a Melee or Pistol weapon. Never guessed: an unknown state is chosen in the dialog.
         if (this.weapon.isUnarmedAttack) {
-            this.armedState = targetArmedState(fighterOf(this.targetActor));
+            this.armedState = targetArmedState(fighterOf(this.targetActor), { naturalCountsAsArmed: meleeRulesMode() === 'opposed' });
             this.armedText = armedStateText(this.armedState);
             this.modifiers['unarmed vs armed'] = unarmedAttackMalus(this.armedState, this.armedChoice ?? 'auto');
         } else {

@@ -1,3 +1,5 @@
+import { meleeRulesMode } from '../melee-mode.mjs';
+import { recordFeint } from '../combat/feint.mjs';
 import { playShot } from '../vfx/vfx.mjs';
 import { prettifyDescription } from '../rules/psy-text.mjs';
 import { requestHealingPower } from '../actions/healing-manager.mjs';
@@ -62,6 +64,8 @@ export class ActionData {
             } else {
                 if (this.rollData.targetActor) {
                     this.addEffect('Feint', `The next melee Standard Attack action against that same target during this turn cannot be Evaded!`);
+                    // optional melee rules: the WON Feint is recorded for exactly this target and turn (never assumed, never without a combat)
+                    if (meleeRulesMode() === 'opposed') await recordFeint(this.rollData.sourceActor, this.rollData.targetActor);
                 } else {
                     this.addEffect('Feint', `Compare to targets Weapon Skill check. If the character wins, his next melee Standard Attack action against that same target during this turn cannot be Evaded.`);
                 }

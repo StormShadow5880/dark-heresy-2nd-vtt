@@ -1,3 +1,4 @@
+import { recordStance } from './feint.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { accountKey, accountView, canAfford, chargeAccount, cappedCost, costFromActionText, costFromTypes, costLabel, readAccount, refundLast, shortage } from '../rules/action-account.mjs';
 import { allCombatActions } from '../rules/combat-actions.mjs';
@@ -62,7 +63,10 @@ export async function guardAction(actor, { name, cost, variable = false }) {
     }
     await store(combatant, chargeAccount(account, { name, cost }));
     // actions that change the Reaction of the round
-    if (name === 'Defensive Stance') await giveExtraReaction(actor);
+    if (name === 'Defensive Stance') {
+        await giveExtraReaction(actor);
+        await recordStance(actor);
+    }
     if (name === 'All Out Attack') await giveUpReaction(actor);
     if (variable) ui.notifications.info(`${name} can cost a Half or a Full Action: the Half Action was taken from the account. Use "Take an action" on the sheet for the rest.`);
     return true;

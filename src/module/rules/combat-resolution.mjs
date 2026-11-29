@@ -9,7 +9,7 @@
  */
 import { AssignDamageData } from '../rolls/assign-damage-data.mjs';
 import { fighterOf, parryMalus } from './unarmed.mjs';
-import { attackParryable, compareText, opposedOutcome, parryWeaponModifier, rowMode } from './opposed-melee.mjs';
+import { attackParryable, compareText, defenceLocks, opposedOutcome, parryOptions, rowMode } from './opposed-melee.mjs';
 
 export const DEFENCES = {
     dodge: { label: 'Dodge', icon: 'fa-person-running', skill: 'dodge', meleeOnly: false },
@@ -26,23 +26,30 @@ export function defenceChoices(actor, { melee = false, noDodge = false, attacker
     const fighter = fighterOf(actor);
     for (const [id, def] of Object.entries(DEFENCES)) {
         if (id === 'dodge' && noDodge) continue;
-        // optional melee mode: a defence that is not allowed in this situation is not offered (a forbidden Evasion, a weapon that cannot be parried)
+        // optional melee mode: a defence that is not possible in this situation is not offered (a forbidden Evasion, a weapon that cannot be parried)
         if (opposed && def.skill && (opposed.blocked || (id === 'parry' && !opposed.parryable))) continue;
         if (!def.skill) {
             choices.push({ id, label: def.label, icon: def.icon, target: null });
             continue;
         }
         if (def.meleeOnly && !melee) continue;
-        let target = Number(actor?.skills?.[def.skill]?.current);
-        if (!Number.isFinite(target) || target <= 0) continue;
-        // an unarmed defender who parries an armed attacker: -20 (only when the defender is known to be unarmed)
-        if (id === 'parry') target = Math.max(1, target + parryMalus(fighter, attackerArmed).malus);
-        if (id === 'parry' && opposed) {
-            const w = parryWeaponModifier(fighter?.weapons);
-            if (!w.allowed) continue;
-            target = Math.max(1, target + w.modifier);
+        const base = Number(actor?.skills?.[def.skill]?.current);
+        if (!Number.isFinite(base) || base <= 0) continue;
+        if (id === 'parry') {
+            // an unarmed defender who parries an armed attacker: -20 (only when the defender is known to be unarmed)
+            const malus = parryMalus(fighter, attackerArmed).malus;
+            if (opposed) {
+                // optional mode: the defender parries with a wielded suitable weapon (one: automatic, several: one button per weapon)
+                const parry = parryOptions(fighter);
+                for (const o of parry.options) {
+                    choices.push({ id, weaponId: o.weaponId, weaponName: o.name, label: parry.options.length > 1 ? `Parry (${o.name})` : def.label, icon: def.icon, target: Math.max(1, base + malus + o.modifier) });
+                }
+                continue;
+            }
+            choices.push({ id, label: def.label, icon: def.icon, target: Math.max(1, base + malus) });
+            continue;
         }
-        choices.push({ id, label: def.label, icon: def.icon, target });
+        choices.push({ id, label: def.label, icon: def.icon, target: base });
     }
     return choices;
 }
@@ -217,6 +224,18 @@ export function evasionOutcome({ success, ruleDos, hits, storm = false }) {
     return { prevented, remaining, missed: remaining.length === 0 };
 }
 
+/**
+ * The answer as it is possible NOW (checked when it arrives on the GM side): the weapon may have been put away or changed since the card was made.
+ * Optional mode: the choices are calculated again from the current state of the defender; DH2: the choice of the card (unchanged).
+ * @returns the choice with its current target number, or null when it is not possible any more
+ */
+export function freshChoice(target, entry, choice, weaponId, { forfeited = false } = {}) {
+    const wanted = (c) => c.id === choice && (c.weaponId ?? null) === (weaponId ?? null);
+    if (entry.mode !== 'opposed') return entry.choices.find(wanted) ?? null;
+    const opposed = { parryable: attackParryable((entry.attackerSpecials ?? []).map((name) => ({ name }))).ok, blocked: !!forfeited };
+    return defenceChoices(target, { melee: true, attackerArmed: !!entry.attackerArmed, opposed }).find(wanted) ?? null;
+}
+
 /** Does this answer use a Reaction? Parry and Dodge do, except against a melee attack in the optional melee mode (free defence). */
 export const usesReaction = ({ mode, choice }) => (choice === 'dodge' || choice === 'parry') && mode !== 'opposed';
 
@@ -301,19 +320,24 @@ export function targetNotes({ name, hits, storm = false, area = null }) {
  * One row of the attack card.
  * @param target {{uuid: string, name: string, skills?: object}} the target actor
  */
-export function newTargetEntry({ target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false, meleeMode = 'dh2', attackerSpecials = [], attackRoll = null, blockedReason = '' }) {
+export function newTargetEntry({ target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false, meleeMode = 'dh2', attackerSpecials = [], attackRoll = null, blockedReason = '', feint = false, stance = false }) {
     const parry = melee ? parryMalus(fighterOf(target), attackerArmed) : { malus: 0, note: '' };
     // the mode of THIS row is fixed when the card is made (a later change of the setting does not touch a running card)
     const mode = rowMode({ mode: meleeMode, melee });
     const opposedCtx = mode === 'opposed' ? { parryable: attackParryable(attackerSpecials).ok, blocked: !!blockedReason } : null;
-    const weapon = mode === 'opposed' ? parryWeaponModifier(fighterOf(target)?.weapons) : null;
+    const fighter = mode === 'opposed' ? fighterOf(target) : null;
+    const parry2 = mode === 'opposed' ? parryOptions(fighter) : null;
     const modeNotes = mode === 'opposed'
         ? [
               'Dark Maledictum – Opposed Melee: Parry or Dodge is free (no Reaction) and is compared with the attack; the defender wins a tie.',
               ...(blockedReason ? [blockedReason] : []),
               ...(attackParryable(attackerSpecials).ok ? [] : [attackParryable(attackerSpecials).reason]),
-              ...(weapon?.reason ? [weapon.reason] : []),
-              ...(weapon?.notes ?? []),
+              ...(parry2?.reason ? [parry2.reason] : []),
+              ...(parry2?.options.length === 1 ? parry2.options[0].notes : []),
+              ...(parry2 && parry2.options.length > 1 ? ['Several suitable weapons are wielded: the defender chooses the weapon with which to Parry.'] : []),
+              ...(feint ? ['Feint: this attack follows a successful Feint and cannot be Evaded.'] : []),
+              ...(stance ? ['Defensive Stance of the target: opponents suffer −20 Weapon Skill. If the attack test did not include it, the GM applies it by hand.'] : []),
+              ...(fighter?.talents?.has?.('frenzy') && !fighter?.talents?.has?.('battlerage') ? ['Frenzy: a frenzied character cannot Parry. The system does not track Frenzy: the GM locks Parry if the target is frenzied.'] : []),
           ]
         : [];
     return {
@@ -326,7 +350,11 @@ export function newTargetEntry({ target, hits, melee = false, storm = false, are
         choices: defenceChoices(target, { melee, noDodge: !!area && !area.canDodge, attackerArmed, opposed: opposedCtx }),
         notes: [...targetNotes({ name: target.name, hits, storm, area }), ...(parry.note ? [parry.note] : []), ...modeNotes],
         mode,
+        attackerArmed,
+        attackerSpecials: mode === 'opposed' ? attackerSpecials.map((x) => x.name ?? x) : [],
         attackRoll: mode === 'opposed' ? attackRoll : null,
+        // defences that are locked for THIS attack (Feint, set by the GM); stored with the attack and checked again on the GM side
+        locks: mode === 'opposed' ? defenceLocks({ feint }) : null,
         // Unarmed Specialist: the attacker may re-roll the damage once (an option of the card)
         reroll: reroll ? { available: true } : null,
         state: 'open',
@@ -346,6 +374,9 @@ export function attackCardView(attack) {
         }
         return {
             ...t,
+            choices: (t.choices ?? []).map((c) => ({ ...c, locked: !!(t.locks && (c.id === 'parry' || c.id === 'dodge') && t.locks[c.id]), lockReason: t.locks?.reasons?.[c.id] ?? '' })),
+            gmLockable: t.mode === 'opposed' && !done,
+            lockedNote: t.locks && (t.locks.parry || t.locks.dodge) ? Object.values(t.locks.reasons ?? {}).filter((v, i, a) => a.indexOf(v) === i).join(' ') : '',
             open: !done,
             hitCount: t.hits.length,
             manyHits: t.hits.length > 1,

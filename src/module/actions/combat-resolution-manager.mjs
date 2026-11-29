@@ -12,7 +12,11 @@
  * The rules (what a defence prevents, armour and toughness, distances) are in rules/combat-resolution.mjs.
  */
 import { reactionForfeited, useReactionFor } from '../combat/action-account.mjs';
-import { meleeModeOf } from '../rules/opposed-melee.mjs';
+import { meleeRulesMode } from '../melee-mode.mjs';
+import { consumeFeint, inStance } from '../combat/feint.mjs';
+import { isLocked, toggleLock } from '../rules/opposed-melee.mjs';
+import { fighterOf } from '../rules/unarmed.mjs';
+import { feintAttack } from '../rules/feint.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { damageLines, effectOfRoll, playBlast, playResolution } from '../vfx/vfx.mjs';
 import { toFormula } from '../rules/formula.mjs';
@@ -25,6 +29,7 @@ import {
     blastDodge,
     distanceProblem,
     evasionOutcome,
+    freshChoice,
     resolveRow,
     usesReaction,
     groupHitsByTarget,
@@ -41,15 +46,6 @@ const BLAST = 'blast';
 const BLAST_RESOLVES = 'blastResolves';
 const SOCKET = `system.${SYSTEM_ID}`;
 const CARD = 'systems/dark-heresy-2nd/templates/chat/attack-card-chat.hbs';
-
-/** The melee rules of the world (read when an attack card is made; a card keeps its mode) */
-export const meleeRulesMode = () => {
-    try {
-        return meleeModeOf(game.settings.get(SYSTEM_ID, 'melee-rules'));
-    } catch {
-        return 'dh2';
-    }
-};
 
 export const autoCombatEnabled = () => {
     try {
@@ -117,13 +113,13 @@ const enqueue = (job) => {
 };
 
 /** A button of a target row was clicked on this client */
-async function answerDefence(message, targetUuid, choice) {
-    if (game.user.isGM) return enqueue(() => resolveTarget(message.id, targetUuid, choice, game.user.id));
+async function answerDefence(message, targetUuid, choice, weaponId = null) {
+    if (game.user.isGM) return enqueue(() => resolveTarget(message.id, targetUuid, choice, game.user.id, weaponId));
     if (!game.users.activeGM) {
         ui.notifications.warn('A GM has to be online to resolve the attack.');
         return false;
     }
-    game.socket.emit(SOCKET, { type: 'defence', messageId: message.id, targetUuid, choice, userId: game.user.id });
+    game.socket.emit(SOCKET, { type: 'defence', messageId: message.id, targetUuid, choice, weaponId, userId: game.user.id });
     return true;
 }
 
@@ -131,7 +127,7 @@ async function answerDefence(message, targetUuid, choice) {
 export function registerCombatSocket() {
     game.socket.on(SOCKET, (data) => {
         if (game.users.activeGM?.id !== game.user.id) return;
-        if (data?.type === 'defence') enqueue(() => resolveTarget(data.messageId, data.targetUuid, data.choice, data.userId));
+        if (data?.type === 'defence') enqueue(() => resolveTarget(data.messageId, data.targetUuid, data.choice, data.userId, data.weaponId ?? null));
         else if (data?.type === 'reroll') enqueue(() => rerollTarget(data.messageId, data.targetUuid, data.userId));
     });
 }
@@ -159,6 +155,18 @@ async function rerollTarget(messageId, targetUuid, userId) {
     await message.update({ content: await renderCard(attack), [`flags.${SYSTEM_ID}.${ATTACK}`]: attack });
 }
 
+/** GM: lock or unlock a defence for this attack (Frenzy, surprise, incapacity, a Feint the system could not record). Stored with the attack. */
+async function lockTarget(messageId, targetUuid, kind, userId) {
+    const user = game.users.get(userId);
+    if (!user?.isGM) return ui.notifications.warn('Only a GM can lock a defence.');
+    const message = game.messages.get(messageId);
+    const attack = message?.getFlag(SYSTEM_ID, ATTACK);
+    const entry = attack?.targets.find((t) => t.uuid === targetUuid);
+    if (!entry || entry.state !== 'open' || entry.mode !== 'opposed') return;
+    entry.locks = toggleLock(entry.locks, kind);
+    await message.update({ content: await renderCard(attack), [`flags.${SYSTEM_ID}.${ATTACK}`]: attack });
+}
+
 async function answerReroll(message, targetUuid) {
     if (game.user.isGM) return enqueue(() => rerollTarget(message.id, targetUuid, game.user.id));
     if (!game.users.activeGM) return ui.notifications.warn('A GM has to be online.');
@@ -167,7 +175,7 @@ async function answerReroll(message, targetUuid) {
 }
 
 /** GM client: roll the evasion test, apply the remaining hits, update the card */
-async function resolveTarget(messageId, targetUuid, choice, userId) {
+async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = null) {
     const message = game.messages.get(messageId);
     const attack = message?.getFlag(SYSTEM_ID, ATTACK);
     const entry = attack?.targets.find((t) => t.uuid === targetUuid);
@@ -176,7 +184,9 @@ async function resolveTarget(messageId, targetUuid, choice, userId) {
     if (!target) return ui.notifications.warn('The target of the attack does not exist any more.');
     const user = game.users.get(userId);
     if (!user?.isGM && !target.testUserPermission(user, 'OWNER')) return ui.notifications.warn(`${user?.name ?? 'This user'} may not answer for ${target.name}.`);
-    if (!entry.choices.some((c) => c.id === choice)) return ui.notifications.warn(`${target.name} cannot choose ${choice} here.`);
+    if (!entry.choices.some((c) => c.id === choice && (c.weaponId ?? null) === (weaponId ?? null))) return ui.notifications.warn(`${target.name} cannot choose ${choice} here.`);
+    // a defence the GM locked for this attack (or a Feint) cannot be done, by anybody; Take the Hit stays possible
+    if (entry.mode === 'opposed' && isLocked(entry.locks, choice)) return ui.notifications.warn(entry.locks.reasons?.[choice] ?? 'This defence is locked for this attack.');
 
     let outcome = { prevented: 0, remaining: entry.hits, missed: false };
     let evasion = null;
@@ -189,14 +199,17 @@ async function resolveTarget(messageId, targetUuid, choice, userId) {
             return;
         }
         // the number of the card (a Parry of an unarmed defender against an armed attacker is already reduced by 20)
-        const targetNumber = Number(entry.choices.find((c) => c.id === choice)?.target ?? target.skills?.[choice]?.current);
+        // optional mode: the choice is checked against the CURRENT state (weapon put away, Reaction given up meanwhile) and the number is the current one
+        const current = freshChoice(target, entry, choice, weaponId, { forfeited: reactionForfeited(target) });
+        if (!current) return ui.notifications.warn(`${target.name} cannot ${choice} any more: the situation or the weapon has changed.`);
+        const targetNumber = Number(current.target ?? target.skills?.[choice]?.current);
         if (!Number.isFinite(targetNumber)) return ui.notifications.warn(`${target.name} has no ${choice} value.`);
         const check = await target.rollCheck(targetNumber);
         // the RULE degrees: a plain success is one degree and prevents one hit
         const resolved = resolveRow(entry, choice, check, targetNumber);
         outcome = resolved.outcome;
         if (resolved.compare) entry.compare = resolved.compare;
-        evasion = { label: choice === 'dodge' ? 'Dodge' : 'Parry', roll: check.roll.total, target: targetNumber, success: check.success, degrees: check.ruleDos };
+        evasion = { label: choice === 'dodge' ? 'Dodge' : current.weaponName && entry.choices.filter((c) => c.id === 'parry').length > 1 ? `Parry (${current.weaponName})` : 'Parry', roll: check.roll.total, target: targetNumber, success: check.success, degrees: check.ruleDos };
     }
     const result = outcome.missed ? null : await applyHits(target, outcome.remaining);
 
@@ -228,6 +241,18 @@ export async function bindDefenceMessage(message, html) {
     if (!attack) return;
     html.querySelectorAll('.dh-target.is-open').forEach((row) => {
         const uuid = row.dataset.uuid;
+        // GM lock buttons (optional melee rules): only a GM sees them, the GM client executes
+        const gmBox = row.querySelector('.dh-target__gm');
+        if (gmBox) {
+            if (!game.user.isGM) gmBox.remove();
+            else
+                gmBox.querySelectorAll('.dh-target__lock').forEach((b) =>
+                    b.addEventListener('click', (ev) => {
+                        ev.preventDefault();
+                        enqueue(() => lockTarget(message.id, uuid, b.dataset.lock, game.user.id));
+                    }),
+                );
+        }
         // the attacker (or a GM) may re-roll the damage once (Unarmed Specialist)
         const rerollButton = row.querySelector('.dh-target__reroll');
         if (rerollButton) {
@@ -251,7 +276,7 @@ export async function bindDefenceMessage(message, html) {
             button.addEventListener('click', async (ev) => {
                 ev.preventDefault();
                 buttons.querySelectorAll('button').forEach((b) => (b.disabled = true));
-                const sent = await answerDefence(message, uuid, button.dataset.choice);
+                const sent = await answerDefence(message, uuid, button.dataset.choice, button.dataset.weapon || null);
                 if (sent === false) buttons.querySelectorAll('button').forEach((b) => (b.disabled = false));
             }),
         );
@@ -270,6 +295,11 @@ export async function requestDefence(actionData) {
     const rd = actionData.rollData;
     const hits = actionData.damageData?.hits ?? [];
     const attackItem = rd?.weapon ?? (rd?.hasDamage ? rd?.power : null);
+    // a prepared Feint covers the next melee Standard Attack against that target; it is used up by this attack, whether it hits or not (optional melee rules only)
+    let followsFeint = false;
+    if (autoCombatEnabled() && rd?.targetActor && rd.weapon && feintAttack({ melee: rd.weapon.isMelee, action: rd.action }) && meleeRulesMode() === 'opposed') {
+        followsFeint = await consumeFeint(rd.sourceActor, rd.targetActor);
+    }
     if (!autoCombatEnabled() || !attackItem || !rd.targetActor || !rd.success || !hits.length) return false;
     const kind = automatedAttack(attackItem);
     if (!kind.automated) {
@@ -300,7 +330,10 @@ export async function requestDefence(actionData) {
                 hits,
                 melee: kind.melee,
                 storm,
-                attackerArmed: !!(kind.melee && rd.weapon && !rd.weapon.isUnarmedAttack),
+                // armed: wields a melee weapon; in the optional mode a character with natural weapons counts as armed even for the unarmed attack
+                attackerArmed: !!(kind.melee && rd.weapon && (!rd.weapon.isUnarmedAttack || (meleeRulesMode() === 'opposed' && ['naturalweapons', 'deadlynaturalweapons'].some((n) => fighterOf(rd.sourceActor)?.traits?.has(n))))),
+                feint: followsFeint,
+                stance: kind.melee && rd.weapon && meleeRulesMode() === 'opposed' && inStance(rd.targetActor),
                 reroll: !!rd.weapon?.unarmedProfile?.reroll,
                 // the optional melee rules: only for a melee WEAPON attack (by its real class), the mode is read now and kept on the card
                 meleeMode: kind.melee && rd.weapon ? meleeRulesMode() : 'dh2',

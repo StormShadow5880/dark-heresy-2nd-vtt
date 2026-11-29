@@ -571,3 +571,13 @@
     margin-top: 4px;
     padding-top: 4px;
 }
+
+// GM lock buttons on the attack card (optional melee rules): the active locks are marked
+.dh-target__lock.is-on {
+    outline: 2px solid #e06a62;
+    font-weight: 700;
+}
+.dh-target__choice[disabled] {
+    opacity: 0.45;
+    cursor: not-allowed;
+}

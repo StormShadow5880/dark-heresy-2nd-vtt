@@ -23,8 +23,8 @@ By the real class of the weapon (`isMelee`), never by a display name. Ranged wea
 
 ## Special rules and compatibility
 - **Parry is its own skill:** EP and ranks work as before (the skill value is used).
-- **Weapon qualities (stored texts of the compendium), only in the optional mode:** Balanced +10 (once), Defensive +15, Unbalanced −10 on the Parry number; **Unwieldy** cannot Parry (Parry is not offered, Dodge stays). Applied only when exactly **one** melee weapon is wielded;
-  with several melee weapons nothing is guessed, the card says the GM decides which weapon parries. The DH2 mode does not apply these (unchanged).
+- **Weapon qualities (stored texts of the compendium), only in the optional mode:** Balanced +10, Defensive +15, Unbalanced −10 on the Parry number of the weapon that parries; **Unwieldy** cannot Parry (Parry is not offered, Dodge stays).
+  Several suitable weapons: the defender chooses (see the table below). The DH2 mode does not apply these (unchanged).
 - **Flexible** weapons cannot be Parried (stored text): Parry is not offered against them in the optional mode (Dodge stays).
 - **Unarmed against armed:** the −20 of the Unarmed Attack feature stays (an unarmed defender parrying an armed attacker; a −20 on the attack against an armed target).
 - Defences that are not allowed are not offered, and the answer is checked again on the GM side (a defence that is not on the card is refused). Several clicks and several GM clients: the existing single-application guard of the card (a row that is `done` is never resolved again, the answers
@@ -33,12 +33,30 @@ By the real class of the weapon (`isMelee`), never by a display name. Ranged wea
 - The card shows the mode, both tests, the degrees, the comparison and the remaining hits (`Attack 21 vs 60 (2 degrees) · Parry 14 vs 45 (2 degrees) → defence wins (tie: the defender wins) · 2 of 3 hits parried or dodged, 1 remain`).
 - No character data is changed or migrated.
 
-## Not decided here: GM decisions
-- **Frenzy** ("cannot Parry"), **Surprise / incapacitated defenders**, other conditions: the system has no state for them, so the defence is not blocked automatically; the GM chooses *Take the Hit* for the target.
-- **Talents that grant extra Dodge/Parry per round** or Parry while Frenzied: in the optional mode the defence is free anyway, so these have no counting effect; whether they should still matter is open.
-- **Several wielded melee weapons** (which one parries, which modifier): decided by the GM at the table.
-- **Feint** ("cannot be Evaded") and Defensive Stance / All Out Attack beyond the given-up Reaction: unchanged (text only in the DH2 system).
-- **Natural Weapons** cannot Parry (text only, not enforced).
+## The decisions (optional mode only; the DH2 mode is unchanged)
+
+| Case | Handling | Automatic? |
+|---|---|---|
+| **Frenzy** ("cannot Parry", PG 127) | The system does not track whether a character is frenzied (only the talent exists). A talent Frenzy without *Battle Rage* (PG 123: "can Parry while Frenzied") adds a note to the card; the GM locks Parry for the attack. | GM input |
+| **Surprise, incapacitated, any other state** | The GM locks Parry and/or Dodge (or both) for this one attack with the **Lock Parry / Lock Dodge / Lock all** buttons on the card row (only the GM sees them). Stored with the attack. A locked defence is shown disabled with the reason and is refused on the GM side for everybody (also for a socket message); **Take the Hit stays possible**. | GM input |
+| **Reaction given up** (All Out Attack) | Evasion is not offered and refused (existing state of the combatant). | automatic |
+| **Weapon quality, attacker:** Flexible | Parry is not offered. | automatic |
+| **Weapon quality, defender:** Unwieldy / Balanced / Defensive / Unbalanced | Unwieldy weapons cannot be used to Parry; Balanced +10, Defensive +15, Unbalanced −10 apply to the weapon that parries. | automatic |
+| **Weapon choice** | One suitable wielded melee weapon: used automatically. Several: one **Parry (weapon)** button per weapon, its own modifiers and qualities apply. No weapon: an unarmed Parry (with the −20 against an armed attacker). Dodge needs no weapon. The choice is **checked again** when the answer arrives (weapon put away, quality changed, Reaction given up: refused with a message) and the number is the current one. | automatic |
+| **Natural Weapons / Deadly Natural Weapons** (stored text: "counts as being armed", "cannot Parry with its natural weapons", Deadly gains all benefits) | Count as **armed** for the unarmed-attack rule (−20 against them, −20 for an unarmed defender parrying them), no Parry with the natural weapons themselves; Dodge and Parry with an additionally wielded suitable weapon stay possible. The Unarmed Specialist talent alone is not a trait: unarmed Parry stays. | automatic |
+| **Feint** (PG, action text: "the next melee Standard Attack against that same target during this turn cannot be Evaded") | A Feint that was **won** against a target actor is recorded (combatant flag: target, combat, round, turn) and used up by the next melee Standard Attack against that target (also when that attack fails or is another action: only a melee Standard Attack uses it). That row has both defences locked ("Feint"). Never assumed: without a combat, without the combat module (action account), without a target actor nothing is recorded; the GM marks the attack with **Feint prepared** on the card. | automatic when recorded, else GM input |
+| **Defensive Stance** (action text: extra Reaction, opponents −20 Weapon Skill) | The extra Reaction stays (existing). The system did not and does not apply the −20 to the attack test or the attack ban: the card of a melee attack against a character in Defensive Stance (recorded for the round) says that the GM applies the −20 by hand. | GM input |
+| **Talents with extra Dodge/Parry per round** (*Step Aside*, PG 131) | The system never gave extra attempts. In the optional mode every melee defence is free and one per attack, so nothing is added. Its other effect (more attempts in the DH2 mode / for other reactions) is unchanged. | nothing to do |
+| **Shield Wall** (PG 61 EB: re-roll one failed Evasion to Parry per round) | Not implemented in either mode; stays a manual re-roll at the table, also in the optional mode (a lost Parry is still compared). | GM input |
+| **Counter Attack** (PG 125: Standard Attack after a successful Parry, −20) | Not implemented in either mode. A *successful Parry* in the optional mode is a defence that wins the comparison. | GM input |
+| **Bodyguard** (PG 60 EB), **Deny the Witch**, **Leaping Dodge** | Other situations (interposing, psychic attacks, Spray): unchanged. | unchanged |
+| **Inescapable Attack** (PG 128: −10 per degree of the attack to all Evasion tests) | Not implemented in either mode (it would change the DH2 mode); the GM applies the penalty by hand. | GM input |
+
+The card notes say which of these apply to a row. Records: flags `feint` and `defensiveStance` of the combatant (state flag overview), the locks are part of the attack record.
+
+## Notes
+- The Feint and Defensive Stance records need the combat module (action account) and a started combat (the combatant carries them).
+- The setting is read when a card is made; the locks, the mode and the records belong to the card / combatant, a change of the setting does not touch a running card.
 
 ## Untested in Foundry
-The setting, the card (rows, comparison line, the missing choices), the free defence with a real combat (reaction state of the combatant), the players' answers by socket and a change of the setting while a card is open.
+The setting, the card (rows, comparison line, locked buttons, the GM lock buttons, the weapon buttons), the free defence in a real combat (reaction state), the Feint and Defensive Stance records on a real combatant, the players' answers by socket and a change of the setting while a card is open. No Foundry was available for this work: only the automated tests ran.
