@@ -54,3 +54,89 @@ export function unwieldyBlocksParry(weapons = []) {
     const melee = weapons.filter((w) => w.equipped && String(w.class ?? '').toLowerCase() === 'melee');
     return melee.length > 0 && melee.every((w) => (w.specials ?? []).map(norm).includes('unwieldy'));
 }
+
+/* ---------------------------------------------------------------------------------------------------------------------------
+ * Two-weapon combat (Core Rulebook p. 132 and 228, as given for this feature; the talent texts are the stored ones)
+ *  - two one-handed weapons can be wielded; WITHOUT Two-Weapon Wielder this gives no additional attack
+ *  - WITH Two-Weapon Wielder an allowed Half Action attack is followed by an additional Half Action attack with the other weapon as a FREE action;
+ *    both count as the same Half Action (the action account is charged once)
+ *  - both attack rolls get -20; with Ambidextrous the two-weapon penalty is -10
+ *  - Two-Weapon Master (stored text: "No penalties when fighting with two single handed weapons") ignores the penalty. It does not replace Two-Weapon Wielder:
+ *    the extra attack needs Two-Weapon Wielder. Its prerequisites (Agility 45, Ambidextrous, Two-Weapon Wielder ...) are those of the talent, not checked again here.
+ *  - two melee weapons need Two-Weapon Wielder (Melee), two ranged one-handed weapons (Ranged), a melee and a ranged weapon both specialisations
+ *  - the attack action is chosen separately for each weapon; weapons of the same kind are not required
+ * ------------------------------------------------------------------------------------------------------------------------- */
+
+/** Half Action attacks that are a normal attack with the weapon (type Half, subtype Attack in the action data); Feint, Knock Down, Stun and Grapple have their own tests */
+export const TWO_WEAPON_ACTIONS = ['Standard Attack', 'Semi-Auto Burst', 'Full Auto Burst', 'Swift Attack', 'Lightning Attack'];
+
+export const TWO_WEAPON_PENALTY = -20;
+export const AMBIDEXTROUS_PENALTY = -10;
+
+/**
+ * Can this weapon be wielded in one hand? Melee: without the Two-Handed quality. Ranged: a Pistol (Basic and Heavy weapons are two-handed). The project has no field for the hands.
+ * @param weapon { isMelee, isRanged, class, specials: [name] }
+ */
+export function isOneHanded(weapon) {
+    const specials = (weapon.specials ?? []).map((s) => norm(s.name ?? s));
+    if (weapon.isMelee) return !specials.includes('twohanded');
+    if (weapon.isRanged) return String(weapon.class ?? '').toLowerCase() === 'pistol';
+    return false;
+}
+
+/**
+ * The two-weapon status of a pair of wielded weapons.
+ * @param primary, secondary { id, name, isMelee, isRanged, class, specials }
+ * @param talents parsed talents
+ * @returns {{ allowed: boolean, reasons: string[], penalty: number, penaltyFrom: string }}
+ */
+export function twoWeaponStatus(primary, secondary, talents) {
+    const reasons = [];
+    if (!primary || !secondary) return { allowed: false, reasons: ['a second weapon is needed'], penalty: 0, penaltyFrom: '' };
+    if (primary.id && primary.id === secondary.id) reasons.push('the two weapons must be different');
+    for (const w of [primary, secondary]) if (!isOneHanded(w)) reasons.push(`${w.name} is not a one-handed weapon`);
+    // the specialisations that the two kinds of weapon need
+    const kinds = new Set([primary, secondary].map((w) => (w.isMelee ? 'melee' : 'ranged')));
+    for (const kind of kinds) if (!hasTalent(talents, 'Two-Weapon Wielder', kind)) reasons.push(`needs Two-Weapon Wielder (${kind === 'melee' ? 'Melee' : 'Ranged'})`);
+    let penalty = TWO_WEAPON_PENALTY;
+    let penaltyFrom = 'Two-Weapon Wielder';
+    if (hasTalent(talents, 'Ambidextrous')) {
+        penalty = AMBIDEXTROUS_PENALTY;
+        penaltyFrom = 'Ambidextrous';
+    }
+    if (hasTalent(talents, 'Two-Weapon Master')) {
+        penalty = 0;
+        penaltyFrom = 'Two-Weapon Master';
+    }
+    return { allowed: reasons.length === 0, reasons, penalty, penaltyFrom };
+}
+
+/** Can the action of the first weapon be followed by the free attack? (the first attack has to be an allowed Half Action attack) */
+export const twoWeaponAction = (name) => TWO_WEAPON_ACTIONS.includes(name);
+
+/**
+ * The plan of the second attack from the choices of the dialog.
+ * @param choice { enabled, primaryAction, secondaryAction }
+ */
+export function twoWeaponPlan({ primary, secondary, talents, choice }) {
+    const status = twoWeaponStatus(primary, secondary, talents);
+    const reasons = [...status.reasons];
+    if (!twoWeaponAction(choice?.primaryAction)) reasons.push(`${choice?.primaryAction ?? 'this action'} is not a Half Action attack that can be followed by the free attack`);
+    if (!twoWeaponAction(choice?.secondaryAction)) reasons.push(`${choice?.secondaryAction ?? 'this action'} is not a Half Action attack for the second weapon`);
+    return { enabled: !!choice?.enabled, allowed: reasons.length === 0, reasons, penalty: status.penalty, penaltyFrom: status.penaltyFrom, charges: 1 };
+}
+
+/**
+ * The sequence of the two attacks: the Half Action is charged ONCE, then the first attack, then the free second attack (own roll, own card).
+ * Without Two-Weapon Wielder or when not chosen there is only the first attack.
+ */
+export async function runTwoWeaponSequence({ plan, charge, attackPrimary, attackSecondary }) {
+    if (!(await charge())) return { ok: false, charged: 0, attacks: 0 };
+    await attackPrimary();
+    let attacks = 1;
+    if (plan?.enabled && plan.allowed) {
+        await attackSecondary();
+        attacks = 2;
+    }
+    return { ok: true, charged: 1, attacks };
+}

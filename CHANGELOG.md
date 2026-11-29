@@ -6,6 +6,10 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ## [1.9.0] – Unreleased
 
+### Combat talents
+
+- Swift / Lightning Attack need their talent (world option), weapon restrictions per rule, data-driven talent options in the attack dialog, Inescapable Attack and Killing Strike in both melee modes, two-weapon combat. See `docs/combat-talents.md`.
+
 ### Optional melee rules
 
 - World setting *Melee Combat Rules*: Dark Heresy 2E (default) or *Dark Maledictum – Opposed Melee* (opposed attack/defence, free Parry/Dodge, house rule for several hits). See `docs/opposed-melee.md`.

@@ -1,3 +1,5 @@
+import { runTwoWeaponSequence } from '../rules/combat-talents.mjs';
+import { performSecondWeaponAttack } from '../combat/two-weapon.mjs';
 import { guardCombatAction } from '../combat/action-account.mjs';
 import { DHPromptApplication } from './dh-prompt-base.mjs';
 
@@ -54,9 +56,17 @@ export class WeaponAttackDialog extends DHPromptApplication {
         }
 
         await this.data.finalize();
-        // the attack is taken from the action account of the turn (not for a re-roll with a Fate Point)
-        if (!(await guardCombatAction(this.data.sourceActor, this.data.action))) return;
-        await this.weaponAttackData.performActionAndSendToChat();
+        // Two-Weapon Wielder: the Half Action is charged ONCE, then the attack with the first weapon and the free attack with the second one
+        const plan = this.data.twoWeaponPlan;
+        const secondary = this.data.twoWeaponChoice;
+        const result = await runTwoWeaponSequence({
+            plan,
+            // the attack is taken from the action account of the turn (not for a re-roll with a Fate Point)
+            charge: () => guardCombatAction(this.data.sourceActor, this.data.action),
+            attackPrimary: () => this.weaponAttackData.performActionAndSendToChat(),
+            attackSecondary: () => performSecondWeaponAttack(this.data, { weaponId: secondary.weaponId, action: secondary.action, penalty: plan.penalty }),
+        });
+        if (!result.ok) return;
         await this.close();
     }
 }

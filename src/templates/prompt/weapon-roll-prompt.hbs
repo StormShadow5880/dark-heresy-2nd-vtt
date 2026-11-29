@@ -134,6 +134,33 @@
                             </select>
                         </div>
                     {{/if}}
+                    {{#if this.twoWeaponOptions.length}}
+                        <div class="dh-talents dh-twoweapon">
+                            <label class="dh-talents__row">
+                                <input type="checkbox" data-dtype="Boolean" name="twoWeaponChoice.enabled" {{checked this.twoWeaponChoice.enabled}} />
+                                <span>Two-Weapon Wielder: a free second attack with another weapon (the same Half Action)</span>
+                            </label>
+                            {{#if this.twoWeaponChoice.enabled}}
+                                <div class="dh-field__wrapper">
+                                    <span class="dh-field__span">Second weapon</span>
+                                    <select class="dh-field__input" name="twoWeaponChoice.weaponId">
+                                        {{#each this.twoWeaponOptions as |o|}}<option value="{{o.id}}" {{#if o.selected}}selected{{/if}}>{{o.name}}{{#unless o.allowed}} ({{o.reason}}){{/unless}}</option>{{/each}}
+                                    </select>
+                                </div>
+                                <div class="dh-field__wrapper">
+                                    <span class="dh-field__span">Second attack</span>
+                                    <select class="dh-field__input" name="twoWeaponChoice.action">
+                                        {{#each this.twoWeaponActions as |name|}}<option value="{{name}}" {{#if (eq name @root.twoWeaponChoice.action)}}selected{{/if}}>{{name}}</option>{{/each}}
+                                    </select>
+                                </div>
+                                {{#if this.twoWeaponPlan.allowed}}
+                                    <p class="hint">Both attack rolls: {{this.twoWeaponPlan.penalty}} ({{this.twoWeaponPlan.penaltyFrom}}). Charged once as one Half Action; the second attack has its own roll and card.</p>
+                                {{else}}
+                                    <p class="hint">Not possible: {{#each this.twoWeaponPlan.reasons as |r|}}{{r}}{{#unless @last}}; {{/unless}}{{/each}}</p>
+                                {{/if}}
+                            {{/if}}
+                        </div>
+                    {{/if}}
                     {{#if this.talentOptions.length}}
                         <div class="dh-talents">
                             <span class="dh-field__span">Talents</span>

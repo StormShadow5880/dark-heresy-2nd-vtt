@@ -2,14 +2,16 @@ import { pushStatus } from '../rules/psychic-push.mjs';
 import { rollDifficulties } from '../rules/difficulties.mjs';
 import { aimModifiers } from '../rules/aim.mjs';
 import { calculatePsychicPowerRange, calculateWeaponRange } from '../rules/range.mjs';
-import { calculateCombatActionModifier, updateAvailableCombatActions } from '../rules/combat-actions.mjs';
+import { allCombatActions, calculateCombatActionModifier, updateAvailableCombatActions } from '../rules/combat-actions.mjs';
 import { calculateAttackSpecialAttackBonuses, updateAttackSpecials } from '../rules/attack-specials.mjs';
 import { calculateAmmoAttackBonuses, calculateAmmoInformation } from '../rules/ammo.mjs';
 import { calculateWeaponModifiersAttackBonuses, updateWeaponModifiers } from '../rules/weapon-modifiers.mjs';
 import { hitDropdown } from '../rules/hit-locations.mjs';
 import { DarkHeresy } from '../rules/config.mjs';
+import { TWO_WEAPON_ACTIONS, actionAvailability, twoWeaponPlan, twoWeaponStatus } from '../rules/combat-talents.mjs';
+import { talentGatingEnabled } from '../combat/talent-gating.mjs';
 import { evaluateTalentRules } from '../rules/talent-rules.mjs';
-import { talentsOf, traitSet } from '../rules/talent-query.mjs';
+import { hasTalent, talentsOf, traitSet } from '../rules/talent-query.mjs';
 import { meleeRulesMode } from '../melee-mode.mjs';
 import { armedStateText, fighterOf, targetArmedState, unarmedAttackMalus } from '../rules/unarmed.mjs';
 import { toFormula } from '../rules/formula.mjs';
@@ -219,6 +221,11 @@ export class WeaponRollData extends RollData {
     talentPlan = null;
     talentOptions = [];
     talentAttackKeys = [];
+    /** Two-weapon combat (rules/combat-talents.mjs): the choices of the dialog and the plan */
+    twoWeaponChoice = { enabled: false, weaponId: '', action: 'Standard Attack' };
+    twoWeaponPlan = null;
+    twoWeaponOptions = [];
+    twoWeaponActions = [];
     armedState = 'unknown';
     armedText = '';
 
@@ -273,6 +280,7 @@ export class WeaponRollData extends RollData {
         }
 
         this.evaluateTalents();
+        this.evaluateTwoWeapon();
         await updateWeaponModifiers(this);
         await updateAttackSpecials(this);
         updateAvailableCombatActions(this);
@@ -285,6 +293,47 @@ export class WeaponRollData extends RollData {
         }
         await calculateWeaponRange(this);
         this.updateBaseTarget();
+    }
+
+    /** Two-Weapon Wielder: a free second attack with another wielded weapon (the section of the dialog, the penalty on both attacks) */
+    evaluateTwoWeapon() {
+        const actor = this.sourceActor;
+        delete this.modifiers['two-weapon'];
+        this.twoWeaponPlan = null;
+        this.twoWeaponOptions = [];
+        if (!actor || !this.weapon || this.weapon.isUnarmedAttack) return;
+        const talents = talentsOf(actor.items);
+        if (!hasTalent(talents, 'Two-Weapon Wielder')) return;
+        const describe = (w) => ({
+            id: w.id,
+            name: w.name,
+            isMelee: !!w.isMelee,
+            isRanged: !!w.isRanged,
+            class: w.system?.class,
+            specials: [...(w.items ?? [])].filter((n) => n.type === 'attackSpecial' && (n.system?.enabled || n.system?.equipped)).map((n) => n.name),
+        });
+        const primary = describe(this.weapon);
+        const others = actor.items.filter((i) => i.type === 'weapon' && i.system?.equipped && i.id !== this.weapon.id);
+        this.twoWeaponOptions = others.map((w) => {
+            const status = twoWeaponStatus(primary, describe(w), talents);
+            return { id: w.id, name: w.name, allowed: status.allowed, reason: status.reasons.join(', '), selected: w.id === this.twoWeaponChoice.weaponId };
+        });
+        if (!this.twoWeaponOptions.length) return;
+        if (!this.twoWeaponOptions.some((o) => o.id === this.twoWeaponChoice.weaponId)) this.twoWeaponChoice.weaponId = (this.twoWeaponOptions.find((o) => o.allowed) ?? this.twoWeaponOptions[0]).id;
+        for (const o of this.twoWeaponOptions) o.selected = o.id === this.twoWeaponChoice.weaponId;
+        const second = others.find((w) => w.id === this.twoWeaponChoice.weaponId);
+        const secondary = describe(second);
+        // the actions of the second weapon: Half Action attacks that this weapon and the character can do
+        this.twoWeaponActions = TWO_WEAPON_ACTIONS.filter((name) => {
+            const info = allCombatActions().find((a) => a.name === name);
+            if (!info || !info.subtype.includes(secondary.isRanged ? 'Ranged' : 'Melee')) return false;
+            if (secondary.isRanged && ((name === 'Semi-Auto Burst' && (second.system.rateOfFire?.burst ?? 0) <= 0) || (name === 'Full Auto Burst' && (second.system.rateOfFire?.full ?? 0) <= 0))) return false;
+            return actionAvailability(name, { talents, specials: secondary.specials, gating: talentGatingEnabled() }).ok;
+        });
+        if (!this.twoWeaponActions.includes(this.twoWeaponChoice.action)) this.twoWeaponChoice.action = this.twoWeaponActions[0] ?? 'Standard Attack';
+        this.twoWeaponPlan = twoWeaponPlan({ primary, secondary, talents, choice: { enabled: this.twoWeaponChoice.enabled, primaryAction: this.action, secondaryAction: this.twoWeaponChoice.action } });
+        // both attack rolls carry the two-weapon penalty
+        if (this.twoWeaponPlan.enabled && this.twoWeaponPlan.allowed && this.twoWeaponPlan.penalty) this.modifiers['two-weapon'] = this.twoWeaponPlan.penalty;
     }
 
     /** The combat talents of the character for this weapon, action and target (the named boxes of the dialog and what they do) */
