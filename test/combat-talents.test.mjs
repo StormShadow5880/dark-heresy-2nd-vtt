@@ -151,3 +151,9 @@ test('the second attack does not depend on the result of the first (an attack ca
     await ct.runTwoWeaponSequence({ plan, charge: async () => true, attackPrimary: async () => ({ success: false }), attackSecondary: async () => second++ });
     assert.equal(second, 1);
 });
+
+test('Two-Weapon Master per discipline only removes the penalty for the disciplines it covers', () => {
+    const base = ['Two-Weapon Wielder (Melee, Ranged)'];
+    assert.equal(status(melee('S'), melee('A'), ...base, 'Two-Weapon Master (Melee)').penalty, 0);
+    assert.equal(status(melee('S'), melee('A'), ...base, 'Two-Weapon Master (Ranged)').penalty, 20 * -1 || -20);
+});

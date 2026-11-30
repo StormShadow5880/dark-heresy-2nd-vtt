@@ -62,10 +62,21 @@ export function buildCatalog(actor, { talents = [], powers = [] } = {}, { isGM =
 
     const talentRows = talents.map((t) => {
         const multiple = isMultipleTalent(t.name);
-        // a choice talent is priced with a placeholder choice; the real choice is asked when buying
         const fixedChoices = TALENT_SPECIALISATIONS[t.name] ?? null;
-        const q = talentQuote(actor, t, multiple ? (fixedChoices?.[0] ?? 'choice') : '', undefined, { knownTalents: known });
-        const learned = !multiple && owned.has(String(t.name).trim().toLowerCase());
+        // a talent with a fixed choice list: one quote per choice; the dialog offers only the choices that are not learned yet (and, except for a GM, whose prerequisites are not unmet)
+        let offered = null;
+        let q;
+        if (fixedChoices) {
+            const perChoice = fixedChoices.map((c) => ({ c, q: talentQuote(actor, t, c, undefined, { knownTalents: known }) }));
+            const open = perChoice.filter((x) => !x.q.maxed);
+            const buyable = open.filter((x) => isGM || statusOf(x.q.prerequisiteCheck ?? null) !== 'unmet');
+            offered = (buyable.length ? buyable : open).map((x) => x.c);
+            q = (buyable[0] ?? open[0] ?? perChoice[0]).q;
+        } else {
+            // a choice talent is priced with a placeholder choice; the real choice is asked when buying
+            q = talentQuote(actor, t, multiple ? 'choice' : '', undefined, { knownTalents: known });
+        }
+        const learned = fixedChoices ? offered.length === 0 : !multiple && owned.has(String(t.name).trim().toLowerCase());
         const check = q.prerequisiteCheck ?? null;
         const status = statusOf(check);
         const { canBuy, reason } = multiple ? { canBuy: !learned && Number.isFinite(q.cost) && q.cost <= available && !(status === 'unmet' && !isGM), reason: '' } : buyability(q, available, { isGM });
@@ -83,7 +94,7 @@ export function buildCatalog(actor, { talents = [], powers = [] } = {}, { isGM =
             cost: learned ? null : q.cost,
             tier: Number(q.tier || t.tier) || 0,
             multiple,
-            choices: fixedChoices,
+            choices: offered,
             learned,
             status,
             statusText: STATUS_TEXT[status],

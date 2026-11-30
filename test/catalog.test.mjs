@@ -97,3 +97,18 @@ test('catalog: Two-Weapon Wielder (fixed choices) is priced and buyable', async 
     assert.equal(row.canBuy, true);
     assert.deepEqual(row.choices, ['Melee', 'Ranged']);
 });
+
+test('catalog: learned disciplines are not offered again; Two-Weapon Master needs the Wielder of the same discipline', async () => {
+    const wielder = { id: 'w', name: 'Two-Weapon Wielder', tier: '2', aptitudes: 'Weapon Skill/Ballistic Skill, Finesse', prerequisites: '' };
+    const master = { id: 'm', name: 'Two-Weapon Master', tier: '3', aptitudes: 'Finesse, Offence', prerequisites: 'Two-Weapon Wielder (Melee, Ranged)' };
+    globalThis.game.packs = { get: () => ({ index: [{ name: 'Two-Weapon Wielder' }, { name: 'Two-Weapon Master' }] }) };
+    const actor = makeActor({ talents: ['Two-Weapon Wielder (Melee)'] });
+    actor.system.experience = { total: 9000, used: 0 };
+    const rows = buildCatalog(actor, { talents: [wielder, master] }).tabs.talent;
+    assert.deepEqual(rows.find((r) => r.name === 'Two-Weapon Wielder').choices, ['Ranged'], 'Melee is already learned');
+    assert.deepEqual(rows.find((r) => r.name === 'Two-Weapon Master').choices, ['Melee'], 'only the discipline of the Wielder');
+    actor.items.push({ type: 'talent', name: 'Two-Weapon Wielder (Ranged)' });
+    const r2 = buildCatalog(actor, { talents: [wielder, master] }).tabs.talent.find((r) => r.name === 'Two-Weapon Wielder');
+    assert.equal(r2.learned, true);
+    assert.equal(r2.canBuy, false);
+});

@@ -15,6 +15,7 @@ import {
     IMPLICIT_APTITUDES,
     MULTIPLE_TALENTS,
     NOT_XP_PURCHASABLE,
+    SAME_CHOICE_PREREQUISITE,
     TALENT_SPECIALISATIONS,
     SKILL_APTITUDES,
     SKILL_COSTS,
@@ -178,7 +179,11 @@ export function knownTalentSet() {
 export function talentQuote(actor, talent, choice = '', owned = ownedAptitudes(actor), { knownTalents = null } = {}) {
     const multiple = isMultipleTalent(talent.name);
     const name = multiple && choice ? `${talent.name} (${choice})` : talent.name;
-    const quote = { ...base('talent', talent.name, name), multiple, prerequisites: String(talent.prerequisites ?? '').trim() };
+    let prerequisites = String(talent.prerequisites ?? '').trim();
+    // Two-Weapon Master (Melee) needs Two-Weapon Wielder (Melee): the listed choices of the prerequisite are replaced by the chosen one
+    const sameChoice = SAME_CHOICE_PREREQUISITE[talent.name];
+    if (sameChoice && choice) prerequisites = prerequisites.replace(new RegExp(`${sameChoice}\\s*\\([^)]*\\)`, 'i'), `${sameChoice} (${choice})`);
+    const quote = { ...base('talent', talent.name, name), multiple, prerequisites };
     const tier = Math.floor(num(talent.tier));
     quote.tier = tier;
     Object.assign(quote, matchAptitudes(talent.aptitudes, owned), { fromName: 'Not learned', toName: `Tier ${tier}` });

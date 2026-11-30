@@ -104,7 +104,9 @@ export function twoWeaponStatus(primary, secondary, talents) {
         penalty = AMBIDEXTROUS_PENALTY;
         penaltyFrom = 'Ambidextrous';
     }
-    if (hasTalent(talents, 'Two-Weapon Master')) {
+    // Two-Weapon Master is bought per discipline: it has to cover every kind of weapon of the pair (an old entry without a choice covers all)
+    const masters = talents.filter((t) => t.base === 'twoweaponmaster');
+    if ([...kinds].every((k) => masters.some((t) => t.specs.length === 0 || t.specs.includes(k)))) {
         penalty = 0;
         penaltyFrom = 'Two-Weapon Master';
     }

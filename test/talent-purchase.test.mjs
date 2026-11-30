@@ -233,8 +233,8 @@ test('an old general Two-Weapon Wielder is not read as a specialisation: the GM 
     // the purchase needs the confirmation
     assert.equal(adv.checkPurchase(old, q).ok, false);
     assert.equal(adv.checkPurchase(old, q, { prerequisitesConfirmed: true }).ok, true);
-    // Two-Weapon Master needs both specialisations: the old entry gives "manual", not "met"
-    const master = adv.talentQuote(old, byName['Two-Weapon Master'], '');
+    // Two-Weapon Master (Melee) needs the Wielder of the same discipline: the old entry gives "manual", not "met"
+    const master = adv.talentQuote(old, byName['Two-Weapon Master'], 'Melee');
     assert.notEqual(master.prerequisiteCheck.clauses.find((c) => /Two-Weapon Wielder/.test(c.text ?? c.requirement ?? ''))?.status, 'met');
 });
 
