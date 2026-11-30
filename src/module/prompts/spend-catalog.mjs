@@ -174,7 +174,7 @@ export class SpendCatalog extends HandlebarsApplicationMixin(ApplicationV2) {
                 <p><b>${esc(row.name)}</b> ${row.level ? `<small>(${esc(row.level)})</small>` : ''}</p>
                 <div class="dh-catalog__sum"><span>Cost</span><strong>${row.cost ?? '—'} EP</strong><span>Available</span><strong>${available} EP</strong><span>After the purchase</span><strong>${row.cost != null ? available - row.cost : '—'} EP</strong></div>
                 ${row.check && !row.check.empty ? `<div class="dh-catalog__prereq"><h4>Prerequisites</h4>${prerequisiteHtml(row.check)}</div>` : ''}
-                ${row.multiple ? '<div class="form-group"><label>Choice (e.g. a weapon group, a type)</label><input type="text" name="choice" required /></div>' : ''}
+                ${row.multiple ? (row.choices ? `<div class="form-group"><label>Choice</label><select name="choice">${row.choices.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></div>` : '<div class="form-group"><label>Choice (e.g. a weapon group, a type)</label><input type="text" name="choice" required /></div>') : ''}
                 ${needsConfirm ? '<div class="form-group"><label>I have checked the prerequisites marked "?"</label><input type="checkbox" name="confirmed" /></div>' : ''}
                 ${needsOverride ? '<div class="form-group"><label>GM override: buy although a prerequisite is not met</label><input type="checkbox" name="override" /></div>' : ''}
                 <div class="form-group"><label>Note</label><input type="text" name="note" /></div>

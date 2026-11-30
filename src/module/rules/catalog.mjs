@@ -6,6 +6,7 @@
  *        canBuy, reason, check }
  *   status: 'met' | 'unmet' | 'manual' | 'none'   (prerequisites; 'none' = there are none)
  */
+import { TALENT_SPECIALISATIONS } from './advancement-data.mjs';
 import { availableXp, buildQuotes, isMultipleTalent, knownTalentSet, ownedTalentNames, powerQuote, talentQuote } from './advancement.mjs';
 
 const STATUS_TEXT = { met: 'Prerequisites met', unmet: 'Prerequisites not met', manual: 'Check the prerequisites yourself', none: '' };
@@ -62,7 +63,8 @@ export function buildCatalog(actor, { talents = [], powers = [] } = {}, { isGM =
     const talentRows = talents.map((t) => {
         const multiple = isMultipleTalent(t.name);
         // a choice talent is priced with a placeholder choice; the real choice is asked when buying
-        const q = talentQuote(actor, t, multiple ? 'choice' : '', undefined, { knownTalents: known });
+        const fixedChoices = TALENT_SPECIALISATIONS[t.name] ?? null;
+        const q = talentQuote(actor, t, multiple ? (fixedChoices?.[0] ?? 'choice') : '', undefined, { knownTalents: known });
         const learned = !multiple && owned.has(String(t.name).trim().toLowerCase());
         const check = q.prerequisiteCheck ?? null;
         const status = statusOf(check);
@@ -81,6 +83,7 @@ export function buildCatalog(actor, { talents = [], powers = [] } = {}, { isGM =
             cost: learned ? null : q.cost,
             tier: Number(q.tier || t.tier) || 0,
             multiple,
+            choices: fixedChoices,
             learned,
             status,
             statusText: STATUS_TEXT[status],

@@ -86,3 +86,14 @@ test('buyability and filters', () => {
     assert.ok(filterRows(cat.tabs.talent, { onlyBuyable: true }).every((r) => r.canBuy));
     assert.ok(filterRows(cat.tabs.talent, { onlyBuyable: true }).length < cat.tabs.talent.length);
 });
+
+test('catalog: Two-Weapon Wielder (fixed choices) is priced and buyable', async () => {
+    const { buildCatalog } = await import('../src/module/rules/catalog.mjs');
+    const actor = makeActor({ items: [] });
+    actor.system.experience = { total: 5000, used: 0 };
+    const t = { id: 'x', name: 'Two-Weapon Wielder', tier: '2', aptitudes: 'Weapon Skill/Ballistic Skill, Finesse', prerequisites: '' };
+    const row = buildCatalog(actor, { talents: [t] }).tabs.talent.find((r) => r.name === t.name);
+    assert.ok(Number.isFinite(row.cost));
+    assert.equal(row.canBuy, true);
+    assert.deepEqual(row.choices, ['Melee', 'Ranged']);
+});
