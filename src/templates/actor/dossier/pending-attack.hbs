@@ -1,0 +1,15 @@
+<div class="pending-attack-wrap">
+{{#if pending}}
+<div class="pending-attack {{#unless pending.ok}}is-blocked{{/unless}}">
+    <div class="pending-attack__text">
+        <strong>Second attack ready</strong>
+        <span>{{pending.weapon}} · {{pending.action}} · {{pending.penalty}} ({{pending.penaltyFrom}}) · no further action is charged · expires at the end of the turn</span>
+        {{#unless pending.ok}}<small>Not possible now: {{#each pending.reasons as |r|}}{{r}}{{#unless @last}}; {{/unless}}{{/each}}</small>{{/unless}}
+    </div>
+    <div class="pending-attack__btns">
+        <button type="button" data-action="startSecondAttack" {{#unless pending.ok}}disabled{{/unless}}><i class="fa-solid fa-crosshairs"></i> Attack (target first)</button>
+        <button type="button" data-action="discardSecondAttack"><i class="fa-solid fa-xmark"></i> Discard</button>
+    </div>
+</div>
+{{/if}}
+</div>

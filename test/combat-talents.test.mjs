@@ -129,13 +129,13 @@ test('the plan: the first attack has to be an allowed Half Action attack, the se
 test('the sequence: the Half Action is charged once, two attacks each with their own roll; without the choice or the talent one attack', async () => {
     const run = async (plan, charge = async () => true) => {
         const log = [];
-        const r = await ct.runTwoWeaponSequence({ plan, charge: async () => (log.push('charge'), charge()), attackPrimary: async () => log.push('first'), attackSecondary: async () => log.push('second') });
+        const r = await ct.runTwoWeaponSequence({ plan, charge: async () => (log.push('charge'), charge()), attackPrimary: async () => log.push('first'), deferSecond: async () => log.push('defer') });
         return { r, log };
     };
     const t = talents('Two-Weapon Wielder (Melee)');
     const on = ct.twoWeaponPlan({ primary: melee('S'), secondary: melee('A'), talents: t, choice: { enabled: true, primaryAction: 'Standard Attack', secondaryAction: 'Standard Attack' } });
     const both = await run(on);
-    assert.deepEqual([both.log, both.r.charged, both.r.attacks], [['charge', 'first', 'second'], 1, 2]);
+    assert.deepEqual([both.log, both.r.charged, both.r.attacks], [['charge', 'first', 'defer'], 1, 1]);
     const off = await run({ ...on, enabled: false });
     assert.deepEqual([off.log, off.r.attacks], [['charge', 'first'], 1]);
     const noTalent = await run(ct.twoWeaponPlan({ primary: melee('S'), secondary: melee('A'), talents: talents(), choice: { enabled: true, primaryAction: 'Standard Attack', secondaryAction: 'Standard Attack' } }));
@@ -148,7 +148,7 @@ test('the second attack does not depend on the result of the first (an attack ca
     const t = talents('Two-Weapon Wielder (Melee)');
     const plan = ct.twoWeaponPlan({ primary: melee('S'), secondary: melee('A'), talents: t, choice: { enabled: true, primaryAction: 'Standard Attack', secondaryAction: 'Standard Attack' } });
     let second = 0;
-    await ct.runTwoWeaponSequence({ plan, charge: async () => true, attackPrimary: async () => ({ success: false }), attackSecondary: async () => second++ });
+    await ct.runTwoWeaponSequence({ plan, charge: async () => true, attackPrimary: async () => ({ success: false }), deferSecond: async () => second++ });
     assert.equal(second, 1);
 });
 

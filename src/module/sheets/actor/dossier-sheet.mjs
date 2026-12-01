@@ -1,3 +1,4 @@
+import { discardPending, startSecondAttack } from '../../combat/two-weapon.mjs';
 import { AcolyteSheet } from './acolyte-sheet.mjs';
 import { prettifyDescription } from '../../rules/psy-text.mjs';
 import { SYSTEM_ID } from '../../system-id.mjs';
@@ -85,6 +86,8 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         actions: {
             toggleFavorite: AcolyteDossierSheet.#onToggleFavorite,
             toggleEquipped: AcolyteDossierSheet.#onToggleEquipped,
+            startSecondAttack: AcolyteDossierSheet.#onStartSecondAttack,
+            discardSecondAttack: AcolyteDossierSheet.#onDiscardSecondAttack,
             reloadWeapon: AcolyteDossierSheet.#onReloadWeapon,
             takeAction: AcolyteDossierSheet.#onTakeAction,
             wakeUp: AcolyteDossierSheet.#onWakeUp,
@@ -539,6 +542,14 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         if (index >= 0) favorites.splice(index, 1);
         else favorites.push(id);
         await this.actor.setFlag(SYSTEM_ID, 'favoriteSkills', favorites);
+    }
+
+    static async #onStartSecondAttack() {
+        await startSecondAttack(this.actor);
+    }
+
+    static async #onDiscardSecondAttack() {
+        await discardPending(this.actor);
     }
 
     static async #onToggleEquipped(event, target) {

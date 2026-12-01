@@ -142,6 +142,16 @@ export async function refreshAccountViews() {
     const { renderTemplate } = foundry.applications.handlebars;
     for (const app of foundry.applications.instances.values()) {
         if (!(app.actor && app.options?.classes?.includes('dossier') && app.rendered)) continue;
+        // a pending second attack expires with the turn: the box follows
+        const pendingBox = app.element.querySelector('[data-pending]');
+        if (pendingBox) {
+            const { pendingView } = await import('./two-weapon.mjs');
+            const html = await renderTemplate('systems/dark-heresy-2nd/templates/actor/dossier/pending-attack.hbs', { pending: pendingView(app.actor) });
+            if (pendingBox.dataset.html !== html) {
+                pendingBox.innerHTML = html;
+                pendingBox.dataset.html = html;
+            }
+        }
         const box = app.element.querySelector('[data-account]');
         if (!box) continue;
         const html = await renderTemplate('systems/dark-heresy-2nd/templates/actor/dossier/action-account.hbs', { acct: viewFor(app.actor) });

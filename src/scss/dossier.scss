@@ -3471,3 +3471,19 @@ $boost-colour: #5fc47a;
     select { min-width: 9rem; }
     .hands__note { flex-basis: 100%; opacity: 0.75; }
 }
+
+// The pending second attack of a Two-Weapon Attack
+.application.dossier .pending-attack {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.5rem;
+    border: 1px solid currentColor;
+    border-radius: 4px;
+    .pending-attack__text { display: flex; flex-direction: column; }
+    .pending-attack__btns { display: flex; gap: 0.4rem; }
+    &.is-blocked { opacity: 0.75; }
+}

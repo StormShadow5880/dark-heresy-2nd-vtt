@@ -13,6 +13,7 @@ import { fatigueOrigin, fatigueState } from '../../rules/fatigue.mjs';
 import { hasDescription } from '../../rules/item-description.mjs';
 import { SYSTEM_ID } from '../../system-id.mjs';
 import { handsOfActor } from '../../rules/hands.mjs';
+import { pendingView } from '../../combat/two-weapon.mjs';
 import { SKILL_DESCRIPTIONS } from '../../rules/skill-descriptions.mjs';
 import { buildQuotes, describeQuote, skillQuote } from '../../rules/advancement.mjs';
 import { woundBar } from '../../rules/wounds.mjs';

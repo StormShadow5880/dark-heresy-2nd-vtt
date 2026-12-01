@@ -62,6 +62,11 @@ export function updateAvailableCombatActions(rollData) {
         specials: rollData.attackSpecials ?? [],
         gating: talentGatingEnabled(),
     });
+    // the second attack of a Two-Weapon Attack keeps the action that was chosen for it
+    if (rollData.secondAttack) {
+        for (const o of options) if (o.name !== rollData.secondAttack.action) o.disabled = true;
+        rollData.action = rollData.secondAttack.action;
+    }
     rollData.actionOptions = options;
     rollData.actions = {};
     rollData.combatActionInformation = actions;

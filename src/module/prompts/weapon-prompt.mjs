@@ -1,5 +1,5 @@
 import { runTwoWeaponSequence } from '../rules/combat-talents.mjs';
-import { performSecondWeaponAttack } from '../combat/two-weapon.mjs';
+import { checkPending, claimPending, storePending } from '../combat/two-weapon.mjs';
 import { guardAction, guardCombatAction } from '../combat/action-account.mjs';
 import { DHPromptApplication } from './dh-prompt-base.mjs';
 
@@ -50,21 +50,48 @@ export class WeaponAttackDialog extends DHPromptApplication {
     }
 
     async _rollAttack(event) {
+        // a second click while the attack is made must not make another one
+        if (this._busy) return;
+        this._busy = true;
+        try {
+            await this._performAttack();
+        } finally {
+            this._busy = false;
+        }
+    }
+
+    async _performAttack() {
         if (this.data.fireRate === 0) {
             ui.notifications.warn(`Not enough ammo to perform action. Do you need to reload?`);
             return;
         }
+        const actor = this.data.sourceActor;
+
+        // The second attack of a Two-Weapon Attack: no action is charged, the stored attack is used up (and checked again) first
+        if (this.data.secondAttack) {
+            const stored = this.data.secondAttack;
+            const check = checkPending(actor, stored);
+            if (!check.ok) return ui.notifications.warn(`The second attack is not possible any more: ${check.reasons.join('; ')}.`);
+            if (!(await claimPending(actor, stored.id))) return ui.notifications.warn('This second attack has already been used or has expired.');
+            await this.data.finalize();
+            await this.weaponAttackData.performActionAndSendToChat();
+            await this.close();
+            return;
+        }
 
         await this.data.finalize();
-        // Two-Weapon Wielder: the Half Action is charged ONCE, then the attack with the first weapon and the free attack with the second one
+        // "Attack with both weapons?": the Half Action and the Attack action are charged ONCE; the first attack is made now, the second one is stored
         const plan = this.data.twoWeaponPlan;
         const secondary = this.data.twoWeaponChoice;
+        const firstWeaponId = this.data.weapon?.id;
         const result = await runTwoWeaponSequence({
             plan,
-            // the attack is taken from the action account of the turn (not for a re-roll with a Fate Point)
-            charge: () => (plan?.enabled && plan.allowed ? guardAction(this.data.sourceActor, { name: `Two-Weapon Attack (${this.data.action} + ${secondary.action})`, cost: 1, attack: true }) : guardCombatAction(this.data.sourceActor, this.data.action)),
+            charge: () => (plan?.enabled && plan.allowed ? guardAction(actor, { name: `Two-Weapon Attack (${this.data.action} + ${secondary.action})`, cost: 1, attack: true }) : guardCombatAction(actor, this.data.action)),
             attackPrimary: () => this.weaponAttackData.performActionAndSendToChat(),
-            attackSecondary: () => performSecondWeaponAttack(this.data, { weaponId: secondary.weaponId, action: secondary.action, penalty: plan.penalty }),
+            deferSecond: async () => {
+                await storePending(actor, { firstWeaponId, weaponId: secondary.weaponId, action: secondary.action, plan });
+                ui.notifications.info('Two-Weapon Attack: the second attack is ready in the Combat tab.');
+            },
         });
         if (!result.ok) return;
         await this.close();

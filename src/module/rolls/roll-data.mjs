@@ -224,6 +224,8 @@ export class WeaponRollData extends RollData {
     talentOptions = [];
     talentAttackKeys = [];
     /** Two-weapon combat (rules/combat-talents.mjs): the choices of the dialog and the plan */
+    /** the stored second attack of a Two-Weapon Attack while it is rolled (rules/pending-attack.mjs) */
+    secondAttack = null;
     twoWeaponChoice = { enabled: false, weaponId: '', action: 'Standard Attack' };
     twoWeaponPlan = null;
     twoWeaponOptions = [];
@@ -303,6 +305,11 @@ export class WeaponRollData extends RollData {
         delete this.modifiers['two-weapon'];
         this.twoWeaponPlan = null;
         this.twoWeaponOptions = [];
+        // the second attack: only the penalty of the first one, no further choice
+        if (this.secondAttack) {
+            if (this.secondAttack.penalty) this.modifiers['two-weapon'] = this.secondAttack.penalty;
+            return;
+        }
         if (!actor || !this.weapon || this.weapon.isUnarmedAttack) return;
         const talents = talentsOf(actor.items);
         if (!hasTalent(talents, 'Two-Weapon Wielder')) return;

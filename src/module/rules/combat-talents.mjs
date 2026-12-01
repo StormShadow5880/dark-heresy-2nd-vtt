@@ -129,16 +129,17 @@ export function twoWeaponPlan({ primary, secondary, talents, choice }) {
 }
 
 /**
- * The sequence of the two attacks: the Half Action is charged ONCE, then the first attack, then the free second attack (own roll, own card).
+ * The sequence of a Two-Weapon Attack: the Half Action (and the Attack action of the turn) is charged ONCE, the first attack is made,
+ * then the second attack is only PREPARED (`deferSecond`): it is rolled separately later and costs no further action.
  * Without Two-Weapon Wielder or when not chosen there is only the first attack.
  */
-export async function runTwoWeaponSequence({ plan, charge, attackPrimary, attackSecondary }) {
-    if (!(await charge())) return { ok: false, charged: 0, attacks: 0 };
+export async function runTwoWeaponSequence({ plan, charge, attackPrimary, deferSecond }) {
+    if (!(await charge())) return { ok: false, charged: 0, attacks: 0, pending: false };
     await attackPrimary();
-    let attacks = 1;
+    let pending = false;
     if (plan?.enabled && plan.allowed) {
-        await attackSecondary();
-        attacks = 2;
+        await deferSecond();
+        pending = true;
     }
-    return { ok: true, charged: 1, attacks };
+    return { ok: true, charged: 1, attacks: 1, pending };
 }

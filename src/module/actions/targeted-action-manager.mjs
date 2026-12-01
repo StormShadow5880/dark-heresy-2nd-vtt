@@ -121,7 +121,7 @@ export class TargetedActionManager {
         };
     }
 
-    async performWeaponAttack(source = null, target = null, weapon = null) {
+    async performWeaponAttack(source = null, target = null, weapon = null, { secondAttack = null } = {}) {
         game.dh.log('performWeaponAttack', { source, target, weapon });
         const rollData = this.createSourceAndTargetData(source, target);
         if (!rollData) return;
@@ -145,6 +145,8 @@ export class TargetedActionManager {
         weaponRollData.sourceActor = rollData.actor;
         weaponRollData.targetActor = rollData.target;
         weaponRollData.distance = rollData.distance;
+        // the second attack of a Two-Weapon Attack: its weapon, action and penalty are fixed, no action is charged
+        weaponRollData.secondAttack = secondAttack;
         await prepareWeaponRoll(weaponAttack);
     }
 

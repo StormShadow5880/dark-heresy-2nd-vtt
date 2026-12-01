@@ -41,7 +41,13 @@ Declarative rules, one evaluator. Every rule belongs to a talent the character r
 
 ### Hands and the Attack action (added)
 - **Primary Hand / Off Hand** in the Combat tab (actor flag `hands`). A two-handed weapon occupies both hands (no Off Hand weapon next to it); only equipped weapons count. Two-Weapon Attack uses the weapon of the other hand; a character with no hand chosen keeps the old behaviour (the other equipped weapons are offered).
-- In the attack dialog the section is called **Two-Weapon Attack** (a switch in the dialog, not an entry of the action list: the attack type is chosen per weapon). It is charged as **one Half Action and as the one Attack action of the turn**; the second Half Action stays free for movement or aiming.
+- The attack dialog asks **"Attack with both weapons?"** (a switch; the attack type is chosen per weapon).
+  - **No:** a normal attack with the chosen weapon, no two-weapon penalty, the action and the Attack action are charged as always.
+  - **Yes:** weapons, hands and talents are checked, the penalty (−20 / Ambidextrous −10 / Two-Weapon Master 0) applies to the first attack, and **one Half Action and the Attack action of the turn** are charged **once**. After the first attack the second one is stored as a **pending attack** (actor flag: it is synchronised to all clients and survives a reload) and shown in the Combat tab ("Second attack ready").
+  - **The second attack** is started from the Combat tab with a target chosen then (the normal target rule applies): own roll, own card, own defence and damage, the same penalty, the stored action, **no further action**. Weapon, hands, talents and action are checked again before the roll. The pending attack is **removed before the roll**, so a double click or a second window cannot make another one; a stale id cannot claim a newer pending attack. **Discard** removes it, the first attack stays as it was.
+  - **Expiry:** the pending attack carries the turn key (round:turn) of the combat; when the turn is over it no longer counts and disappears. Without a running combat it does not expire by itself (discard it).
+  - Limit: Foundry has no atomic compare-and-swap for flags; two clients that claim in the very same moment are narrowed by an in-flight guard and the re-read, not excluded completely.
+  - The second attack keeps the action chosen for it; the action list of its dialog is locked to it.
 - **One Attack action per turn** (rule as given for this feature): the action account marks Attack-subtype actions; a second one asks "Do it anyway?" (soft warning like a missing Half Action, never a hard block). Free actions and reactions are not Attack actions of the account.
 - Untested in Foundry: the Hand selects of the Combat tab, the warning dialog.
 
