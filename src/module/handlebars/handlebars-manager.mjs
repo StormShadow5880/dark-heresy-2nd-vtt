@@ -18,6 +18,7 @@ export class HandlebarManager {
             'systems/dark-heresy-2nd/templates/item/partial/codex-check.hbs',
             'systems/dark-heresy-2nd/templates/item/partial/codex-col.hbs',
             'systems/dark-heresy-2nd/templates/actor/dossier/action-account.hbs',
+            'systems/dark-heresy-2nd/templates/actor/dossier/pending-attack.hbs',
             'systems/dark-heresy-2nd/templates/chat/partials/damage-calc.hbs',
             'systems/dark-heresy-2nd/templates/chat/attack-card-chat.hbs',
             'systems/dark-heresy-2nd/templates/chat/healing-card-chat.hbs',

@@ -189,3 +189,11 @@ test('attack card: one message, one row per target, open rows have buttons, answ
     assert.ok(!done.includes('data-choice='));
     assert.match(done, /2 of 2 answered · 6 wounds in total/);
 });
+
+test('every partial used in a dossier template is preloaded', () => {
+    const preload = fs.readFileSync(path.join(path.dirname(new URL(import.meta.url).pathname), '../src/module/handlebars/handlebars-manager.mjs'), 'utf8');
+    for (const f of all) {
+        const text = fs.readFileSync(f, 'utf8');
+        for (const m of text.matchAll(/\{\{>\s*(systems\/dark-heresy-2nd\/templates\/[^\s}]+\.hbs)/g)) assert.ok(preload.includes(m[1]), `${m[1]} is used as a partial but not preloaded`);
+    }
+});
