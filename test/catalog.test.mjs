@@ -112,3 +112,15 @@ test('catalog: learned disciplines are not offered again; Two-Weapon Master need
     assert.equal(r2.learned, true);
     assert.equal(r2.canBuy, false);
 });
+
+test('catalog: the prerequisites of Two-Weapon Master are given per choice', async () => {
+    const master = { id: 'm', name: 'Two-Weapon Master', tier: '3', aptitudes: 'Finesse, Offence', prerequisites: 'Two-Weapon Wielder (Melee, Ranged)' };
+    globalThis.game.packs = { get: () => ({ index: [{ name: 'Two-Weapon Wielder' }, { name: 'Two-Weapon Master' }] }) };
+    const actor = makeActor({ talents: ['Two-Weapon Wielder (Melee)'] });
+    actor.system.experience = { total: 9000, used: 0 };
+    const row = buildCatalog(actor, { talents: [master] }, { isGM: true }).tabs.talent[0];
+    const text = (c) => JSON.stringify(c.clauses.find((x) => /Wielder/.test(x.text)));
+    assert.match(text(row.choiceChecks.Melee), /"status":"met"/);
+    assert.match(text(row.choiceChecks.Ranged), /"status":"unmet"/);
+    assert.match(text(row.choiceChecks.Ranged), /Ranged/);
+});

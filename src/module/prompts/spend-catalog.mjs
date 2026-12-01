@@ -167,13 +167,14 @@ export class SpendCatalog extends HandlebarsApplicationMixin(ApplicationV2) {
         const row = Object.values(this._catalog.tabs).flat().find((r) => r.id === id);
         if (!row) return;
         const available = this._catalog.available;
-        const needsConfirm = row.status === 'manual';
+        const needsConfirm = row.status === 'manual' || Object.values(row.choiceChecks ?? {}).some((c) => c && !c.empty && c.status === 'manual');
+        const prereqBlock = (check) => (check && !check.empty ? `<div class="dh-catalog__prereq"><h4>Prerequisites</h4>${prerequisiteHtml(check)}</div>` : '');
         const needsOverride = row.status === 'unmet' && game.user.isGM;
         const content = `
             <div class="dh-catalog__confirm">
                 <p><b>${esc(row.name)}</b> ${row.level ? `<small>(${esc(row.level)})</small>` : ''}</p>
                 <div class="dh-catalog__sum"><span>Cost</span><strong>${row.cost ?? '—'} EP</strong><span>Available</span><strong>${available} EP</strong><span>After the purchase</span><strong>${row.cost != null ? available - row.cost : '—'} EP</strong></div>
-                ${row.check && !row.check.empty ? `<div class="dh-catalog__prereq"><h4>Prerequisites</h4>${prerequisiteHtml(row.check)}</div>` : ''}
+                <div class="dh-catalog__prereq-box">${prereqBlock(row.check)}</div>
                 ${row.multiple ? (row.choices ? `<div class="form-group"><label>Choice</label><select name="choice">${row.choices.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select></div>` : '<div class="form-group"><label>Choice (e.g. a weapon group, a type)</label><input type="text" name="choice" required /></div>') : ''}
                 ${needsConfirm ? '<div class="form-group"><label>I have checked the prerequisites marked "?"</label><input type="checkbox" name="confirmed" /></div>' : ''}
                 ${needsOverride ? '<div class="form-group"><label>GM override: buy although a prerequisite is not met</label><input type="checkbox" name="override" /></div>' : ''}
@@ -185,6 +186,14 @@ export class SpendCatalog extends HandlebarsApplicationMixin(ApplicationV2) {
             position: { width: 440 },
             content,
             ok: { label: 'Buy', icon: 'fa-solid fa-coins', callback: (ev, button) => new foundry.applications.ux.FormDataExtended(button.form).object },
+            // a choice with its own prerequisites: the list follows the selected choice
+            render: (event, dialog) => {
+                const select = dialog.element.querySelector('select[name=choice]');
+                const box = dialog.element.querySelector('.dh-catalog__prereq-box');
+                if (!select || !box || !row.choiceChecks) return;
+                select.addEventListener('change', () => (box.innerHTML = prereqBlock(row.choiceChecks[select.value] ?? row.check)));
+                box.innerHTML = prereqBlock(row.choiceChecks[select.value] ?? row.check);
+            },
             rejectClose: false,
             modal: false,
         });

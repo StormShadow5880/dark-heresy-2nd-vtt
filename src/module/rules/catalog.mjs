@@ -65,6 +65,7 @@ export function buildCatalog(actor, { talents = [], powers = [] } = {}, { isGM =
         const fixedChoices = TALENT_SPECIALISATIONS[t.name] ?? null;
         // a talent with a fixed choice list: one quote per choice; the dialog offers only the choices that are not learned yet (and, except for a GM, whose prerequisites are not unmet)
         let offered = null;
+        let choiceChecks = null;
         let q;
         if (fixedChoices) {
             const perChoice = fixedChoices.map((c) => ({ c, q: talentQuote(actor, t, c, undefined, { knownTalents: known }) }));
@@ -72,6 +73,8 @@ export function buildCatalog(actor, { talents = [], powers = [] } = {}, { isGM =
             const buyable = open.filter((x) => isGM || statusOf(x.q.prerequisiteCheck ?? null) !== 'unmet');
             offered = (buyable.length ? buyable : open).map((x) => x.c);
             q = (buyable[0] ?? open[0] ?? perChoice[0]).q;
+            // the prerequisites differ per choice (Two-Weapon Master (Melee) needs the Wielder (Melee)): the dialog shows the one of the selected choice
+            choiceChecks = Object.fromEntries(perChoice.map((x) => [x.c, x.q.prerequisiteCheck ?? null]));
         } else {
             // a choice talent is priced with a placeholder choice; the real choice is asked when buying
             q = talentQuote(actor, t, multiple ? 'choice' : '', undefined, { knownTalents: known });
@@ -95,6 +98,7 @@ export function buildCatalog(actor, { talents = [], powers = [] } = {}, { isGM =
             tier: Number(q.tier || t.tier) || 0,
             multiple,
             choices: offered,
+            choiceChecks,
             learned,
             status,
             statusText: STATUS_TEXT[status],
