@@ -138,7 +138,7 @@
                         <div class="dh-talents dh-twoweapon">
                             <label class="dh-talents__row">
                                 <input type="checkbox" data-dtype="Boolean" name="twoWeaponChoice.enabled" {{checked this.twoWeaponChoice.enabled}} />
-                                <span>Two-Weapon Wielder: a free second attack with another weapon (the same Half Action)</span>
+                                <span>Two-Weapon Attack: one attack with each weapon (Primary and Off Hand), as one Half Action and the one Attack action of the turn</span>
                             </label>
                             {{#if this.twoWeaponChoice.enabled}}
                                 <div class="dh-field__wrapper">
@@ -154,7 +154,7 @@
                                     </select>
                                 </div>
                                 {{#if this.twoWeaponPlan.allowed}}
-                                    <p class="hint">Both attack rolls: {{this.twoWeaponPlan.penalty}} ({{this.twoWeaponPlan.penaltyFrom}}). Charged once as one Half Action; the second attack has its own roll and card.</p>
+                                    <p class="hint">Both attack rolls: {{this.twoWeaponPlan.penalty}} ({{this.twoWeaponPlan.penaltyFrom}}). Charged once as one Half Action and as the Attack action of this turn; the second attack has its own roll and card.</p>
                                 {{else}}
                                     <p class="hint">Not possible: {{#each this.twoWeaponPlan.reasons as |r|}}{{r}}{{#unless @last}}; {{/unless}}{{/each}}</p>
                                 {{/if}}

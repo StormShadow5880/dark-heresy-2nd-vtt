@@ -1,6 +1,6 @@
 import { runTwoWeaponSequence } from '../rules/combat-talents.mjs';
 import { performSecondWeaponAttack } from '../combat/two-weapon.mjs';
-import { guardCombatAction } from '../combat/action-account.mjs';
+import { guardAction, guardCombatAction } from '../combat/action-account.mjs';
 import { DHPromptApplication } from './dh-prompt-base.mjs';
 
 export class WeaponAttackDialog extends DHPromptApplication {
@@ -62,7 +62,7 @@ export class WeaponAttackDialog extends DHPromptApplication {
         const result = await runTwoWeaponSequence({
             plan,
             // the attack is taken from the action account of the turn (not for a re-roll with a Fate Point)
-            charge: () => guardCombatAction(this.data.sourceActor, this.data.action),
+            charge: () => (plan?.enabled && plan.allowed ? guardAction(this.data.sourceActor, { name: `Two-Weapon Attack (${this.data.action} + ${secondary.action})`, cost: 1, attack: true }) : guardCombatAction(this.data.sourceActor, this.data.action)),
             attackPrimary: () => this.weaponAttackData.performActionAndSendToChat(),
             attackSecondary: () => performSecondWeaponAttack(this.data, { weaponId: secondary.weaponId, action: secondary.action, penalty: plan.penalty }),
         });

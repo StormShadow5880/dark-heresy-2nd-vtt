@@ -4,6 +4,21 @@
         <h2 class="panel__title">Equipped Weapons
             <button type="button" class="icon-btn item-create" data-type="weapon" data-tooltip="New weapon"><i class="fa-solid fa-plus"></i></button>
         </h2>
+        <div class="hands" data-tooltip="Which weapon is held in which hand. A two-handed weapon occupies both hands. Two-Weapon Attack uses the weapons of both hands.">
+            <label>Primary Hand
+                <select name="flags.dark-heresy-2nd.hands.primary">
+                    <option value="">—</option>
+                    {{#each dossier.hands.options as |o|}}<option value="{{o.id}}" {{#if (eq o.id @root.dossier.hands.primary)}}selected{{/if}}>{{o.name}}</option>{{/each}}
+                </select>
+            </label>
+            <label>Off Hand
+                <select name="flags.dark-heresy-2nd.hands.off">
+                    <option value="">—</option>
+                    {{#each dossier.hands.options as |o|}}<option value="{{o.id}}" {{#if (eq o.id @root.dossier.hands.off)}}selected{{/if}}>{{o.name}}</option>{{/each}}
+                </select>
+            </label>
+            {{#each dossier.hands.notes as |n|}}<small class="hands__note">{{n}}</small>{{/each}}
+        </div>
         <table class="wtable wtable--full">
             <thead>
                 <tr><th>Weapon</th><th>Damage</th><th>Pen</th><th>Range</th><th>RoF</th><th>Clip</th><th>Reload</th><th>Special</th><th></th></tr>

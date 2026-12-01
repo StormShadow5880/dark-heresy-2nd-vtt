@@ -3459,3 +3459,15 @@ $boost-colour: #5fc47a;
         }
     }
 }
+
+// Primary Hand / Off Hand of the combat tab
+.application.dossier .hands {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+    label { display: flex; align-items: center; gap: 0.4rem; }
+    select { min-width: 9rem; }
+    .hands__note { flex-basis: 100%; opacity: 0.75; }
+}

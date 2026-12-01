@@ -12,6 +12,7 @@ import { prettifyDescription, prettyRange } from '../../rules/psy-text.mjs';
 import { fatigueOrigin, fatigueState } from '../../rules/fatigue.mjs';
 import { hasDescription } from '../../rules/item-description.mjs';
 import { SYSTEM_ID } from '../../system-id.mjs';
+import { handsOfActor } from '../../rules/hands.mjs';
 import { SKILL_DESCRIPTIONS } from '../../rules/skill-descriptions.mjs';
 import { buildQuotes, describeQuote, skillQuote } from '../../rules/advancement.mjs';
 import { woundBar } from '../../rules/wounds.mjs';
@@ -716,4 +717,11 @@ export function buildOverview(actor, dossier, effects = []) {
         traits: names(dossier.traits ?? [], 6),
         hasEffects: effects.length > 0 || !!dossier.psychic?.sustainedPowers?.length,
     };
+}
+
+/** Primary Hand / Off Hand: the choices and why a choice does not count (two-handed weapons occupy both hands) */
+export function buildHands(actor, weapons) {
+    const h = handsOfActor(actor, SYSTEM_ID);
+    const options = weapons.filter((w) => w.equipped && !w.innate).map((w) => ({ id: w.id, name: w.name }));
+    return { primary: h.stored.primary ?? '', off: h.stored.off ?? '', options, notes: h.notes };
 }

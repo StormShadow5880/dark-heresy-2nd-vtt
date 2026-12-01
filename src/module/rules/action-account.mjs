@@ -62,11 +62,15 @@ export function canAfford(account, cost, size = ACCOUNT_SIZE) {
 }
 
 /** The account after paying for an action (a new object; it may become negative when the player insists) */
-export function chargeAccount(account, { name, cost }, size = ACCOUNT_SIZE) {
+export function chargeAccount(account, { name, cost, attack = false }, size = ACCOUNT_SIZE) {
     const paid = cappedCost(cost, size);
-    if (paid <= 0) return { ...account, log: [...account.log, { name, cost: 0 }] };
-    return { ...account, spent: account.spent + paid, log: [...account.log, { name, cost: paid }] };
+    const entry = attack ? { name, cost: paid, attack: true } : { name, cost: paid };
+    if (paid <= 0) return { ...account, log: [...account.log, { ...entry, cost: 0 }] };
+    return { ...account, spent: account.spent + paid, log: [...account.log, entry] };
 }
+
+/** DH2: normally only ONE action with the subtype Attack per turn (Two-Weapon Wielder is one Attack with a free second attack) */
+export const attackUsed = (account) => (account?.log ?? []).some((l) => l.attack);
 
 /** Takes the last entry back (and gives its cost back) */
 export function refundLast(account) {

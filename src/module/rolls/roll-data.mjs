@@ -8,6 +8,8 @@ import { calculateAmmoAttackBonuses, calculateAmmoInformation } from '../rules/a
 import { calculateWeaponModifiersAttackBonuses, updateWeaponModifiers } from '../rules/weapon-modifiers.mjs';
 import { hitDropdown } from '../rules/hit-locations.mjs';
 import { DarkHeresy } from '../rules/config.mjs';
+import { describeWeapon, handsOfActor, otherHand } from '../rules/hands.mjs';
+import { SYSTEM_ID } from '../system-id.mjs';
 import { TWO_WEAPON_ACTIONS, actionAvailability, twoWeaponPlan, twoWeaponStatus } from '../rules/combat-talents.mjs';
 import { talentGatingEnabled } from '../combat/talent-gating.mjs';
 import { evaluateTalentRules } from '../rules/talent-rules.mjs';
@@ -304,16 +306,13 @@ export class WeaponRollData extends RollData {
         if (!actor || !this.weapon || this.weapon.isUnarmedAttack) return;
         const talents = talentsOf(actor.items);
         if (!hasTalent(talents, 'Two-Weapon Wielder')) return;
-        const describe = (w) => ({
-            id: w.id,
-            name: w.name,
-            isMelee: !!w.isMelee,
-            isRanged: !!w.isRanged,
-            class: w.system?.class,
-            specials: [...(w.items ?? [])].filter((n) => n.type === 'attackSpecial' && (n.system?.enabled || n.system?.equipped)).map((n) => n.name),
-        });
+        const describe = describeWeapon;
         const primary = describe(this.weapon);
-        const others = actor.items.filter((i) => i.type === 'weapon' && i.system?.equipped && i.id !== this.weapon.id);
+        // Primary Hand / Off Hand of the Combat tab: the second weapon is the one in the other hand. Without any hand chosen, the other equipped weapons are offered (older characters).
+        const hands = handsOfActor(actor, SYSTEM_ID);
+        const handsChosen = !!(hands.stored.primary || hands.stored.off);
+        const partner = otherHand(hands, this.weapon.id);
+        const others = handsChosen ? (partner ? [actor.items.get(partner)].filter(Boolean) : []) : actor.items.filter((i) => i.type === 'weapon' && i.system?.equipped && i.id !== this.weapon.id);
         this.twoWeaponOptions = others.map((w) => {
             const status = twoWeaponStatus(primary, describe(w), talents);
             return { id: w.id, name: w.name, allowed: status.allowed, reason: status.reasons.join(', '), selected: w.id === this.twoWeaponChoice.weaponId };

@@ -39,6 +39,12 @@ Declarative rules, one evaluator. Every rule belongs to a talent the character r
 - The free attack carries only the two-weapon penalty: no other modifier of the first attack is copied and none is invented.
 - Not done: the unarmed attack is not a weapon for this; no rule for an off-hand penalty beyond the above exists in the data.
 
+### Hands and the Attack action (added)
+- **Primary Hand / Off Hand** in the Combat tab (actor flag `hands`). A two-handed weapon occupies both hands (no Off Hand weapon next to it); only equipped weapons count. Two-Weapon Attack uses the weapon of the other hand; a character with no hand chosen keeps the old behaviour (the other equipped weapons are offered).
+- In the attack dialog the section is called **Two-Weapon Attack** (a switch in the dialog, not an entry of the action list: the attack type is chosen per weapon). It is charged as **one Half Action and as the one Attack action of the turn**; the second Half Action stays free for movement or aiming.
+- **One Attack action per turn** (rule as given for this feature): the action account marks Attack-subtype actions; a second one asks "Do it anyway?" (soft warning like a missing Half Action, never a hard block). Free actions and reactions are not Attack actions of the account.
+- Untested in Foundry: the Hand selects of the Combat tab, the warning dialog.
+
 ## 4. The optional melee mode: the open rule decision (isolated)
 The translation of the Imperium Maledictum comparison to DH2 degrees and the number of hits of a failed Swift / Lightning Attack are **not decided by the owner of the project**. The code contains these assumptions, all in one place each, so that they can be changed or replaced:
 - `testLevel` and `opposedOutcome` in `rules/opposed-melee.mjs`: the signed level (tens of the target minus tens of the roll, 01 at least 0, 100 at most −1), the tie goes to the defender, a defence that wins prevents at least one hit.

@@ -1,6 +1,6 @@
 import { recordStance } from './feint.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
-import { accountKey, accountView, canAfford, chargeAccount, cappedCost, costFromActionText, costFromTypes, costLabel, readAccount, refundLast, shortage } from '../rules/action-account.mjs';
+import { accountKey, accountView, attackUsed, canAfford, chargeAccount, cappedCost, costFromActionText, costFromTypes, costLabel, readAccount, refundLast, shortage } from '../rules/action-account.mjs';
 import { allCombatActions } from '../rules/combat-actions.mjs';
 
 const FLAG = 'actionAccount';
@@ -46,22 +46,26 @@ export async function spendAction(actor, { name, cost }) {
  * Before an action is rolled: it is taken from the account. When it does not fit, the player is asked whether to do it anyway.
  * @returns {Promise<boolean>} false when the action should not be made
  */
-export async function guardAction(actor, { name, cost, variable = false }) {
+export async function guardAction(actor, { name, cost, variable = false, attack = false }) {
     const combatant = activeCombatantFor(actor);
     // not the turn of this actor (reaction, delayed action), a free action or something that cannot be calculated: no check
     if (!combatant || cost === null || cost === undefined) return true;
     const account = accountOf(combatant);
-    if (cost > 0 && !canAfford(account, cost)) {
+    const problems = [];
+    if (cost > 0 && !canAfford(account, cost)) problems.push(shortage(account, name, cost));
+    // DH2: only one Attack action per turn (the player may insist, e.g. for a talent or a house rule the system does not know)
+    if (attack && attackUsed(account)) problems.push(`${name} is an Attack action, but this turn already contains one. Normally only one Attack action is allowed per turn.`);
+    if (problems.length) {
         const ok = await foundry.applications.api.DialogV2.confirm({
             classes: ['dh-ui', 'dh-dialog'],
             window: { title: 'Not enough actions' },
-            content: `<p>${foundry.utils.escapeHTML(shortage(account, name, cost))}</p><p>Do it anyway?</p>`,
+            content: `${problems.map((p) => `<p>${foundry.utils.escapeHTML(p)}</p>`).join('')}<p>Do it anyway?</p>`,
             rejectClose: false,
             modal: false,
         });
         if (ok !== true) return false;
     }
-    await store(combatant, chargeAccount(account, { name, cost }));
+    await store(combatant, chargeAccount(account, { name, cost, attack }));
     // actions that change the Reaction of the round
     if (name === 'Defensive Stance') {
         await giveExtraReaction(actor);
@@ -80,7 +84,8 @@ export function combatActionCost(name) {
 
 export async function guardCombatAction(actor, actionName) {
     const { cost, variable } = combatActionCost(actionName);
-    return guardAction(actor, { name: actionName, cost, variable });
+    const info = allCombatActions().find((a) => a.name === actionName);
+    return guardAction(actor, { name: actionName, cost, variable, attack: !!info?.subtype?.includes('Attack') });
 }
 
 export async function guardPower(actor, power) {
