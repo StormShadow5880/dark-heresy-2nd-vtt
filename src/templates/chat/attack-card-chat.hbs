@@ -16,14 +16,6 @@
                 {{#each t.notes as |n|}}<p class="dh-note">{{n}}</p>{{/each}}
                 {{#if t.reroll.available}}<p class="dh-card__foot dh-card__foot--center"><button type="button" class="dh-btn dh-target__reroll" data-tooltip="Unarmed Specialist: roll the damage again, the new result counts. Once."><i class="fa-solid fa-dice"></i><span>Re-roll damage</span></button></p>{{/if}}
                 {{#if t.lockedNote}}<p class="dh-note dh-note--alert">{{t.lockedNote}}</p>{{/if}}
-                {{#if t.gmLockable}}
-                    <p class="dh-card__foot dh-card__foot--center dh-target__gm" data-tooltip="Only the GM sees this. Locked defences cannot be done for this attack; Take the Hit stays possible.">
-                        <button type="button" class="dh-btn dh-target__lock {{#if t.locks.manual.parry}}is-on{{/if}}" data-lock="parry"><span>Lock Parry</span></button>
-                        <button type="button" class="dh-btn dh-target__lock {{#if t.locks.manual.dodge}}is-on{{/if}}" data-lock="dodge"><span>Lock Dodge</span></button>
-                        <button type="button" class="dh-btn dh-target__lock" data-lock="all"><span>Lock all</span></button>
-                        <button type="button" class="dh-btn dh-target__lock {{#if t.locks.feint}}is-on{{/if}}" data-lock="feint" data-tooltip="The attack follows a successful Feint (cannot be Evaded)"><span>Feint prepared</span></button>
-                    </p>
-                {{/if}}
                 <footer class="dh-card__foot dh-card__foot--center dh-target__buttons">
                     {{#each t.choices as |c|}}
                         <button type="button" class="dh-btn dh-target__choice" data-choice="{{c.id}}" data-weapon="{{c.weaponId}}" {{#if c.locked}}disabled data-tooltip="{{c.lockReason}}"{{/if}}>

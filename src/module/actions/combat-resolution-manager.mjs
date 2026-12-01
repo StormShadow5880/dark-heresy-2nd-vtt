@@ -191,7 +191,8 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
     // a defence the GM locked for this attack (or a Feint) cannot be done, by anybody; Take the Hit stays possible
     if (entry.mode === 'opposed' && isLocked(entry.locks, choice)) return ui.notifications.warn(entry.locks.reasons?.[choice] ?? 'This defence is locked for this attack.');
 
-    let outcome = resolveRow(entry, choice, null, null).outcome;
+    // Take the Hit is settled here; a Dodge or Parry gets its outcome from the evasion test below
+    let outcome = choice === 'dodge' || choice === 'parry' ? null : resolveRow(entry, choice, null, null).outcome;
     let evasion = null;
     if (choice === 'dodge' || choice === 'parry') {
         if (!usesReaction({ mode: entry.mode, choice })) {
