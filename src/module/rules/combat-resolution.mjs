@@ -385,12 +385,20 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
  * @param t the row as stored (state 'done' with `result.hits`), attack the stored attack (weaponName, degrees)
  */
 export function resultStory(t, attack) {
-    const hits = t.state === 'done' && !t.outcome?.missed ? t.result?.hits ?? [] : [];
-    if (!hits.length) return { hitLine: '', hitRows: [], listHits: false, showCalc: false };
+    const empty = { verdict: '', verdictText: '', hitLine: '', woundsText: '', critText: '', notices: [], hitRows: [], listHits: false, showCalc: false, attackText: '' };
+    if (t.state !== 'done') return empty;
+    const hits = !t.outcome?.missed ? t.result?.hits ?? [] : [];
+    const attackText = Number(attack?.degrees) > 0 ? `Attack: ${plural(Number(attack.degrees), 'degree')} of success` : '';
+    if (!hits.length) {
+        // nothing came through: told by who stopped the attack
+        const defended = t.evasion?.success || t.compare?.winner === 'defender';
+        const label = t.evasion?.label ?? '';
+        const verdict = defended ? (/parry/i.test(label) ? 'parried' : 'dodged') : 'missed';
+        return { ...empty, verdict, verdictText: { parried: 'Parried', dodged: 'Dodged', missed: 'Missed' }[verdict], attackText };
+    }
     const counts = new Map();
     for (const h of hits) counts.set(h.location ?? 'Body', (counts.get(h.location ?? 'Body') ?? 0) + 1);
     const where = [...counts].map(([loc, n]) => (n > 1 ? `${loc} ×${n}` : loc)).join(', ');
-    const degrees = Number(attack?.degrees) > 0 ? ` (+${plural(Number(attack.degrees), 'degree')} of success)` : '';
     const hitRows = hits.map((h, i) => {
         const absorbed = Number(h.reduction) || 0;
         const taken = Math.max(0, Number(h.reducedDamage) || 0);
@@ -403,12 +411,28 @@ export function resultStory(t, attack) {
             calc: `${h.rawDamage} ${h.damageType} − ${absorbed} absorbed (armour ${Number(h.usableArmour) || 0}${pen > 0 ? `, after Pen ${pen}` : ''} + TB ${Number(h.toughnessBonus) || 0}) = ${taken} → ${wounds}`,
         };
     });
-    const none = hits.every((h) => !(Number(h.wounds) > 0) && !(Number(h.critical) > 0));
+    const wounds = hits.reduce((a, h) => a + (Number(h.wounds) || 0), 0);
+    const critical = hits.reduce((a, h) => a + (Number(h.critical) || 0), 0);
+    const none = wounds === 0 && critical === 0;
+    // what was special: Righteous Fury and critical effects stay visible, also when the wounds are 0; fatigue from the hits
+    const notices = [];
+    hits.forEach((h) => {
+        for (const f of h.fury ?? []) notices.push({ title: 'Righteous Fury', text: f });
+        if (h.criticalEffect) notices.push({ title: 'Critical', text: h.criticalEffect });
+    });
+    const fatigue = hits.reduce((a, h) => a + (Number(h.fatigue) || 0), 0);
+    if (fatigue > 0) notices.push({ title: 'Fatigue', text: `+${fatigue} Fatigue` });
     return {
-        hitLine: `${attack?.weaponName ?? 'The attack'} hits ${counts.size === 1 && hits.length === 1 ? `the ${where}` : `${plural(hits.length, 'time')}: ${where}`}${degrees}`,
+        verdict: none ? 'held' : 'hit',
+        verdictText: none ? 'Armour held' : 'Hit',
+        hitLine: `${attack?.weaponName ?? 'The attack'} hits ${counts.size === 1 && hits.length === 1 ? `the ${where}` : `${plural(hits.length, 'time')}: ${where}`}`,
+        woundsText: none ? 'No wounds' : `−${plural(wounds, 'wound')}`,
+        critText: critical > 0 ? `+${critical} critical` : '',
+        notices,
         hitRows,
         listHits: hits.length > 1,
         showCalc: none,
+        attackText,
     };
 }
 
@@ -436,7 +460,7 @@ export function attackCardView(attack) {
             partial: verdict === 'partial',
             tookHit: done && !ev,
             evasionText: ev ? `${ev.label} ${ev.roll} vs ${ev.target}${ev.success ? ` – ${ev.degrees} degree${ev.degrees > 1 ? 's' : ''} of success` : ev.failedBy > 0 ? ` – failed by ${ev.failedBy} degree${ev.failedBy > 1 ? 's' : ''}` : ' – failed'}` : '',
-            ...resultStory(t, attack),
+            story: resultStory(t, attack),
             preventedText: done && t.outcome?.prevented > 0 ? `${t.outcome.prevented} of ${t.hits.length} hit${t.hits.length > 1 ? 's' : ''} prevented` : '',
             damage: t.result?.damage ?? 0,
             critical: t.result?.critical ?? 0,

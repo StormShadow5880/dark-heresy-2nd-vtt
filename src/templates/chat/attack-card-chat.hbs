@@ -25,21 +25,30 @@
                 </footer>
                 <p class="dh-detail-line dh-target__wait"></p>
             {{else}}
-                {{#if t.opposedMelee}}<p class="dh-note">Dark Maledictum – Opposed Melee{{#if t.compareText}}: {{t.compareText}}{{else}}: Take the Hit, the attack stands.{{/if}}</p>{{/if}}
-                {{#if t.hitLine}}<p class="dh-detail-line dh-target__hitline">{{t.hitLine}}</p>{{/if}}
-                {{#if t.listHits}}<ul class="dh-target__hitrows">{{#each t.hitRows as |r|}}<li><b>{{r.n}}</b> {{r.line}}</li>{{/each}}</ul>{{/if}}
-                {{#if t.showCalc}}<ul class="dh-target__hitrows dh-target__why">{{#each t.hitRows as |r|}}<li>{{r.calc}}</li>{{/each}}</ul>{{/if}}
-                <p class="dh-detail-line">
-                    {{#if t.tookHit}}Took the hit.{{else}}{{t.evasionText}}{{#if t.preventedText}} · {{t.preventedText}}{{/if}}{{/if}}
-                    {{#if t.missed}} <b>The attack missed.</b>{{else}} <b>{{t.damage}} wounds</b>{{#if t.critical}} + <span class="warn">{{t.critical}} critical</span>{{/if}} · {{t.result.wounds}} / {{t.maxWounds}}{{/if}}
-                </p>
+                <div class="dh-verdict dh-verdict--{{t.story.verdict}}">
+                    <strong class="dh-verdict__word">{{t.story.verdictText}}</strong>
+                    {{#if t.story.hitLine}}<span class="dh-verdict__where">{{t.story.hitLine}}</span>{{/if}}
+                </div>
+                {{#if t.story.woundsText}}
+                    <div class="dh-woundsbig">
+                        <b>{{t.story.woundsText}}</b>{{#if t.story.critText}} <span class="warn">{{t.story.critText}}</span>{{/if}}
+                        <small>{{t.result.wounds}} / {{t.maxWounds}} wounds left</small>
+                    </div>
+                {{/if}}
+                {{#if t.story.listHits}}<ul class="dh-target__hitrows">{{#each t.story.hitRows as |r|}}<li><b>{{r.n}}</b> {{r.line}}</li>{{/each}}</ul>{{/if}}
+                {{#if t.story.showCalc}}<ul class="dh-target__hitrows dh-target__why">{{#each t.story.hitRows as |r|}}<li>{{r.calc}}</li>{{/each}}</ul>{{/if}}
+                {{#each t.story.notices as |n|}}<p class="dh-note dh-note--alert"><b>{{n.title}}</b> – {{n.text}}</p>{{/each}}
+                <details class="dh-target__details">
+                    <summary>Attack &amp; defence</summary>
+                    {{#if t.story.attackText}}<p class="dh-detail-line">{{t.story.attackText}}</p>{{/if}}
+                    {{#if t.opposedMelee}}<p class="dh-note">Dark Maledictum – Opposed Melee{{#if t.compareText}}: {{t.compareText}}{{else}}: Take the Hit, the attack stands.{{/if}}</p>{{/if}}
+                    <p class="dh-detail-line">{{#if t.tookHit}}Took the hit.{{else}}{{t.evasionText}}{{#if t.preventedText}} · {{t.preventedText}}{{/if}}{{/if}}</p>
+                </details>
                 {{#unless t.missed}}
                     <details class="dh-target__details">
                         <summary>Damage calculation</summary>
                         {{#each t.result.hits as |h|}}
                             {{> "systems/dark-heresy-2nd/templates/chat/partials/damage-calc.hbs" h}}
-                            {{#if h.criticalEffect}}<p class="dh-note dh-note--alert">{{h.criticalEffect}}</p>{{/if}}
-                            {{#each h.fury as |f|}}<p class="dh-note dh-note--alert"><b>Righteous Fury</b> – {{f}}</p>{{/each}}
                         {{/each}}
                     </details>
                 {{/unless}}

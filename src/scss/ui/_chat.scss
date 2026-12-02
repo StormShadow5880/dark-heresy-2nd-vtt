@@ -498,3 +498,30 @@
         &.dh-target__why { opacity: 0.85; }
     }
 }
+
+// Attack card: the result as a small scene (verdict first, wounds large, the arithmetic folded away)
+.dh-card .dh-verdict {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin-top: 2px;
+    &__word {
+        font-family: var(--ds-font-title);
+        font-size: 1.15rem;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: #f3ead2;
+    }
+    &__where { font-size: 0.78rem; color: var(--ds-muted, #92918c); }
+    &--hit &__word { color: var(--ds-fail, #b8514b); }
+    &--missed &__word, &--dodged &__word, &--parried &__word, &--held &__word { color: var(--ds-ok, #6f9a5c); }
+}
+.dh-card .dh-woundsbig {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    margin: 2px 0 4px;
+    b { font-family: var(--ds-font-title); font-size: 1.6rem; color: #f3ead2; }
+    small { font-size: 0.74rem; color: var(--ds-muted, #92918c); }
+}

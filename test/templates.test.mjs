@@ -182,7 +182,7 @@ test('attack card: one message, one row per target, open rows have buttons, answ
     assert.match(html, /data-choice="dodge"/);
     assert.match(html, /Dodge failed|Dodge 80 vs 45 – failed/);
     assert.match(html, /12 − 6 = <b>6<\/b> → <b>6 wounds<\/b>/);
-    assert.match(html, /The attack missed/);
+    assert.match(html, /dh-verdict--(missed|dodged|parried)/, 'a stopped attack is told as a verdict');
     assert.match(html, /3 of 3 hits prevented/);
     // an answered row has no buttons any more
     const done = hbs.compile(fs.readFileSync(path.join(ROOT, 'chat/attack-card-chat.hbs'), 'utf8'))(attackCardView({ ...attack, targets: attack.targets.slice(1) }));
