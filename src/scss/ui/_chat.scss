@@ -487,3 +487,14 @@
         flex-wrap: wrap;
     }
 }
+
+// Attack card: the result in words
+.dh-card .dh-target {
+    &__hitline { font-weight: 600; }
+    &__hitrows {
+        margin: 2px 0;
+        padding-left: 1.1em;
+        font-size: 0.78rem;
+        &.dh-target__why { opacity: 0.85; }
+    }
+}

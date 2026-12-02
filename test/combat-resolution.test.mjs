@@ -215,3 +215,26 @@ test('the attack card view counts the answered targets and sums the wounds', asy
     assert.equal(view.targets[0].tookHit, true);
     assert.equal(view.targets[1].open, true);
 });
+
+test('result story: the attack card tells the hit, the defence and why there are 0 wounds', async () => {
+    const { resultStory, attackCardView } = await import('../src/module/rules/combat-resolution.mjs');
+    const hit = (o = {}) => ({ location: 'Head', damageType: 'Impact', rawDamage: 14, reduction: 8, usableArmour: 4, toughnessBonus: 4, penetration: 0, reducedDamage: 6, wounds: 0, critical: 0, ...o });
+    const done = (hits, extra = {}) => ({ name: 'New Aure', state: 'done', outcome: { missed: false, prevented: 0 }, result: { hits, damage: hits.reduce((a, h) => a + h.wounds, 0), critical: 0 }, ...extra });
+    const attack = { weaponName: 'Shotgun', degrees: 7 };
+    const zero = resultStory(done([hit({ reducedDamage: -2, wounds: 0 })]), attack);
+    assert.equal(zero.hitLine, 'Shotgun hits the Head (+7 degrees of success)');
+    assert.equal(zero.showCalc, true, 'nothing came through: the calculation is open');
+    assert.match(zero.hitRows[0].calc, /^14 Impact − 8 absorbed \(armour 4 \+ TB 4\) = 0 → 0 wounds$/);
+    const some = resultStory(done([hit({ wounds: 6, reducedDamage: 6 })]), { weaponName: 'Shotgun', degrees: null });
+    assert.equal(some.showCalc, false);
+    assert.equal(some.hitLine, 'Shotgun hits the Head');
+    const many = resultStory(done([hit({ wounds: 3 }), hit({ location: 'Body', wounds: 6, critical: 1 }), hit({ location: 'Body', wounds: 1 })]), attack);
+    assert.equal(many.listHits, true);
+    assert.equal(many.hitLine, 'Shotgun hits 3 times: Head, Body ×2 (+7 degrees of success)');
+    assert.equal(many.hitRows[1].line, 'Body · 14 Impact → 6 wounds + 1 critical');
+    assert.deepEqual(resultStory({ state: 'done', outcome: { missed: true } }, attack).hitRows, [], 'a miss has no hit line');
+    assert.equal(resultStory({ state: 'open', hits: [] }, attack).hitLine, '');
+    // the defence in words: failed by N degrees
+    const view = attackCardView({ weaponName: 'Shotgun', degrees: 7, targets: [{ uuid: 'u', name: 'N', state: 'done', hits: [{}], choices: [], evasion: { label: 'Dodge', roll: 39, target: 24, success: false, degrees: 0, failedBy: 2 }, outcome: { missed: false, prevented: 0 }, result: { hits: [hit({ wounds: 6 })], damage: 6, critical: 0 }, maxWounds: 16 }] });
+    assert.match(view.targets[0].evasionText, /Dodge 39 vs 24 – failed by 2 degrees/);
+});

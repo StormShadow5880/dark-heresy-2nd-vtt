@@ -86,8 +86,10 @@ async function renderCard(attack) {
  * Creates the attack card.
  * @param extraFlags flags of the card, e.g. { spreadResolves: <id of the request card> }
  */
-async function createAttackCard({ attacker, weaponName, label, template = null, targets, extraFlags = {}, vfx = null }) {
+async function createAttackCard({ attacker, weaponName, label, template = null, targets, extraFlags = {}, vfx = null, degrees = null }) {
     const attack = {
+        // the degrees of success of the attack test (shown in the result line of the card)
+        degrees,
         attackerUuid: attacker.uuid,
         attackerName: attacker.name,
         weaponName,
@@ -215,7 +217,7 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
         const resolved = resolveRow(entry, choice, check, targetNumber);
         outcome = resolved.outcome;
         if (resolved.compare) entry.compare = resolved.compare;
-        evasion = { label: choice === 'dodge' ? 'Dodge' : current.weaponName && entry.choices.filter((c) => c.id === 'parry').length > 1 ? `Parry (${current.weaponName})` : 'Parry', roll: check.roll.total, target: targetNumber, success: check.success, degrees: check.ruleDos };
+        evasion = { label: choice === 'dodge' ? 'Dodge' : current.weaponName && entry.choices.filter((c) => c.id === 'parry').length > 1 ? `Parry (${current.weaponName})` : 'Parry', roll: check.roll.total, target: targetNumber, success: check.success, degrees: check.ruleDos, failedBy: check.ruleDof ?? 0 };
     }
     const result = outcome.missed ? null : await applyHits(target, outcome.remaining);
 
@@ -336,6 +338,7 @@ export async function requestDefence(actionData) {
         attacker: rd.sourceActor,
         weaponName: rd.name,
         label: rd.weapon ? 'Attack' : attackItem.system?.attackType || 'Psychic attack',
+        degrees: rd.success ? rd.ruleDos : null,
         targets: [
             {
                 target: rd.targetActor,
