@@ -451,20 +451,28 @@
     }
     &__head {
         display: flex;
+        flex-wrap: wrap;
         align-items: baseline;
-        gap: 8px;
+        gap: 2px 8px;
         b {
+            flex: 1 1 auto;
+            min-width: 0;
             font-family: var(--ds-font-title);
             font-size: 1rem;
             color: #f3ead2;
         }
     }
+    // on its own line below the name: in a narrow chat column a flexible meta text next to the name collapsed into a vertical letter column
     &__meta {
-        flex: 1;
+        order: 3;
+        flex: 1 1 100%;
+        min-width: 0;
         font-size: 0.74rem;
         color: var(--ds-muted, #92918c);
     }
     &__badge {
+        flex: none;
+        white-space: nowrap;
         padding: 0 8px;
         border: 1px solid currentColor;
         border-radius: 10px;
