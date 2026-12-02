@@ -8,6 +8,8 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ### Combat talents
 
+- Weapon Butt: a melee attack with a wielded Basic weapon (Weapon Skill, 1d10−2+SB Impact, Pen 0, Primitive 7, Unbalanced, Weapon Training Low-Tech or −20); no ammunition, the weapon stays unchanged. See `docs/weapon-butt.md`.
+
 - Swift / Lightning Attack need their talent (world option), weapon restrictions per rule, data-driven talent options in the attack dialog, Inescapable Attack and Killing Strike in both melee modes, two-weapon combat. See `docs/combat-talents.md`.
 
 ### Optional melee rules

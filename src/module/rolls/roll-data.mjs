@@ -8,6 +8,7 @@ import { calculateAmmoAttackBonuses, calculateAmmoInformation } from '../rules/a
 import { calculateWeaponModifiersAttackBonuses, updateWeaponModifiers } from '../rules/weapon-modifiers.mjs';
 import { hitDropdown } from '../rules/hit-locations.mjs';
 import { DarkHeresy } from '../rules/config.mjs';
+import { buttTraining } from '../rules/weapon-butt.mjs';
 import { describeWeapon, handsOfActor, otherHand } from '../rules/hands.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { TWO_WEAPON_ACTIONS, actionAvailability, twoWeaponPlan, twoWeaponStatus } from '../rules/combat-talents.mjs';
@@ -258,6 +259,14 @@ export class WeaponRollData extends RollData {
         } else {
             delete this.modifiers['unarmed vs armed'];
         }
+        // Weapon Butt: a Low-Tech weapon needs Weapon Training (Low-Tech); without it the general -20 of an untrained weapon applies
+        if (this.weapon.isWeaponButt) {
+            const training = buttTraining(talentsOf(this.sourceActor?.items));
+            if (training.malus) this.modifiers['untrained (Weapon Training Low-Tech)'] = training.malus;
+            else delete this.modifiers['untrained (Weapon Training Low-Tech)'];
+        } else {
+            delete this.modifiers['untrained (Weapon Training Low-Tech)'];
+        }
         this.canAim = this.action !== 'All Out Attack';
         this.isLasWeapon = this.weapon.system.type === 'Las';
         this.isSpray = this.hasAttackSpecial('Spray');
@@ -310,7 +319,7 @@ export class WeaponRollData extends RollData {
             if (this.secondAttack.penalty) this.modifiers['two-weapon'] = this.secondAttack.penalty;
             return;
         }
-        if (!actor || !this.weapon || this.weapon.isUnarmedAttack) return;
+        if (!actor || !this.weapon || this.weapon.isUnarmedAttack || this.weapon.isWeaponButt) return;
         const talents = talentsOf(actor.items);
         if (!hasTalent(talents, 'Two-Weapon Wielder')) return;
         const describe = describeWeapon;

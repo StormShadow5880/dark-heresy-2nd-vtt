@@ -133,7 +133,17 @@ export class TargetedActionManager {
         }
 
         // Weapon
-        const weapons = weapon ? [weapon] : [...rollData.actor.items.filter((item) => item.type === 'weapon').filter((item) => item.system.equipped), ...(rollData.actor.unarmedWeapon ? [rollData.actor.unarmedWeapon] : [])];
+        // a Basic weapon also offers its Weapon Butt (a melee profile of the same weapon, rules/weapon-butt.mjs): the choice is made in the dialog
+        const withButt = (list) => list.flatMap((w) => (w.canWeaponButt && w.system.equipped ? [w, rollData.actor.weaponButt(w)].filter(Boolean) : [w]));
+        let weapons;
+        if (weapon?.isWeaponButt) {
+            const source = rollData.actor.items.get(weapon.getFlag('dark-heresy-2nd', 'weaponButt').sourceId);
+            weapons = [weapon, ...(source ? [source] : [])];
+        } else if (weapon) {
+            weapons = withButt([weapon]);
+        } else {
+            weapons = [...withButt(rollData.actor.items.filter((item) => item.type === 'weapon').filter((item) => item.system.equipped)), ...(rollData.actor.unarmedWeapon ? [rollData.actor.unarmedWeapon] : [])];
+        }
         if (!weapons || weapons.length === 0) {
             ui.notifications.warn('Actor must have an equipped weapon!');
             return;

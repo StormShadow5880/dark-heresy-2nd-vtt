@@ -23,6 +23,7 @@ import { ForceFieldData } from '../rolls/force-field-data.mjs';
 import { prepareForceFieldRoll } from '../prompts/force-field-prompt.mjs';
 import { DHBasicActionManager } from '../actions/basic-action-manager.mjs';
 import { roll1d100 } from '../rolls/roll-helpers.mjs';
+import { BUTT_FLAG, BUTT_LABEL, BUTT_PROFILE, buttItemId, buttSourceId } from '../rules/weapon-butt.mjs';
 import { SYSTEM_ID } from '../hooks-manager.mjs';
 import { DarkHeresySettings } from '../dark-heresy-settings.mjs';
 import { maxWounds, maxWoundsBreakdown } from '../rules/imperium-maledictum.mjs';
@@ -196,9 +197,53 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         return item;
     }
 
+    /**
+     * The Weapon Butt of a wielded Basic weapon as a virtual melee weapon (rules/weapon-butt.mjs): derived from the weapon every time,
+     * never stored, no ammunition, the weapon itself stays unchanged. null when the weapon cannot be used for it.
+     */
+    weaponButt(weapon) {
+        if (!weapon?.canWeaponButt) return null;
+        const nested = BUTT_PROFILE.specials.map((sp, i) => ({ _id: `Butt${['Primitive', 'Unbalanced'][i]}`.padEnd(16, '0').slice(0, 16), name: sp.name, type: 'attackSpecial', system: { hasLevel: sp.hasLevel, level: sp.level ?? 0, enabled: true } }));
+        const item = new CONFIG.Item.documentClass(
+            {
+                _id: buttItemId(weapon.id),
+                name: `${weapon.name} (${BUTT_LABEL})`,
+                type: 'weapon',
+                img: weapon.img,
+                system: {
+                    class: BUTT_PROFILE.class,
+                    type: BUTT_PROFILE.type,
+                    damage: BUTT_PROFILE.damage,
+                    damageType: BUTT_PROFILE.damageType,
+                    penetration: BUTT_PROFILE.penetration,
+                    attackBonus: BUTT_PROFILE.attackBonus,
+                    weight: 0,
+                    equipped: true,
+                    reload: '',
+                    clip: { max: 0, value: 0 },
+                    rateOfFire: { single: 1, burst: 0, full: 0 },
+                    source: 'Core Rulebook p. 159-160',
+                },
+                flags: { [SYSTEM_ID]: { [BUTT_FLAG]: { sourceId: weapon.id }, nested } },
+            },
+            { parent: this },
+        );
+        return item;
+    }
+
+    /** An id of the sheet: the innate Unarmed Attack, "butt:<weaponId>" for a Weapon Butt, otherwise a stored item */
+    resolveItem(itemId) {
+        if (itemId === UNARMED_ID) return this.unarmedWeapon;
+        const sourceId = buttSourceId(itemId);
+        if (sourceId) return this.weaponButt(this.items.get(sourceId));
+        return this.items.get(itemId);
+    }
+
     async rollItem(itemId) {
         game.dh.log('RollItem', itemId);
-        const item = itemId === UNARMED_ID ? this.unarmedWeapon : this.items.get(itemId);
+        const item = this.resolveItem(itemId);
+        if (!item) return ui.notifications.warn('This attack is not available (the weapon cannot be used for a Weapon Butt or is gone).');
+        if (item.isWeaponButt && !this.items.get(item.getFlag(SYSTEM_ID, BUTT_FLAG).sourceId)?.system.equipped) return ui.notifications.warn('Actor must have weapon equipped!');
         switch (item.type) {
             case 'weapon':
                 if (!item.system.equipped) {
@@ -250,7 +295,8 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
     }
 
     async damageItem(itemId) {
-        const item = itemId === UNARMED_ID ? this.unarmedWeapon : this.items.get(itemId);
+        const item = this.resolveItem(itemId);
+        if (!item) return;
         switch (item.type) {
             case 'weapon':
                 await this.rollWeaponDamage(item);

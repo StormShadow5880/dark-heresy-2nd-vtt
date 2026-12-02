@@ -63,6 +63,16 @@ export class DarkHeresyItem extends DarkHeresyItemContainer {
         return !!this.getFlag?.('dark-heresy-2nd', 'unarmedAttack');
     }
 
+    /** The derived Weapon Butt profile of a Basic weapon (a virtual weapon, never stored) */
+    get isWeaponButt() {
+        return !!this.getFlag?.('dark-heresy-2nd', 'weaponButt');
+    }
+
+    /** A Basic ranged weapon can be used for a Weapon Butt (rules/weapon-butt.mjs) */
+    get canWeaponButt() {
+        return this.type === 'weapon' && String(this.system?.class ?? '').toLowerCase() === 'basic' && !this.isUnarmedAttack && !this.isWeaponButt;
+    }
+
     get isWeapon() {
         return this.type === 'weapon';
     }

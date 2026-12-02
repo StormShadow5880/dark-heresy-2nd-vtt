@@ -360,6 +360,7 @@ function buildInventoryWeapons(actor) {
                 // installed modifications (nested weapon modifications that are switched on)
                 mods: [...(item.items ?? [])].filter((n) => n.type === 'weaponModification' && (n.system?.equipped || n.system?.enabled)).map((n) => n.name),
                 equipped: item.equipped,
+                canButt: item.canWeaponButt,
             };
         });
 }

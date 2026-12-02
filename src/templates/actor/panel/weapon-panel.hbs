@@ -39,6 +39,9 @@
                         <label class="dh-control-button item-damage" data-item-id="{{item.id}}">
                             <span class="dh-control-button__span material-icons">{{defaultVal icon 'bolt'}}</span>
                         </label>
+                        {{#if item.canWeaponButt}}<label class="dh-control-button item-roll" data-item-id="butt:{{item.id}}" title="Weapon Butt: melee attack with this weapon (no ammunition)">
+                            <span class="dh-control-button__span material-icons">sports_mma</span>
+                        </label>{{/if}}
                         <label class="dh-control-button item-delete" data-item-id="{{item.id}}">
                             <span class="dh-control-button__span material-icons">{{defaultVal icon 'delete'}}</span>
                         </label>

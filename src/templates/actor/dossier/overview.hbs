@@ -117,6 +117,7 @@
                                         <td class="wtable__act">
                                             <button type="button" class="icon-btn item-roll" data-item-id="{{w.id}}" data-tooltip="Attack"><i class="fa-solid fa-crosshairs"></i></button>
                                             <button type="button" class="icon-btn item-damage" data-item-id="{{w.id}}" data-tooltip="Damage"><i class="fa-solid fa-burst"></i></button>
+                                            {{#if w.canButt}}<button type="button" class="icon-btn item-roll" data-item-id="butt:{{w.id}}" data-tooltip="Weapon Butt: melee attack with this weapon (no ammunition)"><i class="fa-solid fa-hand-back-fist"></i></button>{{/if}}
                                             <button type="button" class="icon-btn item-edit" data-item-id="{{w.id}}" data-tooltip="Edit"><i class="fa-solid fa-pen"></i></button>
                                         </td>
                                     </tr>
