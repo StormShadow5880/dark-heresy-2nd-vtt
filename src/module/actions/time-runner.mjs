@@ -9,6 +9,7 @@
  *  - the full state of the rest with the secret results (encounters, sleep checks): a Journal entry that only GMs can see
  *    (ownership default NONE). World settings are sent to all clients, so secrets are never put there.
  */
+import { showDice } from '../rolls/dice-animation.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import {
     CLOCK_MODES,
@@ -163,6 +164,7 @@ function handlers() {
         rollEncounter: async (event) => {
             const e = cache.plan.encounters;
             const roll = await new Roll('1d100').evaluate();
+            showDice(roll);
             if (roll.total > e.chance) return { triggered: false };
             let text = 'Encounter (no table chosen)';
             let tableName = '';

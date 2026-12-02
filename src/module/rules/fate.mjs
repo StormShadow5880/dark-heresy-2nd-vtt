@@ -8,6 +8,8 @@
  * One call is one spend: a repeated request id (socket re-delivery) returns the first result without spending again, and a
  * second click while a spend of the same character is running is refused.
  */
+import { showDice } from '../rolls/dice-animation.mjs';
+
 export const isShrineWorld = (bio) => bio?.homeWorld === 'Shrine World';
 
 /** Points the spend costs for this d10 result (the d10 only matters for Shrine World) */
@@ -21,6 +23,7 @@ const KEEP = 200;
 
 async function defaultRoll() {
     const roll = await new Roll('1d10').evaluate();
+    showDice(roll);
     return roll.total;
 }
 

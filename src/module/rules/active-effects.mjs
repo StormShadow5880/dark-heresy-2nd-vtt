@@ -1,4 +1,7 @@
+import { showDice } from '../rolls/dice-animation.mjs';
 import { roll1d100 } from '../rolls/roll-helpers.mjs';
+
+const showAndReturn = (roll) => (showDice(roll), roll);
 
 export async function handleBleeding(actor) {
     const context = {
@@ -12,7 +15,7 @@ export async function handleOnFire(actor) {
     const context = {
         template: 'systems/dark-heresy-2nd/templates/chat/burning-chat.hbs',
         actor: actor,
-        roll: await roll1d100(),
+        roll: showAndReturn(await roll1d100()),
         target: actor.characteristics.willpower.total
     }
     const rollTotal = context.roll.total;

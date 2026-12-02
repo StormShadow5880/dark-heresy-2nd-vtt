@@ -1,3 +1,4 @@
+import { showDice } from './dice-animation.mjs';
 import { roll1d100 } from './roll-helpers.mjs';
 
 
@@ -37,6 +38,7 @@ export class ForceFieldData {
 
     async finalize() {
         this.roll = await roll1d100();
+        showDice(this.roll);
 
         if(this.roll.total <= this.protectionRating) {
             this.success = true;

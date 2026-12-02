@@ -11,6 +11,7 @@
  *
  * The rules (what a defence prevents, armour and toughness, distances) are in rules/combat-resolution.mjs.
  */
+import { showDice } from '../rolls/dice-animation.mjs';
 import { evasionPenalty } from '../rules/talent-rules.mjs';
 import { reactionForfeited, useReactionFor } from '../combat/action-account.mjs';
 import { meleeRulesMode } from '../melee-mode.mjs';
@@ -148,6 +149,7 @@ async function rerollTarget(messageId, targetUuid, userId) {
         entry.hits.map(async (hit) => {
             if (!hit.damageFormula) return hit;
             const roll = await new Roll(hit.damageFormula).evaluate();
+            showDice(roll);
             return { ...rerolledHit(hit, roll.total), damageDice: String(roll.result ?? roll.total) };
         }),
     );
@@ -404,6 +406,7 @@ async function blastRadius(attackItem, pr) {
     if (formula === undefined || formula === null || formula === '') return null;
     try {
         const roll = await new Roll(toFormula(formula), { pr: Number(pr) || 0 }).evaluate();
+        showDice(roll);
         return Number.isFinite(roll.total) ? roll.total : null;
     } catch {
         return null;

@@ -1,3 +1,4 @@
+import { showDice } from './dice-animation.mjs';
 import { additionalHitLocations, getHitLocationForRoll } from '../rules/hit-locations.mjs';
 import { damageFormulaFor, penetrationFormulaFor, calculateAmmoDamageBonuses, calculateAmmoPenetrationBonuses, calculateAmmoSpecials } from '../rules/ammo.mjs';
 import { getCriticalDamage } from '../rules/critical-damage.mjs';
@@ -136,6 +137,7 @@ export class Hit {
         }
 
         await this.damageRoll.evaluate();
+        showDice(this.damageRoll);
         game.dh.log('Damage Roll', this.damageRoll);
 
         this.damage = this.damageRoll.total;
@@ -149,6 +151,7 @@ export class Hit {
                     // Righteous fury hit
                     const righteousFuryRoll = new Roll('1d5', {});
                     await righteousFuryRoll.evaluate();
+                    showDice(righteousFuryRoll);
                     this.righteousFury.push({roll: righteousFuryRoll, effect: ''});
 
                     // DeathDealer
@@ -210,11 +213,13 @@ export class Hit {
                     if (attackData.rollData.ruleDos >= 3) {
                         const accurateRoll = new Roll('1d10', {});
                         await accurateRoll.evaluate();
+                        showDice(accurateRoll);
                         this.modifiers['accurate'] = accurateRoll.total;
                     }
                     if (attackData.rollData.ruleDos >= 5) {
                         const accurateRoll = new Roll('1d10', {});
                         await accurateRoll.evaluate();
+                        showDice(accurateRoll);
                         this.modifiers['accurate x 2'] = accurateRoll.total;
                     }
                 }
@@ -236,6 +241,7 @@ export class Hit {
             if (attackData.rollData.hasAttackSpecial('Maximal')) {
                 const maximalRoll = new Roll('1d10', {});
                 await maximalRoll.evaluate();
+                showDice(maximalRoll);
                 this.modifiers['maximal'] = maximalRoll.total;
             }
 
@@ -273,6 +279,7 @@ export class Hit {
             try {
                 this.penetrationRoll = new Roll(toFormula(rollFormula), attackData.rollData);
                 await this.penetrationRoll.evaluate();
+                showDice(this.penetrationRoll);
                 this.penetration = this.penetrationRoll.total;
             } catch (error) {
                 ui.notifications.warn('Penetration formula failed - setting to 0');

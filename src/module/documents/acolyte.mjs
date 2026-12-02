@@ -1,3 +1,4 @@
+import { showDice } from '../rolls/dice-animation.mjs';
 import { isDlc, sourceLabel } from '../rules/sources.mjs';
 import { applyFatigue, effectiveFatigue, fatigueMax, fatigueOrigin } from '../rules/fatigue.mjs';
 import { prettifyDescription } from '../rules/psy-text.mjs';
@@ -646,6 +647,7 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
 
     async rollCheck(targetNumber) {
         const roll = await roll1d100();
+        showDice(roll);
         const success = roll.total === 1 || (roll.total <= targetNumber && roll.total !== 100);
         let dos = 0;
         let dof = 0;
