@@ -2,6 +2,7 @@ import { meleeRulesMode } from '../melee-mode.mjs';
 import { recordFeint } from '../combat/feint.mjs';
 import { playShot } from '../vfx/vfx.mjs';
 import { prettifyDescription } from '../rules/psy-text.mjs';
+import { psychicOpposedWinner, reasonText } from '../rules/psychic-opposed.mjs';
 import { requestOpposedCheck } from '../actions/opposed-request.mjs';
 import { requestHealingPower } from '../actions/healing-manager.mjs';
 import { requestDefence } from '../actions/combat-resolution-manager.mjs';
@@ -57,7 +58,16 @@ export class ActionData {
             this.rollData.opposedDof = rollCheck.dof;
             this.rollData.opposedRuleDos = rollCheck.ruleDos;
             this.rollData.opposedRuleDof = rollCheck.ruleDof;
-            if(rollCheck.success) {
+            if (this.rollData.power) {
+                // psychic power: the order of the core rules (degrees, characteristic bonus, lower roll, both failed = no result)
+                const verdict = psychicOpposedWinner(
+                    { success: this.rollData.success, degrees: this.rollData.ruleDos, bonus: this.rollData.baseBonus, roll: this.rollData.roll?.total },
+                    { success: rollCheck.success, degrees: rollCheck.ruleDos, bonus: this.rollData.opposedBonus, roll: rollCheck.roll?.total },
+                );
+                this.rollData.opposedWinner = verdict.winner;
+                this.rollData.success = verdict.winner === 'attacker';
+                this.addEffect('Opposed test', `${verdict.winner === 'attacker' ? 'The power wins' : verdict.winner === 'defender' ? 'The target resists' : 'No result'}: ${reasonText(verdict.reason)}.`);
+            } else if(rollCheck.success) {
                 if(this.rollData.opposedDos >= this.rollData.dos) {
                     this.rollData.success = false;
                 }

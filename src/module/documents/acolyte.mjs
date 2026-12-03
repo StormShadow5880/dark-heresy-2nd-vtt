@@ -423,6 +423,13 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         }
     }
 
+    /** Characteristic bonus of the characteristic a skill is based on */
+    skillBonus(skill) {
+        const short = !skill?.characteristic || skill.characteristic === '' ? skill?.characteristics?.[0] : skill.characteristic;
+        const characteristic = short ? this._findCharacteristic(short) : null;
+        return characteristic?.bonus ?? Math.floor((skill?.current ?? 0) / 10);
+    }
+
     getSkillFuzzy(skillName) {
         for (const [name, skill] of Object.entries(this.skills)) {
             if (skillName.toUpperCase() === name.toUpperCase()) {

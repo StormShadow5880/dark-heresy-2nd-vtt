@@ -51,6 +51,8 @@ export class RollData {
     isOpposed = false;
     opposedTarget = 0;
     opposedChar = '';
+    baseBonus = 0; // characteristic bonus of the characteristic used (opposed psychic tests)
+    opposedBonus = 0;
     opposedSuccess = false;
     opposedDof = 0;
     opposedDos = 0;
@@ -520,11 +522,13 @@ export class PsychicRollData extends RollData {
             const actorSkill = this.sourceActor.getSkillFuzzy(skill);
             this.baseTarget = actorSkill.current;
             this.baseChar = actorSkill.label;
+            this.baseBonus = this.sourceActor.skillBonus(actorSkill);
         } else {
             const characteristic = target.characteristic;
             const actorCharacteristic = this.sourceActor.getCharacteristicFuzzy(characteristic);
             this.baseTarget = actorCharacteristic.total;
             this.baseChar = actorCharacteristic.short;
+            this.baseBonus = actorCharacteristic.bonus ?? Math.floor(actorCharacteristic.total / 10);
         }
 
         if(target.isOpposed && this.targetActor) {
@@ -535,11 +539,13 @@ export class PsychicRollData extends RollData {
                 const actorSkill = this.targetActor.getSkillFuzzy(skill);
                 this.opposedTarget = actorSkill.current;
                 this.opposedChar = actorSkill.label;
+                this.opposedBonus = this.targetActor.skillBonus(actorSkill);
             } else {
                 const characteristic = target.opposed;
                 const actorCharacteristic = this.targetActor.getCharacteristicFuzzy(characteristic);
                 this.opposedTarget = actorCharacteristic.total;
                 this.opposedChar = actorCharacteristic.short;
+                this.opposedBonus = actorCharacteristic.bonus ?? Math.floor(actorCharacteristic.total / 10);
             }
         }
     }

@@ -9,6 +9,7 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 ### Combat talents
 
 - Opposed psychic powers (e.g. Dominate): the target's player gets a chat card with a roll button and rolls the opposed test themselves (the GM can roll for them). No active player owner, or no roll within 90 seconds: automatic roll as before. World setting "Opposed Psychic Tests Rolled By The Target" (default on). Not yet tested in Foundry.
+- Opposed psychic tests are decided in the order of the DH2 core rules (p. 24): only one success wins, then more degrees, then the higher characteristic bonus, then the lower roll; both failed = no result (the GM may let both roll again). The card names the reason. Melee is unchanged. Not yet tested in Foundry.
 
 - Attack card tells the result in words: "<Weapon> hits the <Zone> (+N degrees of success)", one line per hit when there are several, the defence with "failed by N degrees", and the calculation in the open when nothing came through (0 wounds). The full calculation stays in the fold-out.
 
