@@ -8,6 +8,8 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ### Combat talents
 
+- Clock bar is hidden while a combat is running and shown again when it ends (client setting "Clock bar: hide during combat", default on). Not yet tested in Foundry.
+
 - Clock bar: also finds other modules at the top centre by what is on screen there (not only by known selectors) and moves below them. Chat pop-up: the containers above it are lifted while it shows, so it stays in front of open windows. An opposed power without a targeted token now warns (no opposed test without a target). Not yet tested in Foundry.
 
 - Opposed psychic powers (e.g. Dominate): the target's player gets a chat card with a roll button and rolls the opposed test themselves (the GM can roll for them). No active player owner, or no roll within 90 seconds: automatic roll as before. World setting "Opposed Psychic Tests Rolled By The Target" (default on). Not yet tested in Foundry.

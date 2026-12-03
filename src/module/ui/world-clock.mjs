@@ -46,6 +46,7 @@ export const CLOCK_VISIBLE = 'clock-visible';
 export const CLOCK_POSITION = 'clock-position';
 export const CLOCK_OFFSET = 'clock-offset';
 export const CLOCK_OPAQUE = 'clock-opaque';
+export const CLOCK_HIDE_IN_COMBAT = 'clock-hide-in-combat';
 const { DialogV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ''));
 
@@ -76,6 +77,15 @@ export const registerClockSettings = () => {
         default: 'auto',
         onChange: () => positionClock(),
     });
+    game.settings.register(SYSTEM_ID, CLOCK_HIDE_IN_COMBAT, {
+        name: 'Clock bar: hide during combat',
+        hint: 'The bar (both rows) is hidden while a combat is running and shown again when it ends (this client only).',
+        scope: 'client',
+        config: true,
+        type: Boolean,
+        default: true,
+        onChange: () => applyClockLook(),
+    });
     game.settings.register(SYSTEM_ID, CLOCK_OPAQUE, {
         name: 'Clock bar: fully opaque',
         hint: 'A flat, completely opaque bar without the semi-transparent frame graphics (this client only).',
@@ -105,6 +115,14 @@ export function applyClockLook() {
         // settings not registered yet
     }
     document.body.classList.toggle('dh-clock-opaque', opaque);
+    let hide = true;
+    try {
+        hide = !!game.settings.get(SYSTEM_ID, CLOCK_HIDE_IN_COMBAT);
+    } catch {
+        // settings not registered yet
+    }
+    const inCombat = !!game.combats?.some((c) => c.active && c.started);
+    document.body.classList.toggle('dh-clock-combat-hidden', hide && inCombat);
 }
 
 /**
@@ -421,8 +439,9 @@ export function initWorldClock() {
     };
     new MutationObserver(later).observe(document.body, { childList: true });
     window.addEventListener('resize', later);
-    for (const hook of ['createCombat', 'updateCombat', 'deleteCombat', 'renderCombatTracker', 'canvasReady', 'collapseSidebar']) Hooks.on(hook, later);
+    for (const hook of ['createCombat', 'combatStart', 'updateCombat', 'deleteCombat', 'renderCombatTracker', 'canvasReady', 'collapseSidebar']) Hooks.on(hook, later);
     setTimeout(later, 1500);
+    for (const hook of ['createCombat', 'combatStart', 'updateCombat', 'deleteCombat', 'canvasReady']) Hooks.on(hook, () => applyClockLook());
     window.addEventListener('dh-clock-changed', () => updateClock());
     // while a rest runs the texts are repainted ~5 times per second with the predicted time (minute by minute); nothing in a hidden tab
     setInterval(() => {

@@ -423,3 +423,11 @@ body.dh-clock-opaque {
         border-radius: 4px;
     }
 }
+
+// during a running combat the bar is hidden (client setting, ui/world-clock.mjs applyClockLook)
+body.dh-clock-combat-hidden {
+    .dh-clock,
+    .dh-clock-sub {
+        display: none !important;
+    }
+}
