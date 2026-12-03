@@ -8,6 +8,9 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ### Combat talents
 
+- Blast: a target that dodges successfully is moved to just outside the edge of the area (any direction; setting "Blast: A Successful Dodge Leaves The Area").
+- Psychic powers: `system.targeting` (kind Blast, radius formula) added to the powers whose text states a fixed radius (Inferno, Shockwave, Holocaust, Chronosphere, Freeze the Soul, Vortex of Doom, Chrono Shield, Objuration Mechanicum, Cursed Earth, Black Sleep, Telekine Dome). Powers with a chosen maximum or several points are left open.
+
 - Blast: a power without a radius in its data asks for the radius before the roll (no "missing data" afterwards); after a successful Blast the area is drawn and everybody inside the radius (not the attacker) becomes a target at once (setting "Blast: Check The Area Automatically"; the Check Area button stays as the manual way). With `game.dh.debug = true` every shown dice animation is logged. Not yet tested in Foundry.
 
 - Psychic power targets (`docs/psychic-targeting.md`): the starting target or the centre of an area (a point picked on the map for a Blast) is fixed and checked before the Focus Power Test (range, line of sight where possible); Self targets the psyker; new optional data `system.targeting` (kind, radius ...); missing data is marked as a manual rules check, a GM can resolve manually (never shown as verified); every card stores the origin, PR and roll. Not yet tested in Foundry.

@@ -197,6 +197,14 @@ export class DarkHeresySettings {
             default: true,
             type: Boolean,
         });
+        game.settings.register(SYSTEM_ID, 'blast-dodge-move', {
+            name: 'Blast: A Successful Dodge Leaves The Area',
+            hint: 'A target that dodges a Blast successfully is moved to just outside the edge of the area (any direction). Walls and other tokens are not considered. Switch off to move the token by hand.',
+            scope: 'world',
+            config: true,
+            default: true,
+            type: Boolean,
+        });
         // Swift Attack and Lightning Attack need their talent (on by default; off = the old behaviour for existing characters)
         game.settings.register(SYSTEM_ID, 'combat-talent-gating', {
             name: 'Combat Actions Need Their Talent',

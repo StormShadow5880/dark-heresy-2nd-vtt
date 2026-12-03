@@ -1288,6 +1288,9 @@ system:
     action: Half Action
     subtype: 'Attack, Concentration'
     sustained: No
+    targeting:
+        kind: blast
+        radius: '@pr'
     target:
         bonus: -10
         characteristic: willpower
@@ -1558,6 +1561,9 @@ system:
     action: Half Action
     subtype: Concentration
     sustained: No
+    targeting:
+        kind: blast
+        radius: '@pr'
     target:
         bonus: 0
         characteristic: willpower
@@ -1584,6 +1590,9 @@ system:
     action: Half Action
     subtype: 'Attack, Concentration'
     sustained: No
+    targeting:
+        kind: blast
+        radius: '@pr'
     target:
         bonus: 0
         characteristic: willpower
@@ -1612,6 +1621,9 @@ system:
     action: Half Action
     subtype: Concentration
     sustained: Free Action
+    targeting:
+        kind: blast
+        radius: 'ceil(0.5*@pr)'
     target:
         bonus: 0
         characteristic: willpower
@@ -1709,6 +1721,9 @@ system:
     action: Half Action
     subtype: 'Attack, Concentration'
     sustained: Half Action
+    targeting:
+        kind: blast
+        radius: '2'
     target:
         bonus: -10
         characteristic: willpower
@@ -2374,6 +2389,9 @@ system:
     action: Full Action
     subtype: 'Attack, Concentration'
     sustained: Full Action
+    targeting:
+        kind: blast
+        radius: '@pr'
     target:
         bonus: -20
         characteristic: willpower
@@ -2509,6 +2527,9 @@ system:
     action: Full Action
     subtype: Concentration
     sustained: Free Action
+    targeting:
+        kind: blast
+        radius: '@pr'
     target:
         bonus: -10
         characteristic: willpower
@@ -2941,6 +2962,9 @@ system:
     action: Half Action
     subtype: Concentration
     sustained: Full Action
+    targeting:
+        kind: blast
+        radius: 'ceil(0.5*@pr)'
     target:
         bonus: -20
         characteristic: willpower
@@ -3039,6 +3063,9 @@ system:
     action: Half Action
     subtype: 'Attack, Concentration'
     sustained: No
+    targeting:
+        kind: blast
+        radius: '@pr'
     target:
         bonus: -10
         characteristic: willpower
@@ -3123,6 +3150,9 @@ system:
     action: Half Action
     subtype: 'Attack, Concentration'
     sustained: No
+    targeting:
+        kind: blast
+        radius: '2*@pr'
     target:
         bonus: -10
         characteristic: willpower
@@ -3192,6 +3222,9 @@ system:
     action: Full Action
     subtype: 'Attack, Concentration'
     sustained: No
+    targeting:
+        kind: blast
+        radius: '@pr'
     target:
         bonus: 0
         characteristic: willpower

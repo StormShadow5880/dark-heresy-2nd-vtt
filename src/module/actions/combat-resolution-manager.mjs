@@ -25,6 +25,7 @@ import { toFormula } from '../rules/formula.mjs';
 import { furtherTargetCheck, originSnapshot } from '../rules/psychic-targeting.mjs';
 import { lineOfSight } from '../combat/psychic-targeting.mjs';
 import { rerolledHit } from '../rules/unarmed.mjs';
+import { dodgeDestination } from '../rules/blast-dodge.mjs';
 import {
     SPREAD_RANGE_M,
     applyHits,
@@ -304,6 +305,8 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
         maxWounds: target.system.wounds.max,
     });
     await message.update({ content: await renderCard(attack), [`flags.${SYSTEM_ID}.${ATTACK}`]: attack });
+    // a successful Dodge against a Blast: the token leaves the area (to just outside the edge)
+    if (choice === 'dodge' && evasion?.success && entry.area) await moveDodger(target, attack.template).catch((error) => console.warn('Dark Heresy 2e | dodge move failed', error));
     // animation: shot, waiting, then the result (impact and floating number only after a real hit). Once per row, not awaited.
     playResolution({
         effect: attack.vfx,
@@ -313,6 +316,28 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
         lines: outcome.missed ? [] : damageLines(result),
     }).catch(() => {});
     if (attack.targets.every((t) => t.state === 'done')) await removeBlastTemplate(attack.template);
+}
+
+/**
+ * Moves the token of a target that dodged a Blast to just outside the circle (any direction). Needs the template of the card
+ * (centre, radius) and one token of the target on its scene; hex grids are not snapped, walls and other tokens are not considered.
+ */
+async function moveDodger(target, template) {
+    let enabled = true;
+    try {
+        enabled = !!game.settings.get(SYSTEM_ID, 'blast-dodge-move');
+    } catch {
+        /* setting not registered: default on */
+    }
+    if (!enabled || !template) return;
+    const scene = game.scenes.get(template.sceneId);
+    const area = scene?.templates.get(template.id);
+    const doc = target.token ?? scene?.tokens.find((t) => t.actorId === target.id);
+    if (!area || !doc) return;
+    const perUnit = scene.grid.size / (scene.grid.distance || 1);
+    const gridPx = scene.grid.type === CONST.GRID_TYPES.SQUARE ? scene.grid.size : 0;
+    const to = dodgeDestination({ centre: { x: area.x, y: area.y }, token: { x: doc.x, y: doc.y, width: doc.width * scene.grid.size, height: doc.height * scene.grid.size }, radiusPx: area.distance * perUnit, gridPx });
+    if (to) await doc.update({ x: to.x, y: to.y });
 }
 
 /** Called for every rendered chat message */
