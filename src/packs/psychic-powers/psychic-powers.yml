@@ -1236,6 +1236,8 @@ system:
     action: Half Action
     subtype: Concentration
     sustained: Half Action
+    targeting:
+        kind: self
     target:
         bonus: -10
         characteristic: willpower
@@ -1317,6 +1319,9 @@ system:
     action: Half Action
     subtype: Attack
     sustained: Half Action
+    targeting:
+        kind: blast
+        radiusMax: '@pr'
     target:
         bonus: 20
         characteristic: willpower
@@ -1535,6 +1540,11 @@ system:
     action: 3 Full Actions
     subtype: Concentration
     sustained: No
+    targeting:
+        kind: blast
+        radius: '@pr'
+        exit: true
+        entryRange: '5*@pr'
     target:
         bonus: -20
         characteristic: willpower

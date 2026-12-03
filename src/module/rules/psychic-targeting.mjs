@@ -8,6 +8,9 @@
  *   range  formula (empty = the range of the power, `system.range`)
  *   shape  'circle' (the only area shape the project knows)
  *   radius formula in metres (blast); empty = `system.special.blast`
+ *   radiusMax  formula in metres: the psyker CHOOSES the radius up to this maximum (blast without a fixed radius)
+ *   exit       true: a second point (e.g. the exit of a gate) is chosen, within the range of the power
+ *   entryRange formula in metres: range of the FIRST point when it differs from the range of the power
  * Values that are not in the data are NOT invented: for a power without kind the kind is derived only where the project has evidence
  * (the attack type of attack powers, which the attack automation uses already, and "opposed" which needs exactly one opponent);
  * everything else stays 'unspecified' and is marked as a manual rules check.
@@ -37,9 +40,9 @@ export function targetingOf(power) {
     }
     const radius = filled(data.radius) ? data.radius : system.special?.blast;
     const open = [];
-    if (kind === 'blast' && !filled(radius)) open.push('radius');
+    if (kind === 'blast' && !filled(radius) && !filled(data.radiusMax)) open.push('radius');
     if (kind === 'blast' && filled(data.shape) && data.shape !== 'circle') open.push('shape');
-    return { kind: kind ?? 'unspecified', source, known: !!kind, count: data.count ?? null, range: filled(data.range) ? data.range : system.range, shape: filled(data.shape) ? data.shape : kind === 'blast' ? 'circle' : '', radius: filled(radius) ? radius : null, open };
+    return { kind: kind ?? 'unspecified', source, known: !!kind, count: data.count ?? null, range: filled(data.range) ? data.range : system.range, shape: filled(data.shape) ? data.shape : kind === 'blast' ? 'circle' : '', radius: filled(radius) ? radius : null, radiusMax: filled(data.radiusMax) ? data.radiusMax : null, exit: data.exit === true, entryRange: filled(data.entryRange) ? data.entryRange : null, open };
 }
 
 /** The distance rule: a hard limit */
@@ -131,4 +134,22 @@ export function furtherTargetCheck({ name, distanceFromAttacker, distanceFromFir
     }
     checks.push({ id: 'los', status: los === 'clear' ? 'ok' : los === 'blocked' ? 'fail' : 'unknown', text: los === 'clear' ? `${name}: line of sight is clear.` : los === 'blocked' ? `${name}: no line of sight.` : `${name}: line of sight could not be checked.` });
     return { ok: !hard.length && los === 'clear', hard, los, needsGm: !hard.length && los !== 'clear', checks };
+}
+
+/**
+ * A second point (exit of a gate) was chosen and checked like the first one: its checks join the plan (prefixed), the plan blocks if one fails.
+ * The exit point is stored on the origin.
+ */
+export function withExitPoint(plan, exitPlan, point) {
+    const extra = (exitPlan?.checks ?? []).map((c) => ({ ...c, id: `exit-${c.id}`, text: `Exit: ${c.text}` }));
+    const checks = [...(plan?.checks ?? []), ...extra];
+    return { ...plan, origin: { ...(plan?.origin ?? {}), exit: point ?? null }, checks, blocking: checks.some((c) => c.status === 'fail'), manual: !!plan?.manual || !!exitPlan?.manual };
+}
+
+/** The chosen radius against the maximum of the data: { ok, text } */
+export function radiusChoice({ chosen, max }) {
+    const value = Number(chosen);
+    if (!(value > 0)) return { ok: false, text: 'Enter a radius greater than 0.' };
+    if (Number(max) > 0 && value > Number(max)) return { ok: false, text: `The radius may be at most ${max} m.` };
+    return { ok: true, text: '' };
 }

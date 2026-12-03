@@ -112,3 +112,30 @@ test('further targets of a barrage: distance, range and line of sight; not clear
     assert.equal(furtherTargetCheck({ ...base, distanceFromAttacker: NaN, los: 'clear' }).hard.length, 1);
     assert.equal(furtherTargetCheck({ ...base, distanceFromFirst: 0, los: 'clear' }).ok, true, 'the first target again');
 });
+
+import { withExitPoint, radiusChoice } from '../src/module/rules/psychic-targeting.mjs';
+
+test('a blast with a chosen maximum radius is not missing data; the choice is limited by the maximum', () => {
+    const t = T({ targeting: { kind: 'blast', radiusMax: '@pr' } });
+    assert.deepEqual(t.open, []);
+    assert.equal(t.radiusMax, '@pr');
+    assert.equal(T({ targeting: { kind: 'blast' } }).open[0], 'radius');
+    assert.equal(radiusChoice({ chosen: 3, max: 4 }).ok, true);
+    assert.equal(radiusChoice({ chosen: 5, max: 4 }).ok, false);
+    assert.equal(radiusChoice({ chosen: 0, max: 4 }).ok, false);
+    assert.equal(radiusChoice({ chosen: 5, max: null }).ok, true);
+});
+
+test('the exit point of a gate: own checks, prefixed, blocks when it fails', () => {
+    const targeting = T({ targeting: { kind: 'blast', radius: '@pr', exit: true, entryRange: '5*@pr' } });
+    assert.equal(targeting.exit, true);
+    assert.equal(targeting.entryRange, '5*@pr');
+    const first = planTargets({ targeting, point: { x: 1, y: 1 }, distance: 5, maxRange: 10, los: 'clear' });
+    const good = planTargets({ targeting, point: { x: 9, y: 9 }, distance: 50, maxRange: 100, los: 'clear' });
+    const bad = planTargets({ targeting, point: { x: 9, y: 9 }, distance: 500, maxRange: 100, los: 'clear' });
+    assert.equal(withExitPoint(first, good, { x: 9, y: 9 }).blocking, false);
+    const merged = withExitPoint(first, bad, { x: 9, y: 9 });
+    assert.equal(merged.blocking, true);
+    assert.ok(merged.checks.some((c) => c.id === 'exit-range' && c.status === 'fail' && c.text.startsWith('Exit:')));
+    assert.deepEqual(merged.origin.exit, { x: 9, y: 9 });
+});

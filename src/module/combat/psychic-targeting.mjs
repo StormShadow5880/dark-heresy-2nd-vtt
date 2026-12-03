@@ -3,7 +3,7 @@
  * psyker pick the centre of an area on the map, and asks the GM before an unverified (manual) resolution. Runs BEFORE the Focus Power Test.
  */
 import { autoCombatEnabled } from '../actions/combat-resolution-manager.mjs';
-import { planTargets, targetingOf } from '../rules/psychic-targeting.mjs';
+import { planTargets, radiusChoice, targetingOf, withExitPoint } from '../rules/psychic-targeting.mjs';
 
 const tokenOf = (actor) => actor?.token?.object ?? actor?.getActiveTokens?.()[0] ?? null;
 
@@ -28,10 +28,10 @@ const metres = (from, to) => {
 };
 
 /** Radius for the preview before the roll: only when the formula is fixed (no dice), otherwise null */
-function previewRadius(targeting, pr) {
-    if (targeting.radius === null || targeting.radius === undefined || targeting.radius === '') return null;
+function previewRadius(targeting, pr, formula = targeting.radius) {
+    if (formula === null || formula === undefined || formula === '') return null;
     try {
-        const roll = new Roll(String(targeting.radius).replace(/@pr/g, String(pr ?? 0)));
+        const roll = new Roll(String(formula).replace(/@pr/g, String(pr ?? 0)));
         if (roll.dice?.length) return null;
         const value = roll.evaluateSync({ strict: false }).total;
         return Number.isFinite(value) && value > 0 ? value : null;
@@ -80,6 +80,11 @@ export function pickPoint({ radius = null, preset = null } = {}) {
     });
 }
 
+/** the range that applies to the first point of a blast: `entryRange` of the data, else the range of the power */
+function firstRangeOf(targeting, rd) {
+    return previewRadius(targeting, rd.pr, targeting.entryRange) ?? (Number(rd.maxRange) || 0);
+}
+
 const esc = (t) => foundry.utils.escapeHTML(String(t));
 const statusIcon = { ok: '✔', fail: '✘', unknown: '?', manual: '!' };
 
@@ -102,6 +107,7 @@ export async function preparePsychicTargets(rd) {
     rd.targeting = targeting;
     rd.targetingPlan = null;
     rd.targetPoint = null;
+    rd.targetPoint2 = null;
     // the target of the roll dialog is restored (an area has no target actor, but the next choice of the power may be another one)
     if (rd._dialogTargetActor === undefined) rd._dialogTargetActor = rd.targetActor ?? null;
     else rd.targetActor = rd._dialogTargetActor;
@@ -115,15 +121,16 @@ export async function preparePsychicTargets(rd) {
     const sourceToken = tokenOf(rd.sourceActor);
     const targeted = game.user.targets?.size === 1 ? [...game.user.targets][0] : null;
     let point = null;
+    let exitPoint = null;
     let confirmedManual = false;
-    const build = (p) => {
+    const build = (p, maxRange = Number(rd.maxRange) || 0) => {
         const destination = p ?? targeted?.center ?? null;
         return {
             targeting,
             target: targeted?.actor ? { id: targeted.actor.uuid, name: targeted.actor.name } : null,
             point: p,
             distance: sourceToken && destination ? metres(sourceToken.center, destination) : null,
-            maxRange: Number(rd.maxRange) || 0,
+            maxRange,
             los: sourceToken && destination ? lineOfSight(sourceToken.center, destination) : 'unknown',
             isGM: game.user.isGM,
             opposed: !!rd.power?.system?.target?.isOpposed,
@@ -133,26 +140,32 @@ export async function preparePsychicTargets(rd) {
         // the centre is chosen on the map and confirmed (a targeted token is only the preset); the area has no target actor
         rd.blastRadius = null;
         let radius = previewRadius(targeting, rd.pr);
-        // no radius anywhere in the data of the power (not even a dice formula): the psyker enters it, nothing is assumed
+        // no fixed radius: the psyker enters it (up to the maximum of the data if there is one); nothing is assumed
+        const max = previewRadius(targeting, rd.pr, targeting.radiusMax);
         if (radius === null && (targeting.radius === null || targeting.radius === undefined || targeting.radius === '')) {
+            const hint = max ? `Radius of the area in metres (at most ${max} m):` : 'The data of this power has no radius. Radius of the area in metres:';
             const entered = await foundry.applications.api.DialogV2.prompt({
                 window: { title: `${rd.power.name}: radius` },
-                content: '<p>The data of this power has no radius. Radius of the area in metres:</p><div class="form-group"><label>Radius (m)</label><input type="number" name="radius" min="0.5" step="0.5" autofocus /></div>',
+                content: `<p>${hint}</p><div class="form-group"><label>Radius (m)</label><input type="number" name="radius" min="0.5" ${max ? `max="${max}"` : ''} step="0.5" autofocus /></div>`,
                 ok: { label: 'Continue', callback: (event, button) => Number(button.form.elements.radius.value) },
                 rejectClose: false,
                 modal: false,
             });
-            if (!Number.isFinite(entered) || entered <= 0) return false;
+            const check = radiusChoice({ chosen: entered, max });
+            if (!check.ok) {
+                if (Number.isFinite(entered)) ui.notifications.warn(check.text);
+                return false;
+            }
             rd.blastRadius = entered;
             radius = entered;
-            // the radius is now known (entered by the psyker, stored with the roll): it is no longer missing data
+            // the radius is now known (chosen by the psyker, stored with the roll): it is no longer missing data
             targeting.radius = entered;
             targeting.open = targeting.open.filter((o) => o !== 'radius');
         }
         for (;;) {
             point = await pickPoint({ radius, preset: targeted?.center ?? null });
             if (!point) return false;
-            const answer = await confirmPoint(planTargets(build(point)));
+            const answer = await confirmPoint(planTargets(build(point, firstRangeOf(targeting, rd))));
             if (answer === null) return false;
             if (answer === 'again') continue;
             confirmedManual = answer === 'manual';
@@ -160,8 +173,21 @@ export async function preparePsychicTargets(rd) {
         }
         rd.targetPoint = point;
         rd.targetActor = null;
+        // a second point (exit of a gate): chosen and checked like the first, within the range of the power
+        if (targeting.exit) {
+            for (;;) {
+                exitPoint = await pickPoint({ radius });
+                if (!exitPoint) return false;
+                const answer = await confirmPoint(planTargets(build(exitPoint)));
+                if (answer === null) return false;
+                if (answer === 'again') continue;
+                confirmedManual = confirmedManual || answer === 'manual';
+                break;
+            }
+            rd.targetPoint2 = exitPoint;
+        }
     }
-    const input = build(point);
+    const input = build(point, point && targeting.kind === 'blast' ? firstRangeOf(targeting, rd) : undefined);
     if (confirmedManual) input.manual = true;
     let plan = planTargets(input);
     if (plan.blocking) {
@@ -177,6 +203,15 @@ export async function preparePsychicTargets(rd) {
             plan = planTargets({ ...input, manual: true });
         } else {
             ui.notifications.warn(`${problems.join(' ')} (${rd.power.name})`);
+            return false;
+        }
+    }
+    if (exitPoint) {
+        const exitInput = build(exitPoint);
+        if (confirmedManual) exitInput.manual = true;
+        plan = withExitPoint(plan, planTargets(exitInput), exitPoint);
+        if (plan.blocking && !game.user.isGM) {
+            ui.notifications.warn(`${plan.checks.filter((c) => c.status === 'fail').map((c) => c.text).join(' ')} (${rd.power.name})`);
             return false;
         }
     }

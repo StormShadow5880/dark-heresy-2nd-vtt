@@ -1160,7 +1160,10 @@
                 "count": "",
                 "range": "",
                 "shape": "",
-                "radius": ""
+                "radius": "",
+                "radiusMax": "",
+                "exit": false,
+                "entryRange": ""
             }
         },
         "specialAbility": {

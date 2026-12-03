@@ -8,6 +8,8 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ### Combat talents
 
+- Psychic targeting: powers can have a chosen maximum radius (Manipulate Flame), a second point (exit of the Gate of Infinity, checked like the first) and Fiery Form is marked as Self. New data fields `system.targeting.radiusMax`, `exit`, `entryRange`.
+
 - Blast: a target that dodges successfully is moved to just outside the edge of the area (any direction; setting "Blast: A Successful Dodge Leaves The Area").
 - Psychic powers: `system.targeting` (kind Blast, radius formula) added to the powers whose text states a fixed radius (Inferno, Shockwave, Holocaust, Chronosphere, Freeze the Soul, Vortex of Doom, Chrono Shield, Objuration Mechanicum, Cursed Earth, Black Sleep, Telekine Dome). Powers with a chosen maximum or several points are left open.
 
