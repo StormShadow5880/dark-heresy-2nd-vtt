@@ -8,6 +8,8 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ### Combat talents
 
+- Opposed tests on one card (see `docs/opposed-exchange.md`): psychic powers, Feint, Knock Down and a new general skill/characteristic test (Combat tab, "Opposed Test (Target)") run as one exchange with both sides, roll buttons, Fate re-roll, confirmation, status, winner with the deciding criterion and a Roll Details fold-out. GM-authoritative, stored in the chat message, GM decision for double failure / complete tie (DH2 p. 24). The optional opposed melee mode is unchanged. Not yet tested in Foundry.
+
 - Opposed psychic powers run in three steps when the target's player rolls: card 1 the attack (the test of the power), card 2 the target's defence with the roll button, card 3 the resolution with both tests side by side and the reason. Not yet tested in Foundry.
 
 - Clock bar is hidden while a combat is running and shown again when it ends (client setting "Clock bar: hide during combat", default on). Not yet tested in Foundry.

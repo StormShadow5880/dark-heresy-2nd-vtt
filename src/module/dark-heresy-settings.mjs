@@ -182,8 +182,8 @@ export class DarkHeresySettings {
             type: Boolean,
         });
         game.settings.register(SYSTEM_ID, 'opposed-roll-button', {
-            name: 'Opposed Psychic Tests Rolled By The Target',
-            hint: 'An opposed psychic power (e.g. Dominate) posts a chat card with a roll button; the player of the target rolls the opposed test (the GM can roll for them). Without an active player owning the target, or after 90 seconds, the system rolls automatically. Switch off to always roll automatically.',
+            name: 'Opposed Tests Rolled By The Target',
+            hint: 'Opposed tests (psychic powers such as Dominate, Feint, Knock Down) post one chat card with roll buttons; the player of the target rolls the opposed test (the GM can roll for them). Without an active player owning the target, or after 90 seconds, the system rolls automatically. Switch off to always roll automatically.',
             scope: 'world',
             config: true,
             default: true,

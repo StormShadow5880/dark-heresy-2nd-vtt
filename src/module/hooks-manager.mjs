@@ -49,6 +49,7 @@ import { aptitudesLocked, isCreatorGranted } from './rules/aptitude-lock.mjs';
 import { applyRulebookStyles, ensureImportMacro, importRulebookPages } from './tools/rulebook-import.mjs';
 import { registerCombatSocket } from './actions/combat-resolution-manager.mjs';
 import { registerOpposedSocket } from './actions/opposed-request.mjs';
+import { registerExchangeSocket } from './actions/opposed-exchange.mjs';
 import { PatronSheet } from './sheets/patron-dossier.mjs';
 import { initWorldClock } from './ui/world-clock.mjs';
 import { initChatPopupFront } from './ui/chat-popup-front.mjs';
@@ -180,6 +181,7 @@ Enable Debug with: game.dh.debug = true
         preloadDossierImages();
         registerCombatSocket();
         registerOpposedSocket();
+        registerExchangeSocket();
         registerHealingSocket();
         registerHealingLockSocket();
         registerOriginSocket();

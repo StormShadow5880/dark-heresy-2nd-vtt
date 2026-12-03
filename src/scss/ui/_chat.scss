@@ -536,3 +536,95 @@
 .dh-chat-lift {
     z-index: 100000 !important;
 }
+
+// Opposed exchange card (rules/opposed-exchange.mjs): both sides on one card; side by side, stacked in a narrow chat column
+.dh-ex {
+    &__status {
+        margin-top: 0.2rem;
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-align: center;
+        color: var(--ds-gold, #b69a62);
+
+        &--awaiting-gm { color: var(--ds-warn, #c9923a); }
+        &--void { color: var(--ds-muted, #92918c); }
+        &--done { color: var(--ds-ok, #6f9a5c); }
+    }
+
+    &__sides {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    &__side {
+        flex: 1 1 8.5rem;
+        min-width: 0;
+        padding: 0.4rem 0.5rem;
+        text-align: center;
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid rgba(201, 161, 91, 0.35);
+        border-radius: 3px;
+
+        &.is-winner { border-color: var(--ds-gold, #c9a15b); box-shadow: inset 0 0 0 1px rgba(201, 161, 91, 0.5); }
+        &.is-waiting { border-style: dashed; }
+    }
+
+    &__name { margin: 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+    &__test { font-size: 0.78rem; opacity: 0.85; }
+
+    &__roll {
+        display: flex;
+        justify-content: center;
+        align-items: baseline;
+        gap: 0.4rem;
+        margin: 0.2rem 0;
+
+        strong { font-family: var(--ds-font-title); font-size: 1.7rem; line-height: 1; }
+        span { font-size: 0.78rem; opacity: 0.8; }
+        &--none strong { opacity: 0.4; }
+    }
+
+    &__result { font-size: 0.8rem; font-weight: 600; }
+    .is-success { color: var(--ds-ok, #8fbf78); }
+    .is-fail { color: var(--ds-fail, #d0665f); }
+    &__tick { font-size: 0.72rem; opacity: 0.75; }
+    &__old { font-size: 0.72rem; opacity: 0.65; overflow-wrap: anywhere; }
+
+    &__buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.3rem;
+        margin-top: 0.35rem;
+
+        button { flex: 1 1 auto; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+    }
+
+    &__outcome {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        margin-top: 0.5rem;
+        padding: 0.4rem 0.5rem;
+        text-align: center;
+        background: rgba(90, 27, 33, 0.45);
+        border: 1px solid rgba(201, 161, 91, 0.5);
+
+        b { font-family: var(--ds-font-title); letter-spacing: 0.04em; }
+        span { font-size: 0.8rem; }
+        &.is-void { background: rgba(0, 0, 0, 0.3); }
+    }
+
+    &__gm { margin-top: 0.4rem; text-align: center; }
+
+    &__details {
+        margin-top: 0.4rem;
+        font-size: 0.78rem;
+
+        summary { cursor: pointer; opacity: 0.8; }
+        ul { margin: 0.25rem 0 0; padding-left: 1.1rem; }
+    }
+}

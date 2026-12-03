@@ -115,6 +115,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             toggleGearDetail: AcolyteDossierSheet.#onToggleGearDetail,
             goTab: AcolyteDossierSheet.#onGoTab,
             setCritical: AcolyteDossierSheet.#onSetCritical,
+            opposedTest: AcolyteDossierSheet.#onOpposedTest,
             firstAid: AcolyteDossierSheet.#onFirstAid,
             firstAidSelf: AcolyteDossierSheet.#onFirstAidSelf,
             fateHeal: AcolyteDossierSheet.#onFateHeal,
@@ -474,6 +475,11 @@ export class AcolyteDossierSheet extends AcolyteSheet {
 
     static async #onResetAccount() {
         await resetAccount(this.actor);
+    }
+
+    static async #onOpposedTest() {
+        const { startGeneralOpposed } = await import('../../actions/opposed-test-start.mjs');
+        await startGeneralOpposed(this.actor);
     }
 
     static async #onFirstAid() {

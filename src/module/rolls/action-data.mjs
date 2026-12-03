@@ -2,9 +2,8 @@ import { meleeRulesMode } from '../melee-mode.mjs';
 import { recordFeint } from '../combat/feint.mjs';
 import { playShot } from '../vfx/vfx.mjs';
 import { prettifyDescription } from '../rules/psy-text.mjs';
-import { sideText } from '../rules/opposed-request.mjs';
-import { psychicOpposedWinner, reasonText } from '../rules/psychic-opposed.mjs';
-import { requestOpposedCheck } from '../actions/opposed-request.mjs';
+import { applyConfirm, applyRoll, createExchange, evaluate, rollRecord, statusOf, validRoll } from '../rules/opposed-exchange.mjs';
+import { checkOfRecord, markApplied, shouldAsk, startExchange } from '../actions/opposed-exchange.mjs';
 import { requestHealingPower } from '../actions/healing-manager.mjs';
 import { requestDefence } from '../actions/combat-resolution-manager.mjs';
 import { PsychicRollData, RollData, WeaponRollData } from './roll-data.mjs';
@@ -49,32 +48,49 @@ export class ActionData {
     async checkForOpposed() {
         console.log('check for opposed');
         if(this.rollData.isOpposed && this.rollData.targetActor) {
-            // a psychic power: the player of the target rolls the opposed test on a chat card (a roll button); otherwise it is rolled at once
-            const asked = this.rollData.power
-                ? await requestOpposedCheck({ attackerName: this.rollData.sourceActor?.name, powerName: this.rollData.name ?? this.rollData.power.name, targetActor: this.rollData.targetActor, label: `Opposed ${this.rollData.opposedChar}`, targetNumber: this.rollData.opposedTarget, attack: { roll: this.rollData.roll?.total, target: this.rollData.modifiedTarget, success: !!this.rollData.success, degrees: this.rollData.success ? this.rollData.ruleDos : this.rollData.ruleDof } })
-                : null;
-            const rollCheck = asked ?? (await this.rollData.targetActor.rollCheck(this.rollData.opposedTarget));
-            this.rollData.opposedRoll = rollCheck.roll;
-            this.rollData.opposedDos = rollCheck.dos;
-            this.rollData.opposedDof = rollCheck.dof;
-            this.rollData.opposedRuleDos = rollCheck.ruleDos;
-            this.rollData.opposedRuleDof = rollCheck.ruleDof;
-            if (this.rollData.power) {
-                // psychic power: the order of the core rules (degrees, characteristic bonus, lower roll, both failed = no result)
-                const attackerSuccess = this.rollData.success;
-                const verdict = psychicOpposedWinner(
-                    { success: this.rollData.success, degrees: this.rollData.ruleDos, bonus: this.rollData.baseBonus, roll: this.rollData.roll?.total },
-                    { success: rollCheck.success, degrees: rollCheck.ruleDos, bonus: this.rollData.opposedBonus, roll: rollCheck.roll?.total },
-                );
-                this.rollData.opposedWinner = verdict.winner;
-                this.rollData.success = verdict.winner === 'attacker';
-                const mine = sideText({ label: 'Test', roll: this.rollData.roll?.total, target: this.rollData.modifiedTarget, success: !!attackerSuccess, degrees: attackerSuccess ? this.rollData.ruleDos : this.rollData.ruleDof });
-                const theirs = sideText({ label: this.rollData.opposedChar, roll: rollCheck.roll?.total, target: this.rollData.opposedTarget, success: rollCheck.success, degrees: rollCheck.success ? rollCheck.ruleDos : rollCheck.ruleDof });
-                this.addEffect('Opposed test', `${mine} · ${theirs} → ${verdict.winner === 'attacker' ? 'the power wins' : verdict.winner === 'defender' ? 'the target resists' : 'no result'} (${reasonText(verdict.reason)}).`);
-            } else if(rollCheck.success) {
-                if(this.rollData.opposedDos >= this.rollData.dos) {
-                    this.rollData.success = false;
+            const rd = this.rollData;
+            const record = (r) => ({ roll: r.roll, success: r.success, dos: r.dos, dof: r.dof, ruleDos: r.ruleDos, ruleDof: r.ruleDof });
+            const spec = {
+                kind: rd.power ? 'Psychic Power' : rd.isFeint ? 'Feint' : rd.isKnockDown ? 'Knock Down' : 'Opposed test',
+                title: rd.name ?? rd.power?.name ?? 'Opposed test',
+                subtitle: `${rd.sourceActor?.name ?? ''} → ${rd.targetActor.name}`,
+                // the power: general DH2 opposed rules; Feint and Knock Down keep the rule they always had (the target wins ties)
+                variant: rd.power ? 'dh2' : 'action',
+                initiator: { uuid: rd.sourceActor?.uuid, name: rd.sourceActor?.name ?? 'Attacker', label: rd.baseChar || 'Test', target: rd.modifiedTarget, bonus: rd.baseBonus,
+                    modifiers: Object.entries(rd.activeModifiers ?? {}).map(([k, v]) => `${k} ${v}`),
+                    check: { total: rd.roll?.total, target: rd.modifiedTarget, success: !!rd.success, dos: rd.dos, dof: rd.dof, ruleDos: rd.ruleDos, ruleDof: rd.ruleDof, json: rd.roll?.toJSON?.() } },
+                opponent: { uuid: rd.targetActor.uuid, name: rd.targetActor.name, label: rd.opposedChar || 'Test', target: rd.opposedTarget, bonus: rd.opposedBonus },
+                consequence: rd.power ? { win: 'The power takes effect.', lose: 'The target resists the power.' } : rd.isFeint ? { win: 'The feint succeeds.', lose: 'The feint fails.' } : null,
+            };
+            let rollCheck = null;
+            let verdict = null;
+            // the player of the target rolls the opposed test on the card (roll button, Fate re-roll, confirmation); no active player: rolled at once
+            if (await shouldAsk(rd.targetActor)) {
+                const { messageId, done } = await startExchange(spec, { wait: true });
+                const final = await done;
+                if (final) {
+                    rollCheck = checkOfRecord(validRoll(final, 'opponent'));
+                    verdict = statusOf(final) === 'void' ? { winner: 'none', decidedBy: 'No result (GM).' } : evaluate(final);
+                    markApplied(messageId);
                 }
+            }
+            if (!rollCheck) {
+                rollCheck = await rd.targetActor.rollCheck(rd.opposedTarget);
+                let ex = createExchange({ ...spec, id: 'auto' });
+                ex = applyRoll(ex, 'opponent', rollRecord({ ...rollCheck, total: rollCheck.roll.total }, { target: rd.opposedTarget }));
+                verdict = evaluate(applyConfirm(ex, 'opponent'));
+            }
+            rd.opposedRoll = rollCheck.roll;
+            rd.opposedDos = rollCheck.dos;
+            rd.opposedDof = rollCheck.dof;
+            rd.opposedRuleDos = rollCheck.ruleDos;
+            rd.opposedRuleDof = rollCheck.ruleDof;
+            rd.opposedWinner = verdict.winner;
+            const attackerSuccess = rd.success;
+            rd.success = verdict.winner === 'initiator';
+            if (rd.power) {
+                const deg = (ok, dos, dof) => (ok ? `${dos} degree${dos === 1 ? '' : 's'} of success` : `failed${dof ? ` by ${dof} degree${dof === 1 ? '' : 's'}` : ''}`);
+                this.addEffect('Opposed test', `Test ${rd.roll?.total} vs ${rd.modifiedTarget} – ${deg(attackerSuccess, rd.dos, rd.dof)} · ${rd.opposedChar} ${rollCheck.roll?.total} vs ${rd.opposedTarget} – ${deg(rollCheck.success, rollCheck.dos, rollCheck.dof)} → ${verdict.winner === 'initiator' ? 'the power wins' : verdict.winner === 'opponent' ? 'the target resists' : 'no result'} (${verdict.decidedBy}).`);
             }
         }
 
