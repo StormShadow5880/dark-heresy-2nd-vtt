@@ -525,3 +525,9 @@
     b { font-family: var(--ds-font-title); font-size: 1.6rem; color: #f3ead2; }
     small { font-size: 0.74rem; color: var(--ds-muted, #92918c); }
 }
+
+// The pop-up of a new chat message above the canvas (shown when the chat sidebar is collapsed) stays in front of the open windows
+// (sheets, dialogs) instead of disappearing behind them.
+#chat-notifications {
+    z-index: 10000 !important;
+}
