@@ -7,7 +7,7 @@ $tl: '../images/timeline';
 .dh-clock {
     --bar-h: 56px; // the frame is drawn at this height (its proportions are kept); the text field of the frame is 42 % of it
     position: fixed;
-    top: 2px;
+    top: var(--dh-clock-top, 2px); // below a tracker bar at the top edge (ui/world-clock.mjs positionClock)
     left: 50%;
     transform: translateX(-50%);
     z-index: 35;
@@ -252,14 +252,14 @@ $tl: '../images/timeline';
 // second row: automatic clock and rest (ui/world-clock.mjs renderSub)
 .dh-clock-sub {
     position: fixed;
-    top: 62px;
+    top: calc(var(--dh-clock-top, 2px) + 60px);
 
     @media (max-width: 1000px) {
-        top: 56px;
+        top: calc(var(--dh-clock-top, 2px) + 54px);
     }
 
     @media (max-width: 640px) {
-        top: 50px;
+        top: calc(var(--dh-clock-top, 2px) + 48px);
     }
     left: 50%;
     transform: translateX(-50%);

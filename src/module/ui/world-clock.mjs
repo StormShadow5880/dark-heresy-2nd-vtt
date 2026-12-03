@@ -3,6 +3,7 @@
  * Everybody sees it; only the GM gets the time jumps and the settings. A jump only advances the world time: it never heals anybody,
  * rest and treatment still have to be confirmed (docs/world-clock.md).
  */
+import { AVOID_SELECTORS, clockTop } from '../rules/clock-position.mjs';
 import { timerView } from '../rules/fatigue.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { timerRows } from '../rules/healing.mjs';
@@ -42,6 +43,8 @@ export function displayTime() {
 }
 export const CLOCK_CONFIG = 'clock-config';
 export const CLOCK_VISIBLE = 'clock-visible';
+export const CLOCK_POSITION = 'clock-position';
+export const CLOCK_OFFSET = 'clock-offset';
 const { DialogV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ''));
 
@@ -62,7 +65,42 @@ export const registerClockSettings = () => {
         default: true,
         onChange: () => renderClock(),
     });
+    game.settings.register(SYSTEM_ID, CLOCK_POSITION, {
+        name: 'Clock bar position',
+        hint: 'Automatic: below the Carousel Combat Tracker (or a similar bar at the top edge) so that it is not covered. Top edge: always at the very top.',
+        scope: 'client',
+        config: true,
+        type: String,
+        choices: { auto: 'Automatic (below the combat tracker bar)', top: 'Top edge' },
+        default: 'auto',
+        onChange: () => positionClock(),
+    });
+    game.settings.register(SYSTEM_ID, CLOCK_OFFSET, {
+        name: 'Clock bar: extra distance from the top (px)',
+        hint: 'Added to the position above, for another module at the top of the screen that is not recognised.',
+        scope: 'client',
+        config: true,
+        type: Number,
+        default: 0,
+        onChange: () => positionClock(),
+    });
 };
+
+/** The top of the bar: below a tracker bar at the top edge (rules/clock-position.mjs), written as a CSS variable that both rows use */
+export function positionClock() {
+    let mode = 'auto';
+    let manualOffset = 0;
+    try {
+        mode = game.settings.get(SYSTEM_ID, CLOCK_POSITION);
+        manualOffset = game.settings.get(SYSTEM_ID, CLOCK_OFFSET);
+    } catch {
+        // settings not registered yet
+    }
+    const rects = AVOID_SELECTORS.flatMap((sel) => [...document.querySelectorAll(sel)]).map((e) => e.getBoundingClientRect());
+    const top = clockTop({ mode, manualOffset, rects });
+    const root = document.documentElement.style;
+    if (root.getPropertyValue('--dh-clock-top') !== `${top}px`) root.setProperty('--dh-clock-top', `${top}px`);
+}
 
 export const clockConfig = () => normalizeClock({ ...DEFAULT_CLOCK, ...(game.settings.get(SYSTEM_ID, CLOCK_CONFIG) ?? {}) });
 
@@ -326,6 +364,21 @@ function paintClock() {
 export function initWorldClock() {
     markSync();
     renderClock();
+    positionClock();
+    // the tracker bar appears, disappears and changes its size with the combat: follow it (cheap: one measurement per change)
+    let pending = false;
+    const later = () => {
+        if (pending) return;
+        pending = true;
+        requestAnimationFrame(() => {
+            pending = false;
+            positionClock();
+        });
+    };
+    new MutationObserver(later).observe(document.body, { childList: true });
+    window.addEventListener('resize', later);
+    for (const hook of ['createCombat', 'updateCombat', 'deleteCombat', 'renderCombatTracker', 'canvasReady', 'collapseSidebar']) Hooks.on(hook, later);
+    setTimeout(later, 1500);
     window.addEventListener('dh-clock-changed', () => updateClock());
     // while a rest runs the texts are repainted ~5 times per second with the predicted time (minute by minute); nothing in a hidden tab
     setInterval(() => {
