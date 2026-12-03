@@ -4,6 +4,7 @@ import { playShot } from '../vfx/vfx.mjs';
 import { prettifyDescription } from '../rules/psy-text.mjs';
 import { applyConfirm, applyRoll, createExchange, evaluate, rollRecord, statusOf, validRoll } from '../rules/opposed-exchange.mjs';
 import { checkOfRecord, markApplied, shouldAsk, startExchange } from '../actions/opposed-exchange.mjs';
+import { phenomenaTriggered, targetingNotes } from '../rules/psychic-targeting.mjs';
 import { requestHealingPower } from '../actions/healing-manager.mjs';
 import { requestDefence } from '../actions/combat-resolution-manager.mjs';
 import { PsychicRollData, RollData, WeaponRollData } from './roll-data.mjs';
@@ -34,14 +35,9 @@ export class ActionData {
     }
 
     async checkForPerils() {
-        if (this.rollData.power) {
-            if(this.rollData.availableRating() < this.rollData.pr) {
-                if (!/^(.)\1+$/.test(this.rollData.roll.total)) {
-                    this.addEffect('Psychic Phenomena', 'The warp convulses with energy!');
-                }
-            } else if (/^(.)\1+$/.test(this.rollData.roll.total)) {
-                this.addEffect('Psychic Phenomena', 'The warp convulses with energy!');
-            }
+        // Psychic Phenomena do not depend on the success of the test (rules/psychic-targeting.mjs)
+        if (this.rollData.power && phenomenaTriggered({ available: this.rollData.availableRating(), pr: this.rollData.pr, rollTotal: this.rollData.roll.total })) {
+            this.addEffect('Psychic Phenomena', 'The warp convulses with energy!');
         }
     }
 
@@ -466,6 +462,8 @@ export class PsychicActionData extends ActionData {
             this.rollData.template = 'systems/dark-heresy-2nd/templates/chat/psychic-action-chat.hbs';
             this.template = 'systems/dark-heresy-2nd/templates/chat/psychic-action-chat.hbs';
         }
+        // what was not (or could not be) checked before the roll is on the card
+        for (const note of targetingNotes(this.rollData.targetingPlan)) this.addEffect('Targeting', note);
         await super.performActionAndSendToChat();
         // Biomancy Endurance / Invigourate: choose the allies and heal
         try {

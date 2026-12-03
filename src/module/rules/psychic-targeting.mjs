@@ -1,0 +1,109 @@
+/**
+ * Targets of a psychic power (pure rules). The starting target or point is fixed BEFORE the Focus Power Test; the test is rolled once, then
+ * the defences and effects follow. This file describes WHAT a power targets and checks what can be checked before the roll.
+ *
+ * Structured model (`system.targeting`, all optional): { kind, count, range, shape, radius }
+ *   kind   'self' | 'single' | 'barrage' | 'storm' | 'blast'   (empty = not defined)
+ *   count  number or formula (informational: the number of hits of Barrage / Storm comes from the power and the degrees of success)
+ *   range  formula (empty = the range of the power, `system.range`)
+ *   shape  'circle' (the only area shape the project knows)
+ *   radius formula in metres (blast); empty = `system.special.blast`
+ * Values that are not in the data are NOT invented: for a power without kind the kind is derived only where the project has evidence
+ * (the attack type of attack powers, which the attack automation uses already, and "opposed" which needs exactly one opponent);
+ * everything else stays 'unspecified' and is marked as a manual rules check.
+ */
+export const KINDS = Object.freeze(['self', 'single', 'barrage', 'storm', 'blast']);
+export const KIND_TEXT = Object.freeze({ self: 'Self', single: 'Single target', barrage: 'Psychic Barrage', storm: 'Psychic Storm', blast: 'Psychic Blast (area)', unspecified: 'Not defined' });
+
+const ATTACK_KIND = { 'psychic bolt': 'single', 'psychic-bolt': 'single', 'psychic barrage': 'barrage', 'psychic storm': 'storm', 'psychic blast': 'blast' };
+const filled = (v) => v !== undefined && v !== null && v !== '';
+
+/** @returns {{kind:string, source:'data'|'derived'|'none', known:boolean, count:any, range:any, shape:string, radius:any, open:string[]}} */
+export function targetingOf(power) {
+    const system = power?.system ?? {};
+    const data = system.targeting ?? {};
+    let kind = KINDS.includes(data.kind) ? data.kind : null;
+    let source = kind ? 'data' : 'none';
+    if (!kind) {
+        const type = ATTACK_KIND[String(system.attackType ?? '').toLowerCase()];
+        const attack = String(system.subtype ?? '').includes('Attack');
+        if (type && (type !== 'single' || attack)) {
+            kind = type;
+            source = 'derived';
+        } else if (system.target?.isOpposed) {
+            kind = 'single';
+            source = 'derived';
+        }
+    }
+    const radius = filled(data.radius) ? data.radius : system.special?.blast;
+    const open = [];
+    if (kind === 'blast' && !filled(radius)) open.push('radius');
+    if (kind === 'blast' && filled(data.shape) && data.shape !== 'circle') open.push('shape');
+    return { kind: kind ?? 'unspecified', source, known: !!kind, count: data.count ?? null, range: filled(data.range) ? data.range : system.range, shape: filled(data.shape) ? data.shape : kind === 'blast' ? 'circle' : '', radius: filled(radius) ? radius : null, open };
+}
+
+/** The distance rule: a hard limit */
+export function rangeCheck({ distance, maxRange }) {
+    if (!(Number(maxRange) > 0)) return { status: 'unknown', text: 'No range in the data for this power: the range is not checked.' };
+    if (!Number.isFinite(distance)) return { status: 'unknown', text: 'The distance could not be measured.' };
+    return distance <= maxRange ? { status: 'ok', text: `In range (${distance} m of ${maxRange} m).` } : { status: 'fail', text: `Out of range: ${distance} m, the power reaches ${maxRange} m.` };
+}
+
+/**
+ * @param {object} i { targeting, target:{id,name}|null, point:{x,y}|null, distance:number|null, maxRange:number, los:'clear'|'blocked'|'unknown',
+ *   manual:boolean (GM resolves without token / without the checks), isGM:boolean, opposed:boolean }
+ * @returns {{kind, known, origin:{type:'self'|'token'|'point'|'manual'|'none', id?:string, name?:string, point?:object}, checks:{id,status:'ok'|'fail'|'unknown'|'manual',text}[], blocking:boolean, manual:boolean, open:string[]}}
+ */
+export function planTargets({ targeting, target = null, point = null, distance = null, maxRange = 0, los = 'unknown', manual = false, isGM = false, opposed = false } = {}) {
+    const t = targeting ?? { kind: 'unspecified', known: false, open: [] };
+    const checks = [];
+    const add = (id, status, text) => checks.push({ id, status, text });
+    let origin = { type: 'none' };
+    const needsPlace = ['single', 'barrage', 'storm', 'blast'].includes(t.kind) || (t.kind === 'unspecified' && opposed);
+    const manualOk = !!manual && !!isGM;
+
+    if (t.kind === 'self') {
+        origin = { type: 'self' };
+        add('target', 'ok', 'The psyker is the target.');
+    } else if (needsPlace) {
+        if (t.kind === 'blast' && point) origin = { type: 'point', point };
+        else if (target) origin = { type: 'token', id: target.id, name: target.name };
+        if (origin.type === 'none') {
+            if (manualOk) {
+                origin = { type: 'manual' };
+                add('target', 'manual', 'No token: the GM resolves the targets by hand (not checked).');
+            } else add('target', 'fail', t.kind === 'blast' ? 'Choose the centre of the area (target a token or pick a point on the map).' : 'Target the token first (select it and press T, or right click > Target).');
+        } else {
+            add('target', 'ok', origin.type === 'point' ? 'Centre of the area chosen.' : `Target: ${origin.name}.`);
+            const r = rangeCheck({ distance, maxRange });
+            add('range', r.status, r.text);
+            if (los === 'clear') add('los', 'ok', 'Line of sight is clear.');
+            else if (los === 'blocked') add('los', 'fail', 'No line of sight to the target.');
+            else add('los', 'unknown', 'Line of sight could not be checked: the GM confirms it.');
+        }
+    } else {
+        add('target', 'manual', 'Targeting is not defined for this power: the GM checks the targets, range and line of sight.');
+    }
+    if (t.open?.length) add('data', 'manual', `Missing data (${t.open.join(', ')}): the GM sets it by hand.`);
+
+    // the manual GM resolution never reports a check as passed that was not made
+    const final = manualOk ? checks.map((c) => (c.status === 'fail' ? { ...c, status: 'manual', text: `${c.text} (GM override, not verified)` } : c)) : checks;
+    return { kind: t.kind, known: t.known, origin, checks: final, blocking: final.some((c) => c.status === 'fail'), manual: manualOk && (checks.some((c) => c.status === 'fail') || origin.type === 'manual'), open: t.open ?? [] };
+}
+
+/** The lines that are not "ok" as notes for the card */
+export const targetingNotes = (plan) => (plan?.checks ?? []).filter((c) => c.status !== 'ok').map((c) => `${c.status === 'manual' ? 'Manual rules check' : c.status === 'unknown' ? 'Not checked' : 'Problem'}: ${c.text}`);
+
+/** What is stored with the cards (a snapshot, the rules of that moment) */
+export function originSnapshot({ plan, pr, roll, success, radius = null }) {
+    return { kind: plan?.kind ?? 'unspecified', origin: plan?.origin ?? { type: 'none' }, manual: !!plan?.manual, pr: Number(pr) || 0, roll: roll ?? null, success: !!success, radius, checks: (plan?.checks ?? []).map((c) => ({ id: c.id, status: c.status })) };
+}
+
+/**
+ * Psychic Phenomena: independent of the success of the test. Pushing beyond the free rating triggers them (except on a double roll,
+ * which is handled below), and a double (11, 22, ... 99) triggers them without pushing.
+ */
+export function phenomenaTriggered({ available, pr, rollTotal }) {
+    const double = /^(.)\1+$/.test(String(rollTotal));
+    return Number(available) < Number(pr) ? !double : double;
+}

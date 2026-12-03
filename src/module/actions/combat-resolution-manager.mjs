@@ -22,6 +22,7 @@ import { feintAttack } from '../rules/feint.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { damageLines, effectOfRoll, playBlast, playResolution } from '../vfx/vfx.mjs';
 import { toFormula } from '../rules/formula.mjs';
+import { originSnapshot } from '../rules/psychic-targeting.mjs';
 import { rerolledHit } from '../rules/unarmed.mjs';
 import {
     SPREAD_RANGE_M,
@@ -308,7 +309,9 @@ export async function requestDefence(actionData) {
     if (autoCombatEnabled() && rd?.targetActor && rd.weapon && feintAttack({ melee: rd.weapon.isMelee, action: rd.action }) && meleeRulesMode() === 'opposed') {
         followsFeint = await consumeFeint(rd.sourceActor, rd.targetActor);
     }
-    if (!autoCombatEnabled() || !attackItem || !rd.targetActor) return false;
+    // a blast centred on a point of the map has no target actor
+    const pointBlast = !!rd.targetPoint && !rd.targetActor && !!attackItem && automatedAttack(attackItem).blast;
+    if (!autoCombatEnabled() || !attackItem || (!rd.targetActor && !pointBlast)) return false;
     // optional melee rules: the opposed test is made also when the melee attack FAILED (the defender may still roll); a failed attack never hits.
     // Actions without damage (Feint, Stun, Knock Down) have their own opposed tests and are not part of it.
     const opposedMiss = !rd.success && !!rd.weapon?.isMelee && !rd.ignoreDamage && !rd.isOpposed && meleeRulesMode() === 'opposed';
@@ -361,6 +364,7 @@ export async function requestDefence(actionData) {
             },
         ],
         vfx: effectOfRoll(rd),
+        extraFlags: rd.targetingPlan ? { psychicOrigin: originSnapshot({ plan: rd.targetingPlan, pr: rd.pr, roll: rd.roll?.total, success: rd.success }) } : {},
     });
     return true;
 }
@@ -418,24 +422,28 @@ async function blastRadius(attackItem, pr) {
 
 /** Blast (power or weapon): the card with the button that checks who is inside the area */
 async function requestBlast({ rd, hits, radius, label }) {
-    const centreToken = rd.targetActor.token?.object ?? rd.targetActor.getActiveTokens?.()[0];
-    const template = radius && centreToken ? await drawBlastTemplate(centreToken, radius) : null;
+    const point = rd.targetPoint && !rd.targetActor ? rd.targetPoint : null;
+    const centreToken = point ? null : rd.targetActor.token?.object ?? rd.targetActor.getActiveTokens?.()[0];
+    const template = radius && (centreToken || point) ? await drawBlastTemplate(centreToken ?? { center: point }, radius) : null;
     // animation: centre and radius are the ones of the rules (the area is checked afterwards in the chat)
     if (radius && centreToken && rd.power) playBlast(rd, centreToken, radius).catch(() => {});
     const flags = {
         template,
         attackerUuid: rd.sourceActor.uuid,
-        centreUuid: rd.targetActor.uuid,
+        centreUuid: rd.targetActor?.uuid ?? null,
+        // a blast on a point of the map: the centre is stored with the card (reload, other clients)
+        centrePoint: point ? { x: point.x, y: point.y } : null,
         powerName: rd.name,
         label,
         radius,
         hit: serializeHit(hits[0]),
+        origin: rd.targetingPlan ? originSnapshot({ plan: rd.targetingPlan, pr: rd.pr, roll: rd.roll?.total, success: rd.success, radius }) : null,
     };
     const content = await foundry.applications.handlebars.renderTemplate('systems/dark-heresy-2nd/templates/chat/blast-request-chat.hbs', {
         label,
         powerName: rd.name,
         attackerName: rd.sourceActor.name,
-        targetName: rd.targetActor.name,
+        targetName: rd.targetActor?.name ?? 'the marked point',
         radius,
     });
     await ChatMessage.create({ author: game.user.id, content, style: CONST.CHAT_MESSAGE_STYLES.OTHER, flags: { [SYSTEM_ID]: { [BLAST]: flags } } });
@@ -469,9 +477,12 @@ function bindBlastMessage(message, html) {
 export async function checkBlastArea(message) {
     const flags = message.getFlag(SYSTEM_ID, BLAST);
     if (!flags || resolutionOf(message.id)) return;
-    const centre = await actorFromUuid(flags.centreUuid);
+    const centre = flags.centreUuid ? await actorFromUuid(flags.centreUuid) : null;
     const centreToken = centre?.token?.object ?? centre?.getActiveTokens?.()[0];
-    if (!centreToken) return ui.notifications.warn('The first target needs a token on the scene to place the blast.');
+    const centrePoint = flags.centrePoint ?? null;
+    if (!centreToken && !centrePoint) return ui.notifications.warn('The first target needs a token on the scene to place the blast.');
+    const centreXY = centreToken?.center ?? centrePoint;
+    const centreName = centre?.name ?? 'the marked point';
 
     let radius = flags.radius;
     if (!Number.isFinite(radius) || radius <= 0) {
@@ -490,12 +501,12 @@ export async function checkBlastArea(message) {
     const inside = inBlastRadius(
         canvas.tokens.placeables
             .filter((t) => t.actor && !t.document.hidden)
-            .map((t) => ({ token: t, id: t.actor.uuid, name: t.name, distance: t === centreToken ? 0 : DHTargetedActionManager.tokenDistance(centreToken, t) })),
+            .map((t) => ({ token: t, id: t.actor.uuid, name: t.name, distance: t === centreToken ? 0 : centreToken ? DHTargetedActionManager.tokenDistance(centreToken, t) : Math.floor(canvas.grid.measurePath([centrePoint, t.center]).distance) })),
         radius,
     );
 
     // the impact area is drawn as a circle (already when the blast hit, otherwise now); the GM client removes it when everybody answered
-    const template = flags.template ?? (await drawBlastTemplate(centreToken, radius));
+    const template = flags.template ?? (await drawBlastTemplate(centreToken ?? { center: centrePoint }, radius));
     // the affected tokens carry the target marker, so they are visible on the canvas
     game.user.targets.forEach((t) => t.setTarget(false, { releaseOthers: false, groupSelection: true }));
     inside.forEach((i) => i.token.setTarget(true, { releaseOthers: false, groupSelection: true }));
@@ -508,7 +519,7 @@ export async function checkBlastArea(message) {
         })
         .join('');
     const picked = await foundry.applications.api.DialogV2.prompt({
-        window: { title: `Blast: ${radius} m around ${centre.name}` },
+        window: { title: `Blast: ${radius} m around ${centreName}` },
         content: `<p>${inside.length} token(s) inside the ${radius} m area (centre to centre). Uncheck anyone who is not hit (cover, line of sight, ...). Tick <em>blocked</em> if an obstacle stops a target from leaving the area (then it cannot dodge).</p>${rows}`,
         ok: {
             label: 'Confirm targets',
@@ -534,7 +545,7 @@ export async function checkBlastArea(message) {
         const area = { ...blastDodge({ distanceFromCentre: distance, radius, agilityBonus: actor.characteristics?.agility?.bonus, blocked: picked.blocked.includes(i.id) }), distance };
         return { target: actor, hits: [flags.hit], melee: false, area };
     });
-    await createAttackCard({ attacker, weaponName: flags.powerName, label: flags.label, template, targets, extraFlags: { [BLAST_RESOLVES]: message.id } });
+    await createAttackCard({ attacker, weaponName: flags.powerName, label: flags.label, template, targets, extraFlags: { [BLAST_RESOLVES]: message.id, ...(flags.origin ? { psychicOrigin: flags.origin } : {}) } });
 }
 
 /* -------------------------------------------------------------------------- */
@@ -550,6 +561,7 @@ async function requestSpread({ rd, hits, attackItem }) {
         attackType: attackItem.system.attackType,
         maxRange: Number(rd.maxRange) || 0,
         hits: hits.map(serializeHit),
+        origin: rd.targetingPlan ? originSnapshot({ plan: rd.targetingPlan, pr: rd.pr, roll: rd.roll?.total, success: rd.success }) : null,
     };
     const extra = hits.length - 1;
     const content = await foundry.applications.handlebars.renderTemplate('systems/dark-heresy-2nd/templates/chat/spread-request-chat.hbs', {
@@ -628,7 +640,7 @@ export async function chooseSpreadTargets(message) {
         weaponName: flags.powerName,
         label: flags.attackType,
         targets: groups.map((g) => ({ target: byUuid.get(g.targetId), hits: g.hits, melee: false, storm })),
-        extraFlags: { [SPREAD_RESOLVES]: message.id },
+        extraFlags: { [SPREAD_RESOLVES]: message.id, ...(flags.origin ? { psychicOrigin: flags.origin } : {}) },
     });
 }
 

@@ -1,0 +1,99 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { targetingOf, planTargets, rangeCheck, phenomenaTriggered, originSnapshot, targetingNotes } from '../src/module/rules/psychic-targeting.mjs';
+
+const power = (system) => ({ system });
+const T = (system) => targetingOf(power(system));
+const target = { id: 'Actor.B', name: 'B' };
+
+test('kinds: only from data or evidence, never a general "1 target"', () => {
+    assert.equal(T({ targeting: { kind: 'self' } }).kind, 'self');
+    assert.deepEqual([T({ attackType: 'Psychic Bolt', subtype: 'Attack, Concentration' }).kind, T({ attackType: 'Psychic Bolt', subtype: 'Attack, Concentration' }).source], ['single', 'derived']);
+    assert.equal(T({ attackType: 'Psychic Barrage', subtype: 'Attack' }).kind, 'barrage');
+    assert.equal(T({ attackType: 'Psychic Storm', subtype: 'Attack' }).kind, 'storm');
+    assert.equal(T({ attackType: 'Psychic Blast', subtype: 'Attack' }).kind, 'blast');
+    assert.equal(T({ attackType: 'Psychic Bolt', subtype: 'Concentration' }).kind, 'unspecified', 'the filler type of a non-attack power says nothing');
+    assert.equal(T({ attackType: 'Psychic Bolt', subtype: 'Concentration', target: { isOpposed: true } }).kind, 'single', 'an opposed test needs exactly one opponent');
+    assert.equal(T({}).known, false);
+});
+test('missing structured data stays visibly open', () => {
+    const blast = T({ attackType: 'Psychic Blast', subtype: 'Attack' });
+    assert.deepEqual(blast.open, ['radius']);
+    assert.equal(blast.radius, null, 'no invented radius');
+    assert.equal(T({ attackType: 'Psychic Blast', subtype: 'Attack', special: { blast: '@pr/2' } }).radius, '@pr/2');
+    assert.equal(T({ targeting: { kind: 'blast', radius: 3 } }).radius, 3);
+    assert.deepEqual(T({ targeting: { kind: 'blast', radius: 3, shape: 'cone' } }).open, ['shape']);
+});
+test('Self: the psyker is the target, nothing else needed', () => {
+    const plan = planTargets({ targeting: T({ targeting: { kind: 'self' } }) });
+    assert.equal(plan.blocking, false);
+    assert.equal(plan.origin.type, 'self');
+});
+test('single target: token needed, range is a hard limit, line of sight is not claimed when unknown', () => {
+    const t = T({ attackType: 'Psychic Bolt', subtype: 'Attack' });
+    const none = planTargets({ targeting: t, maxRange: 20 });
+    assert.equal(none.blocking, true);
+    const far = planTargets({ targeting: t, target, distance: 30, maxRange: 20, los: 'clear' });
+    assert.equal(far.blocking, true);
+    assert.equal(far.checks.find((c) => c.id === 'range').status, 'fail');
+    const ok = planTargets({ targeting: t, target, distance: 10, maxRange: 20, los: 'clear' });
+    assert.equal(ok.blocking, false);
+    const unknown = planTargets({ targeting: t, target, distance: 10, maxRange: 20, los: 'unknown' });
+    assert.equal(unknown.blocking, false);
+    assert.equal(unknown.checks.find((c) => c.id === 'los').status, 'unknown');
+    assert.equal(planTargets({ targeting: t, target, distance: 10, maxRange: 20, los: 'blocked' }).blocking, true);
+    assert.equal(planTargets({ targeting: t, target, distance: NaN, maxRange: 20, los: 'clear' }).checks.find((c) => c.id === 'range').status, 'unknown');
+});
+test('barrage and storm: starting target before the roll', () => {
+    for (const attackType of ['Psychic Barrage', 'Psychic Storm']) {
+        const t = T({ attackType, subtype: 'Attack' });
+        assert.equal(planTargets({ targeting: t }).blocking, true);
+        assert.equal(planTargets({ targeting: t, target, distance: 5, maxRange: 20, los: 'clear' }).blocking, false);
+    }
+});
+test('blast: a point on the map is a valid centre; range and line of sight go to the point', () => {
+    const t = T({ attackType: 'Psychic Blast', subtype: 'Attack', special: { blast: 3 } });
+    assert.equal(planTargets({ targeting: t }).blocking, true);
+    const plan = planTargets({ targeting: t, point: { x: 100, y: 200 }, distance: 12, maxRange: 20, los: 'clear' });
+    assert.equal(plan.blocking, false);
+    assert.deepEqual(plan.origin, { type: 'point', point: { x: 100, y: 200 } });
+    assert.equal(planTargets({ targeting: t, point: { x: 1, y: 1 }, distance: 40, maxRange: 20, los: 'clear' }).blocking, true);
+});
+test('an opposed power without structured data still needs its target; others are a marked manual check', () => {
+    const opposed = T({ attackType: 'Psychic Bolt', subtype: 'Concentration', target: { isOpposed: true } });
+    assert.equal(planTargets({ targeting: opposed, opposed: true }).blocking, true);
+    const plain = planTargets({ targeting: T({ subtype: 'Concentration' }) });
+    assert.equal(plain.blocking, false);
+    assert.equal(plain.checks[0].status, 'manual');
+    assert.ok(targetingNotes(plain)[0].startsWith('Manual rules check'));
+});
+test('manual GM resolution: only for a GM, never reports an unverified check as passed', () => {
+    const t = T({ attackType: 'Psychic Bolt', subtype: 'Attack' });
+    const player = planTargets({ targeting: t, manual: true, isGM: false });
+    assert.equal(player.blocking, true, 'a player cannot skip the checks');
+    const gm = planTargets({ targeting: t, manual: true, isGM: true });
+    assert.equal(gm.blocking, false);
+    assert.equal(gm.manual, true);
+    assert.equal(gm.origin.type, 'manual');
+    assert.ok(gm.checks.every((c) => c.status !== 'ok'));
+    const far = planTargets({ targeting: t, target, distance: 50, maxRange: 20, los: 'blocked', manual: true, isGM: true });
+    assert.equal(far.blocking, false);
+    assert.ok(far.checks.filter((c) => c.id !== 'target').every((c) => c.status !== 'ok'));
+});
+test('range rule', () => {
+    assert.equal(rangeCheck({ distance: 20, maxRange: 20 }).status, 'ok');
+    assert.equal(rangeCheck({ distance: 21, maxRange: 20 }).status, 'fail');
+    assert.equal(rangeCheck({ distance: 5, maxRange: 0 }).status, 'unknown');
+});
+test('Psychic Phenomena do not depend on the success of the test', () => {
+    assert.equal(phenomenaTriggered({ available: 3, pr: 5, rollTotal: 87 }), true, 'pushed, failed or not');
+    assert.equal(phenomenaTriggered({ available: 5, pr: 5, rollTotal: 44 }), true, 'a double');
+    assert.equal(phenomenaTriggered({ available: 5, pr: 5, rollTotal: 45 }), false);
+    assert.equal(phenomenaTriggered({ available: 3, pr: 5, rollTotal: 55 }), false, 'handled by the double rule');
+});
+test('snapshot keeps the origin, the PR, the roll and what was not verified', () => {
+    const plan = planTargets({ targeting: T({ attackType: 'Psychic Bolt', subtype: 'Attack' }), target, distance: 5, maxRange: 20, los: 'unknown' });
+    const s = originSnapshot({ plan, pr: 4, roll: 33, success: true });
+    assert.deepEqual([s.kind, s.pr, s.roll, s.origin.id], ['single', 4, 33, 'Actor.B']);
+    assert.ok(s.checks.some((c) => c.id === 'los' && c.status === 'unknown'));
+});

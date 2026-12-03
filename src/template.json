@@ -1154,6 +1154,13 @@
                 "useOpposedSkill": false,
                 "opposed": "willpower",
                 "opposedSkill": "None"
+            },
+            "targeting": {
+                "kind": "",
+                "count": "",
+                "range": "",
+                "shape": "",
+                "radius": ""
             }
         },
         "specialAbility": {

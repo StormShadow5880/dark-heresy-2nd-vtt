@@ -1,4 +1,4 @@
-import { distanceProblem } from '../rules/combat-resolution.mjs';
+import { preparePsychicTargets } from '../combat/psychic-targeting.mjs';
 import { guardPower } from '../combat/action-account.mjs';
 import { autoCombatEnabled } from '../actions/combat-resolution-manager.mjs';
 import { DHPromptApplication } from './dh-prompt-base.mjs';
@@ -55,19 +55,8 @@ export class PsychicPowerDialog extends DHPromptApplication {
             ui.notifications.warn(this.data.push.message);
             return;
         }
-        // With the attack automation a psychic attack needs a target, like a weapon attack
-        if (this.data.hasDamage && !this.data.targetActor && autoCombatEnabled()) {
-            ui.notifications.warn('Target the token you attack first (select it and press T, or right click > Target). Without a target no attack roll is made.');
-            return;
-        }
-        // the range of a psychic power is a hard limit
-        if (this.data.hasDamage && this.data.targetActor && this.data.maxRange > 0 && autoCombatEnabled()) {
-            const problem = distanceProblem({ name: this.data.targetActor.name, from: this.data.sourceActor.name, distance: Number(this.data.distance), allowed: this.data.maxRange });
-            if (problem) {
-                ui.notifications.warn(`${problem} (range of ${this.data.power.name})`);
-                return;
-            }
-        }
+        // the starting target or point is fixed and checked before the roll (self, single target, barrage, storm, blast, opposed powers)
+        if (!(await preparePsychicTargets(this.data))) return;
         await this.data.finalize();
         if (!(await guardPower(this.data.sourceActor, this.data.power))) return;
         await this.psychicAttackData.performActionAndSendToChat();
