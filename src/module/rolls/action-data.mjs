@@ -2,6 +2,7 @@ import { meleeRulesMode } from '../melee-mode.mjs';
 import { recordFeint } from '../combat/feint.mjs';
 import { playShot } from '../vfx/vfx.mjs';
 import { prettifyDescription } from '../rules/psy-text.mjs';
+import { sideText } from '../rules/opposed-request.mjs';
 import { psychicOpposedWinner, reasonText } from '../rules/psychic-opposed.mjs';
 import { requestOpposedCheck } from '../actions/opposed-request.mjs';
 import { requestHealingPower } from '../actions/healing-manager.mjs';
@@ -50,7 +51,7 @@ export class ActionData {
         if(this.rollData.isOpposed && this.rollData.targetActor) {
             // a psychic power: the player of the target rolls the opposed test on a chat card (a roll button); otherwise it is rolled at once
             const asked = this.rollData.power
-                ? await requestOpposedCheck({ attackerName: this.rollData.sourceActor?.name, powerName: this.rollData.name ?? this.rollData.power.name, targetActor: this.rollData.targetActor, label: `Opposed ${this.rollData.opposedChar}`, targetNumber: this.rollData.opposedTarget })
+                ? await requestOpposedCheck({ attackerName: this.rollData.sourceActor?.name, powerName: this.rollData.name ?? this.rollData.power.name, targetActor: this.rollData.targetActor, label: `Opposed ${this.rollData.opposedChar}`, targetNumber: this.rollData.opposedTarget, attack: { roll: this.rollData.roll?.total, target: this.rollData.modifiedTarget, success: !!this.rollData.success, degrees: this.rollData.success ? this.rollData.ruleDos : this.rollData.ruleDof } })
                 : null;
             const rollCheck = asked ?? (await this.rollData.targetActor.rollCheck(this.rollData.opposedTarget));
             this.rollData.opposedRoll = rollCheck.roll;
@@ -60,13 +61,16 @@ export class ActionData {
             this.rollData.opposedRuleDof = rollCheck.ruleDof;
             if (this.rollData.power) {
                 // psychic power: the order of the core rules (degrees, characteristic bonus, lower roll, both failed = no result)
+                const attackerSuccess = this.rollData.success;
                 const verdict = psychicOpposedWinner(
                     { success: this.rollData.success, degrees: this.rollData.ruleDos, bonus: this.rollData.baseBonus, roll: this.rollData.roll?.total },
                     { success: rollCheck.success, degrees: rollCheck.ruleDos, bonus: this.rollData.opposedBonus, roll: rollCheck.roll?.total },
                 );
                 this.rollData.opposedWinner = verdict.winner;
                 this.rollData.success = verdict.winner === 'attacker';
-                this.addEffect('Opposed test', `${verdict.winner === 'attacker' ? 'The power wins' : verdict.winner === 'defender' ? 'The target resists' : 'No result'}: ${reasonText(verdict.reason)}.`);
+                const mine = sideText({ label: 'Test', roll: this.rollData.roll?.total, target: this.rollData.modifiedTarget, success: !!attackerSuccess, degrees: attackerSuccess ? this.rollData.ruleDos : this.rollData.ruleDof });
+                const theirs = sideText({ label: this.rollData.opposedChar, roll: rollCheck.roll?.total, target: this.rollData.opposedTarget, success: rollCheck.success, degrees: rollCheck.success ? rollCheck.ruleDos : rollCheck.ruleDof });
+                this.addEffect('Opposed test', `${mine} · ${theirs} → ${verdict.winner === 'attacker' ? 'the power wins' : verdict.winner === 'defender' ? 'the target resists' : 'no result'} (${reasonText(verdict.reason)}).`);
             } else if(rollCheck.success) {
                 if(this.rollData.opposedDos >= this.rollData.dos) {
                     this.rollData.success = false;

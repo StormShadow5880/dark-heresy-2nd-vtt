@@ -32,3 +32,9 @@ test('view and result', () => {
     assert.equal(v.done, true);
     assert.match(v.resultText, /20 vs 33 – 2 degrees of success/);
 });
+
+import { sideText } from '../src/module/rules/opposed-request.mjs';
+test('side text', () => {
+    assert.equal(sideText({ label: 'Test', roll: 65, target: 73, success: true, degrees: 1 }), 'Test 65 vs 73 – 1 degree of success');
+    assert.equal(sideText({ label: 'WP', roll: 90, target: 33, success: false, degrees: 2 }), 'WP 90 vs 33 – failed by 2 degrees');
+});

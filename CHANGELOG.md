@@ -8,6 +8,8 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ### Combat talents
 
+- Opposed psychic powers run in three steps when the target's player rolls: card 1 the attack (the test of the power), card 2 the target's defence with the roll button, card 3 the resolution with both tests side by side and the reason. Not yet tested in Foundry.
+
 - Clock bar is hidden while a combat is running and shown again when it ends (client setting "Clock bar: hide during combat", default on). Not yet tested in Foundry.
 
 - Clock bar: also finds other modules at the top centre by what is on screen there (not only by known selectors) and moves below them. Chat pop-up: the containers above it are lifted while it shows, so it stays in front of open windows. An opposed power without a targeted token now warns (no opposed test without a target). Not yet tested in Foundry.

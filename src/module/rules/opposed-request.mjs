@@ -42,3 +42,8 @@ export function timeoutAction(flag) {
     if (!flag || flag.state === REQUEST_STATES.done) return 'none';
     return flag.state === REQUEST_STATES.rolling ? 'wait' : 'autoroll';
 }
+
+/** The attacker's test as one line (shown on the attack card and in the resolution) */
+export function sideText({ label, roll, target, success, degrees }) {
+    return `${label} ${roll} vs ${target} – ${success ? `${degrees} degree${degrees === 1 ? '' : 's'} of success` : `failed${degrees ? ` by ${degrees} degree${degrees === 1 ? '' : 's'}` : ''}`}`;
+}

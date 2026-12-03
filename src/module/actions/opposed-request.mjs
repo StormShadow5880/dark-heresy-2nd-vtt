@@ -4,7 +4,7 @@
  * another user's message), the click of a player arrives by socket like every other answer of the combat cards.
  */
 import { SYSTEM_ID } from '../system-id.mjs';
-import { ASK_TIMEOUT_MS, REQUEST_STATES, ROLLING_GRACE_MS, canRollOpposed, claimRequest, needsPlayerRoll, requestView, resultOf, timeoutAction } from '../rules/opposed-request.mjs';
+import { ASK_TIMEOUT_MS, REQUEST_STATES, ROLLING_GRACE_MS, canRollOpposed, claimRequest, needsPlayerRoll, requestView, resultOf, sideText, timeoutAction } from '../rules/opposed-request.mjs';
 
 const FLAG = 'opposedRequest';
 const SOCKET = `system.${SYSTEM_ID}`;
@@ -32,8 +32,13 @@ const checkFromResult = (r) => ({ roll: Roll.fromData(r.roll), success: r.succes
 /**
  * Asks the target's player to roll. Returns the check, or null when nobody has to be asked (the caller rolls at once).
  */
-export async function requestOpposedCheck({ attackerName, powerName, targetActor, label, targetNumber }) {
+export async function requestOpposedCheck({ attackerName, powerName, targetActor, label, targetNumber, attack = null }) {
     if (!targetActor || !needsPlayerRoll({ enabled: enabled(), owners: ownersOf(targetActor) })) return null;
+    // first card: the attack (the test of the power), then the card on which the target defends, then the resolution
+    if (attack) {
+        const html = await foundry.applications.handlebars.renderTemplate('systems/dark-heresy-2nd/templates/chat/opposed-attack-chat.hbs', { attackerName, powerName, targetName: targetActor.name, attackText: sideText({ label: 'Test', ...attack }) });
+        await ChatMessage.create({ author: game.user.id, content: html, style: CONST.CHAT_MESSAGE_STYLES.OTHER });
+    }
     const flag = { id: foundry.utils.randomID(), targetUuid: targetActor.uuid, targetName: targetActor.name, attackerName, powerName, label, targetNumber, state: REQUEST_STATES.open, result: null };
     const message = await ChatMessage.create({ author: game.user.id, content: await render(flag), style: CONST.CHAT_MESSAGE_STYLES.OTHER, flags: { [SYSTEM_ID]: { [FLAG]: flag } } });
     return new Promise((resolve) => {
