@@ -51,6 +51,7 @@ import { registerCombatSocket } from './actions/combat-resolution-manager.mjs';
 import { registerOpposedSocket } from './actions/opposed-request.mjs';
 import { PatronSheet } from './sheets/patron-dossier.mjs';
 import { initWorldClock } from './ui/world-clock.mjs';
+import { initChatPopupFront } from './ui/chat-popup-front.mjs';
 import { registerRelationSocket } from './relations/roll.mjs';
 import { migrateJournalPatrons } from './relations/store.mjs';
 import { initTimeRunner, registerTimeSocket } from './actions/time-runner.mjs';
@@ -188,6 +189,7 @@ Enable Debug with: game.dh.debug = true
         if (moduleOn('relations') && game.users.activeGM?.id === game.user.id) migrateJournalPatrons().then((n) => n && ui.notifications.info(`${n} patron(s) converted to patron actors.`)).catch((e) => console.warn('Dark Heresy 2e | patron migration failed', e));
         if (moduleOn('time')) initTimeRunner();
         processTimers().catch((e) => console.error('Dark Heresy | fatigue timers', e));
+        initChatPopupFront();
         if (moduleOn('time')) initWorldClock();
         applyRulebookStyles();
         ensureImportMacro().catch((e) => console.warn('Dark Heresy 2e | macro could not be created', e));

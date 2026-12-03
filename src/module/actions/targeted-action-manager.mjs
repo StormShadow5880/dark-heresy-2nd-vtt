@@ -172,6 +172,11 @@ export class TargetedActionManager {
             return;
         }
 
+        // an opposed power (e.g. Dominate) needs its target for the opposed test: without one it is only a plain test
+        if (!rollData.target && powers.some((p) => p.system?.target?.isOpposed)) {
+            ui.notifications.warn('This power is opposed: target the token first (select it and press T, or right click > Target), otherwise there is no opposed test. The roll is made without one.');
+        }
+
         const psychicAttack = new PsychicActionData();
         const psychicRollData = psychicAttack.rollData;
         psychicRollData.psychicPowers = powers;

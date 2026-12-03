@@ -107,6 +107,28 @@ export function applyClockLook() {
     document.body.classList.toggle('dh-clock-opaque', opaque);
 }
 
+/**
+ * Whatever else sits at the top centre of the screen (the selectors of a module are not known for sure): the elements under a few points
+ * of the strip where the bar goes. Layout containers, the canvas and our own bars are skipped; only compact boxes count.
+ */
+function elementsAtTopCentre() {
+    const skip = (e) => !e.isConnected || e === document.body || e === document.documentElement || /^(CANVAS|VIDEO)$/.test(e.tagName)
+        || e.closest('.dh-clock, .dh-clock-sub') || ['board', 'interface', 'ui-top', 'ui-middle', 'ui-left', 'ui-right', 'ui-bottom', 'hud', 'pause', 'notifications'].includes(e.id)
+        || e.closest('#chat-notifications, .application');
+    const found = new Set();
+    const cx = window.innerWidth / 2;
+    for (const x of [cx, cx - 120, cx + 120]) {
+        for (const y of [6, 24, 44, 70, 100]) {
+            for (const e of document.elementsFromPoint(x, y)) {
+                if (skip(e)) continue;
+                const r = e.getBoundingClientRect();
+                if (r.height >= 12 && r.height <= 220 && r.width >= 40 && r.width < window.innerWidth * 0.98) found.add(e);
+            }
+        }
+    }
+    return [...found];
+}
+
 /** The top of the bar: below a tracker bar at the top edge (rules/clock-position.mjs), written as a CSS variable that both rows use */
 export function positionClock() {
     let mode = 'auto';
@@ -117,7 +139,7 @@ export function positionClock() {
     } catch {
         // settings not registered yet
     }
-    const rects = AVOID_SELECTORS.flatMap((sel) => [...document.querySelectorAll(sel)]).map((e) => e.getBoundingClientRect());
+    const rects = [...AVOID_SELECTORS.flatMap((sel) => [...document.querySelectorAll(sel)]), ...elementsAtTopCentre()].map((e) => e.getBoundingClientRect());
     const top = clockTop({ mode, manualOffset, rects });
     const root = document.documentElement.style;
     if (root.getPropertyValue('--dh-clock-top') !== `${top}px`) root.setProperty('--dh-clock-top', `${top}px`);

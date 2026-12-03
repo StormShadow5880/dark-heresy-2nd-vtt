@@ -531,3 +531,8 @@
 #chat-notifications {
     z-index: 10000 !important;
 }
+
+// While the pop-up shows (ui/chat-popup-front.mjs) the containers above it are lifted too: a z-index inside a container cannot leave it
+.dh-chat-lift {
+    z-index: 100000 !important;
+}

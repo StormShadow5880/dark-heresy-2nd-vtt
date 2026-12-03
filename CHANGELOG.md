@@ -8,6 +8,8 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ### Combat talents
 
+- Clock bar: also finds other modules at the top centre by what is on screen there (not only by known selectors) and moves below them. Chat pop-up: the containers above it are lifted while it shows, so it stays in front of open windows. An opposed power without a targeted token now warns (no opposed test without a target). Not yet tested in Foundry.
+
 - Opposed psychic powers (e.g. Dominate): the target's player gets a chat card with a roll button and rolls the opposed test themselves (the GM can roll for them). No active player owner, or no roll within 90 seconds: automatic roll as before. World setting "Opposed Psychic Tests Rolled By The Target" (default on). Not yet tested in Foundry.
 - Opposed psychic tests are decided in the order of the DH2 core rules (p. 24): only one success wins, then more degrees, then the higher characteristic bonus, then the lower roll; both failed = no result (the GM may let both roll again). The card names the reason. Melee is unchanged. Not yet tested in Foundry.
 
