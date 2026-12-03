@@ -189,6 +189,14 @@ export class DarkHeresySettings {
             default: true,
             type: Boolean,
         });
+        game.settings.register(SYSTEM_ID, 'blast-auto-area', {
+            name: 'Blast: Check The Area Automatically',
+            hint: 'After a successful Blast (psychic or weapon) everybody inside the radius (except the attacker) becomes a target at once and the attack card lists them. Switch off to choose the targets by hand with the "Check Area" button.',
+            scope: 'world',
+            config: true,
+            default: true,
+            type: Boolean,
+        });
         // Swift Attack and Lightning Attack need their talent (on by default; off = the old behaviour for existing characters)
         game.settings.register(SYSTEM_ID, 'combat-talent-gating', {
             name: 'Combat Actions Need Their Talent',

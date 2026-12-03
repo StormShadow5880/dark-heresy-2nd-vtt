@@ -8,6 +8,8 @@ export function showDice(roll) {
     try {
         const dice3d = globalThis.game?.dice3d;
         if (!dice3d?.showForRoll || !roll) return;
+        // diagnosis (game.dh.debug = true): which roll is shown where
+        if (game.dh?.debug) console.debug('Dark Heresy | dice animation', roll.formula, roll.total, new Error().stack?.split('\n')[2]?.trim());
         // synchronize: the other users see the dice as well
         Promise.resolve(dice3d.showForRoll(roll, game.user, true)).catch(() => {});
     } catch {

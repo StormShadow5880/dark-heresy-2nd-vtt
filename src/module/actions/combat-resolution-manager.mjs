@@ -406,7 +406,8 @@ export async function requestDefence(actionData) {
         const level = Number(rd.getAttackSpecial('Blast')?.level);
         return requestBlast({ rd, hits, radius: Number.isFinite(level) && level > 0 ? level : null, label: 'Blast' });
     }
-    if (kind.blast && rd.success) return requestBlast({ rd, hits, radius: await blastRadius(attackItem, rd.pr), label: 'Psychic Blast' });
+    // the radius: entered before the roll (a power without radius in the data), else the data of the power (`system.targeting.radius`, `special.blast`)
+    if (kind.blast && rd.success) return requestBlast({ rd, hits, radius: Number(rd.blastRadius) > 0 ? Number(rd.blastRadius) : await blastRadius(attackItem, rd.pr, rd.targeting?.radius ?? null), label: 'Psychic Blast' });
     if (kind.spread && rd.success && hits.length > 1) return requestSpread({ rd, hits, attackItem });
     const storm = String(attackItem.system?.attackType ?? '').toLowerCase() === 'psychic storm';
     // one target: a single hit, or several hits of one attack (bursts, Swift / Lightning Attack, Barrage, Storm)
@@ -481,8 +482,8 @@ async function removeBlastTemplate(template) {
 }
 
 /** The blast radius of a power in metres, or null if the power has no data for it */
-async function blastRadius(attackItem, pr) {
-    const formula = attackItem.system?.special?.blast;
+async function blastRadius(attackItem, pr, override = null) {
+    const formula = override ?? attackItem.system?.special?.blast;
     if (formula === undefined || formula === null || formula === '') return null;
     try {
         const roll = await new Roll(toFormula(formula), { pr: Number(pr) || 0 }).evaluate();
@@ -492,6 +493,25 @@ async function blastRadius(attackItem, pr) {
         return null;
     }
 }
+
+/** The tokens inside the area (centre to centre, scene distance units = metres) */
+async function areaTokens({ centreToken, centrePoint, radius }) {
+    const { DHTargetedActionManager } = await import('./targeted-action-manager.mjs');
+    return inBlastRadius(
+        canvas.tokens.placeables
+            .filter((t) => t.actor && !t.document.hidden)
+            .map((t) => ({ token: t, id: t.actor.uuid, name: t.name, distance: t === centreToken ? 0 : centreToken ? DHTargetedActionManager.tokenDistance(centreToken, t) : Math.floor(canvas.grid.measurePath([centrePoint, t.center]).distance) })),
+        radius,
+    );
+}
+
+const blastAutoArea = () => {
+    try {
+        return !!game.settings.get(SYSTEM_ID, 'blast-auto-area');
+    } catch {
+        return true;
+    }
+};
 
 /** Blast (power or weapon): the card with the button that checks who is inside the area */
 async function requestBlast({ rd, hits, radius, label }) {
@@ -519,7 +539,23 @@ async function requestBlast({ rd, hits, radius, label }) {
         targetName: rd.targetActor?.name ?? 'the marked point',
         radius,
     });
-    await ChatMessage.create({ author: game.user.id, content, style: CONST.CHAT_MESSAGE_STYLES.OTHER, flags: { [SYSTEM_ID]: { [BLAST]: flags } } });
+    const request = await ChatMessage.create({ author: game.user.id, content, style: CONST.CHAT_MESSAGE_STYLES.OTHER, flags: { [SYSTEM_ID]: { [BLAST]: flags } } });
+    // The area is checked at once: everyone inside the radius (not the attacker) is a target, the attack card shows them. Without a radius or
+    // a centre, with nobody inside, or with the setting off, the "Check Area" button of the card does it by hand.
+    if (blastAutoArea() && radius && (centreToken || point)) {
+        try {
+            const inside = (await areaTokens({ centreToken, centrePoint: point, radius })).filter((i) => i.id !== rd.sourceActor.uuid);
+            if (inside.length) {
+                submitRequest({
+                    kind: 'blast',
+                    messageId: request.id,
+                    payload: { radius, template, hit: inside.map((i) => i.id), blocked: [], distances: Object.fromEntries(inside.map((i) => [i.id, Math.round(i.distance * 10) / 10])) },
+                });
+            } else ui.notifications.info('Nobody is inside the area: check it by hand with the button on the card if needed.');
+        } catch (error) {
+            console.warn('Dark Heresy 2e | automatic area check failed', error);
+        }
+    }
     return true;
 }
 
@@ -569,14 +605,8 @@ export async function checkBlastArea(message) {
         if (!Number.isFinite(radius) || radius <= 0) return;
     }
 
-    const { DHTargetedActionManager } = await import('./targeted-action-manager.mjs');
     const attacker = await actorFromUuid(flags.attackerUuid);
-    const inside = inBlastRadius(
-        canvas.tokens.placeables
-            .filter((t) => t.actor && !t.document.hidden)
-            .map((t) => ({ token: t, id: t.actor.uuid, name: t.name, distance: t === centreToken ? 0 : centreToken ? DHTargetedActionManager.tokenDistance(centreToken, t) : Math.floor(canvas.grid.measurePath([centrePoint, t.center]).distance) })),
-        radius,
-    );
+    const inside = await areaTokens({ centreToken, centrePoint, radius });
 
     // the impact area is drawn as a circle (already when the blast hit, otherwise now); the GM client removes it when everybody answered
     const template = flags.template ?? (await drawBlastTemplate(centreToken ?? { center: centrePoint }, radius));

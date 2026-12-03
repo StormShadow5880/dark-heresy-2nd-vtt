@@ -131,7 +131,24 @@ export async function preparePsychicTargets(rd) {
     };
     if (targeting.kind === 'blast') {
         // the centre is chosen on the map and confirmed (a targeted token is only the preset); the area has no target actor
-        const radius = previewRadius(targeting, rd.pr);
+        rd.blastRadius = null;
+        let radius = previewRadius(targeting, rd.pr);
+        // no radius anywhere in the data of the power (not even a dice formula): the psyker enters it, nothing is assumed
+        if (radius === null && (targeting.radius === null || targeting.radius === undefined || targeting.radius === '')) {
+            const entered = await foundry.applications.api.DialogV2.prompt({
+                window: { title: `${rd.power.name}: radius` },
+                content: '<p>The data of this power has no radius. Radius of the area in metres:</p><div class="form-group"><label>Radius (m)</label><input type="number" name="radius" min="0.5" step="0.5" autofocus /></div>',
+                ok: { label: 'Continue', callback: (event, button) => Number(button.form.elements.radius.value) },
+                rejectClose: false,
+                modal: false,
+            });
+            if (!Number.isFinite(entered) || entered <= 0) return false;
+            rd.blastRadius = entered;
+            radius = entered;
+            // the radius is now known (entered by the psyker, stored with the roll): it is no longer missing data
+            targeting.radius = entered;
+            targeting.open = targeting.open.filter((o) => o !== 'radius');
+        }
         for (;;) {
             point = await pickPoint({ radius, preset: targeted?.center ?? null });
             if (!point) return false;

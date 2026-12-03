@@ -8,6 +8,8 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ### Combat talents
 
+- Blast: a power without a radius in its data asks for the radius before the roll (no "missing data" afterwards); after a successful Blast the area is drawn and everybody inside the radius (not the attacker) becomes a target at once (setting "Blast: Check The Area Automatically"; the Check Area button stays as the manual way). With `game.dh.debug = true` every shown dice animation is logged. Not yet tested in Foundry.
+
 - Psychic power targets (`docs/psychic-targeting.md`): the starting target or the centre of an area (a point picked on the map for a Blast) is fixed and checked before the Focus Power Test (range, line of sight where possible); Self targets the psyker; new optional data `system.targeting` (kind, radius ...); missing data is marked as a manual rules check, a GM can resolve manually (never shown as verified); every card stores the origin, PR and roll. Not yet tested in Foundry.
 
 - Opposed tests on one card (see `docs/opposed-exchange.md`): psychic powers, Feint, Knock Down and a new general skill/characteristic test (Combat tab, "Opposed Test (Target)") run as one exchange with both sides, roll buttons, Fate re-roll, confirmation, status, winner with the deciding criterion and a Roll Details fold-out. GM-authoritative, stored in the chat message, GM decision for double failure / complete tie (DH2 p. 24). The optional opposed melee mode is unchanged. Not yet tested in Foundry.
