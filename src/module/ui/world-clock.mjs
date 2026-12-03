@@ -82,7 +82,7 @@ export const registerClockSettings = () => {
         scope: 'client',
         config: true,
         type: Boolean,
-        default: false,
+        default: true,
         onChange: () => applyClockLook(),
     });
     game.settings.register(SYSTEM_ID, CLOCK_OFFSET, {
@@ -98,7 +98,7 @@ export const registerClockSettings = () => {
 
 /** The look of the bar: a class on the body that the styles of both rows follow */
 export function applyClockLook() {
-    let opaque = false;
+    let opaque = true;
     try {
         opaque = !!game.settings.get(SYSTEM_ID, CLOCK_OPAQUE);
     } catch {
