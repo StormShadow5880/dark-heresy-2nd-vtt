@@ -2,6 +2,7 @@ import { meleeRulesMode } from '../melee-mode.mjs';
 import { recordFeint } from '../combat/feint.mjs';
 import { playShot } from '../vfx/vfx.mjs';
 import { prettifyDescription } from '../rules/psy-text.mjs';
+import { requestOpposedCheck } from '../actions/opposed-request.mjs';
 import { requestHealingPower } from '../actions/healing-manager.mjs';
 import { requestDefence } from '../actions/combat-resolution-manager.mjs';
 import { PsychicRollData, RollData, WeaponRollData } from './roll-data.mjs';
@@ -46,7 +47,11 @@ export class ActionData {
     async checkForOpposed() {
         console.log('check for opposed');
         if(this.rollData.isOpposed && this.rollData.targetActor) {
-            const rollCheck = await this.rollData.targetActor.rollCheck(this.rollData.opposedTarget);
+            // a psychic power: the player of the target rolls the opposed test on a chat card (a roll button); otherwise it is rolled at once
+            const asked = this.rollData.power
+                ? await requestOpposedCheck({ attackerName: this.rollData.sourceActor?.name, powerName: this.rollData.name ?? this.rollData.power.name, targetActor: this.rollData.targetActor, label: `Opposed ${this.rollData.opposedChar}`, targetNumber: this.rollData.opposedTarget })
+                : null;
+            const rollCheck = asked ?? (await this.rollData.targetActor.rollCheck(this.rollData.opposedTarget));
             this.rollData.opposedRoll = rollCheck.roll;
             this.rollData.opposedDos = rollCheck.dos;
             this.rollData.opposedDof = rollCheck.dof;

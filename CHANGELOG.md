@@ -8,6 +8,8 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ### Combat talents
 
+- Opposed psychic powers (e.g. Dominate): the target's player gets a chat card with a roll button and rolls the opposed test themselves (the GM can roll for them). No active player owner, or no roll within 90 seconds: automatic roll as before. World setting "Opposed Psychic Tests Rolled By The Target" (default on). Not yet tested in Foundry.
+
 - Attack card tells the result in words: "<Weapon> hits the <Zone> (+N degrees of success)", one line per hit when there are several, the defence with "failed by N degrees", and the calculation in the open when nothing came through (0 wounds). The full calculation stays in the fold-out.
 
 - Weapon Butt: a melee attack with a wielded Basic weapon (Weapon Skill, 1d10−2+SB Impact, Pen 0, Primitive 7, Unbalanced, Weapon Training Low-Tech or −20); no ammunition, the weapon stays unchanged. See `docs/weapon-butt.md`.

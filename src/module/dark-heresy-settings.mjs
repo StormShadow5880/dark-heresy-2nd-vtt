@@ -181,6 +181,14 @@ export class DarkHeresySettings {
             default: true,
             type: Boolean,
         });
+        game.settings.register(SYSTEM_ID, 'opposed-roll-button', {
+            name: 'Opposed Psychic Tests Rolled By The Target',
+            hint: 'An opposed psychic power (e.g. Dominate) posts a chat card with a roll button; the player of the target rolls the opposed test (the GM can roll for them). Without an active player owning the target, or after 90 seconds, the system rolls automatically. Switch off to always roll automatically.',
+            scope: 'world',
+            config: true,
+            default: true,
+            type: Boolean,
+        });
         // Swift Attack and Lightning Attack need their talent (on by default; off = the old behaviour for existing characters)
         game.settings.register(SYSTEM_ID, 'combat-talent-gating', {
             name: 'Combat Actions Need Their Talent',

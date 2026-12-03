@@ -1,0 +1,16 @@
+<div class="dh-ui dh-card dh-card--ornate dh-opposed">
+    <div class="dh-card__eyebrow">Opposed test</div>
+    <h2 class="dh-card__name">{{targetName}}</h2>
+    <div class="dh-card__sub">resists {{powerName}} ({{attackerName}}) · {{label}} {{targetNumber}}</div>
+    <div class="dh-rule"></div>
+    {{#if open}}
+        <p class="dh-detail-line dh-opposed__wait">Waiting for {{targetName}} to roll.</p>
+        <footer class="dh-card__foot dh-card__foot--center">
+            <button type="button" class="dh-btn dh-opposed__roll"><i class="fa-solid fa-dice-d20"></i><span>Roll {{label}}</span></button>
+        </footer>
+    {{else if rolling}}
+        <p class="dh-detail-line">Rolling …</p>
+    {{else}}
+        <p class="dh-detail-line"><b>{{resultText}}</b></p>
+    {{/if}}
+</div>

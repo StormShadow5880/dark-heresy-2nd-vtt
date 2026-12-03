@@ -48,6 +48,7 @@ import { onPsychicEffectRemoved, onPsychicPowerDeleted, refreshPsychicEffects } 
 import { aptitudesLocked, isCreatorGranted } from './rules/aptitude-lock.mjs';
 import { applyRulebookStyles, ensureImportMacro, importRulebookPages } from './tools/rulebook-import.mjs';
 import { registerCombatSocket } from './actions/combat-resolution-manager.mjs';
+import { registerOpposedSocket } from './actions/opposed-request.mjs';
 import { PatronSheet } from './sheets/patron-dossier.mjs';
 import { initWorldClock } from './ui/world-clock.mjs';
 import { registerRelationSocket } from './relations/roll.mjs';
@@ -177,6 +178,7 @@ Enable Debug with: game.dh.debug = true
         DarkHeresySettings.applyDarkChat();
         preloadDossierImages();
         registerCombatSocket();
+        registerOpposedSocket();
         registerHealingSocket();
         registerHealingLockSocket();
         registerOriginSocket();
