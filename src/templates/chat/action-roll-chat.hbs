@@ -2,6 +2,7 @@
     {{#with rollData}}
         <div class="dh-card__eyebrow">{{#if action}}{{action}}{{else}}Attack{{/if}}</div>
         <h2 class="dh-card__name">{{name}}</h2>
+        {{#if sourceActor}}<div class="dh-card__sub dh-card__who"><b>{{sourceActor.name}}</b>{{#if targetActor}} → <b>{{targetActor.name}}</b>{{/if}}</div>{{/if}}
         {{#if @root.label}}<div class="dh-card__sub">{{@root.label}}{{#if effectString}} · {{effectString}}{{/if}}</div>
         {{else if effectString}}<div class="dh-card__sub">{{effectString}}</div>{{/if}}
         <div class="dh-rule"></div>
