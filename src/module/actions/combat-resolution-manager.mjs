@@ -22,7 +22,8 @@ import { feintAttack } from '../rules/feint.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { damageLines, effectOfRoll, playBlast, playResolution } from '../vfx/vfx.mjs';
 import { toFormula } from '../rules/formula.mjs';
-import { originSnapshot } from '../rules/psychic-targeting.mjs';
+import { furtherTargetCheck, originSnapshot } from '../rules/psychic-targeting.mjs';
+import { lineOfSight } from '../combat/psychic-targeting.mjs';
 import { rerolledHit } from '../rules/unarmed.mjs';
 import {
     SPREAD_RANGE_M,
@@ -134,6 +135,7 @@ export function registerCombatSocket() {
         if (game.users.activeGM?.id !== game.user.id) return;
         if (data?.type === 'defence') enqueue(() => resolveTarget(data.messageId, data.targetUuid, data.choice, data.userId, data.weaponId ?? null));
         else if (data?.type === 'reroll') enqueue(() => rerollTarget(data.messageId, data.targetUuid, data.userId));
+        else if (data?.type === 'resolveRequest') enqueue(() => resolveRequest(data));
     });
 }
 
@@ -159,6 +161,77 @@ async function rerollTarget(messageId, targetUuid, userId) {
     entry.reroll.to = entry.hits.map((h) => h.totalDamage);
     entry.notes = [...(entry.notes ?? []), `Unarmed Specialist: damage re-rolled (${entry.reroll.from.join(', ')} → ${entry.reroll.to.join(', ')}). Righteous Fury of the first roll is not checked again: the GM decides.`];
     await message.update({ content: await renderCard(attack), [`flags.${SYSTEM_ID}.${ATTACK}`]: attack });
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Spread / blast requests: the attack card is created by the active GM client */
+/* -------------------------------------------------------------------------- */
+
+/** Sends the chosen targets of a spread / blast request to the active GM client (or handles them here when this client is it) */
+export function submitRequest(data) {
+    const message = { type: 'resolveRequest', userId: game.user.id, ...data };
+    if (game.users.activeGM?.id === game.user.id) return enqueue(() => resolveRequest(message));
+    if (!game.users.activeGM) {
+        ui.notifications.warn('A GM has to be online to resolve the attack.');
+        return false;
+    }
+    game.socket.emit(SOCKET, message);
+    return true;
+}
+
+/**
+ * Active GM client only: checks who may answer and that the request is still open, claims it (before anything is created, so a repeated
+ * click, a repeated message or another client finds it taken) and creates the attack card with all targets.
+ */
+export async function resolveRequest({ kind, messageId, userId, payload }) {
+    const key = kind === 'spread' ? SPREAD : kind === 'blast' ? BLAST : null;
+    const message = game.messages.get(messageId);
+    const flags = key ? message?.getFlag(SYSTEM_ID, key) : null;
+    if (!flags || flags.claimed || resolutionOf(messageId)) return;
+    const user = game.users.get(userId);
+    const attacker = await actorFromUuid(flags.attackerUuid);
+    if (!attacker || !user || (!user.isGM && !attacker.testUserPermission(user, 'OWNER'))) {
+        if (userId === game.user.id) ui.notifications.warn(`${user?.name ?? 'This user'} may not answer for ${attacker?.name ?? 'this attack'}.`);
+        return;
+    }
+    await message.update({ [`flags.${SYSTEM_ID}.${key}.claimed`]: userId });
+    try {
+        const origin = flags.origin ? { psychicOrigin: { ...flags.origin, ...(payload?.checks ? { furtherTargets: payload.checks } : {}) } } : {};
+        if (kind === 'spread') {
+            const initial = await actorFromUuid(flags.targetUuid);
+            const extra = (payload?.targetUuids ?? []).slice(0, Math.max(0, flags.hits.length - 1));
+            if (!initial || extra.length !== flags.hits.length - 1) throw new Error('The targets do not fit the hits.');
+            const actors = new Map([[initial.uuid, initial]]);
+            for (const uuid of extra) actors.set(uuid, await actorFromUuid(uuid));
+            if ([...actors.values()].some((a) => !a)) throw new Error('A target does not exist any more.');
+            const groups = groupHitsByTarget(flags.hits, [initial.uuid, ...extra]);
+            const storm = /storm/i.test(flags.attackType);
+            await createAttackCard({
+                attacker,
+                weaponName: flags.powerName,
+                label: flags.attackType,
+                targets: groups.map((g) => ({ target: actors.get(g.targetId), hits: g.hits, melee: false, storm })),
+                extraFlags: { [SPREAD_RESOLVES]: messageId, ...origin },
+            });
+        } else {
+            const radius = Number(payload?.radius) || flags.radius;
+            const targets = [];
+            for (const uuid of payload?.hit ?? []) {
+                const actor = await actorFromUuid(uuid);
+                if (!actor) continue;
+                const distance = Number(payload.distances?.[uuid]) || 0;
+                const area = { ...blastDodge({ distanceFromCentre: distance, radius, agilityBonus: actor.characteristics?.agility?.bonus, blocked: (payload.blocked ?? []).includes(uuid) }), distance };
+                targets.push({ target: actor, hits: [flags.hit], melee: false, area });
+            }
+            if (!targets.length) throw new Error('Nobody is hit.');
+            await createAttackCard({ attacker, weaponName: flags.powerName, label: flags.label, template: payload?.template ?? flags.template ?? null, targets, extraFlags: { [BLAST_RESOLVES]: messageId, ...origin } });
+        }
+    } catch (error) {
+        // nothing was created: the request is open again
+        console.error('Dark Heresy 2e | request could not be resolved', error);
+        ui.notifications.warn(`The attack could not be resolved: ${error.message}`);
+        await message.update({ [`flags.${SYSTEM_ID}.${key}.claimed`]: null });
+    }
 }
 
 /** GM: lock or unlock a defence for this attack (Frenzy, surprise, incapacity, a Feint the system could not record). Stored with the attack. */
@@ -454,7 +527,7 @@ function bindBlastMessage(message, html) {
     const flags = message.getFlag(SYSTEM_ID, BLAST);
     const box = html.querySelector('.dh-blast__buttons');
     if (!box) return;
-    if (resolutionOf(message.id)) {
+    if (flags?.claimed || resolutionOf(message.id)) {
         box.remove();
         html.querySelector('.dh-blast__text')?.replaceChildren('Area checked, see the attack card below.');
         return;
@@ -476,7 +549,7 @@ function bindBlastMessage(message, html) {
  */
 export async function checkBlastArea(message) {
     const flags = message.getFlag(SYSTEM_ID, BLAST);
-    if (!flags || resolutionOf(message.id)) return;
+    if (!flags || flags.claimed || resolutionOf(message.id)) return;
     const centre = flags.centreUuid ? await actorFromUuid(flags.centreUuid) : null;
     const centreToken = centre?.token?.object ?? centre?.getActiveTokens?.()[0];
     const centrePoint = flags.centrePoint ?? null;
@@ -537,15 +610,21 @@ export async function checkBlastArea(message) {
         if (picked) await removeBlastTemplate(template);
         return;
     }
-    if (resolutionOf(message.id)) return ui.notifications.warn('The area has been checked already.');
+    if (resolutionOf(message.id) || message.getFlag(SYSTEM_ID, BLAST)?.claimed) return ui.notifications.warn('The area has been checked already.');
 
-    const targets = inside.filter((i) => picked.hit.includes(i.id)).map((i) => {
-        const actor = i.token.actor;
-        const distance = Math.round(i.distance * 10) / 10;
-        const area = { ...blastDodge({ distanceFromCentre: distance, radius, agilityBonus: actor.characteristics?.agility?.bonus, blocked: picked.blocked.includes(i.id) }), distance };
-        return { target: actor, hits: [flags.hit], melee: false, area };
+    const chosen = inside.filter((i) => picked.hit.includes(i.id));
+    // the card is created by the active GM client (one claim per request, whoever clicks and however often)
+    submitRequest({
+        kind: 'blast',
+        messageId: message.id,
+        payload: {
+            radius,
+            template,
+            hit: chosen.map((i) => i.id),
+            blocked: picked.blocked,
+            distances: Object.fromEntries(chosen.map((i) => [i.id, Math.round(i.distance * 10) / 10])),
+        },
     });
-    await createAttackCard({ attacker, weaponName: flags.powerName, label: flags.label, template, targets, extraFlags: { [BLAST_RESOLVES]: message.id, ...(flags.origin ? { psychicOrigin: flags.origin } : {}) } });
 }
 
 /* -------------------------------------------------------------------------- */
@@ -582,7 +661,7 @@ function bindSpreadMessage(message, html) {
     const flags = message.getFlag(SYSTEM_ID, SPREAD);
     const box = html.querySelector('.dh-spread__buttons');
     if (!box) return;
-    if (resolutionOf(message.id)) {
+    if (flags?.claimed || resolutionOf(message.id)) {
         box.remove();
         html.querySelector('.dh-spread__text')?.replaceChildren('Targets chosen, see the attack card below.');
         return;
@@ -604,7 +683,7 @@ function bindSpreadMessage(message, html) {
  */
 export async function chooseSpreadTargets(message) {
     const flags = message.getFlag(SYSTEM_ID, SPREAD);
-    if (!flags || resolutionOf(message.id)) return;
+    if (!flags || flags.claimed || resolutionOf(message.id)) return;
     const initial = await actorFromUuid(flags.targetUuid);
     const attacker = await actorFromUuid(flags.attackerUuid);
     if (!initial) return ui.notifications.warn('The first target does not exist any more.');
@@ -614,33 +693,50 @@ export async function chooseSpreadTargets(message) {
     const { pickTokensOnCanvas } = await import('../ui/canvas-pick.mjs');
     if (!initialToken) return ui.notifications.warn(`${initial.name} needs a token on the scene.`);
     const attackerToken = attacker?.token?.object ?? attacker?.getActiveTokens?.()[0];
+    const decisions = new Map();
     const tokens = await pickTokensOnCanvas({
         count: flags.hits.length - 1,
         title: `${flags.attackType}: hit 1 strikes ${initial.name}`,
         label: (i) => `Hit ${i + 2}`,
         accept: (token) => {
-            // every target must be within the range of the power ...
-            if (flags.maxRange > 0 && attackerToken && token !== attackerToken) {
-                const problem = distanceProblem({ name: token.name, from: attackerToken.name, distance: DHTargetedActionManager.tokenDistance(attackerToken, token), allowed: flags.maxRange });
-                if (problem) return `${problem} (range of ${flags.powerName})`;
-            }
-            // ... and, from the first hit on, within two metres of the first target
-            if (token.actor.uuid === initial.uuid) return true;
-            return distanceProblem({ name: token.name, from: initial.name, distance: DHTargetedActionManager.tokenDistance(initialToken, token), allowed: SPREAD_RANGE_M }) ?? true;
+            // every further target: within two metres of the first target, within the range of the power, line of sight as far as it can be checked
+            const sameAsAttacker = attackerToken && token === attackerToken;
+            const check = furtherTargetCheck({
+                name: token.name,
+                distanceFromAttacker: !attackerToken || sameAsAttacker ? 0 : DHTargetedActionManager.tokenDistance(attackerToken, token),
+                distanceFromFirst: token.actor.uuid === initial.uuid ? 0 : DHTargetedActionManager.tokenDistance(initialToken, token),
+                maxRange: flags.maxRange > 0 && attackerToken ? flags.maxRange : 0,
+                spreadRange: SPREAD_RANGE_M,
+                los: !attackerToken || sameAsAttacker ? 'clear' : lineOfSight(attackerToken.center, token.center),
+            });
+            if (check.hard.length) return `${check.hard[0]} (${flags.powerName})`;
+            decisions.set(token.document?.id ?? token.id, { uuid: token.actor.uuid, name: token.name, los: check.los, needsGm: check.needsGm });
+            return true;
         },
     });
     if (!tokens) return;
-    if (resolutionOf(message.id)) return ui.notifications.warn('The targets have been chosen already.');
-
-    const byUuid = new Map([[initial.uuid, initial], ...tokens.map((t) => [t.actor.uuid, t.actor])]);
-    const groups = groupHitsByTarget(flags.hits, [initial.uuid, ...tokens.map((t) => t.actor.uuid)]);
-    const storm = /storm/i.test(flags.attackType);
-    await createAttackCard({
-        attacker,
-        weaponName: flags.powerName,
-        label: flags.attackType,
-        targets: groups.map((g) => ({ target: byUuid.get(g.targetId), hits: g.hits, melee: false, storm })),
-        extraFlags: { [SPREAD_RESOLVES]: message.id, ...(flags.origin ? { psychicOrigin: flags.origin } : {}) },
+    // a line of sight that is blocked or could not be checked is never approved silently: the GM decides explicitly
+    const open = tokens.map((t) => decisions.get(t.document?.id ?? t.id)).filter((d) => d?.needsGm);
+    let confirmedBy = null;
+    if (open.length) {
+        const names = [...new Set(open.map((d) => `${d.name} (${d.los === 'blocked' ? 'no line of sight' : 'line of sight not checked'})`))];
+        if (!game.user.isGM) return ui.notifications.warn(`Only the GM can confirm: ${names.join(', ')}. Ask the GM to choose the targets.`);
+        const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: 'Line of sight' }, content: `<p>${names.map((n) => foundry.utils.escapeHTML(n)).join('<br>')}</p><p>Confirm these targets anyway? The card shows that the GM decided.</p>`, rejectClose: false, modal: false });
+        if (!ok) return;
+        confirmedBy = game.user.id;
+    }
+    if (resolutionOf(message.id) || message.getFlag(SYSTEM_ID, SPREAD)?.claimed) return ui.notifications.warn('The targets have been chosen already.');
+    // the card is created by the active GM client (one claim per request)
+    submitRequest({
+        kind: 'spread',
+        messageId: message.id,
+        payload: {
+            targetUuids: tokens.map((t) => t.actor.uuid),
+            checks: tokens.map((t) => {
+                const d = decisions.get(t.document?.id ?? t.id);
+                return { uuid: d.uuid, los: d.los, gmDecided: d.needsGm, decidedBy: d.needsGm ? confirmedBy : null };
+            }),
+        },
     });
 }
 

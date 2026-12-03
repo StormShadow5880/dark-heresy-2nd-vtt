@@ -40,23 +40,26 @@ function previewRadius(targeting, pr) {
     }
 }
 
-/** The psyker clicks the centre of the area on the map (Escape cancels); a circle shows the area when its radius is known */
-export function pickPoint({ radius = null } = {}) {
+/**
+ * The psyker clicks the centre of the area on the map (Escape cancels); a circle shows the area when its radius is known. A targeted token
+ * can be the preset (the circle starts there, Enter takes it) - it is never used without this explicit choice.
+ */
+export function pickPoint({ radius = null, preset = null } = {}) {
     return new Promise((resolve) => {
         const px = radius ? (radius * canvas.dimensions.size) / canvas.dimensions.distance : 0;
         const preview = new PIXI.Graphics();
         canvas.interface.addChild(preview);
-        const at = (ev) => {
-            const p = ev.getLocalPosition?.(canvas.stage) ?? ev.data.getLocalPosition(canvas.stage);
+        const snap = (p) => {
             const s = canvas.grid.getSnappedPoint ? canvas.grid.getSnappedPoint(p, { mode: CONST.GRID_SNAPPING_MODES?.CENTER ?? 1 }) : p;
             return { x: Math.round(s.x), y: Math.round(s.y) };
         };
-        const move = (ev) => {
-            const p = at(ev);
+        const at = (ev) => snap(ev.getLocalPosition?.(canvas.stage) ?? ev.data.getLocalPosition(canvas.stage));
+        const draw = (p) => {
             preview.clear().lineStyle(2, 0xd8b66a, 0.9).beginFill(0xa02020, 0.25);
             preview.drawCircle(p.x, p.y, px || canvas.dimensions.size / 2);
             preview.endFill();
         };
+        const move = (ev) => draw(at(ev));
         const done = (value) => {
             canvas.stage.off('pointermove', move);
             canvas.stage.off('pointerdown', click);
@@ -67,12 +70,27 @@ export function pickPoint({ radius = null } = {}) {
         const click = (ev) => done(at(ev));
         const key = (ev) => {
             if (ev.key === 'Escape') done(null);
+            else if (ev.key === 'Enter' && preset) done(snap(preset));
         };
+        if (preset) draw(preset);
         canvas.stage.on('pointermove', move);
         canvas.stage.on('pointerdown', click);
         window.addEventListener('keydown', key, true);
-        ui.notifications.info('Click the centre of the area on the map (Escape cancels).');
+        ui.notifications.info(`Click the centre of the area on the map${preset ? ' (Enter takes the targeted token as the centre)' : ''}, Escape cancels.`);
     });
+}
+
+const esc = (t) => foundry.utils.escapeHTML(String(t));
+const statusIcon = { ok: '✔', fail: '✘', unknown: '?', manual: '!' };
+
+/** The psyker confirms the point with the checks shown: 'ok' | 'again' | 'manual' (GM) | null */
+async function confirmPoint(plan) {
+    const rows = plan.checks.map((c) => `<li>${statusIcon[c.status]} ${esc(c.text)}</li>`).join('');
+    const buttons = [{ action: 'again', label: 'Choose again', icon: 'fa-solid fa-rotate-left' }, { action: 'cancel', label: 'Cancel', icon: 'fa-solid fa-xmark' }];
+    if (!plan.blocking) buttons.unshift({ action: 'ok', label: 'Confirm centre', icon: 'fa-solid fa-check', default: true });
+    else if (game.user.isGM) buttons.unshift({ action: 'manual', label: 'Resolve manually (not verified)', icon: 'fa-solid fa-hand' });
+    const result = await foundry.applications.api.DialogV2.wait({ window: { title: 'Centre of the area' }, content: `<ul class="dh-targets-check">${rows}</ul>`, buttons, rejectClose: false, modal: false });
+    return result === 'cancel' ? null : result;
 }
 
 /**
@@ -84,6 +102,9 @@ export async function preparePsychicTargets(rd) {
     rd.targeting = targeting;
     rd.targetingPlan = null;
     rd.targetPoint = null;
+    // the target of the roll dialog is restored (an area has no target actor, but the next choice of the power may be another one)
+    if (rd._dialogTargetActor === undefined) rd._dialogTargetActor = rd.targetActor ?? null;
+    else rd.targetActor = rd._dialogTargetActor;
     if (targeting.kind === 'self') {
         rd.targetActor = rd.sourceActor;
         rd.targetingPlan = planTargets({ targeting });
@@ -94,21 +115,37 @@ export async function preparePsychicTargets(rd) {
     const sourceToken = tokenOf(rd.sourceActor);
     const targeted = game.user.targets?.size === 1 ? [...game.user.targets][0] : null;
     let point = null;
-    if (targeting.kind === 'blast' && !targeted) {
-        point = await pickPoint({ radius: previewRadius(targeting, rd.pr) });
-        rd.targetPoint = point;
-    }
-    const destination = point ?? targeted?.center ?? null;
-    const input = {
-        targeting,
-        target: targeted?.actor ? { id: targeted.actor.uuid, name: targeted.actor.name } : null,
-        point,
-        distance: sourceToken && destination ? metres(sourceToken.center, destination) : null,
-        maxRange: Number(rd.maxRange) || 0,
-        los: sourceToken && destination ? lineOfSight(sourceToken.center, destination) : 'unknown',
-        isGM: game.user.isGM,
-        opposed: !!rd.power?.system?.target?.isOpposed,
+    let confirmedManual = false;
+    const build = (p) => {
+        const destination = p ?? targeted?.center ?? null;
+        return {
+            targeting,
+            target: targeted?.actor ? { id: targeted.actor.uuid, name: targeted.actor.name } : null,
+            point: p,
+            distance: sourceToken && destination ? metres(sourceToken.center, destination) : null,
+            maxRange: Number(rd.maxRange) || 0,
+            los: sourceToken && destination ? lineOfSight(sourceToken.center, destination) : 'unknown',
+            isGM: game.user.isGM,
+            opposed: !!rd.power?.system?.target?.isOpposed,
+        };
     };
+    if (targeting.kind === 'blast') {
+        // the centre is chosen on the map and confirmed (a targeted token is only the preset); the area has no target actor
+        const radius = previewRadius(targeting, rd.pr);
+        for (;;) {
+            point = await pickPoint({ radius, preset: targeted?.center ?? null });
+            if (!point) return false;
+            const answer = await confirmPoint(planTargets(build(point)));
+            if (answer === null) return false;
+            if (answer === 'again') continue;
+            confirmedManual = answer === 'manual';
+            break;
+        }
+        rd.targetPoint = point;
+        rd.targetActor = null;
+    }
+    const input = build(point);
+    if (confirmedManual) input.manual = true;
     let plan = planTargets(input);
     if (plan.blocking) {
         const problems = plan.checks.filter((c) => c.status === 'fail').map((c) => c.text);

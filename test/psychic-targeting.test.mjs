@@ -51,9 +51,10 @@ test('barrage and storm: starting target before the roll', () => {
         assert.equal(planTargets({ targeting: t, target, distance: 5, maxRange: 20, los: 'clear' }).blocking, false);
     }
 });
-test('blast: a point on the map is a valid centre; range and line of sight go to the point', () => {
+test('blast: a chosen point is the centre (a targeted token alone is not); range and line of sight go to the point', () => {
     const t = T({ attackType: 'Psychic Blast', subtype: 'Attack', special: { blast: 3 } });
     assert.equal(planTargets({ targeting: t }).blocking, true);
+    assert.equal(planTargets({ targeting: t, target, distance: 5, maxRange: 20, los: 'clear' }).blocking, true, 'the token is only a preset');
     const plan = planTargets({ targeting: t, point: { x: 100, y: 200 }, distance: 12, maxRange: 20, los: 'clear' });
     assert.equal(plan.blocking, false);
     assert.deepEqual(plan.origin, { type: 'point', point: { x: 100, y: 200 } });
@@ -96,4 +97,18 @@ test('snapshot keeps the origin, the PR, the roll and what was not verified', ()
     const s = originSnapshot({ plan, pr: 4, roll: 33, success: true });
     assert.deepEqual([s.kind, s.pr, s.roll, s.origin.id], ['single', 4, 33, 'Actor.B']);
     assert.ok(s.checks.some((c) => c.id === 'los' && c.status === 'unknown'));
+});
+
+import { furtherTargetCheck } from '../src/module/rules/psychic-targeting.mjs';
+test('further targets of a barrage: distance, range and line of sight; not clear = the GM decides', () => {
+    const base = { name: 'C', distanceFromAttacker: 10, distanceFromFirst: 1, maxRange: 20, spreadRange: 2 };
+    assert.deepEqual([furtherTargetCheck({ ...base, los: 'clear' }).ok, furtherTargetCheck({ ...base, los: 'clear' }).needsGm], [true, false]);
+    const unknown = furtherTargetCheck({ ...base, los: 'unknown' });
+    assert.deepEqual([unknown.ok, unknown.needsGm, unknown.hard.length], [false, true, 0]);
+    assert.equal(furtherTargetCheck({ ...base, los: 'blocked' }).needsGm, true);
+    const far = furtherTargetCheck({ ...base, distanceFromFirst: 3, los: 'clear' });
+    assert.deepEqual([far.ok, far.needsGm, far.hard.length], [false, false, 1], 'too far from the first target: no GM override');
+    assert.equal(furtherTargetCheck({ ...base, distanceFromAttacker: 25, los: 'clear' }).hard.length, 1, 'out of range');
+    assert.equal(furtherTargetCheck({ ...base, distanceFromAttacker: NaN, los: 'clear' }).hard.length, 1);
+    assert.equal(furtherTargetCheck({ ...base, distanceFromFirst: 0, los: 'clear' }).ok, true, 'the first target again');
 });

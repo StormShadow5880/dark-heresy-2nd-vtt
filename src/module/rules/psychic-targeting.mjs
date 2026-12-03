@@ -66,13 +66,15 @@ export function planTargets({ targeting, target = null, point = null, distance =
         origin = { type: 'self' };
         add('target', 'ok', 'The psyker is the target.');
     } else if (needsPlace) {
-        if (t.kind === 'blast' && point) origin = { type: 'point', point };
-        else if (target) origin = { type: 'token', id: target.id, name: target.name };
+        // an area is centred on a point the psyker chose and confirmed; a targeted token is only a preset for it
+        if (t.kind === 'blast') {
+            if (point) origin = { type: 'point', point };
+        } else if (target) origin = { type: 'token', id: target.id, name: target.name };
         if (origin.type === 'none') {
             if (manualOk) {
                 origin = { type: 'manual' };
                 add('target', 'manual', 'No token: the GM resolves the targets by hand (not checked).');
-            } else add('target', 'fail', t.kind === 'blast' ? 'Choose the centre of the area (target a token or pick a point on the map).' : 'Target the token first (select it and press T, or right click > Target).');
+            } else add('target', 'fail', t.kind === 'blast' ? 'Choose and confirm the centre of the area on the map.' : 'Target the token first (select it and press T, or right click > Target).');
         } else {
             add('target', 'ok', origin.type === 'point' ? 'Centre of the area chosen.' : `Target: ${origin.name}.`);
             const r = rangeCheck({ distance, maxRange });
@@ -106,4 +108,27 @@ export function originSnapshot({ plan, pr, roll, success, radius = null }) {
 export function phenomenaTriggered({ available, pr, rollTotal }) {
     const double = /^(.)\1+$/.test(String(rollTotal));
     return Number(available) < Number(pr) ? !double : double;
+}
+
+/**
+ * A further target of a Barrage / Storm (the first hit always strikes the starting target, which was checked before the roll):
+ * the distance to the first target and the range of the power are hard limits; the line of sight to the target is checked as far as the
+ * canvas can tell. Not clear (blocked or unknown) needs an explicit decision of the GM, never a silent approval.
+ * @returns {{ok:boolean, hard:string[], los:'clear'|'blocked'|'unknown', needsGm:boolean, checks:{id,status,text}[]}}
+ */
+export function furtherTargetCheck({ name, distanceFromAttacker, distanceFromFirst, maxRange = 0, spreadRange, los = 'unknown' }) {
+    const checks = [];
+    const hard = [];
+    if (Number(maxRange) > 0) {
+        const r = rangeCheck({ distance: distanceFromAttacker, maxRange });
+        checks.push({ id: 'range', status: r.status, text: `${name}: ${r.text}` });
+        if (r.status !== 'ok') hard.push(r.status === 'fail' ? r.text : `${name}: the distance could not be measured.`);
+    } else checks.push({ id: 'range', status: 'unknown', text: `${name}: no range in the data, not checked.` });
+    if (Number.isFinite(distanceFromFirst) && distanceFromFirst <= spreadRange) checks.push({ id: 'spread', status: 'ok', text: `${name}: ${distanceFromFirst} m from the first target (limit ${spreadRange} m).` });
+    else {
+        checks.push({ id: 'spread', status: 'fail', text: `${name}: more than ${spreadRange} m from the first target.` });
+        hard.push(`${name} is not within ${spreadRange} m of the first target.`);
+    }
+    checks.push({ id: 'los', status: los === 'clear' ? 'ok' : los === 'blocked' ? 'fail' : 'unknown', text: los === 'clear' ? `${name}: line of sight is clear.` : los === 'blocked' ? `${name}: no line of sight.` : `${name}: line of sight could not be checked.` });
+    return { ok: !hard.length && los === 'clear', hard, los, needsGm: !hard.length && los !== 'clear', checks };
 }

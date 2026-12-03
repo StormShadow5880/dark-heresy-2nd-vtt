@@ -9,7 +9,7 @@
     "packs": "gulp packs",
     "scss": "gulp scss",
     "watch": "gulp",
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test --experimental-test-module-mocks test/*.test.mjs"
   },
   "browserslist": [
     "last 3 versions"
