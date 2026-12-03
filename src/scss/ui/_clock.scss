@@ -400,3 +400,26 @@ $tl: '../images/timeline';
         margin: 0.2rem 0.7rem 0.6rem;
     }
 }
+
+// Opaque look (client setting): the frame graphics have semi-transparent areas, this style is flat and completely solid
+body.dh-clock-opaque {
+    .dh-clock {
+        background: #2a0d10;
+        border: 2px solid #c9a15b;
+        border-radius: 4px;
+        filter: none;
+        &::before { display: none; }
+    }
+    .dh-clock__jumps button,
+    .dh-clock-sub__buttons button {
+        border: 1px solid #c9a15b;
+        border-image: none;
+        background: #5a1b21;
+    }
+    .dh-clock-sub {
+        background: #2a0d10;
+        border: 2px solid #c9a15b;
+        border-image: none;
+        border-radius: 4px;
+    }
+}

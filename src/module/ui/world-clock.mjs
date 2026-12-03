@@ -45,6 +45,7 @@ export const CLOCK_CONFIG = 'clock-config';
 export const CLOCK_VISIBLE = 'clock-visible';
 export const CLOCK_POSITION = 'clock-position';
 export const CLOCK_OFFSET = 'clock-offset';
+export const CLOCK_OPAQUE = 'clock-opaque';
 const { DialogV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ''));
 
@@ -75,6 +76,15 @@ export const registerClockSettings = () => {
         default: 'auto',
         onChange: () => positionClock(),
     });
+    game.settings.register(SYSTEM_ID, CLOCK_OPAQUE, {
+        name: 'Clock bar: fully opaque',
+        hint: 'A flat, completely opaque bar without the semi-transparent frame graphics (this client only).',
+        scope: 'client',
+        config: true,
+        type: Boolean,
+        default: false,
+        onChange: () => applyClockLook(),
+    });
     game.settings.register(SYSTEM_ID, CLOCK_OFFSET, {
         name: 'Clock bar: extra distance from the top (px)',
         hint: 'Added to the position above, for another module at the top of the screen that is not recognised.',
@@ -85,6 +95,17 @@ export const registerClockSettings = () => {
         onChange: () => positionClock(),
     });
 };
+
+/** The look of the bar: a class on the body that the styles of both rows follow */
+export function applyClockLook() {
+    let opaque = false;
+    try {
+        opaque = !!game.settings.get(SYSTEM_ID, CLOCK_OPAQUE);
+    } catch {
+        // settings not registered yet
+    }
+    document.body.classList.toggle('dh-clock-opaque', opaque);
+}
 
 /** The top of the bar: below a tracker bar at the top edge (rules/clock-position.mjs), written as a CSS variable that both rows use */
 export function positionClock() {
@@ -364,6 +385,7 @@ function paintClock() {
 export function initWorldClock() {
     markSync();
     renderClock();
+    applyClockLook();
     positionClock();
     // the tracker bar appears, disappears and changes its size with the combat: follow it (cheap: one measurement per change)
     let pending = false;
