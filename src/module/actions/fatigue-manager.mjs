@@ -64,8 +64,8 @@ export async function applyRestRecovery(actor, hours) {
 
 /** A Fate Point removes all fatigue levels at once */
 export async function fateRemovesFatigue(actor) {
-    if (!(actor.system.fatigue.value > 0)) return ui.notifications.info('There is no fatigue to remove.');
-    if (!(actor.system.fate.value > 0)) return ui.notifications.warn('No Fate Point left.');
+    if (!(actor.system.fatigue.value > 0)) return ui.notifications.info('Not a trace of fatigue to shake off.');
+    if (!(actor.system.fate.value > 0)) return ui.notifications.warn('The Emperor\'s favour is spent: no Fate Point left.');
     const spent = await actor.spendFate({ label: 'Remove fatigue' });
     if (!spent.ok) return ui.notifications.warn(spent.reason);
     await actor.update({ 'system.fatigue.value': 0 });

@@ -70,7 +70,7 @@ export class BasicActionManager {
         const actionData = this.getActionData(rollId);
 
         if (!actionData) {
-            ui.notifications.warn(`Action data expired. Unable to perform action.`);
+            ui.notifications.warn(`That moment has passed. Start the action again.`);
             return;
         }
 
@@ -79,7 +79,7 @@ export class BasicActionManager {
             content: '<p>Are you sure you would like to refund ammo, fate, etc for this action?</p>',
             yes: async () => {
                 await actionData.refundResources();
-                ui.notifications.info(`Resources refunded`);
+                ui.notifications.info(`Resources returned to the stores.`);
             },
         });
     }
@@ -91,12 +91,12 @@ export class BasicActionManager {
         const actionData = this.getActionData(rollId);
 
         if (!actionData) {
-            ui.notifications.warn(`Action data expired. Unable to perform action.`);
+            ui.notifications.warn(`That moment has passed. Start the action again.`);
             return;
         }
 
         if (actionData.rollData?.sourceActor?.system?.fate?.value <= 0) {
-            ui.notifications.warn(`Actor does not have enough fate points!`);
+            ui.notifications.warn(`No Fate Points left to burn.`);
             return;
         }
 

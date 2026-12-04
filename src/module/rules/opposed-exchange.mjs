@@ -126,7 +126,7 @@ export function can(ex, { action, side, user, ownerIds = {}, fate = 0, decision 
     if (action === 'confirm') return { ok: true };
     if (action === 'fate') {
         if (s.preset) return { ok: false, reason: 'This roll was made by the action itself (use its own re-roll).' };
-        return fate >= 1 ? { ok: true } : { ok: false, reason: 'No Fate Point left.' };
+        return fate >= 1 ? { ok: true } : { ok: false, reason: 'The Emperor\'s favour is spent: no Fate Point left.' };
     }
     return { ok: false, reason: 'Unknown action.' };
 }

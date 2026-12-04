@@ -546,7 +546,7 @@ export function stepStatus(state, draft) {
  */
 export function stepBlockers(state, draft) {
     const open = (step) => state.choices.filter((c) => c.step === step && c.required && !c.resolved).map((c) => `Choose: ${c.label}`);
-    const homeFirst = state.homeWorld ? [] : ['Choose a home world first.'];
+    const homeFirst = state.homeWorld ? [] : ['Choose a home world first: every story starts somewhere.'];
     const characteristics = [...homeFirst];
     if (state.homeWorld && !state.characteristicsComplete) {
         if (draft.characteristics.method === 'pointbuy') characteristics.push(...(state.pointBuy?.errors ?? []));

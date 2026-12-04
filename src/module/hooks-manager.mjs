@@ -256,13 +256,13 @@ Enable Debug with: game.dh.debug = true
     static preCreateItem(item, data) {
         if (item.type !== 'aptitude' || !item.parent?.getFlag || isCreatorGranted(data)) return;
         if (!aptitudesLocked(item.parent)) return;
-        ui.notifications.warn('Aptitudes are fixed after character creation and can not be added by hand.');
+        ui.notifications.warn('Aptitudes are set in stone once creation is done.');
         return false;
     }
 
     static preDeleteItem(item) {
         if (item.type !== 'aptitude' || !item.parent?.getFlag || !aptitudesLocked(item.parent)) return;
-        ui.notifications.warn('Aptitudes are fixed after character creation and can not be removed by hand.');
+        ui.notifications.warn('Aptitudes are set in stone once creation is done.');
         return false;
     }
 
@@ -276,7 +276,7 @@ Enable Debug with: game.dh.debug = true
     static preUpdateActor(actor, changes, options) {
         // home world, background and role are fixed for players (the GM can change them or lift the lock)
         if (originLocked(actor) && changedOrigin(actor, changes).length) {
-            ui.notifications.warn('Home world, background and role are fixed. Ask the GM to change them or to lift the lock.');
+            ui.notifications.warn('Home world, background and role are fixed by fate. Ask the GM to lift the lock.');
             return false;
         }
         if (foundry.utils.getProperty(changes, 'system.fatigue.value') !== undefined) options.dhFatigueFrom = Number(actor.system?.fatigue?.value) || 0;

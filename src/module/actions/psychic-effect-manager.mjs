@@ -53,7 +53,7 @@ export async function activatePsychicPower(actor, power, pr) {
         await actor.update({ 'system.psy.sustained': Number(actor.system.psy.sustained ?? 0) + 1 });
         await power.setFlag(SYSTEM_ID, 'sustainedActive', true);
         if (actor.system.psy.rating - actor.system.psy.sustained < 0) {
-            ui.notifications.warn(`${actor.name} sustains more powers than the psy rating allows.`);
+            ui.notifications.warn(`${actor.name} sustains more powers than the psy rating allows. The Warp takes notice.`);
         }
     }
     return { active: true, text };

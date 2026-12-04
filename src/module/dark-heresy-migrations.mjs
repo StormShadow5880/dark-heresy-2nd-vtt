@@ -6,7 +6,7 @@ export async function checkAndMigrateWorld() {
 
     const currentVersion = game.settings.get(SYSTEM_ID, DarkHeresySettings.SETTINGS.worldVersion);
     if (worldVersion !== currentVersion && game.user.isGM) {
-        ui.notifications.info('Upgrading the world, please wait...');
+        ui.notifications.info('The Machine Spirits are updating your world. Please wait...');
 
         // Update Actors
         for (let actor of game.actors.contents) {
@@ -33,7 +33,7 @@ export async function checkAndMigrateWorld() {
         await displayReleaseNotes(worldVersion);
 
         game.settings.set(SYSTEM_ID, DarkHeresySettings.SETTINGS.worldVersion, worldVersion);
-        ui.notifications.info('Upgrade complete!');
+        ui.notifications.info('The rites are done. Upgrade complete!');
     }
 
     async function updateCompendiumPermissions(currentVersion) {

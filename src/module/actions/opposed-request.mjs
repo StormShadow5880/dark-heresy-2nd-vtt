@@ -92,7 +92,7 @@ async function resolveOpposed(messageId, userId) {
 async function answerOpposed(message) {
     if (game.user.isGM) return enqueue(() => resolveOpposed(message.id, game.user.id));
     if (!game.users.activeGM) {
-        ui.notifications.warn('A GM has to be online for the roll.');
+        ui.notifications.warn('No GM is present: the dice must wait.');
         return false;
     }
     game.socket.emit(SOCKET, { type: 'opposed', messageId: message.id, userId: game.user.id });

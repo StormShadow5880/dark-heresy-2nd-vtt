@@ -58,18 +58,18 @@ export class TargetedActionManager {
         } else {
             const controlledObjects = game.canvas.tokens.controlledObjects;
             if (!controlledObjects || controlledObjects.size === 0) {
-                ui.notifications.warn('You need to control a token!');
+                ui.notifications.warn('Take control of a token first.');
                 return
             }
             if (controlledObjects.size > 1) {
-                ui.notifications.warn('You need to control a single token! Multi-token support is not yet added.');
+                ui.notifications.warn('One token at a time, please.');
                 return;
             }
             sourceToken = [...controlledObjects.values()][0];
         }
 
         if (sourceToken && !sourceToken.actor) {
-            ui.notifications.warn('Token must be associated with an actor!');
+            ui.notifications.warn('That token has no actor behind it.');
             return;
         }
 
@@ -85,14 +85,14 @@ export class TargetedActionManager {
             const targetedObjects = game.user.targets;
             if (!targetedObjects || targetedObjects.size === 0) return;
             if (targetedObjects.size > 1) {
-                ui.notifications.warn('You need to target a single token! Multi-token targeting is not yet added.');
+                ui.notifications.warn('Target one token at a time.');
                 return;
             }
             targetToken = [...targetedObjects.values()][0];
         }
 
         if (targetToken && !targetToken.actor) {
-            ui.notifications.warn('Target token must be associated with an actor!');
+            ui.notifications.warn('That token has no actor behind it.');
             return;
         }
 
@@ -145,7 +145,7 @@ export class TargetedActionManager {
             weapons = [...withButt(rollData.actor.items.filter((item) => item.type === 'weapon').filter((item) => item.system.equipped)), ...(rollData.actor.unarmedWeapon ? [rollData.actor.unarmedWeapon] : [])];
         }
         if (!weapons || weapons.length === 0) {
-            ui.notifications.warn('Actor must have an equipped weapon!');
+            ui.notifications.warn('Draw a weapon first.');
             return;
         }
 
@@ -168,7 +168,7 @@ export class TargetedActionManager {
         // Powers
         const powers = psychicPower ? [psychicPower] : rollData.actor.items.filter((item) => item.type === 'psychicPower');
         if (!powers || powers.length === 0) {
-            ui.notifications.warn('Actor must have psychic power!');
+            ui.notifications.warn('No psychic power to call upon.');
             return;
         }
 

@@ -150,7 +150,7 @@ const enqueue = (job) => {
 export async function requestApply(message) {
     if (game.user.isGM) return enqueue(() => resolveCard(message.id, game.user.id));
     if (!game.users.activeGM) {
-        ui.notifications.warn('A GM has to be online to apply the healing.');
+        ui.notifications.warn('No GM is present to tend the wounds.');
         return false;
     }
     game.socket.emit(SOCKET, { type: 'healing', messageId: message.id, userId: game.user.id });
@@ -187,14 +187,14 @@ async function resolveCard(messageId, userId) {
         }
         if (!user?.isGM && !actor.testUserPermission(user, 'OWNER') && card.kind !== 'firstAid' && !healer?.isOwner) {
             // players may heal others only through their own (First Aid / power) card
-            Object.assign(entry, { state: 'skipped', reason: 'No permission.' });
+            Object.assign(entry, { state: 'skipped', reason: 'The Administratum denies your request: no permission.' });
             continue;
         }
         const op = entry.op;
         if (op.consumeFate) {
             const fate = Number(actor.system.fate?.value ?? 0);
             if (fate < 1) {
-                Object.assign(entry, { state: 'skipped', reason: 'No Fate Point left.' });
+                Object.assign(entry, { state: 'skipped', reason: 'The Emperor\'s favour is spent: no Fate Point left.' });
                 continue;
             }
             // the Point is spent first (Shrine World may not pay for it); a repeated request spends once
@@ -517,9 +517,9 @@ async function invigourateCard(psyker, pr) {
  * character. The amounts come from the GM (page 244 / 109 values are not in the system data, see docs/healing.md).
  */
 export async function finishRest() {
-    if (!game.user.isGM) return ui.notifications.warn('Only the GM can finish a rest.');
+    if (!game.user.isGM) return ui.notifications.warn('Only the GM may call the end of a rest.');
     const actors = game.actors.filter((a) => a.type === 'acolyte' && a.system.wounds && (a.system.wounds.max - a.system.wounds.value > 0 || a.system.wounds.critical > 0 || a.system.fatigue?.value > 0));
-    if (!actors.length) return ui.notifications.info('Nobody is damaged or fatigued.');
+    if (!actors.length) return ui.notifications.info('Everyone is hale and rested. For now.');
     const rows = actors
         .map((a) => {
             const inj = actorInjury(a);

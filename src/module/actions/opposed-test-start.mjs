@@ -30,8 +30,8 @@ const options = (list, selected) => list.map((o) => `<option value="${o.value}" 
 export async function startGeneralOpposed(actor) {
     const targetToken = game.user.targets?.first?.() ?? [...(game.user.targets ?? [])][0];
     const opponent = targetToken?.actor;
-    if (!actor || !opponent) return ui.notifications.warn('Target the token you test against first (select it and press T, or right click > Target).');
-    if (opponent.id === actor.id && opponent.uuid === actor.uuid) return ui.notifications.warn('Choose another character as the opponent.');
+    if (!actor || !opponent) return ui.notifications.warn('Name your opponent first: target a token (select it, press T).');
+    if (opponent.id === actor.id && opponent.uuid === actor.uuid) return ui.notifications.warn('You cannot duel yourself. Choose another opponent.');
     const mine = testOptions(actor);
     const theirs = testOptions(opponent);
     const content = `<form class="dh-ui dh-dialog">

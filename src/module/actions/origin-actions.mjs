@@ -18,7 +18,7 @@ const say = (actor, html) => ChatMessage.create({ speaker: ChatMessage.getSpeake
  * The loss is booked on the characteristic modifier, so the base and the advances stay as they are.
  */
 export async function applyInfluenceLoss(actor, amount, { source = 'rule', reason = '', requestId = null } = {}) {
-    if (!(game.user.isGM || actor.isOwner)) return { ok: false, reason: 'No permission.' };
+    if (!(game.user.isGM || actor.isOwner)) return { ok: false, reason: 'The Administratum denies your request: no permission.' };
     if (requestId) {
         if (seen.has(`inf:${actor.id}:${requestId}`)) return { ok: false, reason: 'Already applied.' };
         seen.add(`inf:${actor.id}:${requestId}`);
@@ -54,10 +54,10 @@ export async function requestInsanityRemoval(actor, points) {
     const check = insanityRemoval({ bio: actor.system.bio, insanity: actor.system.insanity, xpAvailable: actor.system.experience.total - actor.system.experience.used, points, approved: true });
     if (!check.ok) return ui.notifications.warn(check.error);
     if (game.user.isGM) return approveInsanity(actor, check.points, foundry.utils.randomID());
-    if (!actor.isOwner) return ui.notifications.warn('No permission.');
-    if (!game.users.activeGM) return ui.notifications.warn('A GM has to be online to approve this.');
+    if (!actor.isOwner) return ui.notifications.warn('The Administratum denies your request: no permission.');
+    if (!game.users.activeGM) return ui.notifications.warn('The GM must be present to rule on this.');
     game.socket.emit(SOCKET, { type: 'insanity-removal', requestId: foundry.utils.randomID(), userId: game.user.id, actorId: actor.id, points: check.points });
-    ui.notifications.info('The GM has to approve the removal of Insanity.');
+    ui.notifications.info('Absolution is the GM\'s to grant: removing Insanity needs approval.');
 }
 
 async function approveInsanity(actor, points, requestId) {

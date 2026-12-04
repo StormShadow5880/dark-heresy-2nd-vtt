@@ -95,7 +95,7 @@ export async function spendExperience(actor, { target, cost, note = '', customLa
     }
     const available = actor.system.experience.total - actor.system.experience.used;
     if (cost > available && !(gmOverride && game.user.isGM)) {
-        ui.notifications.warn(`Not enough EP available (${available}).`);
+        ui.notifications.warn(`Not enough EP (${available} available).`);
         return false;
     }
     const purchase = resolvePurchase(actor, target, customLabel);

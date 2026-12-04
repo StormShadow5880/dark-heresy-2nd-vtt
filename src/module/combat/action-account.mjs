@@ -118,7 +118,7 @@ export function actionChoices() {
 
 export async function chooseAndSpend(actor) {
     const combatant = activeCombatantFor(actor);
-    if (!combatant) return ui.notifications.info('It is not the turn of this character.');
+    if (!combatant) return ui.notifications.info('Patience: it is not this character\'s turn.');
     const choices = actionChoices();
     const options = choices.map((c) => `<option value="${foundry.utils.escapeHTML(c.value)}">${foundry.utils.escapeHTML(c.label)}</option>`).join('');
     const value = await foundry.applications.api.DialogV2.prompt({

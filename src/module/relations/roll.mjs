@@ -160,7 +160,7 @@ export async function handleSelection({ actor, simpleSkillData, section, skillKe
     }
     if (goesToGm) {
         if (!game.users.activeGM) {
-            ui.notifications.warn('A GM has to be online to resolve this test. Nothing was rolled.');
+            ui.notifications.warn('No GM is present to judge this test. Nothing was rolled.');
             return 'handled';
         }
         game.socket.emit(SOCKET, { type: 'relation-roll', requestId: foundry.utils.randomID(), userId: game.user.id, actorId: actor.id, skillKey, skillLabel, sel, difficulty, modifier });
@@ -201,7 +201,7 @@ async function processRequest(data) {
     const preview = evaluateSelection(revealed(ctx), data.sel, { skill: data.skillKey, cap: relationCap() });
     preview.wasSecret = data.sel.mode === 'patron' && !!ctx.patron?.relations?.find((r) => r.id === data.sel.patronRelationId)?.secret;
     const decision = await confirmDialog(actor, data, preview);
-    if (!decision) return ui.notifications.info('The GM did not roll the test.');
+    if (!decision) return ui.notifications.info('The GM let the dice lie. No test.');
     await runRelationRoll(actor, { ...data, gm: decision });
 }
 

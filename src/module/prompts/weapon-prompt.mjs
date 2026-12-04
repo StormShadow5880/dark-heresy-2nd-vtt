@@ -62,7 +62,7 @@ export class WeaponAttackDialog extends DHPromptApplication {
 
     async _performAttack() {
         if (this.data.fireRate === 0) {
-            ui.notifications.warn(`Not enough ammo to perform action. Do you need to reload?`);
+            ui.notifications.warn(`The magazine runs dry. Reload!`);
             return;
         }
         const actor = this.data.sourceActor;
@@ -72,7 +72,7 @@ export class WeaponAttackDialog extends DHPromptApplication {
             const stored = this.data.secondAttack;
             const check = checkPending(actor, stored);
             if (!check.ok) return ui.notifications.warn(`The second attack is not possible any more: ${check.reasons.join('; ')}.`);
-            if (!(await claimPending(actor, stored.id))) return ui.notifications.warn('This second attack has already been used or has expired.');
+            if (!(await claimPending(actor, stored.id))) return ui.notifications.warn('The moment has passed: that second strike is gone.');
             await this.data.finalize();
             await this.weaponAttackData.performActionAndSendToChat();
             await this.close();

@@ -133,7 +133,7 @@ const enqueue = (job) => {
 async function answerDefence(message, targetUuid, choice, weaponId = null) {
     if (game.user.isGM) return enqueue(() => resolveTarget(message.id, targetUuid, choice, game.user.id, weaponId));
     if (!game.users.activeGM) {
-        ui.notifications.warn('A GM must be online to resolve this attack.');
+        ui.notifications.warn('No GM is present to judge this attack.');
         return false;
     }
     game.socket.emit(SOCKET, { type: 'defence', messageId: message.id, targetUuid, choice, weaponId, userId: game.user.id });
@@ -183,7 +183,7 @@ export function submitRequest(data) {
     const message = { type: 'resolveRequest', userId: game.user.id, ...data };
     if (game.users.activeGM?.id === game.user.id) return enqueue(() => resolveRequest(message));
     if (!game.users.activeGM) {
-        ui.notifications.warn('A GM must be online to resolve this attack.');
+        ui.notifications.warn('No GM is present to judge this attack.');
         return false;
     }
     game.socket.emit(SOCKET, message);
@@ -259,7 +259,7 @@ async function lockTarget(messageId, targetUuid, kind, userId) {
 
 async function answerReroll(message, targetUuid) {
     if (game.user.isGM) return enqueue(() => rerollTarget(message.id, targetUuid, game.user.id));
-    if (!game.users.activeGM) return ui.notifications.warn('A GM has to be online.');
+    if (!game.users.activeGM) return ui.notifications.warn('No GM is present to hear this.');
     game.socket.emit(SOCKET, { type: 'reroll', messageId: message.id, targetUuid, userId: game.user.id });
     return true;
 }
@@ -440,7 +440,7 @@ export async function requestDefence(actionData) {
     }
     // Spray (flame weapons) hits everybody in a cone: no cone targeting yet
     if (rd.weapon && rd.success && rd.hasAttackSpecial?.('Spray')) {
-        ui.notifications.info('Spray attacks hit a whole cone: not automated yet, use the hit buttons of the attack card.');
+        ui.notifications.info('A spray sweeps a whole cone: not automated yet, use the hit buttons on the attack card.');
         return false;
     }
     // Weapons with the Blast quality: the area around the target is checked like a psychic blast

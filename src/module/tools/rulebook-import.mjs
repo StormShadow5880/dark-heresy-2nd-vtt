@@ -129,7 +129,7 @@ async function importLegacyPage(pkg) {
  * @returns {Promise<string[]>} the imported package titles
  */
 export async function importRulebookPages(folder = null) {
-    if (!game.user.isGM) return ui.notifications.warn('Only a GM can import rulebook pages.');
+    if (!game.user.isGM) return ui.notifications.warn('Only the GM may open the archives.');
     const typed = folder ?? (await askFolder());
     if (!typed) return;
     const path = normalizeFolder(typed);

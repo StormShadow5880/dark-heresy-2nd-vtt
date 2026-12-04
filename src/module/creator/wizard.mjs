@@ -393,7 +393,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
 
     static async #onSaveDraft() {
         await game.user.setFlag(SYSTEM_ID, DRAFT_FLAG, this.draft);
-        ui.notifications.info('Draft saved. You can continue later.');
+        ui.notifications.info('Draft saved. Your story waits for you.');
     }
 
     static async #onRestart() {
@@ -458,14 +458,14 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     }
 
     static async #onRollCharacteristic(event, target) {
-        if (!this.draft.homeWorldId) return ui.notifications.warn('Choose a home world first.');
+        if (!this.draft.homeWorldId) return ui.notifications.warn('Choose a home world first: every story starts somewhere.');
         const { dice } = await this.#rollKey(target.dataset.key);
         setCharacteristicRoll(this.draft, target.dataset.key, dice);
         await this.#changed();
     }
 
     static async #onRollAll() {
-        if (!this.draft.homeWorldId) return ui.notifications.warn('Choose a home world first.');
+        if (!this.draft.homeWorldId) return ui.notifications.warn('Choose a home world first: every story starts somewhere.');
         for (const c of CHARACTERISTICS) {
             if (this.draft.characteristics.rolls[c.key]) continue;
             const { dice } = await this.#rollKey(c.key);
@@ -508,7 +508,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             if (this.draft.corruptionRoll) return;
             this.draft.corruptionRoll = (await rollDice('1d10', 'Corruption of a rogue psyker (1d10+3)'))[0];
         } else if (!this.draft.homeWorldId) {
-            return ui.notifications.warn('Choose a home world first.');
+            return ui.notifications.warn('Choose a home world first: every story starts somewhere.');
         } else if (what === 'wounds' && !this.draft.wounds.roll && !this.env.derivedWounds) {
             this.draft.wounds.roll = (await rollDice('1d5', 'Wounds (1d5)'))[0];
             logEvent(this.draft, `Wounds: rolled ${this.draft.wounds.roll}`);
@@ -571,7 +571,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             await game.user.unsetFlag(SYSTEM_ID, DRAFT_FLAG);
             if (missing.length) ui.notifications.warn(`Missing in the compendium: ${missing.join(', ')}. Placeholders were created.`);
             if (warnings.length) console.warn('Dark Heresy 2e | creator warnings', warnings);
-            ui.notifications.info(`${actor.name} was created.`);
+            ui.notifications.info(`${actor.name} steps into the grim darkness.`);
             await this.close();
             actor.sheet.render(true);
         } catch (error) {

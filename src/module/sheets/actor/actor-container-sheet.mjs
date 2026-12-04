@@ -55,7 +55,7 @@ export class ActorContainerSheet extends DHSheetMixin(foundry.applications.sheet
         const dropped = await fromUuid(data.uuid);
         if (dropped?.type !== 'patron' || this.actor.type !== 'acolyte') return false;
         if (!game.user.isGM) {
-            ui.notifications.warn('Only the GM can assign a patron.');
+            ui.notifications.warn('Only the GM may bind a patron to a character.');
             return false;
         }
         const { assignPatron } = await import('../../relations/store.mjs');

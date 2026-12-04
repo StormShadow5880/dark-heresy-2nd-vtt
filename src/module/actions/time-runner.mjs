@@ -357,7 +357,7 @@ export async function continueDialog() {
 export async function command(cmd, args = {}) {
     if (!game.user.isGM) return;
     if (isActiveGM()) return apply(cmd, args);
-    if (!game.users.activeGM) return ui.notifications.warn('No GM client is active.');
+    if (!game.users.activeGM) return ui.notifications.warn('No GM is present to hear this.');
     game.socket.emit(SOCKET, { type: 'rest-command', cmd, args });
 }
 
@@ -380,7 +380,7 @@ async function apply(cmd, args) {
     ensureCache();
     const s = cache;
     if (cmd === 'start') {
-        if (isActive(s)) return ui.notifications.warn('A rest is already in progress.');
+        if (isActive(s)) return ui.notifications.warn('The party is already resting.');
         if (!(await confirmNoConflict('the rest'))) return;
         cache = createRest(args.plan, game.time.worldTime);
         announced = null;

@@ -39,7 +39,7 @@ export async function spendFatePoint(actor, { label = '', requestId = null, roll
     inFlight.add(actor.id);
     try {
         const fate = Number(actor.system?.fate?.value ?? 0);
-        if (!(fate >= 1)) return { ok: false, reason: 'No Fate Point left.' };
+        if (!(fate >= 1)) return { ok: false, reason: 'The Emperor\'s favour is spent: no Fate Point left.' };
         const shrine = isShrineWorld(actor.system?.bio);
         const d10 = shrine ? Number(await roll()) : null;
         const cost = fateCost(actor.system?.bio, d10);

@@ -51,7 +51,7 @@ export async function loadMagazine(actor, weaponItem, magId) {
     if (busy.has(key)) return { ok: false, reason: 'busy' };
     busy.add(key);
     try {
-        if (!(game.user.isGM || actor.isOwner)) return { ok: false, reason: 'No permission.' };
+        if (!(game.user.isGM || actor.isOwner)) return { ok: false, reason: 'The Administratum denies your request: no permission.' };
         const w = weaponOf(weaponItem);
         const loadedItem = weaponItem.items.find((i) => i.isAmmunition);
         let plan;

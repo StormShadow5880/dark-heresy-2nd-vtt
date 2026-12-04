@@ -33,7 +33,7 @@ function checkMacroCanCreate() {
 function checkExistingMacro(name, command) {
     let existingMacro = game.macros.find((m) => m.name === name && m.command === command);
     if (existingMacro) {
-        ui.notifications.warn(`Macro already exists`);
+        ui.notifications.warn(`That macro already exists.`);
         return true;
     } else {
         return false;

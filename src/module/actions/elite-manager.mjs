@@ -101,14 +101,14 @@ export async function requestElite(actor, advanceId, choice = {}, note = '') {
     const request = newRequest({ id: foundry.utils.randomID(), actorId: actor.id, userId: game.user.id, userName: game.user.name, def, choice, note });
     await saveRequests(actor, [...list, request]);
     await whisperGMs(`<p><strong>${esc(game.user.name)}</strong> asks for the Elite Advance <strong>${esc(def.name)}</strong> (${def.cost} XP) for <strong>${esc(actor.name)}</strong>. Decide in the Development tab of the character.</p>`);
-    ui.notifications.info(`${def.name}: the request was sent to the GM. Nothing is spent until the GM approves.`);
+    ui.notifications.info(`${def.name}: your petition is with the GM. Nothing is spent until it is granted.`);
     return { ok: true, request };
 }
 
 export async function cancelElite(actor, requestId) {
     const request = requestsOf(actor).find((r) => r.id === requestId);
     if (!request || request.status !== 'pending') return { ok: false };
-    if (!(game.user.isGM || request.userId === game.user.id)) return ui.notifications.warn('Only the requester or a GM can cancel a request.');
+    if (!(game.user.isGM || request.userId === game.user.id)) return ui.notifications.warn('Only the petitioner or a GM may withdraw this request.');
     await saveRequests(actor, replace(requestsOf(actor), requestId, { status: 'cancelled', decidedAt: Date.now(), decidedBy: game.user.name }));
     return { ok: true };
 }
@@ -158,7 +158,7 @@ async function itemData(resolve, planned) {
 /** The GM approves: checks again, then applies exactly once */
 export async function approveElite(actor, requestId, { resolve = createCompendiumResolver() } = {}) {
     if (!mayDecide({ isGM: game.user.isGM })) {
-        ui.notifications.warn('Only a GM can approve an Elite Advance.');
+        ui.notifications.warn('Only the GM may grant an Elite Advance.');
         return { ok: false, reason: 'forbidden' };
     }
     if (running.has(requestId)) return { ok: false, reason: 'busy' };
@@ -253,7 +253,7 @@ export async function approveElite(actor, requestId, { resolve = createCompendiu
         if (created.length) await actor.deleteEmbeddedDocuments('Item', created.map((i) => i.id)).catch(() => {});
         const list = requestsOf(actor);
         if (list.some((r) => r.id === requestId && r.status === 'applying')) await saveRequests(actor, replace(list, requestId, { status: 'pending', claim: null })).catch(() => {});
-        ui.notifications.error('The Elite Advance failed, nothing was changed.');
+        ui.notifications.error('The Elite Advance failed. Nothing was changed.');
         return { ok: false, reason: 'error' };
     } finally {
         running.delete(requestId);
