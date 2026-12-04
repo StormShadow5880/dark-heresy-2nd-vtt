@@ -8,6 +8,9 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ### Combat talents
 
+- Attack card with several targets (Blast, Barrage): one tight line per target (verdict, wounds, critical, wounds left); the hit location, critical text and the arithmetic are folded into "Details".
+
+
 - Blast: several tokens of one actor (linked tokens) are separate rows on the attack card and can all be answered (before, only the first row worked); the area check and the dodge move use the token, not only the actor.
 - Blast on a point of the map: the JB2A blast animation plays there too (it needed a token before).
 - Picking a point on the map minimizes the open windows and restores them afterwards.

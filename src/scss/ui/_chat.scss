@@ -628,3 +628,27 @@
         ul { margin: 0.25rem 0 0; padding-left: 1.1rem; }
     }
 }
+
+
+// Attack card with several targets: one tight line per target, everything else folded into "Details"
+.dh-card .dh-attack--multi .dh-target {
+    padding: 3px 8px;
+    &__line {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 8px;
+        margin-top: 1px;
+        b { font-family: var(--ds-font-title); font-size: 1.05rem; color: #f3ead2; }
+        small { color: var(--ds-muted, #92918c); font-size: 0.74rem; }
+        .warn { color: var(--ds-fail, #b8514b); font-size: 0.8rem; }
+    }
+    &__word {
+        font-size: 0.74rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        &--hit, &--partial { color: var(--ds-fail, #b8514b); }
+        &--missed { color: var(--ds-ok, #6f9a5c); }
+    }
+    .dh-note { font-size: 0.74rem; margin: 2px 0; }
+}

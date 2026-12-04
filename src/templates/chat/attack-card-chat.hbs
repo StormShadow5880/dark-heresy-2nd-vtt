@@ -1,4 +1,4 @@
-<div class="dh-ui dh-card dh-card--ornate dh-attack">
+<div class="dh-ui dh-card dh-card--ornate dh-attack{{#if manyTargets}} dh-attack--multi{{/if}}">
     <div class="dh-card__eyebrow">{{label}}</div>
     <h2 class="dh-card__name">{{weaponName}}</h2>
     <div class="dh-card__sub">{{attackerName}}{{#if manyTargets}} · {{answered}} of {{count}} answered{{#if allDone}} · {{totalWounds}} wounds{{#if totalCritical}} + {{totalCritical}} critical{{/if}} in total{{/if}}{{/if}}</div>
@@ -9,7 +9,7 @@
             <header class="dh-target__head">
                 <b>{{t.name}}</b>
                 <span class="dh-target__meta">{{#if t.attackFailed}}attack test failed · {{t.hitCount}} possible hit{{else}}{{t.hitCount}} hit{{#if t.manyHits}}s{{/if}}{{/if}}{{#if t.area}} · {{t.area.distance}} m from the centre{{/if}}</span>
-                {{#unless t.open}}<span class="dh-target__badge">{{#if t.missed}}missed{{else if t.partial}}{{t.damage}} wounds{{else}}{{t.damage}} wounds{{/if}}</span>{{/unless}}
+                {{#unless t.open}}{{#unless @root.manyTargets}}<span class="dh-target__badge">{{#if t.missed}}missed{{else if t.partial}}{{t.damage}} wounds{{else}}{{t.damage}} wounds{{/if}}</span>{{/unless}}{{/unless}}
             </header>
 
             {{#if t.open}}
@@ -24,6 +24,21 @@
                     {{/each}}
                 </footer>
                 <p class="dh-detail-line dh-target__wait"></p>
+            {{else if @root.manyTargets}}
+                <div class="dh-target__line">
+                    <strong class="dh-target__word dh-target__word--{{t.verdict}}">{{t.story.verdictText}}</strong>
+                    {{#if t.story.woundsText}}<b>{{t.story.woundsText}}</b>{{#if t.story.critText}} <span class="warn">{{t.story.critText}}</span>{{/if}} <small>{{t.result.wounds}}/{{t.maxWounds}} left</small>{{/if}}
+                    {{#unless t.tookHit}}{{#if t.evasionText}}<small class="dh-target__evasion">{{t.evasionText}}</small>{{/if}}{{/unless}}
+                </div>
+                <details class="dh-target__details">
+                    <summary>Details</summary>
+                    {{#if t.story.hitLine}}<p class="dh-detail-line">{{t.story.hitLine}}</p>{{/if}}
+                    {{#each t.story.notices as |n|}}<p class="dh-note dh-note--alert"><b>{{n.title}}</b> – {{n.text}}</p>{{/each}}
+                    {{#if t.story.listHits}}<ul class="dh-target__hitrows">{{#each t.story.hitRows as |r|}}<li><b>{{r.n}}</b> {{r.line}}</li>{{/each}}</ul>{{/if}}
+                    {{#if t.story.attackText}}<p class="dh-detail-line">{{t.story.attackText}}</p>{{/if}}
+                    <p class="dh-detail-line">{{#if t.tookHit}}Took the hit.{{else}}{{t.evasionText}}{{#if t.preventedText}} · {{t.preventedText}}{{/if}}{{/if}}</p>
+                    {{#unless t.missed}}{{#each t.result.hits as |h|}}{{> "systems/dark-heresy-2nd/templates/chat/partials/damage-calc.hbs" h}}{{/each}}{{/unless}}
+                </details>
             {{else}}
                 <div class="dh-verdict dh-verdict--{{t.story.verdict}}">
                     <strong class="dh-verdict__word">{{t.story.verdictText}}</strong>
