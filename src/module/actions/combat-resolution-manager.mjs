@@ -101,6 +101,13 @@ async function createAttackCard({ attacker, weaponName, label, template = null, 
         vfx,
         targets: targets.map((t) => newTargetEntry(t)),
     };
+    // every row has its own id: several tokens of one actor (linked tokens) share the actor's uuid but are separate rows
+    const seen = new Map();
+    for (const entry of attack.targets) {
+        const n = (seen.get(entry.uuid) ?? 0) + 1;
+        seen.set(entry.uuid, n);
+        entry.rowId = n === 1 ? entry.uuid : `${entry.uuid}~${n}`;
+    }
     await ChatMessage.create({
         author: game.user.id,
         content: await renderCard(attack),
@@ -112,6 +119,9 @@ async function createAttackCard({ attacker, weaponName, label, template = null, 
 /* -------------------------------------------------------------------------- */
 /*  Answering: buttons -> GM -> result                                        */
 /* -------------------------------------------------------------------------- */
+
+/** the id of a row of the attack card (older cards: the actor uuid) */
+const rowOf = (entry) => entry.rowId ?? entry.uuid;
 
 let queue = Promise.resolve();
 const enqueue = (job) => {
@@ -144,7 +154,7 @@ export function registerCombatSocket() {
 async function rerollTarget(messageId, targetUuid, userId) {
     const message = game.messages.get(messageId);
     const attack = message?.getFlag(SYSTEM_ID, ATTACK);
-    const entry = attack?.targets.find((t) => t.uuid === targetUuid);
+    const entry = attack?.targets.find((t) => rowOf(t) === targetUuid);
     if (!entry || entry.state !== 'open' || !entry.reroll?.available) return;
     const attacker = await actorFromUuid(attack.attackerUuid);
     const user = game.users.get(userId);
@@ -221,7 +231,7 @@ export async function resolveRequest({ kind, messageId, userId, payload }) {
                 const actor = await actorFromUuid(uuid);
                 if (!actor) continue;
                 const distance = Number(payload.distances?.[uuid]) || 0;
-                const area = { ...blastDodge({ distanceFromCentre: distance, radius, agilityBonus: actor.characteristics?.agility?.bonus, blocked: (payload.blocked ?? []).includes(uuid) }), distance };
+                const area = { ...blastDodge({ distanceFromCentre: distance, radius, agilityBonus: actor.characteristics?.agility?.bonus, blocked: (payload.blocked ?? []).includes(uuid) }), distance, tokenUuid: uuid };
                 targets.push({ target: actor, hits: [flags.hit], melee: false, area });
             }
             if (!targets.length) throw new Error('Nobody is hit.');
@@ -241,7 +251,7 @@ async function lockTarget(messageId, targetUuid, kind, userId) {
     if (!user?.isGM) return ui.notifications.warn('Only a GM can lock a defence.');
     const message = game.messages.get(messageId);
     const attack = message?.getFlag(SYSTEM_ID, ATTACK);
-    const entry = attack?.targets.find((t) => t.uuid === targetUuid);
+    const entry = attack?.targets.find((t) => rowOf(t) === targetUuid);
     if (!entry || entry.state !== 'open' || entry.mode !== 'opposed') return;
     entry.locks = toggleLock(entry.locks, kind);
     await message.update({ content: await renderCard(attack), [`flags.${SYSTEM_ID}.${ATTACK}`]: attack });
@@ -258,9 +268,9 @@ async function answerReroll(message, targetUuid) {
 async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = null) {
     const message = game.messages.get(messageId);
     const attack = message?.getFlag(SYSTEM_ID, ATTACK);
-    const entry = attack?.targets.find((t) => t.uuid === targetUuid);
+    const entry = attack?.targets.find((t) => rowOf(t) === targetUuid);
     if (!entry || entry.state === 'done') return;
-    const target = await actorFromUuid(targetUuid);
+    const target = await actorFromUuid(entry.uuid);
     if (!target) return ui.notifications.warn('The target of the attack does not exist any more.');
     const user = game.users.get(userId);
     if (!user?.isGM && !target.testUserPermission(user, 'OWNER')) return ui.notifications.warn(`${user?.name ?? 'This user'} may not answer for ${target.name}.`);
@@ -306,7 +316,7 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
     });
     await message.update({ content: await renderCard(attack), [`flags.${SYSTEM_ID}.${ATTACK}`]: attack });
     // a successful Dodge against a Blast: the token leaves the area (to just outside the edge)
-    if (choice === 'dodge' && evasion?.success && entry.area) await moveDodger(target, attack.template).catch((error) => console.warn('Dark Heresy 2e | dodge move failed', error));
+    if (choice === 'dodge' && evasion?.success && entry.area) await moveDodger(target, attack.template, entry.area.tokenUuid).catch((error) => console.warn('Dark Heresy 2e | dodge move failed', error));
     // animation: shot, waiting, then the result (impact and floating number only after a real hit). Once per row, not awaited.
     playResolution({
         effect: attack.vfx,
@@ -322,7 +332,7 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
  * Moves the token of a target that dodged a Blast to just outside the circle (any direction). Needs the template of the card
  * (centre, radius) and one token of the target on its scene; hex grids are not snapped, walls and other tokens are not considered.
  */
-async function moveDodger(target, template) {
+async function moveDodger(target, template, tokenUuid = null) {
     let enabled = true;
     try {
         enabled = !!game.settings.get(SYSTEM_ID, 'blast-dodge-move');
@@ -331,7 +341,15 @@ async function moveDodger(target, template) {
     }
     if (!enabled || !template) return;
     const scene = game.scenes.get(template.sceneId);
-    const doc = target.token ?? scene?.tokens.find((t) => t.actorId === target.id);
+    // the token that stood in the area (several tokens may share one actor), else the token of the actor
+    let doc = null;
+    try {
+        const found = tokenUuid ? fromUuidSync(tokenUuid) : null;
+        doc = found?.documentName === 'Token' ? found : null;
+    } catch {
+        doc = null;
+    }
+    doc ??= target.token ?? scene?.tokens.find((t) => t.actorId === target.id);
     if (!scene || !doc || !(template.radiusPx > 0)) return;
     const gridPx = scene.grid.type === CONST.GRID_TYPES.SQUARE ? scene.grid.size : 0;
     const to = dodgeDestination({ centre: { x: template.x, y: template.y }, token: { x: doc.x, y: doc.y, width: doc.width * scene.grid.size, height: doc.height * scene.grid.size }, radiusPx: template.radiusPx, gridPx });
@@ -372,9 +390,10 @@ export async function bindDefenceMessage(message, html) {
         }
         const buttons = row.querySelector('.dh-target__buttons');
         if (!buttons) return;
-        if (!game.user.isGM && !actorOf(uuid)?.isOwner) {
+        const rowEntry = attack.targets.find((t) => rowOf(t) === uuid);
+        if (!game.user.isGM && !actorOf(rowEntry?.uuid ?? uuid)?.isOwner) {
             buttons.remove();
-            row.querySelector('.dh-target__wait')?.replaceChildren(`Waiting for the owner of ${attack.targets.find((t) => t.uuid === uuid)?.name ?? 'the target'}.`);
+            row.querySelector('.dh-target__wait')?.replaceChildren(`Waiting for the owner of ${attack.targets.find((t) => rowOf(t) === uuid)?.name ?? 'the target'}.`);
             return;
         }
         buttons.querySelectorAll('.dh-target__choice').forEach((button) =>
@@ -533,7 +552,7 @@ async function areaTokens({ centreToken, centrePoint, radius }) {
     return inBlastRadius(
         canvas.tokens.placeables
             .filter((t) => t.actor && !t.document.hidden)
-            .map((t) => ({ token: t, id: t.actor.uuid, name: t.name, distance: t === centreToken ? 0 : centreToken ? DHTargetedActionManager.tokenDistance(centreToken, t) : Math.floor(canvas.grid.measurePath([centrePoint, t.center]).distance) })),
+            .map((t) => ({ token: t, id: t.document.uuid, actorUuid: t.actor.uuid, name: t.name, distance: t === centreToken ? 0 : centreToken ? DHTargetedActionManager.tokenDistance(centreToken, t) : Math.floor(canvas.grid.measurePath([centrePoint, t.center]).distance) })),
         radius,
     );
 }
@@ -552,7 +571,8 @@ async function requestBlast({ rd, hits, radius, label }) {
     const centreToken = point ? null : rd.targetActor.token?.object ?? rd.targetActor.getActiveTokens?.()[0];
     const template = radius && (centreToken || point) ? await drawBlastTemplate(centreToken ?? { center: point }, radius) : null;
     // animation: centre and radius are the ones of the rules (the area is checked afterwards in the chat)
-    if (radius && centreToken && rd.power) playBlast(rd, centreToken, radius).catch(() => {});
+    // (a blast on a point of the map has no token: the point is the centre)
+    if (radius && (centreToken || point) && rd.power) playBlast(rd, centreToken ?? { center: point }, radius).catch(() => {});
     const flags = {
         template,
         attackerUuid: rd.sourceActor.uuid,
@@ -577,7 +597,7 @@ async function requestBlast({ rd, hits, radius, label }) {
     // a centre, with nobody inside, or with the setting off, the "Check Area" button of the card does it by hand.
     if (blastAutoArea() && radius && (centreToken || point)) {
         try {
-            const inside = (await areaTokens({ centreToken, centrePoint: point, radius })).filter((i) => i.id !== rd.sourceActor.uuid);
+            const inside = (await areaTokens({ centreToken, centrePoint: point, radius })).filter((i) => i.actorUuid !== rd.sourceActor.uuid);
             if (inside.length) {
                 submitRequest({
                     kind: 'blast',
@@ -650,7 +670,7 @@ export async function checkBlastArea(message) {
     const esc = (t) => foundry.utils.escapeHTML(String(t));
     const rows = inside
         .map((i) => {
-            const own = attacker && i.id === attacker.uuid;
+            const own = attacker && i.actorUuid === attacker.uuid;
             return `<div class="form-group"><label><input type="checkbox" name="t" value="${esc(i.id)}" ${own ? '' : 'checked'} /> ${esc(i.name)}${own ? ' <em>(the attacker)</em>' : ''}</label><span>${Math.round(i.distance * 10) / 10} m</span><label title="An obstacle in the way makes dodging impossible"><input type="checkbox" name="b" value="${esc(i.id)}" /> blocked</label></div>`;
         })
         .join('');

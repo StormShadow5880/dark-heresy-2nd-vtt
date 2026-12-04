@@ -5,7 +5,7 @@
     <div class="dh-rule"></div>
 
     {{#each targets as |t|}}
-        <section class="dh-target {{#if t.open}}is-open{{else}}is-done dh-target--{{t.verdict}}{{/if}}" data-uuid="{{t.uuid}}">
+        <section class="dh-target {{#if t.open}}is-open{{else}}is-done dh-target--{{t.verdict}}{{/if}}" data-uuid="{{#if t.rowId}}{{t.rowId}}{{else}}{{t.uuid}}{{/if}}">
             <header class="dh-target__head">
                 <b>{{t.name}}</b>
                 <span class="dh-target__meta">{{#if t.attackFailed}}attack test failed · {{t.hitCount}} possible hit{{else}}{{t.hitCount}} hit{{#if t.manyHits}}s{{/if}}{{/if}}{{#if t.area}} · {{t.area.distance}} m from the centre{{/if}}</span>

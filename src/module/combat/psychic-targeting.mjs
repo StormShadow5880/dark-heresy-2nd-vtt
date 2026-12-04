@@ -85,6 +85,38 @@ function firstRangeOf(targeting, rd) {
     return previewRadius(targeting, rd.pr, targeting.entryRange) ?? (Number(rd.maxRange) || 0);
 }
 
+/**
+ * Minimizes every open window while the psyker picks points on the map (so the map is free); the returned function restores
+ * exactly the windows that were minimized here. Windows that are minimized already stay as they are.
+ */
+export function minimizeWindows() {
+    const done = [];
+    try {
+        const apps = [...(foundry.applications?.instances?.values?.() ?? []), ...Object.values(ui.windows ?? {})];
+        for (const app of new Set(apps)) {
+            if (!app?.rendered || app.minimized || app.hasFrame === false || app.options?.window?.minimizable === false) continue;
+            if (typeof app.minimize !== 'function') continue;
+            try {
+                app.minimize();
+                done.push(app);
+            } catch {
+                /* one window that does not minimize must not stop the others */
+            }
+        }
+    } catch {
+        /* never block the targeting */
+    }
+    return () => {
+        for (const app of done) {
+            try {
+                if (app.rendered && app.minimized) app.maximize();
+            } catch {
+                /* closed meanwhile */
+            }
+        }
+    };
+}
+
 const esc = (t) => foundry.utils.escapeHTML(String(t));
 const statusIcon = { ok: '✔', fail: '✘', unknown: '?', manual: '!' };
 
@@ -162,29 +194,34 @@ export async function preparePsychicTargets(rd) {
             targeting.radius = entered;
             targeting.open = targeting.open.filter((o) => o !== 'radius');
         }
-        for (;;) {
-            point = await pickPoint({ radius, preset: targeted?.center ?? null });
-            if (!point) return false;
-            const answer = await confirmPoint(planTargets(build(point, firstRangeOf(targeting, rd))));
-            if (answer === null) return false;
-            if (answer === 'again') continue;
-            confirmedManual = answer === 'manual';
-            break;
-        }
-        rd.targetPoint = point;
-        rd.targetActor = null;
-        // a second point (exit of a gate): chosen and checked like the first, within the range of the power
-        if (targeting.exit) {
+        const restoreWindows = minimizeWindows();
+        try {
             for (;;) {
-                exitPoint = await pickPoint({ radius });
-                if (!exitPoint) return false;
-                const answer = await confirmPoint(planTargets(build(exitPoint)));
+                point = await pickPoint({ radius, preset: targeted?.center ?? null });
+                if (!point) return false;
+                const answer = await confirmPoint(planTargets(build(point, firstRangeOf(targeting, rd))));
                 if (answer === null) return false;
                 if (answer === 'again') continue;
-                confirmedManual = confirmedManual || answer === 'manual';
+                confirmedManual = answer === 'manual';
                 break;
             }
-            rd.targetPoint2 = exitPoint;
+            rd.targetPoint = point;
+            rd.targetActor = null;
+            // a second point (exit of a gate): chosen and checked like the first, within the range of the power
+            if (targeting.exit) {
+                for (;;) {
+                    exitPoint = await pickPoint({ radius });
+                    if (!exitPoint) return false;
+                    const answer = await confirmPoint(planTargets(build(exitPoint)));
+                    if (answer === null) return false;
+                    if (answer === 'again') continue;
+                    confirmedManual = confirmedManual || answer === 'manual';
+                    break;
+                }
+                rd.targetPoint2 = exitPoint;
+            }
+        } finally {
+            restoreWindows();
         }
     }
     const input = build(point, point && targeting.kind === 'blast' ? firstRangeOf(targeting, rd) : undefined);

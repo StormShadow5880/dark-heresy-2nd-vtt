@@ -151,7 +151,7 @@ export async function playImpact(effectName, targetUuid) {
     });
 }
 
-/** Blast: the area at the centre token the rules use, sized to the radius the rules calculated (metres) */
+/** Blast: the area at the centre (a token, or { center: {x, y} } for a point of the map) the rules use, sized to the radius the rules calculated (metres) */
 export async function playBlast(rd, centreToken, radius) {
     const name = effectOfRoll(rd);
     if (name !== 'psychicBlast' || !vfxAvailable() || !centreToken) return;

@@ -8,6 +8,10 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ### Combat talents
 
+- Blast: several tokens of one actor (linked tokens) are separate rows on the attack card and can all be answered (before, only the first row worked); the area check and the dodge move use the token, not only the actor.
+- Blast on a point of the map: the JB2A blast animation plays there too (it needed a token before).
+- Picking a point on the map minimizes the open windows and restores them afterwards.
+
 - Psychic targeting: powers can have a chosen maximum radius (Manipulate Flame), a second point (exit of the Gate of Infinity, checked like the first) and Fiery Form is marked as Self. New data fields `system.targeting.radiusMax`, `exit`, `entryRange`.
 
 - Blast: a target that dodges successfully is moved to just outside the edge of the area (any direction; setting "Blast: A Successful Dodge Leaves The Area").
