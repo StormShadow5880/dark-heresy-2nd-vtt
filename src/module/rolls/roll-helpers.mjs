@@ -55,6 +55,7 @@ export async function sendActionDataToChat(actionData) {
     };
     if (actionData.rollData.roll) {
         chatData.rolls = [actionData.rollData.roll];
+        if (game.dh?.debug) console.log('Dark Heresy | dice animation (chat message with roll)', actionData.rollData.roll.formula, actionData.rollData.roll.total);
     }
     if (['gmroll', 'blindroll'].includes(chatData.rollMode)) {
         chatData.whisper = ChatMessage.getWhisperRecipients('GM');
