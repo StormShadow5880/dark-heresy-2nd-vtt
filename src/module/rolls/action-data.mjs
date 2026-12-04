@@ -86,7 +86,9 @@ export class ActionData {
             rd.success = verdict.winner === 'initiator';
             if (rd.power) {
                 const deg = (ok, dos, dof) => (ok ? `${dos} degree${dos === 1 ? '' : 's'} of success` : `failed${dof ? ` by ${dof} degree${dof === 1 ? '' : 's'}` : ''}`);
-                this.addEffect('Opposed test', `Test ${rd.roll?.total} vs ${rd.modifiedTarget} – ${deg(attackerSuccess, rd.dos, rd.dof)} · ${rd.opposedChar} ${rollCheck.roll?.total} vs ${rd.opposedTarget} – ${deg(rollCheck.success, rollCheck.dos, rollCheck.dof)} → ${verdict.winner === 'initiator' ? 'the power wins' : verdict.winner === 'opponent' ? 'the target resists' : 'no result'} (${verdict.decidedBy}).`);
+                // plain sentence on the card; the numbers are folded into "The numbers"
+                const plain = verdict.winner === 'initiator' ? 'Your will prevails: the power takes hold.' : verdict.winner === 'opponent' ? 'The target\'s will holds: the power is resisted.' : 'Both minds falter: no result. The GM may let both roll again.';
+                this.addEffect('Contest of wills', plain, `Test ${rd.roll?.total} vs ${rd.modifiedTarget} – ${deg(attackerSuccess, rd.dos, rd.dof)} · ${rd.opposedChar} ${rollCheck.roll?.total} vs ${rd.opposedTarget} – ${deg(rollCheck.success, rollCheck.dos, rollCheck.dof)} → ${verdict.winner === 'initiator' ? 'the power wins' : verdict.winner === 'opponent' ? 'the target resists' : 'no result'} (${verdict.decidedBy}).`);
             }
         }
 
@@ -304,10 +306,11 @@ export class ActionData {
         }
     }
 
-    addEffect(name, effect) {
+    addEffect(name, effect, detail = null) {
         this.effectOutput.push({
             name: name,
-            effect: effect
+            effect: effect,
+            detail: detail
         })
     }
 

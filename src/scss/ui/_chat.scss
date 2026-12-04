@@ -652,3 +652,14 @@
     }
     .dh-note { font-size: 0.74rem; margin: 2px 0; }
 }
+
+// Folded details on any card ("The numbers"): small, gold, out of the way
+.dh-card details.dh-target__details {
+    margin: 0 0 4px;
+    summary {
+        cursor: pointer;
+        font-size: 0.74rem;
+        color: var(--ds-gold-soft, #c9ae78);
+    }
+    .dh-detail-line { font-size: 0.74rem; margin: 2px 0; }
+}

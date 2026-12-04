@@ -8,6 +8,9 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ### Combat talents
 
+- Opposed psychic tests (e.g. Dominate): the roll card tells the result in one plain sentence ("Your will prevails", "The target's will holds", "Both minds falter"); the rolls, degrees and tie rule are folded into "The numbers".
+
+
 - Attack card with several targets (Blast, Barrage): one tight line per target (verdict, wounds, critical, wounds left); the hit location, critical text and the arithmetic are folded into "Details".
 
 

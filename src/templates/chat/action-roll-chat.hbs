@@ -40,6 +40,7 @@
 
         {{#each @root.effectOutput as |effect|}}
             <p class="dh-note"><b>{{effect.name}}</b> – {{effect.effect}}</p>
+            {{#if effect.detail}}<details class="dh-target__details"><summary>The numbers</summary><p class="dh-detail-line">{{effect.detail}}</p></details>{{/if}}
         {{/each}}
 
         {{#unless ignoreControls}}
