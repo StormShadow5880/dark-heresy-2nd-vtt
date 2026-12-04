@@ -150,10 +150,10 @@ test('barrage / storm and blast request cards', () => {
         attackType: 'Psychic Barrage', powerName: 'Mind Lash', attackerName: 'Voss', targetName: 'Cultist', hitCount: 3, extraHits: 2, manyExtra: true, range: 2,
     });
     assert.match(spread, /Choose 2 targets/);
-    assert.match(spread, /within 2 metres/);
+    assert.match(spread, /within 2 m of them/);
     assert.match(spread, /dh-spread__choose/);
     const blast = hbs.compile(fs.readFileSync(path.join(ROOT, 'chat/blast-request-chat.hbs'), 'utf8'))({ label: 'Psychic Blast', powerName: 'Flame', attackerName: 'Voss', targetName: 'Cultist', radius: 4 });
-    assert.match(blast, /\(4 m\)/);
+    assert.match(blast, /within 4 m/);
     assert.match(blast, /dh-blast__choose/);
 });
 

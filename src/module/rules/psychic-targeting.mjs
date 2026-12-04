@@ -47,9 +47,9 @@ export function targetingOf(power) {
 
 /** The distance rule: a hard limit */
 export function rangeCheck({ distance, maxRange }) {
-    if (!(Number(maxRange) > 0)) return { status: 'unknown', text: 'No range in the data for this power: the range is not checked.' };
+    if (!(Number(maxRange) > 0)) return { status: 'unknown', text: 'No range known for this power, so the distance is not checked.' };
     if (!Number.isFinite(distance)) return { status: 'unknown', text: 'The distance could not be measured.' };
-    return distance <= maxRange ? { status: 'ok', text: `In range (${distance} m of ${maxRange} m).` } : { status: 'fail', text: `Out of range: ${distance} m, the power reaches ${maxRange} m.` };
+    return distance <= maxRange ? { status: 'ok', text: `In range (${distance} of ${maxRange} m).` } : { status: 'fail', text: `Too far: ${distance} m away, the power reaches ${maxRange} m.` };
 }
 
 /**
@@ -76,23 +76,23 @@ export function planTargets({ targeting, target = null, point = null, distance =
         if (origin.type === 'none') {
             if (manualOk) {
                 origin = { type: 'manual' };
-                add('target', 'manual', 'No token: the GM resolves the targets by hand (not checked).');
-            } else add('target', 'fail', t.kind === 'blast' ? 'Choose and confirm the centre of the area on the map.' : 'Target the token first (select it and press T, or right click > Target).');
+                add('target', 'manual', 'No token: the GM decides who is affected.');
+            } else add('target', 'fail', t.kind === 'blast' ? 'Pick the centre of the area on the map.' : 'Target a token first (select it, press T).');
         } else {
-            add('target', 'ok', origin.type === 'point' ? 'Centre of the area chosen.' : `Target: ${origin.name}.`);
+            add('target', 'ok', origin.type === 'point' ? 'Centre picked.' : `Target: ${origin.name}.`);
             const r = rangeCheck({ distance, maxRange });
             add('range', r.status, r.text);
-            if (los === 'clear') add('los', 'ok', 'Line of sight is clear.');
-            else if (los === 'blocked') add('los', 'fail', 'No line of sight to the target.');
-            else add('los', 'unknown', 'Line of sight could not be checked: the GM confirms it.');
+            if (los === 'clear') add('los', 'ok', 'Clear line of sight.');
+            else if (los === 'blocked') add('los', 'fail', 'No line of sight.');
+            else add('los', 'unknown', 'Line of sight unclear: the GM has the final word.');
         }
     } else {
-        add('target', 'manual', 'Targeting is not defined for this power: the GM checks the targets, range and line of sight.');
+        add('target', 'manual', 'No targeting rules for this power: the GM checks targets, range and sight.');
     }
-    if (t.open?.length) add('data', 'manual', `Missing data (${t.open.join(', ')}): the GM sets it by hand.`);
+    if (t.open?.length) add('data', 'manual', `Not in the power's data (${t.open.join(', ')}): the GM sets it.`);
 
     // the manual GM resolution never reports a check as passed that was not made
-    const final = manualOk ? checks.map((c) => (c.status === 'fail' ? { ...c, status: 'manual', text: `${c.text} (GM override, not verified)` } : c)) : checks;
+    const final = manualOk ? checks.map((c) => (c.status === 'fail' ? { ...c, status: 'manual', text: `${c.text} (GM decision, not checked)` } : c)) : checks;
     return { kind: t.kind, known: t.known, origin, checks: final, blocking: final.some((c) => c.status === 'fail'), manual: manualOk && (checks.some((c) => c.status === 'fail') || origin.type === 'manual'), open: t.open ?? [] };
 }
 
@@ -126,13 +126,13 @@ export function furtherTargetCheck({ name, distanceFromAttacker, distanceFromFir
         const r = rangeCheck({ distance: distanceFromAttacker, maxRange });
         checks.push({ id: 'range', status: r.status, text: `${name}: ${r.text}` });
         if (r.status !== 'ok') hard.push(r.status === 'fail' ? r.text : `${name}: the distance could not be measured.`);
-    } else checks.push({ id: 'range', status: 'unknown', text: `${name}: no range in the data, not checked.` });
-    if (Number.isFinite(distanceFromFirst) && distanceFromFirst <= spreadRange) checks.push({ id: 'spread', status: 'ok', text: `${name}: ${distanceFromFirst} m from the first target (limit ${spreadRange} m).` });
+    } else checks.push({ id: 'range', status: 'unknown', text: `${name}: no range known, not checked.` });
+    if (Number.isFinite(distanceFromFirst) && distanceFromFirst <= spreadRange) checks.push({ id: 'spread', status: 'ok', text: `${name}: ${distanceFromFirst} m from the first target (up to ${spreadRange} m).` });
     else {
         checks.push({ id: 'spread', status: 'fail', text: `${name}: more than ${spreadRange} m from the first target.` });
         hard.push(`${name} is not within ${spreadRange} m of the first target.`);
     }
-    checks.push({ id: 'los', status: los === 'clear' ? 'ok' : los === 'blocked' ? 'fail' : 'unknown', text: los === 'clear' ? `${name}: line of sight is clear.` : los === 'blocked' ? `${name}: no line of sight.` : `${name}: line of sight could not be checked.` });
+    checks.push({ id: 'los', status: los === 'clear' ? 'ok' : los === 'blocked' ? 'fail' : 'unknown', text: los === 'clear' ? `${name}: clear line of sight.` : los === 'blocked' ? `${name}: no line of sight.` : `${name}: line of sight could not be checked.` });
     return { ok: !hard.length && los === 'clear', hard, los, needsGm: !hard.length && los !== 'clear', checks };
 }
 
@@ -149,7 +149,7 @@ export function withExitPoint(plan, exitPlan, point) {
 /** The chosen radius against the maximum of the data: { ok, text } */
 export function radiusChoice({ chosen, max }) {
     const value = Number(chosen);
-    if (!(value > 0)) return { ok: false, text: 'Enter a radius greater than 0.' };
-    if (Number(max) > 0 && value > Number(max)) return { ok: false, text: `The radius may be at most ${max} m.` };
+    if (!(value > 0)) return { ok: false, text: 'Enter a radius above 0.' };
+    if (Number(max) > 0 && value > Number(max)) return { ok: false, text: `At most ${max} m.` };
     return { ok: true, text: '' };
 }

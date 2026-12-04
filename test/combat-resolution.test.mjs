@@ -207,7 +207,7 @@ test('the attack card view counts the answered targets and sums the wounds', asy
     assert.deepEqual(storm.notes, ['Each degree of success prevents two hits.']);
     const blocked = newTargetEntry({ target: { uuid: 'Actor.c', name: 'C', ...actor() }, hits: [{}], area: { canDodge: false, blocked: true, toEdge: 3, agilityBonus: 2 } });
     assert.deepEqual(blocked.choices.map((c) => c.id), ['none']);
-    assert.match(blocked.notes[0], /obstacle/);
+    assert.match(blocked.notes[0], /blocks the way/);
     const view = attackCardView({ label: 'x', weaponName: 'w', attackerName: 'a', targets: [{ ...entry, state: 'done', evasion: null, outcome: { prevented: 0, missed: false }, result: { damage: 4, critical: 1, wounds: 8, hits: [] } }, storm] });
     assert.equal(view.answered, 1);
     assert.equal(view.totalWounds, 4);

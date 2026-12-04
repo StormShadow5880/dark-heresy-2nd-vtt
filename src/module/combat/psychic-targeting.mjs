@@ -76,7 +76,7 @@ export function pickPoint({ radius = null, preset = null } = {}) {
         canvas.stage.on('pointermove', move);
         canvas.stage.on('pointerdown', click);
         window.addEventListener('keydown', key, true);
-        ui.notifications.info(`Click the centre of the area on the map${preset ? ' (Enter takes the targeted token as the centre)' : ''}, Escape cancels.`);
+        ui.notifications.info(`Where does it strike? Click the centre on the map${preset ? ' (Enter: the targeted token)' : ''}. Escape cancels.`);
     });
 }
 
@@ -123,10 +123,10 @@ const statusIcon = { ok: '✔', fail: '✘', unknown: '?', manual: '!' };
 /** The psyker confirms the point with the checks shown: 'ok' | 'again' | 'manual' (GM) | null */
 async function confirmPoint(plan) {
     const rows = plan.checks.map((c) => `<li>${statusIcon[c.status]} ${esc(c.text)}</li>`).join('');
-    const buttons = [{ action: 'again', label: 'Choose again', icon: 'fa-solid fa-rotate-left' }, { action: 'cancel', label: 'Cancel', icon: 'fa-solid fa-xmark' }];
-    if (!plan.blocking) buttons.unshift({ action: 'ok', label: 'Confirm centre', icon: 'fa-solid fa-check', default: true });
-    else if (game.user.isGM) buttons.unshift({ action: 'manual', label: 'Resolve manually (not verified)', icon: 'fa-solid fa-hand' });
-    const result = await foundry.applications.api.DialogV2.wait({ window: { title: 'Centre of the area' }, content: `<ul class="dh-targets-check">${rows}</ul>`, buttons, rejectClose: false, modal: false });
+    const buttons = [{ action: 'again', label: 'Pick again', icon: 'fa-solid fa-rotate-left' }, { action: 'cancel', label: 'Cancel', icon: 'fa-solid fa-xmark' }];
+    if (!plan.blocking) buttons.unshift({ action: 'ok', label: 'Strike here', icon: 'fa-solid fa-check', default: true });
+    else if (game.user.isGM) buttons.unshift({ action: 'manual', label: 'GM decides', icon: 'fa-solid fa-hand' });
+    const result = await foundry.applications.api.DialogV2.wait({ window: { title: 'Where does it strike?' }, content: `<ul class="dh-targets-check">${rows}</ul>`, buttons, rejectClose: false, modal: false });
     return result === 'cancel' ? null : result;
 }
 
@@ -175,7 +175,7 @@ export async function preparePsychicTargets(rd) {
         // no fixed radius: the psyker enters it (up to the maximum of the data if there is one); nothing is assumed
         const max = previewRadius(targeting, rd.pr, targeting.radiusMax);
         if (radius === null && (targeting.radius === null || targeting.radius === undefined || targeting.radius === '')) {
-            const hint = max ? `Radius of the area in metres (at most ${max} m):` : 'The data of this power has no radius. Radius of the area in metres:';
+            const hint = max ? `How wide is the area? Up to ${max} m.` : 'This power has no radius yet. How wide is the area (metres)?';
             const entered = await foundry.applications.api.DialogV2.prompt({
                 window: { title: `${rd.power.name}: radius` },
                 content: `<p>${hint}</p><div class="form-group"><label>Radius (m)</label><input type="number" name="radius" min="0.5" ${max ? `max="${max}"` : ''} step="0.5" autofocus /></div>`,
@@ -232,7 +232,7 @@ export async function preparePsychicTargets(rd) {
         if (game.user.isGM) {
             const manual = await foundry.applications.api.DialogV2.confirm({
                 window: { title: `${rd.power.name}: targets` },
-                content: `<p>${problems.map((p) => foundry.utils.escapeHTML(p)).join('<br>')}</p><p>Resolve this power <b>manually</b>? The missing checks are then marked as not verified on the card.</p>`,
+                content: `<p>${problems.map((p) => foundry.utils.escapeHTML(p)).join('<br>')}</p><p>Let the GM decide? The card then notes what was not checked.</p>`,
                 rejectClose: false,
                 modal: false,
             });

@@ -133,7 +133,7 @@ const enqueue = (job) => {
 async function answerDefence(message, targetUuid, choice, weaponId = null) {
     if (game.user.isGM) return enqueue(() => resolveTarget(message.id, targetUuid, choice, game.user.id, weaponId));
     if (!game.users.activeGM) {
-        ui.notifications.warn('A GM has to be online to resolve the attack.');
+        ui.notifications.warn('A GM must be online to resolve this attack.');
         return false;
     }
     game.socket.emit(SOCKET, { type: 'defence', messageId: message.id, targetUuid, choice, weaponId, userId: game.user.id });
@@ -183,7 +183,7 @@ export function submitRequest(data) {
     const message = { type: 'resolveRequest', userId: game.user.id, ...data };
     if (game.users.activeGM?.id === game.user.id) return enqueue(() => resolveRequest(message));
     if (!game.users.activeGM) {
-        ui.notifications.warn('A GM has to be online to resolve the attack.');
+        ui.notifications.warn('A GM must be online to resolve this attack.');
         return false;
     }
     game.socket.emit(SOCKET, message);
@@ -271,12 +271,12 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
     const entry = attack?.targets.find((t) => rowOf(t) === targetUuid);
     if (!entry || entry.state === 'done') return;
     const target = await actorFromUuid(entry.uuid);
-    if (!target) return ui.notifications.warn('The target of the attack does not exist any more.');
+    if (!target) return ui.notifications.warn('This target is gone.');
     const user = game.users.get(userId);
     if (!user?.isGM && !target.testUserPermission(user, 'OWNER')) return ui.notifications.warn(`${user?.name ?? 'This user'} may not answer for ${target.name}.`);
     if (!entry.choices.some((c) => c.id === choice && (c.weaponId ?? null) === (weaponId ?? null))) return ui.notifications.warn(`${target.name} cannot choose ${choice} here.`);
     // after a failed attack the opposed test must be made: Take the Hit is not an option while a defence is possible
-    if (choice === 'none' && defenceRequired(entry)) return ui.notifications.warn('The attack missed: the defence has to be rolled (Parry or Dodge).');
+    if (choice === 'none' && defenceRequired(entry)) return ui.notifications.warn('The attack missed: roll a defence (Parry or Dodge).');
     // a defence the GM locked for this attack (or a Feint) cannot be done, by anybody; Take the Hit stays possible
     if (entry.mode === 'opposed' && isLocked(entry.locks, choice)) return ui.notifications.warn(entry.locks.reasons?.[choice] ?? 'This defence is locked for this attack.');
 
@@ -604,7 +604,7 @@ async function requestBlast({ rd, hits, radius, label }) {
                     messageId: request.id,
                     payload: { radius, template, hit: inside.map((i) => i.id), blocked: [], distances: Object.fromEntries(inside.map((i) => [i.id, Math.round(i.distance * 10) / 10])) },
                 });
-            } else ui.notifications.info('Nobody is inside the area: check it by hand with the button on the card if needed.');
+            } else ui.notifications.info('Nobody is in the blast. Use the button on the card to check again.');
         } catch (error) {
             console.warn('Dark Heresy 2e | automatic area check failed', error);
         }
@@ -642,7 +642,7 @@ export async function checkBlastArea(message) {
     const centre = flags.centreUuid ? await actorFromUuid(flags.centreUuid) : null;
     const centreToken = centre?.token?.object ?? centre?.getActiveTokens?.()[0];
     const centrePoint = flags.centrePoint ?? null;
-    if (!centreToken && !centrePoint) return ui.notifications.warn('The first target needs a token on the scene to place the blast.');
+    if (!centreToken && !centrePoint) return ui.notifications.warn('The blast needs a token or a point on the map.');
     const centreXY = centreToken?.center ?? centrePoint;
     const centreName = centre?.name ?? 'the marked point';
 
@@ -676,7 +676,7 @@ export async function checkBlastArea(message) {
         .join('');
     const picked = await foundry.applications.api.DialogV2.prompt({
         window: { title: `Blast: ${radius} m around ${centreName}` },
-        content: `<p>${inside.length} token(s) inside the ${radius} m area (centre to centre). Uncheck anyone who is not hit (cover, line of sight, ...). Tick <em>blocked</em> if an obstacle stops a target from leaving the area (then it cannot dodge).</p>${rows}`,
+        content: `<p>${inside.length} caught in the ${radius} m blast. Uncheck anyone who is shielded. Tick <em>blocked</em> if something stops them from getting out (no dodge).</p>${rows}`,
         ok: {
             label: 'Confirm targets',
             callback: (event, button) => ({
@@ -693,7 +693,7 @@ export async function checkBlastArea(message) {
         if (picked) await removeBlastTemplate(template);
         return;
     }
-    if (resolutionOf(message.id) || message.getFlag(SYSTEM_ID, BLAST)?.claimed) return ui.notifications.warn('The area has been checked already.');
+    if (resolutionOf(message.id) || message.getFlag(SYSTEM_ID, BLAST)?.claimed) return ui.notifications.warn('The area was checked already.');
 
     const chosen = inside.filter((i) => picked.hit.includes(i.id));
     // the card is created by the active GM client (one claim per request, whoever clicks and however often)
@@ -808,7 +808,7 @@ export async function chooseSpreadTargets(message) {
         if (!ok) return;
         confirmedBy = game.user.id;
     }
-    if (resolutionOf(message.id) || message.getFlag(SYSTEM_ID, SPREAD)?.claimed) return ui.notifications.warn('The targets have been chosen already.');
+    if (resolutionOf(message.id) || message.getFlag(SYSTEM_ID, SPREAD)?.claimed) return ui.notifications.warn('The targets were chosen already.');
     // the card is created by the active GM client (one claim per request)
     submitRequest({
         kind: 'spread',

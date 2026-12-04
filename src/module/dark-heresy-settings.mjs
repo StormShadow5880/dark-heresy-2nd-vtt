@@ -191,7 +191,7 @@ export class DarkHeresySettings {
         });
         game.settings.register(SYSTEM_ID, 'blast-auto-area', {
             name: 'Blast: Check The Area Automatically',
-            hint: 'After a successful Blast (psychic or weapon) everybody inside the radius (except the attacker) becomes a target at once and the attack card lists them. Switch off to choose the targets by hand with the "Check Area" button.',
+            hint: 'After a successful Blast everyone caught in it (except the attacker) is listed on the attack card at once. Off: you pick the targets yourself with the "Check area" button.',
             scope: 'world',
             config: true,
             default: true,
@@ -199,7 +199,7 @@ export class DarkHeresySettings {
         });
         game.settings.register(SYSTEM_ID, 'blast-dodge-move', {
             name: 'Blast: A Successful Dodge Leaves The Area',
-            hint: 'A target that dodges a Blast successfully is moved to just outside the edge of the area (any direction). Walls and other tokens are not considered. Switch off to move the token by hand.',
+            hint: 'Whoever dodges a Blast successfully is moved just outside the blast (any direction). Walls and other tokens are ignored. Off: move the token yourself.',
             scope: 'world',
             config: true,
             default: true,

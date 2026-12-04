@@ -321,10 +321,10 @@ export function targetNotes({ name, hits, storm = false, area = null }) {
     if (area) {
         notes.push(
             area.canDodge
-                ? `Dodging works if ${name} can leave the area: ${area.toEdge} m to the edge, Agility bonus ${area.agilityBonus}.`
+                ? `${name} can try to dodge out of the blast (${area.toEdge} m to the edge, Agility bonus ${area.agilityBonus}).`
                 : area.blocked
-                  ? 'An obstacle blocks the way out of the area: dodging is not possible.'
-                  : `${name} cannot leave the area: ${area.toEdge} m to the edge, Agility bonus ${area.agilityBonus}. Dodging is not possible.`,
+                  ? 'Something blocks the way out: no dodging.'
+                  : `${name} is too deep in the blast to dodge out (${area.toEdge} m to the edge, Agility bonus ${area.agilityBonus}).`,
         );
     }
     return notes;
