@@ -331,12 +331,10 @@ async function moveDodger(target, template) {
     }
     if (!enabled || !template) return;
     const scene = game.scenes.get(template.sceneId);
-    const area = scene?.templates.get(template.id);
     const doc = target.token ?? scene?.tokens.find((t) => t.actorId === target.id);
-    if (!area || !doc) return;
-    const perUnit = scene.grid.size / (scene.grid.distance || 1);
+    if (!scene || !doc || !(template.radiusPx > 0)) return;
     const gridPx = scene.grid.type === CONST.GRID_TYPES.SQUARE ? scene.grid.size : 0;
-    const to = dodgeDestination({ centre: { x: area.x, y: area.y }, token: { x: doc.x, y: doc.y, width: doc.width * scene.grid.size, height: doc.height * scene.grid.size }, radiusPx: area.distance * perUnit, gridPx });
+    const to = dodgeDestination({ centre: { x: template.x, y: template.y }, token: { x: doc.x, y: doc.y, width: doc.width * scene.grid.size, height: doc.height * scene.grid.size }, radiusPx: template.radiusPx, gridPx });
     if (to) await doc.update({ x: to.x, y: to.y });
 }
 
@@ -481,17 +479,27 @@ export function refreshAnsweredRequest(message) {
 /* -------------------------------------------------------------------------- */
 
 /**
- * Draws the impact area of a blast as a circle around the token (a template of the scene, so everybody sees it).
- * Returns { sceneId, id } or null if it could not be drawn (no permission, no scene).
+ * Draws the impact area of a blast as a circle (visible to everybody). Foundry 14 merged the measured template into the Region document
+ * (`MeasuredTemplate` still works there but is deprecated), so a Region is used where the scene has them, a MeasuredTemplate before.
+ * Returns { sceneId, id, kind, x, y, radiusPx } (the centre and the radius are kept, the document is not needed to read them) or null.
  */
 async function drawBlastTemplate(token, radius) {
     try {
-        const [created] = await canvas.scene.createEmbeddedDocuments('MeasuredTemplate', [
-            { t: 'circle', x: token.center.x, y: token.center.y, distance: radius, fillColor: '#a02020', borderColor: '#d8b66a', author: game.user.id, flags: { [SYSTEM_ID]: { blast: true } } },
-        ]);
-        return created ? { sceneId: canvas.scene.id, id: created.id } : null;
+        const scene = canvas.scene;
+        const x = token.center.x;
+        const y = token.center.y;
+        const radiusPx = (radius * scene.grid.size) / (scene.grid.distance || 1);
+        const flags = { [SYSTEM_ID]: { blast: true } };
+        if (scene.regions) {
+            const [created] = await scene.createEmbeddedDocuments('Region', [
+                { name: 'Blast area', color: '#a02020', shapes: [{ type: 'circle', x, y, radius: radiusPx, hole: false }], visibility: CONST.REGION_VISIBILITY?.ALWAYS ?? 2, flags },
+            ]);
+            return created ? { sceneId: scene.id, id: created.id, kind: 'region', x, y, radiusPx } : null;
+        }
+        const [created] = await scene.createEmbeddedDocuments('MeasuredTemplate', [{ t: 'circle', x, y, distance: radius, fillColor: '#a02020', borderColor: '#d8b66a', author: game.user.id, flags }]);
+        return created ? { sceneId: scene.id, id: created.id, kind: 'template', x, y, radiusPx } : null;
     } catch (error) {
-        console.warn('Dark Heresy 2e | blast template could not be drawn', error);
+        console.warn('Dark Heresy 2e | blast area could not be drawn', error);
         return null;
     }
 }
@@ -500,7 +508,7 @@ async function drawBlastTemplate(token, radius) {
 async function removeBlastTemplate(template) {
     if (!template) return;
     try {
-        await game.scenes.get(template.sceneId)?.deleteEmbeddedDocuments('MeasuredTemplate', [template.id]);
+        await game.scenes.get(template.sceneId)?.deleteEmbeddedDocuments(template.kind === 'region' ? 'Region' : 'MeasuredTemplate', [template.id]);
     } catch {
         // already gone
     }
