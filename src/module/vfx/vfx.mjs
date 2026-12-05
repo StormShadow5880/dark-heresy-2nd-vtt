@@ -48,7 +48,27 @@ function asset(effectName, slot) {
 /** Why nothing played: one line in the browser console (F12), so a silent attack can be explained */
 const skip = (why) => console.info(`Dark Heresy 2e | no animation: ${why}`);
 
-const tokenOfActor = (actor) => actor?.token?.object ?? actor?.getActiveTokens?.()[0] ?? null;
+/**
+ * The token of an actor. An actor can stand on the map several times (the same foe twice): then the one the player really
+ * targeted (`role` 'target') or controls (`role` 'source') counts, not just the first one found.
+ */
+const tokenOfActor = (actor, role = null) => {
+    if (!actor) return null;
+    if (role) {
+        try {
+            const pool = role === 'target' ? [...(game.user?.targets ?? [])] : [...(globalThis.canvas?.tokens?.controlled ?? [])];
+            const hit = pool.find((t) => t.actor === actor || t.actor?.uuid === actor.uuid);
+            if (hit) return hit;
+        } catch { /* fall through to the first token */ }
+    }
+    return actor.token?.object ?? actor.getActiveTokens?.()[0] ?? null;
+};
+
+/** A token from a uuid: a token document gives exactly its own token, an actor its first token */
+async function tokenOfUuid(uuid) {
+    const doc = await fromUuid(uuid);
+    return doc?.object ?? tokenOfActor(doc?.actor ?? doc);
+}
 
 /**
  * Sound of an effect (file from the world settings), played with the animation. A separate sequence: a missing or broken audio file
@@ -113,8 +133,8 @@ export async function playShot(rd) {
     const name = effectOfRoll(rd);
     if (!name || EFFECTS[name].kind !== 'projectile') return skip(`no effect for this attack (weapon type "${rd?.weapon?.system?.type}", power type "${rd?.power?.system?.attackType}")`);
     if (!vfxAvailable()) return skip('effects off, or Sequencer / JB2A Free not active');
-    const from = tokenOfActor(rd.sourceActor);
-    const to = tokenOfActor(rd.targetActor);
+    const from = tokenOfActor(rd.sourceActor, 'source');
+    const to = tokenOfActor(rd.targetActor, 'target');
     if (!from || !to || from === to) return skip(`token missing (attacker: ${!!from}, target: ${!!to})`);
     await safely(`${name} shot`, () => shotBetween(name, from, to));
 }
@@ -143,15 +163,15 @@ export async function playPowerEffect(rd) {
     if (!name) return skip(`no animation for "${rd.power.name}" (kind ${rd.targeting?.kind})`);
     if (!vfxAvailable()) return skip('effects off, or Sequencer / JB2A Free not active');
     if (!rd.success) return skip(`"${rd.power.name}" did not succeed: no animation`);
-    const from = tokenOfActor(rd.sourceActor);
+    const from = tokenOfActor(rd.sourceActor, 'source');
     if (!from) return skip('the psyker has no token on the scene');
     const sigil = resolveAsset(sigilFor(rd.power.system?.discipline), exists);
     if (name === 'psychicMind') {
-        const to = tokenOfActor(rd.targetActor);
+        const to = tokenOfActor(rd.targetActor, 'target');
         if (!to || to === from) return skip('no other target token for the thread of will');
         await safely(`${rd.power.name} thread of will`, async () => {
             await shotBetween(name, from, to);
-            await playImpact(name, rd.targetActor.uuid);
+            await playImpact(name, to.document?.uuid ?? rd.targetActor.uuid);
         });
         return;
     }
@@ -180,8 +200,8 @@ export async function playPowerEffect(rd) {
 export async function playResolution({ effect, attackerUuid, targetUuid, impact, lines }) {
     if (!vfxAvailable({ notify: false })) return;
     await safely('resolution', async () => {
-        const from = tokenOfActor(await actorOfUuid(attackerUuid));
-        const to = tokenOfActor(await actorOfUuid(targetUuid));
+        const from = await tokenOfUuid(attackerUuid);
+        const to = await tokenOfUuid(targetUuid);
         if (effect && EFFECTS[effect]?.kind === 'projectile' && from && to && from !== to) await shotBetween(effect, from, to);
         if (impact) await playImpact(effect, targetUuid);
         await playFloatingNumbers(targetUuid, lines);
@@ -196,7 +216,7 @@ async function actorOfUuid(uuid) {
 /** A hit that really did damage (after Dodge / Parry / Take the hit): impact at the target */
 export async function playImpact(effectName, targetUuid) {
     if (!effectName || EFFECTS[effectName]?.kind !== 'projectile' || !vfxAvailable({ notify: false })) return;
-    const to = tokenOfActor((await fromUuid(targetUuid))?.actor ?? (await fromUuid(targetUuid)));
+    const to = await tokenOfUuid(targetUuid);
     if (!to) return;
     await safely(`${effectName} impact`, async () => {
         const impact = asset(effectName, 'impact');
@@ -218,7 +238,7 @@ export async function playBlast(rd, centreToken, radius) {
         if (!ring && !burst) return skip('no JB2A asset for psychicBlast.ring / burst');
         const at = { x: centreToken.center.x, y: centreToken.center.y };
         // first the energy bolt from the psyker to the centre, the explosion starts just before it arrives
-        const from = tokenOfActor(rd.sourceActor);
+        const from = tokenOfActor(rd.sourceActor, 'source');
         const shot = from && from !== centreToken ? asset(name, 'shot') : null;
         if (shot) seq.effect().file(shot).atLocation(from).stretchTo(at).waitUntilFinished(-300);
         if (ring) seq.effect().file(ring).atLocation(at).size(squares, { gridUnits: true }).belowTokens().fadeOut(400);
@@ -244,8 +264,7 @@ export function vfxReport() {
  */
 export async function playFloatingNumbers(targetUuid, lines) {
     if (!lines?.length || !vfxAvailable({ notify: false }) || safeSetting('vfx-floating-numbers') === false) return;
-    const doc = await fromUuid(targetUuid);
-    const token = tokenOfActor(doc?.actor ?? doc);
+    const token = await tokenOfUuid(targetUuid);
     if (!token) return;
     await safely('floating number', async () => {
         const seq = new globalThis.Sequence();
