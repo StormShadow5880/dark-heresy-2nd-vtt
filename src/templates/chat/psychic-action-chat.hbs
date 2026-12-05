@@ -9,25 +9,29 @@
         <div class="dh-vs">
             <div class="dh-vs__value" data-tooltip="Dice result (W100)"><span>Roll</span><strong>{{roll.total}}</strong></div>
             <div class="dh-vs__sep">vs</div>
-            <div class="dh-vs__value" data-tooltip="Base {{baseTarget}} with all modifiers"><span>Target</span><strong>{{modifiedTarget}}</strong></div>
+            <div class="dh-vs__value" data-tooltip="What you needed to roll"><span>Target</span><strong>{{modifiedTarget}}</strong></div>
         </div>
         <div class="dh-badge" data-tooltip="{{#if success}}Degrees of success{{else}}Degrees of failure{{/if}}"><span class="dh-badge__num">{{#if success}}+{{dos}}{{else}}−{{dof}}{{/if}}</span></div>
         <div class="dh-verdict {{#if success}}dh-verdict--success{{else}}dh-verdict--fail{{/if}}">{{#if success}}Success{{else}}Failure{{/if}}</div>
-        <p class="dh-detail-line">{{#if success}}{{dos}} degrees of success{{else}}{{dof}} degrees of failure{{/if}}</p>
-        <div class="dh-mods dh-mods--center">
-            <span class="dh-mod"><b>Base</b> {{baseTarget}}</span>
-            {{#each activeModifiers}}<span class="dh-mod"><b>{{@key}}</b> {{this}}</span>{{/each}}
-        </div>
-        {{#if isOpposed}}
+        <details class="dh-target__details">
+            <summary>The numbers</summary>
+            <p class="dh-detail-line">{{#if success}}{{dos}} degrees of success{{else}}{{dof}} degrees of failure{{/if}}</p>
             <div class="dh-mods dh-mods--center">
-                <span class="dh-mod"><b>Opposed {{opposedChar}}</b> {{opposedRoll.total}} vs {{opposedTarget}}{{#if opposedSuccess}} ({{opposedDos}}){{/if}}</span>
+                <span class="dh-mod"><b>Base</b> {{baseTarget}}</span>
+                {{#each activeModifiers}}<span class="dh-mod"><b>{{@key}}</b> {{this}}</span>{{/each}}
             </div>
-        {{/if}}
+            {{#if isOpposed}}
+                <div class="dh-mods dh-mods--center">
+                    <span class="dh-mod"><b>Opposed {{opposedChar}}</b> {{opposedRoll.total}} vs {{opposedTarget}}{{#if opposedSuccess}} ({{opposedDos}}){{/if}}</span>
+                </div>
+            {{/if}}
+        </details>
         {{#if @root.sustainedPower}}
-            <p class="dh-note"><b>Sustained</b> – {{#if @root.activeEffectText}}{{@root.activeEffectText}}. {{/if}}The power stays in effect until you end it; it reduces your current psy rating.</p>
+            <p class="dh-note"><b>Sustained</b> – {{#if @root.activeEffectText}}{{@root.activeEffectText}}. {{/if}}The power holds until you let it go, and it weighs on your psy rating while it does.</p>
         {{/if}}
         {{#each @root.effectOutput as |effect|}}
             <p class="dh-note"><b>{{effect.name}}</b> – {{effect.effect}}</p>
+            {{#if effect.detail}}<details class="dh-target__details"><summary>The numbers</summary><p class="dh-detail-line">{{effect.detail}}</p></details>{{/if}}
         {{/each}}
         <div class="dh-rule"></div>
         <footer class="dh-card__foot dh-card__foot--center">
