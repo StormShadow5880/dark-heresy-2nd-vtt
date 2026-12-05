@@ -23,6 +23,22 @@ Code: mapping `src/module/vfx/vfx-config.mjs` (pure, tested), runtime `src/modul
 JB2A Free has no *red* ray other than the lasershot, and no dedicated warp explosion: the purple ring plus a blue explosion is the substitute.
 If no candidate of a slot is known, that slot is skipped and one console warning names the candidates. `vfxReport()` in `vfx.mjs` lists what resolves.
 
+## Psychic powers by type
+
+Every psychic power gets an animation by its type and by what it works on (`powerEffectFor` in `vfx-config.mjs`):
+
+| Power | Animation |
+|---|---|
+| Attack, Psychic Bolt | warp bolt to the target, impact on a hit |
+| Attack, Psychic Barrage | volley of bolts (`magic_missile.purple`), impact on a hit |
+| Attack, Psychic Storm | warp lightning (`chain_lightning.primary.blue`), impact on a hit |
+| Attack, Psychic Blast | ring + explosion at the centre (also on a point of the map) |
+| No damage, one target (Dominate ...) | thread of will (`energy_strands.range.standard.purple.01`) from the psyker to the target, then a mark on the target (`icon.horror.purple`); only after a successful manifestation |
+| No damage, self or no target | sigil of the discipline under the psyker + flash |
+| No damage, area (point chosen) | sigil of the discipline at the point, sized to the radius + flash |
+
+The sigil is the JB2A magic circle of the discipline's school: Telepathy enchantment, Divination and Astropath divination, Pyromancy evocation, Telekinesis transmutation, Biomancy necromancy, Chrono conjuration, Sanctic Daemonology and Void Frost abjuration, Malefic Daemonology necromancy (dark), Minor and everything else illusion. Every key is in JB2A Free (checked against its `animations_flat.json`, test fixture `test/fixtures/jb2a-free-keys.json`). Not tested in Foundry: how the animations look. If nothing plays, the browser console says why ("no animation: ...").
+
 ## When something plays
 - **Shot** (muzzle + beam / bolt + sound): a hit with an attack card plays it when the target has answered (Dodge / Parry / Take the hit): shot, wait until it arrives, then impact and floating number on a real hit, nothing after a miss or full evasion. A miss or an attack without a card shows the shot immediately. Needs a target token; no target → no roll → no animation.
   alike. No target → no roll → no animation.

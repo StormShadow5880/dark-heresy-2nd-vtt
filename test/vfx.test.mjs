@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import { cleanSoundPath, EFFECTS, blastDiameterInSquares, effectFor, resolveAsset, showsImpact } from '../src/module/vfx/vfx-config.mjs';
 import { readFileSync } from 'node:fs';
 
-test('mapping: Las weapons, Psychic Bolt and Blast; everything else has no effect', () => {
+test('mapping: Las weapons and the psychic attack types; everything else has no effect', () => {
     assert.equal(effectFor({ weapon: { type: 'Las', name: 'Lasgun' } }), 'laser');
     assert.equal(effectFor({ weapon: { type: 'Las', name: 'Laspistol' } }), 'laser');
     assert.equal(effectFor({ weapon: { type: 'Bolt', name: 'Boltgun' } }), null);
     assert.equal(effectFor({ power: { attackType: 'Psychic Bolt' } }), 'psychicBolt');
     assert.equal(effectFor({ power: { attackType: 'Psychic Blast' } }), 'psychicBlast');
-    assert.equal(effectFor({ power: { attackType: 'Psychic Barrage' } }), null);
+    assert.equal(effectFor({ power: { attackType: 'Psychic Barrage' } }), 'psychicBarrage');
+    assert.equal(effectFor({ power: { attackType: 'Psychic Storm' } }), 'psychicStorm');
     assert.equal(effectFor(null), null);
 });
 
@@ -166,4 +167,26 @@ test('resolution: shot first, then impact and number on a hit; shot only on a mi
     played.length = 0;
     await vfx.playResolution({ effect: null, attackerUuid: 'a', targetUuid: 't', impact: false, lines: vfx.damageLines({ damage: 1 }) });
     assert.equal(played.length, 1);
+});
+
+test('psychic powers get an animation by what they work on', async () => {
+    const { powerEffectFor, sigilFor } = await import('../src/module/vfx/vfx-config.mjs');
+    assert.equal(powerEffectFor({ attackType: 'Psychic Bolt', hasDamage: true }), 'psychicBolt');
+    assert.equal(powerEffectFor({ attackType: 'psychic-bolt', hasDamage: true }), 'psychicBolt');
+    assert.equal(powerEffectFor({ attackType: 'Psychic Barrage', hasDamage: true }), 'psychicBarrage');
+    assert.equal(powerEffectFor({ attackType: 'Psychic Storm', hasDamage: true }), 'psychicStorm');
+    assert.equal(powerEffectFor({ attackType: 'Psychic Blast', hasDamage: true }), 'psychicBlast');
+    assert.equal(powerEffectFor({ attackType: 'Psychic Bolt', kind: 'single', hasTarget: true }), 'psychicMind');
+    assert.equal(powerEffectFor({ attackType: 'Psychic Bolt', kind: 'self' }), 'psychicSelf');
+    assert.equal(powerEffectFor({ attackType: 'Psychic Bolt' }), 'psychicSelf');
+    assert.equal(powerEffectFor({ attackType: 'Psychic Bolt', kind: 'blast', hasPoint: true }), 'psychicZone');
+    assert.equal(powerEffectFor({ attackType: 'Psychic Bolt', kind: 'blast' }), null);
+    assert.ok(sigilFor('Telepathy')[0].includes('enchantment'));
+    assert.ok(sigilFor('unknown discipline')[0].includes('illusion'));
+});
+
+test('every discipline sigil exists in the JB2A Free list', async () => {
+    const { DISCIPLINE_SIGIL, sigilFor } = await import('../src/module/vfx/vfx-config.mjs');
+    const keys = new Set(JSON.parse(readFileSync(new URL('./fixtures/jb2a-free-keys.json', import.meta.url), 'utf8')).keys);
+    for (const d of Object.keys(DISCIPLINE_SIGIL)) assert.ok(sigilFor(d).some((k) => keys.has(k)), `${d} has no known sigil`);
 });

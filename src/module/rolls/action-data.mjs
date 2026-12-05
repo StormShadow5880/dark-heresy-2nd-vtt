@@ -1,6 +1,6 @@
 import { meleeRulesMode } from '../melee-mode.mjs';
 import { recordFeint } from '../combat/feint.mjs';
-import { playShot } from '../vfx/vfx.mjs';
+import { playPowerEffect, playShot } from '../vfx/vfx.mjs';
 import { prettifyDescription } from '../rules/psy-text.mjs';
 import { applyConfirm, applyRoll, createExchange, evaluate, rollRecord, statusOf, validRoll } from '../rules/opposed-exchange.mjs';
 import { checkOfRecord, markApplied, shouldAsk, startExchange } from '../actions/opposed-exchange.mjs';
@@ -434,7 +434,11 @@ export class ActionData {
             // A hit with an attack card plays its shot when the target has answered (shot, wait, result).
             // Everything else (a miss, no card) shows the shot now. Animations never block the rest.
             const handled = await requestDefence(this);
-            if (!handled && this.rollData.targetActor) await playShot(this.rollData).catch(() => {});
+            if (!handled) {
+                // a power without damage: sigil / thread of will by what it works on; everything else: the shot at the target
+                if (this.rollData.power && !this.rollData.hasDamage) await playPowerEffect(this.rollData).catch(() => {});
+                else if (this.rollData.targetActor) await playShot(this.rollData).catch(() => {});
+            }
         }
     }
 }

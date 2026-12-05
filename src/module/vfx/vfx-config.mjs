@@ -11,7 +11,7 @@
 export const REQUIRED_MODULES = { sequencer: 'sequencer', jb2a: 'JB2A_DnD5e' };
 
 /**
- * kind: 'projectile' (source -> target, then an impact on a hit) or 'area' (at a point, sized to a radius in metres)
+ * kind: 'projectile' (source -> target, then an impact on a hit), 'area' (at a point, sized to a radius in metres) or 'aura' (on the caster)
  */
 export const EFFECTS = {
     laser: {
@@ -34,12 +34,91 @@ export const EFFECTS = {
         ring: ['jb2a.magic_signs.circle.02.illusion.complete.dark_purple', 'jb2a.magic_signs.circle.02.illusion.complete.purple'],
         burst: ['jb2a.explosion.04.blue', 'jb2a.explosion.02.blue', 'jb2a.explosion.01.orange'],
     },
+    // Psychic Barrage: a volley of bolts
+    psychicBarrage: {
+        label: 'Psychic Barrage (volley of warp bolts)',
+        kind: 'projectile',
+        shot: ['jb2a.magic_missile.purple', 'jb2a.eldritch_blast.purple'],
+        impact: ['jb2a.impact.003.blue', 'jb2a.impact.001.blue'],
+    },
+    // Psychic Storm: crackling energy
+    psychicStorm: {
+        label: 'Psychic Storm (warp lightning)',
+        kind: 'projectile',
+        shot: ['jb2a.chain_lightning.primary.blue', 'jb2a.energy_beam.normal.bluepink.02'],
+        impact: ['jb2a.impact.002.blue', 'jb2a.impact.001.blue'],
+    },
+    // A power without damage that works on one target (Dominate, Terrify ...): a thread of will from the psyker to the target
+    psychicMind: {
+        label: 'Psychic power on a target (thread of will)',
+        kind: 'projectile',
+        shot: ['jb2a.energy_strands.range.standard.purple.01', 'jb2a.energy_beam.normal.bluepink.02'],
+        impact: ['jb2a.icon.horror.purple', 'jb2a.impact.003.blue'],
+    },
+    // A power the psyker works on himself or his surroundings (no target): a sigil of the discipline under the psyker
+    psychicSelf: {
+        label: 'Psychic power on the psyker (sigil and flash)',
+        kind: 'aura',
+        cast: ['jb2a.cast_generic.02.blue', 'jb2a.cast_generic.01.yellow'],
+    },
+    // A power that takes effect in an area without damage (domes, fields, wards): the sigil of the discipline at the chosen point
+    psychicZone: {
+        label: 'Psychic power on an area (sigil at the point)',
+        kind: 'area',
+        cast: ['jb2a.cast_generic.02.blue', 'jb2a.cast_generic.01.yellow'],
+    },
 };
+
+/**
+ * The sigil (JB2A magic circle) of a discipline: its school and colours. A power outside these gets the plain flash only.
+ * Only JB2A Free keys that exist; the first candidate of the installed database is used.
+ */
+export const DISCIPLINE_SIGIL = {
+    telepathy: ['enchantment.complete.pink', 'enchantment.complete.dark_pink'],
+    divination: ['divination.complete.blue', 'divination.complete.dark_blue'],
+    astropath: ['divination.complete.dark_blue', 'divination.complete.blue'],
+    pyromancy: ['evocation.complete.red', 'evocation.complete.dark_red'],
+    telekinesis: ['transmutation.complete.yellow', 'transmutation.complete.dark_yellow'],
+    biomancy: ['necromancy.complete.green', 'necromancy.complete.dark_green'],
+    chrono: ['conjuration.complete.yellow', 'conjuration.complete.dark_yellow'],
+    'sanctic daemonology': ['abjuration.complete.blue', 'abjuration.complete.dark_blue'],
+    'malefic daemonology': ['necromancy.complete.dark_green', 'necromancy.complete.green'],
+    'void frost': ['abjuration.complete.dark_blue', 'abjuration.complete.blue'],
+    minor: ['illusion.complete.purple', 'illusion.complete.dark_purple'],
+};
+
+/** Sequencer keys of the sigil of a discipline (candidates, best first); the default is the illusion circle */
+export function sigilFor(discipline) {
+    const parts = DISCIPLINE_SIGIL[String(discipline ?? '').trim().toLowerCase()] ?? DISCIPLINE_SIGIL.minor;
+    return parts.map((p) => `jb2a.magic_signs.circle.02.${p}`);
+}
+
+/**
+ * Which animation a psychic power gets, from its type and what it works on (pure).
+ * @param {object} i { attackType, hasDamage, kind ('self'|'single'|'barrage'|'storm'|'blast'|'unspecified'), hasTarget, hasPoint }
+ * @returns {'psychicBolt'|'psychicBarrage'|'psychicStorm'|'psychicBlast'|'psychicMind'|'psychicSelf'|'psychicZone'|null}
+ */
+export function powerEffectFor({ attackType = '', hasDamage = false, kind = 'unspecified', hasTarget = false, hasPoint = false } = {}) {
+    const type = String(attackType).toLowerCase().replace(/-/g, ' ');
+    if (hasDamage) {
+        if (type === 'psychic blast') return 'psychicBlast';
+        if (type === 'psychic barrage') return 'psychicBarrage';
+        if (type === 'psychic storm') return 'psychicStorm';
+        return 'psychicBolt';
+    }
+    if (hasPoint || kind === 'blast') return hasPoint ? 'psychicZone' : null;
+    if (kind === 'self') return 'psychicSelf';
+    if (hasTarget) return 'psychicMind';
+    // no target and nothing chosen: the power is worked by the psyker himself
+    return 'psychicSelf';
+}
 
 /** Rules: the first rule that matches decides. `attack` is { weapon: {type, name, class}|null, power: {attackType, name}|null } */
 export const EFFECT_RULES = [
     { effect: 'laser', match: ({ weapon }) => String(weapon?.type ?? '').toLowerCase() === 'las' },
-    { effect: 'psychicBolt', match: ({ power }) => String(power?.attackType ?? '').toLowerCase() === 'psychic bolt' },
+    { effect: 'psychicBolt', match: ({ power }) => ['psychic bolt', 'psychic-bolt'].includes(String(power?.attackType ?? '').toLowerCase()) },
+    { effect: 'psychicBarrage', match: ({ power }) => String(power?.attackType ?? '').toLowerCase() === 'psychic barrage' },
+    { effect: 'psychicStorm', match: ({ power }) => String(power?.attackType ?? '').toLowerCase() === 'psychic storm' },
     { effect: 'psychicBlast', match: ({ power }) => String(power?.attackType ?? '').toLowerCase() === 'psychic blast' },
 ];
 

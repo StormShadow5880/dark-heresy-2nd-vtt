@@ -8,7 +8,7 @@
  *   impact        the GM client that resolves the target row (once, the row is marked done before)
  */
 import { SYSTEM_ID } from '../system-id.mjs';
-import { EFFECTS, REQUIRED_MODULES, SOUND_SETTINGS, SOUND_VOLUME_SETTING, blastDiameterInSquares, cleanSoundPath, effectFor, resolveAsset } from './vfx-config.mjs';
+import { EFFECTS, REQUIRED_MODULES, SOUND_SETTINGS, SOUND_VOLUME_SETTING, blastDiameterInSquares, cleanSoundPath, effectFor, powerEffectFor, resolveAsset, sigilFor } from './vfx-config.mjs';
 
 export const VFX_SETTING = 'vfx-enabled';
 let warned = false;
@@ -117,6 +117,60 @@ export async function playShot(rd) {
     const to = tokenOfActor(rd.targetActor);
     if (!from || !to || from === to) return skip(`token missing (attacker: ${!!from}, target: ${!!to})`);
     await safely(`${name} shot`, () => shotBetween(name, from, to));
+}
+
+/** Radius in metres of the area of a power without an attack card: chosen before the roll, else the number in the data (no dice) */
+function areaRadius(rd) {
+    if (Number(rd?.blastRadius) > 0) return Number(rd.blastRadius);
+    const formula = rd?.targeting?.radius;
+    if (formula === undefined || formula === null || formula === '') return null;
+    try {
+        const value = new Roll(String(formula).replace(/@pr/g, String(rd.pr ?? 0))).evaluateSync({ strict: false }).total;
+        return Number.isFinite(value) && value > 0 ? value : null;
+    } catch {
+        return null;
+    }
+}
+
+/**
+ * A power WITHOUT damage (the roll card is all there is): an animation by what the power works on. A thread of will from the psyker to
+ * the target (Dominate and the like), a sigil of the discipline under the psyker (self, no target) or at the chosen point (areas).
+ * Only after a successful manifestation. Powers with damage keep the shot / blast of the attack card.
+ */
+export async function playPowerEffect(rd) {
+    if (!rd?.power) return;
+    const name = powerEffectFor({ attackType: rd.power.system?.attackType, hasDamage: false, kind: rd.targeting?.kind, hasTarget: !!rd.targetActor, hasPoint: !!rd.targetPoint });
+    if (!name) return skip(`no animation for "${rd.power.name}" (kind ${rd.targeting?.kind})`);
+    if (!vfxAvailable()) return skip('effects off, or Sequencer / JB2A Free not active');
+    if (!rd.success) return skip(`"${rd.power.name}" did not succeed: no animation`);
+    const from = tokenOfActor(rd.sourceActor);
+    if (!from) return skip('the psyker has no token on the scene');
+    const sigil = resolveAsset(sigilFor(rd.power.system?.discipline), exists);
+    if (name === 'psychicMind') {
+        const to = tokenOfActor(rd.targetActor);
+        if (!to || to === from) return skip('no other target token for the thread of will');
+        await safely(`${rd.power.name} thread of will`, async () => {
+            await shotBetween(name, from, to);
+            await playImpact(name, rd.targetActor.uuid);
+        });
+        return;
+    }
+    await safely(`${rd.power.name} sigil`, async () => {
+        const cast = asset(name, 'cast');
+        const seq = new globalThis.Sequence();
+        if (name === 'psychicZone') {
+            const radius = areaRadius(rd);
+            const squares = blastDiameterInSquares(radius ?? 2, canvas?.scene?.grid?.distance) ?? 2;
+            const at = { x: rd.targetPoint.x, y: rd.targetPoint.y };
+            if (sigil) seq.effect().file(sigil).atLocation(at).size(squares, { gridUnits: true }).belowTokens().fadeIn(300).fadeOut(800);
+            if (cast) seq.effect().file(cast).atLocation(at).size(Math.min(squares, 3), { gridUnits: true });
+        } else {
+            if (sigil) seq.effect().file(sigil).atLocation(from).scaleToObject(2.4).belowTokens().fadeIn(300).fadeOut(800);
+            if (cast) seq.effect().file(cast).atLocation(from).scaleToObject(1.6);
+        }
+        if (!sigil && !cast) return skip(`no JB2A asset for ${name}`);
+        await seq.play();
+    });
 }
 
 /**
