@@ -23,7 +23,7 @@ import { DarkHeresyPsychicPowerSheet } from './sheets/item/psychic-power-sheet.m
 import { DarkHeresyStorageLocationSheet } from './sheets/item/storage-location-sheet.mjs';
 import { DarkHeresyTraitSheet } from './sheets/item/trait-sheet.mjs';
 import { DarkHeresyActorProxy } from './documents/actor-proxy.mjs';
-import { NpcSheet } from './sheets/actor/npc-sheet.mjs';
+import { NpcDossierSheet } from './sheets/actor/npc-dossier-sheet.mjs';
 import { VehicleSheet } from './sheets/actor/vehicle-sheet.mjs';
 import { DarkHeresyCriticalInjurySheet } from './sheets/item/critical-injury-sheet.mjs';
 import { DarkHeresyGearSheet } from './sheets/item/gear-sheet.mjs';
@@ -150,7 +150,7 @@ Enable Debug with: game.dh.debug = true
             game.dh.warn('Unable to unregister core sheets', err);
         }
         Actors.registerSheet(SYSTEM_ID, AcolyteDossierSheet, {types: ['acolyte'], makeDefault: true, label: 'Dark Heresy Dossier'});
-        Actors.registerSheet(SYSTEM_ID, NpcSheet, {types: ['npc'], makeDefault: true });
+        Actors.registerSheet(SYSTEM_ID, NpcDossierSheet, {types: ['npc'], makeDefault: true, label: 'Dark Heresy NPC Dossier'});
         Actors.registerSheet(SYSTEM_ID, PatronSheet, {types: ['patron'], makeDefault: true, label: 'Patron Dossier'});
         Actors.registerSheet(SYSTEM_ID, VehicleSheet, {types: ['vehicle'], makeDefault: true });
 

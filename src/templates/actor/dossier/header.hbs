@@ -11,6 +11,14 @@
             <input class="dossier-name" name="name" type="text" value="{{actor.name}}" aria-label="Name" />
             {{#if dossier.isGM}}<button type="button" class="icon-btn" data-action="showState" data-tooltip="Module state of this character: timers, combat counters, locks (GM)" aria-label="Module state"><i class="fa-solid fa-database"></i></button>{{/if}}
         </div>
+        {{#if dossier.isNpc}}
+            <div class="dossier-bio-fields">
+                <label class="dossier-field"><span class="dossier-field__label">Faction</span><input type="text" name="system.faction" value="{{dossier.npcFields.faction}}" /></label>
+                <label class="dossier-field"><span class="dossier-field__label">Subfaction</span><input type="text" name="system.subfaction" value="{{dossier.npcFields.subfaction}}" /></label>
+                <label class="dossier-field"><span class="dossier-field__label">Type</span><input type="text" name="system.type" value="{{dossier.npcFields.type}}" /></label>
+                <label class="dossier-field"><span class="dossier-field__label">Threat</span><input type="number" data-dtype="Number" name="system.threatLevel" value="{{dossier.npcFields.threatLevel}}" /></label>
+            </div>
+        {{else}}
         <div class="dossier-bio-fields">
             {{#each dossier.bioFields as |field|}}
                 <label class="dossier-field">
@@ -30,6 +38,7 @@
                 </label>
             {{/each}}
         </div>
+        {{/if}}
     </div>
 
     <div class="hmini" aria-label="Wounds">
@@ -86,7 +95,9 @@
         </div>
     </div>
 
+    {{#unless dossier.isNpc}}
     <div class="banner" data-tooltip="Available experience points">
         <b class="banner__value">{{dossier.development.available}}</b>
     </div>
+    {{/unless}}
 </header>

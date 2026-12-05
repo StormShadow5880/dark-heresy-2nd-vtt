@@ -54,6 +54,7 @@
                 </ul>
             </article>
 
+{{#unless dossier.isNpc}}
             <article class="panel">
                 <h2 class="panel__title">Aptitudes
                     {{#unless aptitudesLocked}}<button type="button" class="icon-btn item-create" data-type="aptitude" data-tooltip="New aptitude"><i class="fa-solid fa-plus"></i></button>{{else}}<span class="panel__hint" data-tooltip="Aptitudes are fixed after character creation"><i class="fa-solid fa-lock"></i> fixed</span>{{/unless}}
@@ -69,6 +70,7 @@
                     {{/each}}
                 </div>
             </article>
+{{/unless}}
 
             <article class="panel">
                 <h2 class="panel__title">Origin Bonuses</h2>

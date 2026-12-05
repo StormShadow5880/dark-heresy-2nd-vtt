@@ -8,6 +8,8 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ### Combat talents
 
+- NPC sheet: now the dossier design of the character sheet (overview, skills, combat, gear, talents, psychic) without advancement, biography, origin, aptitudes and patron; the header has faction, subfaction, type and threat. The old NPC sheet and its template are gone.
+
 - Visual effects: every psychic power has an animation by type (Bolt, Barrage, Storm, Blast) or by what it works on (thread of will to a target, discipline sigil on the psyker or at a chosen point). See docs/visual-effects.md.
 
 - Opposed psychic tests (e.g. Dominate): the roll card tells the result in one plain sentence ("Your will prevails", "The target's will holds", "Both minds falter"); the rolls, degrees and tie rule are folded into "The numbers".

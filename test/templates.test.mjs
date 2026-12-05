@@ -197,3 +197,16 @@ test('every partial used in a dossier template is preloaded', () => {
         for (const m of text.matchAll(/\{\{>\s*(systems\/dark-heresy-2nd\/templates\/[^\s}]+\.hbs)/g)) assert.ok(preload.includes(m[1]), `${m[1]} is used as a partial but not preloaded`);
     }
 });
+
+test('NPC dossier: the header shows the NPC fields, no experience banner, no aptitudes; the character keeps them', () => {
+    const render = (name, dossier) => hbs.compile(fs.readFileSync(path.join(ROOT, 'actor/dossier', name), 'utf8'))({ actor: { name: 'Guard', img: '' }, dossier: { res: { wounds: { bar: { cells: [], criticalPips: [] }, max: 10 } }, fatigue: {}, statusTiles: [], quickSkills: [], weapons: [], combat: { movement: {} }, gear: { encumbrance: {} }, characteristics: [], ov: {}, traits: [], talents: [], abilities: [], aptitudes: [], bioFields: [], development: { available: 5 }, ...dossier } });
+    const npcHeader = render('header.hbs', { isNpc: true, npcFields: { faction: 'Arbites', subfaction: '', type: 'troop', threatLevel: 2 } });
+    assert.match(npcHeader, /name="system.faction" value="Arbites"/);
+    assert.doesNotMatch(npcHeader, /banner__value/);
+    const pcHeader = render('header.hbs', { isNpc: false });
+    assert.match(pcHeader, /banner__value/);
+    assert.doesNotMatch(pcHeader, /system.faction/);
+    assert.doesNotMatch(render('overview.hbs', { isNpc: true }), /Aptitudes \(/);
+    assert.match(render('overview.hbs', { isNpc: false }), /Aptitudes \(/);
+    assert.doesNotMatch(render('talents.hbs', { isNpc: true }), /Aptitudes\s*\n?\s*<button|panel__title">Aptitudes/);
+});

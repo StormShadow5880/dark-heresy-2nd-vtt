@@ -158,6 +158,8 @@ export class AcolyteDossierSheet extends AcolyteSheet {
     async _prepareContext(options) {
         const context = await super._prepareContext(options);
         const actor = this.actor;
+        // an NPC uses the same sheet without the character-only parts (advancement, biography, origin, aptitudes, patron)
+        const npc = actor.type === 'npc';
         const skills = buildSkills(actor);
         const resources = buildResources(actor);
         const weapons = buildWeapons(actor);
@@ -166,7 +168,8 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             resources: resources,
             account: accountViewFor(actor),
             fatigue: { ...fatigueStateOf(actor), wake: timerView(actor.getFlag(SYSTEM_ID, 'fatigueTimer'), game.time.worldTime) },
-            statusTiles: buildStatusTiles(actor),
+            isNpc: npc,
+            statusTiles: buildStatusTiles(actor).filter((t) => !npc || !['corruption', 'insanity'].includes(t.id)),
             res: Object.fromEntries(resources.map((r) => [r.id, r])),
             skills,
             quickSkills: buildQuickSkills(actor, skills),
@@ -180,13 +183,14 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             sizeOptions: CONFIG.dh.bio.size,
             gear: buildGear(actor),
             psychic: buildPsychic(actor),
-            development: buildDevelopment(actor),
-            progression: buildProgression(actor),
-            elite: { list: eliteView(actor), history: eliteHistory(actor) },
+            development: npc ? { available: 0, log: [] } : buildDevelopment(actor),
+            progression: npc ? { characteristics: [], skills: [], aptitudes: [] } : buildProgression(actor),
+            elite: npc ? { list: [], history: [] } : { list: eliteView(actor), history: eliteHistory(actor) },
             equippedArmour: buildEquippedArmour(actor),
             relations: buildRelations(actor),
             favorites: getFavoriteSkills(actor),
-            bioFields: ['homeWorld', 'background', 'role', 'elite', 'divination'].map((key) => bioField(actor, key)),
+            bioFields: npc ? [] : ['homeWorld', 'background', 'role', 'elite', 'divination'].map((key) => bioField(actor, key)),
+            npcFields: npc ? { faction: actor.system.faction ?? '', subfaction: actor.system.subfaction ?? '', type: actor.system.type ?? '', threatLevel: actor.system.threatLevel ?? 0 } : null,
             characteristicAdvanceLevels: CHARACTERISTIC_ADVANCE_LEVELS,
             trainingLevels: TRAINING_LEVELS,
             skillUi: this._skillUi,
@@ -196,9 +200,9 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         Object.assign(context.dossier, await buildTalentsAndTraits(actor));
         await enrichPowerDescriptions(actor, context.dossier.psychic.powers);
         // patron and relationships (Biography)
-        context.dossier.relationsEnabled = moduleOn('relations');
+        context.dossier.relationsEnabled = !npc && moduleOn('relations');
         context.dossier.network = context.dossier.relationsEnabled ? await buildNetworkView(actor) : { groups: [], loose: [] };
-        const patronDoc = actorPatronDoc(actor);
+        const patronDoc = npc ? null : actorPatronDoc(actor);
         const patron = patronDoc ? publicPatron(patronDoc) : null;
         context.dossier.patron = patron
             ? {
@@ -216,7 +220,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             : null;
         context.dossier.patronOptions = game.user.isGM ? patronDocs().map((d) => ({ id: d.id, name: d.name, selected: d.id === patronDoc?.id })) : [];
         context.dossier.ov = buildOverview(actor, context.dossier, context.effects ?? []);
-        context.dossier.tabs = [
+        const tabs = [
             { id: 'overview', label: 'Overview', icon: 'fa-solid fa-id-card' },
             { id: 'skills', label: 'Skills', icon: 'fa-solid fa-list-check' },
             { id: 'combat', label: 'Combat', icon: 'fa-solid fa-crosshairs' },
@@ -226,6 +230,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             { id: 'development', label: 'Advancement', icon: 'fa-solid fa-arrow-up-right-dots' },
             { id: 'bio', label: 'Biography', icon: 'fa-solid fa-book' },
         ];
+        context.dossier.tabs = npc ? tabs.filter((t) => !['development', 'bio'].includes(t.id)) : tabs;
         return context;
     }
 

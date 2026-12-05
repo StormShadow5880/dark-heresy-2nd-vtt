@@ -162,12 +162,12 @@
             <article class="panel panel--info">
                 <h2 class="panel__title">Quick Info</h2>
                 <div class="qi">
-                    <div class="qi__line"><span>Influence</span><b>{{dossier.ov.influence}}</b></div>
+                    {{#unless dossier.isNpc}}<div class="qi__line"><span>Influence</span><b>{{dossier.ov.influence}}</b></div>{{/unless}}
 
-                    <section class="qi__block">
+{{#unless dossier.isNpc}}                    <section class="qi__block">
                         <h3>Aptitudes ({{dossier.aptitudes.length}}) <button type="button" class="icon-btn" data-action="goTab" data-tab="talents" data-tooltip="Show on the Talents tab"><i class="fa-solid fa-pen"></i></button></h3>
                         <p>{{dossier.ov.aptitudeText}}</p>
-                    </section>
+                    </section>{{/unless}}
                     <section class="qi__block">
                         <h3>Key Talents ({{dossier.talents.length}}) <button type="button" class="icon-btn" data-action="goTab" data-tab="talents" data-tooltip="Open the Talents tab"><i class="fa-solid fa-pen"></i></button></h3>
                         <ul>{{#each dossier.ov.talents as |t|}}<li>{{t}}</li>{{else}}<li class="empty">None.</li>{{/each}}</ul>
@@ -181,7 +181,7 @@
                         <ul class="qi__bonus">
                             {{#each dossier.abilities as |ab|}}
                                 <li><b>{{ab.source}}:</b> {{ab.name}}{{#if ab.benefit}}<small>{{ab.benefit}}</small>{{/if}}</li>
-                            {{else}}<li class="empty">Select home world, background, role and divination in the header.</li>{{/each}}
+                            {{else}}<li class="empty">{{#if dossier.isNpc}}None.{{else}}Select home world, background, role and divination in the header.{{/if}}</li>{{/each}}
                         </ul>
                     </section>
                 </div>
