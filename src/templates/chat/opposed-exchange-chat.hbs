@@ -12,7 +12,7 @@
                 {{#if valid}}
                     <div class="dh-ex__roll {{valid.cls}}"><strong>{{valid.total}}</strong><span>vs {{valid.target}}</span></div>
                     <div class="dh-ex__result {{valid.cls}}">{{valid.text}}</div>
-                    {{#if confirmed}}<div class="dh-ex__tick"><i class="fa-solid fa-check"></i> confirmed</div>{{/if}}
+                    {{#if confirmed}}<div class="dh-ex__tick"><i class="fa-solid fa-check"></i> settled</div>{{/if}}
                 {{else}}
                     <div class="dh-ex__roll dh-ex__roll--none"><strong>–</strong></div>
                 {{/if}}
@@ -20,9 +20,9 @@
                     <div class="dh-ex__old" title="{{old}}"><s>{{text}}</s> {{#if cause}}<em>({{cause}})</em>{{/if}}</div>
                 {{/each}}
                 <div class="dh-ex__buttons">
-                    {{#if canRoll}}<button type="button" class="dh-btn" data-ex-act="roll" data-ex-side="{{key}}"><i class="fa-solid fa-dice-d20"></i><span>Roll {{label}}</span></button>{{/if}}
-                    {{#if canFate}}<button type="button" class="dh-btn dh-btn--quiet" data-ex-act="fate" data-ex-side="{{key}}"><i class="fa-solid fa-star"></i><span>Fate re-roll</span></button>{{/if}}
-                    {{#if canDecide}}<button type="button" class="dh-btn" data-ex-act="confirm" data-ex-side="{{key}}"><i class="fa-solid fa-check"></i><span>Confirm</span></button>{{/if}}
+                    {{#if canRoll}}<button type="button" class="dh-btn" data-ex-act="roll" data-ex-side="{{key}}"><i class="fa-solid fa-dice-d20"></i><span>Roll the dice: {{label}}</span></button>{{/if}}
+                    {{#if canFate}}<button type="button" class="dh-btn dh-btn--quiet" data-ex-act="fate" data-ex-side="{{key}}"><i class="fa-solid fa-star"></i><span>Burn Fate to roll again</span></button>{{/if}}
+                    {{#if canDecide}}<button type="button" class="dh-btn" data-ex-act="confirm" data-ex-side="{{key}}"><i class="fa-solid fa-check"></i><span>Stand by it</span></button>{{/if}}
                 </div>
             </section>
         {{/each}}
@@ -36,14 +36,14 @@
     {{/if}}
     {{#if gmOptions.length}}
         <div class="dh-ex__gm">
-            <p class="dh-detail-line">No winner: the GM decides.</p>
+            <p class="dh-detail-line">Neither side prevails: the GM judges.</p>
             <div class="dh-ex__buttons">
                 {{#each gmOptions}}<button type="button" class="dh-btn dh-btn--quiet" data-ex-act="gm" data-ex-decision="{{id}}"><span>{{text}}</span></button>{{/each}}
             </div>
         </div>
     {{/if}}
     <details class="dh-ex__details">
-        <summary>Roll Details</summary>
+        <summary>The numbers</summary>
         <ul>{{#each details}}<li>{{this}}</li>{{/each}}</ul>
     </details>
 </div>

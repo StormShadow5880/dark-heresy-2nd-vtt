@@ -8,6 +8,7 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ### Combat talents
 
+- Texts, second pass: the opposed-test card, the healing and rest dialogs and the creator speak in the voice of the setting; formulas sit in folded "numbers" lines.
 - Texts: notifications, action results (Feint, Knock Down, Stun, Spray, Suppressing, jams) and hints in the creator and advancement sheets are shorter and in the voice of the setting; the formulas and tests behind them sit in folded "numbers" lines.
 
 - Vehicle sheet: now in the dossier design (hull, armour, movement, weapons, traits). The Rear armour field showed the side value, fixed. Create Actor lists the types as Acolyte, NPC, Patron, Vehicle.

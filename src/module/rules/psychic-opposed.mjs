@@ -18,11 +18,11 @@ export function psychicOpposedWinner(attacker, defender) {
 }
 
 const REASONS = {
-    'only-success': 'only one test succeeded',
-    degrees: 'more degrees of success',
-    bonus: 'equal degrees, higher characteristic bonus',
-    roll: 'equal degrees and bonus, lower roll',
-    'both-failed': 'both tests failed: no result (the GM may let both roll again)',
-    tie: 'complete tie: the GM decides',
+    'only-success': 'only one of them succeeded',
+    degrees: 'the greater mastery',
+    bonus: 'equal mastery, the stronger will',
+    roll: 'equal in all things, the lower roll wins',
+    'both-failed': 'both failed: nothing happens (the GM may let them try again)',
+    tie: 'a dead heat: the GM judges',
 };
 export const reasonText = (reason) => REASONS[reason] ?? '';

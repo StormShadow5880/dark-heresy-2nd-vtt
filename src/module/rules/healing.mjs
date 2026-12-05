@@ -111,13 +111,13 @@ export function firstAidRangeProblem({ inCombat, self = false, distance, patient
 export function timerStatus({ lastTime, now, hours }) {
     if (lastTime === undefined || lastTime === null || lastTime === '') return { ready: true, remaining: 0, text: '', state: 'none' };
     const last = Number(lastTime);
-    if (!Number.isFinite(last) || !Number.isFinite(Number(now))) return { ready: true, remaining: 0, text: 'timestamp invalid, ignored', state: 'invalid' };
+    if (!Number.isFinite(last) || !Number.isFinite(Number(now))) return { ready: true, remaining: 0, text: 'the record is unreadable, ignored', state: 'invalid' };
     const remaining = Math.max(0, last + hours * HOURS - Number(now));
     if (remaining <= 0) return { ready: true, remaining: 0, text: '', state: 'ready' };
     const h = Math.floor(remaining / HOURS);
     const m = Math.ceil((remaining % HOURS) / 60);
     const text = `${h} h ${m} min`;
-    if (last > Number(now)) return { ready: false, remaining, text: `${text} (world time was set back)`, state: 'rewound' };
+    if (last > Number(now)) return { ready: false, remaining, text: `${text} (the clock was turned back)`, state: 'rewound' };
     return { ready: false, remaining, text, state: 'locked' };
 }
 
@@ -155,9 +155,9 @@ export const invigourateBudget = (pr) => Math.max(0, Math.floor(num(pr)));
  */
 export function validateInvigourate(distribution, pr) {
     const values = Object.values(distribution);
-    if (values.some((v) => !Number.isInteger(v) || v < 0)) return { ok: false, total: 0, error: 'Levels must be whole numbers of 0 or more.' };
+    if (values.some((v) => !Number.isInteger(v) || v < 0)) return { ok: false, total: 0, error: 'Whole numbers only, please.' };
     const total = values.reduce((s, v) => s + v, 0);
-    if (total > invigourateBudget(pr)) return { ok: false, total, error: `${total} levels distributed, but only ${invigourateBudget(pr)} (the psy rating) may be removed in total.` };
+    if (total > invigourateBudget(pr)) return { ok: false, total, error: `${total} levels is too much: the Warp lets you lift only ${invigourateBudget(pr)}.` };
     return { ok: true, total };
 }
 

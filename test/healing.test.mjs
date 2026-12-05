@@ -171,11 +171,11 @@ test('timers: missing, invalid and set-back clock are shown, never silently rele
     assert.equal(ts({ lastTime: undefined, now: 5, hours: 24 }).state, 'none');
     const invalid = ts({ lastTime: 'abc', now: 5, hours: 24 });
     assert.equal(invalid.state, 'invalid');
-    assert.match(invalid.text, /invalid/);
+    assert.match(invalid.text, /unreadable/);
     const rewound = ts({ lastTime: 100000, now: 1000, hours: 24 });
     assert.equal(rewound.state, 'rewound');
     assert.equal(rewound.ready, false);
-    assert.match(rewound.text, /set back/);
+    assert.match(rewound.text, /turned back/);
     const stored = { firstAid: 100000 };
     const rows = timerRows(stored, 1000);
     assert.equal(rows.length, 1);

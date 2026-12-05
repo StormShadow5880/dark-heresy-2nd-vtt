@@ -211,10 +211,10 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         const hwSelected = hwCurrent ? context.hwStage2.entries.find((e) => e.selected) ?? null : null;
         context.hwPreview = hwSelected;
         context.hwStatus = !hwCurrent
-            ? { state: 'none', text: 'Choose a home world type.' }
+            ? { state: 'none', text: 'Where were you born? Choose a type of world.' }
             : hwSelected
-              ? { state: 'done', text: `Home world chosen: ${hwSelected.name}${hwSelected.parent ? ` (${hwSelected.parent})` : ''}.` }
-              : { state: 'half', text: `Home world type chosen: ${hwCurrent.type.name}. Now choose the specific home world below: the general ${hwCurrent.type.name} or one of its ${hwCurrent.variants.length} specific worlds.` };
+              ? { state: 'done', text: `Born on ${hwSelected.name}${hwSelected.parent ? ` (${hwSelected.parent})` : ''}.` }
+              : { state: 'half', text: `A ${hwCurrent.type.name}, then. Now name the world below: the general kind, or one of its ${hwCurrent.variants.length} particular worlds.` };
         context.hwChoices = choicesFor('homeworld');
         context.consequences = state.consequences.map((c) => ({ ...c, derivedText: c.derive === 'kul-lore' ? (() => { const k = kulLoreRanks(characteristicBonus(sim.actor.system.characteristics.intelligence)); return `With your characteristics now: Intelligence Bonus ${characteristicBonus(sim.actor.system.characteristics.intelligence)} → ${k.ranks} rank${k.ranks === 1 ? '' : 's'}${k.capped ? ` (half the bonus is ${k.wanted}, the maximum rank is ${MAX_SKILL_RANK}: the ranks are capped, check with the GM)` : ''}. The final value is calculated when you finish.`; })() : '', canRoll: c.status === 'open' && !!c.formula, resultText: c.result ? `${c.result.formula}: ${c.result.dice.join(' + ')}${c.result.total !== c.result.dice.reduce((a, b) => a + b, 0) ? ` → ${c.result.total}` : ''}` : '' }));
         context.backgrounds = BACKGROUNDS.map((b) => ({
@@ -397,7 +397,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     }
 
     static async #onRestart() {
-        const ok = await DialogV2.confirm({ window: { title: 'Start over' }, content: '<p>Discard the current draft and start again?</p>', rejectClose: false, modal: false });
+        const ok = await DialogV2.confirm({ window: { title: 'Start over' }, content: '<p>Burn this draft and begin anew?</p>', rejectClose: false, modal: false });
         if (!ok) return;
         this.draft = newDraft();
         this.step = 'welcome';
@@ -407,7 +407,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     }
 
     static async #onCancel() {
-        const ok = await DialogV2.confirm({ window: { title: 'Cancel creation' }, content: '<p>Close the wizard? Your draft stays saved and can be continued.</p>', rejectClose: false, modal: false });
+        const ok = await DialogV2.confirm({ window: { title: 'Cancel creation' }, content: '<p>Leave for now? Your draft is kept; you can return to it.</p>', rejectClose: false, modal: false });
         if (!ok) return;
         await game.user.setFlag(SYSTEM_ID, DRAFT_FLAG, this.draft);
         this.close();
@@ -475,7 +475,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     }
 
     static async #onReroll(event, target) {
-        if (this.draft.characteristics.rerollUsed) return ui.notifications.warn('The re-roll has been used already.');
+        if (this.draft.characteristics.rerollUsed) return ui.notifications.warn('The dice have been cast twice already.');
         const { dice } = await this.#rollKey(target.dataset.key);
         rerollCharacteristic(this.draft, target.dataset.key, dice);
         await this.#changed();
@@ -569,14 +569,14 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         try {
             const { actor, missing, warnings } = await finalizeCharacter(this.draft, this.env, createCompendiumResolver());
             await game.user.unsetFlag(SYSTEM_ID, DRAFT_FLAG);
-            if (missing.length) ui.notifications.warn(`Missing in the compendium: ${missing.join(', ')}. Placeholders were created.`);
+            if (missing.length) ui.notifications.warn(`The archives hold no entry for: ${missing.join(', ')}. Placeholders were made.`);
             if (warnings.length) console.warn('Dark Heresy 2e | creator warnings', warnings);
             ui.notifications.info(`${actor.name} steps into the grim darkness.`);
             await this.close();
             actor.sheet.render(true);
         } catch (error) {
             console.error('Dark Heresy 2e | character creation failed', error);
-            ui.notifications.error(`The character could not be created: ${error.message}`);
+            ui.notifications.error(`The acolyte could not be created: ${error.message}`);
         } finally {
             this.busy = false;
         }

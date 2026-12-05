@@ -28,12 +28,12 @@ export async function openRestDialog() {
             <div class="form-group"><label>Time lapse (real seconds per game hour)</label><input type="number" name="secondsPerHour" value="5" min="0.2" step="0.5" /></div>
             <div class="form-group"><label>Who rests</label><div class="form-fields">${actors.map((a) => `<label><input type="checkbox" name="p-${a.id}" ${preset.includes(a) ? 'checked' : ''} /> ${esc(a.name)}</label>`).join(' ')}</div></div>
         </fieldset>
-        <fieldset><legend>Encounters <small>(game master rule)</small></legend>
+        <fieldset><legend>Encounters <small>(house rule)</small></legend>
             <div class="form-group"><label><input type="checkbox" name="encEnabled" /> Random encounters</label></div>
             <div class="form-group"><label>Roll table</label><select name="encTable"><option value="">– none –</option>${tables.map((t) => `<option value="${t.uuid}">${esc(t.name)}</option>`).join('')}</select></div>
             <div class="form-group"><label>Check every (minutes)</label><input type="number" name="encInterval" value="120" min="5" step="5" /></div>
             <div class="form-group"><label>Chance per check (%)</label><input type="number" name="encChance" value="${ENVIRONMENTS.normal.chance}" min="0" max="100" /></div>
-            <p class="notes">The suggested chance per environment is only a starting point, not a rule. A check rolls 1d100 against the chance, a hit draws the table.</p>
+            <p class="notes">The chance is only a suggestion. Each check rolls 1d100; on a hit, the table speaks.</p>
         </fieldset>
         <fieldset><legend>Watches</legend>
             <div class="form-group"><label>Watch length (hours)</label><div class="form-fields"><input type="number" name="watchEach" value="2" min="0.25" step="0.25" />
@@ -41,7 +41,7 @@ export async function openRestDialog() {
             <div class="dh-rest__watches"></div>
             <p class="dh-rest__problems notes"></p>
         </fieldset>
-        <fieldset><legend>Falling asleep on watch <small>(game master rule, not an official Dark Heresy 2 rule)</small></legend>
+        <fieldset><legend>Falling asleep on watch <small>(house rule)</small></legend>
             <div class="form-group"><label>Sleep check</label><select name="sleepMode">${Object.entries(SLEEP_MODES).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></div>
             <div class="form-group"><label>Test</label><select name="sleepChar">${CHARACTERISTICS.map((c) => `<option value="${c}" ${c === 'willpower' ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
             <div class="form-group"><label>Modifier</label><input type="number" name="sleepMod" value="0" step="5" /></div>
@@ -65,7 +65,7 @@ export async function openRestDialog() {
                     <button type="button" data-del="${i}" title="Remove">×</button></div>`,
                       )
                       .join('') + '<button type="button" data-add="1">+ Add a watch</button>'
-                : '<p class="notes">No watch: the whole rest is unguarded (allowed).</p><button type="button" data-add="1">+ Add a watch</button>';
+                : '<p class="notes">No watch: the camp sleeps unguarded.</p><button type="button" data-add="1">+ Add a watch</button>';
             const hours = Number(form.elements.hours.value) || 0;
             const problems = state.watches.length ? analyzeWatches(state.watches, hours).problems : [];
             form.querySelector('.dh-rest__problems').innerHTML = problems.length ? `⚠ ${problems.map(esc).join('<br>⚠ ')}<br><i>An unguarded period is allowed if you want it.</i>` : state.watches.length ? '✓ The watch plan covers the whole rest.' : '';

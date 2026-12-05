@@ -15,7 +15,7 @@
             {{#each rollModifiers as |m|}}<span class="dh-mod"><b>{{m.name}}</b> {{#if m.value}}{{m.value}}{{else}}+0{{/if}}</span>{{/each}}
         </div>
         <div class="dh-verdict {{#if roll.success}}dh-verdict--success{{else}}dh-verdict--fail{{/if}}">{{#if roll.success}}Success{{else}}Failure{{/if}}</div>
-        {{#if roll.success}}<p class="dh-detail-line">Degrees of success: {{roll.ruleDegrees}} <small>(the success itself counts as the first, shown +{{roll.shown}})</small></p>{{/if}}
+        {{#if roll.success}}<details class="dh-target__details"><summary>The numbers</summary><p class="dh-detail-line">Degrees of success: {{roll.ruleDegrees}} (the success itself counts as the first, shown +{{roll.shown}})</p></details>{{/if}}
     {{/if}}
 
     {{#each info as |i|}}<p class="dh-detail-line">{{i}}</p>{{/each}}
@@ -25,7 +25,7 @@
         <section class="dh-target is-done">
             <header class="dh-target__head"><b>{{e.name}}</b>{{#if e.done}}<span class="dh-target__badge">{{e.line}}</span>{{/if}}</header>
             {{#if e.pending}}
-                <p class="dh-detail-line">{{#if e.op.amount}}{{e.op.amount}} {{#if (eq e.op.type "fatigue")}}fatigue level(s){{else}}to heal{{/if}}{{/if}} – waiting for the GM client.</p>
+                <p class="dh-detail-line">{{#if e.op.amount}}{{e.op.amount}} {{#if (eq e.op.type "fatigue")}}fatigue level(s){{else}}to heal{{/if}}{{/if}} – the GM must still apply it.</p>
             {{else if e.done}}
                 <p class="dh-detail-line">{{#if e.criticalLine}}{{e.criticalLine}}{{/if}}{{#if e.woundsLine}}{{#if e.criticalLine}} + {{/if}}{{e.woundsLine}}{{/if}}{{#if e.after}} · {{e.after}}{{/if}}</p>
                 {{#if e.stateLine}}<p class="dh-detail-line"><small>{{e.stateLine}}</small></p>{{/if}}
@@ -43,6 +43,6 @@
         <footer class="dh-card__foot dh-card__foot--center dh-healing__buttons">
             <button type="button" class="dh-btn dh-healing__apply"><i class="fa-solid fa-hand-holding-medical"></i><span>Apply now</span></button>
         </footer>
-        <p class="dh-detail-line dh-healing__text">Waiting for the GM client to apply the healing.</p>
+        <p class="dh-detail-line dh-healing__text">The GM will see to the wounds shortly.</p>
     {{/if}}
 </div>

@@ -103,7 +103,7 @@ async function timerAllows(actor, key, hours, what) {
     return DialogV2.confirm({
         classes: ['dh-ui', 'dh-dialog'],
         window: { title: 'Time limit' },
-        content: `<p>${esc(actor.name)}: ${esc(what)} is still locked${status.ready ? '' : ` (${esc(status.text)})`}.${unreliable ? ` ${esc(MISSING_TIME)}` : ''}</p><p>Continue anyway? The stored time is not changed by this question.</p>`,
+        content: `<p>${esc(actor.name)}: ${esc(what)} is still locked${status.ready ? '' : ` (${esc(status.text)})`}.${unreliable ? ` ${esc(MISSING_TIME)}` : ''}</p><p>Do it anyway?</p>`,
         rejectClose: false,
         modal: false,
     }).then((r) => r === true);
@@ -182,7 +182,7 @@ async function resolveCard(messageId, userId) {
         if (entry.state !== 'pending') continue;
         const actor = await actorOf(entry.uuid);
         if (!actor) {
-            Object.assign(entry, { state: 'skipped', reason: 'The character does not exist any more.' });
+            Object.assign(entry, { state: 'skipped', reason: 'This soul is no longer among the living records.' });
             continue;
         }
         if (!user?.isGM && !actor.testUserPermission(user, 'OWNER') && card.kind !== 'firstAid' && !healer?.isOwner) {
@@ -304,9 +304,9 @@ export async function startFirstAid(healer, { self = false } = {}) {
         classes: ['dh-ui', 'dh-dialog'],
         window: { title: 'First Aid' },
         content: `<p><b>${esc(healer.name)}</b> treats <b>${esc(patient.name)}</b> (${esc(STATE_LABELS[injury.state])}${injury.critical ? `, ${injury.critical} critical` : ''}).</p>
-            <p>Medicae ${base}, rule modifier ${mods.total >= 0 ? '+' : ''}${mods.total}.</p>
+            <details><summary>The numbers</summary><p>Medicae ${base}, modifier ${mods.total >= 0 ? '+' : ''}${mods.total}.</p></details>
             <div class="form-group"><label>Other modifier</label><input type="number" name="extra" value="0" step="10" /></div>
-            <p class="notes">Extended Care (rest and care over days) is done in the "24 h rest" dialog of the GM. ${esc(HARDY_NOTE)}</p>`,
+            <p class="notes">Long care over days is the GM\'s business, in the "24 h rest" dialog. ${esc(HARDY_NOTE)}</p>`,
         ok: { label: 'Roll', callback: (ev, button) => Number(new foundry.applications.ux.FormDataExtended(button.form).object.extra) || 0 },
         rejectClose: false,
         modal: false,
@@ -329,8 +329,8 @@ export async function startFirstAid(healer, { self = false } = {}) {
     };
     const lock = firstAidStartsLock({ mode: firstAidLockMode(), success: check.success });
     const info = [`${STATE_LABELS[injury.state]}${injury.critical ? ` (${injury.critical} critical)` : ''} before treatment.`];
-    if (check.success) info.push(`Healing: Intelligence Bonus ${intelligenceBonus} + ${check.ruleDos} degree${check.ruleDos > 1 ? 's' : ''} = ${amount}. Critical damage is healed first.`);
-    else info.push('The treatment failed, nothing is healed.');
+    if (check.success) info.push(`The wounds close: ${amount} healed, the worst first.`);
+    else info.push('The treatment fails. The wounds stay open.');
     info.push(lock ? `The patient cannot be treated again for ${FIRST_AID_HOURS} hours.` : `No lock: only a successful treatment starts the ${FIRST_AID_HOURS} h limit.`);
     info.push(HARDY_NOTE);
     await createAndApply({
@@ -363,7 +363,7 @@ export async function startFateHeal(actor) {
     const ok = await DialogV2.confirm({
         classes: ['dh-ui', 'dh-dialog'],
         window: { title: 'Fate: Heal' },
-        content: `<p>Spend <b>one</b> Fate Point of ${esc(actor.name)} (${fate} left) and heal 1d5 wounds?</p><p class="notes">Fate heals normal damage only, never critical damage.</p>`,
+        content: `<p>Burn <b>one</b> Fate Point of ${esc(actor.name)} (${fate} left) to mend 1d5 wounds?</p><p class="notes">Fate mends ordinary wounds only, never the deep ones.</p>`,
         rejectClose: false,
         modal: false,
     });
@@ -465,7 +465,7 @@ async function invigourateCard(psyker, pr) {
     const dist = await DialogV2.prompt({
         classes: ['dh-ui', 'dh-dialog'],
         window: { title: 'Invigourate' },
-        content: `<p>Remove up to <b>${budget}</b> fatigue level${budget > 1 ? 's' : ''} <b>in total</b> (the Psy Rating). No wounds are healed.</p>${rows}`,
+        content: `<p>Lift up to <b>${budget}</b> level${budget > 1 ? 's' : ''} of fatigue <b>in total</b> from your allies. No wounds are mended.</p>${rows}`,
         ok: {
             label: 'Apply',
             callback: (ev, button) => {
@@ -535,9 +535,9 @@ export async function finishRest() {
         classes: ['dh-ui', 'dh-dialog'],
         window: { title: '24 hours of rest', resizable: true },
         position: { width: 760 },
-        content: `<p>Choose who rested for 24 hours and how. Without a confirmed rest nothing is healed; a confirmed rest also removes all fatigue.</p>
+        content: `<p>Who lay down to rest for a full day? Without true rest nothing heals; with it, all fatigue is gone.</p>
             <table class="wtable wtable--full"><thead><tr><th></th><th>Character</th><th>Rest</th><th>Natural healing</th><th>Extended Care</th><th>Critical</th></tr></thead><tbody>${rows}</tbody></table>
-            <p class="notes">The amounts of natural healing (p. 244) and of Extended Care (p. 109, with healer, assistants and consecutive days) are entered by the GM: they are not part of the system data. ${esc(HARDY_NOTE)}</p>
+            <p class="notes">The GM enters how much each body mends: the system does not decide that. ${esc(HARDY_NOTE)}</p>
             <div class="form-group"><label><input type="checkbox" name="reset" /> also reset the First Aid / power timers of the chosen characters</label></div>`,
         ok: { label: 'Finish the rest', callback: (ev, button) => new foundry.applications.ux.FormDataExtended(button.form).object },
         rejectClose: false,
@@ -550,7 +550,7 @@ export async function finishRest() {
         if (!data[`on-${a.id}`]) continue;
         const rest = data[`rest-${a.id}`];
         if (rest === 'none') {
-            info.push(`${a.name}: no rest confirmed, nothing healed.`);
+            info.push(`${a.name}: no true rest, no healing.`);
             continue;
         }
         let nat = Math.max(0, Math.floor(Number(data[`nat-${a.id}`]) || 0));
@@ -559,9 +559,9 @@ export async function finishRest() {
         if (inj.state === 'critical' && data[`tgh-${a.id}`]) {
             const check = await a.rollCharacteristicCheck('toughness');
             if (!check?.success) {
-                info.push(`${a.name}: Toughness test failed (${check?.roll?.total}), no natural healing of the critical damage.`);
+                info.push(`${a.name}: the body refuses to knit (Toughness ${check?.roll?.total}). The deep wounds remain.`);
                 nat = 0;
-            } else info.push(`${a.name}: Toughness test passed (${check.roll.total}).`);
+            } else info.push(`${a.name}: the body endures (Toughness ${check.roll.total}).`);
         }
         if (data.reset) await a.setFlag(SYSTEM_ID, 'healingTimers', {});
         // 24 hours of rest: all fatigue is gone (6 hours of complete rest are enough)

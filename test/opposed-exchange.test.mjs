@@ -115,7 +115,7 @@ test('view: status, winner, consequence, details, narrow data', () => {
     assert.equal(v.consequenceText, 'The power takes effect.');
     assert.equal(v.sides[0].winner, true);
     assert.ok(v.details.some((d) => /Rule:/.test(d)));
-    assert.equal(X.exchangeView(make()).statusText, 'Waiting for a roll');
+    assert.equal(X.exchangeView(make()).statusText, 'The dice are waiting');
     assert.equal(X.exchangeView(X.applyGm(play(90, 80), 'void')).result.void, true);
 });
 test('applied consequence is stored once', () => {

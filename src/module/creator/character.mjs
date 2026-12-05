@@ -349,9 +349,9 @@ export function computeCharacter(draft, env) {
             const roll = Number(draft.corruptionRoll);
             out.corruption += Number.isInteger(roll) && roll >= 1 ? roll + 3 : 0;
             out.corruptionPending = !(Number.isInteger(roll) && roll >= 1);
-            out.warnings.push('Rogue psyker: not sanctioned, gains 1d10+3 corruption points.');
+            out.warnings.push('A rogue psyker, unsanctioned: the Warp leaves its mark (1d10+3 corruption).');
         }
-        if ((out.characteristics.willpower ?? 0) < 40) out.warnings.push('The Psyker elite advance asks for Willpower 40 (GM guidance at character creation).');
+        if ((out.characteristics.willpower ?? 0) < 40) out.warnings.push('The Psyker path asks for Willpower 40 (the GM\'s guidance at creation).');
     }
 
     /* ----- wounds, fate, divination ------------------------------------ */
@@ -567,12 +567,12 @@ export function stepBlockers(state, draft) {
         welcome: [],
         homeworld: [...(state.homeWorld ? [] : ['Choose a home world.']), ...open('homeworld')],
         characteristics,
-        background: [...(state.background ? [] : ['Choose a background.']), ...(state.background && !state.choices.find((c) => c.id === 'bg-apt')?.resolved ? ['Choose the background aptitude (selection above the cards).'] : [])],
+        background: [...(state.background ? [] : ['Choose a background: what did you do before?']), ...(state.background && !state.choices.find((c) => c.id === 'bg-apt')?.resolved ? ['Choose the background aptitude of your past (above the cards).'] : [])],
         role: [...(state.role ? [] : ['Choose a role.']), ...open('role')],
         aptitudes: [...(state.background ? [] : needBg), ...(state.role ? [] : ['Choose a role first.']), ...open('aptitudes')],
         skills: [...needBg, ...open('skills')],
         vitals,
-        elite: state.corruptionPending ? ['Roll the corruption of the rogue psyker (1d10).'] : [],
+        elite: state.corruptionPending ? ['Roll the rogue psyker\'s corruption (1d10).'] : [],
         xp: [],
         equipment: [...needBg, ...open('equipment')],
         biography: String(draft.biography?.name ?? '').trim() ? [] : ['Enter a character name.'],

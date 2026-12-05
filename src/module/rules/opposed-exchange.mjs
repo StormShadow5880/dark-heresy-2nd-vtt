@@ -60,13 +60,13 @@ export const validRoll = (ex, side) => [...ex.sides[side].rolls].reverse().find(
 
 /** Result of the comparison by the rule variant stored in the exchange */
 export function evaluate(ex) {
-    if (ex.gm?.decision === 'winner') return { winner: ex.gm.winner, reason: 'gm', decidedBy: 'The GM decided.' };
+    if (ex.gm?.decision === 'winner') return { winner: ex.gm.winner, reason: 'gm', decidedBy: 'The GM has ruled.' };
     const a = validRoll(ex, 'initiator');
     const d = validRoll(ex, 'opponent');
     if (!a || !d) return { winner: null, reason: null };
     if (ex.variant === 'action') {
         const win = a.success && !(d.success && d.dos >= a.dos);
-        return { winner: win ? 'initiator' : 'opponent', reason: 'action', decidedBy: win ? 'The test succeeded and was not matched.' : a.success ? 'The opponent succeeded with at least as many degrees.' : 'The test failed.' };
+        return { winner: win ? 'initiator' : 'opponent', reason: 'action', decidedBy: win ? 'The deed succeeded and nobody matched it.' : a.success ? 'The opponent matched it, and the tie goes to them.' : 'The deed failed.' };
     }
     const v = psychicOpposedWinner(
         { success: a.success, degrees: a.ruleDos, bonus: ex.sides.initiator.bonus, roll: a.total },
@@ -107,25 +107,25 @@ export function gmOptions(ex) {
  * @param {{action:'roll'|'fate'|'confirm'|'gm'|'applied'|'timeout', side?:string, user:{id:string,isGM:boolean}, ownerIds?:{initiator:string[],opponent:string[]}, fate?:number, decision?:string}} q
  */
 export function can(ex, { action, side, user, ownerIds = {}, fate = 0, decision } = {}) {
-    if (!ex || !user) return { ok: false, reason: 'No exchange.' };
+    if (!ex || !user) return { ok: false, reason: 'This contest is gone.' };
     const status = statusOf(ex);
     const mine = (s) => !!user.isGM || (ownerIds[s] ?? []).includes(user.id);
     if (action === 'gm') {
-        if (!user.isGM) return { ok: false, reason: 'Only a GM can decide.' };
-        return gmOptions(ex).some((o) => o.id === decision) ? { ok: true } : { ok: false, reason: 'This decision is not possible now.' };
+        if (!user.isGM) return { ok: false, reason: 'Only the GM rules here.' };
+        return gmOptions(ex).some((o) => o.id === decision) ? { ok: true } : { ok: false, reason: 'That ruling is not possible now.' };
     }
-    if (action === 'applied') return mine('initiator') ? { ok: true } : { ok: false, reason: 'Not allowed.' };
+    if (action === 'applied') return mine('initiator') ? { ok: true } : { ok: false, reason: 'Not yours to do.' };
     if (action === 'timeout') return { ok: true };
     if (!SIDES.includes(side)) return { ok: false, reason: 'Unknown side.' };
-    if (!mine(side)) return { ok: false, reason: 'You may not act for this character.' };
-    if (['done', 'void', 'awaiting-gm'].includes(status)) return { ok: false, reason: 'The test is finished.' };
+    if (!mine(side)) return { ok: false, reason: 'That is not your character.' };
+    if (['done', 'void', 'awaiting-gm'].includes(status)) return { ok: false, reason: 'The contest is over.' };
     const step = nextStep(ex);
     const s = ex.sides[side];
-    if (action === 'roll') return step?.side === side && step.what === 'roll' ? { ok: true } : { ok: false, reason: 'This side cannot roll now.' };
-    if (!validRoll(ex, side) || s.confirmed) return { ok: false, reason: 'Nothing to decide for this side.' };
+    if (action === 'roll') return step?.side === side && step.what === 'roll' ? { ok: true } : { ok: false, reason: 'It is not this side\'s turn to roll.' };
+    if (!validRoll(ex, side) || s.confirmed) return { ok: false, reason: 'Nothing left to decide here.' };
     if (action === 'confirm') return { ok: true };
     if (action === 'fate') {
-        if (s.preset) return { ok: false, reason: 'This roll was made by the action itself (use its own re-roll).' };
+        if (s.preset) return { ok: false, reason: 'That roll belongs to the action itself: use its own re-roll.' };
         return fate >= 1 ? { ok: true } : { ok: false, reason: 'The Emperor\'s favour is spent: no Fate Point left.' };
     }
     return { ok: false, reason: 'Unknown action.' };
@@ -171,7 +171,7 @@ export function timeoutStep(ex, now) {
     return now - ex.updatedAt >= limit ? step : null;
 }
 
-const STATUS_TEXT = { 'awaiting-roll': 'Waiting for a roll', 'awaiting-decision': 'Waiting for a decision', 'awaiting-gm': 'Tie: the GM decides', done: 'Done', void: 'No result' };
+const STATUS_TEXT = { 'awaiting-roll': 'The dice are waiting', 'awaiting-decision': 'Awaiting the verdict', 'awaiting-gm': 'A dead heat: the GM judges', done: 'Settled', void: 'No result' };
 const degrees = (n) => `${n} degree${n === 1 ? '' : 's'}`;
 
 export function rollText(r) {
@@ -195,7 +195,7 @@ export function exchangeView(ex) {
             target: s.target,
             bonus: s.bonus,
             valid: valid && { ...valid, text: rollText(valid), cls: valid.success ? 'is-success' : 'is-fail' },
-            earlier: s.rolls.filter((r) => r !== valid).map((r) => ({ ...r, text: `${r.total} vs ${r.target} – ${rollText(r)}`, cause: r.source === 'fate' ? 'Fate re-roll' : '', old: r.round < ex.round ? 'earlier round' : 'replaced' })),
+            earlier: s.rolls.filter((r) => r !== valid).map((r) => ({ ...r, text: `${r.total} vs ${r.target} – ${rollText(r)}`, cause: r.source === 'fate' ? 'Fate burned for a re-roll' : '', old: r.round < ex.round ? 'earlier round' : 'replaced' })),
             confirmed: s.confirmed,
             canRoll: !final && status !== 'awaiting-gm' && step?.side === key && step.what === 'roll',
             canDecide: !final && status === 'awaiting-decision' && !!valid && !s.confirmed,
@@ -220,7 +220,7 @@ export function exchangeView(ex) {
         details: [
             ...SIDES.flatMap((k) => ex.sides[k].modifiers.map((m) => `${ex.sides[k].name}: ${m}`)),
             ...SIDES.map((k) => `${ex.sides[k].name}: ${ex.sides[k].label} ${ex.sides[k].target}, characteristic bonus ${ex.sides[k].bonus}`),
-            ...(ev.decidedBy && status !== 'awaiting-roll' && status !== 'awaiting-decision' ? [`Decided by: ${ev.decidedBy}`] : []),
+            ...(ev.decidedBy && status !== 'awaiting-roll' && status !== 'awaiting-decision' ? [`Verdict: ${ev.decidedBy}`] : []),
             `Rule: ${VARIANT_TEXT[ex.variant]}`,
         ],
     };
