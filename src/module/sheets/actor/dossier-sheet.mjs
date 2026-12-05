@@ -576,7 +576,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
     static async #onReloadWeapon(event, target) {
         const item = this.actor.items.get(target.dataset.itemId);
         if (!item?.usesAmmo) return;
-        if (!(item.system.clip?.max ?? 0)) return ui.notifications.warn(`${item.name} has no magazine size set.`);
+        if (!(item.system.clip?.max ?? 0)) return ui.notifications.warn(`${item.name} has no magazine size yet.`);
         await reloadWeapon(this.actor, item);
     }
 
@@ -722,7 +722,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         const name = target.dataset.table;
         const pack = game.packs.get(`${SYSTEM_ID}.tables`);
         const entry = pack?.index.find((e) => e.name === name) ?? (await pack?.getIndex())?.find((e) => e.name === name);
-        if (!entry) return ui.notifications.warn(`Table "${name}" not found.`);
+        if (!entry) return ui.notifications.warn(`Table "${name}" could not be found.`);
         const table = await pack.getDocument(entry._id);
         await table.draw();
     }

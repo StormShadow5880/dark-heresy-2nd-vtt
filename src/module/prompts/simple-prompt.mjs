@@ -91,8 +91,8 @@ export async function prepareSimpleRoll(simpleSkillData) {
                         modifier: Number(rollData.modifiers['modifier'] || 0) + originSum,
                     });
                     if (outcome === 'handled') {
-                        if (plan.fate) ui.notifications.info('No Fate Point was spent: the GM resolves this test.');
-                        if (picked && choice && picked !== choice.default) ui.notifications.info('The alternative characteristic is not used: the GM resolves this relationship test with the standard value.');
+                        if (plan.fate) ui.notifications.info('No Fate Point was spent: this one is the GM\'s to judge.');
+                        if (picked && choice && picked !== choice.default) ui.notifications.info('The alternative is not used: the GM judges this with the usual value.');
                         return;
                     }
                 }

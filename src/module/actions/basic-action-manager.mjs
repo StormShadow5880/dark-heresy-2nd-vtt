@@ -79,7 +79,7 @@ export class BasicActionManager {
             content: '<p>Are you sure you would like to refund ammo, fate, etc for this action?</p>',
             yes: async () => {
                 await actionData.refundResources();
-                ui.notifications.info(`Resources returned to the stores.`);
+                ui.notifications.info(`Returned to the stores.`);
             },
         });
     }
@@ -96,7 +96,7 @@ export class BasicActionManager {
         }
 
         if (actionData.rollData?.sourceActor?.system?.fate?.value <= 0) {
-            ui.notifications.warn(`No Fate Points left to burn.`);
+            ui.notifications.warn(`No Fate Point left to burn.`);
             return;
         }
 
@@ -151,7 +151,7 @@ export class BasicActionManager {
             }
         }
         if (!targetActor) {
-            ui.notifications.warn(`Cannot determine target actor to assign hit.`);
+            ui.notifications.warn(`The hit finds no one to strike.`);
             return;
         }
 
@@ -173,12 +173,12 @@ export class BasicActionManager {
 
         const actor = (await fromUuid(uuid)).actor;
         if (!actor) {
-            ui.notifications.warn(`Cannot determine actor to assign hit.`);
+            ui.notifications.warn(`The hit finds no one to strike.`);
             return;
         }
         for(const field of [damage, penetration, fatigue]) {
             if(field && !Number.isInteger(field)) {
-                ui.notifications.warn(`Unable to determine damage/penetration/fatigue to assign.`);
+                ui.notifications.warn(`The blow carries no damage.`);
                 return;
             }
         }

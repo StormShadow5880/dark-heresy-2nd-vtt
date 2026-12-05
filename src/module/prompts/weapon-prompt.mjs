@@ -71,8 +71,8 @@ export class WeaponAttackDialog extends DHPromptApplication {
         if (this.data.secondAttack) {
             const stored = this.data.secondAttack;
             const check = checkPending(actor, stored);
-            if (!check.ok) return ui.notifications.warn(`The second attack is not possible any more: ${check.reasons.join('; ')}.`);
-            if (!(await claimPending(actor, stored.id))) return ui.notifications.warn('The moment has passed: that second strike is gone.');
+            if (!check.ok) return ui.notifications.warn(`The second blow is no longer possible: ${check.reasons.join('; ')}.`);
+            if (!(await claimPending(actor, stored.id))) return ui.notifications.warn('The moment has passed: that second blow is gone.');
             await this.data.finalize();
             await this.weaponAttackData.performActionAndSendToChat();
             await this.close();
@@ -90,7 +90,7 @@ export class WeaponAttackDialog extends DHPromptApplication {
             attackPrimary: () => this.weaponAttackData.performActionAndSendToChat(),
             deferSecond: async () => {
                 await storePending(actor, { firstWeaponId, weaponId: secondary.weaponId, action: secondary.action, plan });
-                ui.notifications.info('Two-Weapon Attack: the second attack is ready in the Combat tab.');
+                ui.notifications.info('Two weapons, two blows: the second one waits in the Combat tab.');
             },
         });
         if (!result.ok) return;

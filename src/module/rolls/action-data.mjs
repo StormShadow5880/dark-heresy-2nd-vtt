@@ -37,7 +37,7 @@ export class ActionData {
     async checkForPerils() {
         // Psychic Phenomena do not depend on the success of the test (rules/psychic-targeting.mjs)
         if (this.rollData.power && phenomenaTriggered({ available: this.rollData.availableRating(), pr: this.rollData.pr, rollTotal: this.rollData.roll.total })) {
-            this.addEffect('Psychic Phenomena', 'The warp convulses with energy!');
+            this.addEffect('Psychic Phenomena', 'The Warp convulses!');
         }
     }
 
@@ -94,14 +94,14 @@ export class ActionData {
 
         if (this.rollData.isFeint) {
             if(!this.rollData.success) {
-                this.addEffect('Feint', `The character fails to feint against the target!`);
+                this.addEffect('Feint', `The feint fails: the foe is not fooled.`);
             } else {
                 if (this.rollData.targetActor) {
-                    this.addEffect('Feint', `The next melee Standard Attack action against that same target during this turn cannot be Evaded!`);
+                    this.addEffect('Feint', `The foe is fooled: your next melee blow against them this turn cannot be evaded.`);
                     // optional melee rules: the WON Feint is recorded for exactly this target and turn (never assumed, never without a combat)
                     if (meleeRulesMode() === 'opposed') await recordFeint(this.rollData.sourceActor, this.rollData.targetActor);
                 } else {
-                    this.addEffect('Feint', `Compare to targets Weapon Skill check. If the character wins, his next melee Standard Attack action against that same target during this turn cannot be Evaded.`);
+                    this.addEffect('Feint', `Fooled, if the foe\'s Weapon Skill loses to yours: then your next melee blow this turn cannot be evaded.`);
                 }
             }
         }
@@ -111,19 +111,19 @@ export class ActionData {
                 const opposedDegrees = getOpposedDegrees(this.rollData.ruleDos, this.rollData.ruleDof, this.rollData.opposedRuleDos, this.rollData.opposedRuleDof);
                 if(opposedDegrees >= 2) {
                     const strengthBonus = this.rollData.sourceActor?.characteristics?.strength?.bonus ?? 0;
-                    this.addEffect('Knock Down', `The target is knocked Prone and must use a Stand action in his turn to regain his feet! The impact deals [[1d5-3+${strengthBonus}]] (min 0) damage and one level of fatigue to the target!`);
+                    this.addEffect('Knock Down', `The foe crashes to the ground, winded and hurt. Getting up costs a Stand action.`, `Impact [[1d5-3+${strengthBonus}]] damage (at least 0) and one level of fatigue.`);
                 } else if (opposedDegrees > 0) {
-                    this.addEffect('Knock Down', `The target is knocked Prone and must use a Stand action in his turn to regain his feet!`);
+                    this.addEffect('Knock Down', `The foe is thrown to the ground. Getting up costs a Stand action.`);
                 } else if (opposedDegrees > -2) {
-                    this.addEffect('Knock Down', `The character fails to knock down the target!`);
+                    this.addEffect('Knock Down', `The foe holds their ground.`);
                 } else {
-                    this.addEffect('Knock Down', `The character fails to knock down the target and in the failure knocks themselves prone instead!`);
+                    this.addEffect('Knock Down', `The charge backfires: you are the one on the ground.`);
                 }
             } else {
                 if(this.rollData.success) {
-                    this.addEffect('Knock Down', `Compare to targets Strength check. If the attacker wins, the target is knocked Prone and must use a Stand action in his turn to regain his feet. If the attacker succeeds by two or more degrees of success, he can choose to inflict 1d5–3+SB Impact damage and one level of Fatigue on the target. If the target wins the test, he keeps his footing. If the target wins by two or more degrees of success, the attacker is knocked Prone instead.`);
+                    this.addEffect('Knock Down', `Strength against Strength: if you win, the foe goes down.`, `Win by two or more degrees: optionally 1d5–3+SB Impact damage and one level of Fatigue. If the foe wins they keep their feet; by two or more degrees you fall instead.`);
                 } else {
-                    this.addEffect('Knock Down', `The character fails to knock down the target!`);
+                    this.addEffect('Knock Down', `The foe holds their ground.`);
                 }
             }
         }
@@ -145,7 +145,7 @@ export class ActionData {
 
             // All Out Attack
             if(this.rollData.action === 'All Out Attack') {
-                this.addEffect('All Out Attack', 'The character cannot attempt Evasion reactions until the beginning of his next turn.');
+                this.addEffect('All Out Attack', 'No evading until your next turn: all in, no turning back.');
             }
 
             // Stun Action
@@ -158,14 +158,14 @@ export class ActionData {
                     const defense = this.rollData.targetActor.system.armour.head.total;
                     if(stunRoll.total >= defense) {
                         this.rollData.success = true;
-                        this.addEffect('Stun Attack', `Stun roll of ${stunRoll.total} vs ${defense}. Target is stunned for ${stunRoll.total - defense} rounds and gains 1 level of fatigue.`);
+                        this.addEffect('Stun Attack', `The foe reels, stunned for ${stunRoll.total - defense} round(s) and weary.`, `Stun roll ${stunRoll.total} vs ${defense}: stunned for the difference, one level of fatigue.`);
                     } else {
                         this.rollData.success = false;
-                        this.addEffect('Stun Attack', `Stun roll of ${stunRoll.total} vs ${defense}. The attack fails to stun the target!`);
+                        this.addEffect('Stun Attack', `The blow glances off: the foe shakes it off.`, `Stun roll ${stunRoll.total} vs ${defense}.`);
                     }
                 } else {
                     this.rollData.success = true;
-                    this.addEffect('Stun Attack', `Stun roll of ${stunRoll.total}. Compare to the target’s total of his Toughness bonus +1 per Armour point protecting his head. If the attacker’s roll is equal to or higher than this value, the target is Stunned for a number of rounds equal to the difference between the two values and gains one level of Fatigue.`);
+                    this.addEffect('Stun Attack', `Stun roll ${stunRoll.total}: a hard knock to the head.`, `Compare with the foe\'s Toughness bonus plus head armour. Equal or higher: stunned for the difference in rounds, one level of fatigue.`);
                 }
                 return;
             }
@@ -176,7 +176,7 @@ export class ActionData {
                 this.rollData.ruleDos = 1;
                 this.rollData.dof = 0;
                 this.rollData.ruleDof = 0;
-                this.addEffect('Spray', 'Everyone in 30 degree arc must pass an agility test or be hit.')
+                this.addEffect('Spray', 'A storm of fire sweeps the cone: anyone in it must dodge or be hit.', 'Everyone in the 30 degree arc must pass an Agility test or be hit.')
             }
 
             if (actionItem.isMelee) {
@@ -191,9 +191,9 @@ export class ActionData {
             } else if (actionItem.isRanged) {
                 // Suppressing Fire
                 if (this.rollData.action === 'Suppressing Fire - Semi') {
-                    this.addEffect('Suppressing', 'All targets within a 30 degree arc must pass a Difficult (-10) Pinning test for become Pinned.')
+                    this.addEffect('Suppressing', 'Heads down! Everyone in the cone must keep their nerve or be pinned.', 'Difficult (-10) Pinning test, 30 degree arc.')
                 } else if (this.rollData.action === 'Suppressing Fire - Full') {
-                    this.addEffect('Suppressing', 'All targets within a 45 degree arc must pass a Hard (-20) Pinning test for become Pinned.')
+                    this.addEffect('Suppressing', 'A wall of lead: everyone in the cone must keep their nerve or be pinned.', 'Hard (-20) Pinning test, 45 degree arc.')
                 }
 
                 const rollTotal = this.rollData.roll.total;
@@ -271,7 +271,7 @@ export class ActionData {
             this.rollData.ruleDof = toRuleDegrees(this.rollData.dof);
 
             if(this.rollData.isThrown) {
-                this.addEffect('Deviation', `The attack deviates [[ 1d5 ]]m off course to the ${scatterDirection()}!`);
+                this.addEffect('Deviation', `The shot strays [[ 1d5 ]]m off course, ${scatterDirection()}.`);
             }
 
             if (this.rollData.roll.total === 100) {
@@ -318,16 +318,16 @@ export class ActionData {
         for (const effect of this.effects) {
             switch(effect){
                 case 'auto-failure':
-                    this.addEffect('Auto Failure', `The roll resulted in an automatic failure!`);
+                    this.addEffect('Auto Failure', `Fate turns its face away: automatic failure.`);
                     break;
                 case 'blademaster':
-                    this.addEffect('Blademaster', `Original roll of ${this.rollData.previousRolls[0].total} rerolled.`);
+                    this.addEffect('Blademaster', `A second chance: the first roll (${this.rollData.previousRolls[0].total}) is thrown away.`);
                     break;
                 case 'overheat':
-                    this.addEffect('Overheats', `The weapon overheats forcing it to be dropped on the ground!`);
+                    this.addEffect('Overheats', `The weapon overheats and is flung from your hand!`);
                     break;
                 case 'jam':
-                    this.addEffect('Jam', `The weapon jams!`);
+                    this.addEffect('Jam', `The weapon jams. The Machine Spirit sulks.`);
                     break;
             }
         }

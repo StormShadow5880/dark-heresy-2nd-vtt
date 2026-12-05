@@ -70,7 +70,7 @@
 
         {{!-- 2 home world --}}
         {{#if at.homeworld}}
-            <p class="hint">The home world decides which characteristics are rolled with advantage or disadvantage, your fate, wounds and first aptitude. Unusual combinations are allowed.</p>
+            <p class="hint">Where you were born shapes what you are: your strengths and weaknesses, your fate, your wounds. Odd combinations are allowed.</p>
             {{#each hwChoices as |c|}}
                 <div class="field"><label>{{c.label}}</label>
                     <select name="c.{{c.id}}"><option value="">– choose –</option>{{#each c.options as |o|}}<option value="{{o.value}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
@@ -191,7 +191,7 @@
 
         {{!-- 4 background --}}
         {{#if at.background}}
-            <p class="hint">The background grants five skills, talents, equipment, a bonus and an aptitude of your choice.</p>
+            <p class="hint">What you did before the Inquisition found you: five skills, talents, gear, a bonus and an aptitude of your choice.</p>
             {{#if bgChoice}}
                 <div class="field warnbox"><label>Background aptitude</label>
                     <select name="c.bg-apt"><option value="">– choose –</option>{{#each bgChoice.options as |o|}}<option value="{{o.value}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
@@ -240,7 +240,7 @@
 
         {{!-- 6 aptitudes and bonuses --}}
         {{#if at.aptitudes}}
-            <p class="hint">Aptitudes come from General, your home world, background and role. A duplicate gives no extra advantage: choose a replacement aptitude. The same prices are used here and in the Advancement tab.</p>
+            <p class="hint">Aptitudes come from your past and your calling. A repeated one is worth nothing: pick another instead.</p>
             <div class="chips">{{#each state.aptitudes as |a|}}<span class="chip {{#if a.replacement}}is-replaced{{/if}}" data-tooltip="{{a.source}}{{#if a.replacement}} - replaces {{a.original}}{{/if}}">{{a.name}} <small>{{a.source}}</small></span>{{/each}}</div>
             {{#each aptitudeChoices as |c|}}
                 <div class="field warnbox"><label>{{c.label}}</label>
@@ -258,7 +258,7 @@
 
         {{!-- 7 skills and talents --}}
         {{#if at.skills}}
-            <p class="hint">Starting skills are granted at rank Known without XP. A skill granted twice gains one more rank.</p>
+            <p class="hint">Your starting skills are Known, free of charge. Granted twice, a skill rises one more rank.</p>
             {{#each skillChoices as |c|}}
                 <div class="field"><label>{{c.label}}</label>
                     <select name="c.{{c.id}}"><option value="">– choose –</option>{{#each c.options as |o|}}<option value="{{o.value}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
@@ -304,7 +304,7 @@
                     {{else}}<p class="warn">Without the Adeptus Astra Telepathica background the psyker is <b>not sanctioned</b> (rogue psyker) and gains 1d10+3 corruption points.</p>
                         {{#if elite.corruptionPending}}<button type="button" class="btn" data-action="rollVital" data-what="corruption"><i class="fa-solid fa-dice-d10"></i> Roll 1d10 corruption</button>
                         {{else}}<p>Corruption: <b>{{elite.corruption}}</b></p>{{/if}}{{/if}}
-                    <p class="hint">Psychic powers are bought on the Psychic / Advancement tabs of the finished character. Having the Psyker aptitude alone does not allow psychic powers.</p>
+                    <p class="hint">Psychic powers come later, bought on the finished character. The Psyker aptitude alone does not open that door.</p>
                 </div>
             {{else}}
                 <div class="panel"><p>No elite advance at character creation for this role. Elite advances can be bought later on the Advancement tab.</p></div>
@@ -340,7 +340,7 @@
 
         {{!-- 11 equipment --}}
         {{#if at.equipment}}
-            <p class="hint">Starting equipment of your background. Items are taken from the system compendia; anything the compendium does not contain is listed when you finalize.</p>
+            <p class="hint">The kit of your background. Anything the compendia lack is listed when you finish.</p>
             {{#each equipmentChoices as |c|}}
                 <div class="field"><label>{{c.label}}</label>
                     <select name="c.{{c.id}}"><option value="">– choose –</option>{{#each c.options as |o|}}<option value="{{o.value}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
@@ -373,7 +373,7 @@
                 <ul class="checklist">{{#each review.checklist as |c|}}<li class="{{#if c.done}}ok{{else}}warn{{/if}}"><i class="fa-solid {{#if c.done}}fa-check{{else}}fa-xmark{{/if}}"></i> {{c.label}}{{#if c.optional}} <small>(optional)</small>{{/if}}</li>{{/each}}</ul>
                 {{#each review.warnings as |w|}}<p class="note"><i class="fa-solid fa-triangle-exclamation"></i> {{w}}</p>{{/each}}
                 {{> consequences}}
-                <p class="hint">Finalizing creates the acolyte with all items in one step. If anything fails, nothing is created.</p>
+                <p class="hint">Finishing creates your acolyte with all their kit in one go. If anything fails, nothing is created.</p>
                 <button type="button" class="btn btn--primary" data-action="finalize" {{#unless review.ready}}disabled{{/unless}}><i class="fa-solid fa-stamp"></i> Finalize Character</button>
             </div>
         {{/if}}

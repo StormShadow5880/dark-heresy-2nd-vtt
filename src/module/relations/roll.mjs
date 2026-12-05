@@ -160,7 +160,7 @@ export async function handleSelection({ actor, simpleSkillData, section, skillKe
     }
     if (goesToGm) {
         if (!game.users.activeGM) {
-            ui.notifications.warn('No GM is present to judge this test. Nothing was rolled.');
+            ui.notifications.warn('No GM is here to judge this. Nothing was rolled.');
             return 'handled';
         }
         game.socket.emit(SOCKET, { type: 'relation-roll', requestId: foundry.utils.randomID(), userId: game.user.id, actorId: actor.id, skillKey, skillLabel, sel, difficulty, modifier });

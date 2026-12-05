@@ -85,7 +85,7 @@ export class DarkHeresyItemContainerSheet extends DarkHeresyItemSheet {
             }
             if (!canAdd) {
                 game.dh.log('ItemCollection | Cant drop on yourself');
-                ui.notifications.info('Cannot drop item into itself');
+                ui.notifications.info('An item cannot hold itself.');
                 throw new Error('Dragging bag onto itself or ancestor opens a planar vortex and you are sucked into it');
             }
             // drop from player characters or another bag.
@@ -99,7 +99,7 @@ export class DarkHeresyItemContainerSheet extends DarkHeresyItemSheet {
                 // this bag is owned by an actor - drop into the inventory instead.
                 if (actor && actor.type === 'acolyte') await actor.deleteEmbeddedDocuments('Item', [item._id]);
                 await this.item.parent.createNestedDocuments([item]);
-                ui.notifications.info('Item dropped back into actor.');
+                ui.notifications.info('Returned to its owner.');
                 return false;
             }
         }

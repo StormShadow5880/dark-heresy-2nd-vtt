@@ -66,9 +66,9 @@ export async function claimPending(actor, id) {
 /** The button of the Combat tab: the second attack with a target chosen now */
 export async function startSecondAttack(actor) {
     const pending = pendingOf(actor);
-    if (!pending) return ui.notifications.info('There is no second attack pending (it expires at the end of the turn).');
+    if (!pending) return ui.notifications.info('The second blow is gone: it only lasts until the end of the turn.');
     const check = checkPending(actor, pending);
-    if (!check.ok) return ui.notifications.warn(`The second attack is not possible: ${check.reasons.join('; ')}.`);
+    if (!check.ok) return ui.notifications.warn(`No second blow: ${check.reasons.join('; ')}.`);
     const { DHTargetedActionManager } = await import('../actions/targeted-action-manager.mjs');
     await DHTargetedActionManager.performWeaponAttack(actor, null, check.weapon, { secondAttack: pending });
 }

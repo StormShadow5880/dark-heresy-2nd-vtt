@@ -282,7 +282,7 @@ export class Hit {
                 showDice(this.penetrationRoll);
                 this.penetration = this.penetrationRoll.total;
             } catch (error) {
-                ui.notifications.warn('Penetration formula failed - setting to 0');
+                ui.notifications.warn('The penetration could not be worked out. Taken as 0.');
                 this.penetration = 0;
             }
         }

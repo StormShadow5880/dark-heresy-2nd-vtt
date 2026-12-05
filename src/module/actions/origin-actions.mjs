@@ -55,9 +55,9 @@ export async function requestInsanityRemoval(actor, points) {
     if (!check.ok) return ui.notifications.warn(check.error);
     if (game.user.isGM) return approveInsanity(actor, check.points, foundry.utils.randomID());
     if (!actor.isOwner) return ui.notifications.warn('The Administratum denies your request: no permission.');
-    if (!game.users.activeGM) return ui.notifications.warn('The GM must be present to rule on this.');
+    if (!game.users.activeGM) return ui.notifications.warn('The GM must be here to rule on this.');
     game.socket.emit(SOCKET, { type: 'insanity-removal', requestId: foundry.utils.randomID(), userId: game.user.id, actorId: actor.id, points: check.points });
-    ui.notifications.info('Absolution is the GM\'s to grant: removing Insanity needs approval.');
+    ui.notifications.info('Absolution is the GM\'s to grant.');
 }
 
 async function approveInsanity(actor, points, requestId) {

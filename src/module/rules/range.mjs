@@ -27,7 +27,7 @@ async function calculateWeaponMaxRange(rollData) {
             rangeCalculation.evaluateSync();
             range = rangeCalculation.total ?? 0;
         } catch (error) {
-            ui.notifications.warn('Range formula failed - setting to 0');
+            ui.notifications.warn('The range could not be worked out. Taken as 0.');
             range = 0;
         }
     }
@@ -70,7 +70,7 @@ async function calculatePsychicAbilityMaxRange(rollData) {
             await rangeCalculation.evaluate();
             range = rangeCalculation.total ?? 0;
         } catch (error) {
-            ui.notifications.warn('Range formula failed - setting to 0');
+            ui.notifications.warn('The range could not be worked out. Taken as 0.');
             range = 0;
         }
     }

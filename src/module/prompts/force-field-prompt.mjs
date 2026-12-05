@@ -26,12 +26,12 @@ export class ForceFieldDialog extends DHPromptApplication {
 
     async _rollForceField(event) {
         if (!this.data.forceField.system.activated) {
-            ui.notifications.warn(`The force field is dark: switch it on first.`);
+            ui.notifications.warn(`The field is dark. Switch it on first.`);
             return;
         }
 
         if (this.data.forceField.system.overloaded) {
-            ui.notifications.warn(`The force field is overloaded and crackling.`);
+            ui.notifications.warn(`The field is overloaded and crackling.`);
             return;
         }
 

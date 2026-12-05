@@ -58,7 +58,7 @@ export class TargetedActionManager {
         } else {
             const controlledObjects = game.canvas.tokens.controlledObjects;
             if (!controlledObjects || controlledObjects.size === 0) {
-                ui.notifications.warn('Take control of a token first.');
+                ui.notifications.warn('Take hold of a token first.');
                 return
             }
             if (controlledObjects.size > 1) {
@@ -69,7 +69,7 @@ export class TargetedActionManager {
         }
 
         if (sourceToken && !sourceToken.actor) {
-            ui.notifications.warn('That token has no actor behind it.');
+            ui.notifications.warn('That token has no one behind it.');
             return;
         }
 
@@ -92,7 +92,7 @@ export class TargetedActionManager {
         }
 
         if (targetToken && !targetToken.actor) {
-            ui.notifications.warn('That token has no actor behind it.');
+            ui.notifications.warn('That token has no one behind it.');
             return;
         }
 
@@ -128,7 +128,7 @@ export class TargetedActionManager {
 
         // With the attack automation a weapon attack needs a target, otherwise the target would have to be added afterwards
         if (autoCombatEnabled() && !rollData.target) {
-            ui.notifications.warn('Target the token you attack first (select it and press T, or right click > Target). Without a target no attack roll is made.');
+            ui.notifications.warn('Pick your victim first: select the token and press T. No target, no attack.');
             return;
         }
 
@@ -174,7 +174,7 @@ export class TargetedActionManager {
 
         // an opposed power (e.g. Dominate) needs its target for the opposed test: without one it is only a plain test
         if (!rollData.target && powers.some((p) => p.system?.target?.isOpposed)) {
-            ui.notifications.warn('This power is opposed: target the token first (select it and press T, or right click > Target), otherwise there is no opposed test. The roll is made without one.');
+            ui.notifications.warn('This power is a contest of wills: target the token first (press T), or the roll goes unopposed.');
         }
 
         const psychicAttack = new PsychicActionData();

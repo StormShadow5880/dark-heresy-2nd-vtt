@@ -34,6 +34,6 @@ export class VehicleSheet extends ActorContainerSheet {
 
     async _onItemDamage(event) {
         event.preventDefault();
-        game.dh.warn('Not Implemented for Vehicles Yet');
+        game.dh.warn('Vehicle weapons do not roll damage yet.');
     }
 }

@@ -89,10 +89,10 @@ const whisperGMs = (content) => ChatMessage.create({ content, whisper: ChatMessa
 /** The player (or a GM) asks for an Elite Advance. Nothing is spent. */
 export async function requestElite(actor, advanceId, choice = {}, note = '') {
     const def = defOf(advanceId);
-    if (!def?.available) return ui.notifications.warn('This Elite Advance can not be bought here.');
-    if (!mayRequest({ isGM: game.user.isGM, isOwner: actor.isOwner })) return ui.notifications.warn('You may not ask for this character.');
+    if (!def?.available) return ui.notifications.warn('This Elite Advance cannot be bought here.');
+    if (!mayRequest({ isGM: game.user.isGM, isOwner: actor.isOwner })) return ui.notifications.warn('You may not petition for this character.');
     const list = requestsOf(actor);
-    if (hasPending(list, def.id)) return ui.notifications.warn('There is already a pending request for this Elite Advance.');
+    if (hasPending(list, def.id)) return ui.notifications.warn('This petition is already before the GM.');
     const check = evaluate(def, snapshotFor(actor), choice);
     if (!check.canRequest) {
         for (const e of check.errors) ui.notifications.warn(e);
@@ -108,13 +108,13 @@ export async function requestElite(actor, advanceId, choice = {}, note = '') {
 export async function cancelElite(actor, requestId) {
     const request = requestsOf(actor).find((r) => r.id === requestId);
     if (!request || request.status !== 'pending') return { ok: false };
-    if (!(game.user.isGM || request.userId === game.user.id)) return ui.notifications.warn('Only the petitioner or a GM may withdraw this request.');
+    if (!(game.user.isGM || request.userId === game.user.id)) return ui.notifications.warn('Only the petitioner or the GM may withdraw this.');
     await saveRequests(actor, replace(requestsOf(actor), requestId, { status: 'cancelled', decidedAt: Date.now(), decidedBy: game.user.name }));
     return { ok: true };
 }
 
 export async function declineElite(actor, requestId, reason = '') {
-    if (!mayDecide({ isGM: game.user.isGM })) return ui.notifications.warn('Only a GM decides.');
+    if (!mayDecide({ isGM: game.user.isGM })) return ui.notifications.warn('Only the GM decides.');
     const request = requestsOf(actor).find((r) => r.id === requestId);
     if (!request || request.status !== 'pending') return { ok: false };
     await saveRequests(actor, replace(requestsOf(actor), requestId, { status: 'declined', decidedAt: Date.now(), decidedBy: game.user.name, reason }));
@@ -124,11 +124,11 @@ export async function declineElite(actor, requestId, reason = '') {
 
 /** A GM buys directly: the same path as an approval (request record, checks, one application) */
 export async function grantElite(actor, advanceId, choice = {}, options = {}) {
-    if (!mayDecide({ isGM: game.user.isGM })) return ui.notifications.warn('Only a GM can grant an Elite Advance directly.');
+    if (!mayDecide({ isGM: game.user.isGM })) return ui.notifications.warn('Only the GM can grant an Elite Advance.');
     const def = defOf(advanceId);
-    if (!def?.available) return ui.notifications.warn('This Elite Advance can not be bought here.');
+    if (!def?.available) return ui.notifications.warn('This Elite Advance cannot be bought here.');
     const list = requestsOf(actor);
-    if (hasPending(list, def.id)) return ui.notifications.warn('There is a pending request: approve or decline it.');
+    if (hasPending(list, def.id)) return ui.notifications.warn('A petition is waiting: grant or refuse it.');
     const check = evaluate(def, snapshotFor(actor), choice);
     if (!check.canRequest) {
         for (const e of check.errors) ui.notifications.warn(e);
@@ -158,7 +158,7 @@ async function itemData(resolve, planned) {
 /** The GM approves: checks again, then applies exactly once */
 export async function approveElite(actor, requestId, { resolve = createCompendiumResolver() } = {}) {
     if (!mayDecide({ isGM: game.user.isGM })) {
-        ui.notifications.warn('Only the GM may grant an Elite Advance.');
+        ui.notifications.warn('Only the GM can grant an Elite Advance.');
         return { ok: false, reason: 'forbidden' };
     }
     if (running.has(requestId)) return { ok: false, reason: 'busy' };
@@ -253,7 +253,7 @@ export async function approveElite(actor, requestId, { resolve = createCompendiu
         if (created.length) await actor.deleteEmbeddedDocuments('Item', created.map((i) => i.id)).catch(() => {});
         const list = requestsOf(actor);
         if (list.some((r) => r.id === requestId && r.status === 'applying')) await saveRequests(actor, replace(list, requestId, { status: 'pending', claim: null })).catch(() => {});
-        ui.notifications.error('The Elite Advance failed. Nothing was changed.');
+        ui.notifications.error('The Elite Advance failed. Nothing has changed.');
         return { ok: false, reason: 'error' };
     } finally {
         running.delete(requestId);

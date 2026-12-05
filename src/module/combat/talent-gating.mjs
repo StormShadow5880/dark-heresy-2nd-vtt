@@ -41,7 +41,7 @@ export function actorsMissingActionTalents() {
 export async function announceGating() {
     if (!game.user.isGM) return;
     const list = actorsMissingActionTalents();
-    if (!list.length) return ui.notifications.info('Combat actions now need their talent. No character in the chat history used an action without it.');
+    if (!list.length) return ui.notifications.info('Combat actions now need their talent. Nobody has been caught acting without one.');
     const esc = foundry.utils.escapeHTML;
     await foundry.applications.api.DialogV2.prompt({
         window: { title: 'Combat actions need their talent' },

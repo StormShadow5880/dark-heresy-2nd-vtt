@@ -242,7 +242,7 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
     async rollItem(itemId) {
         game.dh.log('RollItem', itemId);
         const item = this.resolveItem(itemId);
-        if (!item) return ui.notifications.warn('This attack is not available (the weapon cannot be used for a Weapon Butt or is gone).');
+        if (!item) return ui.notifications.warn('That blow is not possible: the weapon cannot be used for it, or it is gone.');
         if (item.isWeaponButt && !this.items.get(item.getFlag(SYSTEM_ID, BUTT_FLAG).sourceId)?.system.equipped) return ui.notifications.warn('Draw a weapon first.');
         switch (item.type) {
             case 'weapon':
@@ -262,7 +262,7 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
                 return;
             case 'psychicPower':
                 if (isPsychicPowerActive(this, item)) {
-                    ui.notifications.warn(`${item.name} is already running. End it first.`);
+                    ui.notifications.warn(`${item.name} is already burning. End it first.`);
                     return;
                 }
                 if(game.settings.get(SYSTEM_ID, DarkHeresySettings.SETTINGS.simplePsychicRolls)) {
@@ -273,7 +273,7 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
                 return;
             case 'forceField':
                 if (!item.system.equipped || !item.system.activated) {
-                    ui.notifications.warn('Equip and switch on a force field first.');
+                    ui.notifications.warn('Equip a force field and switch it on first.');
                     return;
                 }
                 await prepareForceFieldRoll(new ForceFieldData(this, item));
@@ -305,7 +305,7 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
                 await this.rollPsychicPowerDamage(item);
                 return;
             default:
-                return ui.notifications.warn(`No actions implemented for item type: ${item.type}`);
+                return ui.notifications.warn(`Nothing to do with this kind of item: ${item.type}`);
         }
     }
 

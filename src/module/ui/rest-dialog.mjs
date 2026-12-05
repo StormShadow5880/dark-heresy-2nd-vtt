@@ -12,7 +12,7 @@ const CHARACTERISTICS = ['willpower', 'toughness', 'intelligence', 'perception',
 export async function openRestDialog() {
     if (!game.user.isGM) return;
     const actors = game.actors.filter((a) => a.type === 'acolyte');
-    if (!actors.length) return ui.notifications.warn('There is no one to send to rest.');
+    if (!actors.length) return ui.notifications.warn('Nobody is in need of rest.');
     const preset = actors.filter((a) => a.hasPlayerOwner);
     const state = { watches: [], hours: 8 };
     const tables = game.tables.contents;
@@ -124,6 +124,6 @@ export async function openRestDialog() {
         modal: false,
     });
     if (!result) return;
-    if (!result.participants.length) return ui.notifications.warn('Choose who rests.');
+    if (!result.participants.length) return ui.notifications.warn('Choose who lies down to rest.');
     await command('start', { plan: result });
 }

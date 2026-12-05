@@ -96,7 +96,7 @@ export async function reloadWeapon(actor, weaponItem) {
     const usable = rows.filter((r) => r.fit.ok);
     // old characters track no magazines: the former reload (refill the clip) stays possible, also for the GM
     const legacy = !mags.length || game.user.isGM;
-    if (!usable.length && !legacy) return ui.notifications.warn(`${actor.name} has no magazine for the ${weaponItem.name}.`);
+    if (!usable.length && !legacy) return ui.notifications.warn(`${actor.name} has no magazine left for the ${weaponItem.name}.`);
     const buttons = [];
     for (const r of usable) buttons.push({ action: `mag:${r.m.id}`, label: `${r.m.name} (${roundsOf(magOf(r.m), w.clipMax)} rounds)` });
     if (w.loaded || w.clipValue > 0) buttons.push({ action: 'unload', label: 'Unload' });

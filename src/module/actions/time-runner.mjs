@@ -357,7 +357,7 @@ export async function continueDialog() {
 export async function command(cmd, args = {}) {
     if (!game.user.isGM) return;
     if (isActiveGM()) return apply(cmd, args);
-    if (!game.users.activeGM) return ui.notifications.warn('No GM is present to hear this.');
+    if (!game.users.activeGM) return ui.notifications.warn('No GM is here to hear this.');
     game.socket.emit(SOCKET, { type: 'rest-command', cmd, args });
 }
 

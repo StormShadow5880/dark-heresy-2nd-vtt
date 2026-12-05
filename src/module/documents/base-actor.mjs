@@ -108,7 +108,7 @@ export class DarkHeresyBaseActor extends Actor {
         const specialityKey = toCamelCase(speciality);
 
         if(parent.specialities[specialityKey]) {
-            ui.notifications.warn(`Speciality already exists. Unable to create.`);
+            ui.notifications.warn(`That speciality already exists.`);
             return;
         }
 

@@ -8,6 +8,8 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ### Combat talents
 
+- Texts: notifications, action results (Feint, Knock Down, Stun, Spray, Suppressing, jams) and hints in the creator and advancement sheets are shorter and in the voice of the setting; the formulas and tests behind them sit in folded "numbers" lines.
+
 - Vehicle sheet: now in the dossier design (hull, armour, movement, weapons, traits). The Rear armour field showed the side value, fixed. Create Actor lists the types as Acolyte, NPC, Patron, Vehicle.
 
 - NPC sheet: now the dossier design of the character sheet (overview, skills, combat, gear, talents, psychic) without advancement, biography, origin, aptitudes and patron; the header has faction, subfaction, type and threat. The old NPC sheet and its template are gone.

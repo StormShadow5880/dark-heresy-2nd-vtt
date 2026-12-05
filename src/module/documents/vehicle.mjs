@@ -59,7 +59,7 @@ export class DarkHeresyVehicle extends DarkHeresyBaseActor {
         const item = this.items.get(itemId);
         const character = game.user.character;
         if(!character) {
-            ui.notifications.warn('Vehicle items are rolled using the current users\' character. However, no character found.');
+            ui.notifications.warn('Vehicle weapons are fired by your character. You have none.');
             return;
         }
 
@@ -69,7 +69,7 @@ export class DarkHeresyVehicle extends DarkHeresyBaseActor {
                 await DHTargetedActionManager.performWeaponAttack(character, null, item);
                 return;
             default:
-                return ui.notifications.warn(`No actions implemented for item type: ${item.type}`);
+                return ui.notifications.warn(`Nothing to do with this kind of item: ${item.type}`);
         }
     }
 

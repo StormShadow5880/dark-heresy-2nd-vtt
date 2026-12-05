@@ -40,7 +40,7 @@ export class DarkHeresyAmmoSheet extends DarkHeresyItemContainerSheet {
         }
         // Every item can only be added once for weapons
         if (this.item.items?.some((i) => i.name === itemData.name)) {
-            ui.notifications.info('Ammo can only hold one ' + itemData.name);
+            ui.notifications.info('One ' + itemData.name + ' is enough.');
             return false;
         }
         return true;

@@ -89,7 +89,7 @@ function send(request) {
     const data = { ...request, userId: game.user.id };
     if (isActiveGM()) return enqueue(() => processExchangeRequest(data));
     if (!game.users.activeGM) {
-        ui.notifications.warn('No GM is present: the dice must wait.');
+        ui.notifications.warn('No GM is here: the dice must wait.');
         return false;
     }
     game.socket.emit(SOCKET, { type: 'exchange', ...data });

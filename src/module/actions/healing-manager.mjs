@@ -92,12 +92,12 @@ async function timerAllows(actor, key, hours, what) {
     const unreliable = worldTime() === 0 && timersOf(actor)[key] !== undefined;
     // an unreadable stored time is not a lock: it is shown and the action goes on
     if (status.state === 'invalid') {
-        ui.notifications.warn(`${actor.name}: the stored time of ${what} is invalid and ignored.`);
+        ui.notifications.warn(`${actor.name}: the record of ${what} is unreadable and is ignored.`);
         return true;
     }
     if (status.ready && !unreliable) return true;
     if (!game.user.isGM) {
-        ui.notifications.warn(`${actor.name}: ${what} is not possible yet (${status.text} left). A GM can override this.`);
+        ui.notifications.warn(`${actor.name}: ${what} has to wait (${status.text} left). The GM can lift this.`);
         return false;
     }
     return DialogV2.confirm({
@@ -150,7 +150,7 @@ const enqueue = (job) => {
 export async function requestApply(message) {
     if (game.user.isGM) return enqueue(() => resolveCard(message.id, game.user.id));
     if (!game.users.activeGM) {
-        ui.notifications.warn('No GM is present to tend the wounds.');
+        ui.notifications.warn('No GM is here to tend the wounds.');
         return false;
     }
     game.socket.emit(SOCKET, { type: 'healing', messageId: message.id, userId: game.user.id });
@@ -172,7 +172,7 @@ async function resolveCard(messageId, userId) {
     const user = game.users.get(userId);
     const healer = card.healerUuid ? await actorOf(card.healerUuid) : null;
     if (!user?.isGM && !(healer?.testUserPermission(user, 'OWNER') || card.requestedBy === userId)) {
-        return ui.notifications.warn(`${user?.name ?? 'This user'} may not apply this healing.`);
+        return ui.notifications.warn(`${user?.name ?? 'This user'} may not tend these wounds.`);
     }
     // the card is marked first: a second request meanwhile finds it taken
     card.state = 'working';
@@ -267,7 +267,7 @@ async function createAndApply(card) {
 function targetedActor() {
     const targets = [...(game.user.targets ?? [])];
     if (targets.length > 1) {
-        ui.notifications.warn('First Aid: target exactly one patient.');
+        ui.notifications.warn('First Aid: choose one patient.');
         return { error: true };
     }
     return { actor: targets[0]?.actor ?? null };
@@ -279,10 +279,10 @@ export async function startFirstAid(healer, { self = false } = {}) {
     const { actor: targeted, error } = targetedActor();
     if (error) return;
     const patient = self ? healer : targeted;
-    if (!patient) return ui.notifications.warn('First Aid needs a patient: target a token first (or use "Treat myself"). No test was rolled.');
-    if (!['acolyte', 'npc'].includes(patient.type) || !patient.system?.wounds) return ui.notifications.warn(`${patient.name} cannot be treated (no wounds).`);
+    if (!patient) return ui.notifications.warn('Who needs help? Target a token first (or treat yourself). Nothing was rolled.');
+    if (!['acolyte', 'npc'].includes(patient.type) || !patient.system?.wounds) return ui.notifications.warn(`${patient.name} cannot be treated.`);
     const medicae = healer.system.skills?.medicae;
-    if (!medicae || !(Number(medicae.advance) >= 1)) return ui.notifications.warn(`${healer.name} is not trained in Medicae.`);
+    if (!medicae || !(Number(medicae.advance) >= 1)) return ui.notifications.warn(`${healer.name} has no training in Medicae.`);
 
     // in an active combat the healer has to be next to the patient (1.5 m); outside of combat there is no limit
     const inCombat = !!game.combat?.started;
@@ -291,11 +291,11 @@ export async function startFirstAid(healer, { self = false } = {}) {
         const b = tokenOf(patient);
         const distance = a && b && canvas?.grid ? canvas.grid.measurePath([a.center, b.center]).distance : NaN;
         const problem = firstAidRangeProblem({ inCombat, self: false, distance, patientName: patient.name });
-        if (problem) return ui.notifications.warn(`${problem} No test was rolled.`);
+        if (problem) return ui.notifications.warn(`${problem} Nothing was rolled.`);
     }
 
     const injury = actorInjury(patient);
-    if (injury.state === 'none') return ui.notifications.info(`${patient.name} is not damaged.`);
+    if (injury.state === 'none') return ui.notifications.info(`${patient.name} is unharmed.`);
     if (!(await timerAllows(patient, 'firstAid', FIRST_AID_HOURS, 'First Aid'))) return;
 
     const mods = firstAidModifiers(injury);
@@ -357,9 +357,9 @@ export async function startFirstAid(healer, { self = false } = {}) {
 export async function startFateHeal(actor) {
     if (!actor) return;
     const fate = Number(actor.system.fate?.value ?? 0);
-    if (fate < 1) return ui.notifications.warn(`${actor.name} has no Fate Point left.`);
+    if (fate < 1) return ui.notifications.warn(`${actor.name} has no Fate Point left to burn.`);
     const w = actor.system.wounds;
-    if (!(w.max - w.value > 0)) return ui.notifications.info(`${actor.name} has no normal damage that Fate could heal.`);
+    if (!(w.max - w.value > 0)) return ui.notifications.info(`${actor.name} has no wounds that Fate could mend.`);
     const ok = await DialogV2.confirm({
         classes: ['dh-ui', 'dh-dialog'],
         window: { title: 'Fate: Heal' },
@@ -402,7 +402,7 @@ async function pickAllies({ psyker, pr, count, radius, title }) {
     const { pickTokensOnCanvas } = await import('../ui/canvas-pick.mjs');
     const psykerToken = tokenOf(psyker);
     if (!psykerToken) {
-        ui.notifications.warn(`${psyker.name} needs a token on the scene to measure the range.`);
+        ui.notifications.warn(`${psyker.name} needs a token on the scene to reach out.`);
         return { picked: [], skipped: [] };
     }
     const skipped = [];
@@ -517,7 +517,7 @@ async function invigourateCard(psyker, pr) {
  * character. The amounts come from the GM (page 244 / 109 values are not in the system data, see docs/healing.md).
  */
 export async function finishRest() {
-    if (!game.user.isGM) return ui.notifications.warn('Only the GM may call the end of a rest.');
+    if (!game.user.isGM) return ui.notifications.warn('Only the GM calls the end of a rest.');
     const actors = game.actors.filter((a) => a.type === 'acolyte' && a.system.wounds && (a.system.wounds.max - a.system.wounds.value > 0 || a.system.wounds.critical > 0 || a.system.fatigue?.value > 0));
     if (!actors.length) return ui.notifications.info('Everyone is hale and rested. For now.');
     const rows = actors

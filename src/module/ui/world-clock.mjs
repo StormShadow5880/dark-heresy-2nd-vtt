@@ -344,7 +344,7 @@ export async function openClockConfig() {
     if (!data) return;
     const next = { ...(game.settings.get(SYSTEM_ID, CLOCK_CONFIG) ?? {}), millennium: data.mil || c.millennium, daysPerYear: data.dpy, template: data.template || c.template, missionEnabled: !!data.missionEnabled, missionName: data.missionName, missionLabel: data.missionLabel };
     if (data.applyDate) {
-        if (parseTime(data.time) === null) return ui.notifications.warn('Time must look like 08:35.');
+        if (parseTime(data.time) === null) return ui.notifications.warn('The hour must look like 08:35.');
         Object.assign(next, { anchor: game.time.worldTime, startYear: Number(data.year), startDay: Number(data.day), startTime: data.time });
     } else Object.assign(next, { anchor: c.anchor, startYear: c.startYear, startDay: c.startDay, startTime: c.startTime });
     if (data.missionNow) next.missionStart = game.time.worldTime;

@@ -17,13 +17,13 @@ export class DarkHeresyWeaponSheet extends DarkHeresyItemContainerSheet {
         }
         // Every item can only be added once for weapons
         if (this.item.items.some((i) => i.name === itemData.name)) {
-            ui.notifications.info('Weapon can only hold one ' + itemData.name);
+            ui.notifications.info('One ' + itemData.name + ' is enough.');
             return false;
         }
 
         // Only one ammo can be loaded
         if (itemData.type === 'ammunition' && this.item.items.some((i) => i.type === 'ammunition')) {
-            ui.notifications.info('Only one type of ammunition can be loaded.');
+            ui.notifications.info('Only one kind of ammunition fits.');
             return false;
         }
 

@@ -114,7 +114,7 @@ export class ActorContainerSheet extends DHSheetMixin(foundry.applications.sheet
         const specialistSkill = div.data('skill');
         const skill = this.actor.system.skills[specialistSkill];
         if(!skill) {
-            ui.notifications.warn(`Skill not specified -- unexpected error.`);
+            ui.notifications.warn(`That skill could not be found.`);
             return;
         }
         await prepareCreateSpecialistSkillPrompt({

@@ -72,7 +72,7 @@ export async function guardAction(actor, { name, cost, variable = false, attack 
         await recordStance(actor);
     }
     if (name === 'All Out Attack') await giveUpReaction(actor);
-    if (variable) ui.notifications.info(`${name} can cost a Half or a Full Action: the Half Action was taken from the account. Use "Take an action" on the sheet for the rest.`);
+    if (variable) ui.notifications.info(`${name} takes a Half or a Full Action. A Half Action was noted; take the rest on the sheet if it needs more.`);
     return true;
 }
 
