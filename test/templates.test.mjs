@@ -210,3 +210,14 @@ test('NPC dossier: the header shows the NPC fields, no experience banner, no apt
     assert.match(render('overview.hbs', { isNpc: false }), /Aptitudes \(/);
     assert.doesNotMatch(render('talents.hbs', { isNpc: true }), /Aptitudes\s*\n?\s*<button|panel__title">Aptitudes/);
 });
+
+test('Vehicle sheet: dossier look, rear armour uses the rear value, weapons and traits are listed', () => {
+    const html = hbs.compile(fs.readFileSync(path.join(ROOT, 'actor/actor-vehicle-sheet.hbs'), 'utf8'))({
+        actor: { name: 'Chimera', img: '', system: { front: 30, side: 20, rear: 10, integrity: { value: 5, max: 10 }, speed: {} } },
+        vehicle: { weapons: [{ id: 'w1', name: 'Heavy Bolter', class: 'heavy', type: 'basic' }], traits: [{ id: 't1', name: 'Tracked' }], integrityPct: 50 },
+    });
+    assert.match(html, /name="system.rear" value="10"/);
+    assert.match(html, /Heavy Bolter/);
+    assert.match(html, /Tracked/);
+    assert.match(html, /dossier-header/);
+});

@@ -3497,3 +3497,9 @@ $boost-colour: #5fc47a;
     .pending-attack__btns { display: flex; gap: 0.4rem; }
     &.is-blocked { opacity: 0.75; }
 }
+
+.application.dossier.dossier--vehicle {
+    .dossier-vehicle { display: flex; flex-direction: column; gap: 10px; padding: 8px; overflow-y: auto; }
+    .dossier-header--vehicle { grid-template-columns: 108px minmax(0, 1fr); grid-template-areas: 'shield ident'; }
+    .dossier-vehicle__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+}

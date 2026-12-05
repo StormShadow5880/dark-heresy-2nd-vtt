@@ -136,7 +136,7 @@ Enable Debug with: game.dh.debug = true
             patron: documents.DarkHeresyPatron,
 
         };
-        CONFIG.Actor.typeLabels = { ...(CONFIG.Actor.typeLabels ?? {}), patron: 'Patron' };
+        CONFIG.Actor.typeLabels = { ...(CONFIG.Actor.typeLabels ?? {}), acolyte: 'Acolyte', npc: 'NPC', patron: 'Patron', vehicle: 'Vehicle' };
         CONFIG.Item.documentClass = DarkHeresyItem;
 
         // Register sheet application classes

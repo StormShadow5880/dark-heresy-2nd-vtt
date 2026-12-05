@@ -1,37 +1,95 @@
-{{dhlog this}}
-<div class="dh-wrapper">
-    <div class="dh-actor">
-        <div class="dh-header dh-grid-col-6 dh-panel">
-            <div class="dh-header__info">
-                <div class="dh-header__logo dh-header__item-wrapper--span-4">
-                    <img class="dh-header__logo-image" src="{{actor.img}}" data-edit="img" data-action="editImage" alt="{{actor.name}}" title="{{actor.name}}" />
-                </div>
-                <div class="dh-header__item-wrapper--span-2">
-                    <span class="dh-header__title">Vehicle Name</span>
-                    <input class="dh-header__input" name="name" type="text" value="{{actor.name}}" />
-                </div>
-                <div class="dh-header__item-wrapper--span-2">
-                    <span class="dh-header__title">Type</span>
-                    <select class="dh-header__input" name="system.type">
-                        {{selectOptions (arrayToObject dh.items.vehicle_types) selected=actor.system.type}}
-                    </select>
-                </div>
-                <div class="dh-header__item-wrapper--span-2">
-                    <span class="dh-header__title">Crew</span>
-                    <input class="dh-header__input" name="system.crew" type="text" value="{{actor.system.crew}}" />
-                </div>
-                <div class="dh-header__item-wrapper--span-2">
-                    <span class="dh-header__title">Carrying Capacity</span>
-                    <input class="dh-header__input" name="system.carryingCapacity" type="number" data-dtype="Number" value="{{actor.system.carryingCapacity}}" />
-                </div>
+<div class="dossier-vehicle">
+    <header class="dossier-header dossier-header--vehicle">
+        <div class="shield">
+            <div class="shield__portrait">
+                <img src="{{actor.img}}" alt="{{actor.name}}" data-edit="img" data-action="editImage" data-tooltip="Change picture" />
             </div>
         </div>
-        {{> systems/dark-heresy-2nd/templates/actor/panel/vehicle-armour-panel.hbs}}
-        {{> systems/dark-heresy-2nd/templates/actor/panel/vehicle-integrity-panel.hbs}}
-        {{> systems/dark-heresy-2nd/templates/actor/panel/vehicle-movement-panel.hbs}}
-        {{> systems/dark-heresy-2nd/templates/actor/panel/trait-panel.hbs}}
-        {{> systems/dark-heresy-2nd/templates/actor/panel/weapon-panel.hbs}}
+        <div class="dossier-identity">
+            <div class="dossier-name-row">
+                <input class="dossier-name" name="name" type="text" value="{{actor.name}}" aria-label="Name" />
+            </div>
+            <div class="dossier-bio-fields">
+                <label class="dossier-field"><span class="dossier-field__label">Type</span>
+                    <select name="system.type">{{selectOptions (arrayToObject dh.items.vehicle_types) selected=actor.system.type}}</select>
+                </label>
+                <label class="dossier-field"><span class="dossier-field__label">Crew</span><input type="text" name="system.crew" value="{{actor.system.crew}}" /></label>
+                <label class="dossier-field"><span class="dossier-field__label">Carrying capacity</span><input type="number" data-dtype="Number" name="system.carryingCapacity" value="{{actor.system.carryingCapacity}}" /></label>
+            </div>
+        </div>
+    </header>
+
+    <div class="dossier-vehicle__grid">
+        <article class="panel">
+            <h2 class="panel__title">Hull</h2>
+            <div class="hmini__fields">
+                <input type="number" data-dtype="Number" name="system.integrity.value" value="{{actor.system.integrity.value}}" aria-label="Integrity" data-tooltip="Current integrity" />
+                <span>/</span>
+                <input type="number" data-dtype="Number" name="system.integrity.max" value="{{actor.system.integrity.max}}" aria-label="Maximum integrity" data-tooltip="Maximum integrity" />
+            </div>
+            <div class="resource__bar"><span style="width: {{vehicle.integrityPct}}%"></span></div>
+            <label class="dossier-field"><span class="dossier-field__label">Critical</span><input type="number" data-dtype="Number" name="system.integrity.critical" value="{{actor.system.integrity.critical}}" /></label>
+        </article>
+
+        <article class="panel">
+            <h2 class="panel__title">Armour</h2>
+            <div class="dossier-bio-fields">
+                <label class="dossier-field"><span class="dossier-field__label">Front</span><input type="number" data-dtype="Number" name="system.front" value="{{actor.system.front}}" /></label>
+                <label class="dossier-field"><span class="dossier-field__label">Side</span><input type="number" data-dtype="Number" name="system.side" value="{{actor.system.side}}" /></label>
+                <label class="dossier-field"><span class="dossier-field__label">Rear</span><input type="number" data-dtype="Number" name="system.rear" value="{{actor.system.rear}}" /></label>
+            </div>
+        </article>
+
+        <article class="panel">
+            <h2 class="panel__title">Movement</h2>
+            <div class="dossier-bio-fields">
+                <label class="dossier-field"><span class="dossier-field__label">Size</span><input type="number" data-dtype="Number" name="system.size" value="{{actor.system.size}}" /></label>
+                <label class="dossier-field"><span class="dossier-field__label">Cruising</span><input type="number" data-dtype="Number" name="system.speed.cruising" value="{{actor.system.speed.cruising}}" /></label>
+                <label class="dossier-field"><span class="dossier-field__label">Tactical</span><input type="number" data-dtype="Number" name="system.speed.tactical" value="{{actor.system.speed.tactical}}" /></label>
+                <label class="dossier-field"><span class="dossier-field__label">Manoeuvrability</span><input type="number" data-dtype="Number" name="system.manoeuverability" value="{{actor.system.manoeuverability}}" /></label>
+            </div>
+        </article>
     </div>
+
+    <article class="panel">
+        <h2 class="panel__title">Weapons
+            <button type="button" class="icon-btn item-create" data-type="weapon" data-tooltip="New weapon"><i class="fa-solid fa-plus"></i></button>
+        </h2>
+        <ul class="rows">
+            {{#each vehicle.weapons as |w|}}
+                <li class="gear-row item-drag" data-item-id="{{w.id}}" data-item-type="weapon">
+                    <div class="gear-row__line">
+                        <button type="button" class="gear-img item-edit" data-item-id="{{w.id}}" aria-label="Open {{w.name}}"><img src="{{w.img}}" alt="" /></button>
+                        <button type="button" class="gear-name item-edit grow" data-item-id="{{w.id}}">{{w.name}} <small>{{w.class}} · {{w.type}}</small></button>
+                        <button type="button" class="icon-btn item-roll" data-item-id="{{w.id}}" data-tooltip="Attack"><i class="fa-solid fa-dice-d20"></i></button>
+                        <button type="button" class="icon-btn item-damage" data-item-id="{{w.id}}" data-tooltip="Damage"><i class="fa-solid fa-bolt"></i></button>
+                        <button type="button" class="icon-btn item-vocalize" data-item-id="{{w.id}}" data-tooltip="Show in chat"><i class="fa-solid fa-comment"></i></button>
+                        <button type="button" class="icon-btn item-delete" data-item-id="{{w.id}}" data-tooltip="Delete"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </li>
+            {{else}}
+                <li class="empty">No weapons mounted.</li>
+            {{/each}}
+        </ul>
+    </article>
+
+    <article class="panel">
+        <h2 class="panel__title">Traits
+            <button type="button" class="icon-btn item-create" data-type="trait" data-tooltip="New trait"><i class="fa-solid fa-plus"></i></button>
+        </h2>
+        <ul class="rows">
+            {{#each vehicle.traits as |t|}}
+                <li class="gear-row item-drag" data-item-id="{{t.id}}" data-item-type="trait">
+                    <div class="gear-row__line">
+                        <button type="button" class="gear-img item-edit" data-item-id="{{t.id}}" aria-label="Open {{t.name}}"><img src="{{t.img}}" alt="" /></button>
+                        <button type="button" class="gear-name item-edit grow" data-item-id="{{t.id}}">{{t.name}}</button>
+                        <button type="button" class="icon-btn item-vocalize" data-item-id="{{t.id}}" data-tooltip="Show in chat"><i class="fa-solid fa-comment"></i></button>
+                        <button type="button" class="icon-btn item-delete" data-item-id="{{t.id}}" data-tooltip="Delete"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                </li>
+            {{else}}
+                <li class="empty">No traits.</li>
+            {{/each}}
+        </ul>
+    </article>
 </div>
-
-
