@@ -2,7 +2,7 @@ import { SYSTEM_ID } from '../system-id.mjs';
 import { spendAction } from '../combat/action-account.mjs';
 import { canSustain } from '../rules/psychic-effects.mjs';
 import { isPsychicPowerActive, deactivatePsychicEffect } from '../actions/psychic-effect-manager.mjs';
-import { TURN_BUDGET, budgetLabel, needsSustainPrompt, planSustain, sustainEntries, turnKey } from '../rules/sustain-turn.mjs';
+import { budgetLabel, needsSustainPrompt, planSustain, sustainEntries, turnKey } from '../rules/sustain-turn.mjs';
 
 const { DialogV2 } = foundry.applications.api;
 const esc = (t) => foundry.utils.escapeHTML?.(String(t ?? '')) ?? String(t ?? '');
@@ -46,7 +46,7 @@ function rowHtml(e) {
 
 async function promptSustained(actor, combatant, entries, key) {
     const content = `<form class="dh-sustain">
-        <p class="notes">Start of the turn of <strong>${esc(actor.name)}</strong>. Tick the powers you keep going. Free actions cost nothing, the others are taken from the actions of this turn. Powers you do not tick end.</p>
+        <p class="notes">The turn of <strong>${esc(actor.name)}</strong> begins. Which powers does the psyker hold on to? Free ones cost nothing, the rest is paid from this turn\'s actions. Whatever is left unticked slips back into the Warp.</p>
         <div class="dh-sustain__list">${entries.map(rowHtml).join('')}</div>
         <p class="dh-sustain__budget" aria-live="polite"></p>
     </form>`;
@@ -61,12 +61,12 @@ async function promptSustained(actor, combatant, entries, key) {
             box.disabled = !box.checked && cost > plan.remaining;
             row.classList.toggle('is-disabled', box.disabled);
         }
-        form.querySelector('.dh-sustain__budget').textContent = `Left for this turn: ${budgetLabel(Math.max(0, plan.remaining))}`;
+        form.querySelector('.dh-sustain__budget').textContent = `Strength left for this turn: ${budgetLabel(Math.max(0, plan.remaining))}`;
     };
 
     const result = await DialogV2.wait({
         classes: ['dh-ui', 'dh-dialog'],
-        window: { title: `Sustained powers: ${actor.name}` },
+        window: { title: `Holding the Warp: ${actor.name}` },
         position: { width: 460 },
         content,
         render: (event, dialog) => {
@@ -77,11 +77,11 @@ async function promptSustained(actor, combatant, entries, key) {
         buttons: [
             {
                 action: 'keep',
-                label: 'Keep the ticked powers',
+                label: 'Hold on',
                 default: true,
                 callback: (ev, button) => [...button.form.querySelectorAll('input[name=keep]:checked')].map((c) => c.value),
             },
-            { action: 'later', label: 'Decide later', callback: () => null },
+            { action: 'later', label: 'Not yet', callback: () => null },
         ],
         rejectClose: false,
         modal: false,
@@ -97,7 +97,7 @@ async function promptSustained(actor, combatant, entries, key) {
     const list = (arr) => arr.map((e) => `${esc(e.name)} <em>(${esc(e.label)})</em>`).join(', ') || '—';
     await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor }),
-        content: `<div class="dh-chat"><p><strong>${esc(actor.name)}</strong> sustains: ${list(plan.kept)}.</p>${plan.dropped.length ? `<p>Ended: ${list(plan.dropped)}.</p>` : ''}<p>Actions left this turn: <strong>${esc(budgetLabel(Math.max(0, plan.remaining)))}</strong> (of ${esc(budgetLabel(TURN_BUDGET))}).</p></div>`,
+        content: `<div class="dh-chat"><p><strong>${esc(actor.name)}</strong> holds the Warp at bay: ${list(plan.kept)}.</p>${plan.dropped.length ? `<p>Let go: ${list(plan.dropped)}.</p>` : ''}<p>Strength left this turn: <strong>${esc(budgetLabel(Math.max(0, plan.remaining)))}</strong>.</p></div>`,
         style: CONST.CHAT_MESSAGE_STYLES.OTHER,
     });
 }
