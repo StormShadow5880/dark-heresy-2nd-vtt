@@ -22,7 +22,7 @@ export class CombatActionManager {
 
     async updateCombat(combat, data) {
         // the psyker decides which sustained powers he keeps (only the responsible client opens the dialog)
-        onTurnStart(combat).catch((err) => console.error('Dark Heresy | sustained powers', err));
+        onTurnStart(combat, data).catch((err) => console.error('Dark Heresy | sustained powers', err));
         // Only Run on the first GM -- so it will only run once
         if(game.userId === this.getFirstGM()) {
             game.dh.log('updateCombat - this should only be running on first GM');

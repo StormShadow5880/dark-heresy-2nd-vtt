@@ -19,13 +19,16 @@ export function responsibleUserId(actor) {
 }
 
 /** Called on every client when the turn changes: only the responsible user sees the dialog */
-export async function onTurnStart(combat) {
+export async function onTurnStart(combat, update = null) {
     if (!game.settings.get(SYSTEM_ID, 'sustain-prompt')) return;
-    const combatant = combat?.combatant;
+    // The turn hooks run BEFORE the new turn is stored: combat.combatant is still the one whose turn just ended. The update says whose turn begins.
+    const turn = Number.isInteger(update?.turn) ? update.turn : combat?.turn;
+    const round = Number.isInteger(update?.round) ? update.round : combat?.round;
+    const combatant = combat?.turns?.[turn] ?? combat?.combatant;
     const actor = combatant?.actor;
     if (!combatant || !actor || combatant.isDefeated || !['acolyte', 'npc'].includes(actor.type)) return;
     if (responsibleUserId(actor) !== game.user.id) return;
-    const key = turnKey(combat.round, combat.turn);
+    const key = turnKey(round, turn);
     if (combatant.getFlag(SYSTEM_ID, 'sustainTurn')?.key === key) return; // already answered this turn
     const powers = sustainedPowersOf(actor);
     const entries = sustainEntries(powers.map((p) => ({ id: p.id, name: p.name, sustained: p.system.sustained })));
