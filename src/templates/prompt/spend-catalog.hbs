@@ -1,6 +1,7 @@
 <div class="dh-catalog">
     <header class="dh-catalog__head">
         <div class="dh-catalog__ep"><span>Available</span><strong>{{available}} EP</strong></div>
+        {{#if isPower}}<button type="button" class="dh-catalog__trees" data-psy-trees data-tooltip="The five discipline trees: the way from the first power to every other"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i> Discipline trees</button>{{/if}}
         {{#unless isOther}}
             <input type="search" class="dh-catalog__search" data-search placeholder="Search the list …" value="{{search}}" aria-label="Search the list" />
             <label class="dh-catalog__only"><input type="checkbox" data-only {{#if onlyBuyable}}checked{{/if}} /> Only what I can buy</label>

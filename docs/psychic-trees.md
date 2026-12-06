@@ -5,7 +5,7 @@ page texts and the diagram images are copyrighted and are **not** part of this r
 
 ## What it does
 
-- **Window "Psychic Disciplines"** (Psychic tab, button next to "Psychic Disciplines"): five tabs, graph and list, state of every power
+- **Window "Psychic Disciplines"** (Psychic tab: icon next to "Psychic Disciplines"; Development tab: "Discipline trees" next to "Spend EP"; Spend EP, tab "Psychic Powers": "Discipline trees"): five tabs, graph and list, state of every power
   (Learned / Available / GM confirms / Locked / Not in the compendium, always with icon and text, never colour alone), the reasons one by
   one and a "Learn" button that opens the normal "Spend EP" confirmation. On a narrow window the list replaces the graph.
 - **Purchase check** (`powerPrerequisiteCheck`, used by the catalogue and by `purchaseAdvancement`): Psy Rating 1 or more, the way through

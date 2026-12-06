@@ -91,6 +91,7 @@ export class SpendCatalog extends HandlebarsApplicationMixin(ApplicationV2) {
             available: catalog.available,
             isGM: game.user.isGM,
             isOther,
+            isPower: this.tab === 'power',
             search: this.search,
             onlyBuyable: this.onlyBuyable,
             tabs: TABS.map((t) => ({ ...t, active: t.id === this.tab, count: t.id === 'other' ? 0 : catalog.tabs[t.id].length })),
@@ -141,6 +142,10 @@ export class SpendCatalog extends HandlebarsApplicationMixin(ApplicationV2) {
             });
         });
         el.querySelectorAll('[data-buy]').forEach((b) => b.addEventListener('click', () => this._confirm(b.dataset.buy)));
+        el.querySelector('[data-psy-trees]')?.addEventListener('click', async () => {
+            const { PsychicTreeApp } = await import('../ui/psychic-tree.mjs');
+            PsychicTreeApp.open(this.actor);
+        });
         el.querySelector('[data-manual]')?.addEventListener('click', () => this._manual(el.querySelector('.dh-catalog__manual')));
         // opened from a row of the advancement overview: that row is shown and the confirmation opens at once
         if (this.preselect) {
