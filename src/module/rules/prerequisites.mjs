@@ -117,6 +117,12 @@ export function checkRequirement(text, view) {
     let m;
     if (/^psy\s*rating$/i.test(t)) return res(Number(view.psyRating) >= 1 ? 'met' : 'unmet', t, `Psy Rating ${Number(view.psyRating) || 0}`);
 
+    // "Psy rating 5": the rating of the character, not only "has one"
+    if ((m = /^psy\s*rating\s+(\d)$/i.exec(t))) {
+        const value = Number(view.psyRating) || 0;
+        return res(value >= Number(m[1]) ? 'met' : 'unmet', t, `Psy Rating ${value} / ${m[1]}`);
+    }
+
     if ((m = /^(.+?)\s+(\d{2,3})$/.exec(t)) && CHARACTERISTICS[norm(m[1])]) {
         const [key, label] = CHARACTERISTICS[norm(m[1])];
         const value = Number(view.chars?.[key]);
@@ -128,6 +134,11 @@ export function checkRequirement(text, view) {
         if (/selected|chosen|any/i.test(m[2])) return res('manual', t, 'depends on the chosen skill: check manually');
         const name = m[2].replace(/\s+skill$/i, '').replace(/^the\s+/i, '');
         return checkSkill(view, t, name, null, Number(m[1])) ?? res('manual', t, 'unknown skill: check manually');
+    }
+
+    // "Psyniscience rank 2": the rank of the skill (1 = known, 2 = +10 ...)
+    if ((m = /^(.+?)\s+rank\s+(\d)$/i.exec(t))) {
+        return checkSkill(view, t, m[1].trim(), null, Number(m[2])) ?? res('manual', t, 'unknown skill: check manually');
     }
 
     if ((m = /^(.+?)\s*\+(\d+)$/.exec(t))) {

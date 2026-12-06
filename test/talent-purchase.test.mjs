@@ -197,13 +197,14 @@ test('psychic powers: bought at the price of the data, the item is created witho
     assert.equal((await purchaseAdvancement(actor, { kind: 'power', key: 'Aura of Fear', power: aura, silent: true })).ok, false);
 });
 
-test('psychic powers: without a Psy Rating the purchase has to be confirmed; without a price it cannot be bought', async () => {
+test('psychic powers: without a Psy Rating only the GM can override; without a price it cannot be bought', async () => {
     const actor = actorWith({ total: 500 });
     actor.system.psy.rating = 0;
     const no = await purchaseAdvancement(actor, { kind: 'power', key: 'Aura of Fear', power: aura, silent: true });
     assert.equal(no.ok, false);
-    assert.match(no.errors[0], /Psy Rating 0/);
-    assert.equal((await purchaseAdvancement(actor, { kind: 'power', key: 'Aura of Fear', power: aura, prerequisitesConfirmed: true, silent: true })).ok, true);
+    assert.match(no.errors[0], /Psy Rating 1 or more/);
+    // confirming is not enough for a prerequisite that is not met
+    assert.equal((await purchaseAdvancement(actor, { kind: 'power', key: 'Aura of Fear', power: aura, prerequisitesConfirmed: true, silent: true })).ok, false);
     const free = await purchaseAdvancement(actorWith(), { kind: 'power', key: 'X', power: { ...aura, name: 'X', cost: 0 }, silent: true });
     assert.equal(free.ok, false);
     assert.match(free.errors[0], /no price/);

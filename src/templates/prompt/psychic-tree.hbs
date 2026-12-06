@@ -1,0 +1,59 @@
+<div class="dh-psytree">
+    <header class="dh-psytree__head">
+        <div class="dh-psytree__title">
+            <h2>Psychic Disciplines</h2>
+            <p>Five paths into the Warp. Walk a path from its first power downwards, one power at a time.</p>
+        </div>
+        <div class="dh-psytree__ep" data-tooltip="Experience points you can spend"><span>Available</span><strong>{{tree.available}} EP</strong></div>
+    </header>
+
+    <nav class="dh-psytree__tabs" role="tablist" aria-label="Disciplines">
+        {{#each tabs}}
+            <button type="button" role="tab" class="dh-psytree__tab {{#if active}}is-active{{/if}}" data-discipline="{{id}}" aria-selected="{{active}}">{{name}} <small>{{owned}}/{{total}}</small></button>
+        {{/each}}
+    </nav>
+
+    <p class="dh-psytree__draft" role="note"><i class="fa-solid fa-feather-pointed" aria-hidden="true"></i> Draft. The lines between the powers were read from the diagrams of the rulebook by eye. {{#if tree.hasMaybe}}Dashed lines are uncertain: the GM confirms such a way.{{/if}}</p>
+
+    <div class="dh-psytree__body">
+        <div class="dh-psytree__graph" style="--rows: {{tree.height}}px">
+            <svg class="dh-psytree__lines" viewBox="0 0 100 {{tree.height}}" preserveAspectRatio="none" aria-hidden="true">
+                {{#each tree.edges}}<line x1="{{x1}}" y1="{{y1}}" x2="{{x2}}" y2="{{y2}}" class="{{#if maybe}}is-maybe{{/if}} {{#if owned}}is-owned{{/if}}" vector-effect="non-scaling-stroke" />{{/each}}
+            </svg>
+            {{#each tree.nodes}}
+                <button type="button" class="dh-psytree__node is-{{state}} {{#if selected}}is-selected{{/if}}" style="left: {{left}}%; top: {{top}}px" data-power="{{name}}" aria-label="{{name}}, {{stateText}}{{#if cost}}, {{cost}} EP{{/if}}">
+                    <span class="dh-psytree__name">{{name}}</span>
+                    <span class="dh-psytree__meta"><i class="{{stateIcon}}" aria-hidden="true"></i> {{stateText}}</span>
+                    {{#if cost}}<span class="dh-psytree__cost">{{cost}} EP</span>{{/if}}
+                </button>
+            {{/each}}
+        </div>
+
+        <ul class="dh-psytree__list" aria-label="Powers of {{tree.disciplineName}}">
+            {{#each tree.list}}
+                <li><button type="button" class="dh-psytree__item is-{{state}} {{#if selected}}is-selected{{/if}}" data-power="{{name}}">
+                    <i class="{{stateIcon}}" aria-hidden="true"></i>
+                    <span class="dh-psytree__itemname">{{name}}</span>
+                    <small>{{stateText}}{{#if cost}} · {{cost}} EP{{/if}}</small>
+                </button></li>
+            {{/each}}
+        </ul>
+    </div>
+
+    <section class="dh-psytree__detail" aria-live="polite">
+        {{#if detail}}
+            <h3>{{detail.name}} <small class="is-{{detail.state}}"><i class="{{detail.stateIcon}}" aria-hidden="true"></i> {{detail.stateText}}</small></h3>
+            <p class="dh-psytree__price">{{#if detail.cost}}{{detail.cost}} EP{{else}}No price in the data{{/if}}</p>
+            <ul class="dh-psytree__reasons">
+                {{#each detail.reasons}}<li class="is-{{status}}"><b>{{mark}}</b> {{text}}{{#if detail}} <small>({{detail}})</small>{{/if}}</li>{{/each}}
+            </ul>
+            {{#if detail.note}}<p class="dh-psytree__note">{{detail.note}}</p>{{/if}}
+            <div class="dh-psytree__buttons">
+                <button type="button" class="dh-btn" data-open-power="{{detail.name}}"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Power card</span></button>
+                {{#if detail.canBuy}}<button type="button" class="dh-btn" data-learn="{{detail.name}}"><i class="fa-solid fa-coins" aria-hidden="true"></i><span>Learn</span></button>{{/if}}
+            </div>
+        {{else}}
+            <p class="dh-psytree__hint">Choose a power to see what it asks for.</p>
+        {{/if}}
+    </section>
+</div>

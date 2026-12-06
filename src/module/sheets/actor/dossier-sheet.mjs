@@ -121,6 +121,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             fateHeal: AcolyteDossierSheet.#onFateHeal,
             addFaction: AcolyteDossierSheet.#onAddFaction,
             manageFactions: AcolyteDossierSheet.#onManageFactions,
+            openPsychicTrees: AcolyteDossierSheet.#onOpenPsychicTrees,
             removeFaction: AcolyteDossierSheet.#onRemoveFaction,
             addContact: AcolyteDossierSheet.#onAddContact,
             relationRoll: AcolyteDossierSheet.#onRelationRoll,
@@ -505,6 +506,12 @@ export class AcolyteDossierSheet extends AcolyteSheet {
 
     static async #onAddFaction() {
         if (this.isEditable) await addFaction(this.actor);
+    }
+
+    /** The five discipline trees: what is learned, what is open, what a power asks for */
+    static async #onOpenPsychicTrees() {
+        const { PsychicTreeApp } = await import('../../ui/psychic-tree.mjs');
+        PsychicTreeApp.open(this.actor);
     }
 
     static async #onManageFactions() {

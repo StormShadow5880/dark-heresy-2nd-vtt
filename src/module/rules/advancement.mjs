@@ -23,6 +23,7 @@ import {
     TALENT_COSTS,
 } from './advancement-data.mjs';
 import { evaluatePrerequisites, normalizeName, viewOf } from './prerequisites.mjs';
+import { accessOf, nodeOf, stripTreeNames } from './psychic-tree.mjs';
 
 export const MAX_CHARACTERISTIC_LEVEL = CHARACTERISTIC_LEVELS.length - 1;
 export const MAX_SKILL_LEVEL = SKILL_LEVELS.length - 1;
@@ -239,17 +240,41 @@ export function checkPurchase(actor, quote, { prerequisitesConfirmed = false, gm
     return { ok: errors.length === 0, errors, remaining: available - (quote.cost ?? 0) };
 }
 
+/**
+ * What a psychic power asks for, in the shape of every other prerequisite check: the Psy Rating, the way through the tree of its
+ * discipline (rules/psychic-tree.mjs) and its explicit prerequisites (characteristics, Psy Rating, skill ranks, talents). The powers
+ * named in the prerequisites are covered by the way through the tree.
+ */
+export function powerPrerequisiteCheck(actor, power, knownTalents) {
+    const psy = num(actor.system?.psy?.rating);
+    const owned = (actor.items ?? []).filter((i) => i.type === 'psychicPower').map((i) => i.name);
+    const clause = (text, status, detail) => ({ text, status, alternatives: [{ text, status, detail }] });
+    const clauses = [clause('A psyker (Psy Rating 1 or more)', psy >= 1 ? 'met' : 'unmet', `Psy Rating ${psy}`)];
+    const access = accessOf(power.name, owned);
+    if (access.status !== 'none') {
+        const status = access.status === 'open' ? 'met' : access.status === 'maybe' ? 'manual' : 'unmet';
+        // the first power of a discipline needs no way: nothing to show
+        if (!nodeOf(power.name)?.root) clauses.push(clause('The way through the discipline', status, access.text));
+    }
+    const explicit = stripTreeNames(power.prerequisite);
+    if (explicit) {
+        const checked = evaluatePrerequisites(explicit, viewOf(actor, knownTalents ?? knownTalentSet()));
+        clauses.push(...checked.clauses);
+    }
+    const unmet = clauses.filter((c) => c.status === 'unmet').map((c) => c.text);
+    const manual = clauses.filter((c) => c.status === 'manual').map((c) => c.text);
+    return { empty: false, status: unmet.length ? 'unmet' : manual.length ? 'manual' : 'met', clauses, unmet, manual, draft: access.status === 'maybe' };
+}
+
 /** A psychic power of the compendium: the price is the one in its data (a power without a price cannot be bought automatically) */
-export function powerQuote(actor, power) {
+export function powerQuote(actor, power, knownTalents) {
     const cost = Math.floor(num(power.cost));
     const owned = (actor.items ?? []).some((i) => i.type === 'psychicPower' && normalizeName(i.name) === normalizeName(power.name));
     const quote = { ...base('power', power.name, power.name), discipline: power.discipline ?? '', fromName: 'Not learned', toName: 'Learned', cost: cost > 0 ? cost : null };
     if (owned) return { ...quote, advanceable: false, maxed: true, error: `${power.name} is already learned.` };
     if (!(cost > 0)) return { ...quote, advanceable: false, error: `${power.name} has no price in its data: enter it as a manual entry.` };
-    // a power needs a psyker: this is reported for the player and the GM to confirm, it is not an invented block
-    const psy = num(actor.system?.psy?.rating);
-    quote.prerequisites = psy >= 1 ? '' : 'Psy rating';
-    quote.prerequisiteCheck = psy >= 1 ? null : { empty: false, status: 'manual', clauses: [], unmet: [], manual: [`Psy Rating ${psy}: confirm that the character may learn psychic powers`] };
+    quote.prerequisiteCheck = powerPrerequisiteCheck(actor, power, knownTalents);
+    quote.prerequisites = quote.prerequisiteCheck.clauses.map((c) => c.text).join(', ');
     return quote;
 }
 

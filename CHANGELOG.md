@@ -8,6 +8,8 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ### Combat talents
 
+- Psychic Disciplines (draft): a window with the five trees (graph and list, states with icon and text, reasons one by one, "Learn" opens the Spend EP confirmation). Buying a power now checks Psy Rating 1, the complete way through its tree and its explicit prerequisites (characteristics, Psy Rating, skill ranks, talents). Without a Psy Rating the purchase is blocked (GM can override). Three uncertain lines in Telepathy are drawn dashed and only let the GM confirm. Vortex of Doom costs 400 EP (was 500), two typos in prerequisites fixed. See docs/psychic-trees.md.
+
 - Animations: with several tokens of the same actor on the map, the targeted (or controlled) token gets the animation, not the first one found.
 - Texts, second pass: the opposed-test card, the healing and rest dialogs and the creator speak in the voice of the setting; formulas sit in folded "numbers" lines.
 - Texts: notifications, action results (Feint, Knock Down, Stun, Spray, Suppressing, jams) and hints in the creator and advancement sheets are shorter and in the voice of the setting; the formulas and tests behind them sit in folded "numbers" lines.

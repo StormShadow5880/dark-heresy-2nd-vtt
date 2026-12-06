@@ -1,0 +1,136 @@
+// Dark Heresy 2E - the window of the psychic disciplines (graph, list, detail). Tokens: ui/_tokens.scss.
+.dh-psytree-window .window-content { padding: 0; }
+
+.dh-psytree {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px 16px;
+    color: var(--ds-parchment);
+    background: var(--ds-bg) url('../images/codex/arkanes-pergament.webp') center / cover;
+    background-blend-mode: multiply;
+    font-family: var(--ds-font);
+
+    &__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 12px;
+        padding: 6px 4px 8px;
+        border-bottom: 1px solid var(--ds-line);
+        background: url('../images/codex/auge-trennlinie.webp') bottom center / contain no-repeat;
+        h2 { margin: 0; font-family: var(--ds-font-title); font-size: 1.35rem; color: var(--ds-ink); border: 0; }
+        p { margin: 2px 0 0; color: var(--ds-muted); font-size: var(--ds-fs-s); font-style: italic; }
+    }
+    &__ep {
+        text-align: right;
+        span { display: block; font-size: var(--ds-fs-s); color: var(--ds-muted); }
+        strong { color: var(--ds-gold-soft); font-size: 1.1rem; }
+    }
+
+    &__tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    &__tab {
+        padding: 5px 12px;
+        background: var(--ds-bg-2);
+        color: var(--ds-parchment);
+        border: 1px solid var(--ds-line);
+        cursor: pointer;
+        small { color: var(--ds-muted); margin-left: 4px; }
+        &.is-active { background: var(--ds-burgundy); border-color: var(--ds-gold); color: var(--ds-ink); box-shadow: inset 0 -2px 0 var(--ds-gold); }
+        &:hover, &:focus-visible { border-color: var(--ds-gold-soft); outline: none; }
+    }
+
+    &__draft { margin: 0; padding: 5px 8px; font-size: var(--ds-fs-s); color: var(--ds-warn); border-left: 3px solid var(--ds-warn); background: rgba(0, 0, 0, 0.25); }
+
+    &__graph {
+        position: relative;
+        height: var(--rows);
+        margin: 4px 8px 0;
+        min-height: 120px;
+    }
+    &__lines {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        line {
+            stroke: var(--ds-line);
+            stroke-width: 2;
+            &.is-owned { stroke: var(--ds-psy); stroke-width: 3; }
+            &.is-maybe { stroke-dasharray: 5 4; stroke: var(--ds-warn); }
+        }
+    }
+    &__node {
+        position: absolute;
+        transform: translateX(-50%);
+        width: 148px;
+        min-height: 78px;
+        padding: 6px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        text-align: center;
+        background: rgba(16, 17, 19, 0.92);
+        color: var(--ds-parchment);
+        border: 2px solid var(--ds-line);
+        border-radius: 40% / 28%;
+        cursor: pointer;
+        justify-content: center;
+        &:hover, &:focus-visible { border-color: var(--ds-gold-soft); outline: none; }
+        &.is-selected { box-shadow: 0 0 0 2px var(--ds-gold); }
+        &.is-owned { border-color: var(--ds-psy); box-shadow: 0 0 10px rgba(123, 106, 168, 0.55); }
+        &.is-available { border-color: var(--ds-ok); }
+        &.is-confirm { border-color: var(--ds-warn); border-style: dashed; }
+        &.is-locked { opacity: 0.72; border-style: dotted; }
+        &.is-missing { border-color: var(--ds-fail); border-style: dashed; }
+    }
+    &__name { font-family: var(--ds-font-title); font-weight: 700; color: var(--ds-ink); font-size: 0.85rem; line-height: 1.1; }
+    &__meta { font-size: 0.7rem; color: var(--ds-muted); }
+    &__cost { font-size: 0.72rem; color: var(--ds-gold-soft); }
+
+    // narrow window: the same powers as a list, no lines to misread
+    &__list { display: none; list-style: none; margin: 0; padding: 0; flex-direction: column; gap: 4px; }
+    &__item {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 22px 1fr auto;
+        align-items: center;
+        gap: 8px;
+        text-align: left;
+        padding: 6px 8px;
+        background: var(--ds-bg-2);
+        color: var(--ds-parchment);
+        border: 1px solid var(--ds-line);
+        cursor: pointer;
+        small { color: var(--ds-muted); }
+        &.is-selected { border-color: var(--ds-gold); }
+        &.is-owned { border-color: var(--ds-psy); }
+        &.is-confirm { border-style: dashed; }
+        &.is-locked { opacity: 0.75; }
+    }
+    @container (max-width: 640px) {
+        &__graph { display: none; }
+        &__list { display: flex; }
+    }
+
+    &__detail {
+        padding: 10px 12px;
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid var(--ds-line);
+        h3 { margin: 0 0 2px; font-family: var(--ds-font-title); color: var(--ds-ink); border: 0; small { font-size: var(--ds-fs-s); color: var(--ds-muted); margin-left: 6px; } }
+    }
+    &__price { margin: 0 0 6px; color: var(--ds-gold-soft); }
+    &__reasons {
+        list-style: none; margin: 0 0 6px; padding: 0;
+        li { padding: 1px 0; }
+        li b { display: inline-block; width: 1.3em; text-align: center; }
+        li.is-met b { color: var(--ds-ok); }
+        li.is-unmet b { color: var(--ds-fail); }
+        li.is-manual b { color: var(--ds-warn); }
+        small { color: var(--ds-muted); }
+    }
+    &__note { margin: 0 0 6px; color: var(--ds-warn); font-size: var(--ds-fs-s); }
+    &__hint { margin: 0; color: var(--ds-muted); font-style: italic; }
+    &__buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+}

@@ -70,8 +70,9 @@ test('psychic powers: the price of the data, a power without a price and a chara
     assert.match(row(cat, 'power', 'Mystery Power').reason, /no price/);
     const none = buildCatalog(actor({ psy: 0 }), { talents, powers });
     const aura = row(none, 'power', 'Aura of Fear');
-    assert.equal(aura.status, 'manual'); // not decided: the player / GM confirms
-    assert.equal(aura.canBuy, true);
+    assert.equal(aura.status, 'unmet'); // no Psy Rating: a player cannot buy, the GM can override
+    assert.equal(aura.canBuy, false);
+    assert.equal(row(buildCatalog(actor({ psy: 0 }), { talents, powers }, { isGM: true }), 'power', 'Aura of Fear').canBuy, true);
     const learned = actor();
     learned.items.push({ type: 'psychicPower', name: 'Aura of Fear' });
     assert.equal(row(buildCatalog(learned, { talents, powers }), 'power', 'Aura of Fear').learned, true);

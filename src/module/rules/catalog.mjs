@@ -110,7 +110,7 @@ export function buildCatalog(actor, { talents = [], powers = [] } = {}, { isGM =
     });
 
     const powerRows = powers.map((p) => {
-        const q = powerQuote(actor, p);
+        const q = powerQuote(actor, p, known);
         const check = q.prerequisiteCheck ?? null;
         const status = statusOf(check);
         const { canBuy, reason } = buyability(q, available, { isGM });

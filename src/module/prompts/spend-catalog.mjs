@@ -73,7 +73,7 @@ export class SpendCatalog extends HandlebarsApplicationMixin(ApplicationV2) {
             tier: e.system?.tier ?? 0,
             prerequisites: e.system?.prerequisites ?? '',
         }));
-        const powers = (await loadIndex('psychic-powers', ['img', 'system.cost', 'system.discipline'])).map((e) => ({ id: e._id, name: e.name, img: e.img, discipline: e.system?.discipline ?? '', cost: Number(e.system?.cost) || 0 }));
+        const powers = (await loadIndex('psychic-powers', ['img', 'system.cost', 'system.discipline', 'system.prerequisite'])).map((e) => ({ id: e._id, name: e.name, img: e.img, discipline: e.system?.discipline ?? '', prerequisite: e.system?.prerequisite ?? '', cost: Number(e.system?.cost) || 0 }));
         talents.sort((a, b) => a.name.localeCompare(b.name));
         powers.sort((a, b) => a.name.localeCompare(b.name));
         this.index = { talents, powers };

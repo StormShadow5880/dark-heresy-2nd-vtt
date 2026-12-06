@@ -625,7 +625,7 @@ system:
     description: The psyker gains the Unnatural Weapon Skill, Unnatural Ballistic Skill,
         and Unnatural Agility traits, all at [[@pr]].
     penetration: 0
-    prerequisite: Psy rating 5, Iron Arm OR Endurace
+    prerequisite: Psy rating 5, Iron Arm OR Endurance
     range: 0
     source: DH2 202
     special: {}
@@ -1201,7 +1201,7 @@ system:
     discipline: Pyromancy
     description: ''
     penetration: 0
-    prerequisite: Psy rating 3, Spontanous Combustion
+    prerequisite: Psy rating 3, Spontaneous Combustion
     range: 20*@pr
     source: DH2 206
     special:
@@ -1697,7 +1697,7 @@ type: psychicPower
 system:
     attackBonus: 0
     attackType: 'Psychic Blast'
-    cost: 500
+    cost: 400
     damage: '2d10+(2*@pr)'
     damageType: 'Explosive'
     discipline: Telekinesis
