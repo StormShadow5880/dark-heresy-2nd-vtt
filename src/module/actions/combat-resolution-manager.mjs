@@ -13,7 +13,7 @@
  */
 import { showDice } from '../rolls/dice-animation.mjs';
 import { evasionPenalty } from '../rules/talent-rules.mjs';
-import { STUN_HIT, stunOutcome } from '../rules/stun.mjs';
+import { STUN_HIT, stunDefence, stunOutcome } from '../rules/stun.mjs';
 import { canUndoRow, deltaOf, mayUndo, undoPatch, undoText } from '../rules/damage-undo.mjs';
 import { confirmDialog } from '../prompts/dialog-helpers.mjs';
 import { undoAssigned } from './damage-undo.mjs';
@@ -351,7 +351,7 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
     if (entry.stun && !outcome.missed) {
         const stunRoll = new Roll(`1d10+${entry.stun.bonus}`, {});
         await stunRoll.evaluate();
-        entry.stun = { ...entry.stun, ...stunOutcome({ total: stunRoll.total, defence: target.system.armour?.head?.total }), total: stunRoll.total };
+        entry.stun = { ...entry.stun, ...stunOutcome({ total: stunRoll.total, ...stunDefence(target.system.armour?.head) }), total: stunRoll.total };
     }
 
     Object.assign(entry, {

@@ -23,6 +23,7 @@ const STATIC_FILES = [
   "src/templates/**/*",
   "src/images/**/*",
   "src/fonts/**/*",
+  "src/lang/*.json",
   "src/*.json"
 ];
 const PACK_SRC = "src/packs";

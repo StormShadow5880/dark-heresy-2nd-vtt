@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { installI18n } from './helpers.mjs';
+installI18n();
 import * as W from '../src/module/rules/weapon-trouble.mjs';
 
 const t = (roll, action = 'Standard Attack', specials = []) => W.attackTrigger({ roll, action, specials }).kind;

@@ -92,3 +92,17 @@ export function makeActor({ total = 1000, used = 0, charAdvance = 0, skillAdvanc
     };
     return actor;
 }
+
+/** Translation stand-in for tests: reads the real lang file, so a missing key shows up as the key itself */
+import { readFileSync } from 'node:fs';
+export function installI18n(lang = 'en') {
+    const table = JSON.parse(readFileSync(new URL(`../src/lang/${lang}.json`, import.meta.url), 'utf8'));
+    const get = (key) => key.split('.').reduce((o, k) => o?.[k], table);
+    const i18n = {
+        lang,
+        localize: (key) => get(key) ?? key,
+        format: (key, data = {}) => String(get(key) ?? key).replace(/\{(\w+)\}/g, (m, k) => (k in data ? data[k] : m)),
+    };
+    globalThis.game = { ...(globalThis.game ?? {}), i18n };
+    return i18n;
+}

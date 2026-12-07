@@ -9,6 +9,8 @@
  *    failure keeps the jam, a new try is possible in the next round
  */
 
+import { tr } from '../i18n.mjs';
+
 export const AUTO_FIRE_ACTIONS = ['Semi-Auto Burst', 'Full Auto Burst', 'Suppressing Fire - Semi', 'Suppressing Fire - Full'];
 export const OVERHEAT_FROM = 91;
 
@@ -45,6 +47,12 @@ export function attackTrigger({ roll, action, specials, hasAttackRoll = true }) 
     return { kind, conflict, threshold };
 }
 
+/**
+ * The natural damage dice of the hits of an attack (before any modifier). INTERPRETATION: "any damage dice" is read as every die that was
+ * actually rolled, so dice that a Tearing weapon discards count too; this is not a confirmed special rule.
+ */
+export const sprayDice = (hits) => (hits ?? []).flatMap((hit) => (hit?.damageRoll?.terms ?? []).flatMap((term) => (term?.results ?? []).map((r) => Number(r.result))));
+
 /** Spray: a natural 9 on a damage die (before modifiers) jams the weapon, never with Reliable; on an Overheats weapon it overheats */
 export function sprayTrigger({ dice, specials }) {
     const f = specialFlags(specials);
@@ -53,6 +61,23 @@ export function sprayTrigger({ dice, specials }) {
     if (f.reliable) return { kind: null, conflict };
     if (!(dice ?? []).some((d) => Number(d) === 9)) return { kind: null, conflict };
     return { kind: f.overheats ? 'overheat' : 'jam', conflict };
+}
+
+/**
+ * A jam or overheat happens (pure): the state to store, and whether it was set. A weapon that is already jammed or overheated by ANOTHER
+ * event keeps that state; an overheat that is over by itself does not count. The same event may set its state again (a re-roll).
+ */
+export function markState(current, kind, { round = null, combatId = null, source = null } = {}) {
+    if (!['jam', 'overheat'].includes(kind)) return { state: current ?? null, set: false };
+    const held = current?.kind && !overheatEnded(current, { round, combatId }) && current.source !== source;
+    if (held) return { state: current, set: false };
+    return { state: newState(kind, { round, combatId, source }), set: true };
+}
+
+/** A re-roll or refund takes back only the state that this very event set; any later state stays untouched */
+export function releaseState(current, source) {
+    if (current && source && current.source === source) return { state: null, released: true };
+    return { state: current ?? null, released: false };
 }
 
 /** The state stored at the weapon: { kind, round, combatId, source, attempt: { round, combatId } } */
@@ -69,12 +94,12 @@ export const coolsInRound = (state) => (state?.kind === 'overheat' && state.roun
  */
 export function fireBlock(state, now = {}) {
     if (!state?.kind) return null;
-    if (state.kind === 'jam') return 'The weapon is jammed. Clear the jam first: a full action and a Ballistic Skill test.';
+    if (state.kind === 'jam') return tr('DH2.WeaponTrouble.Block.Jam');
     const free = coolsInRound(state);
     if (free !== null && now.combatId === state.combatId && now.round >= free) return null;
     return free !== null && now.combatId === state.combatId
-        ? `The weapon is overheated and cooling. It fires again in round ${free}.`
-        : 'The weapon is overheated. Once it has cooled, mark it as cooled in its row.';
+        ? tr('DH2.WeaponTrouble.Block.Cooling', { round: free })
+        : tr('DH2.WeaponTrouble.Block.Overheated');
 }
 
 /** Is an overheat over by itself (the state can be removed) */
@@ -82,19 +107,20 @@ export const overheatEnded = (state, now = {}) => state?.kind === 'overheat' && 
 
 /** A new try to clear a jam: only for a jam, and not twice in the same round of the same combat */
 export function canAttemptClear(state, now = {}) {
-    if (state?.kind !== 'jam') return { ok: false, reason: 'The weapon is not jammed.' };
+    if (state?.kind !== 'jam') return { ok: false, reason: tr('DH2.WeaponTrouble.Clear.NotJammed') };
     const a = state.attempt;
-    if (a && now.combatId && a.combatId === now.combatId && a.round === now.round) return { ok: false, reason: 'You already tried this round. The next round gives another try.' };
+    if (a && now.combatId && a.combatId === now.combatId && a.round === now.round) return { ok: false, reason: tr('DH2.WeaponTrouble.Clear.TriedThisRound') };
     return { ok: true, reason: '' };
 }
 
 /** The state after a clearing attempt: success removes it, failure remembers the round of the try */
 export function afterAttempt(state, { success, round = null, combatId = null }) {
-    return success ? null : { ...state, attempt: { round, combatId } };
+    // a failed try is a later change of the weapon: a refund of the attack that jammed it no longer takes the jam away
+    return success ? null : { ...state, source: null, attempt: { round, combatId } };
 }
 
 /** The full text of an overheat for the chat card (the damage stays manual) */
 export function overheatText({ damage, twoHanded }) {
-    const arm = twoHanded ? 'a random arm (the weapon is held in both hands)' : 'the arm that holds the weapon';
-    return `The weapon overheats! Energy damage equal to the weapon's damage (${damage || 'see the weapon'}), Penetration 0, to ${arm}. The wielder avoids the damage by dropping the weapon as a Free Action. The weapon cannot fire in the next round and is ready again in the round after (the GM applies the damage).`;
+    const arm = tr(twoHanded ? 'DH2.WeaponTrouble.Overheat.ArmRandom' : 'DH2.WeaponTrouble.Overheat.ArmWeapon');
+    return tr('DH2.WeaponTrouble.Overheat.Text', { damage: damage || tr('DH2.WeaponTrouble.Overheat.DamageUnknown'), arm });
 }

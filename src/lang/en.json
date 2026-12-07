@@ -1,0 +1,68 @@
+{
+  "DH2": {
+    "WeaponTrouble": {
+      "State": {
+        "Jam": "Jammed",
+        "Overheat": "Overheated"
+      },
+      "Block": {
+        "Jam": "The weapon is jammed. Clear the jam first: a full action and a Ballistic Skill test.",
+        "Cooling": "The weapon is overheated and cooling. It fires again in round {round}.",
+        "Overheated": "The weapon is overheated. Once it has cooled, mark it as cooled in its row."
+      },
+      "Clear": {
+        "NotJammed": "The weapon is not jammed.",
+        "TriedThisRound": "You already tried this round. The next round gives another try.",
+        "NoSkill": "{name} has no Ballistic Skill to work with.",
+        "DialogTitle": "Clear the jam: {weapon}",
+        "DialogBody": "<p>Clearing a jam is a <strong>full action</strong> and a Ballistic Skill test ({target}). On success the jam is gone and the ammunition in the weapon is lost: reload afterwards. On a failure the jam stays; the next round gives another try.</p>",
+        "ActionName": "Clear a jam ({weapon})",
+        "SuccessTitle": "{weapon}: jam cleared",
+        "SuccessLine": "{name} rolls {roll} against Ballistic Skill {target}: success.",
+        "SuccessNote": "The jam is gone, the ammunition in the weapon is lost. Reload before firing.",
+        "FailTitle": "{weapon}: still jammed",
+        "FailLine": "{name} rolls {roll} against Ballistic Skill {target}: failure.",
+        "FailNote": "The jam stays. Another try is possible next round."
+      },
+      "Cool": {
+        "Title": "Cooled: {weapon}",
+        "Body": "<p>Mark the weapon as cooled? It can fire again.</p>"
+      },
+      "Overheat": {
+        "Text": "The weapon overheats! Energy damage equal to the weapon's damage ({damage}), Penetration 0, to {arm}. The wielder avoids the damage by dropping the weapon as a Free Action. The weapon cannot fire in the next round and is ready again in the round after (the GM applies the damage).",
+        "ArmWeapon": "the arm that holds the weapon",
+        "ArmRandom": "a random arm (the weapon is held in both hands)",
+        "DamageUnknown": "see the weapon"
+      },
+      "Effect": {
+        "Jam": "Jam",
+        "JamText": "The weapon jams. The Machine Spirit sulks.",
+        "JamHow": "The weapon cannot fire until the jam is cleared: a full action and a Ballistic Skill test from the weapon row. The ammunition in the weapon is then lost; reload afterwards.",
+        "Overheats": "Overheats",
+        "ConflictTitle": "Weapon data conflict",
+        "ConflictText": "The weapon is both Reliable and Unreliable: the system does not decide a jam by itself. The GM rules on it."
+      },
+      "Row": {
+        "ClearTooltip": "Clear the jam: full action and a Ballistic Skill test. The ammunition in the weapon is lost.",
+        "CoolTooltip": "Mark the weapon as cooled (no combat running)."
+      },
+      "Flag": {
+        "Label": "Weapon jammed / overheated",
+        "Note": "A jam or an overheat of a ranged weapon (round, combat, last clearing try). Reset it if the weapon should fire again."
+      }
+    },
+    "Stun": {
+      "Tie": "Tie: 1 Fatigue; calculated stun duration 0 rounds. The GM may correct it by hand.",
+      "TieCalc": "Stun roll {total} vs {defence}{parts}: tie.",
+      "Stunned": "The foe reels, stunned for {rounds} round(s) and weary.",
+      "StunnedCalc": "Stun roll {total} vs {defence}{parts}: stunned for the difference, one level of Fatigue.",
+      "Glance": "The blow glances off: the foe shakes it off.",
+      "GlanceCalc": "Stun roll {total} vs {defence}{parts}.",
+      "Unjudged": "The blow cannot be judged: the GM decides.",
+      "PartToughness": "Toughness Bonus {n}",
+      "PartArmour": "head armour {n}",
+      "PartTrait": "Machine / Natural Armour {n}",
+      "PartOther": "other armour points {n}"
+    }
+  }
+}

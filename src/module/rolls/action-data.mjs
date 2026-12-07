@@ -6,11 +6,12 @@ import { applyConfirm, applyRoll, createExchange, evaluate, rollRecord, statusOf
 import { checkOfRecord, markApplied, shouldAsk, startExchange } from '../actions/opposed-exchange.mjs';
 import { phenomenaTriggered, targetingNotes } from '../rules/psychic-targeting.mjs';
 import { requestHealingPower } from '../actions/healing-manager.mjs';
-import { attackTrigger, overheatText, sprayTrigger } from '../rules/weapon-trouble.mjs';
+import { attackTrigger, overheatText, sprayDice, sprayTrigger } from '../rules/weapon-trouble.mjs';
 import { markWeapon, releaseFor } from '../combat/weapon-state.mjs';
 import { isOneHanded } from '../rules/combat-talents.mjs';
 import { describeWeapon } from '../rules/hands.mjs';
-import { stunOutcome } from '../rules/stun.mjs';
+import { tr } from '../i18n.mjs';
+import { stunDefence, stunOutcome } from '../rules/stun.mjs';
 import { autoCombatEnabled, requestDefence } from '../actions/combat-resolution-manager.mjs';
 import { PsychicRollData, RollData, WeaponRollData } from './roll-data.mjs';
 import { Hit, PsychicDamageData, scatterDirection, WeaponDamageData } from './damage-data.mjs';
@@ -35,6 +36,7 @@ export class ActionData {
     reset() {
         this.effects = [];
         this.effectOutput = [];
+        this.troubleSource = null;
         this.damageData.reset();
         this.rollData.reset();
     }
@@ -167,7 +169,7 @@ export class ActionData {
                 const stunRoll = new Roll(`1d10+${this.rollData.sourceActor.getCharacteristicFuzzy('Strength').bonus}`, {});
                 await stunRoll.evaluate();
                 if (this.rollData.targetActor) {
-                    const result = stunOutcome({ total: stunRoll.total, defence: this.rollData.targetActor.system.armour.head.total });
+                    const result = stunOutcome({ total: stunRoll.total, ...stunDefence(this.rollData.targetActor.system.armour?.head) });
                     this.addEffect('Stun Attack', result.text, result.calc);
                 } else {
                     this.addEffect('Stun Attack', `Stun roll ${stunRoll.total}: a hard knock to the head.`, `Compare with the foe's head armour. Equal or higher: stunned for the difference in rounds.`);
@@ -204,7 +206,7 @@ export class ActionData {
                 // jams and overheating: thresholds by fire mode and weapon qualities (rules/weapon-trouble.mjs); Spray is decided with its damage dice
                 const rollTotal = this.rollData.roll.total;
                 const trigger = attackTrigger({ roll: rollTotal, action: this.rollData.action, specials: (this.rollData.attackSpecials ?? []).map((a) => a.name), hasAttackRoll: !this.rollData.hasAttackSpecial('Spray') });
-                if (trigger.conflict) this.addEffect('Weapon data conflict', 'The weapon is both Reliable and Unreliable: the system does not decide a jam by itself. The GM rules on it.');
+                if (trigger.conflict) this.addEffect(tr('DH2.WeaponTrouble.Effect.ConflictTitle'), tr('DH2.WeaponTrouble.Effect.ConflictText'));
                 await this.troubleHappens(trigger.kind, actionItem);
             }
         }
@@ -302,19 +304,17 @@ export class ActionData {
             this.effects.push('jam');
             this.rollData.success = false;
         }
-        this.troubleSet = kind;
-        await markWeapon(weapon, kind, this.id);
+        // only the attack that really set the state may take it back later (the id changes with a re-roll, so it is kept here)
+        if (await markWeapon(weapon, kind, this.id)) this.troubleSource = this.id;
     }
 
     /** Spray has no attack roll: a natural 9 on a damage die of any hit jams the weapon (Reliable + Spray never) */
     async checkSprayTrouble() {
         const weapon = this.rollData.weapon;
-        if (!weapon?.isRanged || !this.rollData.hasAttackSpecial('Spray') || this.troubleSet) return;
-        const dice = (this.damageData?.hits ?? []).flatMap((hit) =>
-            (hit.damageRoll?.terms ?? []).flatMap((term) => (term.results ?? []).map((r) => r.result)),
-        );
+        if (!weapon?.isRanged || !this.rollData.hasAttackSpecial('Spray')) return;
+        const dice = sprayDice(this.damageData?.hits);
         const trigger = sprayTrigger({ dice, specials: (this.rollData.attackSpecials ?? []).map((a) => a.name) });
-        if (trigger.conflict) this.addEffect('Weapon data conflict', 'The weapon is both Reliable and Unreliable: the system does not decide a jam by itself. The GM rules on it.');
+        if (trigger.conflict) this.addEffect(tr('DH2.WeaponTrouble.Effect.ConflictTitle'), tr('DH2.WeaponTrouble.Effect.ConflictText'));
         await this.troubleHappens(trigger.kind, weapon);
     }
 
@@ -353,10 +353,10 @@ export class ActionData {
                     this.addEffect('Blademaster', `A second chance: the first roll (${this.rollData.previousRolls[0].total}) is thrown away.`);
                     break;
                 case 'overheat':
-                    this.addEffect('Overheats', overheatText(this.overheatInfo ?? {}));
+                    this.addEffect(tr('DH2.WeaponTrouble.Effect.Overheats'), overheatText(this.overheatInfo ?? {}));
                     break;
                 case 'jam':
-                    this.addEffect('Jam', `The weapon jams. The Machine Spirit sulks.`, `The weapon cannot fire until the jam is cleared: a full action and a Ballistic Skill test from the weapon row. The ammunition in the weapon is then lost; reload afterwards.`);
+                    this.addEffect(tr('DH2.WeaponTrouble.Effect.Jam'), tr('DH2.WeaponTrouble.Effect.JamText'), tr('DH2.WeaponTrouble.Effect.JamHow'));
                     break;
             }
         }
@@ -398,8 +398,8 @@ export class ActionData {
 
     async refundResources() {
         // a jam or an overheat that this very attack caused is taken back with it (a re-roll starts a new attack)
-        if (this.troubleSet && this.rollData.weapon) await releaseFor(this.rollData.weapon, this.id);
-        this.troubleSet = null;
+        if (this.troubleSource && this.rollData.weapon) await releaseFor(this.rollData.weapon, this.troubleSource);
+        this.troubleSource = null;
         // a re-roll gives the Fate Points of the talents back (they are spent again with the new attack)
         const back = (this.talentFateSpent ?? []).reduce((a, f) => a + f.cost, 0);
         if (back > 0 && this.rollData.sourceActor) await this.rollData.sourceActor.update({ 'system.fate.value': this.rollData.sourceActor.system.fate.value + back });

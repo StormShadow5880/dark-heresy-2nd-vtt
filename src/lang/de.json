@@ -1,0 +1,68 @@
+{
+  "DH2": {
+    "WeaponTrouble": {
+      "State": {
+        "Jam": "Ladehemmung",
+        "Overheat": "Überhitzt"
+      },
+      "Block": {
+        "Jam": "Die Waffe hat eine Ladehemmung. Zuerst beheben: volle Aktion und eine Ballistic-Skill-Probe.",
+        "Cooling": "Die Waffe ist überhitzt und kühlt ab. Sie schießt wieder in Runde {round}.",
+        "Overheated": "Die Waffe ist überhitzt. Sobald sie abgekühlt ist, in ihrer Zeile als abgekühlt markieren."
+      },
+      "Clear": {
+        "NotJammed": "Die Waffe hat keine Ladehemmung.",
+        "TriedThisRound": "Du hast diese Runde schon versucht. In der nächsten Runde gibt es einen neuen Versuch.",
+        "NoSkill": "{name} hat keine Ballistic Skill, auf die gewürfelt werden kann.",
+        "DialogTitle": "Ladehemmung beheben: {weapon}",
+        "DialogBody": "<p>Eine Ladehemmung zu beheben ist eine <strong>volle Aktion</strong> und eine Ballistic-Skill-Probe ({target}). Bei Erfolg ist die Hemmung weg und die Munition in der Waffe geht verloren: danach nachladen. Bei einem Fehlschlag bleibt die Hemmung; in der nächsten Runde gibt es einen neuen Versuch.</p>",
+        "ActionName": "Ladehemmung beheben ({weapon})",
+        "SuccessTitle": "{weapon}: Ladehemmung behoben",
+        "SuccessLine": "{name} würfelt {roll} gegen Ballistic Skill {target}: Erfolg.",
+        "SuccessNote": "Die Hemmung ist weg, die Munition in der Waffe ist verloren. Vor dem Schießen nachladen.",
+        "FailTitle": "{weapon}: weiter Ladehemmung",
+        "FailLine": "{name} würfelt {roll} gegen Ballistic Skill {target}: Fehlschlag.",
+        "FailNote": "Die Hemmung bleibt. In der nächsten Runde ist ein neuer Versuch möglich."
+      },
+      "Cool": {
+        "Title": "Abgekühlt: {weapon}",
+        "Body": "<p>Waffe als abgekühlt markieren? Sie kann dann wieder schießen.</p>"
+      },
+      "Overheat": {
+        "Text": "Die Waffe überhitzt! Energieschaden in Höhe des Waffenschadens ({damage}), Durchschlag 0, auf {arm}. Der Träger vermeidet den Schaden, indem er die Waffe als freie Aktion fallen lässt. Die Waffe kann in der nächsten Runde nicht schießen und ist in der Runde danach wieder bereit (der SL wendet den Schaden an).",
+        "ArmWeapon": "den Arm, der die Waffe hält",
+        "ArmRandom": "einen zufälligen Arm (die Waffe wird mit beiden Händen gehalten)",
+        "DamageUnknown": "siehe Waffe"
+      },
+      "Effect": {
+        "Jam": "Ladehemmung",
+        "JamText": "Die Waffe klemmt. Der Maschinengeist schmollt.",
+        "JamHow": "Die Waffe kann erst wieder schießen, wenn die Hemmung behoben ist: volle Aktion und Ballistic-Skill-Probe über die Waffenzeile. Die Munition in der Waffe geht dabei verloren; danach nachladen.",
+        "Overheats": "Überhitzung",
+        "ConflictTitle": "Konflikt in den Waffendaten",
+        "ConflictText": "Die Waffe ist zugleich Reliable und Unreliable: das System entscheidet keine Ladehemmung von selbst. Der SL entscheidet."
+      },
+      "Row": {
+        "ClearTooltip": "Ladehemmung beheben: volle Aktion und Ballistic-Skill-Probe. Die Munition in der Waffe geht verloren.",
+        "CoolTooltip": "Waffe als abgekühlt markieren (kein Kampf läuft)."
+      },
+      "Flag": {
+        "Label": "Waffe mit Ladehemmung / überhitzt",
+        "Note": "Eine Ladehemmung oder Überhitzung einer Fernkampfwaffe (Runde, Kampf, letzter Behebungsversuch). Zurücksetzen, wenn die Waffe wieder schießen soll."
+      }
+    },
+    "Stun": {
+      "Tie": "Gleichstand: 1 Erschöpfung; berechnete Betäubungsdauer 0 Runden. Der SL kann es von Hand korrigieren.",
+      "TieCalc": "Betäubungswurf {total} gegen {defence}{parts}: Gleichstand.",
+      "Stunned": "Der Gegner taumelt, {rounds} Runde(n) betäubt und erschöpft.",
+      "StunnedCalc": "Betäubungswurf {total} gegen {defence}{parts}: betäubt für die Differenz, eine Stufe Erschöpfung.",
+      "Glance": "Der Schlag prallt ab: der Gegner schüttelt ihn ab.",
+      "GlanceCalc": "Betäubungswurf {total} gegen {defence}{parts}.",
+      "Unjudged": "Der Schlag lässt sich nicht beurteilen: der SL entscheidet.",
+      "PartToughness": "Widerstandsbonus {n}",
+      "PartArmour": "Kopfpanzerung {n}",
+      "PartTrait": "Machine / Natural Armour {n}",
+      "PartOther": "weitere Rüstungspunkte {n}"
+    }
+  }
+}

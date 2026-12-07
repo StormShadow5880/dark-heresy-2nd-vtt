@@ -6,7 +6,7 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ## [1.9.0] – Unreleased
 
-- Jams and overheating are a weapon state (thresholds by fire mode, Reliable/Unreliable, Spray natural 9, cooldown n+2, clearing with a full action and a Ballistic Skill test); stun tie gives 1 Fatigue and no stun. See docs/weapon-trouble.md.
+- Jams and overheating are a weapon state (thresholds by fire mode, Reliable/Unreliable, Spray natural 9, cooldown n+2, clearing with a full action and a Ballistic Skill test); stun tie gives 1 Fatigue and no stun. See docs/weapon-trouble.md. Texts through translation keys (new lang files en/de). The stun comparison value is shown by its parts.
 
 ### Combat talents
 

@@ -1,3 +1,4 @@
+import { tr } from '../i18n.mjs';
 /**
  * The hidden state of the system, in one list. Every flag the system writes to a document (actor, combatant, item, active effect)
  * is named here with what it is for and whether it may be reset without losing anything that cannot be rebuilt. Pure functions.
@@ -23,7 +24,7 @@ export const STATE_FLAGS = [
     { key: 'feint', on: 'combatant', label: 'Prepared Feint', resettable: true, note: 'A won Feint (target, round, turn): the next melee Standard Attack against that target this turn cannot be Evaded (optional melee rules).' },
     { key: 'defensiveStance', on: 'combatant', label: 'Defensive Stance', resettable: true, note: 'The round in which Defensive Stance was taken (optional melee rules: shown on attack cards).' },
     { key: 'sustainTurn', on: 'combatant', label: 'Sustained powers answered', resettable: true, note: 'The question about sustained powers was answered in this turn.' },
-    { key: 'weaponState', on: 'item', label: 'Weapon jammed / overheated', resettable: true, note: 'A jam or an overheat of a ranged weapon (round, combat, last clearing try). Reset it if the weapon should fire again.' },
+    { key: 'weaponState', on: 'item', get label() { return tr('DH2.WeaponTrouble.Flag.Label'); }, resettable: true, get note() { return tr('DH2.WeaponTrouble.Flag.Note'); } },
     // psychic powers
     { key: 'sustainedActive', on: 'item', label: 'Sustained (power)', resettable: true, note: 'The power counts as sustained. Reset together with the sustained count of the psyker.' },
     { key: 'psyEffect', on: 'effect', label: 'Psychic effect', resettable: false, note: 'Marks the Active Effect of a sustained power.' },
