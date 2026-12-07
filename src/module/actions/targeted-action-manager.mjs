@@ -5,6 +5,9 @@ import { DarkHeresySettings } from '../dark-heresy-settings.mjs';
 import { SYSTEM_ID } from '../hooks-manager.mjs';
 import { autoCombatEnabled } from './combat-resolution-manager.mjs';
 
+/** The token on the canvas: a token document (actor.token of an unlinked token) is turned into its canvas object; a canvas token stays */
+const tokenObjectOf = (token) => (token?.object ? token.object : token?.document ? token : null);
+
 export class TargetedActionManager {
 
     initializeHooks() {
@@ -31,6 +34,9 @@ export class TargetedActionManager {
     }
 
     tokenDistance(token1, token2) {
+        // a token document (the actor of an unlinked token names it) stands for its token on the canvas
+        token1 = tokenObjectOf(token1);
+        token2 = tokenObjectOf(token2);
         if (!token1 || !token2) return 0;
 
         let distance = canvas.grid.measurePath([token1, token2]);
@@ -54,7 +60,7 @@ export class TargetedActionManager {
         game.dh.log('getSourceToken', source);
         let sourceToken;
         if (source) {
-            sourceToken = source.token ?? source.getActiveTokens()[0];
+            sourceToken = tokenObjectOf(source.token) ?? source.getActiveTokens()[0];
         } else {
             const controlledObjects = game.canvas.tokens.controlledObjects;
             if (!controlledObjects || controlledObjects.size === 0) {
@@ -80,7 +86,7 @@ export class TargetedActionManager {
         game.dh.log('getTargetToken', target);
         let targetToken;
         if (target) {
-            targetToken = target.token ?? target.getActiveTokens()[0];
+            targetToken = tokenObjectOf(target.token) ?? target.getActiveTokens()[0];
         } else {
             const targetedObjects = game.user.targets;
             if (!targetedObjects || targetedObjects.size === 0) return;
