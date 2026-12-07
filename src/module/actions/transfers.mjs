@@ -3,6 +3,7 @@
  * Own bookings (earn, spend) are written by the owner directly into one document (balance and log together). A transfer touches two characters
  * and always runs on the active GM client: players ask through the socket, the GM checks who may do it and runs the flow.
  */
+import { hasGM, isExecutor, runOnce, sendRequest } from './gm-executor.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { book } from '../rules/solar.mjs';
 import { cloneItemData, verifyCopy } from '../rules/item-copy.mjs';
@@ -15,7 +16,9 @@ const SOCKET = `system.${SYSTEM_ID}`;
 const IDS = 'transferIds';
 const ID_LIMIT = 50;
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
-const isActiveGM = () => game.users.activeGM?.id === game.user.id;
+const isActiveGM = () => isExecutor();
+/** One operation per transfer id: the ledger of the GM coordination makes a repeated request a no-op (actions/gm-executor.mjs) */
+const shared = (data, fn) => enqueue(() => runOnce({ id: data.txId, kind: data.type, label: data.type }, () => fn(data)));
 const newId = () => foundry.utils.randomID(16);
 
 let queue = Promise.resolve();
@@ -49,7 +52,7 @@ async function runSolarTransfer({ fromUuid, toUuid, amount, txId, userId }) {
     const from = await resolveActor(fromUuid);
     const to = await resolveActor(toUuid);
     const user = game.users.get(userId);
-    if (!mayAct(user, from) || !isCharacter(from, ['acolyte']) || !isCharacter(to, ['acolyte'])) return ui.notifications.warn(tr('DH2.Transfer.Refused.type'));
+    if (!mayAct(user, from) || !isCharacter(from, ['acolyte']) || !isCharacter(to, ['acolyte'])) return (ui.notifications.warn(tr('DH2.Transfer.Refused.type')), { status: 'refused' });
     return solarTransferFlow({
         txId, amount, fromName: from.name, toName: to.name, sameActor: from.uuid === to.uuid, at: game.time?.worldTime ?? null,
         readFrom: () => accountOf(from),
@@ -63,9 +66,10 @@ async function runSolarTransfer({ fromUuid, toUuid, amount, txId, userId }) {
 
 export function requestSolarTransfer({ from, to, amount, txId }) {
     const data = { type: 'solar-transfer', fromUuid: from.uuid, toUuid: to.uuid, amount, txId, userId: game.user.id };
-    if (isActiveGM()) return enqueue(() => runSolarTransfer(data));
-    if (!game.users.activeGM) return ui.notifications.warn('No GM is here to witness this.');
-    game.socket.emit(SOCKET, data);
+    data.opId = txId;
+    if (isActiveGM()) return shared(data, runSolarTransfer);
+    if (!hasGM()) return ui.notifications.warn('No GM is here to witness this.');
+    return sendRequest(data);
 }
 
 /* ------------------------------ items between characters ------------------------------ */
@@ -76,9 +80,9 @@ async function runItemTransfer({ fromUuid, itemId, toUuid, qty, txId, userId, co
     const from = await resolveActor(fromUuid);
     const to = await resolveActor(toUuid);
     const user = game.users.get(userId);
-    if (!mayAct(user, from) || !isCharacter(from, ['acolyte', 'npc']) || !isCharacter(to, ['acolyte', 'npc'])) return ui.notifications.warn(tr('DH2.Transfer.Refused.type'));
+    if (!mayAct(user, from) || !isCharacter(from, ['acolyte', 'npc']) || !isCharacter(to, ['acolyte', 'npc'])) return (ui.notifications.warn(tr('DH2.Transfer.Refused.type')), { status: 'refused' });
     // copying is a GM tool: the source stays complete, nothing is taken away
-    if (copy && !user.isGM) return ui.notifications.warn(tr('DH2.Transfer.Refused.type'));
+    if (copy && !user.isGM) return (ui.notifications.warn(tr('DH2.Transfer.Refused.type')), { status: 'refused' });
     const item = from.items.get(itemId);
     return itemTransferFlow({
         txId, qty, copy, sameActor: !copy && from.uuid === to.uuid, itemName: item?.name ?? '', fromName: from.name, toName: to.name,
@@ -125,16 +129,17 @@ async function runItemTransfer({ fromUuid, itemId, toUuid, qty, txId, userId, co
 
 export function requestItemTransfer({ from, itemId, to, qty, txId, copy = false }) {
     const data = { type: 'item-transfer', fromUuid: from.uuid, itemId, toUuid: to.uuid, qty, txId, userId: game.user.id, copy };
-    if (isActiveGM()) return enqueue(() => runItemTransfer(data));
-    if (!game.users.activeGM) return ui.notifications.warn('No GM is here to witness this.');
-    game.socket.emit(SOCKET, data);
+    data.opId = txId;
+    if (isActiveGM()) return shared(data, runItemTransfer);
+    if (!hasGM()) return ui.notifications.warn('No GM is here to witness this.');
+    return sendRequest(data);
 }
 
 export function registerTransfers() {
     game.socket.on(SOCKET, (data) => {
         if (!isActiveGM()) return;
-        if (data?.type === 'solar-transfer') enqueue(() => runSolarTransfer(data));
-        else if (data?.type === 'item-transfer') enqueue(() => runItemTransfer(data));
+        if (data?.type === 'solar-transfer') shared(data, runSolarTransfer);
+        else if (data?.type === 'item-transfer') shared(data, runItemTransfer);
     });
 }
 

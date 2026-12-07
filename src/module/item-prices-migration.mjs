@@ -1,11 +1,12 @@
 /** Once per world: items that exist already (world items, items of characters and of unlinked tokens) get the price of their compendium item */
+import { isExecutor } from './actions/gm-executor.mjs';
 import { SYSTEM_ID } from './system-id.mjs';
 import { buildPriceIndex, priceUpdates } from './rules/item-prices.mjs';
 
 export const SETTING = 'itemPricesMigrated';
 
 export async function migrateItemPrices() {
-    if (!game.user.isGM || game.users.activeGM?.id !== game.user.id) return 0;
+    if (!isExecutor()) return 0;
     if (game.settings.get(SYSTEM_ID, SETTING)) return 0;
     const entries = [];
     for (const pack of game.packs.filter((p) => p.metadata.packageName === SYSTEM_ID && p.documentName === 'Item')) {

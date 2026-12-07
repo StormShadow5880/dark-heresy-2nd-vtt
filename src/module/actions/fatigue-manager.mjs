@@ -1,3 +1,4 @@
+import { isExecutor } from './gm-executor.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { fatigueOrigin, fatigueState, restRecovery, timerView, unconsciousTimer, wakeUpValue } from '../rules/fatigue.mjs';
 
@@ -40,7 +41,7 @@ export async function wakeUp(actor, { automatic = false } = {}) {
 
 /** GM client: whoever is unconscious and whose time is over wakes up (called when the world time changes and at the start) */
 export async function processTimers() {
-    if (game.users.activeGM?.id !== game.user.id) return;
+    if (!isExecutor()) return;
     for (const actor of game.actors) {
         if (actor.type !== 'acolyte') continue;
         const view = timerViewOf(actor);

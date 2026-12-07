@@ -11,6 +11,7 @@
  *
  * The rules (amounts, order, states, timers) are pure functions in rules/healing.mjs. docs/healing.md lists the readings.
  */
+import { isExecutor } from './gm-executor.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { healingLines, playFloatingNumbers } from '../vfx/vfx.mjs';
 import {
@@ -159,7 +160,7 @@ export async function requestApply(message) {
 
 export function registerHealingSocket() {
     game.socket.on(SOCKET, (data) => {
-        if (data?.type !== 'healing' || game.users.activeGM?.id !== game.user.id) return;
+        if (data?.type !== 'healing' || !isExecutor()) return;
         enqueue(() => resolveCard(data.messageId, data.userId));
     });
 }
@@ -584,7 +585,7 @@ export async function finishRest() {
 /** Socket: lock for an attempt without a card entry (GM client) */
 export function registerHealingLockSocket() {
     game.socket.on(SOCKET, async (data) => {
-        if (data?.type !== 'lock' || game.users.activeGM?.id !== game.user.id) return;
+        if (data?.type !== 'lock' || !isExecutor()) return;
         const actor = await actorOf(data.uuid);
         if (actor && ['firstAid'].includes(data.key)) await startTimer(actor, data.key);
     });

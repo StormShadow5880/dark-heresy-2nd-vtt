@@ -2,6 +2,7 @@
  * Explicit operations for origin rules: Influence loss (Highborn) and removing Insanity (Garden World).
  * Players ask, the GM client decides: permissions are checked on the GM side for socket requests, and every request id counts once.
  */
+import { isExecutor } from './gm-executor.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { influenceLoss, insanityRemoval } from '../rules/origin-costs.mjs';
 import { shouldProcess } from '../rules/relations-data.mjs';
@@ -74,7 +75,7 @@ async function approveInsanity(actor, points, requestId) {
 export function registerOriginSocket() {
     game.socket.on(SOCKET, async (data) => {
         if (data?.type !== 'insanity-removal') return;
-        if (!shouldProcess({ activeGmId: game.users.activeGM?.id, selfId: game.user.id, requestId: data.requestId, seen: requests })) return;
+        if (!shouldProcess({ activeGmId: isExecutor() ? game.user.id : null, selfId: game.user.id, requestId: data.requestId, seen: requests })) return;
         const user = game.users.get(data.userId);
         const actor = game.actors.get(data.actorId);
         if (!actor || !user || !actor.testUserPermission(user, 'OWNER')) return ui.notifications.warn(`${user?.name ?? 'A user'} may not do this.`);

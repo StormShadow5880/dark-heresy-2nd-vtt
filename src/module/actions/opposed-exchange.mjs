@@ -3,6 +3,7 @@
  * so a reload continues exactly where it was. All changes are made by the ACTIVE GM client (players' clicks arrive by socket, a click of a
  * second GM is forwarded too): it checks permission, state, revision (double click / repeated message) and cost, rolls, and updates the card.
  */
+import { isExecutor } from './gm-executor.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { applyApplied, applyConfirm, applyGm, applyRoll, can, createExchange, exchangeView, isFinal, rollRecord, statusOf, timeoutStep, validRoll } from '../rules/opposed-exchange.mjs';
 
@@ -31,7 +32,7 @@ const actorOf = async (uuid) => {
     return doc?.actor ?? doc;
 };
 const ownerIdsOf = (actor) => (actor ? game.users.filter((u) => actor.testUserPermission(u, 'OWNER')).map((u) => u.id) : []);
-const isActiveGM = () => game.users.activeGM?.id === game.user.id;
+const isActiveGM = () => isExecutor();
 
 let queue = Promise.resolve();
 const enqueue = (job) => (queue = queue.then(job).catch((error) => console.error('Dark Heresy 2e | opposed exchange failed', error)));

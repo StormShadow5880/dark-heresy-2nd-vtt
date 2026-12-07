@@ -9,6 +9,7 @@
  *     client decides, rolls ONCE and posts the cards; for a secret value the public card has no roll, target or modifier, the details go to a
  *     whisper to the GMs.
  */
+import { isExecutor } from '../actions/gm-executor.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { SOCIAL_SKILLS, describeRelation, evaluateSelection, isSocialSkill, needsGmResolution, resolveRelation, signed } from '../rules/relations.mjs';
 import { contactOf, shouldProcess } from '../rules/relations-data.mjs';
@@ -182,7 +183,7 @@ function applyToRollData(rollData, resolved, skillLabel) {
 export function registerRelationSocket() {
     game.socket.on(SOCKET, async (data) => {
         if (data?.type !== 'relation-roll') return;
-        if (!shouldProcess({ activeGmId: game.users.activeGM?.id, selfId: game.user.id, requestId: data.requestId, seen })) return;
+        if (!shouldProcess({ activeGmId: isExecutor() ? game.user.id : null, selfId: game.user.id, requestId: data.requestId, seen })) return;
         try {
             await processRequest(data);
         } catch (error) {

@@ -6,6 +6,7 @@ import { tr } from '../i18n.mjs';
 import { buildConditions } from '../combat/condition-list.mjs';
 import { solarView } from '../actions/transfers-view.mjs';
 import { partyRow } from '../rules/party.mjs';
+import { resolveOperation, unclearOperations } from '../actions/gm-executor.mjs';
 import { rollGroupTest, testChoices } from '../actions/group-roll.mjs';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -20,6 +21,7 @@ export class PartyOverview extends HandlebarsApplicationMixin(ApplicationV2) {
             openSheet: PartyOverview.#openSheet,
             toggleAll: PartyOverview.#toggleAll,
             rollGroup: PartyOverview.#rollGroup,
+            resolveOp: PartyOverview.#resolveOp,
         },
     };
 
@@ -60,7 +62,8 @@ export class PartyOverview extends HandlebarsApplicationMixin(ApplicationV2) {
             return { ...row, chosen: this.chosen.has(a.id) };
         });
         const choices = testChoices(actors);
-        return { rows, showAll: this.showAll, choices, hasRows: rows.length > 0, title: tr('DH2.Party.Title') };
+        const unclear = unclearOperations().map((o) => ({ id: o.id, label: o.label || o.kind, when: new Date(o.at).toLocaleString(game.i18n.lang) }));
+        return { unclear, rows, showAll: this.showAll, choices, hasRows: rows.length > 0, title: tr('DH2.Party.Title') };
     }
 
     /** The window follows the characters */
@@ -98,6 +101,11 @@ export class PartyOverview extends HandlebarsApplicationMixin(ApplicationV2) {
     static #toggleAll() {
         this._syncChoice();
         this.showAll = !this.showAll;
+        this.render();
+    }
+
+    static async #resolveOp(event, target) {
+        await resolveOperation(target.dataset.id, target.dataset.decision);
         this.render();
     }
 

@@ -3,6 +3,7 @@
  * (timeout: the attacker's client rolls for an absent player). Only the GM client rolls and updates the card (players cannot update
  * another user's message), the click of a player arrives by socket like every other answer of the combat cards.
  */
+import { isExecutor } from './gm-executor.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { ASK_TIMEOUT_MS, REQUEST_STATES, ROLLING_GRACE_MS, canRollOpposed, claimRequest, needsPlayerRoll, requestView, resultOf, sideText, timeoutAction } from '../rules/opposed-request.mjs';
 
@@ -101,7 +102,7 @@ async function answerOpposed(message) {
 
 export function registerOpposedSocket() {
     game.socket.on(SOCKET, (data) => {
-        if (data?.type !== 'opposed' || game.users.activeGM?.id !== game.user.id) return;
+        if (data?.type !== 'opposed' || !isExecutor()) return;
         enqueue(() => resolveOpposed(data.messageId, data.userId));
     });
 }

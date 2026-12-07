@@ -4,6 +4,7 @@
  * Duties are claimed once per round and character in a flag of the combat, so a turn that is entered twice, two clients or a double click
  * do not apply anything twice.
  */
+import { hasGM, isExecutor, runOnce, sendRequest } from '../actions/gm-executor.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { CONDITION_IDS, STATUS_OF, conditionIdOf, expiredByTime, newCondition } from '../rules/conditions.mjs';
 import { conditionsOf } from './condition-list.mjs';
@@ -15,7 +16,7 @@ const SOCKET = `system.${SYSTEM_ID}`;
 const CLAIMS = 'conditionClaims';
 const ICONS = { burning: 'icons/svg/fire.svg', bleeding: 'icons/svg/blood.svg', stunned: 'icons/svg/daze.svg', unconscious: 'icons/svg/unconscious.svg' };
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
-const isActiveGM = () => game.users.activeGM?.id === game.user.id;
+const isActiveGM = () => isExecutor();
 const label = (id) => tr(`DH2.Conditions.Label.${id}`);
 const worldTime = () => (Number.isFinite(game.time?.worldTime) ? game.time.worldTime : null);
 
@@ -153,12 +154,14 @@ async function runTry({ kind, actorUuid, treaterUuid, userId }) {
     });
 }
 
+const shared = (data) => enqueue(() => runOnce({ id: data.opId, kind: 'condition-try', label: data.kind }, () => runTry(data)));
+
 /** Any client: asks the GM to do it (the GM does it at once) */
 export function requestTry(kind, actor, treater = null) {
-    const data = { type: 'condition-try', kind, actorUuid: actor.uuid, treaterUuid: treater?.uuid ?? null, userId: game.user.id };
-    if (isActiveGM()) return enqueue(() => runTry(data));
-    if (!game.users.activeGM) return ui.notifications.warn('No GM is here to oversee this.');
-    game.socket.emit(SOCKET, data);
+    const data = { type: 'condition-try', kind, actorUuid: actor.uuid, treaterUuid: treater?.uuid ?? null, userId: game.user.id, opId: foundry.utils.randomID(16) };
+    if (isActiveGM()) return shared(data);
+    if (!hasGM()) return ui.notifications.warn('No GM is here to oversee this.');
+    return sendRequest(data);
 }
 
 /* ------------------------------ clock, GM corrections ------------------------------ */
@@ -182,7 +185,7 @@ export function expireByClock() {
 export function registerConditions() {
     game.socket.on(SOCKET, (data) => {
         if (data?.type !== 'condition-try' || !isActiveGM()) return;
-        enqueue(() => runTry(data));
+        shared(data);
     });
     Hooks.on('updateWorldTime', () => expireByClock());
 }

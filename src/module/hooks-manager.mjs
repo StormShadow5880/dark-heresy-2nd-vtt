@@ -39,6 +39,7 @@ import { DHCombatActionManager } from './actions/combat-action-manager.mjs';
 import { DarkHeresyCyberneticSheet } from './sheets/item/cybernetic-sheet.mjs';
 import { DarkHeresyForceFieldSheet } from './sheets/item/force-field-sheet.mjs';
 import { checkAndMigrateWorld } from './dark-heresy-migrations.mjs';
+import { isExecutor, registerExecutor, registerExecutorSetting } from './actions/gm-executor.mjs';
 import { registerTransfers } from './actions/transfers.mjs';
 import { registerConditions, stampConditionIds } from './combat/conditions.mjs';
 import { migrateItemPrices } from './item-prices-migration.mjs';
@@ -175,6 +176,7 @@ Enable Debug with: game.dh.debug = true
         Items.registerSheet(SYSTEM_ID, DarkHeresyWeaponSheet, { types: ['weapon'], makeDefault: true });
 
         DarkHeresySettings.registerSettings();
+        registerExecutorSetting();
         HandlebarManager.loadTemplates();
     }
 
@@ -191,7 +193,8 @@ Enable Debug with: game.dh.debug = true
         loadAmmoDefaults().catch((e) => console.warn('Dark Heresy 2e | ammunition defaults', e));
         if (moduleOn('time')) registerTimeSocket();
         if (moduleOn('relations')) registerRelationSocket();
-        if (moduleOn('relations') && game.users.activeGM?.id === game.user.id) migrateJournalPatrons().then((n) => n && ui.notifications.info(`${n} patron(s) converted to patron actors.`)).catch((e) => console.warn('Dark Heresy 2e | patron migration failed', e));
+        if (moduleOn('relations') && isExecutor()) migrateJournalPatrons().then((n) => n && ui.notifications.info(`${n} patron(s) converted to patron actors.`)).catch((e) => console.warn('Dark Heresy 2e | patron migration failed', e));
+        registerExecutor();
         registerConditions();
         registerTransfers();
         stampConditionIds().catch((e) => console.warn('Dark Heresy 2e | condition ids', e));

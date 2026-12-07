@@ -2,6 +2,15 @@
     <div class="dh-party__bar">
         <button type="button" data-action="toggleAll"><i class="fa-solid fa-users"></i> {{#if showAll}}{{localize "DH2.Party.OnlyPlayers"}}{{else}}{{localize "DH2.Party.ShowAll"}}{{/if}}</button>
     </div>
+    {{#if unclear.length}}
+    <div class="dh-party__unclear">
+        <h3>{{localize "DH2.Executor.UnclearTitle"}}</h3>
+        <p class="hint">{{localize "DH2.Executor.UnclearHint"}}</p>
+        <ul>{{#each unclear as |o|}}<li>{{o.label}} <small>({{o.when}})</small>
+            <button type="button" data-action="resolveOp" data-id="{{o.id}}" data-decision="done">{{localize "DH2.Executor.WasBooked"}}</button>
+            <button type="button" data-action="resolveOp" data-id="{{o.id}}" data-decision="retry">{{localize "DH2.Executor.WasNotBooked"}}</button></li>{{/each}}</ul>
+    </div>
+    {{/if}}
     {{#if hasRows}}
     <div class="dh-party__rows">
         <table class="dtable">

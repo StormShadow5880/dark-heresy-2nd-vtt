@@ -11,6 +11,7 @@
  *
  * The rules (what a defence prevents, armour and toughness, distances) are in rules/combat-resolution.mjs.
  */
+import { isExecutor } from './gm-executor.mjs';
 import { showDice } from '../rolls/dice-animation.mjs';
 import { evasionPenalty } from '../rules/talent-rules.mjs';
 import { STUN_HIT, stunDefence, stunOutcome } from '../rules/stun.mjs';
@@ -147,7 +148,7 @@ async function answerDefence(message, targetUuid, choice, weaponId = null) {
 /** Only the active GM resolves; players' answers arrive here */
 export function registerCombatSocket() {
     game.socket.on(SOCKET, (data) => {
-        if (game.users.activeGM?.id !== game.user.id) return;
+        if (!isExecutor()) return;
         if (data?.type === 'defence') enqueue(() => resolveTarget(data.messageId, data.targetUuid, data.choice, data.userId, data.weaponId ?? null));
         else if (data?.type === 'undo') enqueue(() => undoTarget(data.messageId, data.targetUuid, data.userId));
         else if (data?.type === 'undo-assign') enqueue(() => undoAssigned(data.messageId, data.userId));
@@ -216,7 +217,7 @@ async function rerollTarget(messageId, targetUuid, userId) {
 /** Sends the chosen targets of a spread / blast request to the active GM client (or handles them here when this client is it) */
 export function submitRequest(data) {
     const message = { type: 'resolveRequest', userId: game.user.id, ...data };
-    if (game.users.activeGM?.id === game.user.id) return enqueue(() => resolveRequest(message));
+    if (isExecutor()) return enqueue(() => resolveRequest(message));
     if (!game.users.activeGM) {
         ui.notifications.warn('No GM is here to judge this attack.');
         return false;

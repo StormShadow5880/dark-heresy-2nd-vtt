@@ -296,6 +296,15 @@
         "NoActors": "Choose at least one character.",
         "NoneRolled": "No chosen character can take this test."
       }
+    },
+    "Executor": {
+      "Unconfirmed": "No GM window confirmed the request. Nothing was changed; try again when a GM is present.",
+      "UnclearWarning": "{n} operation(s) were started and never finished. Open the party overview to decide.",
+      "UnclearTitle": "Unclear operations",
+      "UnclearHint": "These operations were started by a GM window that disappeared. They are NOT repeated automatically: look at the character and say whether it was booked.",
+      "WasBooked": "It was booked",
+      "WasNotBooked": "It was not booked",
+      "None": "No unclear operations."
     }
   }
 }

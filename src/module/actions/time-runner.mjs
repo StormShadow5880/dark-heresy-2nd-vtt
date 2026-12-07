@@ -9,6 +9,7 @@
  *  - the full state of the rest with the secret results (encounters, sleep checks): a Journal entry that only GMs can see
  *    (ownership default NONE). World settings are sent to all clients, so secrets are never put there.
  */
+import { isExecutor } from './gm-executor.mjs';
 import { showDice } from '../rolls/dice-animation.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import {
@@ -49,7 +50,7 @@ export const publicRest = () => {
     const p = game.settings.get(SYSTEM_ID, REST_PUBLIC);
     return p?.active ? p : null;
 };
-export const isActiveGM = () => !!game.user?.isGM && game.users.activeGM?.id === game.user.id;
+export const isActiveGM = () => isExecutor();
 
 /* ------------------------------ conflicts ------------------------------ */
 

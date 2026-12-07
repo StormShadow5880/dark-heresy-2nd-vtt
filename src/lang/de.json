@@ -296,6 +296,15 @@
         "NoActors": "Wähle mindestens einen Charakter.",
         "NoneRolled": "Kein gewählter Charakter kann diese Probe ablegen."
       }
+    },
+    "Executor": {
+      "Unconfirmed": "Kein SL-Fenster hat die Anfrage bestätigt. Es wurde nichts geändert; versuche es erneut, wenn eine SL anwesend ist.",
+      "UnclearWarning": "{n} Vorgang/Vorgänge wurden begonnen und nie beendet. Öffne die Gruppenübersicht und entscheide.",
+      "UnclearTitle": "Ungeklärte Vorgänge",
+      "UnclearHint": "Diese Vorgänge hat ein SL-Fenster begonnen, das verschwunden ist. Sie werden NICHT automatisch wiederholt: Schau am Charakter nach und entscheide, ob gebucht wurde.",
+      "WasBooked": "Wurde gebucht",
+      "WasNotBooked": "Wurde nicht gebucht",
+      "None": "Keine ungeklärten Vorgänge."
     }
   }
 }
