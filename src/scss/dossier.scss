@@ -3523,3 +3523,10 @@ $boost-colour: #5fc47a;
     .dossier-header--vehicle { grid-template-columns: 108px minmax(0, 1fr); grid-template-areas: 'shield ident'; }
     .dossier-vehicle__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
 }
+
+/* refunded purchase in the advancement log */
+.dtable td.is-refunded {
+    opacity: 0.6;
+    text-decoration: line-through;
+    .pill { text-decoration: none; display: inline-block; }
+}

@@ -107,10 +107,10 @@
                         {{#each dossier.development.log as |entry|}}
                             <tr>
                                 <td>{{entry.date}}</td>
-                                <td>{{entry.label}}{{#if entry.override}} <span class="pill warn">GM override</span>{{/if}}{{#if entry.note}}<br /><small>{{entry.note}}</small>{{/if}}</td>
+                                <td{{#if entry.isRefunded}} class="is-refunded"{{/if}}>{{#if entry.isRefund}}{{localize "DH2.XpRollback.RefundLabel"}}: {{/if}}{{entry.label}}{{#if entry.isRefunded}} <span class="pill">{{localize "DH2.XpRollback.Refunded"}}</span>{{/if}}{{#if entry.override}} <span class="pill warn">GM override</span>{{/if}}{{#if entry.note}}<br /><small>{{entry.note}}</small>{{/if}}</td>
                                 <td class="num strong">{{#if entry.isSpend}}−{{else}}+{{/if}}{{entry.cost}}</td>
                                 <td>{{entry.user}}</td>
-                                <td class="act">{{#if @root.dossier.isGM}}<button type="button" class="icon-btn" data-action="removeLogEntry" data-log-id="{{entry.id}}" data-tooltip="Remove entry"><i class="fa-solid fa-trash"></i></button>{{/if}}</td>
+                                <td class="act">{{#if @root.dossier.isGM}}{{#if entry.canRollback}}<button type="button" class="icon-btn" data-action="rollbackPurchase" data-log-id="{{entry.id}}" data-tooltip="{{#if entry.hasPurchase}}{{localize "DH2.XpRollback.Button"}}{{else}}{{localize "DH2.XpRollback.ButtonManual"}}{{/if}}"><i class="fa-solid fa-rotate-left"></i></button>{{/if}}<button type="button" class="icon-btn" data-action="removeLogEntry" data-log-id="{{entry.id}}" data-tooltip="Remove entry"><i class="fa-solid fa-trash"></i></button>{{/if}}</td>
                             </tr>
                         {{else}}
                             <tr><td colspan="5" class="empty">No entries yet.</td></tr>

@@ -210,6 +210,49 @@
         "out": "Given to",
         "in": "Received from"
       }
+    },
+    "XpRollback": {
+      "RefundLabel": "Refund",
+      "Refunded": "Refunded",
+      "Button": "Take back purchase",
+      "ButtonManual": "Correct by hand (no purchase record)",
+      "ConfirmTitle": "Take back purchase",
+      "ConfirmText": "The advance is removed and {cost} EP are refunded.",
+      "RemovesItem": "The item \"{name}\" is removed.",
+      "Yes": "Take back",
+      "BlockedTitle": "Cannot take back yet",
+      "BlockedText": "\"{label}\" cannot be taken back, later purchases depend on it:",
+      "BlockedHint": "Take these back first, then try again.",
+      "Ok": "OK",
+      "Why": {
+        "sameAdvance": "later advance of the same value",
+        "prerequisite": "would lose its prerequisite"
+      },
+      "ManualTitle": "Correct by hand",
+      "ManualText": "This old entry has no purchase record, so nothing is refunded automatically and no amount is estimated. Enter the EP to refund; advances, skills and items have to be changed by hand.",
+      "ManualAmount": "EP to refund",
+      "ManualNote": "Note",
+      "ManualYes": "Refund",
+      "Msg": {
+        "GMOnly": "Only the GM can take back purchases.",
+        "Busy": "Another rollback is still running.",
+        "Done": "Purchase taken back, EP refunded.",
+        "DoneManual": "EP refunded by hand. Change advances and items by hand.",
+        "Failed": "Taking back failed, nothing was changed.",
+        "Plan": {
+          "notSpend": "Only purchases can be taken back.",
+          "refunded": "This purchase was already taken back.",
+          "notFound": "Entry not found.",
+          "inconsistent": "The sheet no longer shows this advance. Correct it by hand.",
+          "manual": "No purchase record."
+        },
+        "Manual": {
+          "amount": "Enter a positive whole EP amount.",
+          "tooMuch": "More than the entry cost.",
+          "notSpend": "Only purchases can be corrected.",
+          "refunded": "Already refunded."
+        }
+      }
     }
   }
 }

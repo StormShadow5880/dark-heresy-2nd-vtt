@@ -210,6 +210,49 @@
         "out": "Gegeben an",
         "in": "Erhalten von"
       }
+    },
+    "XpRollback": {
+      "RefundLabel": "Erstattung",
+      "Refunded": "Zurückgenommen",
+      "Button": "Kauf zurücknehmen",
+      "ButtonManual": "Von Hand korrigieren (kein Kaufprotokoll)",
+      "ConfirmTitle": "Kauf zurücknehmen",
+      "ConfirmText": "Die Steigerung wird entfernt und {cost} EP werden erstattet.",
+      "RemovesItem": "Das Item \"{name}\" wird entfernt.",
+      "Yes": "Zurücknehmen",
+      "BlockedTitle": "Rücknahme noch nicht möglich",
+      "BlockedText": "\"{label}\" kann nicht zurückgenommen werden, spätere Käufe hängen davon ab:",
+      "BlockedHint": "Nimm diese zuerst zurück und versuche es dann erneut.",
+      "Ok": "OK",
+      "Why": {
+        "sameAdvance": "spätere Steigerung desselben Werts",
+        "prerequisite": "würde seine Voraussetzung verlieren"
+      },
+      "ManualTitle": "Von Hand korrigieren",
+      "ManualText": "Dieser alte Eintrag hat kein Kaufprotokoll, deshalb wird nichts automatisch erstattet und nichts geschätzt. Gib die zu erstattenden EP ein; Steigerungen, Fertigkeiten und Items musst du von Hand ändern.",
+      "ManualAmount": "Zu erstattende EP",
+      "ManualNote": "Notiz",
+      "ManualYes": "Erstatten",
+      "Msg": {
+        "GMOnly": "Nur der SL kann Käufe zurücknehmen.",
+        "Busy": "Eine andere Rücknahme läuft noch.",
+        "Done": "Kauf zurückgenommen, EP erstattet.",
+        "DoneManual": "EP von Hand erstattet. Steigerungen und Items von Hand ändern.",
+        "Failed": "Die Rücknahme ist fehlgeschlagen, nichts wurde geändert.",
+        "Plan": {
+          "notSpend": "Nur Käufe können zurückgenommen werden.",
+          "refunded": "Dieser Kauf wurde schon zurückgenommen.",
+          "notFound": "Eintrag nicht gefunden.",
+          "inconsistent": "Das Sheet zeigt diese Steigerung nicht mehr. Bitte von Hand korrigieren.",
+          "manual": "Kein Kaufprotokoll."
+        },
+        "Manual": {
+          "amount": "Gib eine positive ganze EP-Zahl ein.",
+          "tooMuch": "Mehr als der Eintrag gekostet hat.",
+          "notSpend": "Nur Käufe können korrigiert werden.",
+          "refunded": "Bereits erstattet."
+        }
+      }
     }
   }
 }

@@ -120,6 +120,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             awardExperience: AcolyteDossierSheet.#onAwardExperience,
             buyAdvance: AcolyteDossierSheet.#onBuyAdvance,
             removeLogEntry: AcolyteDossierSheet.#onRemoveLogEntry,
+            rollbackPurchase: AcolyteDossierSheet.#onRollbackPurchase,
             rollTable: AcolyteDossierSheet.#onRollTable,
             setTraining: AcolyteDossierSheet.#onSetTraining,
             toggleCharEdit: AcolyteDossierSheet.#onToggleCharEdit,
@@ -790,6 +791,11 @@ export class AcolyteDossierSheet extends AcolyteSheet {
 
     static async #onAwardExperience() {
         await prepareAwardExperience(this.actor);
+    }
+
+    static async #onRollbackPurchase(event, target) {
+        const { rollbackPurchase } = await import('../../actions/xp-rollback.mjs');
+        await rollbackPurchase(this.actor, target.dataset.logId);
     }
 
     static async #onRemoveLogEntry(event, target) {

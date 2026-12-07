@@ -7,6 +7,7 @@
  */
 import { SYSTEM_ID } from '../system-id.mjs';
 import { CHARACTERISTIC_ORDER } from '../sheets/actor/dossier-context.mjs';
+import { purchaseRecord } from './xp-rollback.mjs';
 import { availableXp, characteristicQuote, checkPurchase, num, powerQuote, skillQuote, talentQuote } from './advancement.mjs';
 
 export const MAX_CHARACTERISTIC_ADVANCE = 5;
@@ -203,6 +204,8 @@ export async function purchaseAdvancement(actor, { kind, key, talent = null, pow
             note,
             matches: quote.matches,
             auto: true,
+            // what was bought (for taking the purchase back, rules/xp-rollback.mjs)
+            purchase: purchaseRecord({ kind, key, prerequisites: kind === 'talent' ? quote.prerequisites : '', name: kind === 'talent' || kind === 'power' ? quote.label : '' }),
         };
         const log = [...(actor.getFlag(SYSTEM_ID, 'xpLog') ?? []), entry];
         const update = { 'system.experience.used': used, [`flags.${SYSTEM_ID}.xpLog`]: log };
@@ -239,6 +242,7 @@ export async function purchaseAdvancement(actor, { kind, key, talent = null, pow
                 };
                 [created] = await actor.createEmbeddedDocuments('Item', [data]);
             }
+            if (created) entry.purchase.itemId = created.id;
             await actor.update(update);
         } catch (error) {
             if (created) await actor.deleteEmbeddedDocuments('Item', [created.id]).catch(() => {});

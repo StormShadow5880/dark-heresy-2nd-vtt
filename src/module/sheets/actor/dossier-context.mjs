@@ -590,6 +590,10 @@ export function buildDevelopment(actor) {
             ...entry,
             date: new Date(entry.timestamp).toLocaleString(game.i18n.lang),
             isSpend: entry.type === 'spend',
+            isRefund: entry.type === 'refund',
+            isRefunded: !!entry.refunded,
+            canRollback: entry.type === 'spend' && !entry.refunded,
+            hasPurchase: !!entry.purchase,
         }));
     return {
         total: xp.total ?? 0,
