@@ -1,0 +1,8 @@
+<div class="dh-psymodal">
+    <p class="dh-psymodal__state is-{{detail.state}}"><i class="{{detail.stateIcon}}" aria-hidden="true"></i> {{detail.stateText}}</p>
+    <p class="dh-psymodal__price">{{#if detail.cost}}{{detail.cost}} EP{{else}}No price in the data{{/if}}</p>
+    <ul class="dh-psytree__reasons">
+        {{#each detail.reasons}}<li class="is-{{status}}"><b>{{mark}}</b> {{text}}{{#if detail}} <small>({{detail}})</small>{{/if}}</li>{{/each}}
+    </ul>
+    {{#if detail.note}}<p class="dh-psytree__note">{{detail.note}}</p>{{/if}}
+</div>

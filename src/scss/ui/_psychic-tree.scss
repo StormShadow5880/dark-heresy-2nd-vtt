@@ -43,54 +43,68 @@
 
     &__draft { margin: 0; padding: 5px 8px; font-size: var(--ds-fs-s); color: var(--ds-warn); border-left: 3px solid var(--ds-warn); background: rgba(0, 0, 0, 0.25); }
 
-    &__graph {
+    &__stage {
         position: relative;
-        height: var(--rows);
-        margin: 4px 8px 0;
-        min-height: 120px;
+        border: 1px solid var(--ds-line);
+        background: radial-gradient(ellipse at 50% 0%, rgba(123, 106, 168, 0.22), transparent 60%), rgba(8, 8, 12, 0.72);
+        overflow: hidden;
     }
-    &__lines {
+    &__zoom {
         position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        line {
-            stroke: var(--ds-line);
-            stroke-width: 2;
-            &.is-owned { stroke: var(--ds-psy); stroke-width: 3; }
-            &.is-maybe { stroke-dasharray: 5 4; stroke: var(--ds-warn); }
-        }
-    }
-    &__node {
-        position: absolute;
-        transform: translateX(-50%);
-        width: 148px;
-        min-height: 78px;
-        padding: 6px 8px;
+        top: 8px;
+        right: 8px;
+        z-index: 2;
         display: flex;
         flex-direction: column;
-        gap: 2px;
-        text-align: center;
-        background: rgba(16, 17, 19, 0.92);
-        color: var(--ds-parchment);
-        border: 2px solid var(--ds-line);
-        border-radius: 40% / 28%;
-        cursor: pointer;
-        justify-content: center;
-        &:hover, &:focus-visible { border-color: var(--ds-gold-soft); outline: none; }
-        &.is-selected { box-shadow: 0 0 0 2px var(--ds-gold); }
-        &.is-owned { border-color: var(--ds-psy); box-shadow: 0 0 10px rgba(123, 106, 168, 0.55); }
-        &.is-available { border-color: var(--ds-ok); }
-        &.is-confirm { border-color: var(--ds-warn); border-style: dashed; }
-        &.is-locked { opacity: 0.72; border-style: dotted; }
-        &.is-missing { border-color: var(--ds-fail); border-style: dashed; }
+        gap: 4px;
+        button { width: 28px; height: 28px; padding: 0; background: var(--ds-bg-2); color: var(--ds-parchment); border: 1px solid var(--ds-line); cursor: pointer; &:hover, &:focus-visible { border-color: var(--ds-gold-soft); outline: none; } }
     }
-    &__name { font-family: var(--ds-font-title); font-weight: 700; color: var(--ds-ink); font-size: 0.85rem; line-height: 1.1; }
-    &__meta { font-size: 0.7rem; color: var(--ds-muted); }
-    &__cost { font-size: 0.72rem; color: var(--ds-gold-soft); }
+    &__map {
+        display: block;
+        width: 100%;
+        height: min(62vh, 640px);
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        &.is-dragging { cursor: grabbing; }
+    }
+    // the lines: a way not yet walked is dim, a way that starts at a learned power glows, an uncertain one is dashed
+    &__edge {
+        stroke: var(--ds-line);
+        stroke-width: 2.5;
+        opacity: 0.8;
+        &.is-reached { stroke: var(--ds-gold-soft); opacity: 0.95; }
+        &.is-owned { stroke: var(--ds-psy); stroke-width: 4; filter: url(#dh-psy-glow); }
+        &.is-maybe { stroke-dasharray: 8 6; stroke: var(--ds-warn); }
+    }
+    &__node {
+        cursor: pointer;
+        outline: none;
+        .dh-psytree__halo { fill: none; stroke: transparent; stroke-width: 3; }
+        .dh-psytree__disc { fill: #15131c; }
+        .dh-psytree__ring { fill: none; stroke: var(--ds-line); stroke-width: 3; }
+        .dh-psytree__label { fill: var(--ds-ink); font-family: var(--ds-font-title); font-size: 15px; font-weight: 700; paint-order: stroke; stroke: rgba(0, 0, 0, 0.8); stroke-width: 3px; pointer-events: none; }
+        .dh-psytree__tick { fill: var(--ds-ok); font-size: 20px; font-weight: 700; pointer-events: none; }
+        image { pointer-events: none; }
+        &:hover .dh-psytree__ring, &:focus-visible .dh-psytree__ring { stroke: var(--ds-gold-soft); }
+        &:focus-visible .dh-psytree__halo { stroke: var(--ds-gold); }
+        &.is-selected .dh-psytree__halo { stroke: var(--ds-gold); }
+        &.is-owned .dh-psytree__ring { stroke: var(--ds-psy); stroke-width: 4; filter: url(#dh-psy-glow); }
+        &.is-owned .dh-psytree__disc { fill: #2a2140; }
+        &.is-available .dh-psytree__ring { stroke: var(--ds-ok); }
+        &.is-available .dh-psytree__halo { stroke: var(--ds-ok); opacity: 0.55; animation: dh-psy-pulse 2.4s ease-in-out infinite; }
+        &.is-confirm .dh-psytree__ring { stroke: var(--ds-warn); stroke-dasharray: 7 5; }
+        &.is-locked image { opacity: 0.35; filter: grayscale(1); }
+        &.is-locked .dh-psytree__ring { stroke-dasharray: 2 5; }
+        &.is-locked .dh-psytree__label { opacity: 0.7; }
+        &.is-missing .dh-psytree__ring { stroke: var(--ds-fail); stroke-dasharray: 7 5; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        &__node.is-available .dh-psytree__halo { animation: none; }
+    }
 
-    // narrow window: the same powers as a list, no lines to misread
-    &__list { display: none; list-style: none; margin: 0; padding: 0; flex-direction: column; gap: 4px; }
+    &__listbox { summary { cursor: pointer; color: var(--ds-muted); font-size: var(--ds-fs-s); } }
+    &__list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
     &__item {
         width: 100%;
         display: grid;
@@ -104,22 +118,11 @@
         border: 1px solid var(--ds-line);
         cursor: pointer;
         small { color: var(--ds-muted); }
-        &.is-selected { border-color: var(--ds-gold); }
         &.is-owned { border-color: var(--ds-psy); }
         &.is-confirm { border-style: dashed; }
         &.is-locked { opacity: 0.75; }
     }
-    @container (max-width: 640px) {
-        &__graph { display: none; }
-        &__list { display: flex; }
-    }
 
-    &__detail {
-        padding: 10px 12px;
-        background: rgba(0, 0, 0, 0.35);
-        border: 1px solid var(--ds-line);
-        h3 { margin: 0 0 2px; font-family: var(--ds-font-title); color: var(--ds-ink); border: 0; small { font-size: var(--ds-fs-s); color: var(--ds-muted); margin-left: 6px; } }
-    }
     &__price { margin: 0 0 6px; color: var(--ds-gold-soft); }
     &__reasons {
         list-style: none; margin: 0 0 6px; padding: 0;
@@ -131,6 +134,20 @@
         small { color: var(--ds-muted); }
     }
     &__note { margin: 0 0 6px; color: var(--ds-warn); font-size: var(--ds-fs-s); }
-    &__hint { margin: 0; color: var(--ds-muted); font-style: italic; }
+    &__hint { margin: 0; padding: 4px 10px; color: var(--ds-muted); font-style: italic; }
     &__buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+}
+
+@keyframes dh-psy-pulse { 0%, 100% { stroke-opacity: 0.2; } 50% { stroke-opacity: 0.9; } }
+
+// the dialog of one power
+.dh-psymodal {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 4px 2px;
+    &__state { margin: 0; color: var(--ds-muted); &.is-owned { color: var(--ds-psy); } &.is-available { color: var(--ds-ok); } &.is-confirm { color: var(--ds-warn); } }
+    &__price { margin: 0; color: var(--ds-gold-soft); font-size: 1.15rem; }
+    .dh-psytree__reasons { list-style: none; margin: 0; padding: 0; li { padding: 1px 0; } li b { display: inline-block; width: 1.3em; text-align: center; } li.is-met b { color: var(--ds-ok); } li.is-unmet b { color: var(--ds-fail); } li.is-manual b { color: var(--ds-warn); } small { color: var(--ds-muted); } }
+    .dh-psytree__note { margin: 0; color: var(--ds-warn); font-size: var(--ds-fs-s); }
 }

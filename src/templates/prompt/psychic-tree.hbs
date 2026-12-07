@@ -15,45 +15,44 @@
 
     <p class="dh-psytree__draft" role="note"><i class="fa-solid fa-feather-pointed" aria-hidden="true"></i> Draft. The lines between the powers were read from the diagrams of the rulebook by eye. {{#if tree.hasMaybe}}Dashed lines are uncertain: the GM confirms such a way.{{/if}}</p>
 
-    <div class="dh-psytree__body">
-        <div class="dh-psytree__graph" style="--rows: {{tree.height}}px">
-            <svg class="dh-psytree__lines" viewBox="0 0 100 {{tree.height}}" preserveAspectRatio="none" aria-hidden="true">
-                {{#each tree.edges}}<line x1="{{x1}}" y1="{{y1}}" x2="{{x2}}" y2="{{y2}}" class="{{#if maybe}}is-maybe{{/if}} {{#if owned}}is-owned{{/if}}" vector-effect="non-scaling-stroke" />{{/each}}
-            </svg>
-            {{#each tree.nodes}}
-                <button type="button" class="dh-psytree__node is-{{state}} {{#if selected}}is-selected{{/if}}" style="left: {{left}}%; top: {{top}}px" data-power="{{name}}" aria-label="{{name}}, {{stateText}}{{#if cost}}, {{cost}} EP{{/if}}">
-                    <span class="dh-psytree__name">{{name}}</span>
-                    <span class="dh-psytree__meta"><i class="{{stateIcon}}" aria-hidden="true"></i> {{stateText}}</span>
-                    {{#if cost}}<span class="dh-psytree__cost">{{cost}} EP</span>{{/if}}
-                </button>
-            {{/each}}
+    <div class="dh-psytree__stage">
+        <div class="dh-psytree__zoom" role="group" aria-label="Zoom">
+            <button type="button" data-zoom="in" aria-label="Zoom in" data-tooltip="Zoom in"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
+            <button type="button" data-zoom="out" aria-label="Zoom out" data-tooltip="Zoom out"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
+            <button type="button" data-zoom="reset" aria-label="Show the whole tree" data-tooltip="Show the whole tree"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
         </div>
+        <svg class="dh-psytree__map" viewBox="0 0 {{tree.map.width}} {{tree.map.height}}" preserveAspectRatio="xMidYMin meet" role="group" aria-label="Powers of {{tree.disciplineName}}">
+            <defs>
+                <filter id="dh-psy-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+                {{#each tree.nodes}}<clipPath id="dh-psy-clip-{{id}}"><circle cx="{{cx}}" cy="{{cy}}" r="30" /></clipPath>{{/each}}
+            </defs>
+            <g class="dh-psytree__viewport">
+                {{#each tree.edges}}<path d="{{path}}" class="dh-psytree__edge {{#if maybe}}is-maybe{{/if}} {{#if reached}}is-reached{{/if}} {{#if owned}}is-owned{{/if}}" fill="none" />{{/each}}
+                {{#each tree.nodes}}
+                    <g class="dh-psytree__node is-{{state}} {{#if selected}}is-selected{{/if}}" data-power="{{name}}" role="button" tabindex="0" aria-label="{{name}}, {{stateText}}{{#if cost}}, {{cost}} EP{{/if}}">
+                        <circle class="dh-psytree__halo" cx="{{cx}}" cy="{{cy}}" r="42" />
+                        <circle class="dh-psytree__disc" cx="{{cx}}" cy="{{cy}}" r="34" />
+                        {{#if img}}<image href="{{img}}" x="{{ix}}" y="{{iy}}" width="60" height="60" clip-path="url(#dh-psy-clip-{{id}})" preserveAspectRatio="xMidYMid slice" />{{/if}}
+                        <circle class="dh-psytree__ring" cx="{{cx}}" cy="{{cy}}" r="34" />
+                        {{#if isOwned}}<text class="dh-psytree__tick" x="{{tx}}" y="{{ty}}">✓</text>{{/if}}
+                        <text class="dh-psytree__label" x="{{cx}}" y="{{ly}}" text-anchor="middle">{{#each labelLines}}<tspan x="{{../cx}}" dy="{{#if @first}}0{{else}}1.15em{{/if}}">{{this}}</tspan>{{/each}}</text>
+                    </g>
+                {{/each}}
+            </g>
+        </svg>
+        <p class="dh-psytree__hint">Drag to move, wheel to zoom. Click a power to see what it asks for.</p>
+    </div>
 
+    <details class="dh-psytree__listbox">
+        <summary>List of powers</summary>
         <ul class="dh-psytree__list" aria-label="Powers of {{tree.disciplineName}}">
             {{#each tree.list}}
-                <li><button type="button" class="dh-psytree__item is-{{state}} {{#if selected}}is-selected{{/if}}" data-power="{{name}}">
+                <li><button type="button" class="dh-psytree__item is-{{state}}" data-power="{{name}}">
                     <i class="{{stateIcon}}" aria-hidden="true"></i>
                     <span class="dh-psytree__itemname">{{name}}</span>
                     <small>{{stateText}}{{#if cost}} · {{cost}} EP{{/if}}</small>
                 </button></li>
             {{/each}}
         </ul>
-    </div>
-
-    <section class="dh-psytree__detail" aria-live="polite">
-        {{#if detail}}
-            <h3>{{detail.name}} <small class="is-{{detail.state}}"><i class="{{detail.stateIcon}}" aria-hidden="true"></i> {{detail.stateText}}</small></h3>
-            <p class="dh-psytree__price">{{#if detail.cost}}{{detail.cost}} EP{{else}}No price in the data{{/if}}</p>
-            <ul class="dh-psytree__reasons">
-                {{#each detail.reasons}}<li class="is-{{status}}"><b>{{mark}}</b> {{text}}{{#if detail}} <small>({{detail}})</small>{{/if}}</li>{{/each}}
-            </ul>
-            {{#if detail.note}}<p class="dh-psytree__note">{{detail.note}}</p>{{/if}}
-            <div class="dh-psytree__buttons">
-                <button type="button" class="dh-btn" data-open-power="{{detail.name}}"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Power card</span></button>
-                {{#if detail.canBuy}}<button type="button" class="dh-btn" data-learn="{{detail.name}}"><i class="fa-solid fa-coins" aria-hidden="true"></i><span>Learn</span></button>{{/if}}
-            </div>
-        {{else}}
-            <p class="dh-psytree__hint">Choose a power to see what it asks for.</p>
-        {{/if}}
-    </section>
+    </details>
 </div>

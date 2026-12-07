@@ -158,6 +158,12 @@ test('the window template: tabs, graph and list with text states, the draft note
     assert.match(html, /dh-psytree__list/);
     assert.match(html, /Learned/);
     assert.match(html, /Erasure/);
-    assert.match(html, /data-learn="Erasure"/);
+    assert.match(html, /<path d="M /);
+    assert.match(html, /data-power="Erasure"/);
+    assert.match(html, /data-zoom="reset"/);
+    // the details are no longer under the picture: they come in a dialog
+    assert.doesNotMatch(html, /data-learn=/);
+    const detail = Handlebars.compile(fs.readFileSync(new URL('../src/templates/prompt/psychic-tree-detail.hbs', import.meta.url), 'utf8'));
+    assert.match(detail({ detail: tree.nodes.find((n) => n.selected) }), /dh-psytree__reasons/);
     assert.equal((html.match(/data-discipline=/g) ?? []).length, 5);
 });
