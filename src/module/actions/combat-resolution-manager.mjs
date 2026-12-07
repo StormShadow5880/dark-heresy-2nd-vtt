@@ -352,6 +352,16 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
         const stunRoll = new Roll(`1d10+${entry.stun.bonus}`, {});
         await stunRoll.evaluate();
         entry.stun = { ...entry.stun, ...stunOutcome({ total: stunRoll.total, ...stunDefence(target.system.armour?.head) }), total: stunRoll.total };
+        // a stun (or a tie) costs 1 Fatigue; a stun of N rounds is a condition of N turns of the target. A tie has no stun state.
+        try {
+            const { addCondition, applyFatigue } = await import('../combat/conditions.mjs');
+            if (entry.stun.fatigue) await applyFatigue(target, entry.stun.fatigue);
+            if (entry.stun.stunned && entry.stun.rounds > 0) {
+                await addCondition(target, { id: 'stunned', source: { kind: 'stun-attack', label: (await actorFromUuid(attack.attackerUuid))?.name ?? '' }, end: { type: 'fixed', unit: 'turns', amount: entry.stun.rounds } });
+            }
+        } catch (e) {
+            console.warn('Dark Heresy 2e | stun condition', e);
+        }
     }
 
     Object.assign(entry, {

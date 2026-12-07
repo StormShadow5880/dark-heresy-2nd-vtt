@@ -63,6 +63,104 @@
       "PartArmour": "head armour {n}",
       "PartTrait": "Machine / Natural Armour {n}",
       "PartOther": "other armour points {n}"
+    },
+    "Conditions": {
+      "Label": {
+        "burning": "Burning",
+        "bleeding": "Bleeding",
+        "stunned": "Stunned",
+        "unconscious": "Unconscious"
+      },
+      "Hint": {
+        "burning": "No fixed duration. Each turn: Willpower test, 1d10 Energy damage that ignores armour, 1 Fatigue. Ends when the fire is put out.",
+        "bleeding": "No fixed duration. 1 Fatigue at the start of the own turn. Several Bleedings do not add up.",
+        "stunned": "No actions and no reactions; attacks with Weapon Skill or Ballistic Skill against the character get +20. The duration comes from the cause.",
+        "unconscious": "No actions, helpless. Duration from the cause, otherwise 10 minutes."
+      },
+      "Source": {
+        "weapon": "Weapon",
+        "power": "Psychic power",
+        "critical": "Critical damage",
+        "stun-attack": "Stun Attack",
+        "fatigue": "Fatigue",
+        "manual": "By hand",
+        "other": "Other"
+      },
+      "End": {
+        "Manual": "Ends by hand (the GM or the player removes it)",
+        "Open": "Duration open: set it (GM)",
+        "Treat": "Ends with a successful Medicae test (-10), once per round as a free action",
+        "Extinguish": "Ends when the fire is put out: lie down, Agility test (-20), full action",
+        "Turns": "{left} of {amount} turn(s) left",
+        "Minutes": "{amount} minute(s) on the game clock",
+        "MinutesLeft": "{left} minute(s) left of {amount}"
+      },
+      "Try": {
+        "None": "There is nothing to end.",
+        "Already": "This was already tried in this round.",
+        "NoTarget": "{name} has no value to roll against.",
+        "ExtinguishAction": "Put out the fire (lie down)"
+      },
+      "Treat": {
+        "SuccessTitle": "{name}: bleeding stopped",
+        "SuccessLine": "Medicae (-10): {roll} against {target}: success. All bleeding is ended.",
+        "FailTitle": "{name}: bleeding goes on",
+        "FailLine": "Medicae (-10): {roll} against {target}: failure. Another try is possible next round."
+      },
+      "Extinguish": {
+        "SuccessTitle": "{name}: fire put out",
+        "SuccessLine": "Agility (-20): {roll} against {target}: success. The fire is out.",
+        "FailTitle": "{name}: still burning",
+        "FailLine": "Agility (-20): {roll} against {target}: failure. Another try is possible next round."
+      },
+      "Turn": {
+        "BleedTitle": "{name}: bleeding",
+        "BleedLine": "1 Fatigue at the start of the turn (once, however many bleedings there are).",
+        "BurnTitle": "{name}: on fire",
+        "BurnLine": "Willpower test: {roll} against {target}: {result}. Fire damage {damage} (Energy, ignores armour, body) and 1 Fatigue.",
+        "BurnSuccess": "success, actions as normal",
+        "BurnFail": "failure, only flailing and screaming (a full action)",
+        "StunTitle": "{name}: stunned",
+        "StunLost": "No actions and no reactions in this turn. {left} turn(s) left after this one.",
+        "StunEnded": "This is the last stunned turn: the condition ends.",
+        "StunNote": "Attacks with Weapon Skill or Ballistic Skill against {name} get +20."
+      },
+      "Panel": {
+        "Title": "Conditions",
+        "None": "No conditions.",
+        "Add": "Add a condition",
+        "Treat": "Treat (Medicae -10)",
+        "Extinguish": "Put out (Agility -20)",
+        "Correct": "Correct",
+        "End": "End now",
+        "EndConfirm": "End {label} for {name}?",
+        "Source": "Source"
+      },
+      "Add": {
+        "Title": "Add a condition",
+        "Condition": "Condition",
+        "SourceLabel": "Source (what caused it)",
+        "Kind": "Kind of source",
+        "Ending": "Ending",
+        "Default": "As the condition says",
+        "Turns": "For a number of turns",
+        "Minutes": "For a number of minutes",
+        "Manual": "By hand",
+        "Amount": "Amount",
+        "NeedDuration": "A duration of at least 1 is needed.",
+        "Created": "{label} added to {name}.",
+        "Stacks": "{name} is already bleeding: several Bleedings do not add up.",
+        "Unknown": "Unknown condition.",
+        "StunZero": "A stun of 0 rounds is no stun."
+      },
+      "Correct": {
+        "Title": "Correct: {label}",
+        "Saved": "{label} corrected."
+      },
+      "Apply": {
+        "StunSource": "Stun Attack by {name}"
+      },
+      "Expired": "{name}: {label} is over (the time on the game clock ran out)."
     }
   }
 }

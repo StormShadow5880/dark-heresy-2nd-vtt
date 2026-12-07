@@ -105,10 +105,6 @@ test('interactive chat controls keep the classes and data attributes the chat ha
     for (const attr of ['data-location', 'data-total-damage', 'data-total-penetration', 'data-total-fatigue', 'data-target-uuid', 'data-damage-type']) {
         assert.match(action, new RegExp(`roll-control__assign-damage[^>]*${attr}=`, 's'));
     }
-    const burning = hbs.compile(fs.readFileSync(path.join(ROOT, 'chat/burning-chat.hbs'), 'utf8'))({ ...chatContext, success: false, roll: { total: 80 }, target: 50 });
-    for (const attr of ['data-type="Energy"', 'data-ignore-armour="true"', 'data-uuid="Actor.abc"', 'data-damage=', 'data-fatigue="1"']) {
-        assert.ok(burning.includes(attr), attr);
-    }
     const psychic = hbs.compile(fs.readFileSync(path.join(ROOT, 'chat/psychic-action-chat.hbs'), 'utf8'))(chatContext);
     assert.match(psychic, /roll-control__hide-control[^>]*data-toggle="roll1"/);
     assert.match(psychic, /roll-control__fate-reroll[^>]*data-roll-id="roll1"/);

@@ -63,6 +63,104 @@
       "PartArmour": "Kopfpanzerung {n}",
       "PartTrait": "Machine / Natural Armour {n}",
       "PartOther": "weitere Rüstungspunkte {n}"
+    },
+    "Conditions": {
+      "Label": {
+        "burning": "Brennend",
+        "bleeding": "Blutverlust",
+        "stunned": "Betäubt",
+        "unconscious": "Bewusstlos"
+      },
+      "Hint": {
+        "burning": "Keine feste Dauer. Jeden Zug: Willenskraftprobe, 1W10 Energieschaden, der Rüstung ignoriert, 1 Erschöpfung. Endet, wenn das Feuer gelöscht ist.",
+        "bleeding": "Keine feste Dauer. 1 Erschöpfung zu Beginn des eigenen Zuges. Mehrfacher Blutverlust addiert sich nicht.",
+        "stunned": "Keine Aktionen und keine Reaktionen; Angriffe mit Kampfgeschick oder Ballistischer Fertigkeit gegen die Figur erhalten +20. Die Dauer kommt aus der Ursache.",
+        "unconscious": "Keine Aktionen, hilflos. Dauer aus der Ursache, sonst 10 Minuten."
+      },
+      "Source": {
+        "weapon": "Waffe",
+        "power": "Psikraft",
+        "critical": "Kritischer Schaden",
+        "stun-attack": "Betäubungsangriff",
+        "fatigue": "Erschöpfung",
+        "manual": "Von Hand",
+        "other": "Sonstiges"
+      },
+      "End": {
+        "Manual": "Endet von Hand (SL oder Spieler entfernt es)",
+        "Open": "Dauer offen: eintragen (SL)",
+        "Treat": "Endet mit einer gelungenen Medicae-Probe (-10), einmal pro Runde als freie Aktion",
+        "Extinguish": "Endet, wenn das Feuer gelöscht ist: hinlegen, Beweglichkeitsprobe (-20), volle Aktion",
+        "Turns": "noch {left} von {amount} Zug/Zügen",
+        "Minutes": "{amount} Minute(n) auf der Spieluhr",
+        "MinutesLeft": "noch {left} Minute(n) von {amount}"
+      },
+      "Try": {
+        "None": "Es gibt nichts zu beenden.",
+        "Already": "Das wurde in dieser Runde schon versucht.",
+        "NoTarget": "{name} hat keinen Wert, gegen den gewürfelt werden kann.",
+        "ExtinguishAction": "Feuer löschen (hinlegen)"
+      },
+      "Treat": {
+        "SuccessTitle": "{name}: Blutung gestillt",
+        "SuccessLine": "Medicae (-10): {roll} gegen {target}: Erfolg. Alle Blutungen sind beendet.",
+        "FailTitle": "{name}: Blutung geht weiter",
+        "FailLine": "Medicae (-10): {roll} gegen {target}: Fehlschlag. In der nächsten Runde ist ein neuer Versuch möglich."
+      },
+      "Extinguish": {
+        "SuccessTitle": "{name}: Feuer gelöscht",
+        "SuccessLine": "Beweglichkeit (-20): {roll} gegen {target}: Erfolg. Das Feuer ist aus.",
+        "FailTitle": "{name}: brennt weiter",
+        "FailLine": "Beweglichkeit (-20): {roll} gegen {target}: Fehlschlag. In der nächsten Runde ist ein neuer Versuch möglich."
+      },
+      "Turn": {
+        "BleedTitle": "{name}: Blutverlust",
+        "BleedLine": "1 Erschöpfung zu Beginn des Zuges (einmal, egal wie viele Blutungen es sind).",
+        "BurnTitle": "{name}: brennt",
+        "BurnLine": "Willenskraftprobe: {roll} gegen {target}: {result}. Feuerschaden {damage} (Energie, ignoriert Rüstung, Körper) und 1 Erschöpfung.",
+        "BurnSuccess": "Erfolg, Aktionen wie gewohnt",
+        "BurnFail": "Fehlschlag, nur um sich schlagen und schreien (volle Aktion)",
+        "StunTitle": "{name}: betäubt",
+        "StunLost": "In diesem Zug keine Aktionen und keine Reaktionen. Danach noch {left} Zug/Züge.",
+        "StunEnded": "Das ist der letzte betäubte Zug: der Zustand endet.",
+        "StunNote": "Angriffe mit Kampfgeschick oder Ballistischer Fertigkeit gegen {name} erhalten +20."
+      },
+      "Panel": {
+        "Title": "Zustände",
+        "None": "Keine Zustände.",
+        "Add": "Zustand hinzufügen",
+        "Treat": "Behandeln (Medicae -10)",
+        "Extinguish": "Löschen (Beweglichkeit -20)",
+        "Correct": "Korrigieren",
+        "End": "Jetzt beenden",
+        "EndConfirm": "{label} bei {name} beenden?",
+        "Source": "Quelle"
+      },
+      "Add": {
+        "Title": "Zustand hinzufügen",
+        "Condition": "Zustand",
+        "SourceLabel": "Quelle (Ursache)",
+        "Kind": "Art der Quelle",
+        "Ending": "Ende",
+        "Default": "Wie der Zustand es vorgibt",
+        "Turns": "Für eine Anzahl Züge",
+        "Minutes": "Für eine Anzahl Minuten",
+        "Manual": "Von Hand",
+        "Amount": "Anzahl",
+        "NeedDuration": "Es wird eine Dauer von mindestens 1 gebraucht.",
+        "Created": "{label} bei {name} hinzugefügt.",
+        "Stacks": "{name} blutet schon: mehrfacher Blutverlust addiert sich nicht.",
+        "Unknown": "Unbekannter Zustand.",
+        "StunZero": "Eine Betäubung von 0 Runden ist keine Betäubung."
+      },
+      "Correct": {
+        "Title": "Korrigieren: {label}",
+        "Saved": "{label} korrigiert."
+      },
+      "Apply": {
+        "StunSource": "Betäubungsangriff von {name}"
+      },
+      "Expired": "{name}: {label} ist vorbei (die Zeit auf der Spieluhr ist abgelaufen)."
     }
   }
 }

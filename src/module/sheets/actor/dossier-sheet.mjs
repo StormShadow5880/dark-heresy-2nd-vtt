@@ -1,4 +1,5 @@
 import { discardPending, startSecondAttack } from '../../combat/two-weapon.mjs';
+import { buildConditions } from '../../combat/condition-list.mjs';
 import { clearJam, coolWeapon } from '../../combat/weapon-state.mjs';
 import { AcolyteSheet } from './acolyte-sheet.mjs';
 import { prettifyDescription } from '../../rules/psy-text.mjs';
@@ -94,6 +95,11 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             discardSecondAttack: AcolyteDossierSheet.#onDiscardSecondAttack,
             reloadWeapon: AcolyteDossierSheet.#onReloadWeapon,
             clearJam: AcolyteDossierSheet.#onClearJam,
+            addCondition: AcolyteDossierSheet.#onAddCondition,
+            correctCondition: AcolyteDossierSheet.#onCorrectCondition,
+            endCondition: AcolyteDossierSheet.#onEndCondition,
+            treatCondition: AcolyteDossierSheet.#onTreatCondition,
+            extinguishCondition: AcolyteDossierSheet.#onExtinguishCondition,
             coolWeapon: AcolyteDossierSheet.#onCoolWeapon,
             takeAction: AcolyteDossierSheet.#onTakeAction,
             wakeUp: AcolyteDossierSheet.#onWakeUp,
@@ -227,6 +233,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
               }
             : null;
         context.dossier.patronOptions = game.user.isGM ? patronDocs().map((d) => ({ id: d.id, name: d.name, selected: d.id === patronDoc?.id })) : [];
+        context.dossier.conditions = buildConditions(actor, { worldTime: game.time?.worldTime, round: game.combat?.started ? game.combat.round : null, isGM: game.user.isGM });
         context.dossier.ov = buildOverview(actor, context.dossier, context.effects ?? []);
         const tabs = [
             { id: 'overview', label: 'Overview', icon: 'fa-solid fa-id-card' },
@@ -576,6 +583,26 @@ export class AcolyteDossierSheet extends AcolyteSheet {
 
     static async #onDiscardSecondAttack() {
         await discardPending(this.actor);
+    }
+
+    static async #onAddCondition() {
+        (await import('../../ui/condition-dialogs.mjs')).openAddCondition(this.actor);
+    }
+
+    static async #onCorrectCondition(event, target) {
+        (await import('../../ui/condition-dialogs.mjs')).openCorrectCondition(this.actor, target.dataset.effectId);
+    }
+
+    static async #onEndCondition(event, target) {
+        (await import('../../ui/condition-dialogs.mjs')).confirmEndCondition(this.actor, target.dataset.effectId);
+    }
+
+    static async #onTreatCondition() {
+        (await import('../../ui/condition-dialogs.mjs')).openTreat(this.actor);
+    }
+
+    static async #onExtinguishCondition() {
+        (await import('../../ui/condition-dialogs.mjs')).confirmExtinguish(this.actor);
     }
 
     static async #onClearJam(event, target) {

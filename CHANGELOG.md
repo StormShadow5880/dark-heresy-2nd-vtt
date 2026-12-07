@@ -6,6 +6,8 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ## [1.9.0] – Unreleased
 
+- Conditions (Burning, Bleeding, Stunned, Unconscious) are effects with a stable id, a source and a way of ending (fixed turns/minutes, by test, by hand). Turn start duties run once per round and character on the GM client (Bleeding 1 Fatigue; Burning: Willpower test, fire damage, Fatigue; Stunned: own turns count down), treating Bleeding and putting out Burning are once per round, and a Stun Attack that stuns creates the condition (a tie: 1 Fatigue, no stun). New condition list on the Combat tab. The Bleeding/Burning apply buttons are gone: the GM client applies them (with Undo). See docs/conditions.md.
+
 - Items have a price in Solar (`system.price`, shown on the item sheets). The prices of the compendium items come from `src/data/item-prices.yml` (project list, not a DH2 rule; status per entry kept there) and are written by the build. Items already in a world (world items, items of characters and unlinked tokens) get the price of the matching compendium item once at the first start of the GM (same type and name; a price that was set is never overwritten; nested items are not touched).
 
 - Jams and overheating are a weapon state (thresholds by fire mode, Reliable/Unreliable, Spray natural 9, cooldown n+2, clearing with a full action and a Ballistic Skill test); stun tie gives 1 Fatigue and no stun. See docs/weapon-trouble.md. Texts through translation keys (new lang files en/de). The stun comparison value is shown by its parts.

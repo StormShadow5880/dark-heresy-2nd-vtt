@@ -157,7 +157,25 @@
     </article>
 
     <div class="combat-layout">
-        <article class="panel panel--conditions">
+        <article class="panel panel--states">
+        <h2 class="panel__title">{{localize 'DH2.Conditions.Panel.Title'}}
+            <button type="button" class="icon-btn" data-action="addCondition" data-tooltip="{{localize 'DH2.Conditions.Panel.Add'}}"><i class="fa-solid fa-plus"></i></button>
+        </h2>
+        <ul class="rows">
+            {{#each dossier.conditions as |c|}}
+                <li>
+                    <span class="grow" data-tooltip="{{c.hint}}"><strong>{{c.label}}</strong>{{#if c.source}} <small>{{c.source}}</small>{{/if}}<br><small class="{{#if c.open}}is-warn{{/if}}">{{c.ending}}</small></span>
+                    {{#if c.canTreat}}<button type="button" class="icon-btn icon-btn--act" data-action="treatCondition" data-tooltip="{{localize 'DH2.Conditions.Panel.Treat'}}"><i class="fa-solid fa-kit-medical"></i></button>{{/if}}
+                    {{#if c.canExtinguish}}<button type="button" class="icon-btn icon-btn--act" data-action="extinguishCondition" data-tooltip="{{localize 'DH2.Conditions.Panel.Extinguish'}}"><i class="fa-solid fa-fire-extinguisher"></i></button>{{/if}}
+                    {{#if c.canEdit}}<button type="button" class="icon-btn" data-action="correctCondition" data-effect-id="{{c.effectId}}" data-tooltip="{{localize 'DH2.Conditions.Panel.Correct'}}"><i class="fa-solid fa-pen"></i></button>{{/if}}
+                    {{#if c.canEdit}}<button type="button" class="icon-btn" data-action="endCondition" data-effect-id="{{c.effectId}}" data-tooltip="{{localize 'DH2.Conditions.Panel.End'}}"><i class="fa-solid fa-hourglass-end"></i></button>{{/if}}
+                </li>
+            {{else}}
+                <li class="empty">{{localize 'DH2.Conditions.Panel.None'}}</li>
+            {{/each}}
+        </ul>
+    </article>
+    <article class="panel panel--conditions">
             <h2 class="panel__title">Conditions &amp; Effects
                 <button type="button" class="icon-btn effect-create" data-tooltip="New effect"><i class="fa-solid fa-plus"></i></button>
             </h2>
