@@ -67,6 +67,8 @@
                         {{/each}}
                     </details>
                 {{/unless}}
+                {{#if t.undone}}<p class="dh-note dh-note--alert">{{t.undoneText}}: the wounds of this hit were given back.</p>{{/if}}
+                {{#if t.canUndo}}<p class="dh-card__foot dh-card__foot--center"><button type="button" class="dh-btn dh-target__undo" data-tooltip="Give back the wounds, critical damage and Fatigue of this hit. Later changes of the character stay."><i class="fa-solid fa-rotate-left" aria-hidden="true"></i><span>Undo</span></button></p>{{/if}}
             {{/if}}
         </section>
     {{/each}}

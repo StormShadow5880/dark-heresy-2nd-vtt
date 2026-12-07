@@ -1,3 +1,4 @@
+import { assignFlag } from '../actions/damage-undo.mjs';
 import { hitDropdown } from '../rules/hit-locations.mjs';
 import { getCriticalDamage } from '../rules/critical-damage.mjs';
 import { unarmedFatigue } from '../rules/unarmed.mjs';
@@ -162,6 +163,8 @@ export class AssignDamageData {
             rollMode: game.settings.get('core', 'rollMode'),
             content: html,
             style: CONST.CHAT_MESSAGE_STYLES.OTHER,
+            // the change of this hit: the card offers Undo (actions/damage-undo.mjs)
+            flags: assignFlag(this.actor, this),
         };
         if (['gmroll', 'blindroll'].includes(chatData.rollMode)) {
             chatData.whisper = ChatMessage.getWhisperRecipients('GM');

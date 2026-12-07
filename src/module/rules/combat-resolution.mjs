@@ -10,6 +10,7 @@
 import { AssignDamageData } from '../rolls/assign-damage-data.mjs';
 import { fighterOf, parryMalus } from './unarmed.mjs';
 import { unwieldyBlocksParry } from './combat-talents.mjs';
+import { canUndoRow } from './damage-undo.mjs';
 import { attackParryable, compareText, defenceLocks, defenceRequired, opposedOutcome, parryOptions, rowMode } from './opposed-melee.mjs';
 
 export const DEFENCES = {
@@ -472,6 +473,9 @@ export function attackCardView(attack) {
             opposedMelee: t.mode === 'opposed',
             attackFailed: !!t.attackRoll?.failed,
             compareText: t.compare?.text ?? '',
+            canUndo: canUndoRow(t),
+            undone: !!t.undone,
+            undoneText: t.undone ? 'Taken back' : '',
         };
     });
     const answered = targets.filter((t) => !t.open).length;

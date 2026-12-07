@@ -14,6 +14,9 @@
 import { showDice } from '../rolls/dice-animation.mjs';
 import { evasionPenalty } from '../rules/talent-rules.mjs';
 import { STUN_HIT, stunOutcome } from '../rules/stun.mjs';
+import { canUndoRow, deltaOf, mayUndo, undoPatch, undoText } from '../rules/damage-undo.mjs';
+import { confirmDialog } from '../prompts/dialog-helpers.mjs';
+import { undoAssigned } from './damage-undo.mjs';
 import { reactionForfeited, useReactionFor } from '../combat/action-account.mjs';
 import { meleeRulesMode } from '../melee-mode.mjs';
 import { consumeFeint, inStance } from '../combat/feint.mjs';
@@ -146,9 +149,40 @@ export function registerCombatSocket() {
     game.socket.on(SOCKET, (data) => {
         if (game.users.activeGM?.id !== game.user.id) return;
         if (data?.type === 'defence') enqueue(() => resolveTarget(data.messageId, data.targetUuid, data.choice, data.userId, data.weaponId ?? null));
+        else if (data?.type === 'undo') enqueue(() => undoTarget(data.messageId, data.targetUuid, data.userId));
+        else if (data?.type === 'undo-assign') enqueue(() => undoAssigned(data.messageId, data.userId));
         else if (data?.type === 'reroll') enqueue(() => rerollTarget(data.messageId, data.targetUuid, data.userId));
         else if (data?.type === 'resolveRequest') enqueue(() => resolveRequest(data));
     });
+}
+
+/**
+ * Taking a hit back (GM client): only for a row that was applied and not taken back yet, by the GM or an owner of the character that was hit.
+ * The row is marked BEFORE the character is changed (a repeated click, message or second client finds it taken); the change is relative
+ * to the character as it is now (rules/damage-undo.mjs), so a healing or a later hit in between stays.
+ */
+async function undoTarget(messageId, targetUuid, userId) {
+    const message = game.messages.get(messageId);
+    const attack = message?.getFlag(SYSTEM_ID, ATTACK);
+    const entry = attack?.targets.find((t) => rowOf(t) === targetUuid);
+    if (!entry || !canUndoRow(entry)) return;
+    const target = await actorFromUuid(entry.uuid);
+    const user = game.users.get(userId);
+    if (!target || !mayUndo({ isGM: !!user?.isGM, isOwner: !!user && target.testUserPermission(user, 'OWNER') })) {
+        if (userId === game.user.id) ui.notifications.warn(`${user?.name ?? 'This user'} may not take this hit back.`);
+        return;
+    }
+    const delta = deltaOf(entry.result);
+    entry.undone = { by: userId, at: Date.now(), ...delta };
+    await message.update({ content: await renderCard(attack), [`flags.${SYSTEM_ID}.${ATTACK}`]: attack });
+    try {
+        await target.update(undoPatch(target.system, delta));
+    } catch (error) {
+        // the character could not be changed: the row is open for a new try
+        delete entry.undone;
+        await message.update({ content: await renderCard(attack), [`flags.${SYSTEM_ID}.${ATTACK}`]: attack });
+        throw error;
+    }
 }
 
 /** Unarmed Specialist: the attacker re-rolls the damage of the open row once (GM client). The new roll replaces the old one. */
@@ -256,6 +290,13 @@ async function lockTarget(messageId, targetUuid, kind, userId) {
     if (!entry || entry.state !== 'open' || entry.mode !== 'opposed') return;
     entry.locks = toggleLock(entry.locks, kind);
     await message.update({ content: await renderCard(attack), [`flags.${SYSTEM_ID}.${ATTACK}`]: attack });
+}
+
+async function answerUndo(message, targetUuid) {
+    if (game.user.isGM) return enqueue(() => undoTarget(message.id, targetUuid, game.user.id));
+    if (!game.users.activeGM) return ui.notifications.warn('No GM is here to put this right.');
+    game.socket.emit(SOCKET, { type: 'undo', messageId: message.id, targetUuid, userId: game.user.id });
+    return true;
 }
 
 async function answerReroll(message, targetUuid) {
@@ -369,6 +410,21 @@ export async function bindDefenceMessage(message, html) {
     if (message.getFlag?.(SYSTEM_ID, BLAST)) return bindBlastMessage(message, html);
     const attack = message.getFlag?.(SYSTEM_ID, ATTACK);
     if (!attack) return;
+    // taken back: a done row that carries damage (GM or the owner of the character that was hit)
+    html.querySelectorAll('.dh-target.is-done').forEach((row) => {
+        const button = row.querySelector('.dh-target__undo');
+        if (!button) return;
+        const rowEntry = attack.targets.find((t) => rowOf(t) === row.dataset.uuid);
+        if (!game.user.isGM && !actorOf(rowEntry?.uuid ?? row.dataset.uuid)?.isOwner) return button.closest('p')?.remove();
+        button.addEventListener('click', async (ev) => {
+            ev.preventDefault();
+            const ok = await confirmDialog({ title: 'Take the hit back?', content: `<p>Give back ${undoText(deltaOf(rowEntry?.result))} to ${foundry.utils.escapeHTML(rowEntry?.name ?? 'the target')}? Later changes of the character stay.</p>` });
+            if (!ok) return;
+            button.disabled = true;
+            const sent = await answerUndo(message, row.dataset.uuid);
+            if (sent === false) button.disabled = false;
+        });
+    });
     html.querySelectorAll('.dh-target.is-open').forEach((row) => {
         const uuid = row.dataset.uuid;
         // GM lock buttons (optional melee rules): only a GM sees them, the GM client executes

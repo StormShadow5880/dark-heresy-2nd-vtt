@@ -2,6 +2,7 @@ import { bindHealingMessage } from './healing-manager.mjs';
 import { bindRestMessage } from './time-runner.mjs';
 import { bindOpposedMessage } from './opposed-request.mjs';
 import { bindExchangeMessage } from './opposed-exchange.mjs';
+import { bindUndoMessage } from './damage-undo.mjs';
 import { bindDefenceMessage, refreshAnsweredRequest } from './combat-resolution-manager.mjs';
 import { refundAmmo } from '../rules/ammo.mjs';
 import { uuid } from '../rolls/roll-helpers.mjs';
@@ -27,6 +28,7 @@ export class BasicActionManager {
             const bind = (selector, handler) =>
                 html.querySelectorAll(selector).forEach((el) => el.addEventListener('click', async (ev) => await handler(ev)));
             bindDefenceMessage(message, html);
+            bindUndoMessage(message, html);
             bindOpposedMessage(message, html);
             bindExchangeMessage(message, html);
             bindHealingMessage(message, html);
@@ -74,10 +76,18 @@ export class BasicActionManager {
             return;
         }
 
+        // once only: a second click must not give the ammunition and Fate Points back a second time
+        if (actionData.refunded) {
+            ui.notifications.info(`Already returned to the stores.`);
+            return;
+        }
+
         await confirmDialog({
             title: 'Confirm Refund',
             content: '<p>Are you sure you would like to refund ammo, fate, etc for this action?</p>',
             yes: async () => {
+                if (actionData.refunded) return;
+                actionData.refunded = true;
                 await actionData.refundResources();
                 ui.notifications.info(`Returned to the stores.`);
             },
@@ -108,10 +118,11 @@ export class BasicActionManager {
                 actionData.id = uuid();
                 // Use a FP
                 await actionData.rollData.sourceActor.spendFate({ label: 'Re-roll' });
-                // Refund Initial Resources
-                await actionData.refundResources();
+                // Refund Initial Resources (not a second time when the Refund button was used before)
+                if (!actionData.refunded) await actionData.refundResources();
                 // Reset
                 actionData.reset();
+                actionData.refunded = false;
                 // Run it back
                 await actionData.performActionAndSendToChat();
             },
