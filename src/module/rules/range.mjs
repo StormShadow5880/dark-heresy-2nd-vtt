@@ -81,7 +81,7 @@ async function calculatePsychicAbilityMaxRange(rollData) {
 /**
  * @param rollData {RollData}
  */
-function calculateRangeNameAndBonus(rollData) {
+export function calculateRangeNameAndBonus(rollData) {
     if(rollData.weapon && rollData.weapon.isMelee) {
         rollData.rangeName = 'Melee';
         rollData.rangeBonus = 0;
@@ -94,7 +94,8 @@ function calculateRangeNameAndBonus(rollData) {
     if (targetDistance === 0) {
         rollData.rangeName = 'Self';
         rollData.rangeBonus = 0;
-    } else if (targetDistance === 2) {
+    } else if (targetDistance <= 2) {
+        // Point Blank: 2 metres or less (any distance between 0 and 2, not only exactly 2)
         rollData.rangeName = 'Point Blank';
         rollData.rangeBonus = 30;
     } else if (targetDistance <= maxRange / 2) {
