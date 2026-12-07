@@ -1,4 +1,5 @@
 import { discardPending, startSecondAttack } from '../../combat/two-weapon.mjs';
+import { clearJam, coolWeapon } from '../../combat/weapon-state.mjs';
 import { AcolyteSheet } from './acolyte-sheet.mjs';
 import { prettifyDescription } from '../../rules/psy-text.mjs';
 import { SYSTEM_ID } from '../../system-id.mjs';
@@ -92,6 +93,8 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             startSecondAttack: AcolyteDossierSheet.#onStartSecondAttack,
             discardSecondAttack: AcolyteDossierSheet.#onDiscardSecondAttack,
             reloadWeapon: AcolyteDossierSheet.#onReloadWeapon,
+            clearJam: AcolyteDossierSheet.#onClearJam,
+            coolWeapon: AcolyteDossierSheet.#onCoolWeapon,
             takeAction: AcolyteDossierSheet.#onTakeAction,
             wakeUp: AcolyteDossierSheet.#onWakeUp,
             showState: AcolyteDossierSheet.#onShowState,
@@ -573,6 +576,16 @@ export class AcolyteDossierSheet extends AcolyteSheet {
 
     static async #onDiscardSecondAttack() {
         await discardPending(this.actor);
+    }
+
+    static async #onClearJam(event, target) {
+        const weapon = this.actor.items.get(target.dataset.itemId);
+        if (weapon) await clearJam(this.actor, weapon);
+    }
+
+    static async #onCoolWeapon(event, target) {
+        const weapon = this.actor.items.get(target.dataset.itemId);
+        if (weapon) await coolWeapon(weapon);
     }
 
     static async #onToggleEquipped(event, target) {

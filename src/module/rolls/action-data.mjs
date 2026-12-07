@@ -6,6 +6,10 @@ import { applyConfirm, applyRoll, createExchange, evaluate, rollRecord, statusOf
 import { checkOfRecord, markApplied, shouldAsk, startExchange } from '../actions/opposed-exchange.mjs';
 import { phenomenaTriggered, targetingNotes } from '../rules/psychic-targeting.mjs';
 import { requestHealingPower } from '../actions/healing-manager.mjs';
+import { attackTrigger, overheatText, sprayTrigger } from '../rules/weapon-trouble.mjs';
+import { markWeapon, releaseFor } from '../combat/weapon-state.mjs';
+import { isOneHanded } from '../rules/combat-talents.mjs';
+import { describeWeapon } from '../rules/hands.mjs';
 import { stunOutcome } from '../rules/stun.mjs';
 import { autoCombatEnabled, requestDefence } from '../actions/combat-resolution-manager.mjs';
 import { PsychicRollData, RollData, WeaponRollData } from './roll-data.mjs';
@@ -197,14 +201,11 @@ export class ActionData {
                     this.addEffect('Suppressing', 'A wall of lead: everyone in the cone must keep their nerve or be pinned.', 'Hard (-20) Pinning test, 45 degree arc.')
                 }
 
+                // jams and overheating: thresholds by fire mode and weapon qualities (rules/weapon-trouble.mjs); Spray is decided with its damage dice
                 const rollTotal = this.rollData.roll.total;
-                if (rollTotal > 91 && this.rollData.hasAttackSpecial('Overheats')) {
-                    this.effects.push('overheat');
-                }
-                if ((!this.rollData.hasAttackSpecial('Reliable') && rollTotal > 96) || rollTotal === 100) {
-                    this.effects.push('jam');
-                    this.rollData.success = false;
-                }
+                const trigger = attackTrigger({ roll: rollTotal, action: this.rollData.action, specials: (this.rollData.attackSpecials ?? []).map((a) => a.name), hasAttackRoll: !this.rollData.hasAttackSpecial('Spray') });
+                if (trigger.conflict) this.addEffect('Weapon data conflict', 'The weapon is both Reliable and Unreliable: the system does not decide a jam by itself. The GM rules on it.');
+                await this.troubleHappens(trigger.kind, actionItem);
             }
         }
 
@@ -290,6 +291,33 @@ export class ActionData {
         return !rd.success && meleeRulesMode() === 'opposed' && !!rd.weapon?.isMelee && !!rd.targetActor && !rd.ignoreDamage && !rd.isOpposed;
     }
 
+    /** The weapon jams or overheats (own weapon state, once per event); a jam is an automatic miss, an overheat is not */
+    async troubleHappens(kind, weapon) {
+        if (!kind || !weapon) return;
+        if (kind === 'overheat') {
+            this.effects.push('overheat');
+            const twoHanded = !isOneHanded(describeWeapon(weapon));
+            this.overheatInfo = { damage: weapon.system?.damage, twoHanded };
+        } else {
+            this.effects.push('jam');
+            this.rollData.success = false;
+        }
+        this.troubleSet = kind;
+        await markWeapon(weapon, kind, this.id);
+    }
+
+    /** Spray has no attack roll: a natural 9 on a damage die of any hit jams the weapon (Reliable + Spray never) */
+    async checkSprayTrouble() {
+        const weapon = this.rollData.weapon;
+        if (!weapon?.isRanged || !this.rollData.hasAttackSpecial('Spray') || this.troubleSet) return;
+        const dice = (this.damageData?.hits ?? []).flatMap((hit) =>
+            (hit.damageRoll?.terms ?? []).flatMap((term) => (term.results ?? []).map((r) => r.result)),
+        );
+        const trigger = sprayTrigger({ dice, specials: (this.rollData.attackSpecials ?? []).map((a) => a.name) });
+        if (trigger.conflict) this.addEffect('Weapon data conflict', 'The weapon is both Reliable and Unreliable: the system does not decide a jam by itself. The GM rules on it.');
+        await this.troubleHappens(trigger.kind, weapon);
+    }
+
     async calculateHits() {
         if (this.keepsPreliminaryHit()) {
             this.preliminaryHit = true;
@@ -325,10 +353,10 @@ export class ActionData {
                     this.addEffect('Blademaster', `A second chance: the first roll (${this.rollData.previousRolls[0].total}) is thrown away.`);
                     break;
                 case 'overheat':
-                    this.addEffect('Overheats', `The weapon overheats and is flung from your hand!`);
+                    this.addEffect('Overheats', overheatText(this.overheatInfo ?? {}));
                     break;
                 case 'jam':
-                    this.addEffect('Jam', `The weapon jams. The Machine Spirit sulks.`);
+                    this.addEffect('Jam', `The weapon jams. The Machine Spirit sulks.`, `The weapon cannot fire until the jam is cleared: a full action and a Ballistic Skill test from the weapon row. The ammunition in the weapon is then lost; reload afterwards.`);
                     break;
             }
         }
@@ -369,6 +397,9 @@ export class ActionData {
     }
 
     async refundResources() {
+        // a jam or an overheat that this very attack caused is taken back with it (a re-roll starts a new attack)
+        if (this.troubleSet && this.rollData.weapon) await releaseFor(this.rollData.weapon, this.id);
+        this.troubleSet = null;
         // a re-roll gives the Fate Points of the talents back (they are spent again with the new attack)
         const back = (this.talentFateSpent ?? []).reduce((a, f) => a + f.cost, 0);
         if (back > 0 && this.rollData.sourceActor) await this.rollData.sourceActor.update({ 'system.fate.value': this.rollData.sourceActor.system.fate.value + back });
@@ -410,6 +441,7 @@ export class ActionData {
 
             // Calculate Hits
             await this.calculateHits();
+            await this.checkSprayTrouble();
 
             // Create Specials
             await this.createEffectData();

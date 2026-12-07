@@ -1,6 +1,7 @@
 import { runTwoWeaponSequence } from '../rules/combat-talents.mjs';
 import { checkPending, claimPending, storePending } from '../combat/two-weapon.mjs';
 import { guardAction, guardCombatAction } from '../combat/action-account.mjs';
+import { blockOf } from '../combat/weapon-state.mjs';
 import { DHPromptApplication } from './dh-prompt-base.mjs';
 
 export class WeaponAttackDialog extends DHPromptApplication {
@@ -66,6 +67,11 @@ export class WeaponAttackDialog extends DHPromptApplication {
             return;
         }
         const actor = this.data.sourceActor;
+        // a jammed or overheated ranged weapon does not fire (melee profiles of the same weapon, e.g. Weapon Butt, are no shots)
+        if (this.data.weapon?.isRanged && !this.data.weapon.isWeaponButt) {
+            const block = blockOf(this.data.weapon);
+            if (block) return ui.notifications.warn(block);
+        }
 
         // The second attack of a Two-Weapon Attack: no action is charged, the stored attack is used up (and checked again) first
         if (this.data.secondAttack) {

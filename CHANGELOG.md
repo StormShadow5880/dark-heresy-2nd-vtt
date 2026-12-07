@@ -6,6 +6,8 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ## [1.9.0] – Unreleased
 
+- Jams and overheating are a weapon state (thresholds by fire mode, Reliable/Unreliable, Spray natural 9, cooldown n+2, clearing with a full action and a Ballistic Skill test); stun tie gives 1 Fatigue and no stun. See docs/weapon-trouble.md.
+
 ### Combat talents
 
 - Psychic Disciplines (draft): a window with the five trees (graph and list, states with icon and text, reasons one by one, "Learn" opens the Spend EP confirmation). Buying a power now checks Psy Rating 1, the complete way through its tree and its explicit prerequisites (characteristics, Psy Rating, skill ranks, talents). Without a Psy Rating the purchase is blocked (GM can override). Three uncertain lines in Telepathy are drawn dashed and only let the GM confirm. Vortex of Doom costs 400 EP (was 500), two typos in prerequisites fixed. Open it from the Psychic tab, the Development tab ("Discipline trees") or the Psychic Powers list of Spend EP. See docs/psychic-trees.md.

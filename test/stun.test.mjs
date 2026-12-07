@@ -5,7 +5,9 @@ import { newTargetEntry, resultStory } from '../src/module/rules/combat-resoluti
 
 test('stun roll against head armour: equal or higher stuns for the difference', () => {
     assert.deepEqual([stunOutcome({ total: 9, defence: 6 }).stunned, stunOutcome({ total: 9, defence: 6 }).rounds], [true, 3]);
-    assert.equal(stunOutcome({ total: 6, defence: 6 }).stunned, true);
+    const tie = stunOutcome({ total: 6, defence: 6 });
+    assert.deepEqual([tie.stunned, tie.rounds, tie.fatigue, tie.tie], [false, 0, 1, true]);
+    assert.match(tie.text, /Tie: 1 Fatigue; calculated stun duration 0 rounds/);
     assert.equal(stunOutcome({ total: 5, defence: 6 }).stunned, false);
     assert.equal(stunOutcome({ total: 5, defence: undefined }).stunned, false);
 });

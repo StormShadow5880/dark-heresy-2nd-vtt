@@ -321,6 +321,8 @@ function unarmedRow(actor) {
     };
 }
 
+import { troubleView } from '../../combat/weapon-state.mjs';
+
 export function buildWeapons(actor) {
     const unarmed = unarmedRow(actor);
     return [
@@ -361,6 +363,7 @@ function buildInventoryWeapons(actor) {
                 mods: [...(item.items ?? [])].filter((n) => n.type === 'weaponModification' && (n.system?.equipped || n.system?.enabled)).map((n) => n.name),
                 equipped: item.equipped,
                 canButt: item.canWeaponButt,
+                trouble: item.isRanged ? troubleView(item) : null,
             };
         });
 }

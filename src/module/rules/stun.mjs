@@ -6,9 +6,13 @@ export function stunOutcome({ total, defence }) {
     const t = Number(total);
     const d = Number(defence);
     if (![t, d].every(Number.isFinite)) return { stunned: false, rounds: 0, text: 'The blow cannot be judged: the GM decides.' };
-    if (t >= d) {
+    if (t === d) {
+        // a tie: one Fatigue, the calculated duration is 0 rounds, so there is no stun state (no invented minimum); the GM may correct it by hand
+        return { stunned: false, tie: true, fatigue: 1, rounds: 0, text: 'Tie: 1 Fatigue; calculated stun duration 0 rounds. The GM may correct it by hand.', calc: `Stun roll ${t} vs ${d}: tie.` };
+    }
+    if (t > d) {
         const rounds = t - d;
-        return { stunned: true, rounds, text: `The foe reels, stunned for ${rounds} round(s) and weary.`, calc: `Stun roll ${t} vs ${d}: stunned for the difference, one level of Fatigue.` };
+        return { stunned: true, rounds, text: `The foe reels, stunned for ${rounds} round(s) and weary.`, calc: `Stun roll ${t} vs ${d}: stunned for the difference, one level of Fatigue.`, fatigue: 1 };
     }
     return { stunned: false, rounds: 0, text: 'The blow glances off: the foe shakes it off.', calc: `Stun roll ${t} vs ${d}.` };
 }
