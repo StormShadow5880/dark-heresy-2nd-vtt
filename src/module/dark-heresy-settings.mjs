@@ -252,6 +252,9 @@ export class DarkHeresySettings {
             onChange: () => DarkHeresySettings.applyDarkChat(),
         });
 
+        // done once: items of the world get the price of their compendium item (item-prices-migration.mjs)
+        game.settings.register(SYSTEM_ID, 'itemPricesMigrated', { scope: 'world', config: false, default: false, type: Boolean });
+
         game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.worldVersion, {
             name: 'World Version',
             hint: 'Used to handle data migration during system upgrades.',
