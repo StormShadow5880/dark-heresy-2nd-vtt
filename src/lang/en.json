@@ -253,6 +253,45 @@
           "refunded": "Already refunded."
         }
       }
+    },
+    "Party": {
+      "Title": "Party overview",
+      "Speaker": "Party",
+      "OnlyPlayers": "Only player characters",
+      "ShowAll": "Show all acolytes",
+      "Who": "Character",
+      "Wounds": "Wounds",
+      "Fatigue": "Fatigue",
+      "Fate": "Fate",
+      "Corruption": "Corruption",
+      "Insanity": "Insanity",
+      "Solar": "Solar",
+      "Xp": "EP free",
+      "Conditions": "Conditions",
+      "Empty": "No player characters found. Use \"Show all acolytes\" to list every acolyte.",
+      "GroupTest": "Group test",
+      "Test": "Test",
+      "Characteristics": "Characteristics",
+      "Skills": "Skills",
+      "Modifier": "Modifier",
+      "RollChosen": "Roll for the chosen characters",
+      "Target": "Target",
+      "Roll": "Roll",
+      "Result": "Result",
+      "CardTitle": "Group test: {test}",
+      "Success": "Success ({dos} DoS)",
+      "Failure": "Failure ({dof} DoF)",
+      "Summary": "{ok} of {total} succeeded",
+      "Best": "Best: {names}",
+      "Worst": "Worst: {names}",
+      "Skipped": "Could not take the test: {names}",
+      "NoRule": "Every character rolls an ordinary test. What the group result means is up to the GM; nothing is calculated from it.",
+      "Msg": {
+        "GMOnly": "Only the GM can roll group tests.",
+        "NoTest": "Choose a test.",
+        "NoActors": "Choose at least one character.",
+        "NoneRolled": "No chosen character can take this test."
+      }
     }
   }
 }

@@ -256,6 +256,7 @@ Enable Debug with: game.dh.debug = true
             add('dhPatrons', 'Patrons', 'fa-solid fa-user-tie', async () => (await import('./sheets/patron-dossier.mjs')).openPatronDirectory());
             add('dhFactions', 'Factions', 'fa-solid fa-landmark', async () => (await import('./relations/factions.mjs')).openFactionManager());
         }
+        add('dhParty', 'Party overview', 'fa-solid fa-people-group', async () => (await import('./ui/party-overview.mjs')).PartyOverview.open());
         add('dhRest24', '24 h rest', 'fa-solid fa-bed', async () => (await import('./actions/healing-manager.mjs')).finishRest());
     }
 

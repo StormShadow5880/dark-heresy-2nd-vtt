@@ -1,0 +1,45 @@
+<section class="dh-party__body">
+    <div class="dh-party__bar">
+        <button type="button" data-action="toggleAll"><i class="fa-solid fa-users"></i> {{#if showAll}}{{localize "DH2.Party.OnlyPlayers"}}{{else}}{{localize "DH2.Party.ShowAll"}}{{/if}}</button>
+    </div>
+    {{#if hasRows}}
+    <div class="dh-party__rows">
+        <table class="dtable">
+            <thead><tr>
+                <th></th><th>{{localize "DH2.Party.Who"}}</th><th class="num">{{localize "DH2.Party.Wounds"}}</th><th class="num">{{localize "DH2.Party.Fatigue"}}</th><th class="num">{{localize "DH2.Party.Fate"}}</th>
+                <th class="num">{{localize "DH2.Party.Corruption"}}</th><th class="num">{{localize "DH2.Party.Insanity"}}</th><th class="num">{{localize "DH2.Party.Solar"}}</th><th class="num">{{localize "DH2.Party.Xp"}}</th><th>{{localize "DH2.Party.Conditions"}}</th>
+            </tr></thead>
+            <tbody>
+            {{#each rows as |r|}}
+                <tr>
+                    <td><input type="checkbox" data-actor="{{r.id}}" {{#if r.chosen}}checked{{/if}} aria-label="{{r.name}}" /></td>
+                    <td><a data-action="openSheet" data-actor="{{r.id}}"><b>{{r.name}}</b></a>{{#if r.owner}}<br /><small>{{r.owner}}</small>{{/if}}</td>
+                    <td class="num">{{r.wounds.value}} / {{r.wounds.max}}<div class="bar"><i style="width: {{r.wounds.pct}}%"></i></div></td>
+                    <td class="num{{#if r.fatigue.over}} is-over{{/if}}">{{r.fatigue.value}} / {{r.fatigue.max}}</td>
+                    <td class="num">{{r.fate.value}} / {{r.fate.max}}</td>
+                    <td class="num">{{r.corruption}}</td>
+                    <td class="num">{{r.insanity}}</td>
+                    <td class="num">{{r.solar}}</td>
+                    <td class="num">{{r.xp}}</td>
+                    <td>{{#each r.conditions as |c|}}<span class="pill">{{c}}</span> {{/each}}</td>
+                </tr>
+            {{/each}}
+            </tbody>
+        </table>
+    </div>
+    {{else}}
+    <p class="empty">{{localize "DH2.Party.Empty"}}</p>
+    {{/if}}
+    <form class="dh-party__test" onsubmit="return false">
+        <h3>{{localize "DH2.Party.GroupTest"}}</h3>
+        <div class="form-group"><label>{{localize "DH2.Party.Test"}}</label>
+            <select name="test">
+                <optgroup label="{{localize 'DH2.Party.Characteristics'}}">{{#each choices.chars as |c|}}<option value="{{c.value}}">{{c.label}}</option>{{/each}}</optgroup>
+                <optgroup label="{{localize 'DH2.Party.Skills'}}">{{#each choices.skills as |c|}}<option value="{{c.value}}">{{c.label}}</option>{{/each}}</optgroup>
+            </select>
+        </div>
+        <div class="form-group"><label>{{localize "DH2.Party.Modifier"}}</label><input type="number" name="modifier" value="0" step="5" min="-60" max="60" /></div>
+        <button type="button" data-action="rollGroup"><i class="fa-solid fa-dice-d20"></i> {{localize "DH2.Party.RollChosen"}}</button>
+        <p class="hint"><small>{{localize "DH2.Party.NoRule"}}</small></p>
+    </form>
+</section>

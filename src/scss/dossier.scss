@@ -3530,3 +3530,16 @@ $boost-colour: #5fc47a;
     text-decoration: line-through;
     .pill { text-decoration: none; display: inline-block; }
 }
+
+/* party overview of the GM */
+.dh-party {
+    .dh-party__body { padding: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    .dh-party__rows { overflow: auto; }
+    .bar { height: 4px; background: rgba(128, 128, 128, 0.3); i { display: block; height: 100%; background: currentColor; } }
+    .is-over { font-weight: bold; }
+    .dh-party__test .form-group { display: flex; gap: 0.5rem; align-items: center; }
+}
+.dh-group-roll {
+    table { width: 100%; }
+    .is-success td:last-child { font-weight: bold; }
+}

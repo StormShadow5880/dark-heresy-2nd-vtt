@@ -6,6 +6,8 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ## [1.9.0] – Unreleased
 
+- GM party overview (token tools): wounds, fatigue, fate, corruption, insanity, Solar, free EP and conditions of all player characters, following the characters live; and group tests: chosen characters each roll an ordinary test of a characteristic or skill with one modifier, one chat card lists the results (counts, best, worst). The meaning of the group result is not calculated: no rulebook rule. See docs/party-overview.md.
+
 - EP purchases can be taken back (GM, button in the Advancement Log): allowed as long as no later purchase depends on it (a later advance of the same value, a later talent that would lose its prerequisite, a later power whose way through the tree would close); otherwise the dependent purchases are listed and have to be taken back first. The paid EP are refunded, the advance or the bought item is removed, the entry stays in the log marked as refunded and a refund entry is added. Purchases from now on store a purchase record; old entries without it are never estimated, the GM refunds an amount by hand. Project rule, not a Dark Heresy rule. See docs/xp-rollback.md.
 
 - Solar as a whole-number money stock per player character (earn, spend, give; log; no negative balance; every booking has an id so nothing is booked twice) and giving items to another character with `quantity` (stacks, split, merge; unequipped kit only). Transfers run on the active GM client, the second half is taken back if it fails. Project rules, not Dark Heresy rules. See docs/transfers.md.

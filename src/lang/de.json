@@ -253,6 +253,45 @@
           "refunded": "Bereits erstattet."
         }
       }
+    },
+    "Party": {
+      "Title": "Gruppenübersicht",
+      "Speaker": "Gruppe",
+      "OnlyPlayers": "Nur Spielercharaktere",
+      "ShowAll": "Alle Akolythen zeigen",
+      "Who": "Charakter",
+      "Wounds": "Wunden",
+      "Fatigue": "Erschöpfung",
+      "Fate": "Schicksal",
+      "Corruption": "Verderbnis",
+      "Insanity": "Wahnsinn",
+      "Solar": "Solar",
+      "Xp": "EP frei",
+      "Conditions": "Zustände",
+      "Empty": "Keine Spielercharaktere gefunden. Mit \"Alle Akolythen zeigen\" siehst du jeden Akolythen.",
+      "GroupTest": "Gruppenprobe",
+      "Test": "Probe",
+      "Characteristics": "Eigenschaften",
+      "Skills": "Fertigkeiten",
+      "Modifier": "Modifikator",
+      "RollChosen": "Für die gewählten Charaktere würfeln",
+      "Target": "Zielwert",
+      "Roll": "Wurf",
+      "Result": "Ergebnis",
+      "CardTitle": "Gruppenprobe: {test}",
+      "Success": "Erfolg ({dos} GE)",
+      "Failure": "Fehlschlag ({dof} GF)",
+      "Summary": "{ok} von {total} erfolgreich",
+      "Best": "Bester: {names}",
+      "Worst": "Schlechtester: {names}",
+      "Skipped": "Konnten die Probe nicht ablegen: {names}",
+      "NoRule": "Jeder Charakter würfelt eine normale Probe. Was das Gruppenergebnis bedeutet, entscheidet die SL; daraus wird nichts berechnet.",
+      "Msg": {
+        "GMOnly": "Nur die SL kann Gruppenproben würfeln.",
+        "NoTest": "Wähle eine Probe.",
+        "NoActors": "Wähle mindestens einen Charakter.",
+        "NoneRolled": "Kein gewählter Charakter kann diese Probe ablegen."
+      }
     }
   }
 }
