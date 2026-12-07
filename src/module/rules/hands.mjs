@@ -64,3 +64,45 @@ export function otherHand(resolved, weaponId) {
     if (resolved.off === weaponId) return resolved.primary;
     return null;
 }
+
+/**
+ * The hand of every equipped weapon for the weapon row (pure): value 'primary' | 'off' | '' and, for a two-handed weapon in the Primary
+ * Hand, 'both'. `oneHanded` decides the choices of the row.
+ * @param resolved the result of resolveHands, weapons [{ id, oneHanded }]
+ */
+export function handOfWeapon(resolved, weapon) {
+    if (resolved.primary === weapon.id) return weapon.oneHanded ? 'primary' : 'both';
+    if (resolved.off === weapon.id) return 'off';
+    return '';
+}
+
+/**
+ * A weapon is put into a hand (pure): `choice` 'primary' | 'off' | 'both' | '' (no hand). The weapon leaves the hand it was in; a weapon that
+ * already holds the chosen hand is put away (it has no hand any more); a two-handed weapon takes both hands (stored in the Primary Hand).
+ * @returns { primary, off } as stored
+ */
+export function assignHand(stored, weapon, choice) {
+    let primary = stored?.primary || '';
+    let off = stored?.off || '';
+    if (primary === weapon.id) primary = '';
+    if (off === weapon.id) off = '';
+    if (choice === 'both' || (choice === 'primary' && !weapon.oneHanded)) {
+        primary = weapon.id;
+        off = '';
+    } else if (choice === 'primary') primary = weapon.id;
+    else if (choice === 'off' && weapon.oneHanded) off = weapon.id;
+    return { primary, off };
+}
+
+/**
+ * A weapon that was just equipped takes a free hand (pure): a two-handed weapon needs both hands free, a one-handed one takes the Primary
+ * Hand first, then the Off Hand. Nothing changes when no hand is free (the player chooses in the row).
+ */
+export function handForNewWeapon(stored, resolved, weapon) {
+    const primaryFree = !resolved.primary;
+    const offFree = !resolved.off;
+    if (!weapon.oneHanded) return primaryFree && offFree ? assignHand(stored, weapon, 'both') : null;
+    if (primaryFree) return assignHand(stored, weapon, 'primary');
+    if (offFree) return assignHand(stored, weapon, 'off');
+    return null;
+}

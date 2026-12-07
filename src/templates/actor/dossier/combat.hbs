@@ -5,30 +5,30 @@
         <h2 class="panel__title">Equipped Weapons
             <button type="button" class="icon-btn item-create" data-type="weapon" data-tooltip="New weapon"><i class="fa-solid fa-plus"></i></button>
         </h2>
-        <div class="hands" data-tooltip="Which weapon is held in which hand. A two-handed weapon occupies both hands. Two-Weapon Attack uses the weapons of both hands.">
-            <label>Primary Hand
-                <select name="flags.dark-heresy-2nd.hands.primary">
-                    <option value="">—</option>
-                    {{#each dossier.hands.options as |o|}}<option value="{{o.id}}" {{#if (eq o.id @root.dossier.hands.primary)}}selected{{/if}}>{{o.name}}</option>{{/each}}
-                </select>
-            </label>
-            <label>Off Hand
-                <select name="flags.dark-heresy-2nd.hands.off">
-                    <option value="">—</option>
-                    {{#each dossier.hands.options as |o|}}<option value="{{o.id}}" {{#if (eq o.id @root.dossier.hands.off)}}selected{{/if}}>{{o.name}}</option>{{/each}}
-                </select>
-            </label>
-            {{#each dossier.hands.notes as |n|}}<small class="hands__note">{{n}}</small>{{/each}}
-        </div>
-        <table class="wtable wtable--full">
+        {{#each dossier.hands.notes as |n|}}<p class="hands__note">{{n}}</p>{{/each}}
+        <table class="wtable wtable--full wtable--equipped">
             <thead>
-                <tr><th>Weapon</th><th>Damage</th><th>Pen</th><th>Range</th><th>RoF</th><th>Clip</th><th>Reload</th><th>Special</th><th></th></tr>
+                <tr><th>Weapon</th><th data-tooltip="Which hand holds the weapon. A two-handed weapon takes both hands. Two-Weapon Attack uses the weapons of both hands.">Hand</th><th>Damage</th><th>Pen</th><th>Range</th><th>RoF</th><th>Clip</th><th>Reload</th><th>Special</th><th></th></tr>
             </thead>
             <tbody>
                 {{#each dossier.weapons as |w|}}
                     {{#if w.equipped}}
                         <tr class="{{#unless w.innate}}item-drag{{/unless}} {{#if w.innate}}wtable__innate{{/if}}" {{#unless w.innate}}data-item-id="{{w.id}}" data-item-type="weapon"{{/unless}}>
                             <td class="wtable__name" data-tooltip="{{#if w.innate}}{{w.profileNote}}{{else}}{{w.class}}{{#if w.type}} · {{w.type}}{{/if}}{{/if}}"><img src="{{w.img}}" alt="" /> <span>{{w.name}}</span>{{#if w.innate}} <small class="wtable__mods">· WS {{w.weaponSkill}}</small>{{/if}}{{#if w.ammo}} <small class="wtable__mods" data-tooltip="Loaded ammunition and the reserve of matching magazines in the inventory">· {{w.ammo.loaded}}, reserve {{w.ammo.reserveCount}} ({{w.ammo.reserveRounds}} rounds)</small>{{/if}}{{#if w.mods.length}} <small class="wtable__mods" data-tooltip="Installed modifications">+ {{#each w.mods as |m|}}{{m}}{{#unless @last}}, {{/unless}}{{/each}}</small>{{/if}}</td>
+                            <td class="wtable__hand">
+                                {{#if w.innate}}<span class="wtable__handtext" data-tooltip="Natural weapon: always ready">—</span>
+                                {{else}}{{#with (lookup @root.dossier.hands.byId w.id) as |hd|}}
+                                    <select data-hand="{{w.id}}" class="{{#unless hd.value}}is-free{{/unless}}" data-tooltip="Hand: which hand holds {{w.name}}">
+                                        <option value="" {{#unless hd.value}}selected{{/unless}}>—</option>
+                                        {{#if hd.oneHanded}}
+                                            <option value="primary" {{#if (eq hd.value "primary")}}selected{{/if}}>Main</option>
+                                            <option value="off" {{#if (eq hd.value "off")}}selected{{/if}}>Off</option>
+                                        {{else}}
+                                            <option value="both" {{#if (eq hd.value "both")}}selected{{/if}}>Both</option>
+                                        {{/if}}
+                                    </select>
+                                {{/with}}{{/if}}
+                            </td>
                             <td>{{w.damage}} <small>{{w.damageType}}</small></td>
                             <td>{{w.penetration}}</td>
                             <td>{{w.range}}</td>

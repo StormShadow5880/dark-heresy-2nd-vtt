@@ -2,6 +2,8 @@ import { discardPending, startSecondAttack } from '../../combat/two-weapon.mjs';
 import { AcolyteSheet } from './acolyte-sheet.mjs';
 import { prettifyDescription } from '../../rules/psy-text.mjs';
 import { SYSTEM_ID } from '../../system-id.mjs';
+import { assignHand, describeWeapon, HANDS_FLAG, handForNewWeapon, handsOfActor } from '../../rules/hands.mjs';
+import { isOneHanded } from '../../rules/combat-talents.mjs';
 import { moduleOn } from '../../modules.mjs';
 import { homeworlds } from '../../rules/homeworlds.mjs';
 import { backgrounds } from '../../rules/backgrounds.mjs';
@@ -33,6 +35,7 @@ import {
     buildResources,
     buildStatusTiles,
     buildSkills,
+    buildHands,
     buildWeapons,
     buildSpecialistGroups,
     buildTalentsAndTraits,
@@ -178,6 +181,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             combat: buildCombatProfile(actor, skills),
             armour: buildArmour(actor),
             weapons,
+            hands: buildHands(actor, weapons),
             hasEquippedWeapon: weapons.some((w) => w.equipped),
             hasStowedWeapon: weapons.some((w) => !w.equipped),
             criticalInjuries: buildCriticalInjuries(actor),
@@ -262,6 +266,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         // Buttons inside <summary> must not toggle the surrounding <details>
         // relationships: text and number fields save on change (no redraw while typing, see sheet-actions.mjs)
         if (this.isEditable) {
+            this.element.querySelectorAll('[data-hand]').forEach((el) => el.addEventListener('change', () => AcolyteDossierSheet.#setHand.call(this, el)));
             this.element.querySelectorAll('[data-contact]').forEach((el) => el.addEventListener('change', () => setContactField(this.actor, el.dataset.contact, el.dataset.field, el.value)));
             this.element.querySelectorAll('[data-faction-field]').forEach((el) => el.addEventListener('change', () => setFactionField(this.actor, el.dataset.factionId, el.dataset.factionField, el.value)));
         }
@@ -573,7 +578,24 @@ export class AcolyteDossierSheet extends AcolyteSheet {
     static async #onToggleEquipped(event, target) {
         const item = this.actor.items.get(target.dataset.itemId);
         if (!item) return;
-        await item.update({ 'system.equipped': !item.system.equipped });
+        const equip = !item.system.equipped;
+        await item.update({ 'system.equipped': equip });
+        // a weapon that is drawn takes a free hand; one that is put away leaves its hand
+        if (item.type === 'weapon') {
+            const stored = this.actor.getFlag(SYSTEM_ID, HANDS_FLAG) ?? {};
+            const weapon = { id: item.id, oneHanded: isOneHanded(describeWeapon(item)) };
+            const next = equip ? handForNewWeapon(stored, handsOfActor(this.actor, SYSTEM_ID), weapon) : assignHand(stored, weapon, '');
+            if (next) await this.actor.update({ [`flags.${SYSTEM_ID}.${HANDS_FLAG}`]: next });
+        }
+    }
+
+    /** The hand choice of a weapon row */
+    static async #setHand(select) {
+        const item = this.actor.items.get(select.dataset.hand);
+        if (!item) return;
+        const stored = this.actor.getFlag(SYSTEM_ID, HANDS_FLAG) ?? {};
+        const next = assignHand(stored, { id: item.id, oneHanded: isOneHanded(describeWeapon(item)) }, select.value);
+        await this.actor.update({ [`flags.${SYSTEM_ID}.${HANDS_FLAG}`]: next });
     }
 
     /**

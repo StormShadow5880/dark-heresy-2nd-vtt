@@ -38,3 +38,27 @@ test('action account: one Attack action per turn; a two-weapon attack is ONE Att
     assert.equal(after.spent, 2, 'the other Half Action stays free for movement or aiming');
     assert.equal(attackUsed(readAccount({ key: '1:0', spent: 0, log: [{ name: 'Move', cost: 1 }] }, '1:0')), false);
 });
+
+const { assignHand, handForNewWeapon, handOfWeapon } = await import('../src/module/rules/hands.mjs');
+
+test('a weapon takes a hand in the weapon row: two-handed takes both, a taken hand is replaced', () => {
+    const one = { id: 'a', oneHanded: true };
+    const two = { id: 'b', oneHanded: false };
+    assert.deepEqual(assignHand({}, one, 'primary'), { primary: 'a', off: '' });
+    assert.deepEqual(assignHand({ primary: 'a' }, { id: 'c', oneHanded: true }, 'off'), { primary: 'a', off: 'c' });
+    assert.deepEqual(assignHand({ primary: 'a', off: 'c' }, two, 'both'), { primary: 'b', off: '' });
+    assert.deepEqual(assignHand({ primary: 'a', off: 'c' }, one, 'off'), { primary: '', off: 'a' });
+    assert.deepEqual(assignHand({ primary: 'a' }, one, ''), { primary: '', off: '' });
+    assert.deepEqual(assignHand({}, two, 'off'), { primary: '', off: '' });
+});
+
+test('a drawn weapon takes a free hand', () => {
+    const w = [{ id: 'a', equipped: true, oneHanded: true }, { id: 'b', equipped: true, oneHanded: false }];
+    const none = resolveHands({}, w);
+    assert.deepEqual(handForNewWeapon({}, none, w[0]), { primary: 'a', off: '' });
+    const held = resolveHands({ primary: 'a' }, w);
+    assert.equal(handForNewWeapon({ primary: 'a' }, held, w[1]), null);
+    assert.deepEqual(handForNewWeapon({ primary: 'a' }, held, { id: 'c', oneHanded: true }), { primary: 'a', off: 'c' });
+    assert.equal(handOfWeapon(resolveHands({ primary: 'b' }, w), w[1]), 'both');
+    assert.equal(handOfWeapon(resolveHands({ primary: 'a' }, w), w[0]), 'primary');
+});

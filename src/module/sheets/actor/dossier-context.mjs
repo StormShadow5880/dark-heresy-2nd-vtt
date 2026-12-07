@@ -12,7 +12,7 @@ import { prettifyDescription, prettyRange } from '../../rules/psy-text.mjs';
 import { fatigueOrigin, fatigueState } from '../../rules/fatigue.mjs';
 import { hasDescription } from '../../rules/item-description.mjs';
 import { SYSTEM_ID } from '../../system-id.mjs';
-import { handsOfActor } from '../../rules/hands.mjs';
+import { handOfWeapon, handsOfActor } from '../../rules/hands.mjs';
 import { pendingView } from '../../combat/two-weapon.mjs';
 import { SKILL_DESCRIPTIONS } from '../../rules/skill-descriptions.mjs';
 import { buildQuotes, describeQuote, skillQuote } from '../../rules/advancement.mjs';
@@ -725,5 +725,7 @@ export function buildOverview(actor, dossier, effects = []) {
 export function buildHands(actor, weapons) {
     const h = handsOfActor(actor, SYSTEM_ID);
     const options = weapons.filter((w) => w.equipped && !w.innate).map((w) => ({ id: w.id, name: w.name }));
-    return { primary: h.stored.primary ?? '', off: h.stored.off ?? '', options, notes: h.notes };
+    // per weapon row: the hand the weapon is in and what can be chosen for it
+    const byId = Object.fromEntries(h.weapons.filter((w) => w.equipped).map((w) => [w.id, { value: handOfWeapon(h, w), oneHanded: w.oneHanded }]));
+    return { primary: h.stored.primary ?? '', off: h.stored.off ?? '', options, notes: h.notes, byId };
 }
