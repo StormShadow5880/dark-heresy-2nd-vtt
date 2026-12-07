@@ -3,6 +3,7 @@
  * marks it first and then gives the wounds, critical damage and Fatigue back relative to the character as it is now (rules/damage-undo.mjs).
  * The hits of an attack card are taken back in combat-resolution-manager.mjs (same rules, same permissions).
  */
+import { shockingOffer } from '../rules/shocking.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { deltaOf, hasDelta, mayUndo, undoPatch, undoText } from '../rules/damage-undo.mjs';
 
@@ -11,7 +12,13 @@ const SOCKET = `system.${SYSTEM_ID}`;
 
 /** The flag of a new assign-damage card: who was hit (uuid, also of an unlinked token) and what was taken */
 export const assignFlag = (actor, data) => ({
-    [SYSTEM_ID]: { [ASSIGN]: { uuid: actor.uuid, name: actor.name, wounds: data.damageTaken, critical: data.criticalDamageTaken, fatigue: data.fatigueTaken } },
+    [SYSTEM_ID]: {
+        [ASSIGN]: {
+            uuid: actor.uuid, name: actor.name, wounds: data.damageTaken, critical: data.criticalDamageTaken, fatigue: data.fatigueTaken,
+            // a Shocking hit that did damage offers the Shocking test on the card (actions/shocking.mjs)
+            shocking: shockingOffer({ specials: data.hit?.specials ?? [], wounds: data.damageTaken, critical: data.criticalDamageTaken }) ? { weapon: data.hit?.weaponName ?? '' } : null,
+        },
+    },
 });
 
 /** GM client: the claim and the change */

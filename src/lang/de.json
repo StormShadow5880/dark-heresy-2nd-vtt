@@ -341,6 +341,33 @@
         "gone": "Der Gegenstand ist nicht mehr da."
       },
       "Offer": "Kaufen"
+    },
+    "Stunned": {
+      "Note": "Ziel ist betäubt: +20",
+      "Switch": "Ziel ist betäubt (+20)",
+      "SwitchHint": "Für einen Angriff ohne ausgewähltes Ziel: das Ziel ist betäubt.",
+      "Detected": "Am Ziel erkannt: +20"
+    },
+    "Shocking": {
+      "Title": "Schocken",
+      "NoOffer": "Dieser Treffer verlangt keine Schocken-Probe mehr.",
+      "NoGM": "Es ist keine SL da, die das beaufsichtigt.",
+      "GMOnly": "Das kann nur die SL korrigieren.",
+      "NothingToCorrect": "Es gibt noch kein Ergebnis zum Korrigieren.",
+      "BadCorrection": "Erschöpfung muss 0 oder 1 sein, Runden eine ganze Zahl von 0 bis 99.",
+      "Roll": "{name}: Widerstandsprobe {roll} gegen {target}.",
+      "Resisted": "{name} widersteht der Schocken-Waffe.",
+      "Failed": "{name} scheitert: 1 Erschöpfung und betäubt für {rounds} Runde(n).",
+      "Resolve": "Schocken für {name} abhandeln",
+      "ResultResisted": "Schocken, {name}: Widerstand {roll} gegen {target}: widerstanden.",
+      "ResultFailed": "Schocken, {name}: Widerstand {roll} gegen {target}: gescheitert, 1 Erschöpfung, betäubt {rounds} Runde(n).",
+      "CorrectedMark": "(von der SL korrigiert)",
+      "Correct": "Korrigieren",
+      "CorrectTitle": "Schocken korrigieren: {name}",
+      "CorrectFatigue": "Erschöpfung durch Schocken",
+      "CorrectRounds": "Runden betäubt",
+      "CorrectApply": "Anwenden",
+      "Corrected": "{name}: Schocken von der SL korrigiert: Erschöpfung {fatigue}, betäubt {rounds} Runde(n)."
     }
   }
 }

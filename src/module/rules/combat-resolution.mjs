@@ -80,6 +80,9 @@ export function serializeHit(hit) {
         directDamage: Number(hit.directDamage) || 0,
         damageType: hit.damageType ?? 'Impact',
         fury: (hit.righteousFury ?? []).map((r) => r.effect).filter(Boolean),
+        // structured follow-ups of the weapon (Shocking …) and the weapon that made the hit
+        specials: [...(hit.specials ?? [])].filter((x) => typeof x === 'string'),
+        weaponName: hit.weaponName ?? '',
         // how the damage came about (shown in the result card)
         damageFormula: hit.damageRoll?.formula ?? null,
         damageRolled: Number.isFinite(Number(hit.damage)) ? Number(hit.damage) : null,
@@ -135,6 +138,8 @@ export async function applyHits(actor, hits) {
             fatigue: data.fatigueTaken,
             fatigueNote: data.fatigueNote ?? '',
             fury: hit.fury ?? [],
+            shocking: (hit.specials ?? []).includes('shocking'),
+            weaponName: hit.weaponName ?? '',
         });
     }
     return {

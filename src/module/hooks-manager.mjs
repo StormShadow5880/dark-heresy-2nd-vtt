@@ -40,6 +40,7 @@ import { DarkHeresyCyberneticSheet } from './sheets/item/cybernetic-sheet.mjs';
 import { DarkHeresyForceFieldSheet } from './sheets/item/force-field-sheet.mjs';
 import { checkAndMigrateWorld } from './dark-heresy-migrations.mjs';
 import { isExecutor, registerExecutor, registerExecutorSetting } from './actions/gm-executor.mjs';
+import { registerShocking } from './actions/shocking.mjs';
 import { registerTransfers } from './actions/transfers.mjs';
 import { registerConditions, stampConditionIds } from './combat/conditions.mjs';
 import { migrateItemPrices } from './item-prices-migration.mjs';
@@ -197,6 +198,7 @@ Enable Debug with: game.dh.debug = true
         registerExecutor();
         registerConditions();
         registerTransfers();
+        registerShocking();
         stampConditionIds().catch((e) => console.warn('Dark Heresy 2e | condition ids', e));
         migrateItemPrices().then((n) => n && ui.notifications.info(`${n} item(s) got their price in Solar.`)).catch((e) => console.warn('Dark Heresy 2e | item price migration failed', e));
         if (moduleOn('time')) initTimeRunner();

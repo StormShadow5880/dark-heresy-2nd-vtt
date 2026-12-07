@@ -5,6 +5,9 @@ import { calculatePsychicPowerRange, calculateWeaponRange } from '../rules/range
 import { allCombatActions, calculateCombatActionModifier, updateAvailableCombatActions } from '../rules/combat-actions.mjs';
 import { calculateAttackSpecialAttackBonuses, updateAttackSpecials } from '../rules/attack-specials.mjs';
 import { calculateAmmoAttackBonuses, calculateAmmoInformation } from '../rules/ammo.mjs';
+import { conditionsOf } from '../combat/condition-list.mjs';
+import { applyStunned } from '../rules/stunned-bonus.mjs';
+import { tr } from '../i18n.mjs';
 import { shootIntoMeleeModifier } from '../rules/shoot-into-melee.mjs';
 import { calculateWeaponModifiersAttackBonuses, updateWeaponModifiers } from '../rules/weapon-modifiers.mjs';
 import { hitDropdown } from '../rules/hit-locations.mjs';
@@ -222,6 +225,10 @@ export class WeaponRollData extends RollData {
     lasMode = 'Standard';
     /** Unarmed Attack: is the target armed? 'auto' (detected) | 'yes' | 'no' */
     armedChoice = 'auto';
+    /** the switch of the dialog for a stunned target (used only when the target itself is not detected as stunned) */
+    targetStunnedManual = false;
+    /** what the stunned bonus is now: { value, source, text } */
+    stunned = { value: 0, source: null, text: '' };
     /** the shot goes into a melee (−20, unless Target Selection): chosen in the dialog */
     intoMelee = false;
     /** Combat talents (rules/talent-rules.mjs): the boxes the player ticked and the evaluated plan */
@@ -271,6 +278,12 @@ export class WeaponRollData extends RollData {
             else delete this.modifiers['shooting into melee'];
         } else {
             delete this.modifiers['shooting into melee'];
+        }
+        // Target is stunned: +20 for Weapon Skill / Ballistic Skill attacks; one modifier, detected by the condition id of THIS attack's target
+        {
+            const attackChar = this.action === 'Knock Down' ? 'S' : this.weapon.isRanged ? 'BS' : 'WS';
+            const found = applyStunned(this.modifiers, { conditionIds: conditionsOf(this.targetActor).map((c) => c.id), manual: this.targetStunnedManual, attackChar });
+            this.stunned = { ...found, text: found.value ? tr('DH2.Stunned.Note') : '' };
         }
         // Weapon Butt: a Low-Tech weapon needs Weapon Training (Low-Tech); without it the general -20 of an untrained weapon applies
         if (this.weapon.isWeaponButt) {

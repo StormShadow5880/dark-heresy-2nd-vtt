@@ -341,6 +341,33 @@
         "gone": "The item is not there any more."
       },
       "Offer": "Buy"
+    },
+    "Stunned": {
+      "Note": "Target is stunned: +20",
+      "Switch": "Target is stunned (+20)",
+      "SwitchHint": "For an attack without a selected target: the target is stunned.",
+      "Detected": "Detected on the target: +20"
+    },
+    "Shocking": {
+      "Title": "Shocking",
+      "NoOffer": "This hit no longer calls for a Shocking test.",
+      "NoGM": "No GM is here to oversee this.",
+      "GMOnly": "Only the GM can correct this.",
+      "NothingToCorrect": "There is no result to correct yet.",
+      "BadCorrection": "Fatigue must be 0 or 1, rounds a whole number from 0 to 99.",
+      "Roll": "{name}: Toughness test {roll} against {target}.",
+      "Resisted": "{name} resists the Shocking weapon.",
+      "Failed": "{name} fails: 1 Fatigue and Stunned for {rounds} round(s).",
+      "Resolve": "Resolve Shocking for {name}",
+      "ResultResisted": "Shocking, {name}: Toughness {roll} vs {target}: resisted.",
+      "ResultFailed": "Shocking, {name}: Toughness {roll} vs {target}: failed, 1 Fatigue, Stunned {rounds} round(s).",
+      "CorrectedMark": "(corrected by the GM)",
+      "Correct": "Correct",
+      "CorrectTitle": "Correct Shocking: {name}",
+      "CorrectFatigue": "Fatigue from Shocking",
+      "CorrectRounds": "Stunned rounds",
+      "CorrectApply": "Apply",
+      "Corrected": "{name}: Shocking corrected by the GM: Fatigue {fatigue}, Stunned {rounds} round(s)."
     }
   }
 }

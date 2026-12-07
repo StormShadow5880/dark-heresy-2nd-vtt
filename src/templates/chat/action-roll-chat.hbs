@@ -32,6 +32,8 @@
             {{#if usesAmmo}}<div class="dh-mods dh-mods--center"><span class="dh-mod"><b>Ammo used</b> {{ammoUsed}}</span></div>{{/if}}
         {{/unless}}
 
+        {{#if stunned.value}}<p class="dh-note">{{stunned.text}}</p>{{/if}}
+
         {{#if isOpposed}}
             <div class="dh-mods dh-mods--center">
                 <span class="dh-mod"><b>Opposed {{opposedChar}}</b> {{opposedRoll.total}} vs {{opposedTarget}}{{#if opposedSuccess}} ({{opposedDos}}){{/if}}</span>

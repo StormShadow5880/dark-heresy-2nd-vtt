@@ -2,6 +2,7 @@ import { bindHealingMessage } from './healing-manager.mjs';
 import { bindRestMessage } from './time-runner.mjs';
 import { bindOpposedMessage } from './opposed-request.mjs';
 import { bindExchangeMessage } from './opposed-exchange.mjs';
+import { bindShockingMessage } from './shocking.mjs';
 import { bindUndoMessage } from './damage-undo.mjs';
 import { bindDefenceMessage, refreshAnsweredRequest } from './combat-resolution-manager.mjs';
 import { refundAmmo } from '../rules/ammo.mjs';
@@ -29,6 +30,7 @@ export class BasicActionManager {
                 html.querySelectorAll(selector).forEach((el) => el.addEventListener('click', async (ev) => await handler(ev)));
             bindDefenceMessage(message, html);
             bindUndoMessage(message, html);
+            bindShockingMessage(message, html);
             bindOpposedMessage(message, html);
             bindExchangeMessage(message, html);
             bindHealingMessage(message, html);

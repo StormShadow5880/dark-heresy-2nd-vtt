@@ -134,6 +134,13 @@
                             </select>
                         </div>
                     {{/if}}
+                    <div class="dh-field__wrapper">
+                        <span class="dh-field__span">{{localize "DH2.Stunned.Switch"}}</span>
+                        <span class="dh-field__input check">
+                            {{#if (eq this.stunned.source "auto")}}<input type="checkbox" checked disabled title="{{localize 'DH2.Stunned.Detected'}}" /> <small>{{localize "DH2.Stunned.Detected"}}</small>
+                            {{else}}<input data-dtype="Boolean" type="checkbox" name="targetStunnedManual" {{checked this.targetStunnedManual}} title="{{localize 'DH2.Stunned.SwitchHint'}}" />{{/if}}
+                        </span>
+                    </div>
                     {{#if this.weapon.isRanged}}
                         <div class="dh-field__wrapper">
                             <span class="dh-field__span">Shooting into a melee (−20)</span>
