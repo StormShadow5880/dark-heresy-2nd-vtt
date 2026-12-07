@@ -44,7 +44,7 @@
                                 <button type="button" class="gear-name item-edit grow" data-item-id="{{item.id}}" data-tooltip="Open the item">{{item.name}} <small>{{item.type}}{{#if item.inBackpack}} · in backpack{{/if}}</small></button>
                                 {{#if item.stack}}<span class="qty" data-tooltip="Quantity">{{item.quantityText}}</span>{{/if}}
                                 <span class="weight" data-tooltip="Weight">{{item.weight}} kg</span>
-                                {{#if item.canGive}}<button type="button" class="icon-btn" data-action="giveItem" data-item-id="{{item.id}}" data-tooltip="{{localize 'DH2.Transfer.Give'}}"><i class="fa-solid fa-hand-holding"></i></button>{{/if}}
+                                {{#if @root.dossier.isGM}}<button type="button" class="icon-btn" data-action="copyItem" data-item-id="{{item.id}}" data-tooltip="{{localize 'DH2.Transfer.Copy'}}"><i class="fa-solid fa-copy"></i></button>{{/if}}{{#if item.canGive}}<button type="button" class="icon-btn" data-action="giveItem" data-item-id="{{item.id}}" data-tooltip="{{localize 'DH2.Transfer.Give'}}"><i class="fa-solid fa-hand-holding"></i></button>{{/if}}
                                 {{#if item.canEquip}}
                                     <button type="button" class="icon-btn {{#if item.equipped}}on{{/if}}" data-action="toggleEquipped" data-item-id="{{item.id}}" data-tooltip="{{#if item.equipped}}Unequip{{else}}Equip{{/if}}" aria-pressed="{{item.equipped}}"><i class="fa-solid fa-check"></i></button>
                                 {{/if}}

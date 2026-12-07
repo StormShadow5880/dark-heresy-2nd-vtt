@@ -177,7 +177,11 @@
       "GiveTitle": "{item} geben",
       "Quantity": "Menge",
       "Give": "Geben",
-      "Qty": "x{n}"
+      "Qty": "x{n}",
+      "CopyTitle": "{item} kopieren",
+      "Copy": "Kopieren",
+      "CopiedTitle": "{from} kopiert einen Gegenstand für {to}",
+      "CopiedLine": "{qty} × {item} nach {to} kopiert. Das Original bleibt bei {from}."
     },
     "Solar": {
       "Refused": {

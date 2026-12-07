@@ -64,7 +64,7 @@ test('complete draft -> actor data: characteristics, wounds, fate, XP, items, no
     assert.equal(containsNaN(actor), false);
     // items not in the (fake) compendium are listed, never invented silently
     assert.ok(missing.includes('Equipment: Magnoculars'));
-    assert.ok(actor.items.some((i) => i.type === 'gear' && i.name === 'Lho-Sticks (×12)'));
+    assert.ok(actor.items.some((i) => i.type === 'gear' && i.name === 'Lho-Sticks' && i.system.quantity === 12));
     assert.ok(actor.items.some((i) => i.type === 'weapon' && i.name === 'Lasgun'));
     assert.equal(actor.flags['dark-heresy-2nd'].xpLog[0].cost, 1000);
     assert.equal(actor.flags['dark-heresy-2nd'].creator.aptitudes.length, 8);

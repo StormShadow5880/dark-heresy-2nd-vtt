@@ -177,7 +177,11 @@
       "GiveTitle": "Give {item}",
       "Quantity": "Quantity",
       "Give": "Give",
-      "Qty": "x{n}"
+      "Qty": "x{n}",
+      "CopyTitle": "Copy {item}",
+      "Copy": "Copy",
+      "CopiedTitle": "{from} copies an item for {to}",
+      "CopiedLine": "{qty} × {item} copied to {to}. The original stays with {from}."
     },
     "Solar": {
       "Refused": {

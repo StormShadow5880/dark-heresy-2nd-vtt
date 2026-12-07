@@ -98,6 +98,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             solarBook: AcolyteDossierSheet.#onSolarBook,
             solarGive: AcolyteDossierSheet.#onSolarGive,
             giveItem: AcolyteDossierSheet.#onGiveItem,
+            copyItem: AcolyteDossierSheet.#onCopyItem,
             addCondition: AcolyteDossierSheet.#onAddCondition,
             correctCondition: AcolyteDossierSheet.#onCorrectCondition,
             endCondition: AcolyteDossierSheet.#onEndCondition,
@@ -791,6 +792,11 @@ export class AcolyteDossierSheet extends AcolyteSheet {
 
     static async #onAwardExperience() {
         await prepareAwardExperience(this.actor);
+    }
+
+    static async #onCopyItem(event, target) {
+        if (!game.user.isGM) return;
+        (await import('../../ui/transfer-dialogs.mjs')).openItemGive(this.actor, target.dataset.itemId, { copy: true });
     }
 
     static async #onRollbackPurchase(event, target) {

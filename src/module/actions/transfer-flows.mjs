@@ -60,14 +60,14 @@ export async function itemTransferFlow(env) {
         let undo;
         try {
             undo = await env.giveToReceiver(plan);
-            await env.takeFromGiver(plan);
+            if (!env.copy) await env.takeFromGiver(plan);
         } catch (e) {
             if (undo) await undo().catch(() => {});
             await env.release();
             env.warn(tr('DH2.Transfer.Failed'));
             return { status: 'failed', error: String(e?.message ?? e) };
         }
-        await env.tell(tr('DH2.Transfer.GaveTitle', { from: env.fromName, to: env.toName }), [tr('DH2.Transfer.GaveLine', { from: env.fromName, to: env.toName, qty: plan.qty, item: env.itemName })]);
+        await env.tell(tr(env.copy ? 'DH2.Transfer.CopiedTitle' : 'DH2.Transfer.GaveTitle', { from: env.fromName, to: env.toName }), [tr(env.copy ? 'DH2.Transfer.CopiedLine' : 'DH2.Transfer.GaveLine', { from: env.fromName, to: env.toName, qty: plan.qty, item: env.itemName })]);
         return { status: 'done', plan };
     } finally {
         busy.delete(env.txId);

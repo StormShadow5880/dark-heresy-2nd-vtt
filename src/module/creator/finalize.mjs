@@ -7,6 +7,7 @@
  */
 import { MAX_SKILL_RANK, applyKulLoreRanks, characteristicBonus } from '../rules/origin-grants.mjs';
 import { maxWoundsFromCharacteristics } from '../rules/imperium-maledictum.mjs';
+import { itemsForLine, mergeEquipment } from '../rules/creator-equipment.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { STEPS, computeCharacter, replayAdvances, stepStatus, talentName } from './character.mjs';
 import { CHARACTERISTIC_KEYS } from './data.mjs';
@@ -39,7 +40,6 @@ const clean = (data) => {
     return copy;
 };
 
-const nameWithQuantity = (name, quantity) => (quantity > 1 ? `${name} (×${quantity})` : name);
 
 /**
  * @param resolve {(kind: 'equipment'|'talent'|'trait'|'aptitude', name: string) => Promise<object|null>}
@@ -148,12 +148,12 @@ export async function buildCharacterData(draft, env, resolve) {
             if (system.characteristics?.[key]) system.characteristics[key].unnatural = (Number(system.characteristics[key].unnatural) || 0) + Number(trait.level);
         }
     }
-    for (const eq of state.equipment) {
+    // equal items are added up first; the amount goes into the quantity field (rules/creator-equipment.mjs)
+    for (const eq of mergeEquipment(state.equipment, normalizeName)) {
         const found = await resolve('equipment', eq.name);
-        if (!found) {
-            missing.push(`Equipment: ${eq.name}`);
-            add({ name: nameWithQuantity(eq.name, eq.quantity), type: 'gear', system: { description: 'Not found in the compendium during character creation.' } });
-        } else add({ ...clean(found), name: nameWithQuantity(clean(found).name, eq.quantity) });
+        if (!found) missing.push(`Equipment: ${eq.name}`);
+        const data = found ? clean(found) : null;
+        for (const item of itemsForLine(eq, data, { name: eq.name, type: 'gear', system: { description: 'Not found in the compendium during character creation.' } })) add(item);
     }
 
     const flags = {
@@ -205,8 +205,23 @@ export function createCompendiumResolver() {
     };
 }
 
-/** Creates the actor. Returns the new actor; throws (and leaves nothing behind) if anything is inconsistent. */
-export async function finalizeCharacter(draft, env, resolve = createCompendiumResolver()) {
+const finalizing = new WeakMap();
+
+/**
+ * Creates the actor. Returns the new actor; throws (and leaves nothing behind) if anything is inconsistent.
+ * The same draft is created once: a second call (double click, repeated finish) gets the result of the first.
+ */
+export function finalizeCharacter(draft, env, resolve = createCompendiumResolver()) {
+    if (finalizing.has(draft)) return finalizing.get(draft);
+    const run = createCharacter(draft, env, resolve).catch((error) => {
+        finalizing.delete(draft);
+        throw error;
+    });
+    finalizing.set(draft, run);
+    return run;
+}
+
+async function createCharacter(draft, env, resolve) {
     const built = await buildCharacterData(draft, env, resolve);
     let actor;
     try {

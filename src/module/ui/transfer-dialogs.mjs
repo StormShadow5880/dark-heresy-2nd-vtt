@@ -40,16 +40,16 @@ export async function openSolarGive(actor) {
     requestSolarTransfer({ from: actor, to, amount: data.amount, txId });
 }
 
-export async function openItemGive(actor, itemId) {
+export async function openItemGive(actor, itemId, { copy = false } = {}) {
     const item = actor.items.get(itemId);
     if (!item) return;
-    const list = recipients(actor, ['acolyte', 'npc']);
+    const list = copy ? game.actors.filter((a) => ['acolyte', 'npc'].includes(a.type)) : recipients(actor, ['acolyte', 'npc']);
     if (!list.length) return ui.notifications.warn(tr('DH2.Solar.NoRecipient'));
     const have = quantityOf(item);
     const txId = newId();
-    const data = await ask(tr('DH2.Transfer.GiveTitle', { item: item.name }), recipientField(list) + field(tr('DH2.Transfer.Quantity'), `<input type="number" name="qty" min="1" max="${have}" step="1" value="1" />`), tr('DH2.Solar.Give'));
+    const data = await ask(tr(copy ? 'DH2.Transfer.CopyTitle' : 'DH2.Transfer.GiveTitle', { item: item.name }), recipientField(list) + field(tr('DH2.Transfer.Quantity'), `<input type="number" name="qty" min="1" max="${have}" step="1" value="1" />`), tr(copy ? 'DH2.Transfer.Copy' : 'DH2.Solar.Give'));
     if (!data) return;
     const to = list.find((a) => a.uuid === data.to);
     if (!to) return;
-    requestItemTransfer({ from: actor, itemId, to, qty: data.qty, txId });
+    requestItemTransfer({ from: actor, itemId, to, qty: data.qty, txId, copy });
 }

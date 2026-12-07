@@ -5,6 +5,7 @@
  */
 import { SYSTEM_ID } from '../system-id.mjs';
 import { book } from '../rules/solar.mjs';
+import { cloneItemData, verifyCopy } from '../rules/item-copy.mjs';
 import { quantityOf } from '../rules/item-transfer.mjs';
 import { itemTransferFlow, solarTransferFlow } from './transfer-flows.mjs';
 import { accountOf } from './transfers-view.mjs';
@@ -71,15 +72,20 @@ export function requestSolarTransfer({ from, to, amount, txId }) {
 
 const flatItem = (item) => (item ? { id: item.id, type: item.type, name: item.name, equipped: !!item.system?.equipped, price: item.system?.price ?? 0, nestedCount: item.items?.size ?? 0, quantity: quantityOf(item) } : null);
 
-async function runItemTransfer({ fromUuid, itemId, toUuid, qty, txId, userId }) {
+async function runItemTransfer({ fromUuid, itemId, toUuid, qty, txId, userId, copy = false }) {
     const from = await resolveActor(fromUuid);
     const to = await resolveActor(toUuid);
     const user = game.users.get(userId);
     if (!mayAct(user, from) || !isCharacter(from, ['acolyte', 'npc']) || !isCharacter(to, ['acolyte', 'npc'])) return ui.notifications.warn(tr('DH2.Transfer.Refused.type'));
+    // copying is a GM tool: the source stays complete, nothing is taken away
+    if (copy && !user.isGM) return ui.notifications.warn(tr('DH2.Transfer.Refused.type'));
     const item = from.items.get(itemId);
     return itemTransferFlow({
-        txId, qty, sameActor: from.uuid === to.uuid, itemName: item?.name ?? '', fromName: from.name, toName: to.name,
-        getItem: () => flatItem(from.items.get(itemId)),
+        txId, qty, copy, sameActor: !copy && from.uuid === to.uuid, itemName: item?.name ?? '', fromName: from.name, toName: to.name,
+        getItem: () => {
+            const flat = flatItem(from.items.get(itemId));
+            return flat && copy ? { ...flat, equipped: false } : flat;
+        },
         receiverItems: () => to.items.map(flatItem),
         // the transfer id is kept on the giver: a repeated request is a no-op
         claim: async () => {
@@ -96,11 +102,15 @@ async function runItemTransfer({ fromUuid, itemId, toUuid, qty, txId, userId }) 
                 await target.update({ 'system.quantity': before + plan.qty });
                 return () => target.update({ 'system.quantity': before });
             }
-            const data = from.items.get(itemId).toObject();
-            delete data._id;
-            data.system = { ...data.system, quantity: plan.qty, equipped: false };
-            if (data.system.backpack) data.system.backpack = { ...data.system.backpack, inBackpack: false };
+            // the complete source data, with new ids for the nested items and the references following them
+            const source = from.items.get(itemId).toObject();
+            const { data, idMap } = cloneItemData(source, { quantity: plan.qty });
             const [created] = await to.createEmbeddedDocuments('Item', [data]);
+            const problems = verifyCopy(source, created.toObject(), idMap);
+            if (problems.length) {
+                await created.delete().catch(() => {});
+                throw new Error(`The copy is incomplete: ${problems.join('; ')}`);
+            }
             return () => created.delete();
         },
         takeFromGiver: async (plan) => {
@@ -113,8 +123,8 @@ async function runItemTransfer({ fromUuid, itemId, toUuid, qty, txId, userId }) 
     });
 }
 
-export function requestItemTransfer({ from, itemId, to, qty, txId }) {
-    const data = { type: 'item-transfer', fromUuid: from.uuid, itemId, toUuid: to.uuid, qty, txId, userId: game.user.id };
+export function requestItemTransfer({ from, itemId, to, qty, txId, copy = false }) {
+    const data = { type: 'item-transfer', fromUuid: from.uuid, itemId, toUuid: to.uuid, qty, txId, userId: game.user.id, copy };
     if (isActiveGM()) return enqueue(() => runItemTransfer(data));
     if (!game.users.activeGM) return ui.notifications.warn('No GM is here to witness this.');
     game.socket.emit(SOCKET, data);
