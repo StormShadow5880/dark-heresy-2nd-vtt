@@ -75,8 +75,10 @@
         opacity: 0.8;
         &.is-reached { stroke: var(--ds-gold-soft); opacity: 0.95; }
         &.is-owned { stroke: var(--ds-psy); stroke-width: 4; filter: url(#dh-psy-glow); }
-        &.is-maybe { stroke-dasharray: 8 6; stroke: var(--ds-warn); }
+        &.is-maybe { stroke-dasharray: 3 7; stroke: var(--ds-muted); stroke-width: 1.5; opacity: 0.55; }
     }
+    &__map.hide-maybe &__edge.is-maybe { display: none; }
+    &__maybe { position: absolute; top: 8px; left: 10px; z-index: 2; font-size: var(--ds-fs-s); color: var(--ds-muted); cursor: pointer; input { margin-right: 4px; } }
     &__node {
         cursor: pointer;
         outline: none;

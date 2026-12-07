@@ -13,15 +13,16 @@
         {{/each}}
     </nav>
 
-    <p class="dh-psytree__draft" role="note"><i class="fa-solid fa-feather-pointed" aria-hidden="true"></i> Draft. The lines between the powers were read from the diagrams of the rulebook by eye. {{#if tree.hasMaybe}}Dashed lines are uncertain: the GM confirms such a way.{{/if}}</p>
+    <p class="dh-psytree__draft" role="note"><i class="fa-solid fa-feather-pointed" aria-hidden="true"></i> Draft. The lines between the powers were read from the diagrams of the rulebook by eye. {{#if tree.hasMaybe}}Uncertain paths can be shown with the switch above the picture: the GM confirms such a way.{{/if}}</p>
 
     <div class="dh-psytree__stage">
+        {{#if tree.hasMaybe}}<label class="dh-psytree__maybe" data-tooltip="Lines the diagrams of the rulebook leave unclear: the GM confirms such a way"><input type="checkbox" data-maybe {{#if showMaybe}}checked{{/if}} /> Uncertain paths</label>{{/if}}
         <div class="dh-psytree__zoom" role="group" aria-label="Zoom">
             <button type="button" data-zoom="in" aria-label="Zoom in" data-tooltip="Zoom in"><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
             <button type="button" data-zoom="out" aria-label="Zoom out" data-tooltip="Zoom out"><i class="fa-solid fa-minus" aria-hidden="true"></i></button>
             <button type="button" data-zoom="reset" aria-label="Show the whole tree" data-tooltip="Show the whole tree"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
         </div>
-        <svg class="dh-psytree__map" viewBox="0 0 {{tree.map.width}} {{tree.map.height}}" preserveAspectRatio="xMidYMin meet" role="group" aria-label="Powers of {{tree.disciplineName}}">
+        <svg class="dh-psytree__map {{#unless showMaybe}}hide-maybe{{/unless}}" viewBox="0 0 {{tree.map.width}} {{tree.map.height}}" preserveAspectRatio="xMidYMin meet" role="group" aria-label="Powers of {{tree.disciplineName}}">
             <defs>
                 <filter id="dh-psy-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
                 {{#each tree.nodes}}<clipPath id="dh-psy-clip-{{id}}"><circle cx="{{cx}}" cy="{{cy}}" r="30" /></clipPath>{{/each}}

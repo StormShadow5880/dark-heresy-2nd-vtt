@@ -154,7 +154,7 @@ test('the window template: tabs, graph and list with text states, the draft note
     const tpl = Handlebars.compile(fs.readFileSync(new URL('../src/templates/prompt/psychic-tree.hbs', import.meta.url), 'utf8'));
     const html = tpl({ tabs: T.DISCIPLINE_LIST.map((d) => ({ id: d.id, name: d.name, active: d.id === 'telepathy', owned: 0, total: 9 })), tree, detail: tree.nodes.find((n) => n.selected) });
     assert.match(html, /Draft\./);
-    assert.match(html, /Dashed lines are uncertain/);
+    assert.match(html, /Uncertain paths/);
     assert.match(html, /dh-psytree__list/);
     assert.match(html, /Learned/);
     assert.match(html, /Erasure/);

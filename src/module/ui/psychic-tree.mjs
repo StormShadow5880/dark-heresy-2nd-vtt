@@ -51,7 +51,7 @@ export class PsychicTreeApp extends HandlebarsApplicationMixin(ApplicationV2) {
         });
         const images = new Map(powers.map((p) => [normalizeName(p.name), p.img]));
         const tree = buildTreeView(rows, this.discipline, { selected: this.selected, available: catalog.available, images });
-        return { tabs, tree };
+        return { tabs, tree, showMaybe: !!this._showMaybe };
     }
 
     /** The window follows the character: a learned power, spent EP or a changed Psy Rating draw it again */
@@ -89,6 +89,10 @@ export class PsychicTreeApp extends HandlebarsApplicationMixin(ApplicationV2) {
                     this.openPower(b.dataset.power);
                 }
             });
+        });
+        el.querySelector('[data-maybe]')?.addEventListener('change', (ev) => {
+            this._showMaybe = ev.currentTarget.checked;
+            el.querySelector('.dh-psytree__map')?.classList.toggle('hide-maybe', !this._showMaybe);
         });
         this._bindMap(el);
     }
