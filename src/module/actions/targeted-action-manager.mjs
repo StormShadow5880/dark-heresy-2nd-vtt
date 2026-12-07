@@ -5,6 +5,29 @@ import { DarkHeresySettings } from '../dark-heresy-settings.mjs';
 import { SYSTEM_ID } from '../hooks-manager.mjs';
 import { autoCombatEnabled } from './combat-resolution-manager.mjs';
 
+/**
+ * The distance between two canvas tokens in scene units (metres): the way between their centres, measured by the grid; if the grid
+ * gives nothing usable (no number, or 0 for tokens that are apart), the straight line in pixels turned into scene units.
+ */
+function measureTokens(a, b) {
+    const ca = a.center ?? { x: a.x, y: a.y };
+    const cb = b.center ?? { x: b.x, y: b.y };
+    let metres = NaN;
+    try {
+        metres = Number(canvas.grid.measurePath([ca, cb])?.distance);
+    } catch {
+        metres = NaN;
+    }
+    const pixels = Math.hypot(cb.x - ca.x, cb.y - ca.y);
+    if ((!Number.isFinite(metres) || metres === 0) && pixels > 0) {
+        const size = Number(canvas.scene?.grid?.size ?? canvas.dimensions?.size) || 100;
+        const unit = Number(canvas.scene?.grid?.distance ?? canvas.dimensions?.distance) || 1;
+        metres = (pixels / size) * unit;
+        game.dh?.log?.('distance: the grid measured nothing, straight line used', { pixels, metres });
+    }
+    return Number.isFinite(metres) ? metres : 0;
+}
+
 /** The token on the canvas: a token document (actor.token of an unlinked token) is turned into its canvas object; a canvas token stays */
 const tokenObjectOf = (token) => (token?.object ? token.object : token?.document ? token : null);
 
@@ -39,21 +62,15 @@ export class TargetedActionManager {
         token2 = tokenObjectOf(token2);
         if (!token1 || !token2) return 0;
 
-        let distance = canvas.grid.measurePath([token1, token2]);
+        const flat = measureTokens(token1, token2);
         if (token1.document && token2.document) {
             if (token1.document.elevation !== token2.document.elevation) {
-                let h_diff =
-                    token2.document.elevation > token1.document.elevation
-                        ? token2.document.elevation - token1.document.elevation
-                        : token1.document.elevation - token2.document.elevation;
-
-                return Math.floor(Math.sqrt(Math.pow(h_diff, 2) + Math.pow(distance.distance, 2)));
-            } else {
-                return Math.floor(distance.distance);
+                const h = Math.abs((token2.document.elevation ?? 0) - (token1.document.elevation ?? 0));
+                return Math.floor(Math.sqrt(h * h + flat * flat));
             }
-        } else {
-            return 0;
+            return Math.floor(flat);
         }
+        return 0;
     }
 
     getSourceToken(source) {
