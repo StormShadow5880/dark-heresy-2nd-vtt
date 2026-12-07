@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { sustainCost, sustainEntries, planSustain, budgetLabel, TURN_BUDGET, turnKey } from '../src/module/rules/sustain-turn.mjs';
+import { pickResponsibleUser, sustainCost, sustainEntries, planSustain, budgetLabel, TURN_BUDGET, turnKey } from '../src/module/rules/sustain-turn.mjs';
 
 const entries = sustainEntries([
     { id: 'a', name: 'Iron Arm', sustained: 'Free Action' },
@@ -49,4 +49,14 @@ test('labels and turn marker', () => {
     assert.equal(budgetLabel(1), '1 Half Action');
     assert.equal(budgetLabel(0), 'no action');
     assert.equal(turnKey(3, 1), '3:1');
+});
+
+test('Holding the Warp goes to the active player who owns the character, else to the GM', () => {
+    const users = [{ id: 'gm', isGM: true, active: true }, { id: 'p2', isGM: false, active: true }, { id: 'p1', isGM: false, active: false }];
+    assert.equal(pickResponsibleUser(users, (u) => u.id === 'p2', 'gm'), 'p2');
+    // the owner is not logged in: the GM answers
+    assert.equal(pickResponsibleUser(users, (u) => u.id === 'p1', 'gm'), 'gm');
+    // the GM owns every character, but a player who owns it comes first
+    assert.equal(pickResponsibleUser(users, () => true, 'gm'), 'p2');
+    assert.equal(pickResponsibleUser([], () => true, null), null);
 });

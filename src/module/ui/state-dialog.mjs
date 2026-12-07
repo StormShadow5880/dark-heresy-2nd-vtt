@@ -1,5 +1,6 @@
 import { SYSTEM_ID } from '../system-id.mjs';
 import { describeFlags, valueText } from '../rules/state-flags.mjs';
+import { combatantIsActor } from '../rules/combatant-match.mjs';
 
 const { DialogV2 } = foundry.applications.api;
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
@@ -8,7 +9,7 @@ const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
 function holders(actor) {
     const list = [{ doc: actor, on: 'actor', name: actor.name }];
     for (const item of actor.items) list.push({ doc: item, on: 'item', name: `${item.name} (item)` });
-    for (const combat of game.combats ?? []) for (const c of combat.combatants) if (c.actorId === actor.id) list.push({ doc: c, on: 'combatant', name: `${c.name} (combat)` });
+    for (const combat of game.combats ?? []) for (const c of combat.combatants) if (combatantIsActor(c, actor)) list.push({ doc: c, on: 'combatant', name: `${c.name} (combat)` });
     return list;
 }
 

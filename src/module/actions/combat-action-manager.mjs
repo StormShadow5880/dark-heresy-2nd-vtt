@@ -5,12 +5,18 @@ export class CombatActionManager {
     combatTurnHook;
     combatRoundHook;
     combatStartHook;
+    combatUpdateHook;
 
     initializeHooks() {
         // Initialize Combat Hooks
         this.combatTurnHook = Hooks.on('combatTurn', async (combat, data) => await this.updateCombat(combat, data));
         this.combatRoundHook = Hooks.on('combatRound', async (combat, data) => await this.updateCombat(combat, data));
-        this.combatStartHook = Hooks.on('combatStart', async (combat) => await onTurnStart(combat));
+        // combatTurn / combatRound / combatStart only run on the client of the one who pressed the button (the GM). The change of the combat
+        // itself reaches EVERY client: there the responsible one (the player of the character) opens the "Holding the Warp" dialog.
+        this.combatUpdateHook = Hooks.on('updateCombat', (combat, changes) => {
+            if (!combat?.started || (changes?.turn === undefined && changes?.round === undefined)) return;
+            onTurnStart(combat).catch((err) => console.error('Dark Heresy | sustained powers', err));
+        });
     }
 
     disableHooks() {
@@ -18,11 +24,10 @@ export class CombatActionManager {
         Hooks.off('combatTurn', this.combatTurnHook);
         Hooks.off('combatRound', this.combatRoundHook);
         Hooks.off('combatStart', this.combatStartHook);
+        Hooks.off('updateCombat', this.combatUpdateHook);
     }
 
     async updateCombat(combat, data) {
-        // the psyker decides which sustained powers he keeps (only the responsible client opens the dialog)
-        onTurnStart(combat, data).catch((err) => console.error('Dark Heresy | sustained powers', err));
         // Only Run on the first GM -- so it will only run once
         if(game.userId === this.getFirstGM()) {
             game.dh.log('updateCombat - this should only be running on first GM');

@@ -2,7 +2,7 @@ import { SYSTEM_ID } from '../system-id.mjs';
 import { spendAction } from '../combat/action-account.mjs';
 import { canSustain } from '../rules/psychic-effects.mjs';
 import { isPsychicPowerActive, deactivatePsychicEffect } from '../actions/psychic-effect-manager.mjs';
-import { budgetLabel, needsSustainPrompt, planSustain, sustainEntries, turnKey } from '../rules/sustain-turn.mjs';
+import { budgetLabel, needsSustainPrompt, pickResponsibleUser, planSustain, sustainEntries, turnKey } from '../rules/sustain-turn.mjs';
 
 const { DialogV2 } = foundry.applications.api;
 const esc = (t) => foundry.utils.escapeHTML?.(String(t ?? '')) ?? String(t ?? '');
@@ -12,10 +12,14 @@ export function sustainedPowersOf(actor) {
     return actor.items.filter((i) => i.type === 'psychicPower' && canSustain(i) && isPsychicPowerActive(actor, i));
 }
 
-/** Who answers the question: an active player who owns the character, otherwise the active GM. Everybody calculates the same user. */
+/**
+ * Who answers the question: an active player who owns the character, otherwise the active GM. Owner means: owner of the actor, of the actor
+ * behind the token (a copy on the map), or the character that is assigned to the player. Everybody calculates the same user.
+ */
 export function responsibleUserId(actor) {
-    const owners = game.users.filter((u) => u.active && !u.isGM && actor.testUserPermission?.(u, 'OWNER')).sort((a, b) => a.id.localeCompare(b.id));
-    return owners[0]?.id ?? game.users.activeGM?.id ?? null;
+    const base = actor.baseActor ?? game.actors?.get(actor.id) ?? null;
+    const isOwner = (u) => !!actor.testUserPermission?.(u, 'OWNER') || !!base?.testUserPermission?.(u, 'OWNER') || (!!u.character && (u.character.id === actor.id || u.character.id === base?.id));
+    return pickResponsibleUser([...game.users], isOwner, game.users.activeGM?.id ?? null);
 }
 
 /** Called on every client when the turn changes: only the responsible user sees the dialog */

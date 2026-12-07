@@ -134,6 +134,14 @@
                             </select>
                         </div>
                     {{/if}}
+                    {{#if this.weapon.isRanged}}
+                        <div class="dh-field__wrapper">
+                            <span class="dh-field__span">Shooting into a melee (−20)</span>
+                            <span class="dh-field__input check">
+                                <input data-dtype="Boolean" type="checkbox" name="intoMelee" {{checked this.intoMelee}} title="A shot into a close combat costs −20. The talent Target Selection removes the penalty." />
+                            </span>
+                        </div>
+                    {{/if}}
                     {{#if this.twoWeaponOptions.length}}
                         <div class="dh-talents dh-twoweapon">
                             <label class="dh-talents__row">

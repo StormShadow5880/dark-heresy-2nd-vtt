@@ -13,6 +13,7 @@
  */
 import { showDice } from '../rolls/dice-animation.mjs';
 import { evasionPenalty } from '../rules/talent-rules.mjs';
+import { STUN_HIT, stunOutcome } from '../rules/stun.mjs';
 import { reactionForfeited, useReactionFor } from '../combat/action-account.mjs';
 import { meleeRulesMode } from '../melee-mode.mjs';
 import { consumeFeint, inStance } from '../combat/feint.mjs';
@@ -304,7 +305,13 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
         if (resolved.compare) entry.compare = resolved.compare;
         evasion = { label: choice === 'dodge' ? 'Dodge' : current.weaponName && entry.choices.filter((c) => c.id === 'parry').length > 1 ? `Parry (${current.weaponName})` : 'Parry', roll: check.roll.total, target: targetNumber, success: check.success, degrees: check.ruleDos, failedBy: check.ruleDof ?? 0 };
     }
-    const result = outcome.missed ? null : await applyHits(target, outcome.remaining);
+    const result = outcome.missed || entry.stun ? null : await applyHits(target, outcome.remaining);
+    // Stun Attack: a blow that was not turned away is followed by the stun roll against the head armour
+    if (entry.stun && !outcome.missed) {
+        const stunRoll = new Roll(`1d10+${entry.stun.bonus}`, {});
+        await stunRoll.evaluate();
+        entry.stun = { ...entry.stun, ...stunOutcome({ total: stunRoll.total, defence: target.system.armour?.head?.total }), total: stunRoll.total };
+    }
 
     Object.assign(entry, {
         state: 'done',
@@ -417,7 +424,7 @@ export async function bindDefenceMessage(message, html) {
  */
 export async function requestDefence(actionData) {
     const rd = actionData.rollData;
-    const hits = actionData.damageData?.hits ?? [];
+    const hits = actionData.rollData?.isStun ? [STUN_HIT] : actionData.damageData?.hits ?? [];
     const attackItem = rd?.weapon ?? (rd?.hasDamage ? rd?.power : null);
     // a prepared Feint covers the next melee Standard Attack against that target; it is used up by this attack, whether it hits or not (optional melee rules only)
     let followsFeint = false;
@@ -467,6 +474,8 @@ export async function requestDefence(actionData) {
                 // armed: wields a melee weapon; in the optional mode a character with natural weapons counts as armed even for the unarmed attack
                 attackerArmed: !!(kind.melee && rd.weapon && (!rd.weapon.isUnarmedAttack || (meleeRulesMode() === 'opposed' && ['naturalweapons', 'deadlynaturalweapons'].some((n) => fighterOf(rd.sourceActor)?.traits?.has(n))))),
                 feint: followsFeint,
+                // Stun Attack: the card asks only 'parried, dodged or struck'; the stun roll follows a blow that was not turned away
+                stun: rd.isStun ? { bonus: Number(rd.sourceActor?.getCharacteristicFuzzy?.('Strength')?.bonus) || 0 } : null,
                 // combat talents: Inescapable Attack (-10 per degree of a successful attack to every evasion), Killing Strike (cannot be avoided)
                 evasionPenalty: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }),
                 unavoidable: !!(rd.weapon?.isMelee && rd.talentPlan?.effects.unavoidable),

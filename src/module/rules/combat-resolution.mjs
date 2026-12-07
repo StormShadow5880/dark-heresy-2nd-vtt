@@ -334,7 +334,7 @@ export function targetNotes({ name, hits, storm = false, area = null }) {
  * One row of the attack card.
  * @param target {{uuid: string, name: string, skills?: object}} the target actor
  */
-export function newTargetEntry({ target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false, meleeMode = 'dh2', attackerSpecials = [], attackRoll = null, blockedReason = '', feint = false, stance = false, evasionPenalty = 0, unavoidable = false }) {
+export function newTargetEntry({ stun = null, target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false, meleeMode = 'dh2', attackerSpecials = [], attackRoll = null, blockedReason = '', feint = false, stance = false, evasionPenalty = 0, unavoidable = false }) {
     const parry = melee ? parryMalus(fighterOf(target), attackerArmed) : { malus: 0, note: '' };
     // the mode of THIS row is fixed when the card is made (a later change of the setting does not touch a running card)
     const mode = rowMode({ mode: meleeMode, melee });
@@ -373,6 +373,7 @@ export function newTargetEntry({ target, hits, melee = false, storm = false, are
         unavoidable,
         // Unarmed Specialist: the attacker may re-roll the damage once (an option of the card)
         reroll: reroll ? { available: true } : null,
+        stun,
         state: 'open',
     };
 }
@@ -388,6 +389,10 @@ export function resultStory(t, attack) {
     const empty = { verdict: '', verdictText: '', hitLine: '', woundsText: '', critText: '', notices: [], hitRows: [], listHits: false, showCalc: false, attackText: '' };
     if (t.state !== 'done') return empty;
     const hits = !t.outcome?.missed ? t.result?.hits ?? [] : [];
+    // Stun Attack: struck means the stun roll decides (no damage)
+    if (t.stun && !t.outcome?.missed && t.stun.text) {
+        return { ...empty, verdict: 'hit', verdictText: 'Struck', notices: [{ title: 'Stun Attack', text: t.stun.text }], hitRows: [], showCalc: false, attackText: Number(attack?.degrees) > 0 ? `Attack: ${plural(Number(attack.degrees), 'degree')} of success` : '', hitLine: t.stun.calc ?? '' };
+    }
     const attackText = Number(attack?.degrees) > 0 ? `Attack: ${plural(Number(attack.degrees), 'degree')} of success` : '';
     if (!hits.length) {
         // nothing came through: told by who stopped the attack

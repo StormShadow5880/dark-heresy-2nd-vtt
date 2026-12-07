@@ -2,6 +2,7 @@ import { recordStance } from './feint.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { accountKey, accountView, attackUsed, canAfford, chargeAccount, cappedCost, costFromActionText, costFromTypes, costLabel, readAccount, refundLast, shortage } from '../rules/action-account.mjs';
 import { allCombatActions } from '../rules/combat-actions.mjs';
+import { combatantIsActor } from '../rules/combatant-match.mjs';
 
 const FLAG = 'actionAccount';
 
@@ -14,7 +15,7 @@ export function activeCombatantFor(actor, combat = game.combat) {
     if (!accountEnabled() || !combat?.started) return null;
     const current = combat.combatant;
     if (!current || current.isDefeated) return null;
-    return current.actorId === actor.id || current.actor === actor ? current : null;
+    return combatantIsActor(current, actor) ? current : null;
 }
 
 export function accountOf(combatant, combat = game.combat) {
@@ -193,7 +194,7 @@ const REACTION_FLAG = 'reactionState';
 /** The combatant of the actor in the running combat (any turn), or null */
 export function combatantOfActor(actor, combat = game.combat) {
     if (!accountEnabled() || !combat?.started) return null;
-    return combat.combatants.find((c) => !c.isDefeated && (c.actorId === actor.id || c.actor === actor || c.actor?.uuid === actor.uuid)) ?? null;
+    return combat.combatants.find((c) => !c.isDefeated && combatantIsActor(c, actor)) ?? null;
 }
 
 const reactionOf = (combatant, combat = game.combat) => readReaction(combatant.getFlag(SYSTEM_ID, REACTION_FLAG), combat.round);

@@ -6,7 +6,8 @@ import { applyConfirm, applyRoll, createExchange, evaluate, rollRecord, statusOf
 import { checkOfRecord, markApplied, shouldAsk, startExchange } from '../actions/opposed-exchange.mjs';
 import { phenomenaTriggered, targetingNotes } from '../rules/psychic-targeting.mjs';
 import { requestHealingPower } from '../actions/healing-manager.mjs';
-import { requestDefence } from '../actions/combat-resolution-manager.mjs';
+import { stunOutcome } from '../rules/stun.mjs';
+import { autoCombatEnabled, requestDefence } from '../actions/combat-resolution-manager.mjs';
 import { PsychicRollData, RollData, WeaponRollData } from './roll-data.mjs';
 import { Hit, PsychicDamageData, scatterDirection, WeaponDamageData } from './damage-data.mjs';
 import { getOpposedDegrees, roll1d100, sendActionDataToChat, uuid } from './roll-helpers.mjs';
@@ -148,24 +149,24 @@ export class ActionData {
                 this.addEffect('All Out Attack', 'No evading until your next turn: all in, no turning back.');
             }
 
-            // Stun Action
+            // Stun Action: first the attack roll with its penalty. A blow that lands may be turned away by a Parry or Dodge (the attack card);
+            // only a blow that is not turned away is followed by the stun roll (resolution manager). Without a card the stun roll follows at once.
             if(this.rollData.isStun) {
+                if (!this.rollData.success) {
+                    this.addEffect('Stun Attack', 'The blow goes wide: no stun.');
+                    return;
+                }
+                if (this.rollData.targetActor && autoCombatEnabled()) {
+                    this.addEffect('Stun Attack', 'The blow lands on the helmet, unless the foe turns it away with a Parry or Dodge. Then the stun roll follows.');
+                    return;
+                }
                 const stunRoll = new Roll(`1d10+${this.rollData.sourceActor.getCharacteristicFuzzy('Strength').bonus}`, {});
                 await stunRoll.evaluate();
-                this.rollData.roll = stunRoll;
-
-                if(this.rollData.targetActor) {
-                    const defense = this.rollData.targetActor.system.armour.head.total;
-                    if(stunRoll.total >= defense) {
-                        this.rollData.success = true;
-                        this.addEffect('Stun Attack', `The foe reels, stunned for ${stunRoll.total - defense} round(s) and weary.`, `Stun roll ${stunRoll.total} vs ${defense}: stunned for the difference, one level of fatigue.`);
-                    } else {
-                        this.rollData.success = false;
-                        this.addEffect('Stun Attack', `The blow glances off: the foe shakes it off.`, `Stun roll ${stunRoll.total} vs ${defense}.`);
-                    }
+                if (this.rollData.targetActor) {
+                    const result = stunOutcome({ total: stunRoll.total, defence: this.rollData.targetActor.system.armour.head.total });
+                    this.addEffect('Stun Attack', result.text, result.calc);
                 } else {
-                    this.rollData.success = true;
-                    this.addEffect('Stun Attack', `Stun roll ${stunRoll.total}: a hard knock to the head.`, `Compare with the foe\'s Toughness bonus plus head armour. Equal or higher: stunned for the difference in rounds, one level of fatigue.`);
+                    this.addEffect('Stun Attack', `Stun roll ${stunRoll.total}: a hard knock to the head.`, `Compare with the foe's head armour. Equal or higher: stunned for the difference in rounds.`);
                 }
                 return;
             }
@@ -430,7 +431,7 @@ export class ActionData {
         await sendActionDataToChat(this);
 
         // Attack on a targeted token: the target answers in the chat, then the damage is applied
-        if (this.rollData.action !== 'Stun') {
+        if (this.rollData.action !== 'Stun' || this.rollData.success) {
             // A hit with an attack card plays its shot when the target has answered (shot, wait, result).
             // Everything else (a miss, no card) shows the shot now. Animations never block the rest.
             const handled = await requestDefence(this);

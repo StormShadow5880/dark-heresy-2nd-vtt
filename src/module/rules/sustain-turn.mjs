@@ -71,3 +71,13 @@ export function needsSustainPrompt(entries) {
 export function turnKey(round, turn) {
     return `${round}:${turn}`;
 }
+
+/**
+ * Who answers the question for a character: the first active PLAYER (no GM) who owns it, otherwise the active GM (users sorted by id so that
+ * every client picks the same one). `isOwner(user)`: owner of the character in any way the table uses (ownership of the actor, of the
+ * actor behind a token, or the character assigned to the user).
+ */
+export function pickResponsibleUser(users, isOwner, activeGmId = null) {
+    const owners = users.filter((u) => u.active && !u.isGM && isOwner(u)).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+    return owners[0]?.id ?? activeGmId ?? null;
+}

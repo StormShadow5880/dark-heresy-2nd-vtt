@@ -5,6 +5,7 @@ import { calculatePsychicPowerRange, calculateWeaponRange } from '../rules/range
 import { allCombatActions, calculateCombatActionModifier, updateAvailableCombatActions } from '../rules/combat-actions.mjs';
 import { calculateAttackSpecialAttackBonuses, updateAttackSpecials } from '../rules/attack-specials.mjs';
 import { calculateAmmoAttackBonuses, calculateAmmoInformation } from '../rules/ammo.mjs';
+import { shootIntoMeleeModifier } from '../rules/shoot-into-melee.mjs';
 import { calculateWeaponModifiersAttackBonuses, updateWeaponModifiers } from '../rules/weapon-modifiers.mjs';
 import { hitDropdown } from '../rules/hit-locations.mjs';
 import { DarkHeresy } from '../rules/config.mjs';
@@ -221,6 +222,8 @@ export class WeaponRollData extends RollData {
     lasMode = 'Standard';
     /** Unarmed Attack: is the target armed? 'auto' (detected) | 'yes' | 'no' */
     armedChoice = 'auto';
+    /** the shot goes into a melee (−20, unless Target Selection): chosen in the dialog */
+    intoMelee = false;
     /** Combat talents (rules/talent-rules.mjs): the boxes the player ticked and the evaluated plan */
     talentSelected = {};
     talentPlan = null;
@@ -261,6 +264,14 @@ export class WeaponRollData extends RollData {
         } else {
             delete this.modifiers['unarmed vs armed'];
         }
+        // Shooting into a melee: −20 (Target Selection removes it). A choice of the dialog, never guessed.
+        if (this.weapon.isRanged && this.intoMelee) {
+            const m = shootIntoMeleeModifier({ chosen: true, talents: talentsOf(this.sourceActor?.items) });
+            if (m.malus) this.modifiers['shooting into melee'] = m.malus;
+            else delete this.modifiers['shooting into melee'];
+        } else {
+            delete this.modifiers['shooting into melee'];
+        }
         // Weapon Butt: a Low-Tech weapon needs Weapon Training (Low-Tech); without it the general -20 of an untrained weapon applies
         if (this.weapon.isWeaponButt) {
             const training = buttTraining(talentsOf(this.sourceActor?.items));
@@ -276,8 +287,8 @@ export class WeaponRollData extends RollData {
         this.isFeint = this.action === 'Feint';
         this.isKnockDown = this.action === 'Knock Down';
 
-        this.ignoreModifiers = this.isSpray || this.isStun;
-        this.ignoreDegrees = this.isSpray || this.isStun;
+        this.ignoreModifiers = this.isSpray;
+        this.ignoreDegrees = this.isSpray;
         this.ignoreSuccess = this.isSpray;
         this.ignoreControls = this.isFeint || this.isStun || this.isKnockDown;
         this.ignoreDamage = this.isStun || this.isFeint || this.isKnockDown;
