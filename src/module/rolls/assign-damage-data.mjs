@@ -1,6 +1,6 @@
 import { assignFlag } from '../actions/damage-undo.mjs';
 import { hitDropdown } from '../rules/hit-locations.mjs';
-import { getCriticalDamage } from '../rules/critical-damage.mjs';
+import { criticalEntryId, getCriticalDamage } from '../rules/critical-damage.mjs';
 import { unarmedFatigue } from '../rules/unarmed.mjs';
 import { damageTypeDropdown } from '../rules/damage-type.mjs';
 
@@ -29,6 +29,7 @@ export class AssignDamageData {
     hasCriticalDamage = false;
     criticalDamageTaken = 0;
     criticalEffect = '';
+    criticalId = null;
 
     constructor(actor, hit) {
         this.actor = actor;
@@ -101,7 +102,9 @@ export class AssignDamageData {
                 this.criticalDamageTaken = this.criticalDamageTaken - this.tb < 1 ? 1 : this.criticalDamageTaken - this.tb;
             }
 
-            this.criticalEffect = getCriticalDamage(this.hit.damageType, this.hit.location, this.actor.system.wounds.critical + this.criticalDamageTaken);
+            const level = this.actor.system.wounds.critical + this.criticalDamageTaken;
+            this.criticalEffect = getCriticalDamage(this.hit.damageType, this.hit.location, level);
+            this.criticalId = criticalEntryId(this.hit.damageType, this.hit.location, level);
         }
 
         if(this.hit.totalFatigue > 0) {

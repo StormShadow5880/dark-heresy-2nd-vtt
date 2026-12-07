@@ -14,7 +14,7 @@ const SOCKET = `system.${SYSTEM_ID}`;
 export const assignFlag = (actor, data) => ({
     [SYSTEM_ID]: {
         [ASSIGN]: {
-            uuid: actor.uuid, name: actor.name, wounds: data.damageTaken, critical: data.criticalDamageTaken, fatigue: data.fatigueTaken,
+            uuid: actor.uuid, name: actor.name, wounds: data.damageTaken, critical: data.criticalDamageTaken, fatigue: data.fatigueTaken, criticalId: data.criticalId ?? null,
             // a Shocking hit that did damage offers the Shocking test on the card (actions/shocking.mjs)
             shocking: shockingOffer({ specials: data.hit?.specials ?? [], wounds: data.damageTaken, critical: data.criticalDamageTaken }) ? { weapon: data.hit?.weaponName ?? '' } : null,
         },

@@ -371,6 +371,29 @@
       "CorrectRounds": "Stunned rounds",
       "CorrectApply": "Apply",
       "Corrected": "{name}: Shocking corrected by the GM: Fatigue {fatigue}, Stunned {rounds} round(s)."
+    },
+    "CriticalEffects": {
+      "Title": "Critical effects",
+      "SourceLabel": "Critical entry {id}",
+      "NoGM": "No GM is online to apply the effects.",
+      "NoOffer": "This hit no longer offers critical effects (it was taken back).",
+      "AmountMissing": "The entry names only a die: enter the amount (1–99) for every open line.",
+      "Button": "Apply effects ({name})",
+      "PreviewTitle": "Critical effects: {name}",
+      "PreviewIntro": "These consequences are named by the critical entry and will be applied:",
+      "LineFatigue": "Fatigue: {n} level(s)",
+      "LineStunned": "Stunned for {n} round(s)",
+      "LineBleeding": "Bleeding (until treated, does not stack)",
+      "EnterAmount": "The entry says {dice}; enter the result:",
+      "AlreadyApplied": "already applied",
+      "RestOfEntry": "Full entry (everything else stays text and is NOT applied automatically):",
+      "TextStaysText": "Consequences that depend on a test, on survival or that are not conditions of this system (Prone, Blinded, lost limbs, characteristic damage, …) must be handled by hand.",
+      "Apply": "Apply effects",
+      "AppliedMark": "Critical effects applied: {name}.",
+      "DoneFatigue": "{name}: {n} level(s) of Fatigue from the critical hit.",
+      "DoneStunned": "{name}: Stunned for {n} round(s) from the critical hit.",
+      "DoneBleeding": "{name}: Bleeding from the critical hit.",
+      "AlreadyBleeding": "{name} is already Bleeding (Bleeding does not stack)."
     }
   }
 }

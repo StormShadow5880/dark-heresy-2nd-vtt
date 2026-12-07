@@ -371,6 +371,29 @@
       "CorrectRounds": "Runden betäubt",
       "CorrectApply": "Anwenden",
       "Corrected": "{name}: Schocken von der SL korrigiert: Erschöpfung {fatigue}, betäubt {rounds} Runde(n)."
+    },
+    "CriticalEffects": {
+      "Title": "Kritische Effekte",
+      "SourceLabel": "Kritischer Eintrag {id}",
+      "NoGM": "Kein SL online, der die Effekte anwenden kann.",
+      "NoOffer": "Dieser Treffer bietet keine kritischen Effekte mehr an (er wurde zurückgenommen).",
+      "AmountMissing": "Der Eintrag nennt nur einen Würfel: Menge (1–99) für jede offene Zeile eintragen.",
+      "Button": "Effekte anwenden ({name})",
+      "PreviewTitle": "Kritische Effekte: {name}",
+      "PreviewIntro": "Diese Folgen nennt der kritische Eintrag; sie werden angewendet:",
+      "LineFatigue": "Erschöpfung: {n} Stufe(n)",
+      "LineStunned": "Betäubt für {n} Runde(n)",
+      "LineBleeding": "Blutung (bis zur Behandlung, summiert sich nicht)",
+      "EnterAmount": "Der Eintrag nennt {dice}; Ergebnis eintragen:",
+      "AlreadyApplied": "bereits angewendet",
+      "RestOfEntry": "Voller Eintrag (alles andere bleibt Text und wird NICHT automatisch angewendet):",
+      "TextStaysText": "Folgen, die von einer Probe oder vom Überleben abhängen oder keine Zustände dieses Systems sind (Liegend, Geblendet, verlorene Gliedmaßen, Attributsschaden, …), sind von Hand abzuhandeln.",
+      "Apply": "Effekte anwenden",
+      "AppliedMark": "Kritische Effekte angewendet: {name}.",
+      "DoneFatigue": "{name}: {n} Stufe(n) Erschöpfung durch den kritischen Treffer.",
+      "DoneStunned": "{name}: Betäubt für {n} Runde(n) durch den kritischen Treffer.",
+      "DoneBleeding": "{name}: Blutung durch den kritischen Treffer.",
+      "AlreadyBleeding": "{name} blutet bereits (Blutungen summieren sich nicht)."
     }
   }
 }

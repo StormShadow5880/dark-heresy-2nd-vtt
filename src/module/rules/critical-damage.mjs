@@ -232,3 +232,32 @@ export function getCriticalDamage(type, location, amount) {
     if(!locationMap) return null;
     return locationMap[amount > 10 ? 10 : amount];
 }
+
+/**
+ * The stable id of a table entry: `<type>.<location>.<number>` in lower case, the location without the side (Left Arm and Right Arm are
+ * both `arm`), the number capped at 10 like getCriticalDamage. null when the table has no such entry.
+ * This is what the structured effects (rules/critical-effects.mjs) are keyed by: never the text of the entry.
+ */
+export function criticalEntryId(type, location, amount) {
+    const map = criticalDamage();
+    const find = (obj, term) => {
+        const wanted = /arm$/i.test(term) ? 'Arm' : /leg$/i.test(term) ? 'Leg' : term;
+        return Object.keys(obj).find((k) => k.toUpperCase() === String(wanted).toUpperCase()) ?? null;
+    };
+    const t = find(map, type);
+    if (!t) return null;
+    const l = find(map[t], location);
+    if (!l) return null;
+    const n = Math.min(10, Math.floor(Number(amount)));
+    if (!(n >= 1) || !map[t][l][n]) return null;
+    return `${t}.${l}.${n}`.toLowerCase();
+}
+
+/** The text of an entry by its id (for tests and the preview) */
+export function criticalTextById(id) {
+    const [t, l, n] = String(id).split('.');
+    const map = criticalDamage();
+    const type = Object.keys(map).find((k) => k.toLowerCase() === t);
+    const loc = type && Object.keys(map[type]).find((k) => k.toLowerCase() === l);
+    return (type && loc && map[type][loc][Number(n)]) || null;
+}

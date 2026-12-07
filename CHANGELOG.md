@@ -6,6 +6,10 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ## [1.9.0] – Unreleased
 
+- Critical effects with conditions: every critical table entry has a stable id (`energy.arm.5`); entries that name Fatigue, Stunned rounds or Blood Loss unconditionally get a button "Apply effects" with a preview (condition, duration, full entry text). Dice in the entry are entered by hand, nothing else is automated, nothing is applied twice (GM executor, markers per consequence). See `docs/critical-effects.md`.
+
+- Betäubt-Bonus +20, Shocking, item quantities and nested weapon copies in the creator/transfers, Solar buy/sell, GM executor against double execution, group tests with specialist skills and roll visibility, and EP rollback power dependencies: see `docs/stunned-and-shocking.md`, `docs/trade.md`, `docs/gm-coordination.md`, `docs/party-overview.md`, `docs/xp-rollback.md`.
+
 - GM party overview (token tools): wounds, fatigue, fate, corruption, insanity, Solar, free EP and conditions of all player characters, following the characters live; and group tests: chosen characters each roll an ordinary test of a characteristic or skill with one modifier, one chat card lists the results (counts, best, worst). The meaning of the group result is not calculated: no rulebook rule. See docs/party-overview.md.
 
 - EP purchases can be taken back (GM, button in the Advancement Log): allowed as long as no later purchase depends on it (a later advance of the same value, a later talent that would lose its prerequisite, a later power whose way through the tree would close); otherwise the dependent purchases are listed and have to be taken back first. The paid EP are refunded, the advance or the bought item is removed, the entry stays in the log marked as refunded and a refund entry is added. Purchases from now on store a purchase record; old entries without it are never estimated, the GM refunds an amount by hand. Project rule, not a Dark Heresy rule. See docs/xp-rollback.md.

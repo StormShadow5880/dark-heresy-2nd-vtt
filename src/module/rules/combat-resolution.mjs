@@ -135,6 +135,7 @@ export async function applyHits(actor, hits) {
             wounds: data.damageTaken,
             critical: data.criticalDamageTaken,
             criticalEffect: data.criticalEffect,
+            criticalId: data.criticalId ?? null,
             fatigue: data.fatigueTaken,
             fatigueNote: data.fatigueNote ?? '',
             fury: hit.fury ?? [],

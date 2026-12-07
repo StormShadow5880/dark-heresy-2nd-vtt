@@ -3,6 +3,7 @@ import { bindRestMessage } from './time-runner.mjs';
 import { bindOpposedMessage } from './opposed-request.mjs';
 import { bindExchangeMessage } from './opposed-exchange.mjs';
 import { bindShockingMessage } from './shocking.mjs';
+import { bindCriticalEffectsMessage } from './critical-effects.mjs';
 import { bindUndoMessage } from './damage-undo.mjs';
 import { bindDefenceMessage, refreshAnsweredRequest } from './combat-resolution-manager.mjs';
 import { refundAmmo } from '../rules/ammo.mjs';
@@ -31,6 +32,7 @@ export class BasicActionManager {
             bindDefenceMessage(message, html);
             bindUndoMessage(message, html);
             bindShockingMessage(message, html);
+            bindCriticalEffectsMessage(message, html);
             bindOpposedMessage(message, html);
             bindExchangeMessage(message, html);
             bindHealingMessage(message, html);

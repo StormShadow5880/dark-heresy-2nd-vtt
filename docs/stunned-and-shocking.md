@@ -28,3 +28,25 @@ Rule as given: after at least 1 damage actually suffered from a Shocking weapon 
 3. Shock Maul hit that does 0 wounds: no button. Hit with damage: button on the card; click twice quickly: one roll.
 4. Fail with 1–2 degrees: 1 Fatigue and Stunned 1 round; 3 degrees: 2 rounds. Source of the condition: weapon name. Pass: nothing.
 5. GM "Correct": set 0 / 0 → Fatigue given back and Stunned removed.
+
+## Open: head armour for the Stun Attack (analysis only, calculation unchanged)
+
+`armour.head.total` (`documents/acolyte.mjs`, `_computeArmour`, runs after `_computeCharacteristics`) is, per location:
+
+    total = Toughness Bonus (toughness.bonus, after Fatigue halving, incl. unnatural bonus)
+          + traitBonus   (largest `system.level` of the traits named exactly "Machine" or "Natural Armor"; 0 without them)
+          + armour pieces: highest `armourPoints.head` of all EQUIPPED armour items (not added up)  -> `head.value`
+          + cybernetics: `armourPoints.head` of every equipped cybernetic with armour points (added up)
+
+Components are kept apart as `toughnessBonus`, `traitBonus`, `value` (the rest is cybernetics); `stunDefence` (rules/stun.mjs) shows them.
+Side effects of the code: Fatigue that halves Toughness lowers the Toughness Bonus in the total; a trait spelled "Natural Armour" is not counted
+(only "Natural Armor"); the compendium traits have level 0, so the bonus is 0 until the level is set on the character's item.
+
+Compendium texts (`src/packs/traits/traits.yml`, the project's compendium, origin of the wording is the compendium, not checked against a printed book):
+
+- Natural Armor: "Gain additional Armor points to all locations and stacks with worn armour, but not with the Machine trait."
+- Machine: "Machines do not breathe, are immune to vacuum, extremes of cold, and mind-inuencing psychic eects. Machines have a certain number of Armour points
+  (indicated by the number in parentheses). This armour stacks with worn armour, but not with the Natural Armour trait, and can damage from Fire" (text as in the file, with its typos/cut-off).
+
+What this means for the question (not decided): only the Natural Armor text says "all locations"; the Machine text names no location. Whether either counts for the
+Stun comparison on the head is **OPEN**. No rule decision is derived from the code.
