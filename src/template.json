@@ -947,6 +947,7 @@
                 "used": 0,
                 "total": 0
             },
+            "solar": 0,
             "insanity": 0,
             "corruption": 0,
             "aptitudes": {},
@@ -1010,6 +1011,7 @@
                 "craftsmanship": "common",
                 "availability": "common",
                 "price": 0,
+                "quantity": 1,
                 "weight": 0,
                 "equipped": false,
                 "inBackpack": false

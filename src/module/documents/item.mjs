@@ -3,7 +3,9 @@ import { capitalize } from '../handlebars/handlebars-helpers.mjs';
 
 export class DarkHeresyItem extends DarkHeresyItemContainer {
     get totalWeight() {
-        let weight = this.system.weight || 0;
+        // a stack of identical pieces weighs its quantity times (nested items such as modifications are counted once)
+        const quantity = Number.isInteger(this.system.quantity) && this.system.quantity > 0 ? this.system.quantity : 1;
+        let weight = (this.system.weight || 0) * quantity;
         if (this.items && this.items.size > 0) {
             this.items.forEach((item) => (weight += item.totalWeight));
         }

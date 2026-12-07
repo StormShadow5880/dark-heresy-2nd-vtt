@@ -27,6 +27,8 @@ export const STATE_FLAGS = [
     { key: 'weaponState', on: 'item', get label() { return tr('DH2.WeaponTrouble.Flag.Label'); }, resettable: true, get note() { return tr('DH2.WeaponTrouble.Flag.Note'); } },
     // psychic powers
     { key: 'sustainedActive', on: 'item', label: 'Sustained (power)', resettable: true, note: 'The power counts as sustained. Reset together with the sustained count of the psyker.' },
+    { key: 'solarLog', on: 'actor', label: 'Solar bookings', resettable: false, note: 'The last bookings of the Solar account (with their ids, so nothing is booked twice). The balance itself is system.solar.' },
+    { key: 'transferIds', on: 'actor', label: 'Item transfer ids', resettable: true, note: 'Ids of the last item transfers this character gave, so a repeated request does not move the pieces twice.' },
     { key: 'condition', on: 'effect', label: 'Condition', resettable: false, note: 'Which condition this Active Effect is (Burning, Bleeding, Stunned, Unconscious), its source and how it ends.' },
     { key: 'conditionClaims', on: 'combat', label: 'Condition duties done', resettable: true, note: 'Which turn start duties (bleeding, burning, stun) and tries were done in which round, so that nothing happens twice.' },
     { key: 'psyEffect', on: 'effect', label: 'Psychic effect', resettable: false, note: 'Marks the Active Effect of a sustained power.' },

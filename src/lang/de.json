@@ -161,6 +161,55 @@
         "StunSource": "Betäubungsangriff von {name}"
       },
       "Expired": "{name}: {label} ist vorbei (die Zeit auf der Spieluhr ist abgelaufen)."
+    },
+    "Transfer": {
+      "Self": "An sich selbst gibt man nichts.",
+      "Gone": "Der Gegenstand ist nicht mehr da.",
+      "Failed": "Die Übergabe ist fehlgeschlagen; nichts wurde geändert.",
+      "Refused": {
+        "type": "Das kann nicht den Besitzer wechseln.",
+        "equipped": "Zuerst ablegen.",
+        "quantity": "Eine ganze Zahl von 1 bis zur vorhandenen Menge wählen.",
+        "self": "An sich selbst gibt man nichts."
+      },
+      "GaveTitle": "{from} gibt an {to}",
+      "GaveLine": "{from} gibt {qty}x {item} an {to}.",
+      "GiveTitle": "{item} geben",
+      "Quantity": "Menge",
+      "Give": "Geben",
+      "Qty": "x{n}"
+    },
+    "Solar": {
+      "Refused": {
+        "amount": "Der Betrag muss eine ganze Zahl über 0 sein.",
+        "kind": "Unbekannte Buchung.",
+        "id": "Die Buchung hat keine Kennung.",
+        "duplicate": "Diese Buchung wurde schon gemacht.",
+        "funds": "Nicht genug Solar."
+      },
+      "Failed": "Die Übergabe ist fehlgeschlagen; nichts wurde geändert.",
+      "GaveTitle": "{from} gibt Solar an {to}",
+      "GaveLine": "{from} gibt {amount} Solar an {to}.",
+      "To": "An",
+      "Amount": "Betrag",
+      "Note": "Notiz",
+      "Book": "Buchen",
+      "Give": "Geben",
+      "EarnTitle": "Solar einnehmen",
+      "SpendTitle": "Solar ausgeben",
+      "GiveTitle": "Solar geben",
+      "NoRecipient": "Es gibt niemanden, dem man etwas geben kann.",
+      "Panel": "Solar",
+      "Earn": "Einnehmen",
+      "Spend": "Ausgeben",
+      "Log": "Letzte Buchungen",
+      "Empty": "Noch keine Buchungen.",
+      "Kind": {
+        "earn": "Einnahme",
+        "spend": "Ausgabe",
+        "out": "Gegeben an",
+        "in": "Erhalten von"
+      }
     }
   }
 }

@@ -161,6 +161,55 @@
         "StunSource": "Stun Attack by {name}"
       },
       "Expired": "{name}: {label} is over (the time on the game clock ran out)."
+    },
+    "Transfer": {
+      "Self": "Nothing to give to oneself.",
+      "Gone": "The item is no longer there.",
+      "Failed": "The transfer failed; nothing was changed.",
+      "Refused": {
+        "type": "This cannot change hands.",
+        "equipped": "Unequip it first.",
+        "quantity": "Choose a whole number from 1 up to what is there.",
+        "self": "Nothing to give to oneself."
+      },
+      "GaveTitle": "{from} gives to {to}",
+      "GaveLine": "{from} gives {qty}x {item} to {to}.",
+      "GiveTitle": "Give {item}",
+      "Quantity": "Quantity",
+      "Give": "Give",
+      "Qty": "x{n}"
+    },
+    "Solar": {
+      "Refused": {
+        "amount": "The amount must be a whole number above 0.",
+        "kind": "Unknown booking.",
+        "id": "The booking has no id.",
+        "duplicate": "This booking was already made.",
+        "funds": "Not enough Solar."
+      },
+      "Failed": "The transfer failed; nothing was changed.",
+      "GaveTitle": "{from} gives Solar to {to}",
+      "GaveLine": "{from} gives {amount} Solar to {to}.",
+      "To": "To",
+      "Amount": "Amount",
+      "Note": "Note",
+      "Book": "Book",
+      "Give": "Give",
+      "EarnTitle": "Earn Solar",
+      "SpendTitle": "Spend Solar",
+      "GiveTitle": "Give Solar",
+      "NoRecipient": "There is no one to give to.",
+      "Panel": "Solar",
+      "Earn": "Earn",
+      "Spend": "Spend",
+      "Log": "Recent bookings",
+      "Empty": "No bookings yet.",
+      "Kind": {
+        "earn": "Income",
+        "spend": "Expense",
+        "out": "Given to",
+        "in": "Received from"
+      }
     }
   }
 }

@@ -398,6 +398,10 @@ export function buildEquippedArmour(actor) {
         });
 }
 
+import { solarView } from '../../actions/transfers-view.mjs';
+import { tr } from '../../i18n.mjs';
+import { TRANSFERABLE, quantityOf } from '../../rules/item-transfer.mjs';
+
 export function buildGear(actor) {
     const groups = GEAR_GROUPS.map((group) => ({
         ...group,
@@ -409,6 +413,10 @@ export function buildGear(actor) {
                 img: item.img,
                 type: item.type,
                 weight: item.totalWeight,
+                quantity: quantityOf(item),
+                stack: quantityOf(item) > 1,
+                quantityText: tr('DH2.Transfer.Qty', { n: quantityOf(item) }),
+                canGive: TRANSFERABLE.includes(item.type) && !item.equipped && !!actor.isOwner,
                 equipped: item.equipped,
                 canEquip: ['weapon', 'armour', 'forceField', 'cybernetic'].includes(item.type) || 'equipped' in item.system,
                 inBackpack: item.isInBackpack,
@@ -423,6 +431,7 @@ export function buildGear(actor) {
     }));
     const enc = actor.encumbrance;
     return {
+        solar: solarView(actor),
         groups: groups.filter((g) => g.items.length),
         allGroups: GEAR_GROUPS.map((g) => ({ id: g.id, label: g.label })),
         encumbrance: {

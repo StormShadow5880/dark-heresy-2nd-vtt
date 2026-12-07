@@ -14,6 +14,20 @@
                 <strong>{{dossier.gear.encumbrance.value}} / {{dossier.gear.encumbrance.max}} kg</strong>
             </div>
         </div>
+        {{#if dossier.gear.solar.show}}
+        <section class="solar" aria-label="{{localize 'DH2.Solar.Panel'}}">
+            <h3 class="subtitle">{{localize 'DH2.Solar.Panel'}}: <strong>{{dossier.gear.solar.balance}}</strong>
+                {{#if dossier.gear.solar.canEdit}}
+                <button type="button" class="icon-btn" data-action="solarBook" data-kind="earn" data-tooltip="{{localize 'DH2.Solar.Earn'}}"><i class="fa-solid fa-circle-plus"></i></button>
+                <button type="button" class="icon-btn" data-action="solarBook" data-kind="spend" data-tooltip="{{localize 'DH2.Solar.Spend'}}"><i class="fa-solid fa-circle-minus"></i></button>
+                <button type="button" class="icon-btn" data-action="solarGive" data-tooltip="{{localize 'DH2.Solar.Give'}}"><i class="fa-solid fa-hand-holding-dollar"></i></button>
+                {{/if}}
+            </h3>
+            <ul class="rows">
+                {{#each dossier.gear.solar.log as |e|}}<li><span class="grow">{{e.kindText}}{{#if e.who}} {{e.who}}{{/if}}{{#if e.note}} <small>{{e.note}}</small>{{/if}}</span> <strong>{{e.sign}}{{e.amount}}</strong> <small>= {{e.balance}}</small></li>{{else}}<li class="empty">{{localize 'DH2.Solar.Empty'}}</li>{{/each}}
+            </ul>
+        </section>
+        {{/if}}
         {{#each dossier.gear.groups as |group|}}
             <section class="gear-group" data-group="{{group.id}}">
                 <h3 class="subtitle">{{group.label}}
@@ -28,7 +42,9 @@
                                 {{else}}<span class="gear-toggle gear-toggle--none" aria-hidden="true"></span>{{/if}}
                                 <button type="button" class="gear-img item-edit" data-item-id="{{item.id}}" aria-label="Open {{item.name}}"><img src="{{item.img}}" alt="" /></button>
                                 <button type="button" class="gear-name item-edit grow" data-item-id="{{item.id}}" data-tooltip="Open the item">{{item.name}} <small>{{item.type}}{{#if item.inBackpack}} · in backpack{{/if}}</small></button>
+                                {{#if item.stack}}<span class="qty" data-tooltip="Quantity">{{item.quantityText}}</span>{{/if}}
                                 <span class="weight" data-tooltip="Weight">{{item.weight}} kg</span>
+                                {{#if item.canGive}}<button type="button" class="icon-btn" data-action="giveItem" data-item-id="{{item.id}}" data-tooltip="{{localize 'DH2.Transfer.Give'}}"><i class="fa-solid fa-hand-holding"></i></button>{{/if}}
                                 {{#if item.canEquip}}
                                     <button type="button" class="icon-btn {{#if item.equipped}}on{{/if}}" data-action="toggleEquipped" data-item-id="{{item.id}}" data-tooltip="{{#if item.equipped}}Unequip{{else}}Equip{{/if}}" aria-pressed="{{item.equipped}}"><i class="fa-solid fa-check"></i></button>
                                 {{/if}}

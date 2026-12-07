@@ -39,6 +39,7 @@ import { DHCombatActionManager } from './actions/combat-action-manager.mjs';
 import { DarkHeresyCyberneticSheet } from './sheets/item/cybernetic-sheet.mjs';
 import { DarkHeresyForceFieldSheet } from './sheets/item/force-field-sheet.mjs';
 import { checkAndMigrateWorld } from './dark-heresy-migrations.mjs';
+import { registerTransfers } from './actions/transfers.mjs';
 import { registerConditions, stampConditionIds } from './combat/conditions.mjs';
 import { migrateItemPrices } from './item-prices-migration.mjs';
 import { DHTourMain } from './tours/main-tour.mjs';
@@ -192,6 +193,7 @@ Enable Debug with: game.dh.debug = true
         if (moduleOn('relations')) registerRelationSocket();
         if (moduleOn('relations') && game.users.activeGM?.id === game.user.id) migrateJournalPatrons().then((n) => n && ui.notifications.info(`${n} patron(s) converted to patron actors.`)).catch((e) => console.warn('Dark Heresy 2e | patron migration failed', e));
         registerConditions();
+        registerTransfers();
         stampConditionIds().catch((e) => console.warn('Dark Heresy 2e | condition ids', e));
         migrateItemPrices().then((n) => n && ui.notifications.info(`${n} item(s) got their price in Solar.`)).catch((e) => console.warn('Dark Heresy 2e | item price migration failed', e));
         if (moduleOn('time')) initTimeRunner();

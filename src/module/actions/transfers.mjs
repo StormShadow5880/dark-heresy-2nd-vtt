@@ -1,0 +1,131 @@
+/**
+ * Solar and item transfers between characters (project rules, see rules/solar.mjs and rules/item-transfer.mjs).
+ * Own bookings (earn, spend) are written by the owner directly into one document (balance and log together). A transfer touches two characters
+ * and always runs on the active GM client: players ask through the socket, the GM checks who may do it and runs the flow.
+ */
+import { SYSTEM_ID } from '../system-id.mjs';
+import { book } from '../rules/solar.mjs';
+import { quantityOf } from '../rules/item-transfer.mjs';
+import { itemTransferFlow, solarTransferFlow } from './transfer-flows.mjs';
+import { accountOf } from './transfers-view.mjs';
+import { tr } from '../i18n.mjs';
+
+const SOCKET = `system.${SYSTEM_ID}`;
+const IDS = 'transferIds';
+const ID_LIMIT = 50;
+const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
+const isActiveGM = () => game.users.activeGM?.id === game.user.id;
+const newId = () => foundry.utils.randomID(16);
+
+let queue = Promise.resolve();
+const enqueue = (fn) => (queue = queue.then(fn).catch((e) => console.error('Dark Heresy 2e | transfer', e)));
+
+const resolveActor = async (uuid) => {
+    const doc = await fromUuid(uuid);
+    return doc?.actor ?? doc ?? null;
+};
+const writeAccount = (actor, account) => actor.update({ 'system.solar': account.balance, [`flags.${SYSTEM_ID}.solarLog`]: account.log });
+const chat = (title, lines) =>
+    ChatMessage.create({ content: `<div class="dh-ui dh-card dh-card--ornate"><div class="dh-card__eyebrow">${esc(title)}</div>${lines.map((l) => `<p class="dh-note">${esc(l)}</p>`).join('')}</div>` });
+
+/** Income or expense of the own character (one document, one write); `txId` is made when the dialog opens, so a double click books once */
+export async function bookOwnSolar(actor, { txId, kind, amount, note = '' }) {
+    const result = book(accountOf(actor), { id: txId, kind, amount, note, who: game.user.name, at: game.time?.worldTime ?? null });
+    if (!result.ok) {
+        ui.notifications.warn(tr(`DH2.Solar.Refused.${result.reason}`));
+        return result;
+    }
+    await writeAccount(actor, result.account);
+    return result;
+}
+
+const mayAct = (user, actor) => !!user && !!actor && (user.isGM || actor.testUserPermission(user, 'OWNER'));
+const isCharacter = (actor, types) => types.includes(actor?.type);
+
+/* ------------------------------ Solar between characters ------------------------------ */
+
+async function runSolarTransfer({ fromUuid, toUuid, amount, txId, userId }) {
+    const from = await resolveActor(fromUuid);
+    const to = await resolveActor(toUuid);
+    const user = game.users.get(userId);
+    if (!mayAct(user, from) || !isCharacter(from, ['acolyte']) || !isCharacter(to, ['acolyte'])) return ui.notifications.warn(tr('DH2.Transfer.Refused.type'));
+    return solarTransferFlow({
+        txId, amount, fromName: from.name, toName: to.name, sameActor: from.uuid === to.uuid, at: game.time?.worldTime ?? null,
+        readFrom: () => accountOf(from),
+        readTo: () => accountOf(to),
+        writeFrom: (a) => writeAccount(from, a),
+        writeTo: (a) => writeAccount(to, a),
+        warn: (t) => ui.notifications.warn(t),
+        tell: (title, lines) => chat(title, lines),
+    });
+}
+
+export function requestSolarTransfer({ from, to, amount, txId }) {
+    const data = { type: 'solar-transfer', fromUuid: from.uuid, toUuid: to.uuid, amount, txId, userId: game.user.id };
+    if (isActiveGM()) return enqueue(() => runSolarTransfer(data));
+    if (!game.users.activeGM) return ui.notifications.warn('No GM is here to witness this.');
+    game.socket.emit(SOCKET, data);
+}
+
+/* ------------------------------ items between characters ------------------------------ */
+
+const flatItem = (item) => (item ? { id: item.id, type: item.type, name: item.name, equipped: !!item.system?.equipped, price: item.system?.price ?? 0, nestedCount: item.items?.size ?? 0, quantity: quantityOf(item) } : null);
+
+async function runItemTransfer({ fromUuid, itemId, toUuid, qty, txId, userId }) {
+    const from = await resolveActor(fromUuid);
+    const to = await resolveActor(toUuid);
+    const user = game.users.get(userId);
+    if (!mayAct(user, from) || !isCharacter(from, ['acolyte', 'npc']) || !isCharacter(to, ['acolyte', 'npc'])) return ui.notifications.warn(tr('DH2.Transfer.Refused.type'));
+    const item = from.items.get(itemId);
+    return itemTransferFlow({
+        txId, qty, sameActor: from.uuid === to.uuid, itemName: item?.name ?? '', fromName: from.name, toName: to.name,
+        getItem: () => flatItem(from.items.get(itemId)),
+        receiverItems: () => to.items.map(flatItem),
+        // the transfer id is kept on the giver: a repeated request is a no-op
+        claim: async () => {
+            const ids = from.getFlag(SYSTEM_ID, IDS) ?? [];
+            if (ids.includes(txId)) return false;
+            await from.update({ [`flags.${SYSTEM_ID}.${IDS}`]: [...ids, txId].slice(-ID_LIMIT) });
+            return true;
+        },
+        release: () => from.update({ [`flags.${SYSTEM_ID}.${IDS}`]: (from.getFlag(SYSTEM_ID, IDS) ?? []).filter((x) => x !== txId) }),
+        giveToReceiver: async (plan) => {
+            if (plan.mergeInto) {
+                const target = to.items.get(plan.mergeInto);
+                const before = quantityOf(target);
+                await target.update({ 'system.quantity': before + plan.qty });
+                return () => target.update({ 'system.quantity': before });
+            }
+            const data = from.items.get(itemId).toObject();
+            delete data._id;
+            data.system = { ...data.system, quantity: plan.qty, equipped: false };
+            if (data.system.backpack) data.system.backpack = { ...data.system.backpack, inBackpack: false };
+            const [created] = await to.createEmbeddedDocuments('Item', [data]);
+            return () => created.delete();
+        },
+        takeFromGiver: async (plan) => {
+            const mine = from.items.get(itemId);
+            if (plan.whole) await mine.delete();
+            else await mine.update({ 'system.quantity': quantityOf(mine) - plan.qty });
+        },
+        warn: (t) => ui.notifications.warn(t),
+        tell: (title, lines) => chat(title, lines),
+    });
+}
+
+export function requestItemTransfer({ from, itemId, to, qty, txId }) {
+    const data = { type: 'item-transfer', fromUuid: from.uuid, itemId, toUuid: to.uuid, qty, txId, userId: game.user.id };
+    if (isActiveGM()) return enqueue(() => runItemTransfer(data));
+    if (!game.users.activeGM) return ui.notifications.warn('No GM is here to witness this.');
+    game.socket.emit(SOCKET, data);
+}
+
+export function registerTransfers() {
+    game.socket.on(SOCKET, (data) => {
+        if (!isActiveGM()) return;
+        if (data?.type === 'solar-transfer') enqueue(() => runSolarTransfer(data));
+        else if (data?.type === 'item-transfer') enqueue(() => runItemTransfer(data));
+    });
+}
+
+export { newId };
