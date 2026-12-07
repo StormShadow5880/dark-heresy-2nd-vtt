@@ -288,14 +288,17 @@
       "Summary": "{ok} of {total} succeeded",
       "Best": "Best: {names}",
       "Worst": "Worst: {names}",
-      "Skipped": "Could not take the test: {names}",
+      "Skipped": "Could not take the test (not available): {names}",
       "NoRule": "Every character rolls an ordinary test. What the group result means is up to the GM; nothing is calculated from it.",
       "Msg": {
         "GMOnly": "Only the GM can roll group tests.",
         "NoTest": "Choose a test.",
         "NoActors": "Choose at least one character.",
         "NoneRolled": "No chosen character can take this test."
-      }
+      },
+      "Specialities": "Specialities",
+      "Visibility": "Visibility",
+      "Unavailable": "not available"
     },
     "Executor": {
       "Unconfirmed": "No GM window confirmed the request. Nothing was changed; try again when a GM is present.",

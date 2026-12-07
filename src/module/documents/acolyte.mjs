@@ -698,9 +698,10 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         return await this.opposedTest(sourceRoll, targetRoll);
     }
 
-    async rollCheck(targetNumber) {
+    /** @param options.show false: no dice animation of its own (the roll goes to a chat message that carries it, e.g. a hidden group test) */
+    async rollCheck(targetNumber, { show = true } = {}) {
         const roll = await roll1d100();
-        showDice(roll);
+        if (show) showDice(roll);
         const success = roll.total === 1 || (roll.total <= targetNumber && roll.total !== 100);
         let dos = 0;
         let dof = 0;

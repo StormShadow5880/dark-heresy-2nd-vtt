@@ -85,3 +85,50 @@ test('group test: an out-of-range modifier is limited', async () => {
     await groupRollFlow(e, { actors: [A], test: 'char:x', modifier: 500 });
     assert.deepEqual(e.out.rolled[0], ['a', 100]);
 });
+
+import { targetOf } from '../src/module/rules/party.mjs';
+import { ROLL_MODES, mayView, visibilityOf } from '../src/module/rules/roll-visibility.mjs';
+
+const lore = (specs) => ({ isSpecialist: true, label: 'Common Lore', specialities: specs });
+const person = (specs) => ({ system: { characteristics: { agility: { total: 40, label: 'Agility' } }, skills: { commonLore: lore(specs), dodge: { label: 'Dodge', current: 35 } } } });
+
+test('speciality test: exactly this speciality, taken; a similar one or an untaken one is not used', () => {
+    const test = parseTest('spec:commonLore.imperium');
+    assert.deepEqual(test, { kind: 'spec', key: 'commonLore.imperium', skill: 'commonLore', spec: 'imperium' });
+    const a = person({ imperium: { label: 'Imperium', taken: true, current: 45 }, imperialGuard: { label: 'Imperial Guard', taken: true, current: 60 } });
+    assert.deepEqual(targetOf(a, test), { base: 45, label: 'Common Lore: Imperium' });
+    // the other speciality is NOT a stand-in
+    const b = person({ imperialGuard: { label: 'Imperial Guard', taken: true, current: 60 } });
+    assert.equal(targetOf(b, test), null);
+    // known but not taken: the system has no untrained rule for it, so it is not available
+    const c = person({ imperium: { label: 'Imperium', taken: false, current: 20 } });
+    assert.equal(targetOf(c, test), null);
+    for (const bad of ['spec:commonLore', 'spec:.x', 'spec:a.b.c']) assert.equal(parseTest(bad), null, bad);
+    assert.equal(targetOf(a, parseTest('skill:commonLore')), null, 'a specialist skill is not rolled without a speciality');
+    assert.deepEqual(targetOf(a, parseTest('skill:dodge')), { base: 35, label: 'Dodge' });
+});
+
+test('the group flow skips a character without the speciality and lists it', async () => {
+    const actors = [{ id: 'a', name: 'A', ...person({ imperium: { label: 'Imperium', taken: true, current: 45 } }) }, { id: 'b', name: 'B', ...person({}) }];
+    const posted = [];
+    const r = await groupRollFlow({
+        isGM: () => true, targetOf, roll: async (a, t) => ({ roll: { total: 10 }, success: true, dos: 3, dof: 0 }), post: async (c) => posted.push(c), notify: () => {},
+    }, { actors, test: 'spec:commonLore.imperium', modifier: 0 });
+    assert.deepEqual([r.rows.map((x) => x.name), r.skipped], [['A'], ['B']]);
+    assert.equal(posted.length, 1);
+});
+
+test('visibility: public, GM roll, blind roll, self roll; the same data for rolls, summary and later changes', () => {
+    const ctx = { authorId: 'gm1', gmIds: ['gm1', 'gm2'] };
+    assert.deepEqual(ROLL_MODES, ['publicroll', 'gmroll', 'blindroll', 'selfroll']);
+    assert.deepEqual(visibilityOf('publicroll', ctx), { whisper: null, blind: false });
+    assert.deepEqual(visibilityOf('gmroll', ctx), { whisper: ['gm1', 'gm2'], blind: false });
+    assert.deepEqual(visibilityOf('blindroll', ctx), { whisper: ['gm1', 'gm2'], blind: true });
+    assert.deepEqual(visibilityOf('selfroll', ctx), { whisper: ['gm1'], blind: false });
+    // players see nothing of a hidden test; every GM client sees the whole overview in gm and blind mode
+    for (const mode of ['gmroll', 'blindroll', 'selfroll']) assert.equal(mayView(visibilityOf(mode, ctx), { userId: 'player', authorId: 'gm1' }), false, mode);
+    assert.equal(mayView(visibilityOf('publicroll', ctx), { userId: 'player', authorId: 'gm1' }), true);
+    assert.equal(mayView(visibilityOf('blindroll', ctx), { userId: 'gm2', authorId: 'gm1' }), true);
+    assert.equal(mayView(visibilityOf('selfroll', ctx), { userId: 'gm2', authorId: 'gm1' }), false);
+    assert.deepEqual(visibilityOf('nonsense', ctx), { whisper: ['gm1', 'gm2'], blind: false }, 'an unknown mode fails closed');
+});

@@ -30,7 +30,7 @@ Prerequisites the software cannot read (status "manual", e.g. "Weapon Training (
 
 - Only the GM can take back (project decision).
 - Not run in Foundry; the logic and the process (with stand-ins) are covered by `test/xp-rollback.test.mjs`.
-- The power dependency uses the discipline tree data only (not the explicit prerequisite text of the power) and has no test with real tree data.
+- The power dependency uses the discipline tree data only (not the explicit prerequisite text of the power). It is tested with the real project data (`test/xp-rollback-tree.test.mjs`: Manipulate Flame → Spontaneous Combustion, and Inferno with its two alternative ways).
 - A purchase whose item was deleted by hand before: the rollback continues and only refunds/lowers.
 
 ## Manual test in Foundry

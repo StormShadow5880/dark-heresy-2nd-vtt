@@ -45,9 +45,11 @@
             <select name="test">
                 <optgroup label="{{localize 'DH2.Party.Characteristics'}}">{{#each choices.chars as |c|}}<option value="{{c.value}}">{{c.label}}</option>{{/each}}</optgroup>
                 <optgroup label="{{localize 'DH2.Party.Skills'}}">{{#each choices.skills as |c|}}<option value="{{c.value}}">{{c.label}}</option>{{/each}}</optgroup>
+                {{#if choices.specs.length}}<optgroup label="{{localize 'DH2.Party.Specialities'}}">{{#each choices.specs as |c|}}<option value="{{c.value}}">{{c.label}}</option>{{/each}}</optgroup>{{/if}}
             </select>
         </div>
         <div class="form-group"><label>{{localize "DH2.Party.Modifier"}}</label><input type="number" name="modifier" value="0" step="5" min="-60" max="60" /></div>
+        <div class="form-group"><label>{{localize "DH2.Party.Visibility"}}</label><select name="mode">{{#each modes as |m|}}<option value="{{m.value}}" {{#if m.selected}}selected{{/if}}>{{m.label}}</option>{{/each}}</select></div>
         <button type="button" data-action="rollGroup"><i class="fa-solid fa-dice-d20"></i> {{localize "DH2.Party.RollChosen"}}</button>
         <p class="hint"><small>{{localize "DH2.Party.NoRule"}}</small></p>
     </form>

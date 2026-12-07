@@ -1,33 +1,29 @@
 /** Group test: the Foundry side (the process is in group-roll-flow.mjs) */
 import { tr } from '../i18n.mjs';
-import { showDice } from '../rolls/dice-animation.mjs';
-import { degreesOfFailure, degreesOfSuccess } from '../rules/degrees.mjs';
+import { targetOf } from '../rules/party.mjs';
+import { visibilityOf } from '../rules/roll-visibility.mjs';
 import { groupRollFlow } from './group-roll-flow.mjs';
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ''));
 
-/** The tests offered: characteristics and plain skills (specialist skills have no single value) */
+/** The tests offered: characteristics, plain skills and every taken speciality of the chosen characters (one entry per skill + speciality) */
 export function testChoices(actors) {
     const first = actors[0];
-    if (!first) return { chars: [], skills: [] };
+    if (!first) return { chars: [], skills: [], specs: [] };
     const chars = Object.entries(first.system.characteristics ?? {}).map(([k, c]) => ({ value: `char:${k}`, label: c.label }));
     const skills = Object.entries(first.system.skills ?? {}).filter(([, s]) => !s.isSpecialist).map(([k, s]) => ({ value: `skill:${k}`, label: s.label }));
-    return { chars, skills };
-}
-
-function targetOf(actor, test) {
-    if (test.kind === 'char') {
-        const c = actor.system.characteristics?.[test.key];
-        return c ? { base: c.total, label: c.label } : null;
+    const specs = new Map();
+    for (const actor of actors) {
+        for (const [k, s] of Object.entries(actor.system.skills ?? {})) {
+            if (!s.isSpecialist) continue;
+            for (const [specKey, spec] of Object.entries(s.specialities ?? {})) if (spec.taken) specs.set(`spec:${k}.${specKey}`, `${s.label}: ${spec.label}`);
+        }
     }
-    const s = actor.system.skills?.[test.key];
-    return s && !s.isSpecialist ? { base: s.current, label: s.label } : null;
+    return { chars, skills, specs: [...specs].map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label)) };
 }
 
-async function roll(actor, target) {
-    const r = await actor.rollCheck(target);
-    return r;
-}
+// no animation of its own: the rolls travel with the chat message, which carries the visibility of the whole test
+const roll = (actor, target) => actor.rollCheck(target, { show: false });
 
 function cardHtml(card) {
     const line = (r) => {
@@ -47,18 +43,22 @@ function cardHtml(card) {
 }
 
 /** @param actors acolyte actors; @param test 'char:key' | 'skill:key' */
-export async function rollGroupTest(actors, test, modifier) {
+export async function rollGroupTest(actors, test, modifier, mode = game.settings.get('core', 'rollMode')) {
     const env = {
         isGM: () => !!game.user?.isGM,
         targetOf,
         roll,
         post: async (card) => {
+            // the single rolls, the summary and the card are one message: one visibility for all of it
+            const visibility = visibilityOf(mode, { authorId: game.user.id, gmIds: game.users.filter((u) => u.isGM).map((u) => u.id) });
             await ChatMessage.create({
                 author: game.user.id,
                 style: CONST.CHAT_MESSAGE_STYLES.OTHER,
                 content: cardHtml(card),
                 rolls: card.rows.map((r) => r.roll).filter(Boolean),
                 speaker: { alias: tr('DH2.Party.Speaker') },
+                ...(visibility.whisper ? { whisper: visibility.whisper } : {}),
+                blind: visibility.blind,
             });
         },
         notify: (key) => ui.notifications.warn(tr(`DH2.Party.Msg.${key}`)),

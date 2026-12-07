@@ -63,7 +63,8 @@ export class PartyOverview extends HandlebarsApplicationMixin(ApplicationV2) {
         });
         const choices = testChoices(actors);
         const unclear = unclearOperations().map((o) => ({ id: o.id, label: o.label || o.kind, when: new Date(o.at).toLocaleString(game.i18n.lang) }));
-        return { unclear, rows, showAll: this.showAll, choices, hasRows: rows.length > 0, title: tr('DH2.Party.Title') };
+        const modes = Object.entries(CONFIG.Dice?.rollModes ?? {}).map(([value, m]) => ({ value, label: game.i18n.localize(m?.label ?? m), selected: value === game.settings.get('core', 'rollMode') }));
+        return { modes, unclear, rows, showAll: this.showAll, choices, hasRows: rows.length > 0, title: tr('DH2.Party.Title') };
     }
 
     /** The window follows the characters */
@@ -115,6 +116,6 @@ export class PartyOverview extends HandlebarsApplicationMixin(ApplicationV2) {
         const test = form.elements.test.value;
         const modifier = form.elements.modifier.value;
         const actors = this.actors().filter((a) => this.chosen.has(a.id));
-        await rollGroupTest(actors, test, modifier);
+        await rollGroupTest(actors, test, modifier, form.elements.mode.value);
     }
 }

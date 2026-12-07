@@ -68,9 +68,33 @@ export function summarise(results) {
     };
 }
 
-/** What a test key means: `char:<key>` or `skill:<key>` (a plain, not specialist skill) */
+/**
+ * What a test key means: `char:<key>`, `skill:<key>` (a plain skill) or `spec:<skill>.<speciality>` (exactly this speciality of a
+ * specialist skill: skill and speciality are two parts of one id, so no other or similarly named speciality is ever taken).
+ */
 export function parseTest(key) {
     const [kind, ref] = String(key ?? '').split(':');
     if ((kind === 'char' || kind === 'skill') && ref) return { kind, key: ref };
+    if (kind === 'spec') {
+        const [skill, spec, ...rest] = String(ref ?? '').split('.');
+        if (skill && spec && !rest.length) return { kind, key: `${skill}.${spec}`, skill, spec };
+    }
     return null;
+}
+
+/** The value of the test for one character; null = not available (nothing else is used instead) */
+export function targetOf(actor, test) {
+    if (test.kind === 'char') {
+        const c = actor.system.characteristics?.[test.key];
+        return c ? { base: c.total, label: c.label } : null;
+    }
+    if (test.kind === 'spec') {
+        // exactly this speciality, taken by this character; no other or similarly named one. How untrained specialities are handled is not
+        // implemented in the system: the test is not available then.
+        const skill = actor.system.skills?.[test.skill];
+        const spec = skill?.isSpecialist ? skill.specialities?.[test.spec] : null;
+        return spec?.taken ? { base: spec.current, label: `${skill.label}: ${spec.label}` } : null;
+    }
+    const s = actor.system.skills?.[test.key];
+    return s && !s.isSpecialist ? { base: s.current, label: s.label } : null;
 }
