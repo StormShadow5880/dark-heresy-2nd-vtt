@@ -1009,6 +1009,7 @@
             "physicalItem": {
                 "craftsmanship": "common",
                 "availability": "common",
+                "price": 0,
                 "weight": 0,
                 "equipped": false,
                 "inBackpack": false

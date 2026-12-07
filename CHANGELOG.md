@@ -6,6 +6,8 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ## [1.9.0] – Unreleased
 
+- Items have a price in Solar (`system.price`, shown on the item sheets). The prices of the compendium items come from `src/data/item-prices.yml` (project list, not a DH2 rule; status per entry kept there) and are written by the build. Items already in a world keep price 0 until they are imported again.
+
 - Jams and overheating are a weapon state (thresholds by fire mode, Reliable/Unreliable, Spray natural 9, cooldown n+2, clearing with a full action and a Ballistic Skill test); stun tie gives 1 Fatigue and no stun. See docs/weapon-trouble.md. Texts through translation keys (new lang files en/de). The stun comparison value is shown by its parts.
 
 ### Combat talents

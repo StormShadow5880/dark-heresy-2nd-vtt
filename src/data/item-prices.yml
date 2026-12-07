@@ -1,0 +1,384 @@
+# Prices in Solar per compendium item (pack: name: price). Source: items-prices_abgleich.xlsx of the project.
+# Status per entry as given: IM-Tabellenpreis / Hausregel – abgeleitet / Vorschlag – prüfen / Vorschlag – Einheit prüfen / Nicht käuflich (price 0).
+# These are project prices, not Dark Heresy 2E rules. The build writes them to system.price of the pack items.
+weapons:
+  "Bolt Pistol": { price: 4000, status: "IM-Tabellenpreis" }
+  "Boltgun": { price: 5000, status: "IM-Tabellenpreis" }
+  "Godwyn-Deaz Bolt Pistol": { price: 4000, status: "Vorschlag – prüfen" }
+  "Godwyn-Deaz Bolter": { price: 5000, status: "Vorschlag – prüfen" }
+  "Godwyn-Deaz Heavy Bolter": { price: 9000, status: "Vorschlag – prüfen" }
+  "Godwyn-Deaz Storm Bolter": { price: 8000, status: "Vorschlag – prüfen" }
+  "Heavy Bolter": { price: 9000, status: "IM-Tabellenpreis" }
+  "Psycannon": { price: 1200000, status: "Hausregel – abgeleitet" }
+  "Storm Bolter": { price: 8000, status: "Vorschlag – prüfen" }
+  "Chainaxe": { price: 600, status: "IM-Tabellenpreis" }
+  "Chainblade": { price: 500, status: "Vorschlag – prüfen" }
+  "Chainsword": { price: 500, status: "IM-Tabellenpreis" }
+  "Eviscerator": { price: 800, status: "IM-Tabellenpreis" }
+  "Condemnor": { price: 10000, status: "Hausregel – abgeleitet" }
+  "Digi-Weapon": { price: 1000000, status: "Hausregel – abgeleitet" }
+  "Firesprite Needler": { price: 3000, status: "Hausregel – abgeleitet" }
+  "Ghost Blade": { price: 10000, status: "Hausregel – abgeleitet" }
+  "Grav Pistol": { price: 10000, status: "Vorschlag – prüfen" }
+  "Graviton Grenade": { price: 1000, status: "Hausregel – abgeleitet" }
+  "Graviton Gun": { price: 15000, status: "Hausregel – abgeleitet" }
+  "Graviton Hammer": { price: 12000, status: "Hausregel – abgeleitet" }
+  "Hellrifle": { price: 100000, status: "Vorschlag – prüfen" }
+  "Integration Cannon": { price: 18000, status: "Vorschlag – prüfen" }
+  "Needle Pistol": { price: 1500, status: "IM-Tabellenpreis" }
+  "Needle Rifle": { price: 1700, status: "IM-Tabellenpreis" }
+  "Purgatus Crossbow": { price: 1200, status: "Hausregel – abgeleitet" }
+  "Quillgun": { price: 2500, status: "Hausregel – abgeleitet" }
+  "Silver Shield": { price: 1500, status: "Hausregel – abgeleitet" }
+  "Silverseine Launcher": { price: 3000, status: "Hausregel – abgeleitet" }
+  "Web Pistol": { price: 1300, status: "IM-Tabellenpreis" }
+  "Webber": { price: 1500, status: "IM-Tabellenpreis" }
+  "Fire Bomb": { price: 10, status: "IM-Tabellenpreis" }
+  "Melta Bomb": { price: 1000, status: "IM-Tabellenpreis" }
+  "Brazier of Holy Fire": { price: 800, status: "Hausregel – abgeleitet" }
+  "Cerberus Heavy Flamer": { price: 4000, status: "Hausregel – abgeleitet" }
+  "Fire Gauntlets": { price: 1000, status: "Hausregel – abgeleitet" }
+  "Flamer": { price: 1000, status: "IM-Tabellenpreis" }
+  "Gorgon Chemical Flamer": { price: 2500, status: "Hausregel – abgeleitet" }
+  "Hand Flamer": { price: 500, status: "IM-Tabellenpreis" }
+  "Heavy Flamer": { price: 2000, status: "Vorschlag – prüfen" }
+  "Hydra Flamer Array": { price: 6000, status: "Hausregel – abgeleitet" }
+  "Incinerator": { price: 30000, status: "Hausregel – abgeleitet" }
+  "Animus Hammer": { price: 15000, status: "Hausregel – abgeleitet" }
+  "Force Hammer": { price: 9000, status: "Vorschlag – prüfen" }
+  "Force Staff": { price: 7000, status: "IM-Tabellenpreis" }
+  "Force Sword": { price: 8000, status: "IM-Tabellenpreis" }
+  "Nemesis Daemon Hammer": { price: 5000000, status: "Vorschlag – prüfen" }
+  "Santus Hammer": { price: 15000, status: "Hausregel – abgeleitet" }
+  "Tempus Hammer": { price: 15000, status: "Hausregel – abgeleitet" }
+  "Ironfaith Incense Grenade": { price: 200, status: "Hausregel – abgeleitet" }
+  "Abyssal Charge": { price: 2000, status: "Hausregel – abgeleitet" }
+  "Argent Globe": { price: 3000, status: "Hausregel – abgeleitet" }
+  "Blind Grenade": { price: 200, status: "Hausregel – abgeleitet" }
+  "Choke Grenade": { price: 40, status: "IM-Tabellenpreis" }
+  "Frag Grenade": { price: 50, status: "IM-Tabellenpreis" }
+  "Frag Missile": { price: 200, status: "IM-Tabellenpreis" }
+  "Hallucinogen Grenade": { price: 250, status: "Hausregel – abgeleitet" }
+  "Haywire Grenade": { price: 300, status: "Hausregel – abgeleitet" }
+  "Krak Grenade": { price: 60, status: "IM-Tabellenpreis" }
+  "Krak Missile": { price: 400, status: "IM-Tabellenpreis" }
+  "Photon Flash Grenade": { price: 200, status: "IM-Tabellenpreis" }
+  "Psychotroke Grenade": { price: 1000, status: "Hausregel – abgeleitet" }
+  "Psyk-Out Grenade": { price: 2000, status: "Hausregel – abgeleitet" }
+  "Rad Grenade": { price: 1000, status: "Hausregel – abgeleitet" }
+  "Smoke Grenade": { price: 30, status: "IM-Tabellenpreis" }
+  "Spore Bomb": { price: 500, status: "Hausregel – abgeleitet" }
+  "Stun Grenade": { price: 200, status: "Hausregel – abgeleitet" }
+  "Tears of the Emperor": { price: 2000, status: "Hausregel – abgeleitet" }
+  "Web Grenade": { price: 150, status: "IM-Tabellenpreis" }
+  "Whitefire Grenade": { price: 1500, status: "Hausregel – abgeleitet" }
+  "Hot-shot Lasgun": { price: 1000, status: "IM-Tabellenpreis" }
+  "Hot-shot Laspistol": { price: 900, status: "IM-Tabellenpreis" }
+  "Lasgun": { price: 600, status: "IM-Tabellenpreis" }
+  "Laslock": { price: 400, status: "Vorschlag – prüfen" }
+  "Laspistol": { price: 400, status: "IM-Tabellenpreis" }
+  "Long-Las": { price: 1000, status: "IM-Tabellenpreis" }
+  "Grenade Launcher": { price: 1000, status: "IM-Tabellenpreis" }
+  "Missile Launcher": { price: 2000, status: "Vorschlag – prüfen" }
+  "Arquebus": { price: 300, status: "Hausregel – abgeleitet" }
+  "Axe of Retribution": { price: 500, status: "Hausregel – abgeleitet" }
+  "Bolas": { price: 30, status: "Hausregel – abgeleitet" }
+  "Bow": { price: 100, status: "Hausregel – abgeleitet" }
+  "Castigator Heavy Crossbow": { price: 500, status: "Hausregel – abgeleitet" }
+  "Crossbow": { price: 200, status: "Hausregel – abgeleitet" }
+  "Deliverance Light Crossbow": { price: 300, status: "Hausregel – abgeleitet" }
+  "Drakes Claw": { price: 500, status: "Hausregel – abgeleitet" }
+  "Flail of Chastisement": { price: 350, status: "Hausregel – abgeleitet" }
+  "Flintlock Pistol": { price: 100, status: "Hausregel – abgeleitet" }
+  "Great Weapon": { price: 300, status: "IM-Tabellenpreis" }
+  "Hunting Lance": { price: 200, status: "Hausregel – abgeleitet" }
+  "Improvised": { price: 0, status: "Nicht käuflich" }
+  "Knife": { price: 50, status: "IM-Tabellenpreis" }
+  "Longflame": { price: 1500, status: "Hausregel – abgeleitet" }
+  "Man-Catcher": { price: 300, status: "Hausregel – abgeleitet" }
+  "Musket": { price: 250, status: "Hausregel – abgeleitet" }
+  "Praesidium Protectiva": { price: 1500, status: "Hausregel – abgeleitet" }
+  "Rune Weapon (Sword)": { price: 10000, status: "Hausregel – abgeleitet" }
+  "Shield": { price: 300, status: "Vorschlag – prüfen" }
+  "Snapper Repeating Rifle": { price: 500, status: "Hausregel – abgeleitet" }
+  "Spear": { price: 100, status: "Hausregel – abgeleitet" }
+  "Staff": { price: 25, status: "IM-Tabellenpreis" }
+  "Stealth Claw": { price: 1000, status: "Hausregel – abgeleitet" }
+  "Sword": { price: 150, status: "IM-Tabellenpreis" }
+  "Truncheon": { price: 25, status: "Hausregel – abgeleitet" }
+  "Unarmed": { price: 0, status: "Nicht käuflich" }
+  "Wailing Trident": { price: 3000, status: "Hausregel – abgeleitet" }
+  "Warhammer": { price: 25, status: "Vorschlag – prüfen" }
+  "Whip": { price: 60, status: "IM-Tabellenpreis" }
+  "Inferno Pistol": { price: 8000, status: "IM-Tabellenpreis" }
+  "Meltagun": { price: 9000, status: "IM-Tabellenpreis" }
+  "Plasma Gun": { price: 8000, status: "IM-Tabellenpreis" }
+  "Plasma Pistol": { price: 7000, status: "IM-Tabellenpreis" }
+  "Sentinel Plasma Rifle": { price: 12000, status: "Hausregel – abgeleitet" }
+  "Desoleum Power Blade": { price: 2500, status: "Hausregel – abgeleitet" }
+  "Ebenus Hammer": { price: 12000, status: "Hausregel – abgeleitet" }
+  "Omnissian Axe": { price: 4000, status: "Vorschlag – prüfen" }
+  "Ordo Malleus Power Glaive": { price: 3000000, status: "Vorschlag – prüfen" }
+  "Power Axe": { price: 3400, status: "IM-Tabellenpreis" }
+  "Power Fist": { price: 4000, status: "IM-Tabellenpreis" }
+  "Power Maul (High)": { price: 3000, status: "Vorschlag – prüfen" }
+  "Power Maul (Low)": { price: 3000, status: "Vorschlag – prüfen" }
+  "Power Shield": { price: 6000, status: "Hausregel – abgeleitet" }
+  "Power Stake": { price: 2000, status: "Hausregel – abgeleitet" }
+  "Power Sword": { price: 3000, status: "IM-Tabellenpreis" }
+  "Thunder Hammer": { price: 2500000, status: "Vorschlag – prüfen" }
+  "Electro-Flail": { price: 500, status: "IM-Tabellenpreis" }
+  "Shock Maul": { price: 250, status: "IM-Tabellenpreis" }
+  "Shock Whip": { price: 500, status: "Hausregel – abgeleitet" }
+  "Autocannon": { price: 4500, status: "IM-Tabellenpreis" }
+  "Autogun": { price: 600, status: "IM-Tabellenpreis" }
+  "Autopistol": { price: 400, status: "IM-Tabellenpreis" }
+  "Hand Cannon": { price: 550, status: "IM-Tabellenpreis" }
+  "Heavy Stubber": { price: 2000, status: "IM-Tabellenpreis" }
+  "Shotgun": { price: 400, status: "Vorschlag – prüfen" }
+  "Shotgun (Combat)": { price: 600, status: "IM-Tabellenpreis" }
+  "Sniper Rifle": { price: 1000, status: "IM-Tabellenpreis" }
+  "Stub Automatic": { price: 250, status: "Vorschlag – prüfen" }
+  "Stub Revolver": { price: 200, status: "IM-Tabellenpreis" }
+armour:
+  "Armoured Bodyglove": { price: 1200, status: "IM-Tabellenpreis" }
+  "Chainmail Suit": { price: 200, status: "Hausregel – abgeleitet" }
+  "Feudal World Plate": { price: 800, status: "Hausregel – abgeleitet" }
+  "Heavy Leathers": { price: 60, status: "IM-Tabellenpreis" }
+  "Imperial Robes": { price: 10, status: "Vorschlag – prüfen" }
+  "Mould Suit": { price: 1000, status: "Hausregel – abgeleitet" }
+  "Obsidian Plate": { price: 2500, status: "Hausregel – abgeleitet" }
+  "Xenos Hide Vest": { price: 5000, status: "IM-Tabellenpreis" }
+  "Carapace Chestplate": { price: 800, status: "IM-Tabellenpreis" }
+  "Carapace Gauntlets": { price: 300, status: "IM-Tabellenpreis" }
+  "Carapace Greaves": { price: 300, status: "IM-Tabellenpreis" }
+  "Carapace Helm": { price: 400, status: "IM-Tabellenpreis" }
+  "Enforcer Light Carapace": { price: 1800, status: "Vorschlag – prüfen" }
+  "Militarum Tempestus Carapace": { price: 4000, status: "Vorschlag – prüfen" }
+  "Flak Cloak": { price: 800, status: "Hausregel – abgeleitet" }
+  "Flak Coat": { price: 800, status: "Vorschlag – prüfen" }
+  "Flak Gauntlets": { price: 100, status: "IM-Tabellenpreis" }
+  "Flak Helmet": { price: 150, status: "IM-Tabellenpreis" }
+  "Flak Vest": { price: 500, status: "IM-Tabellenpreis" }
+  "Imperial Guard Flak Armour": { price: 1000, status: "Vorschlag – prüfen" }
+  "Light Flak Cloak": { price: 500, status: "Hausregel – abgeleitet" }
+  "Conversion Field": { price: 6000, status: "IM-Tabellenpreis" }
+  "Displacer Field": { price: 12000, status: "Hausregel – abgeleitet" }
+  "Field Wall Generator": { price: 12000, status: "Hausregel – abgeleitet" }
+  "Flare Shield": { price: 1500, status: "Hausregel – abgeleitet" }
+  "Icon of the Just": { price: 10000, status: "Hausregel – abgeleitet" }
+  "Power Field (Personnel)": { price: 6000, status: "Hausregel – abgeleitet" }
+  "Power Field (Vehicle/Emplacement)": { price: 20000, status: "Hausregel – abgeleitet" }
+  "Refractor Field": { price: 1000, status: "IM-Tabellenpreis" }
+  "Rosarius": { price: 10000, status: "Hausregel – abgeleitet" }
+  "Mesh Cloak": { price: 800, status: "Hausregel – abgeleitet" }
+  "Mesh Vest": { price: 500, status: "IM-Tabellenpreis" }
+  "Adepta Sororitas Power Armour": { price: 1000000, status: "Hausregel – abgeleitet" }
+  "Heavy Power Armour": { price: 1000000, status: "Vorschlag – prüfen" }
+  "Light Power Armour": { price: 500000, status: "IM-Tabellenpreis" }
+  "Praetor Armour": { price: 1500000, status: "Hausregel – abgeleitet" }
+ammo:
+  "Amputator Shells": { price: 60, status: "Hausregel – abgeleitet" }
+  "Ataractic Quill": { price: 300, status: "Hausregel – abgeleitet" }
+  "Bleeder Rounds": { price: 40, status: "Hausregel – abgeleitet" }
+  "Dumdum Bullets": { price: 40, status: "Hausregel – abgeleitet" }
+  "Emperors Light Thermal Bolts": { price: 800, status: "Hausregel – abgeleitet" }
+  "Emperors Wrath Shard Bolts": { price: 800, status: "Hausregel – abgeleitet" }
+  "Expander Rounds": { price: 40, status: "Hausregel – abgeleitet" }
+  "Explosive Arrows/Quarrels": { price: 60, status: "Hausregel – abgeleitet" }
+  "Heretics Match Incendiary Rounds": { price: 40, status: "Hausregel – abgeleitet" }
+  "Hot-Shot Charge Packs": { price: 300, status: "Hausregel – abgeleitet" }
+  "Inferno Shells": { price: 30, status: "Hausregel – abgeleitet" }
+  "Man-Stopper Bullets": { price: 60, status: "Hausregel – abgeleitet" }
+  "Purgatus Stakes": { price: 100, status: "Hausregel – abgeleitet" }
+  "Purity Bolts": { price: 800, status: "Hausregel – abgeleitet" }
+  "Sanctified Ammunition": { price: 800, status: "Hausregel – abgeleitet" }
+  "Scrambler Rounds": { price: 60, status: "Hausregel – abgeleitet" }
+  "Silver Stakes": { price: 100, status: "Hausregel – abgeleitet" }
+  "Tempest Bolt Shells": { price: 800, status: "Hausregel – abgeleitet" }
+  "Theta-Pattern Concussion Bolts": { price: 800, status: "Hausregel – abgeleitet" }
+  "Theta-Pattern Shock Bolts": { price: 800, status: "Hausregel – abgeleitet" }
+  "Tox Rounds": { price: 60, status: "Hausregel – abgeleitet" }
+  "Veneum Quill": { price: 400, status: "Hausregel – abgeleitet" }
+  "Abyssal Bolt": { price: 1200, status: "Hausregel – abgeleitet" }
+  "Nitidus Rounds": { price: 60, status: "Hausregel – abgeleitet" }
+  "Psybolts": { price: 1200, status: "Hausregel – abgeleitet" }
+  "Psyflame": { price: 200, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Bolt Pistol)": { price: 400, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Boltgun)": { price: 500, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Godwyn-Deaz Bolt Pistol)": { price: 400, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Godwyn-Deaz Bolter)": { price: 500, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Godwyn-Deaz Heavy Bolter)": { price: 600, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Godwyn-Deaz Storm Bolter)": { price: 800, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Heavy Bolter)": { price: 600, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Psycannon)": { price: 1500, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Storm Bolter)": { price: 800, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Condemnor)": { price: 800, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Firesprite Needler)": { price: 200, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Grav Pistol)": { price: 500, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Graviton Gun)": { price: 800, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Integration Cannon)": { price: 950, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Needle Pistol)": { price: 200, status: "Vorschlag – Einheit prüfen" }
+  "Standard Ammunition (Needle Rifle)": { price: 220, status: "Vorschlag – Einheit prüfen" }
+  "Standard Ammunition (Purgatus Crossbow)": { price: 50, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Quillgun)": { price: 220, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Silverseine Launcher)": { price: 150, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Web Pistol)": { price: 130, status: "Vorschlag – Einheit prüfen" }
+  "Standard Ammunition (Webber)": { price: 150, status: "Vorschlag – Einheit prüfen" }
+  "Standard Ammunition (Cerberus Heavy Flamer)": { price: 100, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Flamer)": { price: 50, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Gorgon Chemical Flamer)": { price: 100, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Hand Flamer)": { price: 50, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Heavy Flamer)": { price: 100, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Hydra Flamer Array)": { price: 300, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Incinerator)": { price: 500, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Hot-shot Lasgun)": { price: 100, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Hot-shot Laspistol)": { price: 90, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Lasgun)": { price: 150, status: "Vorschlag – Einheit prüfen" }
+  "Standard Ammunition (Laslock)": { price: 100, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Laspistol)": { price: 100, status: "Vorschlag – Einheit prüfen" }
+  "Standard Ammunition (Long-Las)": { price: 100, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Grenade Launcher)": { price: 200, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Missile Launcher)": { price: 400, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Arquebus)": { price: 20, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Bow)": { price: 30, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Castigator Heavy Crossbow)": { price: 50, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Crossbow)": { price: 50, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Deliverance Light Crossbow)": { price: 50, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Flintlock Pistol)": { price: 10, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Musket)": { price: 20, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Snapper Repeating Rifle)": { price: 30, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Inferno Pistol)": { price: 400, status: "Vorschlag – Einheit prüfen" }
+  "Standard Ammunition (Meltagun)": { price: 450, status: "Vorschlag – Einheit prüfen" }
+  "Standard Ammunition (Plasma Gun)": { price: 550, status: "Vorschlag – Einheit prüfen" }
+  "Standard Ammunition (Plasma Pistol)": { price: 500, status: "Vorschlag – Einheit prüfen" }
+  "Standard Ammunition (Sentinel Plasma Rifle)": { price: 550, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Autocannon)": { price: 225, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Autogun)": { price: 30, status: "Vorschlag – Einheit prüfen" }
+  "Standard Ammunition (Autopistol)": { price: 20, status: "Vorschlag – Einheit prüfen" }
+  "Standard Ammunition (Hand Cannon)": { price: 12, status: "Vorschlag – Einheit prüfen" }
+  "Standard Ammunition (Heavy Stubber)": { price: 60, status: "Vorschlag – Einheit prüfen" }
+  "Standard Ammunition (Shotgun)": { price: 10, status: "Vorschlag – Einheit prüfen" }
+  "Standard Ammunition (Shotgun (Combat))": { price: 15, status: "Vorschlag – Einheit prüfen" }
+  "Standard Ammunition (Sniper Rifle)": { price: 40, status: "Vorschlag – Einheit prüfen" }
+  "Standard Ammunition (Stub Automatic)": { price: 20, status: "Hausregel – abgeleitet" }
+  "Standard Ammunition (Stub Revolver)": { price: 5, status: "Vorschlag – Einheit prüfen" }
+weapon-mods:
+  "Auxiliary Grenade Launcher": { price: 1000, status: "Hausregel – abgeleitet" }
+  "Backpack Ammo Supply": { price: 600, status: "Hausregel – abgeleitet" }
+  "Compact": { price: 150, status: "Hausregel – abgeleitet" }
+  "Custom Grip": { price: 100, status: "Hausregel – abgeleitet" }
+  "Deactivated Safety Features": { price: 50, status: "Hausregel – abgeleitet" }
+  "Expanded Magazine": { price: 100, status: "Hausregel – abgeleitet" }
+  "Exterminator": { price: 100, status: "Vorschlag – prüfen" }
+  "Fire Selector": { price: 140, status: "IM-Tabellenpreis" }
+  "Fluid Action": { price: 200, status: "Hausregel – abgeleitet" }
+  "Forearm Weapon Mounting": { price: 300, status: "Hausregel – abgeleitet" }
+  "Melee Attachment": { price: 50, status: "IM-Tabellenpreis" }
+  "Modified Stock": { price: 100, status: "Hausregel – abgeleitet" }
+  "Mono": { price: 250, status: "Vorschlag – prüfen" }
+  "Motion Predictor": { price: 800, status: "Hausregel – abgeleitet" }
+  "Omni-Scope": { price: 500, status: "Hausregel – abgeleitet" }
+  "Photo Sight": { price: 200, status: "IM-Tabellenpreis" }
+  "Pistol Grip": { price: 50, status: "Hausregel – abgeleitet" }
+  "Preysense Sight": { price: 300, status: "Hausregel – abgeleitet" }
+  "Quick-Release": { price: 100, status: "Hausregel – abgeleitet" }
+  "Red-Dot Laser Sight": { price: 50, status: "Vorschlag – prüfen" }
+  "Reinforced": { price: 150, status: "Hausregel – abgeleitet" }
+  "Sacred Inscriptions": { price: 200, status: "Hausregel – abgeleitet" }
+  "Silencer": { price: 400, status: "IM-Tabellenpreis" }
+  "Suspensors": { price: 3000, status: "Hausregel – abgeleitet" }
+  "Targeter": { price: 500, status: "Hausregel – abgeleitet" }
+  "Telescopic Sight": { price: 50, status: "IM-Tabellenpreis" }
+  "Tox Dispenser": { price: 500, status: "Hausregel – abgeleitet" }
+  "Tripod/Bipod": { price: 30, status: "Vorschlag – prüfen" }
+  "Truesilver Gilding": { price: 2500, status: "Hausregel – abgeleitet" }
+  "Truesilver Weaving": { price: 2500, status: "Hausregel – abgeleitet" }
+  "Vox-Operated": { price: 300, status: "Hausregel – abgeleitet" }
+  "Warpleech Canister": { price: 5000, status: "Hausregel – abgeleitet" }
+consumables:
+  "Amasec": { price: 30, status: "Hausregel – abgeleitet" }
+  "Desoleum Fungus": { price: 5, status: "Hausregel – abgeleitet" }
+  "De-Tox": { price: 50, status: "Hausregel – abgeleitet" }
+  "Frenzon": { price: 100, status: "Hausregel – abgeleitet" }
+  "Lho-Sticks": { price: 5, status: "Hausregel – abgeleitet" }
+  "Obscura": { price: 50, status: "Hausregel – abgeleitet" }
+  "Ration Pack": { price: 10, status: "Hausregel – abgeleitet" }
+  "Recaf": { price: 5, status: "Hausregel – abgeleitet" }
+  "Sacred Unguents": { price: 100, status: "Vorschlag – Einheit prüfen" }
+  "Slaught": { price: 100, status: "Hausregel – abgeleitet" }
+  "Spook": { price: 200, status: "Hausregel – abgeleitet" }
+  "Stimm": { price: 50, status: "Hausregel – abgeleitet" }
+  "Tranq": { price: 30, status: "Hausregel – abgeleitet" }
+cybernetics:
+  "Augur Array": { price: 6000, status: "Vorschlag – prüfen" }
+  "Autosanguine": { price: 10000, status: "Hausregel – abgeleitet" }
+  "Baleful Eye": { price: 6000, status: "Hausregel – abgeleitet" }
+  "Bionic Arm": { price: 1000, status: "Vorschlag – prüfen" }
+  "Bionic Heart": { price: 3000, status: "Vorschlag – prüfen" }
+  "Bionic Legs": { price: 1000, status: "Vorschlag – prüfen" }
+  "Bionic Respiratory System": { price: 2000, status: "Vorschlag – prüfen" }
+  "Bionic Senses": { price: 4000, status: "Vorschlag – prüfen" }
+  "Calculus Logi Upgrade": { price: 10000, status: "Vorschlag – prüfen" }
+  "Cerebral Implants": { price: 4000, status: "Hausregel – abgeleitet" }
+  "Cranial Armour": { price: 1200, status: "Hausregel – abgeleitet" }
+  "Ferric Lure Implants": { price: 3000, status: "Hausregel – abgeleitet" }
+  "Interface Port": { price: 1500, status: "Hausregel – abgeleitet" }
+  "Internal Reservoir": { price: 1500, status: "Hausregel – abgeleitet" }
+  "Locator Matrix": { price: 1500, status: "Hausregel – abgeleitet" }
+  "Luminen Capacitor": { price: 3000, status: "Hausregel – abgeleitet" }
+  "Maglev Coils": { price: 4000, status: "Hausregel – abgeleitet" }
+  "Mechadendrite": { price: 1000, status: "Hausregel – abgeleitet" }
+  "Memorance Implant": { price: 4000, status: "Hausregel – abgeleitet" }
+  "Mind Impulse Unit": { price: 10000, status: "Hausregel – abgeleitet" }
+  "MIU Weapon Interface": { price: 10000, status: "Hausregel – abgeleitet" }
+  "Respiratory Filter Implant": { price: 2000, status: "Hausregel – abgeleitet" }
+  "Scribe-tines": { price: 1000, status: "Hausregel – abgeleitet" }
+  "Subskin Armour": { price: 1200, status: "Hausregel – abgeleitet" }
+  "Synthmuscle": { price: 4000, status: "Hausregel – abgeleitet" }
+  "Vocal Implant": { price: 400, status: "Vorschlag – prüfen" }
+  "Volitor Implant": { price: 3000, status: "Hausregel – abgeleitet" }
+tools:
+  "Adaptive Logis-Engine": { price: 10000, status: "Hausregel – abgeleitet" }
+  "Auspex/Scanner": { price: 1000, status: "IM-Tabellenpreis" }
+  "Auto Quill": { price: 150, status: "IM-Tabellenpreis" }
+  "Clip/Drop Harness": { price: 100, status: "Vorschlag – prüfen" }
+  "Combi-tool": { price: 300, status: "IM-Tabellenpreis" }
+  "Comm Leech": { price: 1000, status: "IM-Tabellenpreis" }
+  "Dataslate": { price: 100, status: "IM-Tabellenpreis" }
+  "Demolition Kit": { price: 500, status: "Hausregel – abgeleitet" }
+  "Diagnostor": { price: 2000, status: "IM-Tabellenpreis" }
+  "Disguise Kit": { price: 100, status: "IM-Tabellenpreis" }
+  "Excruciator Kit": { price: 500, status: "IM-Tabellenpreis" }
+  "Field Suture": { price: 100, status: "Hausregel – abgeleitet" }
+  "Glow-globe/stab light": { price: 30, status: "IM-Tabellenpreis" }
+  "Grapnel and Line": { price: 550, status: "Vorschlag – prüfen" }
+  "Grav Chute": { price: 2000, status: "IM-Tabellenpreis" }
+  "Hand-Held Targeter": { price: 500, status: "Hausregel – abgeleitet" }
+  "Holo-Spectus": { price: 2000, status: "Hausregel – abgeleitet" }
+  "Inhaler/Injector": { price: 65, status: "IM-Tabellenpreis" }
+  "Lascutter": { price: 170, status: "IM-Tabellenpreis" }
+  "Laud Hailer": { price: 100, status: "IM-Tabellenpreis" }
+  "Magboots": { price: 400, status: "IM-Tabellenpreis" }
+  "Magnoculars": { price: 30, status: "IM-Tabellenpreis" }
+  "Manacles": { price: 50, status: "IM-Tabellenpreis" }
+  "Medi-kit": { price: 500, status: "Vorschlag – prüfen" }
+  "Micro-bead": { price: 150, status: "IM-Tabellenpreis" }
+  "Monotask Servo-Skull": { price: 2000, status: "IM-Tabellenpreis" }
+  "Multi Compass": { price: 400, status: "IM-Tabellenpreis" }
+  "Multikey": { price: 200, status: "IM-Tabellenpreis" }
+  "Null Rod": { price: 10000, status: "Hausregel – abgeleitet" }
+  "Pict Recorder": { price: 200, status: "IM-Tabellenpreis" }
+  "Psy Focus": { price: 100, status: "IM-Tabellenpreis" }
+  "Regicide Set": { price: 40, status: "IM-Tabellenpreis" }
+  "Screamer": { price: 170, status: "IM-Tabellenpreis" }
+  "Signal Jammer": { price: 250, status: "IM-Tabellenpreis" }
+  "Stasis Cage.": { price: 20000, status: "Hausregel – abgeleitet" }
+  "Static Generator": { price: 2000, status: "Hausregel – abgeleitet" }
+  "Stummer": { price: 1000, status: "IM-Tabellenpreis" }
+  "Vox-caster": { price: 1000, status: "IM-Tabellenpreis" }
+  "Writing Kit": { price: 20, status: "IM-Tabellenpreis" }
+  "Chrono": { price: 20, status: "IM-Tabellenpreis" }
+  "Combat Vest": { price: 100, status: "Hausregel – abgeleitet" }
+  "Glow-Globe": { price: 30, status: "IM-Tabellenpreis" }
+  "Stablight": { price: 30, status: "IM-Tabellenpreis" }

@@ -52,6 +52,9 @@ async function compilePacks() {
   // Ammunition: effects, compatibility and status are maintained in src/data/ammo-effects.yml and written into the pack items
   const ammoData = yaml.load(fs.readFileSync(path.join("src", "data", "ammo-effects.yml"), "utf8")) ?? {};
 
+  // Prices (Solar) of the items are maintained in src/data/item-prices.yml and written into system.price
+  const itemPrices = yaml.load(fs.readFileSync(path.join("src", "data", "item-prices.yml"), "utf8")) ?? {};
+
   const stableId = (pack, name, index) =>
     crypto.createHash("sha1").update(`${pack}:${name}:${index}`).digest("base64").replace(/[^A-Za-z0-9]/g, "").slice(0, 16);
 
@@ -79,6 +82,10 @@ async function compilePacks() {
           const a = ammoData[doc.name];
           doc.system = doc.system ?? {};
           Object.assign(doc.system, { effects: a.effects ?? [], compat: { types: [], names: [], nameIncludes: [], ...(a.compat ?? {}) }, capacity: a.capacity ?? 0, rounds: -1, verification: a.verification ?? "" });
+        }
+        if (itemPrices[folder]?.[doc.name] && doc.type !== "RollTable") {
+          doc.system = doc.system ?? {};
+          doc.system.price = itemPrices[folder][doc.name].price;
         }
         doc._id = doc._id ?? stableId(folder, doc.name, counter);
         while (seen.has(doc._id)) doc._id = stableId(folder, doc.name, ++counter);
