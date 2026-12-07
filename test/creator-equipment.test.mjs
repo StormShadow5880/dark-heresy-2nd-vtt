@@ -67,6 +67,9 @@ test('the character data holds the quantity of Lho-Sticks (12) in the quantity f
     assert.equal(sticks.length, 1);
     assert.equal(sticks[0].system.quantity, 12);
     assert.ok(!actor.items.some((i) => /×\d/.test(i.name)));
+    // starting equipment is free: no Solar is booked for it
+    assert.ok(!actor.flags['dark-heresy-2nd'].solarLog);
+    assert.equal(actor.system.solar, 0);
 });
 
 test('finishing the same draft twice creates one character', async () => {

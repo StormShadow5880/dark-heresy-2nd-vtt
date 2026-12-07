@@ -99,6 +99,8 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             solarGive: AcolyteDossierSheet.#onSolarGive,
             giveItem: AcolyteDossierSheet.#onGiveItem,
             copyItem: AcolyteDossierSheet.#onCopyItem,
+            buyItem: AcolyteDossierSheet.#onBuyItem,
+            sellItem: AcolyteDossierSheet.#onSellItem,
             addCondition: AcolyteDossierSheet.#onAddCondition,
             correctCondition: AcolyteDossierSheet.#onCorrectCondition,
             endCondition: AcolyteDossierSheet.#onEndCondition,
@@ -792,6 +794,14 @@ export class AcolyteDossierSheet extends AcolyteSheet {
 
     static async #onAwardExperience() {
         await prepareAwardExperience(this.actor);
+    }
+
+    static async #onBuyItem() {
+        (await import('../../ui/trade-dialogs.mjs')).openBuy(this.actor);
+    }
+
+    static async #onSellItem(event, target) {
+        (await import('../../ui/trade-dialogs.mjs')).openSell(this.actor, target.dataset.itemId);
     }
 
     static async #onCopyItem(event, target) {

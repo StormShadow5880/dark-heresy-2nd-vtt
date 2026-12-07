@@ -20,7 +20,7 @@ export const balanceOf = (account) => (Number.isSafeInteger(Number(account?.bala
  * One booking: kind 'earn' (income) and 'in' (transfer in) add, 'spend' and 'out' (transfer out) take away.
  * @returns { ok, reason?, account? } reason: 'amount' | 'kind' | 'id' | 'duplicate' | 'funds'
  */
-export function book(account, { id, kind, amount, who = '', note = '', at = null }) {
+export function book(account, { id, kind, amount, who = '', note = '', at = null, meta = null }) {
     if (!KINDS.includes(kind)) return { ok: false, reason: 'kind' };
     const n = amountOf(amount);
     if (n === null) return { ok: false, reason: 'amount' };
@@ -31,7 +31,7 @@ export function book(account, { id, kind, amount, who = '', note = '', at = null
     const delta = kind === 'earn' || kind === 'in' ? n : -n;
     if (before + delta < 0) return { ok: false, reason: 'funds' };
     if (!Number.isSafeInteger(before + delta)) return { ok: false, reason: 'amount' };
-    const entry = { id, kind, amount: n, who, note, at, balance: before + delta };
+    const entry = { id, kind, amount: n, who, note, at, balance: before + delta, ...(meta ? { meta } : {}) };
     return { ok: true, account: { balance: before + delta, log: [...log, entry].slice(-LOG_LIMIT) } };
 }
 

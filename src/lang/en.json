@@ -305,6 +305,42 @@
       "WasBooked": "It was booked",
       "WasNotBooked": "It was not booked",
       "None": "No unclear operations."
+    },
+    "Trade": {
+      "Gone": "The item is not there any more.",
+      "NoOffer": "No priced items found in the compendia.",
+      "Unknown": "Choose an item from the list.",
+      "Item": "Item",
+      "Quantity": "Quantity",
+      "UnitPrice": "Unit price (Solar)",
+      "SellPrice": "Price per piece (Solar)",
+      "Total": "Total {total} Solar, you have {balance}.",
+      "TotalPrice": "Total price (Solar)",
+      "Balance": "Solar before → after",
+      "BuyTitle": "Buy",
+      "SellTitle": "Sell {item}",
+      "ConfirmBuy": "Confirm purchase",
+      "ConfirmSell": "Confirm sale",
+      "Buy": "Buy",
+      "Sell": "Sell",
+      "Continue": "Continue",
+      "NoDiscount": "The price is the price of the item. Nothing is deducted for selling; the GM can enter another price.",
+      "BoughtTitle": "{who} buys",
+      "BoughtLine": "{qty} × {item} at {unit} Solar = {total} Solar",
+      "SoldTitle": "{who} sells",
+      "SoldLine": "{qty} × {item} at {unit} Solar = {total} Solar",
+      "Failed": "The trade failed. Nothing was changed.",
+      "FailedUnclear": "The trade failed and the Solar booking could not be taken back. Ask the GM to check the Solar log (booking {id}).",
+      "Refused": {
+        "qty": "Enter a whole quantity of 1 or more.",
+        "price": "The unit price must be a whole number of 1 or more.",
+        "funds": "Not enough Solar: {total} needed, {balance} available.",
+        "total": "The total is too large.",
+        "stock": "You do not have that many.",
+        "equipped": "Unequip the item first.",
+        "gone": "The item is not there any more."
+      },
+      "Offer": "Buy"
     }
   }
 }

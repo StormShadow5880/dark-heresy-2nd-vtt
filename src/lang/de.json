@@ -305,6 +305,42 @@
       "WasBooked": "Wurde gebucht",
       "WasNotBooked": "Wurde nicht gebucht",
       "None": "Keine ungeklärten Vorgänge."
+    },
+    "Trade": {
+      "Gone": "Der Gegenstand ist nicht mehr da.",
+      "NoOffer": "Keine Gegenstände mit Preis in den Kompendien gefunden.",
+      "Unknown": "Wähle einen Gegenstand aus der Liste.",
+      "Item": "Gegenstand",
+      "Quantity": "Menge",
+      "UnitPrice": "Einzelpreis (Solar)",
+      "SellPrice": "Preis pro Stück (Solar)",
+      "Total": "Gesamt {total} Solar, du hast {balance}.",
+      "TotalPrice": "Gesamtpreis (Solar)",
+      "Balance": "Solar vorher → nachher",
+      "BuyTitle": "Kaufen",
+      "SellTitle": "{item} verkaufen",
+      "ConfirmBuy": "Kauf bestätigen",
+      "ConfirmSell": "Verkauf bestätigen",
+      "Buy": "Kaufen",
+      "Sell": "Verkaufen",
+      "Continue": "Weiter",
+      "NoDiscount": "Der Preis ist der Preis des Gegenstands. Für den Verkauf wird nichts abgezogen; die SL kann einen anderen Preis eintragen.",
+      "BoughtTitle": "{who} kauft",
+      "BoughtLine": "{qty} × {item} zu je {unit} Solar = {total} Solar",
+      "SoldTitle": "{who} verkauft",
+      "SoldLine": "{qty} × {item} zu je {unit} Solar = {total} Solar",
+      "Failed": "Der Handel ist fehlgeschlagen. Nichts wurde geändert.",
+      "FailedUnclear": "Der Handel ist fehlgeschlagen und die Solar-Buchung konnte nicht zurückgenommen werden. Bitte die SL, das Solar-Protokoll zu prüfen (Buchung {id}).",
+      "Refused": {
+        "qty": "Gib eine ganze Menge ab 1 ein.",
+        "price": "Der Einzelpreis muss eine ganze Zahl ab 1 sein.",
+        "funds": "Nicht genug Solar: {total} nötig, {balance} vorhanden.",
+        "total": "Die Summe ist zu groß.",
+        "stock": "Du hast nicht so viele.",
+        "equipped": "Lege den Gegenstand zuerst ab.",
+        "gone": "Der Gegenstand ist nicht mehr da."
+      },
+      "Offer": "Kaufen"
     }
   }
 }

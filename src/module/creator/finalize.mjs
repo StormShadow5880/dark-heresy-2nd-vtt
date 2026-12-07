@@ -12,7 +12,7 @@ import { SYSTEM_ID } from '../system-id.mjs';
 import { STEPS, computeCharacter, replayAdvances, stepStatus, talentName } from './character.mjs';
 import { CHARACTERISTIC_KEYS } from './data.mjs';
 
-const EQUIPMENT_PACKS = ['weapons', 'armour', 'tools', 'consumables', 'cybernetics', 'ammo', 'weapon-mods'];
+export const EQUIPMENT_PACKS = ['weapons', 'armour', 'tools', 'consumables', 'cybernetics', 'ammo', 'weapon-mods'];
 
 /** Names of the rulebook that the compendium spells differently */
 export const NAME_SYNONYMS = {
