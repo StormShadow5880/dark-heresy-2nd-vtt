@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meine Inserate</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <strong class="brand">Meine Inserate</strong>
+    <nav id="nav">
+      <button data-view="dashboard">Übersicht</button>
+      <button data-view="listings">Inserate</button>
+      <button data-view="categories">Kategorien</button>
+      <button data-view="backup">Backup</button>
+    </nav>
+    <button class="btn primary" id="newBtn">+ Neues Inserat</button>
+  </div>
+</header>
+<main id="view"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<dialog id="editor">
+  <form id="form" method="dialog">
+    <div class="dlg-head"><h2 id="dlgTitle">Inserat</h2><button type="button" class="btn ghost" id="closeBtn">Schließen</button></div>
+    <div class="dlg-body">
+      <label class="full">Titel<input name="title" required maxlength="140"></label>
+      <label class="full">Beschreibung<textarea name="description" rows="6"></textarea></label>
+      <label>Kategorie<select name="category_id"></select></label>
+      <label>Zustand<select name="condition"></select></label>
+      <label>Preis (€)<input name="price" inputmode="decimal"></label>
+      <label class="check"><input type="checkbox" name="negotiable"> Verhandlungsbasis (VB)</label>
+      <label>Standort / Abholung<input name="location"></label>
+      <label>Einkaufspreis (€, intern)<input name="cost" inputmode="decimal"></label>
+      <label>Status<select name="status"></select></label>
+      <div class="sold-fields" id="soldFields">
+        <label>Verkaufspreis (€)<input name="sold_price" inputmode="decimal"></label>
+        <label>Verkauft am<input type="date" name="sold_at"></label>
+      </div>
+      <label class="full">Interne Notizen<textarea name="notes" rows="2" placeholder="z. B. Interessent, Abholtermin, Seriennummer"></textarea></label>
+
+      <fieldset class="full">
+        <legend>Fotos</legend>
+        <div id="photoList" class="photos"></div>
+        <input type="file" id="photoInput" accept="image/*" multiple>
+      </fieldset>
+
+      <fieldset class="full">
+        <legend>Plattformen</legend>
+        <div id="platformList"></div>
+        <button type="button" class="btn" id="addPlatform">+ Plattform hinzufügen</button>
+      </fieldset>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn danger" id="deleteBtn">Löschen</button>
+      <span class="grow"></span>
+      <button type="button" class="btn" id="copyBtn">Text kopieren</button>
+      <button type="submit" class="btn primary">Speichern</button>
+    </div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
