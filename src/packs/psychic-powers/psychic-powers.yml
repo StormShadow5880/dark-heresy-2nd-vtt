@@ -573,7 +573,12 @@ system:
         that no longer appears human. All tests to identify the targets true identity
         suffer a penalty equal to [[5*@pr]] for the duration of the power. The effects of
         the power on a target other than the psyker remain in effect for the duration
-        of the power, regardless of how far away from the psyker the target becomes.'
+        of the power, regardless of how far away from the psyker the target becomes.
+        Restoring a lost body part: the psyker may instead regrow a limb or other body
+        part that the target has lost. The patient must pass a Challenging (+0) Toughness
+        Test (Fortitude). If he fails, the pain knocks him unconscious, but the body
+        part is restored all the same. He wakes up as described for Exhaustion; afterwards
+        his Fatigue equals his Fatigue Threshold minus his Toughness Bonus.'
     penetration: 0
     prerequisite: Per 35, T 30, Smite
     range: '1'
@@ -587,6 +592,36 @@ system:
         characteristic: willpower
 img: systems/dark-heresy-2nd/icons/psykana/beam-blue-1.jpg
 name: Shape Flesh
+type: psychicPower
+---
+system:
+    attackBonus: 0
+    attackType: 'Psychic Bolt'
+    cost: 400
+    damage: 0
+    damageType: 'Energy'
+    discipline: Biomancy
+    description: 'The psyker touches himself or an organic target and knits its wounds
+        together. The target is healed of wounds equal to [[@pr]] plus one for every
+        degree of success on the Focus Power Test; critical damage is healed first, then
+        normal damage, and Blood Loss stops. Seal Wounds does not remove maiming injuries
+        and does not restore lost body parts (see Shape Flesh). Each target can be
+        treated by Seal Wounds only once between two long rests, whether the attempt
+        succeeds or not; First Aid has the same limit, kept separately. Seal Wounds
+        causes no Fatigue.'
+    penetration: 0
+    prerequisite: Psy rating 2, Shape Flesh
+    range: '1'
+    source: House rule
+    special: {}
+    action: Full Action
+    subtype: Concentration
+    sustained: No
+    target:
+        bonus: 0
+        characteristic: willpower
+img: systems/dark-heresy-2nd/icons/psykana/beam-blue-1.jpg
+name: Seal Wounds
 type: psychicPower
 ---
 system:

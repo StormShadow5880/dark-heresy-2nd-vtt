@@ -6,6 +6,8 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ## [1.9.0] – Unreleased
 
+- Psychic powers: new Biomancy power **Seal Wounds** (child of Shape Flesh); **Shape Flesh** can restore a lost body part (Toughness test, unconscious on failure). Review template: `docs/psychic-powers-seal-wounds-shape-flesh.md`.
+
 - Critical effects with conditions: every critical table entry has a stable id (`energy.arm.5`); entries that name Fatigue, Stunned rounds or Blood Loss unconditionally get a button "Apply effects" with a preview (condition, duration, full entry text). Dice in the entry are entered by hand, nothing else is automated, nothing is applied twice (GM executor, markers per consequence). See `docs/critical-effects.md`.
 
 - Betäubt-Bonus +20, Shocking, item quantities and nested weapon copies in the creator/transfers, Solar buy/sell, GM executor against double execution, group tests with specialist skills and roll visibility, and EP rollback power dependencies: see `docs/stunned-and-shocking.md`, `docs/trade.md`, `docs/gm-coordination.md`, `docs/party-overview.md`, `docs/xp-rollback.md`.

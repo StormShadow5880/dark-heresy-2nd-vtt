@@ -20,7 +20,7 @@ const hero = ({ psy = 1, owned = [], chars = {}, psyniscience = 0 } = {}) => {
 };
 const power = (name) => ({ name, cost: compendium.get(name).cost, discipline: compendium.get(name).discipline, prerequisite: compendium.get(name).prerequisite });
 
-test('the five trees: 45 powers, every one in the compendium, parents exist, no loops', () => {
+test('the five trees: 46 powers, every one in the compendium, parents exist, no loops', () => {
     assert.equal(T.DISCIPLINE_LIST.length, 5);
     let count = 0;
     for (const d of T.DISCIPLINE_LIST) {
@@ -34,7 +34,7 @@ test('the five trees: 45 powers, every one in the compendium, parents exist, no 
             assert.ok(Number.isFinite(n.depth), `${n.name} is reachable from the top`);
         }
     }
-    assert.equal(count, 45);
+    assert.equal(count, 46);
 });
 
 test('the top power: open without a way', () => {
@@ -137,8 +137,8 @@ test('the tree view: states with text and icon, reasons one by one, uncertain li
     assert.ok(by['Warp Speed'].reasons.some((r) => r.status === 'unmet' && r.mark === '✗'));
     for (const n of view.nodes) assert.ok(n.stateText && n.stateIcon, n.name);
     assert.equal(view.owned, 1);
-    assert.equal(view.total, 9);
-    assert.equal(view.edges.length, 9 - 1 + 1); // 8 parents of the 8 lower powers + the second way into Warp Speed
+    assert.equal(view.total, 10);
+    assert.equal(view.edges.length, 10 - 1 + 1); // 9 parents of the 9 lower powers + the second way into Warp Speed
     const tele = buildTreeView(rows, 'telepathy');
     assert.equal(tele.hasMaybe, true);
     assert.equal(tele.edges.filter((e) => e.maybe).length, 3);

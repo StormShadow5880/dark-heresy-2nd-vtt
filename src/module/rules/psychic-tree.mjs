@@ -22,6 +22,7 @@ const DISCIPLINES = [
             Enfeeble: { sure: ['Smite'] },
             'Iron Arm': { sure: ['Shape Flesh'] },
             Endurance: { sure: ['Shape Flesh'] },
+            'Seal Wounds': { sure: ['Shape Flesh'] },
             'Life Leech': { sure: ['Enfeeble'] },
             'Warp Speed': { sure: ['Iron Arm', 'Endurance'] },
             Haemorrhage: { sure: ['Life Leech'] },

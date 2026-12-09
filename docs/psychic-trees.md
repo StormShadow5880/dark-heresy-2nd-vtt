@@ -34,7 +34,7 @@ All other horizontal lines end at a power with a single neighbour and are unambi
 
 ## Checked against the supplied material
 
-- 45 powers, names, costs and explicit prerequisites match the compendium (automatic test `psychic-tree.test.mjs`).
+- 46 powers (45 from the book + the house-rule power Seal Wounds, child of Shape Flesh), names, costs and explicit prerequisites match the compendium (automatic test `psychic-tree.test.mjs`).
 - **Vortex of Doom** cost was 500 in the compendium; the diagram and the entry both say 400: corrected.
 - Typos in two prerequisites ("Endurace", "Spontanous Combustion") corrected; they made the check unreadable.
 - Compendium prerequisites use short forms ("T 30", "WP 40"): they are read as characteristics, "Psy rating 5" as a rating, "Psyniscience rank 2" as a skill rank (1 = known, 2 = +10).
