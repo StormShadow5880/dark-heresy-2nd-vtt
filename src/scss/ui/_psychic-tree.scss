@@ -32,6 +32,7 @@
     &__tabs { display: flex; flex-wrap: wrap; gap: 6px; }
     &__tab {
         padding: 5px 12px;
+        border-bottom: 2px solid var(--tab-accent, var(--ds-line));
         background: var(--ds-bg-2);
         color: var(--ds-parchment);
         border: 1px solid var(--ds-line);
@@ -43,11 +44,30 @@
 
     &__draft { margin: 0; padding: 5px 8px; font-size: var(--ds-fs-s); color: var(--ds-warn); border-left: 3px solid var(--ds-warn); background: rgba(0, 0, 0, 0.25); }
 
+    // the night sky of the discipline: a nebula in its colour, the stars are drawn in the picture
     &__stage {
         position: relative;
         border: 1px solid var(--ds-line);
-        background: radial-gradient(ellipse at 50% 0%, rgba(123, 106, 168, 0.22), transparent 60%), rgba(8, 8, 12, 0.72);
+        background:
+            radial-gradient(ellipse 60% 45% at 50% 12%, color-mix(in srgb, var(--accent, #7b6aa8) 30%, transparent), transparent 70%),
+            radial-gradient(ellipse 50% 40% at 15% 85%, color-mix(in srgb, var(--accent, #7b6aa8) 14%, transparent), transparent 70%),
+            radial-gradient(ellipse 45% 35% at 90% 60%, rgba(60, 40, 110, 0.18), transparent 70%),
+            #07070d;
         overflow: hidden;
+    }
+    &__stars circle { fill: #f4ecd8; &.is-twinkle { animation: dh-psy-twinkle 4.5s ease-in-out infinite; } }
+    &__preview {
+        position: absolute;
+        left: 10px;
+        right: 48px;
+        bottom: 34px;
+        z-index: 2;
+        margin: 0;
+        min-height: 1.2em;
+        font-size: var(--ds-fs-s);
+        color: var(--ds-ink);
+        text-shadow: 0 0 6px #000, 0 0 2px #000;
+        pointer-events: none;
     }
     &__zoom {
         position: absolute;
@@ -68,41 +88,75 @@
         user-select: none;
         &.is-dragging { cursor: grabbing; }
     }
-    // the lines: a way not yet walked is dim, a way that starts at a learned power glows, an uncertain one is dashed
+    // the lines of the constellation: a way not yet walked is a faint thread, a way from a learned power glints, a learned way burns in the colour of the discipline
     &__edge {
-        stroke: var(--ds-line);
-        stroke-width: 2.5;
-        opacity: 0.8;
-        &.is-reached { stroke: var(--ds-gold-soft); opacity: 0.95; }
-        &.is-owned { stroke: var(--ds-psy); stroke-width: 4; filter: url(#dh-psy-glow); }
-        &.is-maybe { stroke-dasharray: 3 7; stroke: var(--ds-muted); stroke-width: 1.5; opacity: 0.55; }
+        stroke: color-mix(in srgb, var(--ds-parchment) 22%, transparent);
+        stroke-width: 1.4;
+        stroke-linecap: round;
+        transition: stroke 0.25s, opacity 0.25s;
+        &.is-reached { stroke: color-mix(in srgb, var(--accent, #7b6aa8) 55%, #fff 10%); stroke-width: 1.8; stroke-dasharray: 2 7; animation: dh-psy-flow 2.4s linear infinite; }
+        &.is-owned { stroke: var(--accent, #7b6aa8); stroke-width: 2.6; stroke-dasharray: none; animation: none; filter: url(#dh-psy-glow); }
+        &.is-maybe { stroke-dasharray: 3 7; stroke: var(--ds-muted); stroke-width: 1.2; opacity: 0.5; animation: none; }
+        &.is-new { stroke-dasharray: 400; animation: dh-psy-draw 1.2s ease-out 1; }
+        &.is-preview { stroke: #fff; stroke-width: 2.4; stroke-dasharray: 5 6; opacity: 1; animation: dh-psy-flow 1.2s linear infinite; filter: url(#dh-psy-glow); }
     }
     &__map.hide-maybe &__edge.is-maybe { display: none; }
     &__maybe { position: absolute; top: 8px; left: 10px; z-index: 2; font-size: var(--ds-fs-s); color: var(--ds-muted); cursor: pointer; input { margin-right: 4px; } }
+    // the stars: learned = a bright four-pointed star, available = it pulses, locked = a cold, hollow point
     &__node {
         cursor: pointer;
         outline: none;
-        .dh-psytree__halo { fill: none; stroke: transparent; stroke-width: 3; }
-        .dh-psytree__disc { fill: #15131c; }
-        .dh-psytree__ring { fill: none; stroke: var(--ds-line); stroke-width: 3; }
-        .dh-psytree__label { fill: var(--ds-ink); font-family: var(--ds-font-title); font-size: 15px; font-weight: 700; paint-order: stroke; stroke: rgba(0, 0, 0, 0.8); stroke-width: 3px; pointer-events: none; }
-        .dh-psytree__tick { fill: var(--ds-ok); font-size: 20px; font-weight: 700; pointer-events: none; }
-        image { pointer-events: none; }
+        .dh-psytree__hit { fill: transparent; }
+        .dh-psytree__aura { fill: var(--accent, #7b6aa8); opacity: 0; filter: url(#dh-psy-soft); }
+        .dh-psytree__halo { fill: none; stroke: transparent; stroke-width: 2; }
+        .dh-psytree__ring { fill: #0b0a12; stroke: color-mix(in srgb, var(--ds-parchment) 35%, transparent); stroke-width: 1.5; transition: stroke 0.2s; }
+        .dh-psytree__rays { fill: var(--accent, #7b6aa8); opacity: 0; transform-box: fill-box; transform-origin: center; }
+        .dh-psytree__core { fill: color-mix(in srgb, var(--ds-parchment) 40%, #07070d); transition: fill 0.2s; }
+        .dh-psytree__label { fill: var(--ds-ink); font-family: var(--ds-font-title); font-size: 15px; font-weight: 700; paint-order: stroke; stroke: rgba(0, 0, 0, 0.85); stroke-width: 3px; pointer-events: none; }
+        .dh-psytree__sustain { fill: var(--accent, #7b6aa8); font-size: 11px; font-style: italic; letter-spacing: 0.08em; text-transform: uppercase; paint-order: stroke; stroke: rgba(0, 0, 0, 0.85); stroke-width: 3px; pointer-events: none; }
+        .dh-psytree__tick { fill: var(--ds-ok); font-size: 18px; font-weight: 700; pointer-events: none; }
         &:hover .dh-psytree__ring, &:focus-visible .dh-psytree__ring { stroke: var(--ds-gold-soft); }
         &:focus-visible .dh-psytree__halo { stroke: var(--ds-gold); }
         &.is-selected .dh-psytree__halo { stroke: var(--ds-gold); }
-        &.is-owned .dh-psytree__ring { stroke: var(--ds-psy); stroke-width: 4; filter: url(#dh-psy-glow); }
-        &.is-owned .dh-psytree__disc { fill: #2a2140; }
-        &.is-available .dh-psytree__ring { stroke: var(--ds-ok); }
-        &.is-available .dh-psytree__halo { stroke: var(--ds-ok); opacity: 0.55; animation: dh-psy-pulse 2.4s ease-in-out infinite; }
-        &.is-confirm .dh-psytree__ring { stroke: var(--ds-warn); stroke-dasharray: 7 5; }
-        &.is-locked image { opacity: 0.35; filter: grayscale(1); }
-        &.is-locked .dh-psytree__ring { stroke-dasharray: 2 5; }
-        &.is-locked .dh-psytree__label { opacity: 0.7; }
-        &.is-missing .dh-psytree__ring { stroke: var(--ds-fail); stroke-dasharray: 7 5; }
+        &.is-owned {
+            .dh-psytree__ring { stroke: var(--accent, #7b6aa8); stroke-width: 2.2; }
+            .dh-psytree__core { fill: #fff8e6; filter: url(#dh-psy-glow); }
+            .dh-psytree__rays { opacity: 0.95; filter: url(#dh-psy-glow); }
+            .dh-psytree__aura { opacity: 0.35; }
+        }
+        &.is-available {
+            .dh-psytree__ring { stroke: var(--ds-ok); }
+            .dh-psytree__core { fill: color-mix(in srgb, var(--ds-ok) 70%, #fff); }
+            .dh-psytree__halo { stroke: var(--ds-ok); animation: dh-psy-pulse 2.4s ease-in-out infinite; }
+        }
+        &.is-confirm .dh-psytree__ring { stroke: var(--ds-warn); stroke-dasharray: 5 4; }
+        &.is-locked {
+            .dh-psytree__ring { stroke-dasharray: 2 4; }
+            .dh-psytree__core { fill: #3a384a; }
+            .dh-psytree__label { opacity: 0.7; }
+        }
+        &.is-missing .dh-psytree__ring { stroke: var(--ds-fail); stroke-dasharray: 5 4; }
+        // a sustained power: a slowly breathing aura and the word "sustained" under the name
+        &.is-active .dh-psytree__aura { opacity: 0.55; animation: dh-psy-breathe 3.2s ease-in-out infinite; }
+        &.is-active .dh-psytree__rays { animation: dh-psy-spin 14s linear infinite; }
+        // the way to a power under the pointer
+        &.is-preview .dh-psytree__ring { stroke: #fff; stroke-width: 2.4; }
+        &.is-preview .dh-psytree__core { fill: #fff; }
+        &.is-preview .dh-psytree__halo { stroke: #fff; opacity: 0.8; }
+        // just learned: the star ignites
+        &.is-new .dh-psytree__rays { animation: dh-psy-ignite 1.4s ease-out 1; }
+        &.is-new .dh-psytree__aura { animation: dh-psy-ignite-aura 1.6s ease-out 1; }
     }
     @media (prefers-reduced-motion: reduce) {
-        &__node.is-available .dh-psytree__halo { animation: none; }
+        &__node.is-available .dh-psytree__halo,
+        &__node.is-active .dh-psytree__aura,
+        &__node.is-active .dh-psytree__rays,
+        &__node.is-new .dh-psytree__rays,
+        &__node.is-new .dh-psytree__aura,
+        &__edge.is-reached,
+        &__edge.is-new,
+        &__edge.is-preview,
+        &__stars circle.is-twinkle { animation: none; }
     }
 
     &__listbox { summary { cursor: pointer; color: var(--ds-muted); font-size: var(--ds-fs-s); } }
@@ -141,6 +195,13 @@
 }
 
 @keyframes dh-psy-pulse { 0%, 100% { stroke-opacity: 0.2; } 50% { stroke-opacity: 0.9; } }
+@keyframes dh-psy-twinkle { 0%, 100% { opacity: 0.15; } 50% { opacity: 0.95; } }
+@keyframes dh-psy-flow { to { stroke-dashoffset: -18; } }
+@keyframes dh-psy-draw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+@keyframes dh-psy-breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 0.8; } }
+@keyframes dh-psy-spin { to { transform: rotate(360deg); } }
+@keyframes dh-psy-ignite { 0% { transform: scale(0.2) rotate(-45deg); opacity: 0; } 55% { transform: scale(1.6) rotate(10deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 0.95; } }
+@keyframes dh-psy-ignite-aura { 0% { opacity: 0; transform: scale(0.3); } 40% { opacity: 0.9; } 100% { opacity: 0.35; transform: scale(1); } }
 
 // the dialog of one power
 .dh-psymodal {

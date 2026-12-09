@@ -4,7 +4,8 @@
  */
 import { SYSTEM_ID } from '../system-id.mjs';
 import { buildCatalog } from '../rules/catalog.mjs';
-import { buildTreeView } from '../rules/psychic-tree-view.mjs';
+import { ACCENTS, buildTreeView } from '../rules/psychic-tree-view.mjs';
+import { isPsychicPowerActive } from '../actions/psychic-effect-manager.mjs';
 import { normalizeName } from '../rules/prerequisites.mjs';
 import { DISCIPLINE_LIST } from '../rules/psychic-tree.mjs';
 
@@ -47,10 +48,12 @@ export class PsychicTreeApp extends HandlebarsApplicationMixin(ApplicationV2) {
         const rows = catalog.tabs.power;
         const tabs = DISCIPLINE_LIST.map((d) => {
             const v = buildTreeView(rows, d.id);
-            return { id: d.id, name: d.name, active: d.id === this.discipline, owned: v.owned, total: v.total };
+            return { id: d.id, name: d.name, active: d.id === this.discipline, owned: v.owned, total: v.total, accent: ACCENTS[d.id] };
         });
         const images = new Map(powers.map((p) => [normalizeName(p.name), p.img]));
-        const tree = buildTreeView(rows, this.discipline, { selected: this.selected, available: catalog.available, images });
+        // sustained powers burn as an aura in the picture
+        const active = new Set(this.actor.items.filter((i) => i.type === 'psychicPower' && isPsychicPowerActive(this.actor, i)).map((i) => normalizeName(i.name)));
+        const tree = buildTreeView(rows, this.discipline, { selected: this.selected, available: catalog.available, images, active });
         return { tabs, tree, showMaybe: !!this._showMaybe };
     }
 
@@ -95,6 +98,50 @@ export class PsychicTreeApp extends HandlebarsApplicationMixin(ApplicationV2) {
             el.querySelector('.dh-psytree__map')?.classList.toggle('hide-maybe', !this._showMaybe);
         });
         this._bindMap(el);
+        this._bindPreview(el);
+        this._igniteNew(el);
+    }
+
+    /** The way to a power: under the pointer (or the focus) the cheapest way lights up and the caption says what it costs */
+    _bindPreview(el) {
+        const svg = el.querySelector('.dh-psytree__map');
+        const caption = el.querySelector('.dh-psytree__preview');
+        if (!svg) return;
+        const clear = () => {
+            svg.querySelectorAll('.is-preview').forEach((n) => n.classList.remove('is-preview'));
+            if (caption) caption.textContent = '';
+        };
+        const show = (node) => {
+            clear();
+            const ids = (node.dataset.previewNodes ?? '').split('|').filter(Boolean);
+            const edges = (node.dataset.previewEdges ?? '').split('|').filter(Boolean);
+            if (!ids.length) return;
+            svg.querySelectorAll('[data-node]').forEach((n) => n.classList.toggle('is-preview', ids.includes(n.dataset.node)));
+            svg.querySelectorAll('[data-edge]').forEach((e) => e.classList.toggle('is-preview', edges.includes(e.dataset.edge)));
+            if (caption) caption.textContent = node.dataset.previewText ?? '';
+        };
+        svg.querySelectorAll('[data-node]').forEach((node) => {
+            node.addEventListener('pointerenter', () => show(node));
+            node.addEventListener('pointerleave', clear);
+            node.addEventListener('focus', () => show(node));
+            node.addEventListener('blur', clear);
+        });
+    }
+
+    /** A power that is learned since the last drawing ignites (the star flares, the line to it draws itself) */
+    _igniteNew(el) {
+        const owned = new Set([...el.querySelectorAll('.dh-psytree__node.is-owned')].map((n) => n.dataset.node));
+        const before = this._owned?.[this.discipline];
+        this._owned ??= {};
+        this._owned[this.discipline] = owned;
+        if (!before) return;
+        const fresh = [...owned].filter((id) => !before.has(id));
+        for (const id of fresh) {
+            el.querySelector(`.dh-psytree__node[data-node="${CSS.escape(id)}"]`)?.classList.add('is-new');
+            el.querySelectorAll('[data-edge]').forEach((e) => {
+                if (e.dataset.edge.endsWith(`>${id}`)) e.classList.add('is-new');
+            });
+        }
     }
 
     /** The window with the power: what it asks for, the power card and "Learn" (a modal dialog, the tree stays where it is) */

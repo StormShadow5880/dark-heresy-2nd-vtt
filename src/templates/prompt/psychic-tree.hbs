@@ -1,4 +1,4 @@
-<div class="dh-psytree">
+<div class="dh-psytree" data-sky="{{tree.disciplineId}}" style="--accent: {{tree.accent}}">
     <header class="dh-psytree__head">
         <div class="dh-psytree__title">
             <h2>Psychic Disciplines</h2>
@@ -9,7 +9,7 @@
 
     <nav class="dh-psytree__tabs" role="tablist" aria-label="Disciplines">
         {{#each tabs}}
-            <button type="button" role="tab" class="dh-psytree__tab {{#if active}}is-active{{/if}}" data-discipline="{{id}}" aria-selected="{{active}}">{{name}} <small>{{owned}}/{{total}}</small></button>
+            <button type="button" role="tab" class="dh-psytree__tab {{#if active}}is-active{{/if}}" data-discipline="{{id}}" aria-selected="{{active}}" style="--tab-accent: {{accent}}">{{name}} <small>{{owned}}/{{total}}</small></button>
         {{/each}}
     </nav>
 
@@ -25,23 +25,32 @@
         <svg class="dh-psytree__map {{#unless showMaybe}}hide-maybe{{/unless}}" viewBox="0 0 {{tree.map.width}} {{tree.map.height}}" preserveAspectRatio="xMidYMin meet" role="group" aria-label="Powers of {{tree.disciplineName}}">
             <defs>
                 <filter id="dh-psy-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
-                {{#each tree.nodes}}<clipPath id="dh-psy-clip-{{id}}"><circle cx="{{cx}}" cy="{{cy}}" r="30" /></clipPath>{{/each}}
+                <filter id="dh-psy-soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9" /></filter>
             </defs>
             <g class="dh-psytree__viewport">
-                {{#each tree.edges}}<path d="{{path}}" class="dh-psytree__edge {{#if maybe}}is-maybe{{/if}} {{#if reached}}is-reached{{/if}} {{#if owned}}is-owned{{/if}}" fill="none" />{{/each}}
+                <g class="dh-psytree__stars" aria-hidden="true">
+                    {{#each tree.stars}}<circle class="{{#if twinkle}}is-twinkle{{/if}}" cx="{{x}}" cy="{{y}}" r="{{r}}" opacity="{{o}}" style="animation-delay: {{delay}}s" />{{/each}}
+                </g>
+                {{#each tree.edges}}<path d="{{path}}" data-edge="{{id}}" class="dh-psytree__edge {{#if maybe}}is-maybe{{/if}} {{#if reached}}is-reached{{/if}} {{#if owned}}is-owned{{/if}}" fill="none" />{{/each}}
                 {{#each tree.nodes}}
-                    <g class="dh-psytree__node is-{{state}} {{#if selected}}is-selected{{/if}}" data-power="{{name}}" role="button" tabindex="0" aria-label="{{name}}, {{stateText}}{{#if cost}}, {{cost}} EP{{/if}}">
-                        <circle class="dh-psytree__halo" cx="{{cx}}" cy="{{cy}}" r="42" />
-                        <circle class="dh-psytree__disc" cx="{{cx}}" cy="{{cy}}" r="34" />
-                        {{#if img}}<image href="{{img}}" x="{{ix}}" y="{{iy}}" width="60" height="60" clip-path="url(#dh-psy-clip-{{id}})" preserveAspectRatio="xMidYMid slice" />{{/if}}
-                        <circle class="dh-psytree__ring" cx="{{cx}}" cy="{{cy}}" r="34" />
+                    <g class="dh-psytree__node is-{{state}} {{#if selected}}is-selected{{/if}} {{#if active}}is-active{{/if}}" data-power="{{name}}" data-node="{{id}}" data-preview-nodes="{{previewNodes}}" data-preview-edges="{{previewEdges}}" data-preview-text="{{previewText}}" role="button" tabindex="0" aria-label="{{name}}, {{stateText}}{{#if active}}, sustained{{/if}}{{#if cost}}, {{cost}} EP{{/if}}">
+                        <circle class="dh-psytree__hit" cx="{{cx}}" cy="{{cy}}" r="40" />
+                        <g transform="translate({{cx}} {{cy}})">
+                            <circle class="dh-psytree__aura" r="34" />
+                            <circle class="dh-psytree__halo" r="27" />
+                            <circle class="dh-psytree__ring" r="17" />
+                            <path class="dh-psytree__rays" d="M0 -27 Q3 -3 27 0 Q3 3 0 27 Q-3 3 -27 0 Q-3 -3 0 -27 Z" />
+                            <circle class="dh-psytree__core" r="6.5" />
+                        </g>
                         {{#if isOwned}}<text class="dh-psytree__tick" x="{{tx}}" y="{{ty}}">✓</text>{{/if}}
-                        <text class="dh-psytree__label" x="{{cx}}" y="{{ly}}" text-anchor="middle">{{#each labelLines}}<tspan x="{{../cx}}" dy="{{#if @first}}0{{else}}1.15em{{/if}}">{{this}}</tspan>{{/each}}</text>
+                        <text class="dh-psytree__label" x="{{lx}}" y="{{ly}}">{{#each labelLines}}<tspan x="{{../lx}}" dy="{{#if @first}}0{{else}}1.15em{{/if}}">{{this}}</tspan>{{/each}}</text>
+                        {{#if active}}<text class="dh-psytree__sustain" x="{{lx}}" y="{{ly}}" dy="{{sustainDy}}">sustained</text>{{/if}}
                     </g>
                 {{/each}}
             </g>
         </svg>
-        <p class="dh-psytree__hint">Drag to move, wheel to zoom. Click a power to see what it asks for.</p>
+        <p class="dh-psytree__preview" aria-live="polite"></p>
+        <p class="dh-psytree__hint">Drag to move, wheel to zoom. Hover a power to see the way to it, click it to see what it asks for.{{#if tree.activeCount}} Sustained powers burn as an aura.{{/if}}</p>
     </div>
 
     <details class="dh-psytree__listbox">

@@ -167,3 +167,44 @@ test('the window template: tabs, graph and list with text states, the draft note
     assert.match(detail({ detail: tree.nodes.find((n) => n.selected) }), /dh-psytree__reasons/);
     assert.equal((html.match(/data-discipline=/g) ?? []).length, 5);
 });
+
+test('constellation: the sky is the same every time, the preview is the cheapest way over sure lines, sustained powers are marked', async () => {
+    const V = await import('../src/module/rules/psychic-tree-view.mjs');
+    const { buildCatalog } = await import('../src/module/rules/catalog.mjs');
+    const a = V.starfield('biomancy', 1000, 500);
+    assert.deepEqual(a, V.starfield('biomancy', 1000, 500));
+    assert.notDeepEqual(a, V.starfield('pyromancy', 1000, 500));
+    assert.ok(a.length > 50 && a.every((s) => s.r > 0 && s.o > 0 && s.o <= 1));
+    assert.ok(V.ACCENTS.biomancy && Object.keys(V.ACCENTS).length === 5);
+
+    const powers = [...compendium].map(([name, s], i) => ({ id: `p${i}`, name, discipline: s.discipline, cost: s.cost, prerequisite: s.prerequisite }));
+    const rows = buildCatalog(hero({ psy: 1, chars: { toughness: 40, willpower: 40 }, owned: ['Invigourate'] }), { talents: [], powers }, { isGM: false }).tabs.power;
+    const { normalizeName } = await import('../src/module/rules/prerequisites.mjs');
+    const view = V.buildTreeView(rows, 'biomancy', { active: new Set([normalizeName('Invigourate')]) });
+    const by = Object.fromEntries(view.nodes.map((n) => [n.name, n]));
+    // Smite is one step away: the way is Smite itself and the cost is its price
+    assert.equal(by.Smite.previewNodes, by.Smite.id);
+    assert.match(by.Smite.previewText, /1 power to learn/);
+    assert.match(by.Smite.previewText, new RegExp(`${compendium.get('Smite').cost} EP`));
+    // Warp Speed: Smite, Shape Flesh, then the cheaper of Iron Arm / Endurance, then itself
+    const warp = by['Warp Speed'].previewNodes.split('|');
+    assert.equal(warp.length, 4);
+    assert.equal(warp[0], by.Smite.id);
+    assert.ok(warp.includes(by['Shape Flesh'].id));
+    assert.ok(warp.includes(by['Iron Arm'].id) !== warp.includes(by.Endurance.id), 'exactly one of the two ways in');
+    assert.ok(by['Warp Speed'].previewEdges.split('|').every((e) => view.edges.some((x) => x.id === e)));
+    // learned powers have no preview; the sustained one is marked and has the word under it
+    assert.equal(by.Invigourate.previewNodes, '');
+    assert.equal(by.Invigourate.active, true);
+    assert.equal(by.Smite.active, false);
+    assert.equal(view.activeCount, 1);
+    assert.equal(view.accent, V.ACCENTS.biomancy);
+
+    const Handlebars = (await import('handlebars')).default;
+    const tpl = Handlebars.compile(fs.readFileSync(new URL('../src/templates/prompt/psychic-tree.hbs', import.meta.url), 'utf8'));
+    const html = tpl({ tabs: T.DISCIPLINE_LIST.map((d) => ({ id: d.id, name: d.name, active: d.id === 'biomancy', owned: 0, total: 9, accent: V.ACCENTS[d.id] })), tree: view });
+    assert.match(html, /dh-psytree__stars/);
+    assert.match(html, /sustained/);
+    assert.match(html, /data-preview-text="Smite: 1 power to learn/);
+    assert.match(html, /--accent: #d0584f/);
+});

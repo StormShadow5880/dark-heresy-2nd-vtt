@@ -12,6 +12,17 @@ page texts and the diagram images are copyrighted and are **not** part of this r
   the tree, and the explicit prerequisites of the power (characteristics, Psy Rating, skill ranks, talents) - all checked separately.
   Prices and costs are taken from the compendium; there is no second EP bookkeeping.
 
+## The constellation (look of the picture)
+
+Each discipline is drawn as a constellation on its own night sky (display only, no rule changes):
+- **Stars and lines:** powers are stars, joined by straight lines. Learned = bright four-pointed star in the colour of the discipline (Biomancy red, Divination blue, Pyromancy orange, Telekinesis teal, Telepathy violet) with a ✓; available = pulsing ring; GM confirms = dashed ring; locked = a cold, hollow point. The state is always also written (icon/text in the list, `aria-label`), never colour alone.
+- **Lines:** a learned way burns solid, a way that starts at a learned power glints and flows, a way not yet walked is a faint thread, uncertain lines stay dashed.
+- **Sky:** a seeded starfield per discipline (always the same), nebula in the accent colour, a few stars twinkle.
+- **Way preview:** hovering or focusing a power that is not learned lights the cheapest way to it over the sure lines (learned powers cost nothing) and writes under the picture, e.g. *"Warp Speed: 3 powers to learn (Smite → Shape Flesh → Endurance → Warp Speed) · 1300 EP"* (`previewPaths` in `rules/psychic-tree-view.mjs`).
+- **Sustained powers:** a learned power that is sustained burns as a breathing aura with the word "sustained" under its name.
+- **Learning:** after a purchase the new star ignites and the line to it draws itself.
+- All animations are switched off with the system setting *reduce motion* (`prefers-reduced-motion`). No image files are used: stars, glow and nebula are SVG and CSS.
+
 ## Rules used
 
 1. Without Psy Rating 1 a power cannot be bought (before this change the purchase only had to be confirmed). The GM can override.
