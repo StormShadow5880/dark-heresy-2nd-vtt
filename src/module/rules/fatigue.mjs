@@ -97,6 +97,17 @@ export function wakeUpValue({ value, max, toughnessBonus, ignoredLevels = 0 }) {
     return wake > 0 ? wake + (Number(ignoredLevels) || 0) : 0;
 }
 
+/**
+ * Shape Flesh, restoring a lost body part: the patient who fails the Toughness test collapses from the pain. Fatigue goes just over the
+ * limit (so the normal unconscious state and timer apply, 10 - Toughness Bonus minutes); when he wakes up (as after exhaustion) his
+ * fatigue is the Fatigue Threshold minus his Toughness Bonus (`wakeTo`, kept in the timer).
+ */
+export function painFaintPlan({ value, max, toughnessBonus }) {
+    const limit = Math.max(0, Math.floor(Number(max) || 0));
+    const tb = Math.floor(Number(toughnessBonus) || 0);
+    return { fatigue: Math.max(Math.floor(Number(value) || 0), limit + 1), minutes: Math.max(0, UNCONSCIOUS_BASE_MINUTES - tb), wakeTo: Math.max(0, limit - tb) };
+}
+
 /** Did a change of the fatigue cross the limit? Used for the notice in the chat. */
 export function crossing(from, to, max) {
     const limit = Number(max) || 0;

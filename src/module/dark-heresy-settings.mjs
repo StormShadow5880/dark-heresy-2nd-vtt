@@ -19,7 +19,7 @@ export class DarkHeresySettings {
         creatorVeteran: 'creator-veteran',
         creatorRandom: 'creator-random',
         rulebookMacro: 'rulebook-macro-created',
-        healingFirstAidLock: 'healing-firstaid-lock',
+        restEpoch: 'rest-epoch',
         vfx: 'vfx-enabled',
 
     }
@@ -106,7 +106,7 @@ export class DarkHeresySettings {
         });
         game.settings.register(SYSTEM_ID, 'module-time', {
             name: 'Module: Time (clock bar, running clock, rest planner)',
-            hint: 'Switch off to run without the world clock bar, the automatic clock and the rest planner. The world time itself, the First Aid and recovery timers, the 24 h rest and the unconscious time of fatigue keep working. Stored data is not touched.',
+            hint: 'Switch off to run without the world clock bar, the automatic clock and the rest planner. The world time itself, the recovery timers, the 24 h rest and the unconscious time of fatigue keep working. Stored data is not touched.',
             scope: 'world',
             config: true,
             default: true,
@@ -164,14 +164,12 @@ export class DarkHeresySettings {
             default: false,
             type: Boolean,
         });
-        game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.healingFirstAidLock, {
-            name: 'First Aid: what starts the 24 hour limit',
-            hint: 'A patient can be treated with First Aid once per 24 hours. Default: only a successful treatment starts the limit. Alternative: every attempt does.',
+        // counts the long rests (GM "24 h rest" dialog): First Aid and Seal Wounds are free again for everybody after each one
+        game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.restEpoch, {
             scope: 'world',
-            config: true,
-            default: 'success',
-            type: String,
-            choices: { success: 'Only a successful treatment', attempt: 'Every attempt' },
+            config: false,
+            default: 0,
+            type: Number,
         });
         game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.autoCombat, {
             name: 'Automatic Attack Resolution',

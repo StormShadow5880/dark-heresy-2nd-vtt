@@ -114,6 +114,12 @@
                 <button type="button" class="dh-btn" data-action="firstAidSelf" data-tooltip="Treat yourself"><i class="fa-solid fa-bandage"></i><span>Treat myself</span></button>
                 <button type="button" class="dh-btn" data-action="fateHeal" data-tooltip="Spend 1 Fate Point, heal 1d5 normal damage"><i class="fa-solid fa-star"></i><span>Fate: Heal 1d5</span></button>
             </div>
+            <ul class="healing-timers healing-attempts">
+                {{#each dossier.attempts as |a|}}
+                    <li class="healing-timers__row is-{{a.state}}" data-tooltip="Tended since the last long rest: one attempt per patient"><span>{{a.label}} <small>(until the next long rest)</small></span><b>{{a.text}}</b>
+                        {{#if a.flavour}}<em class="healing-attempts__flavour">{{a.flavour}}</em>{{/if}}</li>
+                {{/each}}
+            </ul>
             {{#if dossier.timers.length}}
                 <ul class="healing-timers">
                     {{#each dossier.timers as |t|}}

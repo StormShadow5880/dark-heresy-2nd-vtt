@@ -13,7 +13,8 @@ export const STATE_FLAGS = [
     { key: 'originUnlocked', on: 'actor', label: 'Origin unlocked', resettable: true, note: 'The GM lifted the lock of home world, background and role.' },
     { key: 'favoriteSkills', on: 'actor', label: 'Favourite skills', resettable: true, note: 'The key skills of the overview.' },
     // time based
-    { key: 'healingTimers', on: 'actor', label: 'Healing timers', resettable: true, note: 'First Aid, Endurance and Invigourate limits (world time).' },
+    { key: 'healingTimers', on: 'actor', label: 'Healing timers', resettable: true, note: 'Endurance and Invigourate recovery limits (world time). Older First Aid timestamps are ignored.' },
+    { key: 'healingAttempts', on: 'actor', label: 'Healing attempts', resettable: true, note: 'First Aid and Seal Wounds: the long rest in which this character was last treated, by whom and with what result. Reset it to allow another try.' },
     { key: 'fatigueTimer', on: 'actor', label: 'Unconscious timer', resettable: true, note: 'The unconscious time of fatigue (world time). Reset it if the character is awake.' },
     // relations
     { key: 'patronId', on: 'actor', label: 'Patron', resettable: true, note: 'The assigned patron actor.' },

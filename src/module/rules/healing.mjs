@@ -132,9 +132,74 @@ export function timerRows(timers, now) {
 export const FIRST_AID_HOURS = 24;
 export const RECOVERY_HOURS = 12;
 
-/** Does a First Aid attempt start the 24 hour lock? mode 'success' (default): only a successful treatment, 'attempt': every attempt */
-export function firstAidStartsLock({ mode, success }) {
-    return mode === 'attempt' ? true : !!success;
+/* ------------------- One attempt per patient until the next long rest ------------------- */
+
+/**
+ * First Aid and Seal Wounds: ONE attempt per patient until the next long rest (the GM's "24 h rest" dialog). A world counter, the rest
+ * epoch, is raised by every long rest. The patient keeps, per kind, the epoch of its last attempt: the attempt is used up while that
+ * epoch is the current one, and it is free again as soon as the counter has moved on. Nothing is stored per character at the rest.
+ * The time of the world clock plays no part (the 12 h recovery of Endurance / Invigourate stays on the clock).
+ */
+export const ATTEMPT_KINDS = { firstAid: 'First Aid', sealWounds: 'Seal Wounds' };
+
+/** The counter after a long rest */
+export const nextRestEpoch = (epoch) => Math.max(0, Math.floor(num(epoch))) + 1;
+
+/** What is stored on the patient for one attempt */
+export function newAttempt({ epoch, success, amount = 0, healer = '', self = false, at = 0 }) {
+    return { epoch: Math.max(0, Math.floor(num(epoch))), success: !!success, amount: Math.max(0, Math.floor(num(amount))), healer: String(healer ?? ''), self: !!self, at: num(at) };
+}
+
+/** Is the attempt of this kind free? `attempt` is the stored record (or nothing), `epoch` the current rest counter. */
+export function attemptStatus(attempt, epoch) {
+    if (!attempt || typeof attempt !== 'object') return { ready: true, state: 'ready' };
+    const stored = Number(attempt.epoch);
+    if (!Number.isFinite(stored)) return { ready: true, state: 'invalid' };
+    return stored < Math.max(0, Math.floor(num(epoch))) ? { ready: true, state: 'ready' } : { ready: false, state: 'used' };
+}
+
+/**
+ * Short, slightly dark flavour text for a recorded attempt. Pure text, nothing depends on it.
+ * `attempt` is a stored record; the healer is named, or "own hands" for self-treatment.
+ */
+export function attemptFlavour(key, attempt) {
+    const who = attempt?.self ? 'their own hands' : attempt?.healer || 'an unknown hand';
+    const table = {
+        firstAid: {
+            true: `Patched up by ${who}. The worst is stanched; the rest will have to wait for real rest.`,
+            false: `${who === 'their own hands' ? 'A clumsy attempt with their own hands' : `${who} tried`}, but the bandages would not hold. The wounds stay as they are.`,
+        },
+        sealWounds: {
+            true: `Flesh knit shut by ${attempt?.self ? 'their own will' : `${who}'s will`}. The skin still tingles with the Warp, and no second touch will take until the next rest.`,
+            false: `The Warp slipped from ${attempt?.self ? 'their own' : `${who}'s`} grasp; the wounds wept on. Not until the next rest will the flesh listen again.`,
+        },
+    };
+    return table[key]?.[attempt?.success ? 'true' : 'false'] ?? '';
+}
+
+/** The rows for the sheet: both kinds, used or free. { key, label, ready, state, text, flavour } */
+export function attemptRows(attempts, epoch) {
+    return Object.entries(ATTEMPT_KINDS).map(([key, label]) => {
+        const attempt = attempts?.[key];
+        const status = attemptStatus(attempt, epoch);
+        const used = !status.ready;
+        return {
+            key,
+            label,
+            ready: status.ready,
+            state: status.state,
+            used,
+            text: used ? (attempt.success ? `tended, ${attempt.amount} healed` : 'tried, without success') : 'free',
+            flavour: used ? attemptFlavour(key, attempt) : '',
+        };
+    });
+}
+
+/** Seal Wounds: effective Psy Rating + degrees of success (the rule count, as First Aid) */
+export function sealWoundsHealing({ pr, ruleDegrees }) {
+    const rating = Math.max(0, Math.floor(num(pr)));
+    const degrees = Math.max(0, Math.floor(num(ruleDegrees)));
+    return { amount: rating + degrees, pr: rating, degrees };
 }
 
 /* ----------------------------- Biomancy ----------------------------- */
@@ -166,6 +231,8 @@ export function healingPowerKind(power) {
     const name = String(power?.name ?? '').trim().toLowerCase();
     if (name === 'endurance') return 'endurance';
     if (name === 'invigourate') return 'invigourate';
+    if (name === 'seal wounds') return 'sealWounds';
+    if (name === 'shape flesh') return 'shapeFlesh';
     return null;
 }
 

@@ -51,7 +51,8 @@ import { stepCounter } from '../../rules/counters.mjs';
 import { activatePsychicPower, deactivatePsychicEffect, isPsychicPowerActive } from '../../actions/psychic-effect-manager.mjs';
 import { prepareAwardExperience, prepareSpendExperience } from '../../prompts/experience-prompt.mjs';
 import { confirmDialog } from '../../prompts/dialog-helpers.mjs';
-import { timerRows } from '../../rules/healing.mjs';
+import { attemptRows, timerRows } from '../../rules/healing.mjs';
+import { restEpoch } from '../../actions/healing-manager.mjs';
 import { isFreeAreaClick } from '../../rules/item-description.mjs';
 import { levelToModifier } from '../../rules/relations.mjs';
 import { addContact, addFaction, buildNetworkView, removeFaction, setContactField, setFactionField } from '../../relations/sheet-actions.mjs';
@@ -217,6 +218,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             skillUi: this._skillUi,
             isGM: game.user.isGM,
             timers: timerRows(actor.getFlag(SYSTEM_ID, 'healingTimers'), game.time.worldTime),
+            attempts: attemptRows(actor.getFlag(SYSTEM_ID, 'healingAttempts'), restEpoch()),
         };
         Object.assign(context.dossier, await buildTalentsAndTraits(actor));
         await enrichPowerDescriptions(actor, context.dossier.psychic.powers);

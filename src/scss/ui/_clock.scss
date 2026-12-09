@@ -212,6 +212,25 @@ $tl: '../images/timeline';
         &.is-ready b {
             color: var(--ds-ok, #6f9a5c);
         }
+
+        &.is-used b {
+            color: var(--ds-warn, #c9923a);
+        }
+    }
+
+    // First Aid / Seal Wounds: tended since the last long rest, with a line of flavour text
+    &.healing-attempts {
+        margin-top: 0.3rem;
+
+        .healing-timers__row {
+            flex-wrap: wrap;
+        }
+
+        .healing-attempts__flavour {
+            flex-basis: 100%;
+            font-style: italic;
+            opacity: 0.8;
+        }
     }
 }
 

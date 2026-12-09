@@ -1,6 +1,6 @@
 import { isExecutor } from './gm-executor.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
-import { fatigueOrigin, fatigueState, restRecovery, timerView, unconsciousTimer, wakeUpValue } from '../rules/fatigue.mjs';
+import { fatigueOrigin, fatigueState, painFaintPlan, restRecovery, timerView, unconsciousTimer, wakeUpValue } from '../rules/fatigue.mjs';
 
 /**
  * Fatigue on the game clock: the unconscious time runs on the world time (like the healing timers), a rest takes fatigue
@@ -25,6 +25,16 @@ export async function startUnconscious(actor) {
     await actor.setFlag(SYSTEM_ID, FLAG, unconsciousTimer(game.time.worldTime, state.minutes));
 }
 
+/** Shape Flesh: the patient collapses from the pain (GM client). Fatigue goes over the limit, the unconscious timer carries the waking value. */
+export async function faintFromPain(actor) {
+    const t = actor.characteristics?.toughness;
+    const plan = painFaintPlan({ value: actor.system.fatigue.value, max: actor.system.fatigue.max, toughnessBonus: t?.bonusBeforeFatigue ?? t?.bonus });
+    await actor.update({ 'system.fatigue.value': plan.fatigue });
+    await actor.setFlag(SYSTEM_ID, FLAG, { ...unconsciousTimer(game.time.worldTime, plan.minutes), wakeTo: plan.wakeTo });
+    await say(actor, `<p><strong>${esc(actor.name)}</strong> collapses from the pain of the new flesh. Unconscious for ${plan.minutes} minute${plan.minutes === 1 ? '' : 's'}; on waking, fatigue will be ${plan.wakeTo}.</p>`);
+    return plan;
+}
+
 /** The fatigue is back at or below the limit (by hand, by healing): no unconscious timer any more */
 export async function clearTimer(actor) {
     if (timerOf(actor)) await actor.unsetFlag(SYSTEM_ID, FLAG);
@@ -33,7 +43,11 @@ export async function clearTimer(actor) {
 /** Wakes the character up: fatigue drops by the Toughness Bonus (at most one level below the limit) */
 export async function wakeUp(actor, { automatic = false } = {}) {
     const t = actor.characteristics.toughness;
-    const after = wakeUpValue({ value: actor.system.fatigue.value, max: actor.system.fatigue.max, toughnessBonus: t.bonusBeforeFatigue ?? t.bonus, ignoredLevels: fatigueOrigin(actor.system.bio).ignoredLevels });
+    // a collapse from the pain of Shape Flesh keeps its own value for the waking up (Fatigue Threshold - Toughness Bonus)
+    const wakeTo = Number(timerOf(actor)?.wakeTo);
+    const after = Number.isFinite(wakeTo)
+        ? wakeTo
+        : wakeUpValue({ value: actor.system.fatigue.value, max: actor.system.fatigue.max, toughnessBonus: t.bonusBeforeFatigue ?? t.bonus, ignoredLevels: fatigueOrigin(actor.system.bio).ignoredLevels });
     await actor.update({ 'system.fatigue.value': after });
     await clearTimer(actor);
     await say(actor, `<p><strong>${esc(actor.name)}</strong> wakes up${automatic ? ' (the unconscious time is over)' : ''}. Fatigue is now ${after}.</p>`);

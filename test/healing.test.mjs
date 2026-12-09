@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-    computeFatigueRemoval, computeHealing, enduranceHealing, enduranceRadius, enduranceTargets, firstAidHealing, firstAidModifiers, firstAidStartsLock,
+    computeFatigueRemoval, computeHealing, enduranceHealing, enduranceRadius, enduranceTargets, firstAidHealing, firstAidModifiers,
+    ATTEMPT_KINDS, attemptFlavour, attemptRows, attemptStatus, newAttempt, nextRestEpoch, sealWoundsHealing,
     healingPowerKind, injuryState, invigourateBudget, timerStatus, validateInvigourate,
 } from '../src/module/rules/healing.mjs';
 import { applyHits } from '../src/module/rules/combat-resolution.mjs';
@@ -74,9 +75,6 @@ test('24 hour lock: world time, boundaries and the GM setting', () => {
     const s = timerStatus({ lastTime: 0, now: 22 * H + 30 * 60, hours: 24 });
     assert.equal(s.text, '1 h 30 min');
     assert.equal(timerStatus({ lastTime: 100, now: 100, hours: 12 }).ready, false);
-    assert.equal(firstAidStartsLock({ mode: 'success', success: false }), false);
-    assert.equal(firstAidStartsLock({ mode: 'success', success: true }), true);
-    assert.equal(firstAidStartsLock({ mode: 'attempt', success: false }), true);
 });
 
 test('Endurance: half the effective psy rating rounded up, 3 m per psy rating, up to PR allies', () => {
@@ -182,4 +180,48 @@ test('timers: missing, invalid and set-back clock are shown, never silently rele
     assert.equal(rows[0].state, 'rewound');
     assert.deepEqual(stored, { firstAid: 100000 }); // nothing is written
     assert.deepEqual(timerRows({}, 0), []);
+});
+
+test('one attempt per patient until the next long rest: the rest counter frees it, the clock does not', () => {
+    // nothing stored: free
+    assert.equal(attemptStatus(undefined, 0).ready, true);
+    // tried in rest epoch 0: used up while the counter is still 0, free once a long rest has raised it
+    const attempt = newAttempt({ epoch: 0, success: false, healer: 'Mara' });
+    assert.equal(attemptStatus(attempt, 0).ready, false);
+    assert.equal(attemptStatus(attempt, 0).state, 'used');
+    assert.equal(attemptStatus(attempt, nextRestEpoch(0)).ready, true);
+    // a failed attempt counts as well
+    assert.equal(attempt.success, false);
+    // an unreadable record is ignored, not a lock
+    assert.equal(attemptStatus({ epoch: 'x' }, 3).ready, true);
+    assert.equal(nextRestEpoch(undefined), 1);
+    assert.equal(nextRestEpoch(4), 5);
+});
+
+test('attempt rows: both kinds, used ones with a line of flavour text and the healer', () => {
+    const attempts = { firstAid: newAttempt({ epoch: 2, success: true, amount: 5, healer: 'Mara' }), sealWounds: newAttempt({ epoch: 1, success: true, amount: 4, healer: 'Ines' }) };
+    const rows = attemptRows(attempts, 2);
+    assert.deepEqual(rows.map((r) => r.key), Object.keys(ATTEMPT_KINDS));
+    const aid = rows.find((r) => r.key === 'firstAid');
+    assert.equal(aid.used, true);
+    assert.match(aid.text, /5 healed/);
+    assert.match(aid.flavour, /Mara/);
+    // Seal Wounds was used in the epoch before: free again
+    const seal = rows.find((r) => r.key === 'sealWounds');
+    assert.equal(seal.ready, true);
+    assert.equal(seal.flavour, '');
+    // failed and self-treated
+    assert.match(attemptFlavour('firstAid', newAttempt({ epoch: 0, success: false, healer: 'Mara', self: true })), /own hands/);
+    assert.match(attemptFlavour('sealWounds', newAttempt({ epoch: 0, success: true, healer: 'Ines' })), /Ines/);
+    assert.equal(attemptRows(undefined, 0).every((r) => r.ready), true);
+});
+
+test('Seal Wounds: effective psy rating + rule degrees, critical damage first, then wounds', () => {
+    assert.equal(sealWoundsHealing({ pr: 4, ruleDegrees: 3 }).amount, 7);
+    assert.equal(sealWoundsHealing({ pr: 3, ruleDegrees: 0 }).amount, 3);
+    const r = computeHealing({ value: 5, max: 12, critical: 3 }, 7, { allowCritical: true });
+    assert.equal(r.healedCritical, 3);
+    assert.equal(r.healedWounds, 4);
+    assert.equal(healingPowerKind({ name: 'Seal Wounds' }), 'sealWounds');
+    assert.equal(healingPowerKind({ name: 'Shape Flesh' }), 'shapeFlesh');
 });

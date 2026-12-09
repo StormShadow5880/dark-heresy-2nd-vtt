@@ -7,6 +7,7 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 ## [1.9.0] – Unreleased
 
 - Psychic powers: new Biomancy power **Seal Wounds** (child of Shape Flesh); **Shape Flesh** can restore a lost body part (Toughness test, unconscious on failure). Review template: `docs/psychic-powers-seal-wounds-shape-flesh.md`.
+- First Aid and Seal Wounds: **one attempt per patient until the next long rest** (counter raised by the "24 h rest" dialog) instead of a 24 h clock limit; the character sheet shows who was tended, with a line of flavour text. Seal Wounds heals PR + degrees (critical first) and stops Blood Loss; a failed Shape Flesh body-part restoration knocks the patient out (waking fatigue = Fatigue Threshold − Toughness Bonus). The setting *First Aid: what starts the 24 hour limit* is removed. See `docs/healing.md`.
 
 - Critical effects with conditions: every critical table entry has a stable id (`energy.arm.5`); entries that name Fatigue, Stunned rounds or Blood Loss unconditionally get a button "Apply effects" with a preview (condition, duration, full entry text). Dice in the entry are entered by hand, nothing else is automated, nothing is applied twice (GM executor, markers per consequence). See `docs/critical-effects.md`.
 

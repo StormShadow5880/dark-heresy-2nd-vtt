@@ -30,6 +30,7 @@
                 <p class="dh-detail-line">{{#if e.criticalLine}}{{e.criticalLine}}{{/if}}{{#if e.woundsLine}}{{#if e.criticalLine}} + {{/if}}{{e.woundsLine}}{{/if}}{{#if e.after}} · {{e.after}}{{/if}}</p>
                 {{#if e.stateLine}}<p class="dh-detail-line"><small>{{e.stateLine}}</small></p>{{/if}}
                 {{#if e.wastedLine}}<p class="dh-note">{{e.wastedLine}}.</p>{{/if}}
+                {{#if e.result.bleedingStopped}}<p class="dh-detail-line"><small>Blood Loss stopped.</small></p>{{/if}}
                 {{#if e.result.pinning}}<p class="dh-detail-line"><small>Pinning overcome.</small></p>{{/if}}
             {{else}}
                 <p class="dh-note">{{e.reason}}</p>

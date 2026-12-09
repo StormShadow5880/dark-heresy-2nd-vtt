@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyFatigue, fatigueMax, bonusOf } from '../src/module/rules/fatigue.mjs';
+import { applyFatigue, fatigueMax, bonusOf, painFaintPlan } from '../src/module/rules/fatigue.mjs';
 
 const chars = () => ({
     toughness: { total: 40, unnatural: 0, bonus: 4 },
@@ -172,4 +172,13 @@ test('the combination: Kalto and Outcast together', () => {
     assert.equal(limit, 9);
     assert.equal(fatigueState({ value: 9, max: limit, toughnessBonus: 4, ignoredLevels: o.ignoredLevels }).level, 'tired', 'stored 9 = effect 8, limit 9');
     assert.equal(fatigueState({ value: 11, max: limit, toughnessBonus: 4, ignoredLevels: o.ignoredLevels }).level, 'unconscious');
+});
+
+test('Shape Flesh pain faint: over the limit, 10 - Toughness Bonus minutes, wakes with Fatigue Threshold - Toughness Bonus', () => {
+    const plan = painFaintPlan({ value: 2, max: 9, toughnessBonus: 4 });
+    assert.deepEqual(plan, { fatigue: 10, minutes: 6, wakeTo: 5 });
+    // already above the limit: not lowered
+    assert.equal(painFaintPlan({ value: 12, max: 9, toughnessBonus: 4 }).fatigue, 12);
+    // never below 0
+    assert.equal(painFaintPlan({ value: 0, max: 3, toughnessBonus: 5 }).wakeTo, 0);
 });

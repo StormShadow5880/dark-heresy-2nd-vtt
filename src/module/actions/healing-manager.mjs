@@ -7,15 +7,18 @@
  *   Fate: Heal 1d5      the GM client spends the point, rolls 1d5, heals normal damage only
  *   Endurance           after a successful manifestation: allies within 3 m x PR -> card
  *   Invigourate         after a successful manifestation: fatigue levels for allies within 1 m -> card
- *   24 h rest           GM dialog (finishRest)
+ *   Seal Wounds         after a successful manifestation: touch, critical damage first, Blood Loss stops -> card
+ *   Shape Flesh         after a successful manifestation: optional restoring of a body part (Toughness test, pain faint)
+ *   24 h rest           GM dialog (finishRest); it is the long rest that frees First Aid / Seal Wounds again
  *
  * The rules (amounts, order, states, timers) are pure functions in rules/healing.mjs. docs/healing.md lists the readings.
  */
 import { isExecutor } from './gm-executor.mjs';
+import { conditionsOf } from '../combat/condition-list.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { healingLines, playFloatingNumbers } from '../vfx/vfx.mjs';
 import {
-    FIRST_AID_HOURS,
+    ATTEMPT_KINDS,
     HARDY_NOTE,
     HOURS,
     INVIGOURATE_RADIUS,
@@ -29,11 +32,14 @@ import {
     firstAidHealing,
     firstAidModifiers,
     firstAidRangeProblem,
-    firstAidStartsLock,
+    attemptStatus,
     healingCardView,
     healingPowerKind,
     injuryState,
     invigourateBudget,
+    newAttempt,
+    nextRestEpoch,
+    sealWoundsHealing,
     timerStatus,
     validateInvigourate,
 } from '../rules/healing.mjs';
@@ -47,15 +53,6 @@ const esc = (s) => foundry.utils.escapeHTML(String(s ?? ''));
 /* -------------------------------------------------------------------------- */
 /*  Settings and helpers                                                      */
 /* -------------------------------------------------------------------------- */
-
-/** 'success' (default): only a successful First Aid starts the 24 h lock. 'attempt': every attempt does. */
-export const firstAidLockMode = () => {
-    try {
-        return game.settings.get(SYSTEM_ID, 'healing-firstaid-lock') === 'attempt' ? 'attempt' : 'success';
-    } catch {
-        return 'success';
-    }
-};
 
 const worldTime = () => Number(game.time?.worldTime ?? 0);
 const actorOf = async (uuid) => {
@@ -82,29 +79,42 @@ async function startTimer(actor, key) {
     await actor.setFlag(SYSTEM_ID, 'healingTimers', { ...timersOf(actor), [key]: worldTime() });
 }
 
-const MISSING_TIME = 'The world time does not seem to advance (it is 0): the 24 h / 12 h limits cannot be checked reliably. A GM has to confirm.';
+/* ---------------- one attempt per patient until the next long rest ---------------- */
 
-/**
- * Is the timer free? If it runs, only the GM can override it (dialog). Returns true if the action may go on.
- * "worldTime 0" counts as not reliable, the GM is asked.
- */
-async function timerAllows(actor, key, hours, what) {
-    const status = timerOf(actor, key, hours);
-    const unreliable = worldTime() === 0 && timersOf(actor)[key] !== undefined;
-    // an unreadable stored time is not a lock: it is shown and the action goes on
-    if (status.state === 'invalid') {
-        ui.notifications.warn(`${actor.name}: the record of ${what} is unreadable and is ignored.`);
-        return true;
+/** The long rest counter (world setting, raised by the GM's "24 h rest" dialog) */
+export const restEpoch = () => {
+    try {
+        return Math.max(0, Math.floor(Number(game.settings.get(SYSTEM_ID, 'rest-epoch')) || 0));
+    } catch {
+        return 0;
     }
-    if (status.ready && !unreliable) return true;
+};
+export const attemptsOf = (actor) => actor.getFlag(SYSTEM_ID, 'healingAttempts') ?? {};
+
+/** Notes the attempt on the patient (GM client) */
+async function storeAttempt(actor, key, data) {
+    if (!ATTEMPT_KINDS[key]) return;
+    await actor.setFlag(SYSTEM_ID, 'healingAttempts', { ...attemptsOf(actor), [key]: newAttempt({ epoch: restEpoch(), at: worldTime(), ...data }) });
+}
+
+/** Any client: the attempt is noted on the patient (by the GM client, through the socket if this is a player) */
+export async function recordAttempt(patient, key, data) {
+    if (game.user.isGM) return storeAttempt(patient, key, data);
+    game.socket.emit(SOCKET, { type: 'attempt', uuid: patient.uuid, key, data, userId: game.user.id });
+}
+
+/** Is the attempt free? If not, only the GM can lift it (dialog). Returns true if the treatment may go on. */
+async function attemptAllows(actor, key) {
+    const what = ATTEMPT_KINDS[key];
+    if (attemptStatus(attemptsOf(actor)[key], restEpoch()).ready) return true;
     if (!game.user.isGM) {
-        ui.notifications.warn(`${actor.name}: ${what} has to wait (${status.text} left). The GM can lift this.`);
+        ui.notifications.warn(`${actor.name} has already been tended with ${what} since the last long rest. The GM can lift this.`);
         return false;
     }
     return DialogV2.confirm({
         classes: ['dh-ui', 'dh-dialog'],
-        window: { title: 'Time limit' },
-        content: `<p>${esc(actor.name)}: ${esc(what)} is still locked${status.ready ? '' : ` (${esc(status.text)})`}.${unreliable ? ` ${esc(MISSING_TIME)}` : ''}</p><p>Do it anyway?</p>`,
+        window: { title: 'One attempt per rest' },
+        content: `<p>${esc(actor.name)} has already been tended with ${esc(what)} since the last long rest.</p><p>Do it anyway?</p>`,
         rejectClose: false,
         modal: false,
     }).then((r) => r === true);
@@ -221,13 +231,14 @@ async function resolveCard(messageId, userId) {
             const after = actorInjury(actor);
             entry.result = { ...r, max: w.max, stateBefore: before.state, stateAfter: after.state, pinning: !!op.pinning };
         }
+        if (op.stopBleeding) {
+            const bleeding = conditionsOf(actor).filter((c) => c.id === 'bleeding');
+            if (bleeding.length) await actor.deleteEmbeddedDocuments('ActiveEffect', bleeding.map((c) => c.effectId));
+            entry.result = { ...entry.result, bleedingStopped: bleeding.length > 0 };
+        }
         if (op.timer) await startTimer(actor, op.timer.key);
         entry.state = 'done';
         playFloatingNumbers(entry.uuid, healingLines(entry.result)).catch(() => {});
-    }
-    if (card.lockKey) {
-        const patient = card.entries[0] && (await actorOf(card.entries[0].uuid));
-        if (patient && card.entries[0].state !== 'skipped') await startTimer(patient, card.lockKey);
     }
     card.state = card.entries.some((e) => e.state === 'done') || !card.entries.length ? 'done' : 'rejected';
     if (card.state === 'rejected') card.reason = card.entries.map((e) => e.reason).filter(Boolean).join(' ');
@@ -297,7 +308,7 @@ export async function startFirstAid(healer, { self = false } = {}) {
 
     const injury = actorInjury(patient);
     if (injury.state === 'none') return ui.notifications.info(`${patient.name} is unharmed.`);
-    if (!(await timerAllows(patient, 'firstAid', FIRST_AID_HOURS, 'First Aid'))) return;
+    if (!(await attemptAllows(patient, 'firstAid'))) return;
 
     const mods = firstAidModifiers(injury);
     const base = Number(medicae.current ?? 0);
@@ -328,11 +339,10 @@ export async function startFirstAid(healer, { self = false } = {}) {
         ruleDegrees: check.ruleDos,
         modifiers: [{ name: 'Challenging', value: 0 }, ...mods.parts, ...(extra ? [{ name: 'Other', value: extra }] : [])],
     };
-    const lock = firstAidStartsLock({ mode: firstAidLockMode(), success: check.success });
     const info = [`${STATE_LABELS[injury.state]}${injury.critical ? ` (${injury.critical} critical)` : ''} before treatment.`];
     if (check.success) info.push(`The wounds close: ${amount} healed, the worst first.`);
     else info.push('The treatment fails. The wounds stay open.');
-    info.push(lock ? `The patient cannot be treated again for ${FIRST_AID_HOURS} hours.` : `No lock: only a successful treatment starts the ${FIRST_AID_HOURS} h limit.`);
+    info.push('One attempt per patient until the next long rest: First Aid cannot be tried on this patient again before then.');
     info.push(HARDY_NOTE);
     await createAndApply({
         kind: 'firstAid',
@@ -342,13 +352,11 @@ export async function startFirstAid(healer, { self = false } = {}) {
         subtitle: `Patient: ${patient.name}`,
         roll,
         info,
-        lockKey: lock ? 'firstAid' : null,
         entries: check.success && amount > 0 ? [{ uuid: patient.uuid, name: patient.name, op: { type: 'heal', amount, allowCritical: true } }] : [],
         state: check.success && amount > 0 ? 'pending' : 'done',
     });
-    // a failed attempt in 'attempt' mode (no entry) still starts the lock
-    if (lock && !(check.success && amount > 0) && game.user.isGM) await startTimer(patient, 'firstAid');
-    else if (lock && !(check.success && amount > 0)) game.socket.emit(SOCKET, { type: 'lock', uuid: patient.uuid, key: 'firstAid', userId: game.user.id });
+    // every attempt counts, whether it worked or not
+    await recordAttempt(patient, 'firstAid', { success: check.success, amount, healer: healer.name, self: patient === healer });
 }
 
 /* -------------------------------------------------------------------------- */
@@ -391,11 +399,145 @@ const tokenOf = (actor) => actor?.token?.object ?? actor?.getActiveTokens?.()[0]
 export async function requestHealingPower(actionData) {
     const rd = actionData.rollData;
     const kind = healingPowerKind(rd?.power);
-    if (!kind || !rd?.success) return false;
+    if (!kind) return false;
     const psyker = rd.sourceActor;
+    // the effective Psy Rating: the rating put into this manifestation
     const pr = Math.max(0, Math.floor(Number(rd.pr ?? 0)));
-    if (!psyker || pr < 1) return false;
-    return kind === 'endurance' ? enduranceCard(psyker, pr) : invigourateCard(psyker, pr);
+    if (!psyker) return false;
+    if (!rd.success) {
+        // a failed Seal Wounds on a chosen target still uses up that target's attempt
+        if (kind === 'sealWounds' && rd.targetActor?.system?.wounds && rd.targetActor !== psyker) {
+            await recordAttempt(rd.targetActor, 'sealWounds', { success: false, healer: psyker.name });
+        }
+        return false;
+    }
+    if (pr < 1) return false;
+    if (kind === 'endurance') return enduranceCard(psyker, pr);
+    if (kind === 'invigourate') return invigourateCard(psyker, pr);
+    if (kind === 'sealWounds') return sealWoundsCard(psyker, pr, rd);
+    return shapeFleshRestore(psyker);
+}
+
+/** Who is treated: the targeted token or the psyker (a choice if both are possible). Returns an actor or null. */
+async function choosePatient(psyker, what) {
+    const { actor: targeted, error } = targetedActor();
+    if (error) return null;
+    if (!targeted || targeted === psyker) return psyker;
+    const choice = await DialogV2.wait({
+        classes: ['dh-ui', 'dh-dialog'],
+        window: { title: what },
+        content: `<p>Whom does ${esc(psyker.name)} touch?</p>`,
+        buttons: [
+            { action: 'target', label: targeted.name, default: true },
+            { action: 'self', label: 'Myself' },
+        ],
+        rejectClose: false,
+        modal: false,
+    }).catch(() => null);
+    if (choice === 'target') return targeted;
+    if (choice === 'self') return psyker;
+    return null;
+}
+
+/** Touch range: in an active combat the patient must be within 1.5 m (as First Aid); outside of combat there is no limit */
+function touchProblem(psyker, patient) {
+    if (patient === psyker || !game.combat?.started) return null;
+    const a = tokenOf(psyker);
+    const b = tokenOf(patient);
+    const distance = a && b && canvas?.grid ? canvas.grid.measurePath([a.center, b.center]).distance : NaN;
+    return firstAidRangeProblem({ inCombat: true, self: false, distance, patientName: patient.name });
+}
+
+/**
+ * Seal Wounds: the effective Psy Rating + degrees of success heal critical damage first, then wounds; Blood Loss stops. Maiming injuries and
+ * lost body parts are not touched. One attempt per patient until the next long rest; no fatigue.
+ */
+async function sealWoundsCard(psyker, pr, rd) {
+    const patient = await choosePatient(psyker, 'Seal Wounds');
+    if (!patient) return true;
+    if (!patient.system?.wounds) {
+        ui.notifications.warn(`${patient.name} cannot be treated.`);
+        return true;
+    }
+    const problem = touchProblem(psyker, patient);
+    if (problem) {
+        ui.notifications.warn(`${problem} The Warp finds no way to the wounds.`);
+        return true;
+    }
+    const injury = actorInjury(patient);
+    const bleeding = conditionsOf(patient).some((c) => c.id === 'bleeding');
+    if (injury.state === 'none' && !bleeding) {
+        ui.notifications.info(`${patient.name} is unharmed.`);
+        return true;
+    }
+    if (!(await attemptAllows(patient, 'sealWounds'))) return true;
+    const { amount, degrees } = sealWoundsHealing({ pr, ruleDegrees: rd.ruleDos });
+    await createAndApply({
+        kind: 'sealWounds',
+        title: 'Seal Wounds',
+        healerName: psyker.name,
+        healerUuid: psyker.uuid,
+        subtitle: `Patient: ${patient.name} · Psy Rating ${pr}`,
+        info: [
+            `${amount} healed (Psy Rating ${pr} + ${degrees} degree${degrees === 1 ? '' : 's'} of success), critical damage first. Blood Loss stops.`,
+            'Maiming injuries and lost body parts are not touched. No fatigue.',
+            'One attempt per patient until the next long rest.',
+        ],
+        entries: [{ uuid: patient.uuid, name: patient.name, op: { type: 'heal', amount, allowCritical: true, stopBleeding: true } }],
+    });
+    await recordAttempt(patient, 'sealWounds', { success: true, amount, healer: psyker.name, self: patient === psyker });
+    return true;
+}
+
+/**
+ * Shape Flesh: after a successful manifestation the psyker may use it to regrow a lost body part. The patient must pass a Toughness
+ * test (+0); on a failure the pain knocks him out, the body part is restored all the same. Waking up works as after exhaustion;
+ * afterwards the fatigue is the Fatigue Threshold minus the Toughness Bonus. The body part itself is for the GM to note (no data model).
+ */
+async function shapeFleshRestore(psyker) {
+    const restore = await DialogV2.confirm({
+        classes: ['dh-ui', 'dh-dialog'],
+        window: { title: 'Shape Flesh' },
+        content: '<p>Restore a <b>lost body part</b>?</p><p class="notes">The patient must pass a Toughness test (+0). If he fails, the pain knocks him unconscious, but the body part returns all the same. No: the power only reshapes appearance.</p>',
+        yes: { label: 'Restore a body part' },
+        no: { label: 'Appearance only' },
+        rejectClose: false,
+        modal: false,
+    });
+    if (restore !== true) return true;
+    const patient = await choosePatient(psyker, 'Shape Flesh');
+    if (!patient) return true;
+    if (!patient.system?.fatigue || !patient.rollCharacteristicCheck) {
+        ui.notifications.warn(`${patient.name} cannot be treated this way.`);
+        return true;
+    }
+    const problem = touchProblem(psyker, patient);
+    if (problem) {
+        ui.notifications.warn(`${problem} The flesh cannot be reached.`);
+        return true;
+    }
+    const check = await patient.rollCharacteristicCheck('toughness');
+    const passed = !!check?.success;
+    await createHealingCard({
+        kind: 'shapeFlesh',
+        title: 'Shape Flesh: body part restored',
+        healerName: psyker.name,
+        healerUuid: psyker.uuid,
+        subtitle: `Patient: ${patient.name}`,
+        info: [
+            `Toughness test (+0): ${check?.roll?.total ?? '?'} vs ${check?.target ?? '?'} – ${passed ? 'passed. The new flesh settles without a sound.' : 'failed. The pain is too much: the patient collapses, but the body part is restored all the same.'}`,
+            ...(passed ? [] : ['Waking up works as after exhaustion; afterwards the fatigue is the Fatigue Threshold minus the Toughness Bonus.']),
+            'The GM notes which body part is back (the character sheet keeps no limb data).',
+        ],
+        entries: [],
+        state: passed ? 'done' : 'rejected',
+        reason: passed ? '' : `${patient.name} loses consciousness.`,
+    });
+    if (!passed) {
+        if (game.user.isGM) await (await import('./fatigue-manager.mjs')).faintFromPain(patient);
+        else game.socket.emit(SOCKET, { type: 'pain-faint', uuid: patient.uuid, userId: game.user.id });
+    }
+    return true;
 }
 
 async function pickAllies({ psyker, pr, count, radius, title }) {
@@ -519,8 +661,21 @@ async function invigourateCard(psyker, pr) {
  */
 export async function finishRest() {
     if (!game.user.isGM) return ui.notifications.warn('Only the GM calls the end of a rest.');
-    const actors = game.actors.filter((a) => a.type === 'acolyte' && a.system.wounds && (a.system.wounds.max - a.system.wounds.value > 0 || a.system.wounds.critical > 0 || a.system.fatigue?.value > 0));
-    if (!actors.length) return ui.notifications.info('Everyone is hale and rested. For now.');
+    const epoch = restEpoch();
+    const tended = (a) => Object.values(attemptsOf(a)).some((att) => !attemptStatus(att, epoch).ready);
+    const actors = game.actors.filter((a) => a.type === 'acolyte' && a.system.wounds && (a.system.wounds.max - a.system.wounds.value > 0 || a.system.wounds.critical > 0 || a.system.fatigue?.value > 0 || tended(a)));
+    if (!actors.length) {
+        const ok = await DialogV2.confirm({
+            classes: ['dh-ui', 'dh-dialog'],
+            window: { title: 'Long rest' },
+            content: '<p>Everyone is hale and rested.</p><p>Count it as a long rest anyway? First Aid and Seal Wounds can then be tried on everybody again.</p>',
+            rejectClose: false,
+            modal: false,
+        });
+        if (ok !== true) return;
+        await game.settings.set(SYSTEM_ID, 'rest-epoch', nextRestEpoch(epoch));
+        return ui.notifications.info('A long rest is counted: First Aid and Seal Wounds are free again.');
+    }
     const rows = actors
         .map((a) => {
             const inj = actorInjury(a);
@@ -539,7 +694,8 @@ export async function finishRest() {
         content: `<p>Who lay down to rest for a full day? Without true rest nothing heals; with it, all fatigue is gone.</p>
             <table class="wtable wtable--full"><thead><tr><th></th><th>Character</th><th>Rest</th><th>Natural healing</th><th>Extended Care</th><th>Critical</th></tr></thead><tbody>${rows}</tbody></table>
             <p class="notes">The GM enters how much each body mends: the system does not decide that. ${esc(HARDY_NOTE)}</p>
-            <div class="form-group"><label><input type="checkbox" name="reset" /> also reset the First Aid / power timers of the chosen characters</label></div>`,
+            <p class="notes"><b>Long rest:</b> if anyone rests (full or bed rest), this counts as a long rest for the whole group: First Aid and Seal Wounds can be tried on everybody again.</p>
+            <div class="form-group"><label><input type="checkbox" name="reset" /> also reset the Endurance / Invigourate recovery of the chosen characters</label></div>`,
         ok: { label: 'Finish the rest', callback: (ev, button) => new foundry.applications.ux.FormDataExtended(button.form).object },
         rejectClose: false,
         modal: false,
@@ -547,6 +703,11 @@ export async function finishRest() {
     if (!data) return;
     const entries = [];
     const info = [];
+    const longRest = actors.some((a) => data[`on-${a.id}`] && data[`rest-${a.id}`] !== 'none');
+    if (longRest) {
+        await game.settings.set(SYSTEM_ID, 'rest-epoch', nextRestEpoch(epoch));
+        info.push('A long rest is over: First Aid and Seal Wounds can be tried on everybody again.');
+    }
     for (const a of actors) {
         if (!data[`on-${a.id}`]) continue;
         const rest = data[`rest-${a.id}`];
@@ -582,11 +743,16 @@ export async function finishRest() {
     });
 }
 
-/** Socket: lock for an attempt without a card entry (GM client) */
+/** Socket: a player's treatment is noted on the patient / a Shape Flesh collapse is carried out (GM client) */
 export function registerHealingLockSocket() {
     game.socket.on(SOCKET, async (data) => {
-        if (data?.type !== 'lock' || !isExecutor()) return;
-        const actor = await actorOf(data.uuid);
-        if (actor && ['firstAid'].includes(data.key)) await startTimer(actor, data.key);
+        if (!isExecutor()) return;
+        if (data?.type === 'attempt') {
+            const actor = await actorOf(data.uuid);
+            if (actor) await storeAttempt(actor, data.key, data.data ?? {});
+        } else if (data?.type === 'pain-faint') {
+            const actor = await actorOf(data.uuid);
+            if (actor?.system?.fatigue) await (await import('./fatigue-manager.mjs')).faintFromPain(actor);
+        }
     });
 }
