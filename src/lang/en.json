@@ -444,6 +444,9 @@
       "DoneStunned": "{name}: Stunned for {n} round(s) from the critical hit.",
       "DoneBleeding": "{name}: Bleeding from the critical hit.",
       "AlreadyBleeding": "{name} is already Bleeding (Bleeding does not stack)."
+    },
+    "Hud": {
+      "NotYourTurn": "It is not this character's turn."
     }
   }
 }

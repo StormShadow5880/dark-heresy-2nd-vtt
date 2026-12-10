@@ -46,6 +46,7 @@ import { registerTransfers } from './actions/transfers.mjs';
 import { registerConditions, stampConditionIds } from './combat/conditions.mjs';
 import { migrateItemPrices } from './item-prices-migration.mjs';
 import { DHTourMain } from './tours/main-tour.mjs';
+import { hudApi } from './api/hud-api.mjs';
 
 import * as documents from './documents/_module.mjs'
 
@@ -125,6 +126,8 @@ Enable Debug with: game.dh.debug = true
             /** Highborn-aware Influence loss: game.dh.loseInfluence(actor, 3, { source: 'rule', reason: '...' }) */
             loseInfluence: applyInfluenceLoss,
             removeInsanity: requestInsanityRemoval,
+            /** Interface for the add-on module Argon - Combat HUD (DARK-HERESY-2ND) */
+            hud: hudApi,
         };
 
         //CONFIG.debug.hooks = true;
