@@ -80,6 +80,9 @@
                                 <button type="button" class="icon-btn item-edit" data-item-id="{{item.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Edit'}}"><i class="fa-solid fa-pen"></i></button>
                                 <button type="button" class="icon-btn item-delete" data-item-id="{{item.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Delete'}}"><i class="fa-solid fa-trash"></i></button>
                             </div>
+                            {{#if item.specials.length}}
+                                <ul class="gear-fluff">{{#each item.specials as |sp|}}{{#if sp.fluff}}<li><strong>{{sp.text}}</strong> {{sp.fluff}}</li>{{/if}}{{/each}}</ul>
+                            {{/if}}
                             {{#if item.mods.length}}
                                 <div class="gear-mods" data-tooltip="{{localize 'DH2.Sheet.Gear.WeaponModificationsOpenTheWeapon'}}"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>{{#each item.mods as |m|}}<span class="gear-mod {{#if m.on}}is-on{{/if}}" data-tooltip="{{#if m.on}}{{localize 'DH2.Sheet.Gear.Installed'}}{{else}}{{localize 'DH2.Sheet.Gear.NotInstalled'}}{{/if}}">{{m.name}}</span>{{/each}}</div>
                             {{/if}}
