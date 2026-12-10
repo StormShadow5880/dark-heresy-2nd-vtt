@@ -37,6 +37,68 @@ $tl: '../images/timeline';
     }
 }
 
+// the smallest form: a thin one-line capsule with date and time and nothing else. No frame artwork, no icon; reduce / hide appear only while
+// the pointer is on it. It is meant to cost as little of the screen as possible (about 120 x 20 px).
+body .dh-clock-dock.is-mini {
+    gap: 0;
+    opacity: 0.85;
+
+    &:hover,
+    &:focus-within {
+        opacity: 1;
+    }
+
+    .dh-clock {
+        --bar-h: 20px;
+        height: 20px;
+        gap: 0.3rem;
+        padding: 0 9px;
+        background: #1d0a0c;
+        border: 1px solid #c9a15b;
+        border-radius: 10px;
+        filter: none;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+
+        &::before,
+        .dh-clock__chrono {
+            display: none;
+        }
+
+        .dh-clock__date,
+        .dh-clock__time {
+            font-size: 0.68rem;
+            letter-spacing: 0.02em;
+        }
+
+        .dh-clock__star {
+            font-size: 0.5rem;
+        }
+
+        .dh-clock__live {
+            width: 0.4rem;
+            height: 0.4rem;
+            box-shadow: 0 0 4px #6fd05c;
+        }
+
+        .dh-clock__tools {
+            display: none;
+            margin-left: 0.1rem;
+
+            button {
+                width: 14px;
+                height: 14px;
+                line-height: 12px;
+                font-size: 0.5rem;
+            }
+        }
+
+        &:hover .dh-clock__tools,
+        &:focus-within .dh-clock__tools {
+            display: flex;
+        }
+    }
+}
+
 .dh-clock {
     --bar-h: 56px; // the frame is drawn at this height (its proportions are kept); the text field of the frame is 42 % of it
     position: relative;

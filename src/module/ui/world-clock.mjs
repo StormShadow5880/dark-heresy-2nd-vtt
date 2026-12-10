@@ -265,6 +265,7 @@ export function renderClock() {
     lastStructure = structureKey(parts);
     const el = clockElement();
     const gm = game.user.isGM;
+    el.title = isCompact() ? 'Double click: open the whole clock. Drag to move.' : 'Double click: reduce to date and time. Drag to move.';
     el.innerHTML = `
         <span class="dh-clock__chrono" aria-hidden="true"></span>
         <span class="dh-clock__date">${esc(parts.date)}</span>
