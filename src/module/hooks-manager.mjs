@@ -46,6 +46,7 @@ import { registerTransfers } from './actions/transfers.mjs';
 import { registerConditions, stampConditionIds } from './combat/conditions.mjs';
 import { migrateItemPrices } from './item-prices-migration.mjs';
 import { DHTourMain } from './tours/main-tour.mjs';
+import { registerArgon } from './argon/argon-init.mjs';
 
 import * as documents from './documents/_module.mjs'
 
@@ -74,6 +75,7 @@ export class HooksManager {
     static registerHooks() {
         console.log('Dark Heresy 2nd Edition | Registering system hooks');
 
+        registerArgon();
         Hooks.once('init', HooksManager.init);
         Hooks.on('ready', HooksManager.ready);
         Hooks.on('hotbarDrop', HooksManager.hotbarDrop);
