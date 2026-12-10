@@ -203,6 +203,8 @@
       "SpendTitle": "Solar ausgeben",
       "GiveTitle": "Solar geben",
       "NoRecipient": "Es gibt niemanden, dem man etwas geben kann.",
+      "Account": "Konto",
+      "Close": "Schließen",
       "Panel": "Solar",
       "Earn": "Einnehmen",
       "Spend": "Ausgeben",

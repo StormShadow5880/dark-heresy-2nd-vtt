@@ -17,16 +17,8 @@
         {{#if dossier.gear.solar.show}}
         <section class="solar" aria-label="{{localize 'DH2.Solar.Panel'}}">
             <h3 class="subtitle">{{localize 'DH2.Solar.Panel'}}: <strong>{{dossier.gear.solar.balance}}</strong>
-                {{#if dossier.gear.solar.canEdit}}
-                <button type="button" class="icon-btn" data-action="solarBook" data-kind="earn" data-tooltip="{{localize 'DH2.Solar.Earn'}}"><i class="fa-solid fa-circle-plus"></i></button>
-                <button type="button" class="icon-btn" data-action="solarBook" data-kind="spend" data-tooltip="{{localize 'DH2.Solar.Spend'}}"><i class="fa-solid fa-circle-minus"></i></button>
-                <button type="button" class="icon-btn" data-action="buyItem" data-tooltip="{{localize 'DH2.Trade.Buy'}}"><i class="fa-solid fa-cart-shopping"></i></button>
-                <button type="button" class="icon-btn" data-action="solarGive" data-tooltip="{{localize 'DH2.Solar.Give'}}"><i class="fa-solid fa-hand-holding-dollar"></i></button>
-                {{/if}}
+                <button type="button" class="icon-btn" data-action="solarAccount" data-tooltip="{{localize 'DH2.Solar.Account'}}" aria-label="{{localize 'DH2.Solar.Account'}}"><i class="fa-solid fa-book-open"></i></button>
             </h3>
-            <ul class="rows">
-                {{#each dossier.gear.solar.log as |e|}}<li><span class="grow">{{e.kindText}}{{#if e.who}} {{e.who}}{{/if}}{{#if e.note}} <small>{{e.note}}</small>{{/if}}</span> <strong>{{e.sign}}{{e.amount}}</strong> <small>= {{e.balance}}</small></li>{{else}}<li class="empty">{{localize 'DH2.Solar.Empty'}}</li>{{/each}}
-            </ul>
         </section>
         {{/if}}
         {{#each dossier.gear.groups as |group|}}

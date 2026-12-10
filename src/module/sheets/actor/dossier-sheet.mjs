@@ -96,6 +96,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             discardSecondAttack: AcolyteDossierSheet.#onDiscardSecondAttack,
             reloadWeapon: AcolyteDossierSheet.#onReloadWeapon,
             clearJam: AcolyteDossierSheet.#onClearJam,
+            solarAccount: AcolyteDossierSheet.#onSolarAccount,
             solarBook: AcolyteDossierSheet.#onSolarBook,
             solarGive: AcolyteDossierSheet.#onSolarGive,
             giveItem: AcolyteDossierSheet.#onGiveItem,
@@ -592,6 +593,10 @@ export class AcolyteDossierSheet extends AcolyteSheet {
 
     static async #onDiscardSecondAttack() {
         await discardPending(this.actor);
+    }
+
+    static async #onSolarAccount() {
+        (await import('../../ui/transfer-dialogs.mjs')).openSolarAccount(this.actor);
     }
 
     static async #onSolarBook(event, target) {

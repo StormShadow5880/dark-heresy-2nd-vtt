@@ -8,7 +8,7 @@ These are project decisions. They are not rules of the Dark Heresy core rulebook
 - Amounts are positive whole numbers; the balance never goes below 0 (a booking that would do that is refused, nothing changes).
 - Every booking has an id that is made when the dialog opens. A booking whose id is in the log is refused, so a double click, a repeated request or a second client cannot book twice.
 - Income and expense of the own character are written by the owner (balance and log in one write). A transfer to another character always runs on the active GM client (the player asks through the socket); the GM checks that the asking user may act for the giver. The giver is booked first, then the receiver; if the second half fails, the first is taken back. A retry after a crash between the halves does not credit the receiver twice (their log has the id).
-- Sheet: Gear tab, panel "Solar" with balance, log and the buttons Earn, Spend, Give.
+- Sheet: Gear tab, panel "Solar" shows only the balance and one account button; the dialog behind it holds the recent bookings and the buttons Earn, Spend, Buy, Give.
 
 ## Items
 - `system.quantity` (default 1) on all physical items: a stack of identical pieces. The weight counts the quantity (nested items such as modifications once). The old way (one entry per piece) keeps working.

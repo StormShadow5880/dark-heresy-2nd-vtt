@@ -2,11 +2,33 @@
 import { amountOf } from '../rules/solar.mjs';
 import { bookOwnSolar, newId, requestItemTransfer, requestSolarTransfer } from '../actions/transfers.mjs';
 import { quantityOf } from '../rules/item-transfer.mjs';
+import { solarView } from '../actions/transfers-view.mjs';
 import { tr } from '../i18n.mjs';
 
 const { DialogV2 } = foundry.applications.api;
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
 const field = (label, input) => `<div class="form-group"><label>${esc(label)}</label><div class="form-fields">${input}</div></div>`;
+
+/**
+ * The account behind the balance: recent bookings and the actions (earn, spend, buy, give). The sheet only shows the balance.
+ * A player without ownership only reads the log.
+ */
+export async function openSolarAccount(actor) {
+    const view = solarView(actor);
+    const rows = view.log.map((e) => `<li><span class="grow">${esc(e.kindText)}${e.who ? ` ${esc(e.who)}` : ''}${e.note ? ` <small>${esc(e.note)}</small>` : ''}</span> <strong>${e.sign}${e.amount}</strong> <small>= ${e.balance}</small></li>`).join('');
+    const content = `<p class="dh-solar-balance">${esc(tr('DH2.Solar.Panel'))}: <strong>${view.balance}</strong></p>
+        <h4>${esc(tr('DH2.Solar.Log'))}</h4>
+        <ul class="rows dh-solar-log">${rows || `<li class="empty">${esc(tr('DH2.Solar.Empty'))}</li>`}</ul>`;
+    const act = (action, icon, label) => ({ action, label: `<i class="fa-solid ${icon}"></i> ${esc(label)}`, callback: () => action });
+    const buttons = view.canEdit
+        ? [act('earn', 'fa-circle-plus', tr('DH2.Solar.Earn')), act('spend', 'fa-circle-minus', tr('DH2.Solar.Spend')), act('buy', 'fa-cart-shopping', tr('DH2.Trade.Buy')), act('give', 'fa-hand-holding-dollar', tr('DH2.Solar.Give'))]
+        : [];
+    buttons.push({ action: 'close', label: esc(tr('DH2.Solar.Close')), default: true, callback: () => 'close' });
+    const choice = await DialogV2.wait({ classes: ['dh-ui', 'dh-dialog'], window: { title: `${tr('DH2.Solar.Account')}: ${actor.name}` }, content, buttons, rejectClose: false });
+    if (choice === 'earn' || choice === 'spend') return openSolarBooking(actor, choice);
+    if (choice === 'give') return openSolarGive(actor);
+    if (choice === 'buy') return (await import('./trade-dialogs.mjs')).openBuy(actor);
+}
 
 const recipients = (actor, types) => game.actors.filter((a) => types.includes(a.type) && a.id !== actor.id && (game.user.isGM || a.testUserPermission(game.user, 'LIMITED')));
 const recipientField = (list) => field(tr('DH2.Solar.To'), `<select name="to">${list.map((a) => `<option value="${esc(a.uuid)}">${esc(a.name)}</option>`).join('')}</select>`);

@@ -203,6 +203,8 @@
       "SpendTitle": "Spend Solar",
       "GiveTitle": "Give Solar",
       "NoRecipient": "There is no one to give to.",
+      "Account": "Account",
+      "Close": "Close",
       "Panel": "Solar",
       "Earn": "Earn",
       "Spend": "Spend",

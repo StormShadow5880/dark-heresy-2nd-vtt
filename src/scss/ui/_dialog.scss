@@ -597,3 +597,30 @@
         }
     }
 }
+
+// the Solar account dialog: balance and the recent bookings
+.dh-dialog {
+    .dh-solar-balance {
+        font-size: 1.1rem;
+        margin: 0 0 0.4rem;
+    }
+
+    .dh-solar-log {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        max-height: 14rem;
+        overflow-y: auto;
+
+        li {
+            display: flex;
+            gap: 0.5rem;
+            padding: 0.15rem 0;
+            border-top: 1px solid rgba(128, 112, 88, 0.35);
+        }
+
+        .grow {
+            flex: 1;
+        }
+    }
+}

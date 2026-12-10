@@ -2,7 +2,7 @@
 
 Project rules of this software, not Dark Heresy rules. Solar is a whole-number balance on the character (see transfers.md).
 
-- **Buy** (shopping-cart button in the Solar panel of the Gear tab): choose an item with a price from the equipment compendia, a quantity and see the unit price. Players pay the price of the price list; only the GM can confirm another unit price. A summary shows item, quantity, unit price, total price and the balance before → after; only then it is booked.
+- **Buy** (shopping-cart button in the Solar account dialog, opened from the Solar panel of the Gear tab): choose an item with a price from the equipment compendia, a quantity and see the unit price. Players pay the price of the price list; only the GM can confirm another unit price. A summary shows item, quantity, unit price, total price and the balance before → after; only then it is booked.
 - **Sell** (coin button on an unequipped item): quantity (at most what the character has) and the price per piece. Players sell at the price of the item; the GM can enter another price. Nothing is deducted for selling.
 - Total = quantity × the confirmed unit price. Numbers must be whole and positive; the balance never goes below 0.
 - One booking service (`actions/trade-flow.mjs`) for both. The check is made again with fresh data right before the booking. Buy: Solar first, then the items; sale: Solar first, then removal. If the second half fails the Solar booking is taken back ("failed"); if even that fails the status is "inconsistent" and the booking id is shown so the GM can check the Solar log.
