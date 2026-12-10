@@ -3187,6 +3187,22 @@
         white-space: nowrap;
         cursor: help;
     }
+    // one line of flavour per quality, under the row
+    .gear-fluff {
+        list-style: none;
+        margin: 0;
+        padding: 0 12px 5px 64px;
+        font-size: 0.72rem;
+        font-style: italic;
+        color: var(--ds-text-dim, #9a8f7c);
+
+        strong {
+            font-style: normal;
+            font-weight: 600;
+            color: var(--ds-gold-soft, #c9ae78);
+            margin-right: 0.3em;
+        }
+    }
     .gear-row.is-open > .gear-detail > .fold__inner {
         padding: 2px 12px 8px 64px;
     }

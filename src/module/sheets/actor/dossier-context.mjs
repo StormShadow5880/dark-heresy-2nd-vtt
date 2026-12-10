@@ -429,7 +429,7 @@ export function buildGear(actor) {
                     .map((n) => {
                         const level = n.system?.hasLevel && Number(n.system?.level) > 0 ? ` (${n.system.level})` : '';
                         const fluff = specialFluff(n.name);
-                        return { id: n.id, text: `${n.name}${level}`, tip: fluff ? `${n.name}${level} – ${fluff}` : `${n.name}${level}` };
+                        return { id: n.id, text: `${n.name}${level}`, fluff, tip: fluff ? `${n.name}${level} – ${fluff}` : `${n.name}${level}` };
                     }),
                 // modifications installed in this item (nested items), with their state
                 mods: [...(item.items ?? [])]

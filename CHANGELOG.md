@@ -6,7 +6,7 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ## [1.9.0] – Unreleased
 
-- **Gear list: weapon qualities in the row** – active qualities (Tearing, Reliable, Blast (4) …) sit as small chips in the empty middle of the weapon row; hovering one shows a line of flavour text (`rules/special-fluff.mjs`, one line per quality of the compendium).
+- **Gear list: weapon qualities in the row** – active qualities (Tearing, Reliable, Blast (4) …) sit as small chips in the empty middle of the weapon row; a line of flavour text per quality is shown under the row (and as the tooltip of the chip) (`rules/special-fluff.mjs`, one line per quality of the compendium).
 - **Solar panel simplified**: the Gear tab shows only the balance and an account button; bookings (earn, spend, buy, give) and the recent log are in the account dialog.
 - Psychic powers: new Biomancy power **Seal Wounds** (child of Shape Flesh); **Shape Flesh** can restore a lost body part (Toughness test, unconscious on failure). Review template: `docs/psychic-powers-seal-wounds-shape-flesh.md`.
 - **Clock rebuilt as a slim bar** (dark red and gold, pure CSS, the image files are removed): time on the first row, a second row with the imperial date and the mission with its day (click opens the context), status dot with play/pause, mode menu (Normal 1:1 / Roleplay 1:N / Pause), "+ Zeit" menu (+10 min, +1 h, +8 h, +24 h), rest menu (short 1 h, long 8 h, plan), gear, collapse and close. New world setting *Roleplay factor* (default 3). The option *Clock: fully opaque* is gone.

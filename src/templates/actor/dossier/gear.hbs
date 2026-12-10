@@ -46,6 +46,9 @@
                                 <button type="button" class="icon-btn item-edit" data-item-id="{{item.id}}" data-tooltip="Edit"><i class="fa-solid fa-pen"></i></button>
                                 <button type="button" class="icon-btn item-delete" data-item-id="{{item.id}}" data-tooltip="Delete"><i class="fa-solid fa-trash"></i></button>
                             </div>
+                            {{#if item.specials.length}}
+                                <ul class="gear-fluff">{{#each item.specials as |sp|}}{{#if sp.fluff}}<li><strong>{{sp.text}}</strong> {{sp.fluff}}</li>{{/if}}{{/each}}</ul>
+                            {{/if}}
                             {{#if item.mods.length}}
                                 <div class="gear-mods" data-tooltip="Weapon modifications (open the weapon to change them)"><i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>{{#each item.mods as |m|}}<span class="gear-mod {{#if m.on}}is-on{{/if}}" data-tooltip="{{#if m.on}}Installed{{else}}Not installed{{/if}}">{{m.name}}</span>{{/each}}</div>
                             {{/if}}
