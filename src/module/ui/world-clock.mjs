@@ -235,7 +235,7 @@ function structureKey(parts) {
         const elapsed = Math.min(rest.plannedSeconds, Math.max(0, displayTime() - rest.startWorldTime));
         rest_ = `${rest.status}|${(gm ? rest.plan?.location : rest.location) ?? ''}|${watchNamesAt(rest, gm, elapsed).join(',')}`;
     }
-    return [gm, !!parts.missionShort, status.mode, status.running, status.halt, status.factor, rest_, isCompact(), attentionNow()].join('#');
+    return [gm, !!(parts.mission || parts.missionShort), status.mode, status.running, status.halt, status.factor, rest_, isCompact(), attentionNow()].join('#');
 }
 
 /** World time changed: repaint the texts, rebuild the clock only if its structure changed */
@@ -282,15 +282,22 @@ export function renderClock() {
     // a player sees the date, the time, the mission day and a dot; the GM gets the controls
     const live = status.running || (rest && rest.status === 'running');
     const dot = `<span class="dh-clock__dot ${live ? 'is-on' : ''}" role="img" aria-label="${esc(live ? L('Running') : L('Paused'))}" title="${esc(live ? L('Running') : L('Paused'))}"></span>`;
+    // row 1: icon, time, controls; row 2 (not collapsed): imperial date and the mission with its day (a click opens the context)
+    const missionText = parts.mission || parts.missionShort;
+    const sub = mini ? '' : `
+        <div class="dh-clock__sub">
+            <span class="dh-clock__date" title="${esc(L('DateTip'))}">${esc(parts.date)}</span>
+            ${missionText ? `<span class="dh-clock__sep" aria-hidden="true"></span>${btn(`data-menu="context" aria-haspopup="dialog" title="${esc(L('DayTip'))}"`, `<span class="dh-clock__day">${esc(missionText)}</span>`, 'dh-clock__btn dh-clock__btn--text')}` : ''}
+        </div>`;
     el.innerHTML = `
-        <i class="fa-solid fa-hourglass-half dh-clock__icon" aria-hidden="true"></i>
-        ${mini ? '' : `<span class="dh-clock__date">${esc(parts.date)}</span><span class="dh-clock__sep" aria-hidden="true"></span>`}
-        <span class="dh-clock__time">${esc(parts.time)}</span>
-        ${!mini && parts.missionShort ? btn(`data-menu="context" aria-haspopup="dialog" title="${esc(L('DayTip'))}"`, `<span class="dh-clock__day">${esc(parts.missionShort)}</span>`, 'dh-clock__btn dh-clock__btn--text') : ''}
-        ${mini ? dot : gm ? controlsHtml(status, rest, attention) : dot}
-        <span class="dh-clock__sep" aria-hidden="true"></span>
-        ${btn(`data-collapse="1" title="${esc(isCompact() ? L('Expand') : L('Collapse'))}" aria-label="${esc(isCompact() ? L('Expand') : L('Collapse'))}"`, `<i class="fa-solid ${isCompact() ? 'fa-angles-right' : 'fa-angles-left'}" aria-hidden="true"></i>`, 'dh-clock__btn dh-clock__btn--icon')}
-        ${btn(`data-close="1" title="${esc(L('Close'))}" aria-label="${esc(L('Close'))}"`, '<i class="fa-solid fa-xmark" aria-hidden="true"></i>', 'dh-clock__btn dh-clock__btn--icon')}
+        <div class="dh-clock__row">
+            <i class="fa-solid fa-hourglass-half dh-clock__icon" aria-hidden="true"></i>
+            <span class="dh-clock__time">${esc(parts.time)}</span>
+            ${mini ? dot : gm ? controlsHtml(status, rest, attention) : dot}
+            <span class="dh-clock__sep" aria-hidden="true"></span>
+            ${btn(`data-collapse="1" title="${esc(isCompact() ? L('Expand') : L('Collapse'))}" aria-label="${esc(isCompact() ? L('Expand') : L('Collapse'))}"`, `<i class="fa-solid ${isCompact() ? 'fa-angles-right' : 'fa-angles-left'}" aria-hidden="true"></i>`, 'dh-clock__btn dh-clock__btn--icon')}
+            ${btn(`data-close="1" title="${esc(L('Close'))}" aria-label="${esc(L('Close'))}"`, '<i class="fa-solid fa-xmark" aria-hidden="true"></i>', 'dh-clock__btn dh-clock__btn--icon')}
+        </div>${sub}
         ${rest ? `<span class="dh-clock__progress" aria-hidden="true"><i style="width:${progressPct(rest)}%"></i></span>` : ''}`;
     closeMenu();
     applyDockLayout();
@@ -523,7 +530,7 @@ function paintClock() {
     };
     set(el, '.dh-clock__date', parts.date);
     set(el, '.dh-clock__time', parts.time);
-    set(el, '.dh-clock__day', parts.missionShort);
+    set(el, '.dh-clock__day', parts.mission || parts.missionShort);
     const rest = activeRest();
     if (!rest) return;
     const bar = el.querySelector('.dh-clock__progress i');

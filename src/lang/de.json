@@ -306,6 +306,7 @@
       "Running": "Uhr läuft",
       "Paused": "Uhr angehalten",
       "Halted": "Uhr steht ({why})",
+      "DateTip": "Imperiales Datum (vom SL festgelegt)",
       "DayTip": "Einsatztag: Klick für den Kontext",
       "ModeTip": "Wie schnell die Zeit läuft",
       "ModeHeader": "Zeit läuft als",

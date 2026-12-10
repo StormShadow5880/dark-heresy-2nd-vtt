@@ -306,6 +306,7 @@
       "Running": "Clock running",
       "Paused": "Clock paused",
       "Halted": "Clock halted ({why})",
+      "DateTip": "Imperial date (a calendar chosen by the GM)",
       "DayTip": "Mission day: click for the context",
       "ModeTip": "How fast time runs",
       "ModeHeader": "Time runs as",

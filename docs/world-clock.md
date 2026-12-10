@@ -19,17 +19,17 @@ Without the date dialog the defaults 145 / 24 / M41 at 08:00 apply (world time 0
 
 ## The slim bar (per client)
 One dark red and gold capsule (pure CSS and Font Awesome icons, no image files). Left to right:
-hourglass icon · imperial date · large time · **mission day** ("Tag 12") · status dot · play/pause · **mode menu** ("RP 1:3 ⌄") · **"+ Zeit" menu** · **rest button** (moon) · gear · « collapse · × close. Players see icon, date, time, day and the status dot only.
-- **Mission day:** a click opens the context ("An Bord der Eisencodex"); the GM can edit it there.
+**Row 1:** hourglass icon · large time · status dot · play/pause · **mode menu** ("RP 1:3 ⌄") · **"+ Zeit" menu** · **rest button** (moon) · gear · « collapse · × close. **Row 2:** the imperial date and the mission with its day ("Tag 12 der Eisencodex"). Players see the time, the status dot and row 2 only.
+- **Mission (row 2):** a click opens the context ("An Bord der Eisencodex"); the GM can edit it there.
 - **Play/pause:** starts and stops the automatic clock; the dot is green while it runs (or a rest runs), amber when halted.
 - **Mode menu:** Normal time (1:1), Roleplay (1:N) and Pause. N is set in the gear dialog (*Roleplay factor*, 2–60, default 3, world setting `clock-roleplay-factor`).
 - **+ Zeit menu:** +10 minutes, +1 h, +8 h, +24 h.
 - **Rest menu:** short rest (1 h), long rest (8 h), "plan rest …" (opens the rest dialog). While a rest runs, a progress line shows under the bar and the same button handles pause, resume, skip, cancel and the GM decision after an encounter or interruption.
 - **Gear:** date, time, millennium, days per year, template, mission day name and text, roleplay factor.
-- **Collapse («/»):** reduces the bar to icon, time, dot and the expand button (remembered in `clock-compact`). When a rest needs a GM decision the GM's bar expands by itself.
+- **Collapse («/»):** reduces the bar to one row: icon, time, dot and the expand button (remembered in `clock-compact`). When a rest needs a GM decision the GM's bar expands by itself.
 - **Close (×), scene control hourglass button, Alt+K, setting *Show the imperial clock*:** switch the clock on and off for this client only.
 - **Drag** it by any part that is not a button; the place is remembered (`clock-place`) and kept on screen (`rules/clock-dock.mjs`).
-- Narrow windows: the date hides below 760 px, the mission day below 560 px. *Clock: hide during combat* still works.
+- Narrow windows: below 560 px the mission drops out of row 2. *Clock: hide during combat* still works.
 - Menus close on outside click and Escape; every button is a real `<button>` with a label or `aria-label`.
 
 ## Healing and time
