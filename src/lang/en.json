@@ -444,23 +444,6 @@
       "DoneStunned": "{name}: Stunned for {n} round(s) from the critical hit.",
       "DoneBleeding": "{name}: Bleeding from the critical hit.",
       "AlreadyBleeding": "{name} is already Bleeding (Bleeding does not stack)."
-    },
-    "Argon": {
-      "Stat": {
-        "wounds": "Wounds",
-        "fate": "Fate",
-        "fatigue": "Fatigue"
-      },
-      "Drawer": {
-        "Title": "Skills and characteristics",
-        "Characteristics": "Characteristics",
-        "Skills": "Skills"
-      },
-      "Panel": {
-        "Weapons": "Weapons",
-        "Psychic": "Psychic powers",
-        "Reactions": "Reactions"
-      }
     }
   }
 }
