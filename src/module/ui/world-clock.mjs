@@ -3,7 +3,7 @@
  * Everybody sees it; only the GM gets the time jumps and the settings. A jump only advances the world time: it never heals anybody,
  * rest and treatment still have to be confirmed (docs/world-clock.md).
  */
-import { AVOID_SELECTORS, clockTop } from '../rules/clock-position.mjs';
+import { clampPlace, defaultPlace, hasPlace, needsAttention, showsPill } from '../rules/clock-dock.mjs';
 import { timerView } from '../rules/fatigue.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { timerRows } from '../rules/healing.mjs';
@@ -12,6 +12,7 @@ import { clockStatus, command, currentRest, decide, publicRest, setClockMode } f
 import { DEFAULT_CLOCK, JUMPS, clockParts, normalizeClock, parseTime, timersInFuture } from '../rules/world-clock.mjs';
 
 const ID = 'dh-clock';
+const DOCK = 'dh-clock-dock';
 
 /**
  * Smooth display during a rest: the runner writes the world time only a few times per second (6 game minutes per write at the default
@@ -43,8 +44,8 @@ export function displayTime() {
 }
 export const CLOCK_CONFIG = 'clock-config';
 export const CLOCK_VISIBLE = 'clock-visible';
-export const CLOCK_POSITION = 'clock-position';
-export const CLOCK_OFFSET = 'clock-offset';
+export const CLOCK_COMPACT = 'clock-compact';
+export const CLOCK_PLACE = 'clock-place';
 export const CLOCK_OPAQUE = 'clock-opaque';
 export const CLOCK_HIDE_IN_COMBAT = 'clock-hide-in-combat';
 const { DialogV2 } = foundry.applications.api;
@@ -59,27 +60,28 @@ export const registerClockSettings = () => {
         onChange: () => renderClock(),
     });
     game.settings.register(SYSTEM_ID, CLOCK_VISIBLE, {
-        name: 'Show the imperial clock bar',
-        hint: 'Date and time bar at the top of the screen (this client only). The GM sets the date with the gear button of the bar.',
+        name: 'Show the imperial clock',
+        hint: 'A small window with date and time (this client only). Drag it where it does not cover anything. It can also be switched on and off with the clock button in the scene controls (token tools) or with Alt+K. The GM sets the date with the gear button.',
         scope: 'client',
         config: true,
         type: Boolean,
         default: true,
         onChange: () => renderClock(),
     });
-    game.settings.register(SYSTEM_ID, CLOCK_POSITION, {
-        name: 'Clock bar position',
-        hint: 'Automatic: below the Carousel Combat Tracker (or a similar bar at the top edge) so that it is not covered. Top edge: always at the very top.',
-        scope: 'client',
-        config: true,
-        type: String,
-        choices: { auto: 'Automatic (below the combat tracker bar)', top: 'Top edge' },
-        default: 'auto',
-        onChange: () => positionClock(),
+    // the pill (date and time only) or the whole window; the place of the window: both are remembered per client
+    game.settings.register(SYSTEM_ID, CLOCK_COMPACT, { scope: 'client', config: false, type: Boolean, default: true, onChange: () => updateClock(true) });
+    game.settings.register(SYSTEM_ID, CLOCK_PLACE, { scope: 'client', config: false, type: Object, default: {}, onChange: () => applyDockLayout() });
+    game.keybindings?.register(SYSTEM_ID, 'toggleClock', {
+        name: 'Show or hide the imperial clock',
+        editable: [{ key: 'KeyK', modifiers: ['Alt'] }],
+        onDown: () => {
+            toggleClock();
+            return true;
+        },
     });
     game.settings.register(SYSTEM_ID, CLOCK_HIDE_IN_COMBAT, {
-        name: 'Clock bar: hide during combat',
-        hint: 'The bar (both rows) is hidden while a combat is running and shown again when it ends (this client only).',
+        name: 'Clock: hide during combat',
+        hint: 'The clock is hidden while a combat is running and shown again when it ends (this client only).',
         scope: 'client',
         config: true,
         type: Boolean,
@@ -87,22 +89,13 @@ export const registerClockSettings = () => {
         onChange: () => applyClockLook(),
     });
     game.settings.register(SYSTEM_ID, CLOCK_OPAQUE, {
-        name: 'Clock bar: fully opaque',
-        hint: 'A flat, completely opaque bar without the semi-transparent frame graphics (this client only).',
+        name: 'Clock: fully opaque',
+        hint: 'A flat, completely opaque clock without the semi-transparent frame graphics (this client only).',
         scope: 'client',
         config: true,
         type: Boolean,
         default: true,
         onChange: () => applyClockLook(),
-    });
-    game.settings.register(SYSTEM_ID, CLOCK_OFFSET, {
-        name: 'Clock bar: extra distance from the top (px)',
-        hint: 'Added to the position above, for another module at the top of the screen that is not recognised.',
-        scope: 'client',
-        config: true,
-        type: Number,
-        default: 0,
-        onChange: () => positionClock(),
     });
 };
 
@@ -125,57 +118,106 @@ export function applyClockLook() {
     document.body.classList.toggle('dh-clock-combat-hidden', hide && inCombat);
 }
 
-/**
- * Whatever else sits at the top centre of the screen (the selectors of a module are not known for sure): the elements under a few points
- * of the strip where the bar goes. Layout containers, the canvas and our own bars are skipped; only compact boxes count.
- */
-function elementsAtTopCentre() {
-    const skip = (e) => !e.isConnected || e === document.body || e === document.documentElement || /^(CANVAS|VIDEO)$/.test(e.tagName)
-        || e.closest('.dh-clock, .dh-clock-sub') || ['board', 'interface', 'ui-top', 'ui-middle', 'ui-left', 'ui-right', 'ui-bottom', 'hud', 'pause', 'notifications'].includes(e.id)
-        || e.closest('#chat-notifications, .application');
-    const found = new Set();
-    const cx = window.innerWidth / 2;
-    for (const x of [cx, cx - 120, cx + 120]) {
-        for (const y of [6, 24, 44, 70, 100]) {
-            for (const e of document.elementsFromPoint(x, y)) {
-                if (skip(e)) continue;
-                const r = e.getBoundingClientRect();
-                if (r.height >= 12 && r.height <= 220 && r.width >= 40 && r.width < window.innerWidth * 0.98) found.add(e);
-            }
-        }
-    }
-    return [...found];
-}
-
-/** The top of the bar: below a tracker bar at the top edge (rules/clock-position.mjs), written as a CSS variable that both rows use */
-export function positionClock() {
-    let mode = 'auto';
-    let manualOffset = 0;
-    try {
-        mode = game.settings.get(SYSTEM_ID, CLOCK_POSITION);
-        manualOffset = game.settings.get(SYSTEM_ID, CLOCK_OFFSET);
-    } catch {
-        // settings not registered yet
-    }
-    const rects = [...AVOID_SELECTORS.flatMap((sel) => [...document.querySelectorAll(sel)]), ...elementsAtTopCentre()].map((e) => e.getBoundingClientRect());
-    const top = clockTop({ mode, manualOffset, rects });
-    const root = document.documentElement.style;
-    if (root.getPropertyValue('--dh-clock-top') !== `${top}px`) root.setProperty('--dh-clock-top', `${top}px`);
-}
-
 export const clockConfig = () => normalizeClock({ ...DEFAULT_CLOCK, ...(game.settings.get(SYSTEM_ID, CLOCK_CONFIG) ?? {}) });
+
+/** The floating window that holds both rows (date and time, then the automatic clock and the rest) */
+function dockElement() {
+    let dock = document.getElementById(DOCK);
+    if (!dock) {
+        dock = document.createElement('div');
+        dock.id = DOCK;
+        dock.className = 'dh-ui dh-clock-dock';
+        document.body.append(dock);
+        bindDock(dock);
+    }
+    return dock;
+}
 
 function clockElement() {
     let el = document.getElementById(ID);
     if (!el) {
         el = document.createElement('div');
         el.id = ID;
-        el.className = 'dh-ui dh-clock';
+        el.className = 'dh-clock';
         el.setAttribute('role', 'timer');
-        document.body.append(el);
+        dockElement().prepend(el);
         el.addEventListener('click', onClick);
+        el.addEventListener('dblclick', (event) => {
+            if (!event.target.closest('button')) toggleCompact();
+        });
     }
     return el;
+}
+
+/** Switches the clock on or off for this client (scene control button, key, setting) */
+export function toggleClock() {
+    return game.settings.set(SYSTEM_ID, CLOCK_VISIBLE, !game.settings.get(SYSTEM_ID, CLOCK_VISIBLE));
+}
+export const clockVisible = () => {
+    try {
+        return !!game.settings.get(SYSTEM_ID, CLOCK_VISIBLE);
+    } catch {
+        return true;
+    }
+};
+const isCompact = () => {
+    try {
+        return !!game.settings.get(SYSTEM_ID, CLOCK_COMPACT);
+    } catch {
+        return true;
+    }
+};
+const toggleCompact = () => game.settings.set(SYSTEM_ID, CLOCK_COMPACT, !isCompact());
+const attentionNow = () => needsAttention(game.user.isGM ? currentRest() : null, game.user.isGM);
+
+/** Pill or whole window, and the place: the saved one (kept on the screen) or the default */
+export function applyDockLayout() {
+    const dock = document.getElementById(DOCK);
+    if (!dock) return;
+    dock.classList.toggle('is-mini', showsPill({ compact: isCompact(), attention: attentionNow() }));
+    let place = null;
+    try {
+        place = game.settings.get(SYSTEM_ID, CLOCK_PLACE);
+    } catch {
+        // setting not registered yet
+    }
+    const screen = { vw: window.innerWidth, vh: window.innerHeight };
+    const rect = dock.getBoundingClientRect();
+    const size = { width: rect.width, height: rect.height };
+    const at = hasPlace(place) ? clampPlace(place, size, screen) : clampPlace(defaultPlace(size, screen), size, screen);
+    dock.style.left = `${at.x}px`;
+    dock.style.top = `${at.y}px`;
+}
+
+/** Drag the window by any part that is not a button; the place is saved when the pointer is released */
+function bindDock(dock) {
+    let drag = null;
+    dock.addEventListener('pointerdown', (event) => {
+        if (event.button !== 0 || event.target.closest('button, a, input, select, textarea')) return;
+        const rect = dock.getBoundingClientRect();
+        drag = { dx: event.clientX - rect.left, dy: event.clientY - rect.top, moved: false };
+        dock.setPointerCapture?.(event.pointerId);
+    });
+    dock.addEventListener('pointermove', (event) => {
+        if (!drag) return;
+        drag.moved = true;
+        dock.classList.add('is-dragging');
+        const rect = dock.getBoundingClientRect();
+        const at = clampPlace({ x: event.clientX - drag.dx, y: event.clientY - drag.dy }, { width: rect.width, height: rect.height }, { vw: window.innerWidth, vh: window.innerHeight });
+        dock.style.left = `${at.x}px`;
+        dock.style.top = `${at.y}px`;
+    });
+    const end = async () => {
+        if (!drag) return;
+        const moved = drag.moved;
+        drag = null;
+        dock.classList.remove('is-dragging');
+        if (!moved) return;
+        const rect = dock.getBoundingClientRect();
+        await game.settings.set(SYSTEM_ID, CLOCK_PLACE, { x: Math.round(rect.left), y: Math.round(rect.top) });
+    };
+    dock.addEventListener('pointerup', end);
+    dock.addEventListener('pointercancel', end);
 }
 
 /** Draws the bar from the current world time */
@@ -201,13 +243,13 @@ function structureKey(parts) {
         const elapsed = Math.min(rest.plannedSeconds, Math.max(0, displayTime() - rest.startWorldTime));
         rest_ = `${rest.status}|${(gm ? rest.plan?.location : rest.location) ?? ''}|${watchNamesAt(rest, gm, elapsed).join(',')}`;
     }
-    return [gm, !!parts.mission, status.mode, status.running, status.halt, rest_].join('#');
+    return [gm, !!parts.mission, status.mode, status.running, status.halt, rest_, isCompact(), attentionNow()].join('#');
 }
 
 /** World time changed: repaint the texts, rebuild the bar only if its structure changed */
-export function updateClock() {
+export function updateClock(force = false) {
     const key = structureKey(clockParts(displayTime(), clockConfig()));
-    if (key !== lastStructure || !document.getElementById(ID)) renderClock();
+    if (force || key !== lastStructure || !document.getElementById(ID)) renderClock();
     else paintClock();
 }
 
@@ -218,11 +260,7 @@ export function renderClock() {
     } catch {
         // setting not registered yet
     }
-    const existing = document.getElementById(ID);
-    if (!visible) {
-        document.getElementById(`${ID}-sub`)?.remove();
-        return existing?.remove();
-    }
+    if (!visible) return document.getElementById(DOCK)?.remove();
     const parts = clockParts(displayTime(), clockConfig());
     lastStructure = structureKey(parts);
     const el = clockElement();
@@ -233,12 +271,26 @@ export function renderClock() {
         <span class="dh-clock__star" aria-hidden="true">✦</span>
         <span class="dh-clock__time">${esc(parts.time)}</span>
         ${parts.mission ? `<span class="dh-clock__missionwrap"><span class="dh-clock__star" aria-hidden="true">✦</span> <span class="dh-clock__mission">${esc(parts.mission)}</span></span>` : ''}
+        ${live(status)}
         ${
             gm
                 ? `<span class="dh-clock__jumps">${jumpButtons()}</span>`
                 : ''
-        }`;
+        }
+        <span class="dh-clock__tools">
+            <button type="button" data-collapse="1" title="${isCompact() ? 'Open the whole clock' : 'Reduce to date and time'}" aria-label="${isCompact() ? 'Open the whole clock' : 'Reduce to date and time'}"><i class="fa-solid ${isCompact() ? 'fa-up-right-and-down-left-from-center' : 'fa-down-left-and-up-right-to-center'}"></i></button>
+            <button type="button" data-close="1" title="Hide the clock (bring it back with the clock button in the scene controls or Alt+K)" aria-label="Hide the clock"><i class="fa-solid fa-xmark"></i></button>
+        </span>`;
     renderSub();
+    applyDockLayout();
+}
+
+/** A small dot in the pill: the automatic clock or a rest is running */
+function live(status) {
+    const rest = game.user.isGM ? currentRest() : publicRest();
+    const resting = rest && rest.status && !['done', 'cancelled'].includes(rest.status) && (game.user.isGM || rest.active);
+    if (!status.running && !resting) return '';
+    return `<span class="dh-clock__live" role="img" aria-label="${resting ? 'A rest is running' : 'The clock is running'}" title="${resting ? 'A rest is running' : 'The clock is running'}"></span>`;
 }
 
 /** The time jumps and the gear: in the top row on wide screens, in the second row on narrow ones (CSS decides which one shows) */
@@ -256,8 +308,8 @@ function renderSub() {
     if (!el) {
         el = document.createElement('div');
         el.id = `${ID}-sub`;
-        el.className = 'dh-ui dh-clock-sub';
-        document.body.append(el);
+        el.className = 'dh-clock-sub';
+        dockElement().append(el);
         el.addEventListener('click', onSubClick);
     }
     let html = '';
@@ -308,7 +360,11 @@ async function onSubClick(event) {
 
 async function onClick(event) {
     const button = event.target.closest('button');
-    if (!button || !game.user.isGM) return;
+    if (!button) return;
+    // everybody: reduce / open the window, hide it
+    if (button.dataset.collapse) return toggleCompact();
+    if (button.dataset.close) return toggleClock();
+    if (!game.user.isGM) return;
     if (button.dataset.jump) await game.time.advance(Number(button.dataset.jump));
     else if (button.dataset.config) await openClockConfig();
 }
@@ -426,21 +482,8 @@ export function initWorldClock() {
     markSync();
     renderClock();
     applyClockLook();
-    positionClock();
-    // the tracker bar appears, disappears and changes its size with the combat: follow it (cheap: one measurement per change)
-    let pending = false;
-    const later = () => {
-        if (pending) return;
-        pending = true;
-        requestAnimationFrame(() => {
-            pending = false;
-            positionClock();
-        });
-    };
-    new MutationObserver(later).observe(document.body, { childList: true });
-    window.addEventListener('resize', later);
-    for (const hook of ['createCombat', 'combatStart', 'updateCombat', 'deleteCombat', 'renderCombatTracker', 'canvasReady', 'collapseSidebar']) Hooks.on(hook, later);
-    setTimeout(later, 1500);
+    // a smaller browser window must not leave the clock outside of the screen
+    window.addEventListener('resize', () => applyDockLayout());
     for (const hook of ['createCombat', 'combatStart', 'updateCombat', 'deleteCombat', 'canvasReady']) Hooks.on(hook, () => applyClockLook());
     window.addEventListener('dh-clock-changed', () => updateClock());
     // while a rest runs the texts are repainted ~5 times per second with the predicted time (minute by minute); nothing in a hidden tab

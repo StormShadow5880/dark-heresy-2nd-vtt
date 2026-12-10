@@ -7,6 +7,7 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 ## [1.9.0] – Unreleased
 
 - Psychic powers: new Biomancy power **Seal Wounds** (child of Shape Flesh); **Shape Flesh** can restore a lost body part (Toughness test, unconscious on failure). Review template: `docs/psychic-powers-seal-wounds-shape-flesh.md`.
+- The imperial **clock is a floating window** instead of a fixed bar at the top of the screen: drag it anywhere (the place is remembered), reduce it to a pill with date and time, hide and show it with the hourglass button in the scene controls, Alt+K or the setting. The tracker-avoidance position settings are removed. See `docs/world-clock.md`.
 - Psychic Disciplines window as a **constellation**: stars and lines on a night sky in the colour of each discipline, hover shows the cheapest way to a power with its cost, sustained powers burn as an aura, a newly learned power ignites. See `docs/psychic-trees.md`.
 - First Aid and Seal Wounds: **one attempt per patient until the next long rest** (counter raised by the "24 h rest" dialog) instead of a 24 h clock limit; the character sheet shows who was tended, with a line of flavour text. Seal Wounds heals PR + degrees (critical first) and stops Blood Loss; a failed Shape Flesh body-part restoration knocks the patient out (waking fatigue = Fatigue Threshold − Toughness Bonus). The setting *First Aid: what starts the 24 hour limit* is removed. See `docs/healing.md`.
 

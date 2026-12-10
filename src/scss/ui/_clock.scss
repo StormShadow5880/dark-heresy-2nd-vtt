@@ -1,21 +1,49 @@
-// The imperial clock bar (ui/world-clock.mjs): a slim dark red bar at the top centre with gold accents. It covers as little of the
-// canvas as possible: the width follows the content, small windows hide the mission text and shrink the buttons.
+// The imperial clock (ui/world-clock.mjs): a small floating window with gold accents. The player drags it where it covers nothing; it can be
+// reduced to a pill (date and time) and hidden. The width follows the content, small windows hide the mission text and shrink the buttons.
 // Asset paths (src/images/timeline): frame caps, centre piece and tile are cut from the provided frame, the plaque is the button
 // template, the chronometer the icon. If an image is missing the CSS colours below still draw a dark red / gold bar.
 $tl: '../images/timeline';
 
+// the window: both rows (date and time, then automatic clock and rest) move together; left/top are set by ui/world-clock.mjs
+.dh-clock-dock {
+    position: fixed;
+    left: 50%;
+    top: 64px;
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: max-content;
+    max-width: calc(100vw - 12px);
+    cursor: grab;
+    user-select: none;
+
+    &.is-dragging {
+        cursor: grabbing;
+    }
+
+    // the pill: date and time only, no jumps, no mission, no second row
+    &.is-mini {
+        .dh-clock-sub,
+        .dh-clock__jumps,
+        .dh-clock__missionwrap {
+            display: none !important;
+        }
+
+        .dh-clock {
+            --bar-h: 40px;
+        }
+    }
+}
+
 .dh-clock {
     --bar-h: 56px; // the frame is drawn at this height (its proportions are kept); the text field of the frame is 42 % of it
-    position: fixed;
-    top: var(--dh-clock-top, 2px); // below a tracker bar at the top edge (ui/world-clock.mjs positionClock)
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 35;
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.55rem;
-    width: max-content; // fixed + left 50 % would otherwise shrink the box to half of the window
-    max-width: calc(100vw - 16px);
+    max-width: 100%;
     height: var(--bar-h);
     // inside the dark field of the frame: 28 % above, 29 % below, 67 % of the height on both sides (the caps)
     padding: calc(var(--bar-h) * 0.28) calc(var(--bar-h) * 0.7) calc(var(--bar-h) * 0.29);
@@ -72,6 +100,43 @@ $tl: '../images/timeline';
     &__star {
         color: #c9a15b;
         font-size: 0.75rem;
+    }
+
+    // reduce / hide: small round buttons at the end of the bar
+    &__tools {
+        display: flex;
+        gap: 0.25rem;
+        margin-left: 0.3rem;
+
+        button {
+            all: unset;
+            box-sizing: border-box;
+            cursor: pointer;
+            width: 20px;
+            height: 20px;
+            line-height: 18px;
+            text-align: center;
+            font-size: 0.65rem;
+            color: #c9a15b;
+            border: 1px solid rgba(201, 161, 91, 0.5);
+            border-radius: 50%;
+
+            &:hover,
+            &:focus-visible {
+                color: #f1e4c4;
+                border-color: #f1e4c4;
+            }
+        }
+    }
+
+    // a green dot: the automatic clock or a rest is running (the second row is hidden in the pill)
+    &__live {
+        flex: none;
+        width: 0.55rem;
+        height: 0.55rem;
+        border-radius: 50%;
+        background: #6fd05c;
+        box-shadow: 0 0 6px #6fd05c;
     }
 
     &__jumps {
@@ -270,26 +335,14 @@ $tl: '../images/timeline';
 
 // second row: automatic clock and rest (ui/world-clock.mjs renderSub)
 .dh-clock-sub {
-    position: fixed;
-    top: calc(var(--dh-clock-top, 2px) + 60px);
-
-    @media (max-width: 1000px) {
-        top: calc(var(--dh-clock-top, 2px) + 54px);
-    }
-
-    @media (max-width: 640px) {
-        top: calc(var(--dh-clock-top, 2px) + 48px);
-    }
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 34;
+    position: relative;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.4rem 0.6rem;
     width: max-content;
-    max-width: calc(100vw - 16px);
+    max-width: 100%;
     padding: 3px 0.9rem;
     color: #f1e4c4;
     font-size: 0.8rem;
@@ -445,8 +498,7 @@ body.dh-clock-opaque {
 
 // during a running combat the bar is hidden (client setting, ui/world-clock.mjs applyClockLook)
 body.dh-clock-combat-hidden {
-    .dh-clock,
-    .dh-clock-sub {
+    .dh-clock-dock {
         display: none !important;
     }
 }

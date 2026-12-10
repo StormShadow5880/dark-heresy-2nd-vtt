@@ -87,6 +87,7 @@ export class HooksManager {
         for (const hook of ['updateCombatant', 'updateCombat', 'deleteCombat']) Hooks.on(hook, () => moduleOn('combat') && refreshAccountViews());
         Hooks.on('renderCombatTracker', (app, html) => decorateTracker(html instanceof HTMLElement ? html : html?.[0] ?? document));
         Hooks.on('getSceneControlButtons', HooksManager.gmTools);
+        Hooks.on('getSceneControlButtons', HooksManager.clockTool);
         Hooks.on('preUpdateActor', HooksManager.preUpdateActor);
         // the unconscious time of fatigue runs on the world clock
         Hooks.on('updateWorldTime', () => processTimers().catch((e) => console.error('Dark Heresy | fatigue timers', e)));
@@ -250,6 +251,21 @@ Enable Debug with: game.dh.debug = true
         const actions = root.querySelector('.directory-header .header-actions');
         if (actions) actions.insertAdjacentElement('afterend', row);
         else (root.querySelector('.directory-header') ?? root.querySelector('header'))?.append(row);
+    }
+
+    /** The clock button in the scene controls (token tools, everybody): shows or hides the clock window of this client */
+    static clockTool(controls) {
+        const tools = controls.tokens?.tools;
+        if (!tools || !moduleOn('time')) return;
+        tools.dhClock = {
+            name: 'dhClock',
+            title: 'Imperial clock (show / hide, Alt+K)',
+            icon: 'fa-solid fa-hourglass-half',
+            order: Object.keys(tools).length,
+            visible: true,
+            button: true,
+            onChange: async () => (await import('./ui/world-clock.mjs')).toggleClock(),
+        };
     }
 
     /** GM tools in the scene controls (token tools, left side): Patrons, Factions, 24 h rest. Not shown to players. */

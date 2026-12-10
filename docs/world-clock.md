@@ -1,6 +1,6 @@
-# Imperial clock bar
+# Imperial clock (floating window)
 
-A slim dark red bar at the top centre (gold accents) shows date, time and, optionally, the mission day. Code: `src/module/rules/world-clock.mjs`
+A small dark red window (gold accents) shows date, time and, optionally, the mission day. It is **not fixed to the top of the screen any more**: it floats, the player drags it where it covers nothing. Code: `src/module/rules/world-clock.mjs`
 (pure, tested), `src/module/ui/world-clock.mjs` (bar, GM dialog), `src/scss/ui/_clock.scss`.
 
 ## Time base
@@ -14,8 +14,15 @@ The format `145.024.M41` of the design is only a placeholder: no official Imperi
 - the year number, day of the year and time that the **current** world time stands for (it is fixed to the current world time; "anchor"),
 - the millennium text (`M41`), days per year (default 365) and the template (`{year}.{day}.{mil}`, numbers padded to 3 digits),
 - optionally the mission day: name, text (`Tag {n} der {name}`) and "the mission starts today"; the day counts calendar days from the mission start.
-Everything is stored in the world setting `clock-config`. Client setting *Show the imperial clock bar* hides the bar for one client.
+Everything is stored in the world setting `clock-config`.
 Without the date dialog the defaults 145 / 24 / M41 at 08:00 apply (world time 0).
+
+## The window (per client)
+- **Drag** it by any part that is not a button; the place is remembered per client (`clock-place`) and kept on the screen when the browser window is smaller (`rules/clock-dock.mjs`). A window that was never moved sits centred below the top row.
+- **Pill or whole window:** the small round button at the end of the bar (or a double click on the bar) switches between the **pill** (date, time and a green dot while the automatic clock or a rest runs) and the whole window (mission day, GM time jumps, automatic clock and rest row). Default: pill. The choice is remembered (`clock-compact`). When a rest needs a GM decision (encounter, interrupted, check) the GM's pill opens by itself.
+- **Switch on and off:** the × on the bar, the **hourglass button in the scene controls** (token tools, every user), the key **Alt+K** (rebindable in the key settings), or the setting *Show the imperial clock*. All of them only change this client.
+- Replaced: the old fixed bar at the top edge, its position logic for tracker modules (*Clock bar position*, *extra distance*) and its settings are gone: the player places the window.
+- *Clock: hide during combat* and *Clock: fully opaque* still work.
 
 ## Controls
 GM: **+10 min, +1 h, +8 h, +24 h** and the gear. Players see date and time only. On windows narrower than 900 px the mission text is hidden, below 560 px the seal and the sizes shrink.
@@ -31,7 +38,7 @@ No calendar module is needed. Existing worlds keep their data: nothing is migrat
 1. GM and a player: the bar shows the same date/time; only the GM sees the buttons. 2. Press each jump on the GM client: all clients update.
 3. Cast Endurance, jump +8 h (still locked, remaining time on the sheet), +12 h (ready). A First Aid stays used until a long rest is finished in the "24 h rest" dialog, however far the clock jumps.
 4. Set the world time back (e.g. Simple Calendar or `game.time.advance(-3600)` in the console): warning, locks stay, flags unchanged.
-5. Jump time with injured characters: nobody is healed. 6. Narrow window / phone width: bar stays readable. 7. Disable the setting: the bar disappears.
+5. Jump time with injured characters: nobody is healed. 6. Narrow window / phone width: bar stays readable. 7. Hide the clock (×, Alt+K, scene control button): it disappears and comes back at the same place. 8. Drag it, reload: it stays. 9. Reduce / open it; start a rest in the pill: the green dot shows.
 
 ## Design (imperial assets)
 Images live in `src/images/timeline/` (WebP with alpha, transparent margins cropped). Source: the three provided images (frame, button plaque, chronometer);
