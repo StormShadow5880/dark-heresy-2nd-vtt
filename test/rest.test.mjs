@@ -209,3 +209,19 @@ test('summary: watch and rest time per character', async () => {
     assert.equal(a.rested, 6 * HOUR);
     assert.equal(a.fullRest, false); // kept watch: no full rest is claimed
 });
+
+import { DEFAULT_ROLEPLAY_FACTOR, modeFactor, modeLabel, modeShort, roleplayFactorOf } from '../src/module/rules/rest.mjs';
+test('the roleplay factor is a GM setting: whole number 2..60, anything else is the default 3', () => {
+    assert.equal(roleplayFactorOf(5), 5);
+    assert.equal(roleplayFactorOf('4'), 4);
+    for (const bad of [1, 0, 61, -3, 'x', null, undefined, NaN]) assert.equal(roleplayFactorOf(bad), DEFAULT_ROLEPLAY_FACTOR, String(bad));
+    assert.equal(modeFactor('roleplay', 6), 6);
+    assert.equal(modeFactor('normal', 6), 1);
+    assert.equal(modeFactor('pause', 6), 0);
+    assert.equal(clockAdvance({ mode: 'roleplay', realSeconds: 10, roleplayFactor: 6 }), 60);
+    assert.equal(clockAdvance({ mode: 'roleplay', realSeconds: 10 }), 30, 'default stays 1:3');
+    assert.equal(modeLabel('roleplay', 6), 'Roleplay (1:6)');
+    assert.equal(modeShort('roleplay', 6), 'RP 1:6');
+    assert.equal(modeShort('normal'), '1:1');
+    assert.equal(modeShort('pause'), 'Pause');
+});

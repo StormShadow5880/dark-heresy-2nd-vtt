@@ -7,8 +7,9 @@ import { clampPlace, defaultPlace, hasPlace, needsAttention, showsPill } from '.
 import { timerView } from '../rules/fatigue.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { timerRows } from '../rules/healing.mjs';
-import { CLOCK_MODES, HOUR, currentWatch, hoursText } from '../rules/rest.mjs';
-import { clockStatus, command, currentRest, decide, publicRest, setClockMode } from '../actions/time-runner.mjs';
+import { HOUR, currentWatch, hoursText, modeShort, roleplayFactorOf } from '../rules/rest.mjs';
+import { tr } from '../i18n.mjs';
+import { ROLEPLAY_FACTOR, clockStatus, command, currentRest, decide, lastRunningMode, publicRest, roleplayFactor, setClockMode } from '../actions/time-runner.mjs';
 import { DEFAULT_CLOCK, JUMPS, clockParts, normalizeClock, parseTime, timersInFuture } from '../rules/world-clock.mjs';
 
 const ID = 'dh-clock';
@@ -46,7 +47,6 @@ export const CLOCK_CONFIG = 'clock-config';
 export const CLOCK_VISIBLE = 'clock-visible';
 export const CLOCK_COMPACT = 'clock-compact';
 export const CLOCK_PLACE = 'clock-place';
-export const CLOCK_OPAQUE = 'clock-opaque';
 export const CLOCK_HIDE_IN_COMBAT = 'clock-hide-in-combat';
 const { DialogV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ''));
@@ -88,26 +88,10 @@ export const registerClockSettings = () => {
         default: true,
         onChange: () => applyClockLook(),
     });
-    game.settings.register(SYSTEM_ID, CLOCK_OPAQUE, {
-        name: 'Clock: fully opaque',
-        hint: 'A flat, completely opaque clock without the semi-transparent frame graphics (this client only).',
-        scope: 'client',
-        config: true,
-        type: Boolean,
-        default: true,
-        onChange: () => applyClockLook(),
-    });
 };
 
-/** The look of the bar: a class on the body that the styles of both rows follow */
+/** The clock is hidden while a combat runs (client setting): a class on the body that the styles follow */
 export function applyClockLook() {
-    let opaque = true;
-    try {
-        opaque = !!game.settings.get(SYSTEM_ID, CLOCK_OPAQUE);
-    } catch {
-        // settings not registered yet
-    }
-    document.body.classList.toggle('dh-clock-opaque', opaque);
     let hide = true;
     try {
         hide = !!game.settings.get(SYSTEM_ID, CLOCK_HIDE_IN_COMBAT);
@@ -193,7 +177,7 @@ export function applyDockLayout() {
 function bindDock(dock) {
     let drag = null;
     dock.addEventListener('pointerdown', (event) => {
-        if (event.button !== 0 || event.target.closest('button, a, input, select, textarea')) return;
+        if (event.button !== 0 || event.target.closest('button, a, input, select, textarea, .dh-clock-menu')) return;
         const rect = dock.getBoundingClientRect();
         drag = { dx: event.clientX - rect.left, dy: event.clientY - rect.top, moved: false };
         dock.setPointerCapture?.(event.pointerId);
@@ -220,7 +204,6 @@ function bindDock(dock) {
     dock.addEventListener('pointercancel', end);
 }
 
-/** Draws the bar from the current world time */
 /** Names of the characters on watch at `elapsed` seconds of the rest (GM: from the full state, players: from the public part) */
 function watchNamesAt(rest, gm, elapsed) {
     const plan = gm ? rest.plan : rest;
@@ -228,146 +211,218 @@ function watchNamesAt(rest, gm, elapsed) {
     return gm ? w.actors.map((id) => rest.characters[id]?.name ?? id) : w.actors;
 }
 
+const L = (key, data) => tr(`DH2.Clock.${key}`, data);
+
+/** The rest that is shown (GM: full state, players: the public part), or null */
+function activeRest() {
+    const gm = game.user.isGM;
+    const rest = gm ? currentRest() : publicRest();
+    const on = rest && rest.status && !['done', 'cancelled'].includes(rest.status) && (gm ? true : rest.active);
+    return on ? rest : null;
+}
+
 /**
- * Everything that changes the STRUCTURE of the bar (which buttons and texts exist). While it stays the same, a change of the world time
- * only repaints the texts: rebuilding the HTML of both rows several times per second during a rest would cost layout and repaints.
+ * Everything that changes the STRUCTURE of the clock (which buttons and texts exist). While it stays the same, a change of the world time
+ * only repaints the texts: rebuilding the HTML several times per second during a rest would cost layout and repaints.
  */
 let lastStructure = null;
 function structureKey(parts) {
     const gm = game.user.isGM;
     const status = clockStatus();
-    const rest = gm ? currentRest() : publicRest();
-    const restOn = rest && rest.status && !['done', 'cancelled'].includes(rest.status) && (gm ? true : rest.active);
+    const rest = activeRest();
     let rest_ = '';
-    if (restOn) {
+    if (rest) {
         const elapsed = Math.min(rest.plannedSeconds, Math.max(0, displayTime() - rest.startWorldTime));
         rest_ = `${rest.status}|${(gm ? rest.plan?.location : rest.location) ?? ''}|${watchNamesAt(rest, gm, elapsed).join(',')}`;
     }
-    return [gm, !!parts.mission, status.mode, status.running, status.halt, rest_, isCompact(), attentionNow()].join('#');
+    return [gm, !!parts.missionShort, status.mode, status.running, status.halt, status.factor, rest_, isCompact(), attentionNow()].join('#');
 }
 
-/** World time changed: repaint the texts, rebuild the bar only if its structure changed */
+/** World time changed: repaint the texts, rebuild the clock only if its structure changed */
 export function updateClock(force = false) {
     const key = structureKey(clockParts(displayTime(), clockConfig()));
     if (force || key !== lastStructure || !document.getElementById(ID)) renderClock();
     else paintClock();
 }
 
+const btn = (attrs, inner, cls = 'dh-clock__btn') => `<button type="button" class="${cls}" ${attrs}>${inner}</button>`;
+const chevron = '<i class="fa-solid fa-chevron-down dh-clock__chev" aria-hidden="true"></i>';
+
+/** The GM controls: status dot with start/pause, speed menu, fast forward menu, rest menu, settings */
+function controlsHtml(status, rest, attention) {
+    const paused = status.mode === 'pause';
+    const state = paused ? L('Paused') : status.halt ? L('Halted', { why: status.halt }) : L('Running');
+    const startPause = paused ? L('Start') : L('Pause');
+    return `
+        <span class="dh-clock__sep" aria-hidden="true"></span>
+        <span class="dh-clock__dot ${status.running ? 'is-on' : ''} ${status.halt ? 'is-halt' : ''}" role="img" aria-label="${esc(state)}" title="${esc(state)}"></span>
+        ${btn(`data-act="run" title="${esc(startPause)}" aria-label="${esc(startPause)}"`, `<i class="fa-solid ${paused ? 'fa-play' : 'fa-pause'}" aria-hidden="true"></i>`, 'dh-clock__btn dh-clock__btn--icon')}
+        ${btn(`data-menu="mode" aria-haspopup="menu" title="${esc(L('ModeTip'))}"`, `${esc(modeShort(status.mode, status.factor))}${chevron}`)}
+        <span class="dh-clock__sep" aria-hidden="true"></span>
+        ${btn(`data-menu="jump" aria-haspopup="menu" title="${esc(L('JumpTip'))}"`, `${esc(L('JumpLabel'))}${chevron}`)}
+        ${btn(`data-menu="rest" aria-haspopup="menu" title="${esc(L('RestTip'))}" aria-label="${esc(L('RestTip'))}"`, '<i class="fa-solid fa-moon" aria-hidden="true"></i>', `dh-clock__btn dh-clock__btn--icon ${rest ? 'is-active' : ''} ${attention ? 'is-alert' : ''}`)}
+        ${btn(`data-act="settings" title="${esc(L('Settings'))}" aria-label="${esc(L('Settings'))}"`, '<i class="fa-solid fa-gear" aria-hidden="true"></i>', 'dh-clock__btn dh-clock__btn--icon')}`;
+}
+
+/** Draws the clock from the current world time */
 export function renderClock() {
-    let visible = true;
-    try {
-        visible = !!game.settings.get(SYSTEM_ID, CLOCK_VISIBLE);
-    } catch {
-        // setting not registered yet
+    if (!clockVisible()) {
+        document.getElementById(`${ID}-menu`)?.remove();
+        return document.getElementById(DOCK)?.remove();
     }
-    if (!visible) return document.getElementById(DOCK)?.remove();
+    const gm = game.user.isGM;
     const parts = clockParts(displayTime(), clockConfig());
     lastStructure = structureKey(parts);
+    const status = clockStatus();
+    const rest = activeRest();
+    const attention = attentionNow();
+    const mini = showsPill({ compact: isCompact(), attention });
     const el = clockElement();
-    const gm = game.user.isGM;
-    el.title = isCompact() ? 'Double click: open the whole clock. Drag to move.' : 'Double click: reduce to date and time. Drag to move.';
+    el.title = '';
+    // a player sees the date, the time, the mission day and a dot; the GM gets the controls
+    const live = status.running || (rest && rest.status === 'running');
+    const dot = `<span class="dh-clock__dot ${live ? 'is-on' : ''}" role="img" aria-label="${esc(live ? L('Running') : L('Paused'))}" title="${esc(live ? L('Running') : L('Paused'))}"></span>`;
     el.innerHTML = `
-        <span class="dh-clock__chrono" aria-hidden="true"></span>
-        <span class="dh-clock__date">${esc(parts.date)}</span>
-        <span class="dh-clock__star" aria-hidden="true">✦</span>
+        <i class="fa-solid fa-hourglass-half dh-clock__icon" aria-hidden="true"></i>
+        ${mini ? '' : `<span class="dh-clock__date">${esc(parts.date)}</span><span class="dh-clock__sep" aria-hidden="true"></span>`}
         <span class="dh-clock__time">${esc(parts.time)}</span>
-        ${parts.mission ? `<span class="dh-clock__missionwrap"><span class="dh-clock__star" aria-hidden="true">✦</span> <span class="dh-clock__mission">${esc(parts.mission)}</span></span>` : ''}
-        ${live(status)}
-        ${
-            gm
-                ? `<span class="dh-clock__jumps">${jumpButtons()}</span>`
-                : ''
-        }
-        <span class="dh-clock__tools">
-            <button type="button" data-collapse="1" title="${isCompact() ? 'Open the whole clock' : 'Reduce to date and time'}" aria-label="${isCompact() ? 'Open the whole clock' : 'Reduce to date and time'}"><i class="fa-solid ${isCompact() ? 'fa-up-right-and-down-left-from-center' : 'fa-down-left-and-up-right-to-center'}"></i></button>
-            <button type="button" data-close="1" title="Hide the clock (bring it back with the clock button in the scene controls or Alt+K)" aria-label="Hide the clock"><i class="fa-solid fa-xmark"></i></button>
-        </span>`;
-    renderSub();
+        ${!mini && parts.missionShort ? btn(`data-menu="context" aria-haspopup="dialog" title="${esc(L('DayTip'))}"`, `<span class="dh-clock__day">${esc(parts.missionShort)}</span>`, 'dh-clock__btn dh-clock__btn--text') : ''}
+        ${mini ? dot : gm ? controlsHtml(status, rest, attention) : dot}
+        <span class="dh-clock__sep" aria-hidden="true"></span>
+        ${btn(`data-collapse="1" title="${esc(isCompact() ? L('Expand') : L('Collapse'))}" aria-label="${esc(isCompact() ? L('Expand') : L('Collapse'))}"`, `<i class="fa-solid ${isCompact() ? 'fa-angles-right' : 'fa-angles-left'}" aria-hidden="true"></i>`, 'dh-clock__btn dh-clock__btn--icon')}
+        ${btn(`data-close="1" title="${esc(L('Close'))}" aria-label="${esc(L('Close'))}"`, '<i class="fa-solid fa-xmark" aria-hidden="true"></i>', 'dh-clock__btn dh-clock__btn--icon')}
+        ${rest ? `<span class="dh-clock__progress" aria-hidden="true"><i style="width:${progressPct(rest)}%"></i></span>` : ''}`;
+    closeMenu();
     applyDockLayout();
 }
 
-/** A small dot in the pill: the automatic clock or a rest is running */
-function live(status) {
-    const rest = game.user.isGM ? currentRest() : publicRest();
-    const resting = rest && rest.status && !['done', 'cancelled'].includes(rest.status) && (game.user.isGM || rest.active);
-    if (!status.running && !resting) return '';
-    return `<span class="dh-clock__live" role="img" aria-label="${resting ? 'A rest is running' : 'The clock is running'}" title="${resting ? 'A rest is running' : 'The clock is running'}"></span>`;
+function progressPct(rest) {
+    const planned = rest.plannedSeconds;
+    const elapsed = Math.min(planned, Math.max(0, displayTime() - rest.startWorldTime));
+    return planned ? Math.round((elapsed / planned) * 100) : 0;
 }
 
-/** The time jumps and the gear: in the top row on wide screens, in the second row on narrow ones (CSS decides which one shows) */
-const jumpButtons = () =>
-    `${JUMPS.map((j) => `<button type="button" data-jump="${j.seconds}" title="Advance the world time by ${esc(j.label.slice(1))}">${esc(j.label)}</button>`).join('')}<button type="button" data-config="1" class="dh-clock__gear" title="Date, time and mission start" aria-label="Date, time and mission start"><i class="fa-solid fa-gear"></i></button>`;
+/* ------------------------------ menus ------------------------------ */
 
-/** Second slim row: automatic clock (buttons for the GM) and the rest */
-function renderSub() {
-    let el = document.getElementById(`${ID}-sub`);
-    const gm = game.user.isGM;
+const MENU = `${ID}-menu`;
+const closeMenu = () => {
+    document.getElementById(MENU)?.remove();
+    document.querySelectorAll('.dh-clock [aria-expanded="true"]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+};
+const item = (attrs, label, value = '', checked = null) => `<button type="button" role="${checked === null ? 'menuitem' : 'menuitemradio'}" ${checked === null ? '' : `aria-checked="${checked}"`} class="dh-clock-menu__item ${checked ? 'is-checked' : ''}" ${attrs}><span>${label}</span>${value ? `<small>${esc(value)}</small>` : ''}</button>`;
+const header = (text) => `<div class="dh-clock-menu__head">${esc(text)}</div>`;
+
+/** The content of one menu */
+function menuHtml(kind) {
     const status = clockStatus();
-    const rest = gm ? currentRest() : publicRest();
-    const restOn = rest && rest.status && !['done', 'cancelled'].includes(rest.status) && (gm ? true : rest.active);
-    if (!gm && !restOn && !status.running) return el?.remove();
-    if (!el) {
-        el = document.createElement('div');
-        el.id = `${ID}-sub`;
-        el.className = 'dh-clock-sub';
-        dockElement().append(el);
-        el.addEventListener('click', onSubClick);
+    if (kind === 'mode') {
+        const rp = status.factor;
+        return `${header(L('ModeHeader'))}
+            ${item('data-mode="normal"', esc(L('ModeNormal')), '1:1', status.mode === 'normal')}
+            ${item('data-mode="roleplay"', esc(L('ModeRoleplay')), `1:${rp}`, status.mode === 'roleplay')}
+            ${item('data-mode="pause"', esc(L('ModePause')), '', status.mode === 'pause')}`;
     }
-    let html = '';
-    if (restOn) {
-        const planned = rest.plannedSeconds;
-        const start = rest.startWorldTime;
-        const elapsed = Math.min(planned, Math.max(0, displayTime() - start));
-        const labels = { running: 'Resting', paused: 'Rest paused', encounter: gm ? 'Encounter: decide' : 'Rest paused', interrupted: gm ? 'Rest interrupted' : 'Rest paused', recovery: gm ? 'Check: decide' : 'Rest paused' };
-        const plan = gm ? rest.plan : rest;
-        const watchNames = watchNamesAt(rest, gm, elapsed);
-        const pct = planned ? Math.round((elapsed / planned) * 100) : 0;
-        html += `<span class="dh-clock-sub__state is-rest" role="status"><i class="fa-solid fa-campground"></i> <b>${labels[rest.status] ?? 'Rest'}</b>${plan.location ? ` · ${esc(plan.location)}` : ''}
-            · <span class="dh-clock-sub__elapsed">${hoursText(elapsed / HOUR)}</span> / ${hoursText(planned / HOUR)}${(plan.watches ?? []).length ? ` · Watch: ${watchNames.length ? esc(watchNames.join(', ')) : 'none'}` : ''}</span>
-            <span class="dh-clock-sub__bar" aria-hidden="true"><i style="width:${pct}%"></i></span>`;
-        if (gm) {
-            const needs = ['encounter', 'interrupted', 'recovery'].includes(rest.status);
-            html += `<span class="dh-clock-sub__buttons">
-                ${needs ? '<button type="button" data-rest="decide" class="is-alert">Decide …</button>' : ''}
-                ${rest.status === 'paused' ? '<button type="button" data-rest="resume">Resume</button>' : rest.status === 'running' ? '<button type="button" data-rest="pause">Pause</button>' : ''}
-                ${rest.status === 'running' ? '<button type="button" data-rest="skip" title="Fast forward: no watch change, check or encounter is skipped">Skip</button>' : ''}
-                <button type="button" data-rest="cancel" title="The world time stays where it is">Cancel</button></span>`;
-        }
-    } else {
-        const dot = status.running ? 'is-on' : '';
-        const text = status.mode === 'pause' ? 'Clock paused' : status.halt ? `${status.label}: halted (${status.halt})` : `${status.label}: running`;
-        html += `<span class="dh-clock-sub__state ${dot}" role="status"><i class="dh-clock-sub__dot"></i> <b>${esc(text)}</b></span>`;
-        if (gm) {
-            html += `<span class="dh-clock-sub__buttons">${Object.entries(CLOCK_MODES)
-                .map(([mode, m]) => `<button type="button" data-mode="${mode}" aria-pressed="${status.mode === mode}" class="${status.mode === mode ? 'is-active' : ''}">${esc(m.label)}</button>`)
-                .join('')}<button type="button" data-rest="start">Rest …</button></span>`;
-        }
+    if (kind === 'jump') {
+        return `${header(L('JumpHeader'))}${JUMPS.map((j) => item(`data-jump="${j.seconds}"`, esc(L(`Jump${j.seconds}`)), j.label.slice(1))).join('')}`;
     }
-    if (gm) html += `<span class="dh-clock-sub__buttons dh-clock-sub__jumps">${jumpButtons()}</span>`;
-    el.innerHTML = html;
+    if (kind === 'context') {
+        const parts = clockParts(displayTime(), clockConfig());
+        return `${header(L('ContextHeader'))}<p class="dh-clock-menu__text">${parts.mission ? esc(parts.mission) : esc(L('NoContext'))}</p>
+            ${game.user.isGM ? item('data-act="settings"', esc(L('ContextEdit'))) : ''}`;
+    }
+    // rest
+    const rest = activeRest();
+    if (!rest) {
+        return `${header(L('RestHeader'))}
+            ${item('data-rest-hours="1"', esc(L('RestShort')), '1 h')}
+            ${item('data-rest-hours="8"', esc(L('RestLong')), '8 h')}
+            ${item('data-rest-plan="1"', esc(L('RestPlan')))}
+            ${item('data-rest-settle="1"', esc(L('RestSettle')))}`;
+    }
+    const gm = game.user.isGM;
+    const plan = gm ? rest.plan : rest;
+    const planned = rest.plannedSeconds;
+    const elapsed = Math.min(planned, Math.max(0, displayTime() - rest.startWorldTime));
+    const names = watchNamesAt(rest, gm, elapsed);
+    const label = { running: L('Resting'), paused: L('RestPaused'), encounter: gm ? L('RestEncounter') : L('RestPaused'), interrupted: gm ? L('RestInterrupted') : L('RestPaused'), recovery: gm ? L('RestRecovery') : L('RestPaused') }[rest.status] ?? L('RestHeader');
+    const needs = gm && ['encounter', 'interrupted', 'recovery'].includes(rest.status);
+    const buttons = gm
+        ? `${needs ? item('data-rest="decide"', esc(L('Decide'))) : ''}
+           ${rest.status === 'paused' ? item('data-rest="resume"', esc(L('Resume'))) : rest.status === 'running' ? item('data-rest="pause"', esc(L('RestPause'))) : ''}
+           ${rest.status === 'running' ? item('data-rest="skip" title="' + esc(L('SkipTip')) + '"', esc(L('Skip'))) : ''}
+           ${item('data-rest="cancel" title="' + esc(L('CancelTip')) + '"', esc(L('Cancel')))}`
+        : '';
+    return `${header(L('RestHeader'))}
+        <p class="dh-clock-menu__text" role="status"><b>${esc(label)}</b>${plan.location ? ` · ${esc(plan.location)}` : ''}<br>
+            <span data-elapsed>${esc(hoursText(elapsed / HOUR))}</span> / ${esc(hoursText(planned / HOUR))}${(plan.watches ?? []).length ? `<br>${esc(L('RestWatch'))}: ${names.length ? esc(names.join(', ')) : esc(L('RestNone'))}` : ''}</p>
+        ${buttons}`;
 }
 
-async function onSubClick(event) {
+function openMenu(kind, anchor) {
+    const dock = document.getElementById(DOCK);
+    if (!dock || !anchor) return;
+    const same = anchor.getAttribute('aria-expanded') === 'true';
+    closeMenu();
+    if (same) return;
+    const menu = document.createElement('div');
+    menu.id = MENU;
+    menu.className = 'dh-clock-menu';
+    menu.setAttribute('role', 'menu');
+    menu.dataset.kind = kind;
+    menu.innerHTML = menuHtml(kind);
+    dock.append(menu);
+    anchor.setAttribute('aria-expanded', 'true');
+    // under the button; kept inside the screen
+    const d = dock.getBoundingClientRect();
+    const a = anchor.getBoundingClientRect();
+    const w = menu.offsetWidth;
+    let left = a.left - d.left;
+    if (a.left + w > window.innerWidth - 8) left = a.right - d.left - w;
+    menu.style.left = `${Math.max(-d.left + 8, left)}px`;
+    menu.style.top = `${a.bottom - d.top + 6}px`;
+    menu.addEventListener('click', onMenuClick);
+    menu.querySelector('button')?.focus();
+}
+
+async function onMenuClick(event) {
     const b = event.target.closest('button');
-    if (!b || !game.user.isGM) return;
-    if (b.dataset.jump) return game.time.advance(Number(b.dataset.jump));
-    if (b.dataset.config) return openClockConfig();
+    if (!b) return;
+    const gm = game.user.isGM;
+    closeMenu();
+    if (!gm) return;
     if (b.dataset.mode) return setClockMode(b.dataset.mode);
+    if (b.dataset.jump) return game.time.advance(Number(b.dataset.jump));
+    if (b.dataset.act === 'settings') return openClockConfig();
+    if (b.dataset.restHours) return (await import('./rest-dialog.mjs')).openRestDialog({ hours: Number(b.dataset.restHours) });
+    if (b.dataset.restPlan) return (await import('./rest-dialog.mjs')).openRestDialog();
+    if (b.dataset.restSettle) return (await import('./../actions/healing-manager.mjs')).finishRest();
     const act = b.dataset.rest;
-    if (act === 'start') return (await import('./rest-dialog.mjs')).openRestDialog();
     if (act === 'decide') return decide();
     if (act) await command(act);
 }
 
+/** Click on the bar: reduce / hide for everybody, the menus, and the GM controls */
 async function onClick(event) {
-    const button = event.target.closest('button');
-    if (!button) return;
-    // everybody: reduce / open the window, hide it
-    if (button.dataset.collapse) return toggleCompact();
-    if (button.dataset.close) return toggleClock();
+    const b = event.target.closest('button');
+    if (!b) return;
+    if (b.dataset.collapse) return toggleCompact();
+    if (b.dataset.close) return toggleClock();
+    if (b.dataset.menu) return openMenu(b.dataset.menu, b);
     if (!game.user.isGM) return;
-    if (button.dataset.jump) await game.time.advance(Number(button.dataset.jump));
-    else if (button.dataset.config) await openClockConfig();
+    if (b.dataset.act === 'settings') return openClockConfig();
+    if (b.dataset.act === 'run') return setClockMode(clockStatus().mode === 'pause' ? lastRunningMode() : 'pause');
+}
+
+/** Outside click and Escape close the menu */
+function bindMenuClosing() {
+    document.addEventListener('pointerdown', (event) => {
+        if (!document.getElementById(MENU)) return;
+        if (event.target.closest(`#${MENU}`) || event.target.closest('[data-menu]')) return;
+        closeMenu();
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && document.getElementById(MENU)) closeMenu();
+    });
 }
 
 /** GM dialog: date, time, calendar and mission. "Apply" fixes the entered date/time to the CURRENT world time. */
@@ -389,9 +444,12 @@ export async function openClockConfig() {
             ${field('Days per year', 'dpy', c.daysPerYear, 'number', 'min="1"')}
             ${field('Date template ({year} {day} {mil})', 'template', c.template)}
             <hr />
+            ${field('Roleplay speed: game minutes per real minute (2 to 60)', 'rpFactor', roleplayFactor(), 'number', 'min="2" max="60" step="1"')}
+            <hr />
             <div class="form-group"><label><input type="checkbox" name="missionEnabled" ${c.missionEnabled ? 'checked' : ''} /> Show the mission day</label></div>
             ${field('Mission name', 'missionName', c.missionName)}
-            ${field('Mission text ({n} {name})', 'missionLabel', c.missionLabel)}
+            ${field('Short text on the clock ({n})', 'missionDayLabel', c.missionDayLabel)}
+            ${field('Context text when the day is clicked ({n} {name})', 'missionLabel', c.missionLabel)}
             <div class="form-group"><label><input type="checkbox" name="missionNow" /> The mission starts today (day 1)${c.missionStart !== null ? ' — replaces the current start' : ''}</label></div>
             <p class="notes">Changing the date does not heal anybody and does not touch stored treatment times.</p>`,
         ok: { label: 'Apply', callback: (ev, button) => new foundry.applications.ux.FormDataExtended(button.form).object },
@@ -399,13 +457,14 @@ export async function openClockConfig() {
         modal: false,
     });
     if (!data) return;
-    const next = { ...(game.settings.get(SYSTEM_ID, CLOCK_CONFIG) ?? {}), millennium: data.mil || c.millennium, daysPerYear: data.dpy, template: data.template || c.template, missionEnabled: !!data.missionEnabled, missionName: data.missionName, missionLabel: data.missionLabel };
+    const next = { ...(game.settings.get(SYSTEM_ID, CLOCK_CONFIG) ?? {}), millennium: data.mil || c.millennium, daysPerYear: data.dpy, template: data.template || c.template, missionEnabled: !!data.missionEnabled, missionName: data.missionName, missionLabel: data.missionLabel, missionDayLabel: data.missionDayLabel || c.missionDayLabel };
     if (data.applyDate) {
         if (parseTime(data.time) === null) return ui.notifications.warn('The hour must look like 08:35.');
         Object.assign(next, { anchor: game.time.worldTime, startYear: Number(data.year), startDay: Number(data.day), startTime: data.time });
     } else Object.assign(next, { anchor: c.anchor, startYear: c.startYear, startDay: c.startDay, startTime: c.startTime });
     if (data.missionNow) next.missionStart = game.time.worldTime;
     await game.settings.set(SYSTEM_ID, CLOCK_CONFIG, normalizeClock({ ...DEFAULT_CLOCK, ...next }));
+    await game.settings.set(SYSTEM_ID, ROLEPLAY_FACTOR, roleplayFactorOf(data.rpFactor));
 }
 
 /** The world time was set back: tell the GM, change nothing (the stored treatment times stay as they are) */
@@ -452,31 +511,26 @@ function refreshSheets(delta = 0) {
     }
 }
 
-function renderSubTexts(sub, shown) {
-    const rest = game.user.isGM ? currentRest() : publicRest();
-    if (!rest?.plannedSeconds) return;
-    const elapsed = Math.min(rest.plannedSeconds, Math.max(0, shown - rest.startWorldTime));
-    const text = sub.querySelector('.dh-clock-sub__elapsed');
-    if (text && text.textContent !== hoursText(elapsed / HOUR)) text.textContent = hoursText(elapsed / HOUR);
-    const bar = sub.querySelector('.dh-clock-sub__bar i');
-    if (bar) bar.style.width = `${Math.round((elapsed / rest.plannedSeconds) * 100)}%`;
-}
-
 /** Light redraw: only the texts that change with the time (the buttons keep their focus and clicks) */
 function paintClock() {
     const el = document.getElementById(ID);
     if (!el) return;
     const shown = displayTime();
     const parts = clockParts(shown, clockConfig());
-    const set = (selector, text) => {
-        const node = el.querySelector(selector);
+    const set = (root, selector, text) => {
+        const node = root.querySelector(selector);
         if (node && node.textContent !== text) node.textContent = text;
     };
-    set('.dh-clock__date', parts.date);
-    set('.dh-clock__time', parts.time);
-    set('.dh-clock__mission', parts.mission);
-    const sub = document.getElementById(`${ID}-sub`);
-    if (sub) renderSubTexts(sub, shown);
+    set(el, '.dh-clock__date', parts.date);
+    set(el, '.dh-clock__time', parts.time);
+    set(el, '.dh-clock__day', parts.missionShort);
+    const rest = activeRest();
+    if (!rest) return;
+    const bar = el.querySelector('.dh-clock__progress i');
+    const pct = `${progressPct(rest)}%`;
+    if (bar && bar.style.width !== pct) bar.style.width = pct;
+    const menu = document.getElementById(MENU);
+    if (menu) set(menu, '[data-elapsed]', hoursText(Math.min(rest.plannedSeconds, Math.max(0, shown - rest.startWorldTime)) / HOUR));
 }
 
 export function initWorldClock() {
@@ -485,6 +539,7 @@ export function initWorldClock() {
     applyClockLook();
     // a smaller browser window must not leave the clock outside of the screen
     window.addEventListener('resize', () => applyDockLayout());
+    bindMenuClosing();
     for (const hook of ['createCombat', 'combatStart', 'updateCombat', 'deleteCombat', 'canvasReady']) Hooks.on(hook, () => applyClockLook());
     window.addEventListener('dh-clock-changed', () => updateClock());
     // while a rest runs the texts are repainted ~5 times per second with the predicted time (minute by minute); nothing in a hidden tab

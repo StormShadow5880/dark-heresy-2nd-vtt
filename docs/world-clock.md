@@ -1,6 +1,6 @@
 # Imperial clock (floating window)
 
-A small dark red window (gold accents) shows date, time and, optionally, the mission day. It is **not fixed to the top of the screen any more**: it floats, the player drags it where it covers nothing. Code: `src/module/rules/world-clock.mjs`
+A slim dark red and gold bar shows date, time and the mission day with all clock controls in menus. It is **not fixed to the top of the screen any more**: it floats, the player drags it where it covers nothing. Code: `src/module/rules/world-clock.mjs`
 (pure, tested), `src/module/ui/world-clock.mjs` (bar, GM dialog), `src/scss/ui/_clock.scss`.
 
 ## Time base
@@ -17,16 +17,20 @@ The format `145.024.M41` of the design is only a placeholder: no official Imperi
 Everything is stored in the world setting `clock-config`.
 Without the date dialog the defaults 145 / 24 / M41 at 08:00 apply (world time 0).
 
-## The window (per client)
-- **Drag** it by any part that is not a button; the place is remembered per client (`clock-place`) and kept on the screen when the browser window is smaller (`rules/clock-dock.mjs`). A window that was never moved sits centred below the top row.
-- **Pill or whole window:** the small round button at the end of the bar (or a double click on the bar) switches between the **pill** (date, time and a green dot while the automatic clock or a rest runs) and the whole window (mission day, GM time jumps, automatic clock and rest row). Default: pill. The pill is the smallest form: a thin one-line capsule (about 135 × 20 px, no frame artwork, no icon, slightly transparent until the pointer is on it); the reduce and hide buttons only appear while the pointer is on it. The choice is remembered (`clock-compact`). When a rest needs a GM decision (encounter, interrupted, check) the GM's pill opens by itself.
-- **Switch on and off:** the × on the bar, the **hourglass button in the scene controls** (token tools, every user), the key **Alt+K** (rebindable in the key settings), or the setting *Show the imperial clock*. All of them only change this client.
-- Replaced: the old fixed bar at the top edge, its position logic for tracker modules (*Clock bar position*, *extra distance*) and its settings are gone: the player places the window.
-- *Clock: hide during combat* and *Clock: fully opaque* still work.
-
-## Controls
-GM: **+10 min, +1 h, +8 h, +24 h** and the gear. Players see date and time only. On windows narrower than 900 px the mission text is hidden, below 560 px the seal and the sizes shrink.
-No calendar module is needed. Existing worlds keep their data: nothing is migrated.
+## The slim bar (per client)
+One dark red and gold capsule (pure CSS and Font Awesome icons, no image files). Left to right:
+hourglass icon · imperial date · large time · **mission day** ("Tag 12") · status dot · play/pause · **mode menu** ("RP 1:3 ⌄") · **"+ Zeit" menu** · **rest button** (moon) · gear · « collapse · × close. Players see icon, date, time, day and the status dot only.
+- **Mission day:** a click opens the context ("An Bord der Eisencodex"); the GM can edit it there.
+- **Play/pause:** starts and stops the automatic clock; the dot is green while it runs (or a rest runs), amber when halted.
+- **Mode menu:** Normal time (1:1), Roleplay (1:N) and Pause. N is set in the gear dialog (*Roleplay factor*, 2–60, default 3, world setting `clock-roleplay-factor`).
+- **+ Zeit menu:** +10 minutes, +1 h, +8 h, +24 h.
+- **Rest menu:** short rest (1 h), long rest (8 h), "plan rest …" (opens the rest dialog). While a rest runs, a progress line shows under the bar and the same button handles pause, resume, skip, cancel and the GM decision after an encounter or interruption.
+- **Gear:** date, time, millennium, days per year, template, mission day name and text, roleplay factor.
+- **Collapse («/»):** reduces the bar to icon, time, dot and the expand button (remembered in `clock-compact`). When a rest needs a GM decision the GM's bar expands by itself.
+- **Close (×), scene control hourglass button, Alt+K, setting *Show the imperial clock*:** switch the clock on and off for this client only.
+- **Drag** it by any part that is not a button; the place is remembered (`clock-place`) and kept on screen (`rules/clock-dock.mjs`).
+- Narrow windows: the date hides below 760 px, the mission day below 560 px. *Clock: hide during combat* still works.
+- Menus close on outside click and Escape; every button is a real `<button>` with a label or `aria-label`.
 
 ## Healing and time
 - A time jump **never heals** and never triggers Extended Care: nothing listens to the world time except the display. Rest still happens in the GM's "24 h rest" dialog and First Aid is still rolled.
@@ -38,13 +42,4 @@ No calendar module is needed. Existing worlds keep their data: nothing is migrat
 1. GM and a player: the bar shows the same date/time; only the GM sees the buttons. 2. Press each jump on the GM client: all clients update.
 3. Cast Endurance, jump +8 h (still locked, remaining time on the sheet), +12 h (ready). A First Aid stays used until a long rest is finished in the "24 h rest" dialog, however far the clock jumps.
 4. Set the world time back (e.g. Simple Calendar or `game.time.advance(-3600)` in the console): warning, locks stay, flags unchanged.
-5. Jump time with injured characters: nobody is healed. 6. Narrow window / phone width: bar stays readable. 7. Hide the clock (×, Alt+K, scene control button): it disappears and comes back at the same place. 8. Drag it, reload: it stays. 9. Reduce / open it; start a rest in the pill: the green dot shows.
-
-## Design (imperial assets)
-Images live in `src/images/timeline/` (WebP with alpha, transparent margins cropped).
-- **Frame** (`clock-frame.webp`, 914 × 97, generated from the German prompt in the project chat): a rounded bar with oxblood enamel, gold trim, eagle and skull on both end caps and an empty dark field in the middle. It is cut into three pieces by `border-image` (slice 102 px on both sides, the middle stretches), so the ornaments keep their proportions and only the calm middle grows with the text. Height: 46 px (window), 42 / 38 px on narrow screens, **26 px in the pill** (about 185 × 26 px). A plain dark red field is the fallback if the image is missing.
-- **Icon** (`hourglass.webp`, 120 × 162): gold hourglass with skull and cogwork, shown in front of the date in the window (not in the pill).
-- **Plaque**: used as a 9-slice `border-image` for all buttons (corner rivets and gold edge keep their size) and for the second row. Active mode = a CSS gold plate. Hover = brighter, keyboard focus = 2 px light outline, `is-alert` pulses (not with reduced motion), disabled = greyed.
-- All texts and buttons are real text and real `<button>` elements (tab order, Enter/Space). The gear has an `aria-label`. Missing images only remove the artwork: the bar falls back to dark red CSS surfaces and nothing blocks.
-- **Narrow windows:** below 1000 px the time jumps and the gear move to the second row (the same buttons, one set visible), below 640 px the mission text goes. The bar never covers the Foundry controls at the top left on windows narrower than about 1000 px because it is centred and shrinks with its content.
-- Rows: top = icon, date, time, mission day, jumps, gear; second = status and controls (Pause, Normal (1:1), Roleplay (1:3), Rest …; during a rest: Pause/Resume, Skip, Cancel, Decide …).
+5. Jump time with injured characters: nobody is healed. 6. Narrow window / phone width: bar stays readable. 7. Open each menu (mode, + Zeit, rest, mission day) and use every entry; change the roleplay factor in the gear dialog. 7b. Hide the clock (×, Alt+K, scene control button): it disappears and comes back at the same place. 8. Drag it, reload: it stays. 9. Reduce / open it; start a rest in the pill: the green dot shows.

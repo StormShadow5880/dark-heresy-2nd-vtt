@@ -9,12 +9,14 @@ const { DialogV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ''));
 const CHARACTERISTICS = ['willpower', 'toughness', 'intelligence', 'perception', 'agility', 'strength', 'fellowship', 'weaponSkill', 'ballisticSkill'];
 
-export async function openRestDialog() {
+/** @param start { hours } a length to start with (short rest 1 h, long rest 8 h from the clock menu) */
+export async function openRestDialog(start = {}) {
     if (!game.user.isGM) return;
     const actors = game.actors.filter((a) => a.type === 'acolyte');
     if (!actors.length) return ui.notifications.warn('Nobody is in need of rest.');
     const preset = actors.filter((a) => a.hasPlayerOwner);
-    const state = { watches: [], hours: 8 };
+    const startHours = Number(start.hours) > 0 ? Number(start.hours) : 8;
+    const state = { watches: [], hours: startHours };
     const tables = game.tables.contents;
 
     const content = `
@@ -22,7 +24,7 @@ export async function openRestDialog() {
         <fieldset><legend>Rest</legend>
             <div class="form-group"><label>Duration (hours)</label><div class="form-fields">
                 ${[4, 8, 12].map((h) => `<button type="button" data-hours="${h}">${h} h</button>`).join('')}
-                <input type="number" name="hours" value="8" min="0.25" step="0.25" /></div></div>
+                <input type="number" name="hours" value="${startHours}" min="0.25" step="0.25" /></div></div>
             <div class="form-group"><label>Place (optional)</label><input type="text" name="location" placeholder="e.g. abandoned chapel" /></div>
             <div class="form-group"><label>Environment</label><select name="environment">${Object.entries(ENVIRONMENTS).map(([k, v]) => `<option value="${k}" ${k === 'normal' ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select></div>
             <div class="form-group"><label>Time lapse (real seconds per game hour)</label><input type="number" name="secondsPerHour" value="5" min="0.2" step="0.5" /></div>

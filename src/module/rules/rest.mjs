@@ -345,15 +345,39 @@ export function restSummary(state) {
 export const CLOCK_MODES = {
     pause: { label: 'Pause', factor: 0 },
     normal: { label: 'Normal (1:1)', factor: 1 }, // one real minute = one game minute
-    roleplay: { label: 'Roleplay (1:3)', factor: 3 }, // one real minute = three game minutes
+    roleplay: { label: 'Roleplay (1:3)', factor: 3 }, // one real minute = three game minutes (the factor is a GM setting, see roleplayFactorOf)
 };
+
+/** The roleplay factor of the GM setting (whole number 2..60; anything else = the default 3) */
+export const DEFAULT_ROLEPLAY_FACTOR = 3;
+export function roleplayFactorOf(value) {
+    const n = Math.floor(Number(value));
+    return Number.isFinite(n) && n >= 2 && n <= 60 ? n : DEFAULT_ROLEPLAY_FACTOR;
+}
+
+/** Game seconds per real second of a mode (the roleplay mode follows the setting) */
+export function modeFactor(mode, roleplayFactor = DEFAULT_ROLEPLAY_FACTOR) {
+    if (mode === 'roleplay') return roleplayFactorOf(roleplayFactor);
+    return CLOCK_MODES[mode]?.factor ?? 0;
+}
+
+/** Texts of a mode: the long label and the short one for the bar ("RP 1:3") */
+export function modeLabel(mode, roleplayFactor = DEFAULT_ROLEPLAY_FACTOR) {
+    if (mode === 'roleplay') return `Roleplay (1:${roleplayFactorOf(roleplayFactor)})`;
+    return CLOCK_MODES[mode]?.label ?? 'Pause';
+}
+export function modeShort(mode, roleplayFactor = DEFAULT_ROLEPLAY_FACTOR) {
+    if (mode === 'roleplay') return `RP 1:${roleplayFactorOf(roleplayFactor)}`;
+    if (mode === 'normal') return '1:1';
+    return 'Pause';
+}
 
 /**
  * Game seconds the automatic clock adds after `realSeconds`. Nothing while the game is paused, during a combat (combat has its own
  * time handling) or while a rest runs (the rest moves the time itself).
  */
-export function clockAdvance({ mode, realSeconds, gamePaused = false, inCombat = false, restActive = false }) {
-    const factor = CLOCK_MODES[mode]?.factor ?? 0;
+export function clockAdvance({ mode, realSeconds, gamePaused = false, inCombat = false, restActive = false, roleplayFactor = DEFAULT_ROLEPLAY_FACTOR }) {
+    const factor = modeFactor(mode, roleplayFactor);
     if (!factor || gamePaused || inCombat || restActive) return 0;
     return Math.max(0, Math.min(Number(realSeconds) || 0, 60)) * factor; // at most one minute of real time per step (a sleeping tab must not jump)
 }

@@ -14,6 +14,8 @@ import { showDice } from '../rolls/dice-animation.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import {
     CLOCK_MODES,
+    modeLabel,
+    roleplayFactorOf,
     HOUR,
     cancelRest,
     clockAdvance,
@@ -33,6 +35,7 @@ import {
 } from '../rules/rest.mjs';
 
 export const CLOCK_RUN = 'clock-run';
+export const ROLEPLAY_FACTOR = 'clock-roleplay-factor';
 export const REST_PUBLIC = 'rest-public';
 const SOCKET = `system.${SYSTEM_ID}`;
 const TICK_MS = 250;
@@ -40,12 +43,23 @@ const { DialogV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ''));
 
 export const registerTimeSettings = () => {
+    // roleplay mode: how many game minutes one real minute is (GM, set in the settings of the clock)
+    game.settings.register(SYSTEM_ID, ROLEPLAY_FACTOR, { scope: 'world', config: false, type: Number, default: 3, onChange: () => window.dispatchEvent(new CustomEvent('dh-clock-changed')) });
     for (const key of [CLOCK_RUN, REST_PUBLIC]) {
         game.settings.register(SYSTEM_ID, key, { scope: 'world', config: false, type: Object, default: {}, onChange: () => window.dispatchEvent(new CustomEvent('dh-clock-changed')) });
     }
 };
 
 export const clockMode = () => game.settings.get(SYSTEM_ID, CLOCK_RUN)?.mode ?? 'pause';
+/** The mode that "Start" goes back to after a pause (the last running mode, normal by default) */
+export const lastRunningMode = () => game.settings.get(SYSTEM_ID, CLOCK_RUN)?.last ?? 'normal';
+export const roleplayFactor = () => {
+    try {
+        return roleplayFactorOf(game.settings.get(SYSTEM_ID, ROLEPLAY_FACTOR));
+    } catch {
+        return 3;
+    }
+};
 export const publicRest = () => {
     const p = game.settings.get(SYSTEM_ID, REST_PUBLIC);
     return p?.active ? p : null;
@@ -208,7 +222,7 @@ async function tick() {
 }
 
 async function clockTick(dt) {
-    const add = clockAdvance({ mode: clockMode(), realSeconds: dt, gamePaused: game.paused, inCombat: !!game.combat?.started, restActive: false });
+    const add = clockAdvance({ mode: clockMode(), realSeconds: dt, gamePaused: game.paused, inCombat: !!game.combat?.started, restActive: false, roleplayFactor: roleplayFactor() });
     carry += add;
     if (carry >= 5) {
         const whole = Math.floor(carry);
@@ -416,14 +430,15 @@ async function apply(cmd, args) {
 export async function setClockMode(mode) {
     if (!game.user.isGM || !(mode in CLOCK_MODES)) return;
     if (mode !== 'pause' && !(await confirmNoConflict('the automatic clock'))) return;
-    await game.settings.set(SYSTEM_ID, CLOCK_RUN, { mode });
+    const previous = game.settings.get(SYSTEM_ID, CLOCK_RUN) ?? {};
+    await game.settings.set(SYSTEM_ID, CLOCK_RUN, { mode, last: mode === 'pause' ? previous.last ?? 'normal' : mode });
 }
 
 /** Status text and halt reason of the automatic clock, for the bar */
 export function clockStatus() {
     const mode = clockMode();
     const halt = clockHalt({ mode, gamePaused: game.paused, inCombat: !!game.combat?.started, restActive: restActive() });
-    return { mode, label: CLOCK_MODES[mode]?.label ?? 'Pause', running: !!CLOCK_MODES[mode]?.factor && !halt, halt };
+    return { mode, label: modeLabel(mode, roleplayFactor()), running: !!CLOCK_MODES[mode]?.factor && !halt, halt, factor: roleplayFactor() };
 }
 
 export function initTimeRunner() {

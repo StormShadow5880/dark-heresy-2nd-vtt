@@ -1,19 +1,18 @@
-// The imperial clock (ui/world-clock.mjs): a small floating window with gold accents. The player drags it where it covers nothing; it can be
-// reduced to a pill (date and time) and hidden. The width follows the content, small windows hide the mission text and shrink the buttons.
-// Asset paths (src/images/timeline): clock-frame.webp is the frame of the date and time bar, hourglass.webp its icon, the plaque is the button
-// template. If an image is missing the CSS colours below still draw a dark red / gold bar.
-$tl: '../images/timeline';
+// The imperial clock (ui/world-clock.mjs): a slim dark red capsule with gold lines. Date, time and mission day, then (GM) start/pause with a
+// status dot, speed menu, fast forward menu, rest menu and settings, then reduce and close. Small labelled menus keep it narrow. The player
+// drags it where it covers nothing; the collapsed form shows only the time. No images: everything is CSS and Font Awesome icons.
+$gold: #c9a15b;
+$gold-soft: #e0c88f;
+$cream: #f1e4c4;
+$field: #24100f;
+$field-2: #2c1514;
 
-// the window: both rows (date and time, then automatic clock and rest) move together; left/top are set by ui/world-clock.mjs
+// the window: the bar and its menu move together; left/top are set by ui/world-clock.mjs
 .dh-clock-dock {
     position: fixed;
     left: 50%;
     top: 64px;
     z-index: 35;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
     width: max-content;
     max-width: calc(100vw - 12px);
     cursor: grab;
@@ -22,255 +21,150 @@ $tl: '../images/timeline';
     &.is-dragging {
         cursor: grabbing;
     }
-
-    // the pill: date and time only, no jumps, no mission, no second row
-    &.is-mini {
-        .dh-clock-sub,
-        .dh-clock__jumps,
-        .dh-clock__missionwrap {
-            display: none !important;
-        }
-
-        .dh-clock {
-            --bar-h: 26px;
-        }
-    }
 }
 
 .dh-clock {
-    // The frame (images/timeline/clock-frame.webp, 914 x 97) is cut into three pieces by border-image: the two end caps with the eagle and
-    // skull keep their proportions (slice 102 px = 1.05 x the height), the calm middle is stretched. The text sits on the dark field.
-    --bar-h: 46px;
-    --cap: calc(var(--bar-h) * 1.05);
     position: relative;
     display: flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.5rem;
     max-width: 100%;
-    height: var(--bar-h);
-    padding: 0 calc(var(--bar-h) * 0.4); // the dark field of the frame has rounded ends: keep the texts off them
+    height: 34px;
+    padding: 0 0.55rem 0 0.8rem;
     box-sizing: border-box;
-    border: solid transparent;
-    border-width: 0 var(--cap);
-    border-image: url('#{$tl}/clock-frame.webp') 0 102 0 102 fill / 0 var(--cap) 0 var(--cap) stretch;
-    background: linear-gradient(180deg, #230c0f, #170709) padding-box; // plain fallback if the image is missing (never under the rounded caps)
     overflow: hidden;
     white-space: nowrap;
-    color: #f1e4c4;
+    color: $cream;
     font-family: var(--ds-font-title, Georgia, serif);
-    letter-spacing: 0.04em;
-    // the frame has a rounded outline: a shadow filter follows it; the bar is its own layer, so the repaint of its texts stays inside
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
-    contain: layout style;
-    will-change: contents;
+    background: linear-gradient(180deg, $field-2, $field);
+    border: 1px solid rgba($gold, 0.7);
+    border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.5);
     pointer-events: auto;
 
-    &__chrono {
-        flex: none;
-        width: calc(var(--bar-h) * 0.5);
-        height: calc(var(--bar-h) * 0.62);
-        margin: 0 0 0 -0.1rem;
-        background: url('#{$tl}/hourglass.webp') center / contain no-repeat;
+    &__icon {
+        color: $gold;
+        font-size: 0.95rem;
     }
 
-    &__date,
-    &__time,
-    &__mission {
-        font-size: 0.95rem;
+    &__date {
+        font-size: 0.74rem;
+        letter-spacing: 0.03em;
+        color: rgba($gold-soft, 0.85);
+    }
+
+    &__time {
+        font-size: 1.2rem;
+        font-weight: 700;
         line-height: 1;
-        text-transform: uppercase;
+        letter-spacing: 0.02em;
+        color: $cream;
         text-shadow: 0 1px 2px #000;
     }
 
-    &__star {
-        color: #c9a15b;
-        font-size: 0.75rem;
+    &__day {
+        font-size: 0.8rem;
+        color: $gold-soft;
     }
 
-    // reduce / hide: small round buttons at the end of the bar
-    &__tools {
-        display: flex;
-        gap: 0.25rem;
-        margin-left: 0.3rem;
-
-        button {
-            all: unset;
-            box-sizing: border-box;
-            cursor: pointer;
-            width: 20px;
-            height: 20px;
-            line-height: 18px;
-            text-align: center;
-            font-size: 0.65rem;
-            color: #c9a15b;
-            border: 1px solid rgba(201, 161, 91, 0.5);
-            border-radius: 50%;
-
-            &:hover,
-            &:focus-visible {
-                color: #f1e4c4;
-                border-color: #f1e4c4;
-            }
-        }
+    &__sep {
+        flex: none;
+        width: 1px;
+        height: 16px;
+        background: rgba($gold, 0.35);
     }
 
-    // a green dot: the automatic clock or a rest is running (the second row is hidden in the pill)
-    &__live {
+    // the status dot: grey = paused, green = running, amber = the clock is set but halted (game paused, combat, rest)
+    &__dot {
         flex: none;
         width: 0.55rem;
         height: 0.55rem;
         border-radius: 50%;
-        background: #6fd05c;
-        box-shadow: 0 0 6px #6fd05c;
-    }
+        background: #6e6a62;
+        border: 1px solid #000;
 
-    &__jumps {
-        display: flex;
-        gap: 0.3rem;
-        margin-left: 0.4rem;
-        padding-left: 0.6rem;
-        border-left: 1px solid rgba(201, 161, 91, 0.45);
-    }
+        &.is-on {
+            background: #6fd05c;
+            box-shadow: 0 0 6px #6fd05c;
+        }
 
-    // narrow windows: the time jumps move into the second row (the same buttons), the mission text disappears
-    @media (max-width: 1000px) {
-        --bar-h: 42px;
-        gap: 0.4rem;
-
-        &__jumps {
-            display: none;
+        &.is-halt {
+            background: #d9a441;
         }
     }
 
-    @media (max-width: 640px) {
-        --bar-h: 38px;
+    // buttons: no frames, gold on dark; the active one has a red plate and a gold edge
+    &__btn {
+        all: unset;
+        box-sizing: border-box;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        height: 24px;
+        padding: 0 0.45rem;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 0.8rem;
+        color: $cream;
+        border: 1px solid transparent;
+        border-radius: 6px;
 
-        &__missionwrap {
-            display: none;
+        &:hover {
+            background: rgba($gold, 0.14);
         }
 
-        &__date,
-        &__time {
-            font-size: 0.82rem;
+        &:focus-visible {
+            outline: 2px solid $cream;
+            outline-offset: 1px;
+        }
+
+        &[aria-expanded='true'] {
+            background: rgba($gold, 0.2);
+            border-color: rgba($gold, 0.6);
+        }
+
+        &--icon {
+            justify-content: center;
+            min-width: 24px;
+            padding: 0 0.3rem;
+            color: $gold;
+        }
+
+        &--text {
+            padding: 0 0.3rem;
+        }
+
+        &.is-active {
+            color: $cream;
+            background: #5a1b21;
+            border-color: $gold;
+        }
+
+        // a rest needs the GM's decision: a few pulses, then it rests (an endless animation repaints every frame)
+        &.is-alert {
+            animation: dh-clock-alert 1.4s ease-in-out 6;
         }
     }
 
-    @media (max-width: 400px) {
-        &__chrono {
-            display: none;
+    &__chev {
+        font-size: 0.6rem;
+        color: $gold;
+    }
+
+    // the rest, as a thin line under the bar
+    &__progress {
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: 2px;
+        height: 2px;
+        background: rgba(0, 0, 0, 0.5);
+
+        i {
+            display: block;
+            height: 100%;
+            background: $gold;
         }
-    }
-}
-
-// the smallest form: the same frame at 26 px height with date and time and nothing else (about 170 x 26 px); no icon, slightly transparent
-// until the pointer is on it; reduce / hide appear only while the pointer is on it.
-body .dh-clock-dock.is-mini {
-    gap: 0;
-    opacity: 0.88;
-
-    &:hover,
-    &:focus-within {
-        opacity: 1;
-    }
-
-    .dh-clock {
-        gap: 0.3rem;
-        padding: 0 calc(var(--bar-h) * 0.35);
-
-        .dh-clock__chrono {
-            display: none;
-        }
-
-        .dh-clock__date,
-        .dh-clock__time {
-            font-size: 0.68rem;
-            letter-spacing: 0.02em;
-        }
-
-        .dh-clock__star {
-            font-size: 0.5rem;
-        }
-
-        .dh-clock__live {
-            width: 0.4rem;
-            height: 0.4rem;
-            box-shadow: 0 0 4px #6fd05c;
-        }
-
-        .dh-clock__tools {
-            display: none;
-            margin-left: 0.1rem;
-
-            button {
-                width: 14px;
-                height: 14px;
-                line-height: 12px;
-                font-size: 0.5rem;
-            }
-        }
-
-        &:hover .dh-clock__tools,
-        &:focus-within .dh-clock__tools {
-            display: flex;
-        }
-    }
-}
-
-// the buttons of both rows: the plaque is the template (corner rivets, gold edge); active = gold plate
-.dh-clock__jumps button,
-.dh-clock-sub__buttons button {
-    all: unset;
-    box-sizing: border-box;
-    cursor: pointer;
-    min-height: 22px;
-    padding: 0 0.6rem;
-    font-family: var(--ds-font-title, Georgia, serif);
-    font-size: 0.72rem;
-    line-height: 20px;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: #f1e4c4;
-    text-shadow: 0 1px 1px #000;
-    background: #5a1b21;
-    border: 5px solid transparent;
-    border-image: url('#{$tl}/button-plaque.webp') 70 fill / 5px stretch;
-    white-space: nowrap;
-
-    &:hover {
-        filter: brightness(1.3);
-    }
-
-    &:focus-visible {
-        outline: 2px solid #f1e4c4;
-        outline-offset: 1px;
-    }
-
-    &:active {
-        filter: brightness(0.85);
-    }
-
-    &.is-active,
-    &[aria-pressed='true'] {
-        color: #1a1008;
-        text-shadow: none;
-        font-weight: 700;
-        background: linear-gradient(180deg, #e0be78, #b08a4c);
-        border-image: none;
-        border: 1px solid #f1e4c4;
-        box-shadow: inset 0 0 0 1px #6b4a1a;
-        padding: 0 calc(0.6rem + 4px);
-    }
-
-    &.is-alert {
-        color: #ffcf8a;
-        animation: dh-clock-alert 1.4s ease-in-out 6; // a few pulses, then it rests (an endless filter animation repaints every frame)
-    }
-
-    &:disabled,
-    &[aria-disabled='true'] {
-        cursor: not-allowed;
-        filter: grayscale(0.8) brightness(0.7);
-        animation: none;
     }
 }
 
@@ -280,9 +174,103 @@ body .dh-clock-dock.is-mini {
     }
 }
 
+// the menus under the buttons
+.dh-clock-menu {
+    position: absolute;
+    z-index: 36;
+    min-width: 190px;
+    padding: 4px;
+    cursor: default;
+    color: $cream;
+    font-family: var(--ds-font-title, Georgia, serif);
+    background: $field;
+    border: 1px solid rgba($gold, 0.55);
+    border-radius: 8px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+
+    &__head {
+        padding: 4px 10px 6px;
+        margin-bottom: 2px;
+        font-size: 0.66rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: $gold;
+        border-bottom: 1px solid rgba($gold, 0.3);
+    }
+
+    &__text {
+        margin: 0;
+        padding: 6px 10px;
+        font-size: 0.82rem;
+        line-height: 1.4;
+        color: $cream;
+        white-space: normal;
+        max-width: 260px;
+    }
+
+    &__item {
+        all: unset;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.2rem;
+        width: 100%;
+        padding: 6px 10px;
+        cursor: pointer;
+        font-size: 0.86rem;
+        color: $cream;
+        border-radius: 5px;
+
+        small {
+            font-size: 0.74rem;
+            color: $gold-soft;
+        }
+
+        &:hover,
+        &:focus-visible {
+            background: rgba($gold, 0.16);
+        }
+
+        &:focus-visible {
+            outline: 1px solid $gold;
+        }
+
+        &.is-checked {
+            background: rgba(#5a1b21, 0.7);
+            box-shadow: inset 2px 0 0 $gold;
+        }
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
-    .dh-clock-sub__buttons button.is-alert {
+    .dh-clock__btn.is-alert {
         animation: none;
+    }
+}
+
+// the collapsed form: icon, time, status dot, expand and close (no date, no mission day, no menus)
+.dh-clock-dock.is-mini .dh-clock {
+    gap: 0.4rem;
+    padding: 0 0.4rem 0 0.65rem;
+    height: 28px;
+
+    .dh-clock__time {
+        font-size: 1rem;
+    }
+}
+
+// small windows: the date goes first, then the mission day
+@media (max-width: 760px) {
+    .dh-clock__date,
+    .dh-clock__date + .dh-clock__sep {
+        display: none;
+    }
+}
+
+@media (max-width: 560px) {
+    .dh-clock__btn--text {
+        display: none;
     }
 }
 
@@ -372,73 +360,6 @@ body .dh-clock-dock.is-mini {
     }
 }
 
-// second row: automatic clock and rest (ui/world-clock.mjs renderSub)
-.dh-clock-sub {
-    position: relative;
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.4rem 0.6rem;
-    width: max-content;
-    max-width: 100%;
-    padding: 3px 0.9rem;
-    color: #f1e4c4;
-    font-size: 0.8rem;
-    background: linear-gradient(180deg, #2c0f13, #1c0809);
-    border: 6px solid transparent;
-    border-image: url('#{$tl}/button-plaque.webp') 70 fill / 6px stretch;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
-    contain: layout style;
-
-    &__state b {
-        font-weight: 600;
-    }
-
-    &__dot {
-        display: inline-block;
-        width: 0.6rem;
-        height: 0.6rem;
-        border-radius: 50%;
-        background: #7c7a74;
-        border: 1px solid #000;
-    }
-
-    &__state.is-on &__dot {
-        background: #6fd05c;
-        box-shadow: 0 0 6px #6fd05c;
-    }
-
-    &__bar {
-        display: inline-block;
-        width: 120px;
-        height: 6px;
-        background: rgba(0, 0, 0, 0.5);
-        border: 1px solid rgba(201, 161, 91, 0.55);
-
-        i {
-            display: block;
-            height: 100%;
-            background: #c9a15b;
-        }
-    }
-
-    &__buttons {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.3rem;
-    }
-
-    // time jumps in the second row: only on narrow windows
-    &__jumps {
-        display: none !important;
-
-        @media (max-width: 1000px) {
-            display: flex !important;
-        }
-    }
-}
-
 // rest dialog
 .dh-rest {
     fieldset {
@@ -509,22 +430,6 @@ body .dh-clock-dock.is-mini {
 
     .healing-timers {
         margin: 0.2rem 0.7rem 0.6rem;
-    }
-}
-
-// Opaque look (client setting): the frame graphics have semi-transparent areas, this style is flat and completely solid
-body.dh-clock-opaque {
-    .dh-clock__jumps button,
-    .dh-clock-sub__buttons button {
-        border: 1px solid #c9a15b;
-        border-image: none;
-        background: #5a1b21;
-    }
-    .dh-clock-sub {
-        background: #2a0d10;
-        border: 2px solid #c9a15b;
-        border-image: none;
-        border-radius: 4px;
     }
 }
 

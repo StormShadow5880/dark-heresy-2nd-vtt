@@ -60,9 +60,13 @@ test('clock: a set-back world time is recognised and finds timers in the future 
     assert.deepEqual(stored, { firstAid: 9000, endurance: 100 });
 });
 
-import { existsSync } from 'node:fs';
-test('clock bar: the image assets of the design are part of the system', () => {
-    for (const f of ['clock-frame', 'hourglass', 'button-plaque']) {
-        assert.ok(existsSync(new URL(`../src/images/timeline/${f}.webp`, import.meta.url)), `${f}.webp is missing`);
-    }
+test('the bar shows a short mission day, the click shows the long context text', () => {
+    const cfg = { missionEnabled: true, missionStart: 0, missionName: 'Eisencodex', missionLabel: 'Tag {n} an Bord der {name}' };
+    const p = clockParts(2 * 86400, cfg);
+    assert.equal(p.missionDay, 3);
+    assert.equal(p.missionShort, 'Tag 3');
+    assert.equal(p.mission, 'Tag 3 an Bord der Eisencodex');
+    assert.equal(clockParts(0, { ...cfg, missionDayLabel: 'Day {n}' }).missionShort, 'Day 1');
+    // no mission: nothing on the bar
+    assert.equal(clockParts(0, {}).missionShort, '');
 });

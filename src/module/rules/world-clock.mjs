@@ -22,6 +22,7 @@ export const DEFAULT_CLOCK = {
     missionEnabled: false,
     missionName: 'Untersuchung',
     missionLabel: 'Tag {n} der {name}',
+    missionDayLabel: 'Tag {n}', // the short text on the bar; a click shows the long one (missionLabel)
     missionStart: null, // world time (s) of the mission start; the day counts from that calendar day on
 };
 
@@ -55,7 +56,7 @@ function position(worldTime, c) {
 const pad = (n, width) => String(Math.abs(n)).padStart(width, '0');
 
 /**
- * @returns {{date: string, time: string, year: number, day: number, missionDay: number|null, mission: string}}
+ * @returns {{date: string, time: string, year: number, day: number, missionDay: number|null, mission: string, missionShort: string}}
  */
 export function clockParts(worldTime, config) {
     const c = normalizeClock(config);
@@ -67,15 +68,17 @@ export function clockParts(worldTime, config) {
     const time = `${pad(Math.floor(secondOfDay / 3600), 2)}:${pad(Math.floor((secondOfDay % 3600) / 60), 2)}`;
     let missionDay = null;
     let mission = '';
+    let missionShort = '';
     if (c.missionEnabled && c.missionStart !== null && Number.isFinite(Number(c.missionStart))) {
         const start = position(Number(c.missionStart), c).dayIndex;
         const n = dayIndex - start + 1;
         if (n >= 1) {
             missionDay = n;
             mission = c.missionLabel.replaceAll('{n}', n).replaceAll('{name}', c.missionName);
+            missionShort = String(c.missionDayLabel ?? DEFAULT_CLOCK.missionDayLabel).replaceAll('{n}', n).replaceAll('{name}', c.missionName);
         }
     }
-    return { date, time, year, day, missionDay, mission };
+    return { date, time, year, day, missionDay, mission, missionShort };
 }
 
 /** What a change of the world time means: how far, and whether it went backwards (a warning for the GM, nothing is changed) */
