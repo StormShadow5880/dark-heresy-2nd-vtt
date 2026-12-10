@@ -1,7 +1,7 @@
 // The imperial clock (ui/world-clock.mjs): a small floating window with gold accents. The player drags it where it covers nothing; it can be
 // reduced to a pill (date and time) and hidden. The width follows the content, small windows hide the mission text and shrink the buttons.
-// Asset paths (src/images/timeline): frame caps, centre piece and tile are cut from the provided frame, the plaque is the button
-// template, the chronometer the icon. If an image is missing the CSS colours below still draw a dark red / gold bar.
+// Asset paths (src/images/timeline): clock-frame.webp is the frame of the date and time bar, hourglass.webp its icon, the plaque is the button
+// template. If an image is missing the CSS colours below still draw a dark red / gold bar.
 $tl: '../images/timeline';
 
 // the window: both rows (date and time, then automatic clock and rest) move together; left/top are set by ui/world-clock.mjs
@@ -32,122 +32,45 @@ $tl: '../images/timeline';
         }
 
         .dh-clock {
-            --bar-h: 40px;
-        }
-    }
-}
-
-// the smallest form: a thin one-line capsule with date and time and nothing else. No frame artwork, no icon; reduce / hide appear only while
-// the pointer is on it. It is meant to cost as little of the screen as possible (about 120 x 20 px).
-body .dh-clock-dock.is-mini {
-    gap: 0;
-    opacity: 0.85;
-
-    &:hover,
-    &:focus-within {
-        opacity: 1;
-    }
-
-    .dh-clock {
-        --bar-h: 20px;
-        height: 20px;
-        gap: 0.3rem;
-        padding: 0 9px;
-        background: #1d0a0c;
-        border: 1px solid #c9a15b;
-        border-radius: 10px;
-        filter: none;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
-
-        &::before,
-        .dh-clock__chrono {
-            display: none;
-        }
-
-        .dh-clock__date,
-        .dh-clock__time {
-            font-size: 0.68rem;
-            letter-spacing: 0.02em;
-        }
-
-        .dh-clock__star {
-            font-size: 0.5rem;
-        }
-
-        .dh-clock__live {
-            width: 0.4rem;
-            height: 0.4rem;
-            box-shadow: 0 0 4px #6fd05c;
-        }
-
-        .dh-clock__tools {
-            display: none;
-            margin-left: 0.1rem;
-
-            button {
-                width: 14px;
-                height: 14px;
-                line-height: 12px;
-                font-size: 0.5rem;
-            }
-        }
-
-        &:hover .dh-clock__tools,
-        &:focus-within .dh-clock__tools {
-            display: flex;
+            --bar-h: 26px;
         }
     }
 }
 
 .dh-clock {
-    --bar-h: 56px; // the frame is drawn at this height (its proportions are kept); the text field of the frame is 42 % of it
+    // The frame (images/timeline/clock-frame.webp, 914 x 97) is cut into three pieces by border-image: the two end caps with the eagle and
+    // skull keep their proportions (slice 102 px = 1.05 x the height), the calm middle is stretched. The text sits on the dark field.
+    --bar-h: 46px;
+    --cap: calc(var(--bar-h) * 1.05);
     position: relative;
     display: flex;
     align-items: center;
     gap: 0.55rem;
     max-width: 100%;
     height: var(--bar-h);
-    // inside the dark field of the frame: 28 % above, 29 % below, 67 % of the height on both sides (the caps)
-    padding: calc(var(--bar-h) * 0.28) calc(var(--bar-h) * 0.7) calc(var(--bar-h) * 0.29);
+    padding: 0 calc(var(--bar-h) * 0.4); // the dark field of the frame has rounded ends: keep the texts off them
     box-sizing: border-box;
+    border: solid transparent;
+    border-width: 0 var(--cap);
+    border-image: url('#{$tl}/clock-frame.webp') 0 102 0 102 fill / 0 var(--cap) 0 var(--cap) stretch;
+    background: linear-gradient(180deg, #230c0f, #170709) padding-box; // plain fallback if the image is missing (never under the rounded caps)
     overflow: hidden;
     white-space: nowrap;
     color: #f1e4c4;
     font-family: var(--ds-font-title, Georgia, serif);
     letter-spacing: 0.04em;
-    // layers: caps, centre piece, tile (repeats along the bar), plain colours as the fallback
-    background:
-        url('#{$tl}/frame-cap-left.webp') left center / auto 100% no-repeat,
-        url('#{$tl}/frame-cap-right.webp') right center / auto 100% no-repeat,
-        url('#{$tl}/frame-center.webp') center / auto 100% no-repeat,
-        url('#{$tl}/frame-tile.webp') center / auto 100% repeat-x,
-        linear-gradient(180deg, #4a1519, #2a0d10);
-    // the frame has a pointed outline: a shadow filter follows it; the bar is its own layer, so the repaint of its texts stays inside
-    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.6));
+    // the frame has a rounded outline: a shadow filter follows it; the bar is its own layer, so the repaint of its texts stays inside
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
     contain: layout style;
     will-change: contents;
     pointer-events: auto;
 
-    // the dark text field sits on the frame: make the text field itself a calm dark red
-    &::before {
-        content: '';
-        position: absolute;
-        z-index: -1;
-        left: calc(var(--bar-h) * 0.62);
-        right: calc(var(--bar-h) * 0.62);
-        top: calc(var(--bar-h) * 0.28);
-        bottom: calc(var(--bar-h) * 0.29);
-        background: linear-gradient(180deg, #230c0f, #170709);
-        border-radius: 2px;
-    }
-
     &__chrono {
         flex: none;
         width: calc(var(--bar-h) * 0.5);
-        height: calc(var(--bar-h) * 0.5);
-        margin: 0 0 0 -0.2rem;
-        background: url('#{$tl}/chronometer.webp') center / contain no-repeat;
-        opacity: 0.92;
+        height: calc(var(--bar-h) * 0.62);
+        margin: 0 0 0 -0.1rem;
+        background: url('#{$tl}/hourglass.webp') center / contain no-repeat;
     }
 
     &__date,
@@ -211,7 +134,7 @@ body .dh-clock-dock.is-mini {
 
     // narrow windows: the time jumps move into the second row (the same buttons), the mission text disappears
     @media (max-width: 1000px) {
-        --bar-h: 50px;
+        --bar-h: 42px;
         gap: 0.4rem;
 
         &__jumps {
@@ -220,7 +143,7 @@ body .dh-clock-dock.is-mini {
     }
 
     @media (max-width: 640px) {
-        --bar-h: 44px;
+        --bar-h: 38px;
 
         &__missionwrap {
             display: none;
@@ -235,6 +158,60 @@ body .dh-clock-dock.is-mini {
     @media (max-width: 400px) {
         &__chrono {
             display: none;
+        }
+    }
+}
+
+// the smallest form: the same frame at 26 px height with date and time and nothing else (about 170 x 26 px); no icon, slightly transparent
+// until the pointer is on it; reduce / hide appear only while the pointer is on it.
+body .dh-clock-dock.is-mini {
+    gap: 0;
+    opacity: 0.88;
+
+    &:hover,
+    &:focus-within {
+        opacity: 1;
+    }
+
+    .dh-clock {
+        gap: 0.3rem;
+        padding: 0 calc(var(--bar-h) * 0.35);
+
+        .dh-clock__chrono {
+            display: none;
+        }
+
+        .dh-clock__date,
+        .dh-clock__time {
+            font-size: 0.68rem;
+            letter-spacing: 0.02em;
+        }
+
+        .dh-clock__star {
+            font-size: 0.5rem;
+        }
+
+        .dh-clock__live {
+            width: 0.4rem;
+            height: 0.4rem;
+            box-shadow: 0 0 4px #6fd05c;
+        }
+
+        .dh-clock__tools {
+            display: none;
+            margin-left: 0.1rem;
+
+            button {
+                width: 14px;
+                height: 14px;
+                line-height: 12px;
+                font-size: 0.5rem;
+            }
+        }
+
+        &:hover .dh-clock__tools,
+        &:focus-within .dh-clock__tools {
+            display: flex;
         }
     }
 }
@@ -537,13 +514,6 @@ body .dh-clock-dock.is-mini {
 
 // Opaque look (client setting): the frame graphics have semi-transparent areas, this style is flat and completely solid
 body.dh-clock-opaque {
-    .dh-clock {
-        background: #2a0d10;
-        border: 2px solid #c9a15b;
-        border-radius: 4px;
-        filter: none;
-        &::before { display: none; }
-    }
     .dh-clock__jumps button,
     .dh-clock-sub__buttons button {
         border: 1px solid #c9a15b;
