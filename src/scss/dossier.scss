@@ -3169,6 +3169,24 @@
         outline: 2px solid var(--ds-gold-soft, #c9ae78);
         outline-offset: 2px;
     }
+    // weapon qualities in the empty middle of the row; the tooltip carries a line of flavour
+    .gear-specials {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 4px;
+        min-width: 0;
+    }
+    .gear-special {
+        padding: 0 6px;
+        font-size: 0.72rem;
+        line-height: 1.5;
+        color: var(--ds-gold-soft, #c9ae78);
+        border: 1px solid rgba(201, 174, 120, 0.35);
+        border-radius: 8px;
+        white-space: nowrap;
+        cursor: help;
+    }
     .gear-row.is-open > .gear-detail > .fold__inner {
         padding: 2px 12px 8px 64px;
     }

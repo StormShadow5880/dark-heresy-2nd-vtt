@@ -11,6 +11,7 @@ import { TRAINING_LEVELS } from '../../rules/skill-training.mjs';
 import { prettifyDescription, prettyRange } from '../../rules/psy-text.mjs';
 import { fatigueOrigin, fatigueState } from '../../rules/fatigue.mjs';
 import { hasDescription } from '../../rules/item-description.mjs';
+import { specialFluff } from '../../rules/special-fluff.mjs';
 import { SYSTEM_ID } from '../../system-id.mjs';
 import { handOfWeapon, handsOfActor } from '../../rules/hands.mjs';
 import { pendingView } from '../../combat/two-weapon.mjs';
@@ -422,6 +423,14 @@ export function buildGear(actor) {
                 inBackpack: item.isInBackpack,
                 craftsmanship: item.system.craftsmanship,
                 hasDescription: hasDescription(item.system?.description),
+                // active weapon qualities (nested attackSpecial items) with a line of flavour
+                specials: [...(item.items ?? [])]
+                    .filter((n) => n.type === 'attackSpecial' && (n.system?.enabled || n.system?.equipped))
+                    .map((n) => {
+                        const level = n.system?.hasLevel && Number(n.system?.level) > 0 ? ` (${n.system.level})` : '';
+                        const fluff = specialFluff(n.name);
+                        return { id: n.id, text: `${n.name}${level}`, tip: fluff ? `${n.name}${level} – ${fluff}` : `${n.name}${level}` };
+                    }),
                 // modifications installed in this item (nested items), with their state
                 mods: [...(item.items ?? [])]
                     .filter((m) => m.type === 'weaponModification')
