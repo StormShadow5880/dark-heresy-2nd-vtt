@@ -444,6 +444,9 @@
       "DoneStunned": "{name}: Betäubt für {n} Runde(n) durch den kritischen Treffer.",
       "DoneBleeding": "{name}: Blutung durch den kritischen Treffer.",
       "AlreadyBleeding": "{name} blutet bereits (Blutungen summieren sich nicht)."
+    },
+    "Hud": {
+      "NotYourTurn": "Dieser Charakter ist nicht am Zug."
     }
   }
 }
