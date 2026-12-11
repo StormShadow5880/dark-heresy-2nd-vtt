@@ -33,11 +33,14 @@ function openMove(combatant) {
 const distanceOf = (from, to) => canvas.grid.measurePath([{ x: from.x, y: from.y }, { x: to.x, y: to.y }]).distance;
 
 async function onMoved(tokenDoc, changes, options, userId) {
-    if (userId !== game.user.id || !enabled() || !options.dhFrom) return;
-    if (changes.x === undefined && changes.y === undefined) return;
+    const moved = changes.x !== undefined || changes.y !== undefined;
+    if (!moved) return;
     const actor = tokenDoc.actor;
-    const combatant = activeCombatantFor(actor);
+    const combatant = actor ? activeCombatantFor(actor) : null;
     const limits = limitsOf(actor);
+    // diagnostics: why a move is (not) booked
+    console.log('Dark Heresy 2e | movement', { token: tokenDoc.name, ownMove: userId === game.user.id, enabled: enabled(), from: options.dhFrom ?? null, turnOfActor: !!combatant, limits });
+    if (userId !== game.user.id || !enabled() || !options.dhFrom) return;
     if (!combatant || !limits) return;
     let distance = 0;
     try {
@@ -47,7 +50,6 @@ async function onMoved(tokenDoc, changes, options, userId) {
     } catch (e) {
         return console.warn('Dark Heresy 2e | movement distance', e);
     }
-    console.log('Dark Heresy 2e | movement', { token: tokenDoc.name, distance, limits });
     if (!(distance > 0)) return;
     const { track, open } = openMove(combatant);
     const plan = planMove({ track, open, distance, limits });
