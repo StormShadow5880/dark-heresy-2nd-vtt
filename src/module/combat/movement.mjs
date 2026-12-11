@@ -31,38 +31,57 @@ function openMove(combatant) {
     return { track, open: !!track && account.log.at(-1)?.name === MOVE_NAME };
 }
 
-const distanceOf = (from, to) => canvas.grid.measurePath([{ x: from.x, y: from.y }, { x: to.x, y: to.y }]).distance;
+/** The way of a movement in scene units, along its waypoints (v13 movement data: origin, pending waypoints, destination) */
+function pathDistance(movement) {
+    const ok = (p) => p && Number.isFinite(p.x) && Number.isFinite(p.y);
+    const points = [movement.origin, ...(movement.pending?.waypoints ?? []), movement.destination].filter(ok);
+    const path = points.filter((p, i) => i === 0 || p.x !== points[i - 1].x || p.y !== points[i - 1].y).map((p) => ({ x: p.x, y: p.y }));
+    return path.length > 1 ? canvas.grid.measurePath(path).distance : 0;
+}
 
-async function onMoved(tokenDoc, changes, options, userId) {
-    const moved = changes.x !== undefined || changes.y !== undefined;
-    if (!moved) return;
+/** What a movement of this token would cost: { actor, combatant, limits, distance, plan } or null when nothing is to be booked */
+function movementPlan(tokenDoc, movement) {
+    if (!enabled()) return null;
     const actor = tokenDoc.actor;
     const combatant = actor ? activeCombatantFor(actor) : null;
     const limits = limitsOf(actor);
-    // diagnostics: why a move is (not) booked
-    console.log('Dark Heresy 2e | movement ' + JSON.stringify({ token: tokenDoc.name, ownMove: userId === game.user.id, enabled: enabled(), from: options.dhFrom ?? null, turnOfActor: !!combatant, limits }));
-    if (userId !== game.user.id || !enabled() || !options.dhFrom || options.dhRevert) return;
-    if (!combatant || !limits) return;
+    if (!combatant || !limits) return null;
+    const distance = pathDistance(movement);
+    if (!(distance > 0)) return null;
+    const { track, open } = openMove(combatant);
+    return { actor, combatant, limits, distance, plan: planMove({ track, open, distance, limits }) };
+}
+
+const isOwn = (user) => (user?.id ?? user) === game.user.id;
+
+/** Before the movement: no action left for it = refused (the token stays where it is) */
+function onPreMove(tokenDoc, movement) {
     try {
-        // v13: the path of the drag (with all waypoints) when Foundry tells it, else the straight line
-        const pending = Number(options.movement?.[tokenDoc.id]?.pending?.distance);
-        const distance = pending > 0 ? pending : distanceOf(options.dhFrom, tokenDoc);
-        const { track, open } = openMove(combatant);
-        const plan = planMove({ track, open, distance, limits });
-        console.log('Dark Heresy 2e | movement plan ' + JSON.stringify({ pending: Number.isNaN(pending) ? 'none' : pending, distance, track, open, plan, hasMovement: !!options.movement, to: { x: tokenDoc.x, y: tokenDoc.y }, from: options.dhFrom }));
-        if (!(distance > 0)) return;
-        // no action left for this movement: refused, the token goes back
-        if (plan.charge > remainingOf(accountOf(combatant))) {
-            ui.notifications.warn(tr('DH2.Movement.NoAction', { name: actor.name }));
-            await tokenDoc.update({ x: options.dhFrom.x, y: options.dhFrom.y }, { animate: false, dhRevert: true });
-            return;
+        if (!isOwn(game.user)) return;
+        const p = movementPlan(tokenDoc, movement);
+        if (!p) return;
+        if (p.plan.charge > remainingOf(accountOf(p.combatant))) {
+            ui.notifications.warn(tr('DH2.Movement.NoAction', { name: p.actor.name }));
+            return false;
         }
-        if (plan.charge > 0) {
-            const ok = await guardAction(actor, { name: MOVE_NAME, cost: plan.charge });
-            console.log('Dark Heresy 2e | movement booked ' + JSON.stringify({ charge: plan.charge, ok }));
+    } catch (e) {
+        console.error('Dark Heresy 2e | movement check', e);
+    }
+}
+
+/** After the movement: the actions are taken from the account */
+async function onMoved(tokenDoc, movement, operation, user) {
+    if (!isOwn(user)) return;
+    try {
+        const p = movementPlan(tokenDoc, movement);
+        console.log('Dark Heresy 2e | movement ' + JSON.stringify({ token: tokenDoc.name, enabled: enabled(), planned: !!p, distance: p?.distance, plan: p?.plan, limits: p?.limits }));
+        if (!p) return;
+        if (p.plan.charge > 0) {
+            const ok = await guardAction(p.actor, { name: MOVE_NAME, cost: p.plan.charge });
+            console.log('Dark Heresy 2e | movement booked ' + JSON.stringify({ charge: p.plan.charge, ok }));
         }
-        await combatant.setFlag(SYSTEM_ID, FLAG, { key: accountKey(game.combat.round, game.combat.turn), ...plan.track });
-        if (plan.over) ui.notifications.warn(tr('DH2.Movement.Over', { name: actor.name, full: limits.full }));
+        await p.combatant.setFlag(SYSTEM_ID, FLAG, { key: accountKey(game.combat.round, game.combat.turn), ...p.plan.track });
+        if (p.plan.over) ui.notifications.warn(tr('DH2.Movement.Over', { name: p.actor.name, full: p.limits.full }));
     } catch (e) {
         console.error('Dark Heresy 2e | movement could not be booked', e);
         ui.notifications.error(`Movement could not be booked: ${e.message}`);
@@ -99,10 +118,9 @@ function colouredRuler(Base) {
 }
 
 export function registerMovement() {
-    Hooks.on('preUpdateToken', (tokenDoc, changes, options) => {
-        if (changes.x !== undefined || changes.y !== undefined) options.dhFrom = { x: tokenDoc.x, y: tokenDoc.y };
-    });
-    Hooks.on('updateToken', onMoved);
+    // Foundry v13: token movement has its own hooks (the position changes of the update do not carry the path)
+    Hooks.on('preMoveToken', onPreMove);
+    Hooks.on('moveToken', onMoved);
     // CONFIG.Token.rulerClass has to be set before the tokens are drawn
     Hooks.once('init', () => {
         const Base = CONFIG.Token?.rulerClass;
