@@ -1,0 +1,94 @@
+/**
+ * Movement of the turn: moving the token of the character whose turn it is takes Half Actions from the action account (see
+ * rules/movement-track.mjs), and the ruler of the token shows by colour how far the distances reach. Only the user who moves the token books it.
+ * Nothing is blocked: a movement beyond the full distance is booked as a full movement and a note says so.
+ * NOT TESTED in Foundry (only the rules are tested).
+ */
+import { SYSTEM_ID } from '../system-id.mjs';
+import { accountKey } from '../rules/action-account.mjs';
+import { ZONE_COLORS, moveZone, planMove } from '../rules/movement-track.mjs';
+import { movementOf } from '../rules/hud-actions.mjs';
+import { accountOf, activeCombatantFor, guardAction } from './action-account.mjs';
+import { DarkHeresySettings } from '../dark-heresy-settings.mjs';
+import { tr } from '../i18n.mjs';
+
+const FLAG = 'moveTrack';
+const MOVE_NAME = 'Movement';
+const enabled = () => !!game.settings.get(SYSTEM_ID, DarkHeresySettings.SETTINGS.autoMovement);
+
+function limitsOf(actor) {
+    const m = movementOf(actor?.system);
+    return m && m.full > 0 ? { half: m.half, full: m.full } : null;
+}
+
+/** The open movement of the turn: { track, open } (open = no other action since the movement) */
+function openMove(combatant) {
+    const account = accountOf(combatant);
+    const stored = combatant.getFlag(SYSTEM_ID, FLAG);
+    const key = accountKey(game.combat.round, game.combat.turn);
+    const track = stored?.key === key ? { distance: stored.distance, cost: stored.cost } : null;
+    return { track, open: !!track && account.log.at(-1)?.name === MOVE_NAME };
+}
+
+const distanceOf = (from, to) => canvas.grid.measurePath([{ x: from.x, y: from.y }, { x: to.x, y: to.y }]).distance;
+
+async function onMoved(tokenDoc, changes, options, userId) {
+    if (userId !== game.user.id || !enabled() || !options.dhFrom) return;
+    if (changes.x === undefined && changes.y === undefined) return;
+    const actor = tokenDoc.actor;
+    const combatant = activeCombatantFor(actor);
+    const limits = limitsOf(actor);
+    if (!combatant || !limits) return;
+    let distance = 0;
+    try {
+        distance = distanceOf(options.dhFrom, tokenDoc);
+    } catch (e) {
+        return console.warn('Dark Heresy 2e | movement distance', e);
+    }
+    if (!(distance > 0)) return;
+    const { track, open } = openMove(combatant);
+    const plan = planMove({ track, open, distance, limits });
+    if (plan.charge > 0) await guardAction(actor, { name: MOVE_NAME, cost: plan.charge });
+    await combatant.setFlag(SYSTEM_ID, FLAG, { key: accountKey(game.combat.round, game.combat.turn), ...plan.track });
+    if (plan.over) ui.notifications.warn(tr('DH2.Movement.Over', { name: actor.name, full: limits.full }));
+}
+
+/** The ruler of the token: grid squares and line in the colour of the zone (half / full / further) */
+function colouredRuler(Base) {
+    return class DHTokenRuler extends Base {
+        #zoneColor(waypoint) {
+            try {
+                const actor = this.token?.actor;
+                const limits = limitsOf(actor);
+                if (!limits || !enabled()) return null;
+                const combatant = activeCombatantFor(actor);
+                const already = combatant ? (() => { const o = openMove(combatant); return o.open ? o.track.distance : 0; })() : 0;
+                const d = Number(waypoint?.measurement?.distance ?? 0) + already;
+                return Color.from(ZONE_COLORS[moveZone(d, limits)]);
+            } catch (e) {
+                return null;
+            }
+        }
+        _getSegmentStyle(waypoint) {
+            const style = super._getSegmentStyle(waypoint);
+            const color = this.#zoneColor(waypoint);
+            return color ? { ...style, color } : style;
+        }
+        _getGridHighlightStyle(waypoint, offset) {
+            const style = super._getGridHighlightStyle(waypoint, offset);
+            const color = this.#zoneColor(waypoint);
+            return color ? { ...style, color } : style;
+        }
+    };
+}
+
+export function registerMovement() {
+    Hooks.on('preUpdateToken', (tokenDoc, changes, options) => {
+        if (changes.x !== undefined || changes.y !== undefined) options.dhFrom = { x: tokenDoc.x, y: tokenDoc.y };
+    });
+    Hooks.on('updateToken', onMoved);
+    Hooks.once('ready', () => {
+        const Base = CONFIG.Token?.rulerClass;
+        if (Base) CONFIG.Token.rulerClass = colouredRuler(Base);
+    });
+}

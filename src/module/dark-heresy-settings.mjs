@@ -15,6 +15,7 @@ export class DarkHeresySettings {
         woundsFormula: 'wounds-formula',
         meleeRules: 'melee-rules',
         autoCombat: 'auto-combat',
+        autoMovement: 'auto-movement',
         creatorStartingXp: 'creator-starting-xp',
         creatorVeteran: 'creator-veteran',
         creatorRandom: 'creator-random',
@@ -63,6 +64,14 @@ export class DarkHeresySettings {
         game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.rulebookMacro, {
             scope: 'world',
             config: false,
+            default: false,
+            type: Boolean,
+        });
+        game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.autoMovement, {
+            name: 'Movement takes actions',
+            hint: 'Moving the token of the character whose turn it is takes a Half Action (up to the half distance) or both Half Actions (further), and the ruler shows the zones by colour. Needs the action account. Nothing is blocked.',
+            scope: 'world',
+            config: true,
             default: false,
             type: Boolean,
         });

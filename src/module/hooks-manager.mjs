@@ -69,6 +69,7 @@ import { registerHealingSocket, registerHealingLockSocket } from './actions/heal
 import { CharacterCreator } from './creator/wizard.mjs';
 import { preloadDossierImages } from './ui/preload-images.mjs';
 import { registerWoundsSyncHooks, syncAllWounds } from './actions/wounds-sync.mjs';
+import { registerMovement } from './combat/movement.mjs';
 export { SYSTEM_ID };
 
 export class HooksManager {
@@ -76,6 +77,7 @@ export class HooksManager {
         console.log('Dark Heresy 2nd Edition | Registering system hooks');
 
         Hooks.once('init', HooksManager.init);
+        registerMovement();
         Hooks.on('ready', HooksManager.ready);
         Hooks.on('hotbarDrop', HooksManager.hotbarDrop);
         Hooks.on('deleteActiveEffect', HooksManager.deleteActiveEffect);

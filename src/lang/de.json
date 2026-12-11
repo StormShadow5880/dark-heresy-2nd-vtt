@@ -447,6 +447,9 @@
       "DoneBleeding": "{name}: Blutung durch den kritischen Treffer.",
       "AlreadyBleeding": "{name} blutet bereits (Blutungen summieren sich nicht)."
     },
+    "Movement": {
+      "Over": "{name} ist weiter als die volle Strecke gelaufen ({full} m). Als volle Bewegung gebucht."
+    },
     "Hud": {
       "NotYourTurn": "Dieser Charakter ist nicht am Zug.",
       "AimNoted": "Zielen vermerkt: +{bonus} auf den nächsten Angriff."

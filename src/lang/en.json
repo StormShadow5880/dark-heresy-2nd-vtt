@@ -447,6 +447,9 @@
       "DoneBleeding": "{name}: Bleeding from the critical hit.",
       "AlreadyBleeding": "{name} is already Bleeding (Bleeding does not stack)."
     },
+    "Movement": {
+      "Over": "{name} moved further than the full distance ({full} m). Booked as a full movement."
+    },
     "Hud": {
       "NotYourTurn": "It is not this character's turn.",
       "AimNoted": "Aim noted: +{bonus} on the next attack."
