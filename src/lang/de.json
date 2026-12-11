@@ -448,8 +448,12 @@
       "AlreadyBleeding": "{name} blutet bereits (Blutungen summieren sich nicht)."
     },
     "Hud": {
+<<<<<<< HEAD
       "NotYourTurn": "Dieser Charakter ist nicht am Zug.",
       "AimNoted": "Zielen vermerkt: +{bonus} auf den nächsten Angriff."
+=======
+      "NotYourTurn": "Dieser Charakter ist nicht am Zug."
+>>>>>>> d6895377cac9f629cf189cb8df1ac23eac5c0c56
     }
   }
 }
