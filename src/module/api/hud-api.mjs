@@ -9,7 +9,7 @@ import { reloadWeapon } from '../actions/ammo-manager.mjs';
 import { clearJam, troubleView } from '../combat/weapon-state.mjs';
 import { addCondition } from '../combat/conditions.mjs';
 import { conditionsOf } from '../combat/condition-list.mjs';
-import { AIM_FLAG, aimBonusFor, handlingCost, storedAim } from '../rules/hud-handling.mjs';
+import { AIM_FLAG, aimBonusFor, combineAim, handlingCost, storedAim } from '../rules/hud-handling.mjs';
 import { assignHand, describeWeapon, HANDS_FLAG, handForNewWeapon, handsOfActor } from '../rules/hands.mjs';
 import { isOneHanded } from '../rules/combat-talents.mjs';
 import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
@@ -44,8 +44,9 @@ export const hudApi = {
         const bonus = aimBonusFor(kind);
         if (!bonus) return false;
         if (!(await guardAction(actor, { name: `Aim (+${bonus})`, cost: kind === 'full' ? 2 : 1 }))) return false;
-        await actor.setFlag(SYSTEM_ID, AIM_FLAG, { bonus });
-        ui.notifications.info(tr('DH2.Hud.AimNoted', { bonus }));
+        const total = combineAim(storedAim(actor.getFlag(SYSTEM_ID, AIM_FLAG)), bonus);
+        await actor.setFlag(SYSTEM_ID, AIM_FLAG, { bonus: total });
+        ui.notifications.info(tr('DH2.Hud.AimNoted', { bonus: total }));
         return true;
     },
     /** What the HUD shows about the equipped and carried weapons: [{ id, name, equipped, usesAmmo, canReload, jammed, drawCost }] */

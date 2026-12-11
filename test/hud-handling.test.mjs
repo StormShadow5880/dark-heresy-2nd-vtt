@@ -31,3 +31,11 @@ test('drawing costs a Half Action, free with Quick Draw; holstering is always a 
     assert.equal(handlingCost({ draw: true, quickDraw: true, weapon: heavy }), 1);
     assert.equal(handlingCost({ draw: false, quickDraw: true, weapon: pistol }), 1);
 });
+
+test('a second Aim action adds up to at most +20', async () => {
+    const { combineAim } = await import('../src/module/rules/hud-handling.mjs');
+    assert.equal(combineAim(0, 10), 10);
+    assert.equal(combineAim(10, 10), 20);
+    assert.equal(combineAim(20, 10), 20);
+    assert.equal(combineAim(10, 20), 20);
+});

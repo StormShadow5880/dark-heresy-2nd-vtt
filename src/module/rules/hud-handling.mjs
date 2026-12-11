@@ -17,6 +17,9 @@ export function storedAim(flag) {
     return bonus === 10 || bonus === 20 ? bonus : 0;
 }
 
+/** A further Aim action adds to the stored bonus; never more than +20 */
+export const combineAim = (stored, add) => Math.min(20, storedAim({ bonus: stored }) + add);
+
 /** Does Quick Draw make drawing this weapon free? @param weapon { isMelee, isRanged, class, specials } */
 export function quickDrawApplies(weapon) {
     if (weapon.isRanged) return ['pistol', 'basic'].includes(String(weapon.class ?? '').toLowerCase());
