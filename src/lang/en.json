@@ -69,13 +69,15 @@
         "burning": "Burning",
         "bleeding": "Bleeding",
         "stunned": "Stunned",
-        "unconscious": "Unconscious"
+        "unconscious": "Unconscious",
+        "prone": "Prone"
       },
       "Hint": {
         "burning": "No fixed duration. Each turn: Willpower test, 1d10 Energy damage that ignores armour, 1 Fatigue. Ends when the fire is put out.",
         "bleeding": "No fixed duration. 1 Fatigue at the start of the own turn. Several Bleedings do not add up.",
         "stunned": "No actions and no reactions; attacks with Weapon Skill or Ballistic Skill against the character get +20. The duration comes from the cause.",
-        "unconscious": "No actions, helpless. Duration from the cause, otherwise 10 minutes."
+        "unconscious": "No actions, helpless. Duration from the cause, otherwise 10 minutes.",
+        "prone": "Lying on the ground. Stand up to end it. No effect is calculated by the system."
       },
       "Source": {
         "weapon": "Weapon",
@@ -446,7 +448,8 @@
       "AlreadyBleeding": "{name} is already Bleeding (Bleeding does not stack)."
     },
     "Hud": {
-      "NotYourTurn": "It is not this character's turn."
+      "NotYourTurn": "It is not this character's turn.",
+      "AimNoted": "Aim noted: +{bonus} on the next attack."
     }
   }
 }

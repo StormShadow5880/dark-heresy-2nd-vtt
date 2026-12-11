@@ -1,4 +1,5 @@
 import { recordStance } from './feint.mjs';
+import { AIM_FLAG } from '../rules/hud-handling.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { accountKey, accountView, attackUsed, canAfford, chargeAccount, cappedCost, costFromActionText, costFromTypes, costLabel, readAccount, refundLast, shortage } from '../rules/action-account.mjs';
 import { allCombatActions } from '../rules/combat-actions.mjs';
@@ -226,6 +227,8 @@ export async function useReactionFor(actor, key, label = 'a reaction') {
         result = forceReaction(reactionOf(combatant), key);
     }
     if (result.used) await combatant.setFlag(SYSTEM_ID, REACTION_FLAG, result.state);
+    // a Reaction ends the aim of an earlier Aim action
+    if (actor.getFlag?.(SYSTEM_ID, AIM_FLAG)) await actor.unsetFlag(SYSTEM_ID, AIM_FLAG);
     return true;
 }
 

@@ -4,12 +4,22 @@
  * through the same check as "Take an action" on the sheet (guardAction).
  */
 import { actionChoices, activeCombatantFor, guardAction, viewFor } from '../combat/action-account.mjs';
+import { reloadWeapon } from '../actions/ammo-manager.mjs';
+import { clearJam, troubleView } from '../combat/weapon-state.mjs';
+import { addCondition } from '../combat/conditions.mjs';
+import { conditionsOf } from '../combat/condition-list.mjs';
+import { AIM_FLAG, aimBonusFor, handlingCost, storedAim } from '../rules/hud-handling.mjs';
+import { assignHand, describeWeapon, HANDS_FLAG, handForNewWeapon, handsOfActor } from '../rules/hands.mjs';
+import { isOneHanded } from '../rules/combat-talents.mjs';
+import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
+import { costFromActionText } from '../rules/action-account.mjs';
+import { SYSTEM_ID } from '../system-id.mjs';
 import { groupActions, movementOf } from '../rules/hud-actions.mjs';
 import { moduleOn } from '../modules.mjs';
 import { tr } from '../i18n.mjs';
 
 export const hudApi = {
-    version: 1,
+    version: 2,
     /** Distances in metres: { half, full, charge, run } or null */
     movement: (actor) => movementOf(actor?.system),
     /** { half: [{name, cost}], full: [...] } of the combat actions (empty when the action account is switched off) */
@@ -25,5 +35,78 @@ export const hudApi = {
             return false;
         }
         return guardAction(actor, { name: choice.value, cost: choice.cost });
+    },
+    /** The aim bonus waiting for the next attack (0, 10 or 20) */
+    aimBonus: (actor) => storedAim(actor?.getFlag(SYSTEM_ID, AIM_FLAG)),
+    /** Aim as a Half (+10) or Full (+20) Action: books the action and keeps the bonus for the next attack */
+    async aim(actor, kind) {
+        const bonus = aimBonusFor(kind);
+        if (!bonus) return false;
+        if (!(await guardAction(actor, { name: `Aim (+${bonus})`, cost: kind === 'full' ? 2 : 1 }))) return false;
+        await actor.setFlag(SYSTEM_ID, AIM_FLAG, { bonus });
+        ui.notifications.info(tr('DH2.Hud.AimNoted', { bonus }));
+        return true;
+    },
+    /** What the HUD shows about the equipped and carried weapons: [{ id, name, equipped, usesAmmo, canReload, jammed, drawCost }] */
+    weapons(actor) {
+        const quickDraw = hasTalent(talentsOf(actor?.items), 'Quick Draw');
+        return (actor?.items ?? []).filter((i) => i.type === 'weapon').map((w) => ({
+            id: w.id,
+            name: w.name,
+            equipped: !!w.system?.equipped,
+            usesAmmo: !!w.usesAmmo,
+            canReload: !!w.usesAmmo && (w.system?.clip?.max ?? 0) > 0,
+            jammed: troubleView(w)?.canClear === true,
+            drawCost: handlingCost({ draw: true, quickDraw, weapon: describeWeapon(w) }),
+        }));
+    },
+    /** Reload: the usual reload dialog; the cost comes from the reload time of the weapon (nothing is booked when it names none) */
+    async reload(actor, weaponId) {
+        const weapon = actor?.items.get(weaponId);
+        if (!weapon?.usesAmmo) return false;
+        const cost = costFromActionText(weapon.system?.reload);
+        if (cost !== null && !(await guardAction(actor, { name: `Reload ${weapon.name}`, cost }))) return false;
+        await reloadWeapon(actor, weapon);
+        return true;
+    },
+    /** Clear a jam (the weapon flow books its own Full Action and rolls) */
+    async clearJam(actor, weaponId) {
+        const weapon = actor?.items.get(weaponId);
+        if (!weapon) return false;
+        await clearJam(actor, weapon);
+        return true;
+    },
+    /** Draw or holster a weapon like the equip switch of the sheet; books a Half Action (a free draw with Quick Draw) */
+    async toggleWeapon(actor, weaponId) {
+        const weapon = actor?.items.get(weaponId);
+        if (!weapon || weapon.type !== 'weapon') return false;
+        const equip = !weapon.system.equipped;
+        const described = describeWeapon(weapon);
+        const quickDraw = hasTalent(talentsOf(actor.items), 'Quick Draw');
+        const cost = handlingCost({ draw: equip, quickDraw, weapon: described });
+        if (!(await guardAction(actor, { name: `${equip ? 'Draw' : 'Holster'} ${weapon.name}`, cost }))) return false;
+        await weapon.update({ 'system.equipped': equip });
+        const stored = actor.getFlag(SYSTEM_ID, HANDS_FLAG) ?? {};
+        const entry = { id: weapon.id, oneHanded: isOneHanded(described) };
+        const next = equip ? handForNewWeapon(stored, handsOfActor(actor, SYSTEM_ID), entry) : assignHand(stored, entry, '');
+        if (next) await actor.update({ [`flags.${SYSTEM_ID}.${HANDS_FLAG}`]: next });
+        return true;
+    },
+    isProne: (actor) => conditionsOf(actor).some((c) => c.id === 'prone'),
+    /** Drop prone / stand up. The system has no cost for it, so nothing is booked. */
+    async setProne(actor, prone) {
+        const existing = conditionsOf(actor).find((c) => c.id === 'prone');
+        if (prone && !existing) return (await addCondition(actor, { id: 'prone', source: { kind: 'manual' }, end: { type: 'manual' } })).ok;
+        if (!prone && existing) {
+            await existing.effect.delete();
+            return true;
+        }
+        return false;
+    },
+    /** Spend a Fate point (the usual flow with its confirmation) */
+    async spendFate(actor) {
+        const result = await actor?.spendFate?.({ label: 'HUD' });
+        if (result && result.ok === false && result.reason) ui.notifications.warn(result.reason);
+        return !!result?.ok;
     },
 };
