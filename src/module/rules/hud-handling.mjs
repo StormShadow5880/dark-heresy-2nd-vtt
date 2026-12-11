@@ -31,3 +31,12 @@ export function quickDrawApplies(weapon) {
 export function handlingCost({ draw, quickDraw, weapon }) {
     return draw && quickDraw && quickDrawApplies(weapon) ? 0 : 1;
 }
+
+/** One of the flavour variants ({ '1': text, '2': text, ... }); null when there are none */
+export function pickVariant(variants, rand = Math.random) {
+    const list = Object.values(variants ?? {}).filter((t) => typeof t === 'string' && t);
+    return list.length ? list[Math.min(list.length - 1, Math.floor(rand() * list.length))] : null;
+}
+
+/** Fills {name}, {weapon} ... in a text */
+export const fillText = (text, data = {}) => String(text ?? '').replace(/\{(\w+)\}/g, (m, k) => (k in data ? String(data[k]) : m));

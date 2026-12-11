@@ -450,6 +450,49 @@
     "Hud": {
       "NotYourTurn": "Dieser Charakter ist nicht am Zug.",
       "AimNoted": "Zielen vermerkt: +{bonus} auf den nächsten Angriff."
+    },
+    "HudFlavour": {
+      "aim": {
+        "1": "{name} stabilisiert die Waffe, die Welt schrumpft auf einen einzigen Punkt.",
+        "2": "{name} hält den Atem an. Der Imperator führt das Ziel.",
+        "3": "{name} atmet langsam aus und legt das Visier auf das Ziel."
+      },
+      "reload": {
+        "1": "{name} schiebt eine frische Ladung in {weapon}. Stahl klickt, der Maschinengeist summt.",
+        "2": "{name} füttert {weapon} neu, die Hände schnell von langer Übung.",
+        "3": "Mit geübtem Griff erweckt {name} {weapon} wieder zum Leben."
+      },
+      "draw": {
+        "1": "{name} zieht {weapon}, das Metall singt.",
+        "2": "{name} hält {weapon} in der Hand, bevor es jemand gesehen hat.",
+        "3": "{name} greift {weapon}, bereit für das Werk."
+      },
+      "holster": {
+        "1": "{name} senkt {weapon} und steckt es vorerst weg.",
+        "2": "{name} sichert {weapon}. Das Werk des Imperators wartet.",
+        "3": "{weapon} kehrt an {name}s Seite zurück."
+      },
+      "prone": {
+        "1": "{name} wirft sich zu Boden.",
+        "2": "{name} geht in den Dreck und presst sich an die Erde.",
+        "3": "{name} duckt sich flach, das Gesicht zum kalten Boden."
+      },
+      "stand": {
+        "1": "{name} stemmt sich hoch und richtet sich auf.",
+        "2": "{name} kommt auf die Füße, grimmig und staubig.",
+        "3": "{name} steht auf und schüttelt den Staub des Schlachtfelds ab."
+      },
+      "defensive": {
+        "1": "{name} nimmt Deckung ein und beobachtet jede Bewegung.",
+        "2": "{name} geht in Verteidigungshaltung, wachsam und reglos.",
+        "3": "{name} verschanzt sich, jeder Schritt wird zur Mauer."
+      },
+      "endTurn": {
+        "1": "{name} gibt den Augenblick ab, das Feld zieht weiter.",
+        "2": "{name} beendet den Zug. Der Imperator schützt, doch der Krieg wartet nicht.",
+        "3": "{name} senkt die Deckung. Der nächste Akt beginnt."
+      },
+      "Title": "HUD"
     }
   }
 }

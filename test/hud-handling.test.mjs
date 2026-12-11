@@ -39,3 +39,11 @@ test('a second Aim action adds up to at most +20', async () => {
     assert.equal(combineAim(20, 10), 20);
     assert.equal(combineAim(10, 20), 20);
 });
+
+test('flavour variants: one is picked, placeholders are filled', async () => {
+    const { pickVariant, fillText } = await import('../src/module/rules/hud-handling.mjs');
+    assert.equal(pickVariant({ 1: 'a', 2: 'b' }, () => 0), 'a');
+    assert.equal(pickVariant({ 1: 'a', 2: 'b' }, () => 0.99), 'b');
+    assert.equal(pickVariant(undefined), null);
+    assert.equal(fillText('{name} zieht {weapon} {x}', { name: 'Kain', weapon: 'Boltpistole' }), 'Kain zieht Boltpistole {x}');
+});

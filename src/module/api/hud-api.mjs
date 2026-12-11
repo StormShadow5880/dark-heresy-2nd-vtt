@@ -9,7 +9,7 @@ import { reloadWeapon } from '../actions/ammo-manager.mjs';
 import { clearJam, troubleView } from '../combat/weapon-state.mjs';
 import { addCondition } from '../combat/conditions.mjs';
 import { conditionsOf } from '../combat/condition-list.mjs';
-import { AIM_FLAG, aimBonusFor, combineAim, handlingCost, storedAim } from '../rules/hud-handling.mjs';
+import { AIM_FLAG, aimBonusFor, combineAim, fillText, handlingCost, pickVariant, storedAim } from '../rules/hud-handling.mjs';
 import { assignHand, describeWeapon, HANDS_FLAG, handForNewWeapon, handsOfActor } from '../rules/hands.mjs';
 import { isOneHanded } from '../rules/combat-talents.mjs';
 import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
@@ -19,8 +19,19 @@ import { groupActions, movementOf } from '../rules/hud-actions.mjs';
 import { moduleOn } from '../modules.mjs';
 import { tr } from '../i18n.mjs';
 
+/** A short chat line with a flavour text for an action of the HUD (own texts, several variants, one chosen at random) */
+async function announce(actor, key, data = {}) {
+    const variants = foundry.utils.getProperty(game.i18n.translations, `DH2.HudFlavour.${key}`) ?? foundry.utils.getProperty(game.i18n._fallback ?? {}, `DH2.HudFlavour.${key}`);
+    const text = pickVariant(variants);
+    if (!text) return;
+    const line = foundry.utils.escapeHTML(fillText(text, { name: actor.name, ...data }));
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="dh-ui dh-card dh-card--ornate"><p class="dh-note"><em>${line}</em></p></div>` });
+}
+
 export const hudApi = {
-    version: 2,
+    version: 3,
+    /** A flavour line in the chat for an action the module handles itself (e.g. 'endTurn') */
+    announce,
     /** Distances in metres: { half, full, charge, run } or null */
     movement: (actor) => movementOf(actor?.system),
     /** { half: [{name, cost}], full: [...] } of the combat actions (empty when the action account is switched off) */
@@ -35,7 +46,9 @@ export const hudApi = {
             ui.notifications.info(tr('DH2.Hud.NotYourTurn'));
             return false;
         }
-        return guardAction(actor, { name: choice.value, cost: choice.cost });
+        const ok = await guardAction(actor, { name: choice.value, cost: choice.cost });
+        if (ok && choice.value === 'Defensive Stance') await announce(actor, 'defensive');
+        return ok;
     },
     /** The aim bonus waiting for the next attack (0, 10 or 20) */
     aimBonus: (actor) => storedAim(actor?.getFlag(SYSTEM_ID, AIM_FLAG)),
@@ -47,6 +60,7 @@ export const hudApi = {
         const total = combineAim(storedAim(actor.getFlag(SYSTEM_ID, AIM_FLAG)), bonus);
         await actor.setFlag(SYSTEM_ID, AIM_FLAG, { bonus: total });
         ui.notifications.info(tr('DH2.Hud.AimNoted', { bonus: total }));
+        await announce(actor, 'aim');
         return true;
     },
     /** What the HUD shows about the equipped and carried weapons: [{ id, name, equipped, usesAmmo, canReload, jammed, drawCost }] */
@@ -69,6 +83,7 @@ export const hudApi = {
         const cost = costFromActionText(weapon.system?.reload);
         if (cost !== null && !(await guardAction(actor, { name: `Reload ${weapon.name}`, cost }))) return false;
         await reloadWeapon(actor, weapon);
+        await announce(actor, 'reload', { weapon: weapon.name });
         return true;
     },
     /** Clear a jam (the weapon flow books its own Full Action and rolls) */
@@ -92,15 +107,21 @@ export const hudApi = {
         const entry = { id: weapon.id, oneHanded: isOneHanded(described) };
         const next = equip ? handForNewWeapon(stored, handsOfActor(actor, SYSTEM_ID), entry) : assignHand(stored, entry, '');
         if (next) await actor.update({ [`flags.${SYSTEM_ID}.${HANDS_FLAG}`]: next });
+        await announce(actor, equip ? 'draw' : 'holster', { weapon: weapon.name });
         return true;
     },
     isProne: (actor) => conditionsOf(actor).some((c) => c.id === 'prone'),
     /** Drop prone / stand up. The system has no cost for it, so nothing is booked. */
     async setProne(actor, prone) {
         const existing = conditionsOf(actor).find((c) => c.id === 'prone');
-        if (prone && !existing) return (await addCondition(actor, { id: 'prone', source: { kind: 'manual' }, end: { type: 'manual' } })).ok;
+        if (prone && !existing) {
+            const made = await addCondition(actor, { id: 'prone', source: { kind: 'manual' }, end: { type: 'manual' } });
+            if (made.ok) await announce(actor, 'prone');
+            return made.ok;
+        }
         if (!prone && existing) {
             await existing.effect.delete();
+            await announce(actor, 'stand');
             return true;
         }
         return false;

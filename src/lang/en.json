@@ -450,6 +450,49 @@
     "Hud": {
       "NotYourTurn": "It is not this character's turn.",
       "AimNoted": "Aim noted: +{bonus} on the next attack."
+    },
+    "HudFlavour": {
+      "aim": {
+        "1": "{name} steadies the weapon and lets the world narrow to a single point.",
+        "2": "{name} holds their breath. The Emperor guides the aim.",
+        "3": "{name} takes a slow breath and settles the sights on the target."
+      },
+      "reload": {
+        "1": "{name} slams a fresh load into {weapon}. Steel clicks, the Machine Spirit hums.",
+        "2": "{name} feeds {weapon} anew, hands quick with long practice.",
+        "3": "With a practised snap, {name} brings {weapon} back to life."
+      },
+      "draw": {
+        "1": "{name} draws {weapon} and the metal sings.",
+        "2": "{name} has {weapon} in hand before anyone saw it move.",
+        "3": "{name} unslings {weapon}, ready for the work ahead."
+      },
+      "holster": {
+        "1": "{name} lowers {weapon} and puts it away, for now.",
+        "2": "{name} secures {weapon}. The Emperor's work waits.",
+        "3": "{weapon} returns to its place at {name}'s side."
+      },
+      "prone": {
+        "1": "{name} throws themselves to the ground.",
+        "2": "{name} hits the dirt and hugs the earth.",
+        "3": "{name} drops flat, face to the cold floor."
+      },
+      "stand": {
+        "1": "{name} pushes up from the ground and rises.",
+        "2": "{name} gets to their feet, grim and dusty.",
+        "3": "{name} rises, shaking off the dirt of the battlefield."
+      },
+      "defensive": {
+        "1": "{name} sets their guard, watching every move.",
+        "2": "{name} falls into a defensive stance, wary and unmoving.",
+        "3": "{name} braces and turns each step into a wall."
+      },
+      "endTurn": {
+        "1": "{name} yields the moment and the field moves on.",
+        "2": "{name} ends the turn. The Emperor protects, but the war does not wait.",
+        "3": "{name} lowers their guard for now. The next act begins."
+      },
+      "Title": "HUD"
     }
   }
 }
