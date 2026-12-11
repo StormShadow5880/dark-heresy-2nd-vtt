@@ -4,6 +4,7 @@
  * through the same check as "Take an action" on the sheet (guardAction).
  */
 import { actionChoices, activeCombatantFor, guardAction, viewFor } from '../combat/action-account.mjs';
+import { startFirstAid } from '../actions/healing-manager.mjs';
 import { reloadWeapon } from '../actions/ammo-manager.mjs';
 import { clearJam, troubleView } from '../combat/weapon-state.mjs';
 import { addCondition } from '../combat/conditions.mjs';
@@ -108,5 +109,10 @@ export const hudApi = {
         const result = await actor?.spendFate?.({ label: 'HUD' });
         if (result && result.ok === false && result.reason) ui.notifications.warn(result.reason);
         return !!result?.ok;
+    },
+    /** First Aid with the usual flow (target, range, test, healing card). The system names no action cost for it, so nothing is booked. */
+    async firstAid(actor) {
+        await startFirstAid(actor);
+        return true;
     },
 };
