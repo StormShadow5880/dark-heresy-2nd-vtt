@@ -448,12 +448,8 @@
       "AlreadyBleeding": "{name} is already Bleeding (Bleeding does not stack)."
     },
     "Hud": {
-<<<<<<< HEAD
       "NotYourTurn": "It is not this character's turn.",
       "AimNoted": "Aim noted: +{bonus} on the next attack."
-=======
-      "NotYourTurn": "It is not this character's turn."
->>>>>>> d6895377cac9f629cf189cb8df1ac23eac5c0c56
     }
   }
 }
