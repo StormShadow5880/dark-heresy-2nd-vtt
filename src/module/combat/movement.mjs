@@ -8,6 +8,7 @@ import { SYSTEM_ID } from '../system-id.mjs';
 import { accountKey } from '../rules/action-account.mjs';
 import { ZONE_COLORS, moveZone, planMove } from '../rules/movement-track.mjs';
 import { movementOf } from '../rules/hud-actions.mjs';
+import { remainingOf } from '../rules/action-account.mjs';
 import { accountOf, activeCombatantFor, guardAction } from './action-account.mjs';
 import { DarkHeresySettings } from '../dark-heresy-settings.mjs';
 import { tr } from '../i18n.mjs';
@@ -40,7 +41,7 @@ async function onMoved(tokenDoc, changes, options, userId) {
     const limits = limitsOf(actor);
     // diagnostics: why a move is (not) booked
     console.log('Dark Heresy 2e | movement ' + JSON.stringify({ token: tokenDoc.name, ownMove: userId === game.user.id, enabled: enabled(), from: options.dhFrom ?? null, turnOfActor: !!combatant, limits }));
-    if (userId !== game.user.id || !enabled() || !options.dhFrom) return;
+    if (userId !== game.user.id || !enabled() || !options.dhFrom || options.dhRevert) return;
     if (!combatant || !limits) return;
     try {
         // v13: the path of the drag (with all waypoints) when Foundry tells it, else the straight line
@@ -50,6 +51,12 @@ async function onMoved(tokenDoc, changes, options, userId) {
         const plan = planMove({ track, open, distance, limits });
         console.log('Dark Heresy 2e | movement plan ' + JSON.stringify({ pending: Number.isNaN(pending) ? 'none' : pending, distance, track, open, plan, hasMovement: !!options.movement, to: { x: tokenDoc.x, y: tokenDoc.y }, from: options.dhFrom }));
         if (!(distance > 0)) return;
+        // no action left for this movement: refused, the token goes back
+        if (plan.charge > remainingOf(accountOf(combatant))) {
+            ui.notifications.warn(tr('DH2.Movement.NoAction', { name: actor.name }));
+            await tokenDoc.update({ x: options.dhFrom.x, y: options.dhFrom.y }, { animate: false, dhRevert: true });
+            return;
+        }
         if (plan.charge > 0) {
             const ok = await guardAction(actor, { name: MOVE_NAME, cost: plan.charge });
             console.log('Dark Heresy 2e | movement booked ' + JSON.stringify({ charge: plan.charge, ok }));

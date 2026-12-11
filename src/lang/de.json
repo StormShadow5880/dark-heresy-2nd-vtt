@@ -448,6 +448,7 @@
       "AlreadyBleeding": "{name} blutet bereits (Blutungen summieren sich nicht)."
     },
     "Movement": {
+      "NoAction": "{name} hat keine Aktion mehr für diese Bewegung. Der Token geht zurück.",
       "Over": "{name} ist weiter als die volle Strecke gelaufen ({full} m). Als volle Bewegung gebucht."
     },
     "Hud": {

@@ -448,6 +448,7 @@
       "AlreadyBleeding": "{name} is already Bleeding (Bleeding does not stack)."
     },
     "Movement": {
+      "NoAction": "{name} has no action left for this movement. The token goes back.",
       "Over": "{name} moved further than the full distance ({full} m). Booked as a full movement."
     },
     "Hud": {
