@@ -69,13 +69,15 @@
         "burning": "Brennend",
         "bleeding": "Blutverlust",
         "stunned": "Betäubt",
-        "unconscious": "Bewusstlos"
+        "unconscious": "Bewusstlos",
+        "prone": "Liegend"
       },
       "Hint": {
         "burning": "Keine feste Dauer. Jeden Zug: Willenskraftprobe, 1W10 Energieschaden, der Rüstung ignoriert, 1 Erschöpfung. Endet, wenn das Feuer gelöscht ist.",
         "bleeding": "Keine feste Dauer. 1 Erschöpfung zu Beginn des eigenen Zuges. Mehrfacher Blutverlust addiert sich nicht.",
         "stunned": "Keine Aktionen und keine Reaktionen; Angriffe mit Kampfgeschick oder Ballistischer Fertigkeit gegen die Figur erhalten +20. Die Dauer kommt aus der Ursache.",
-        "unconscious": "Keine Aktionen, hilflos. Dauer aus der Ursache, sonst 10 Minuten."
+        "unconscious": "Keine Aktionen, hilflos. Dauer aus der Ursache, sonst 10 Minuten.",
+        "prone": "Liegt am Boden. Aufstehen beendet es. Das System berechnet keine Auswirkung."
       },
       "Source": {
         "weapon": "Waffe",
@@ -446,7 +448,8 @@
       "AlreadyBleeding": "{name} blutet bereits (Blutungen summieren sich nicht)."
     },
     "Hud": {
-      "NotYourTurn": "Dieser Charakter ist nicht am Zug."
+      "NotYourTurn": "Dieser Charakter ist nicht am Zug.",
+      "AimNoted": "Zielen vermerkt: +{bonus} auf den nächsten Angriff."
     }
   }
 }

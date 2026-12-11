@@ -11,16 +11,16 @@
  * No general expiry after one round is invented: a condition ends the way its `end` says.
  */
 
-export const CONDITION_IDS = ['burning', 'bleeding', 'stunned', 'unconscious'];
+export const CONDITION_IDS = ['burning', 'bleeding', 'stunned', 'unconscious', 'prone'];
 /** The id of the Foundry core status that shows the icon on the token */
-export const STATUS_OF = { burning: 'burning', bleeding: 'bleeding', stunned: 'stun', unconscious: 'unconscious' };
+export const STATUS_OF = { burning: 'burning', bleeding: 'bleeding', stunned: 'stun', unconscious: 'unconscious', prone: 'prone' };
 export const END_TYPES = ['fixed', 'test', 'manual'];
 export const UNCONSCIOUS_DEFAULT_MINUTES = 10;
 export const SOURCE_KINDS = ['weapon', 'power', 'critical', 'stun-attack', 'fatigue', 'manual', 'other'];
 
-const BY_STATUS = { burning: 'burning', bleeding: 'bleeding', stun: 'stunned', stunned: 'stunned', unconscious: 'unconscious' };
+const BY_STATUS = { burning: 'burning', bleeding: 'bleeding', stun: 'stunned', stunned: 'stunned', unconscious: 'unconscious', prone: 'prone' };
 /** Effects that were typed by hand before the ids existed: only these English names are known (a migration stamps the id) */
-const LEGACY_NAMES = { burning: 'burning', 'on fire': 'burning', bleeding: 'bleeding', 'blood loss': 'bleeding', stunned: 'stunned', unconscious: 'unconscious' };
+const LEGACY_NAMES = { burning: 'burning', 'on fire': 'burning', bleeding: 'bleeding', 'blood loss': 'bleeding', stunned: 'stunned', unconscious: 'unconscious', prone: 'prone' };
 
 /** The stable condition id of an effect: its flag first, then a core status, last the old hand-typed English name */
 export function conditionIdOf({ flag, statuses, name } = {}) {
@@ -43,6 +43,7 @@ export function newCondition({ id, source = {}, end = null, now = {} }) {
     let finish;
     if (id === 'burning') finish = { type: 'test', test: 'extinguish' };
     else if (id === 'bleeding') finish = { type: 'test', test: 'treat' };
+    else if (id === 'prone') finish = { type: 'manual' };
     else if (end?.type === 'manual') finish = { type: 'manual' };
     else if (end?.type === 'fixed') {
         const amount = whole(end.amount);

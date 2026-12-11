@@ -14,7 +14,7 @@ import { tr } from '../i18n.mjs';
 
 const SOCKET = `system.${SYSTEM_ID}`;
 const CLAIMS = 'conditionClaims';
-const ICONS = { burning: 'icons/svg/fire.svg', bleeding: 'icons/svg/blood.svg', stunned: 'icons/svg/daze.svg', unconscious: 'icons/svg/unconscious.svg' };
+const ICONS = { burning: 'icons/svg/fire.svg', bleeding: 'icons/svg/blood.svg', stunned: 'icons/svg/daze.svg', unconscious: 'icons/svg/unconscious.svg', prone: 'icons/svg/falling.svg' };
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
 const isActiveGM = () => isExecutor();
 const label = (id) => tr(`DH2.Conditions.Label.${id}`);

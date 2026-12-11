@@ -15,6 +15,7 @@ import { DarkHeresy } from '../rules/config.mjs';
 import { buttTraining } from '../rules/weapon-butt.mjs';
 import { describeWeapon, handsOfActor, otherHand } from '../rules/hands.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
+import { AIM_FLAG, storedAim } from '../rules/hud-handling.mjs';
 import { TWO_WEAPON_ACTIONS, actionAvailability, twoWeaponPlan, twoWeaponStatus } from '../rules/combat-talents.mjs';
 import { talentGatingEnabled } from '../combat/talent-gating.mjs';
 import { evaluateTalentRules } from '../rules/talent-rules.mjs';
@@ -405,7 +406,8 @@ export class WeaponRollData extends RollData {
         this.baseTarget = 0;
         this.modifiers['attack'] = 0;
         this.modifiers['difficulty'] = 0;
-        this.modifiers['aim'] = 0;
+        // an Aim action taken before (HUD): its bonus is pre-filled and used up with the attack
+        this.modifiers['aim'] = storedAim(this.sourceActor?.getFlag?.(SYSTEM_ID, AIM_FLAG));
         this.modifiers['modifier'] = 0;
 
         // Size Bonus should not change after initial targeting
@@ -451,6 +453,7 @@ export class WeaponRollData extends RollData {
     }
 
     async finalize() {
+        if (this.sourceActor?.getFlag?.(SYSTEM_ID, AIM_FLAG)) await this.sourceActor.unsetFlag(SYSTEM_ID, AIM_FLAG);
         // Remove Aim Modifier for All out attack in the case
         // where aim was selected and then the attack changed
         if(this.action === 'All Out Attack') {
