@@ -42,20 +42,24 @@ async function onMoved(tokenDoc, changes, options, userId) {
     console.log('Dark Heresy 2e | movement', { token: tokenDoc.name, ownMove: userId === game.user.id, enabled: enabled(), from: options.dhFrom ?? null, turnOfActor: !!combatant, limits });
     if (userId !== game.user.id || !enabled() || !options.dhFrom) return;
     if (!combatant || !limits) return;
-    let distance = 0;
     try {
         // v13: the path of the drag (with all waypoints) when Foundry tells it, else the straight line
         const pending = Number(options.movement?.[tokenDoc.id]?.pending?.distance);
-        distance = pending > 0 ? pending : distanceOf(options.dhFrom, tokenDoc);
+        const distance = pending > 0 ? pending : distanceOf(options.dhFrom, tokenDoc);
+        const { track, open } = openMove(combatant);
+        const plan = planMove({ track, open, distance, limits });
+        console.log('Dark Heresy 2e | movement plan', { pending, distance, track, open, plan });
+        if (!(distance > 0)) return;
+        if (plan.charge > 0) {
+            const ok = await guardAction(actor, { name: MOVE_NAME, cost: plan.charge });
+            console.log('Dark Heresy 2e | movement booked', { charge: plan.charge, ok });
+        }
+        await combatant.setFlag(SYSTEM_ID, FLAG, { key: accountKey(game.combat.round, game.combat.turn), ...plan.track });
+        if (plan.over) ui.notifications.warn(tr('DH2.Movement.Over', { name: actor.name, full: limits.full }));
     } catch (e) {
-        return console.warn('Dark Heresy 2e | movement distance', e);
+        console.error('Dark Heresy 2e | movement could not be booked', e);
+        ui.notifications.error(`Movement could not be booked: ${e.message}`);
     }
-    if (!(distance > 0)) return;
-    const { track, open } = openMove(combatant);
-    const plan = planMove({ track, open, distance, limits });
-    if (plan.charge > 0) await guardAction(actor, { name: MOVE_NAME, cost: plan.charge });
-    await combatant.setFlag(SYSTEM_ID, FLAG, { key: accountKey(game.combat.round, game.combat.turn), ...plan.track });
-    if (plan.over) ui.notifications.warn(tr('DH2.Movement.Over', { name: actor.name, full: limits.full }));
 }
 
 /** The ruler of the token: grid squares and line in the colour of the zone (half / full / further) */
