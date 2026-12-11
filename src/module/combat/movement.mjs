@@ -41,10 +41,13 @@ async function onMoved(tokenDoc, changes, options, userId) {
     if (!combatant || !limits) return;
     let distance = 0;
     try {
-        distance = distanceOf(options.dhFrom, tokenDoc);
+        // v13: the path of the drag (with all waypoints) when Foundry tells it, else the straight line
+        const pending = Number(options.movement?.[tokenDoc.id]?.pending?.distance);
+        distance = pending > 0 ? pending : distanceOf(options.dhFrom, tokenDoc);
     } catch (e) {
         return console.warn('Dark Heresy 2e | movement distance', e);
     }
+    console.log('Dark Heresy 2e | movement', { token: tokenDoc.name, distance, limits });
     if (!(distance > 0)) return;
     const { track, open } = openMove(combatant);
     const plan = planMove({ track, open, distance, limits });
@@ -87,7 +90,8 @@ export function registerMovement() {
         if (changes.x !== undefined || changes.y !== undefined) options.dhFrom = { x: tokenDoc.x, y: tokenDoc.y };
     });
     Hooks.on('updateToken', onMoved);
-    Hooks.once('ready', () => {
+    // CONFIG.Token.rulerClass has to be set before the tokens are drawn
+    Hooks.once('init', () => {
         const Base = CONFIG.Token?.rulerClass;
         if (Base) CONFIG.Token.rulerClass = colouredRuler(Base);
     });
