@@ -39,7 +39,7 @@ async function onMoved(tokenDoc, changes, options, userId) {
     const combatant = actor ? activeCombatantFor(actor) : null;
     const limits = limitsOf(actor);
     // diagnostics: why a move is (not) booked
-    console.log('Dark Heresy 2e | movement', { token: tokenDoc.name, ownMove: userId === game.user.id, enabled: enabled(), from: options.dhFrom ?? null, turnOfActor: !!combatant, limits });
+    console.log('Dark Heresy 2e | movement ' + JSON.stringify({ token: tokenDoc.name, ownMove: userId === game.user.id, enabled: enabled(), from: options.dhFrom ?? null, turnOfActor: !!combatant, limits }));
     if (userId !== game.user.id || !enabled() || !options.dhFrom) return;
     if (!combatant || !limits) return;
     try {
@@ -48,11 +48,11 @@ async function onMoved(tokenDoc, changes, options, userId) {
         const distance = pending > 0 ? pending : distanceOf(options.dhFrom, tokenDoc);
         const { track, open } = openMove(combatant);
         const plan = planMove({ track, open, distance, limits });
-        console.log('Dark Heresy 2e | movement plan', { pending, distance, track, open, plan });
+        console.log('Dark Heresy 2e | movement plan ' + JSON.stringify({ pending: Number.isNaN(pending) ? 'none' : pending, distance, track, open, plan, hasMovement: !!options.movement, to: { x: tokenDoc.x, y: tokenDoc.y }, from: options.dhFrom }));
         if (!(distance > 0)) return;
         if (plan.charge > 0) {
             const ok = await guardAction(actor, { name: MOVE_NAME, cost: plan.charge });
-            console.log('Dark Heresy 2e | movement booked', { charge: plan.charge, ok });
+            console.log('Dark Heresy 2e | movement booked ' + JSON.stringify({ charge: plan.charge, ok }));
         }
         await combatant.setFlag(SYSTEM_ID, FLAG, { key: accountKey(game.combat.round, game.combat.turn), ...plan.track });
         if (plan.over) ui.notifications.warn(tr('DH2.Movement.Over', { name: actor.name, full: limits.full }));
