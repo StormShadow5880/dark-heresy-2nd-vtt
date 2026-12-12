@@ -84,7 +84,7 @@ export const registerClockSettings = () => {
     });
     game.settings.register(SYSTEM_ID, CLOCK_HIDE_IN_COMBAT, {
         name: 'Clock: hide during combat',
-        hint: 'The clock is hidden while a combat is running and shown again when it ends (this client only).',
+        hint: 'The clock is hidden while a combat is running and shown again when it ends (this client only). The clock button or Alt+K shows it anyway until the combat ends.',
         scope: 'client',
         config: true,
         type: Boolean,
@@ -92,6 +92,9 @@ export const registerClockSettings = () => {
         onChange: () => applyClockLook(),
     });
 };
+
+/** The player switched the clock on by hand during a combat: it stays shown until the combat ends (then the setting rules again) */
+let shownInCombat = false;
 
 /** The clock is hidden while a combat runs (client setting): a class on the body that the styles follow */
 export function applyClockLook() {
@@ -102,7 +105,8 @@ export function applyClockLook() {
         // settings not registered yet
     }
     const inCombat = !!game.combats?.some((c) => c.active && c.started);
-    document.body.classList.toggle('dh-clock-combat-hidden', hide && inCombat);
+    if (!inCombat) shownInCombat = false;
+    document.body.classList.toggle('dh-clock-combat-hidden', hide && inCombat && !shownInCombat);
 }
 
 export const clockConfig = () => normalizeClock({ ...DEFAULT_CLOCK, ...(game.settings.get(SYSTEM_ID, CLOCK_CONFIG) ?? {}) });
@@ -137,7 +141,13 @@ function clockElement() {
 }
 
 /** Switches the clock on or off for this client (scene control button, key, setting) */
-export function toggleClock() {
+export async function toggleClock() {
+    // hidden only because a combat runs: a click or Alt+K shows it anyway (before, it just flipped the setting and nothing was to be seen)
+    if (document.body.classList.contains('dh-clock-combat-hidden')) {
+        shownInCombat = true;
+        if (!clockVisible()) await game.settings.set(SYSTEM_ID, CLOCK_VISIBLE, true);
+        return applyClockLook();
+    }
     return game.settings.set(SYSTEM_ID, CLOCK_VISIBLE, !game.settings.get(SYSTEM_ID, CLOCK_VISIBLE));
 }
 export const clockVisible = () => {
