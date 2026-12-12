@@ -449,7 +449,8 @@
     },
     "Movement": {
       "NoAction": "{name} has no action left for this movement. The token goes back.",
-      "Over": "{name} moved further than the full distance ({full} m). Booked as a full movement."
+      "NotYourTurn": "It is not the turn of {name}. The token cannot be moved now.",
+      "TooFar": "{name} can move at most {max} m with the actions left ({total} m planned). The token goes back."
     },
     "Hud": {
       "NotYourTurn": "It is not this character's turn.",

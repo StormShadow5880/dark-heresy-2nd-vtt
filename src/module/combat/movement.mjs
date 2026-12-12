@@ -1,15 +1,17 @@
 /**
  * Movement of the turn: moving the token of the character whose turn it is takes Half Actions from the action account (see
- * rules/movement-track.mjs), and the ruler of the token shows by colour how far the distances reach. Only the user who moves the token books it.
- * Nothing is blocked: a movement beyond the full distance is booked as a full movement and a note says so.
+ * rules/movement-track.mjs), and the ruler of the token shows by colour how far the distances reach: blue = what the first Half Action pays
+ * (the rest of an already paid one included), yellow = the second Half Action, red = further than the actions allow. A movement that ends in
+ * red is refused and the token stays where it is. In a running combat a player can only move the token of the character whose turn it is.
+ * Only the user who moves the token books it.
  * NOT TESTED in Foundry (only the rules are tested).
  */
 import { SYSTEM_ID } from '../system-id.mjs';
 import { accountKey } from '../rules/action-account.mjs';
-import { ZONE_COLORS, moveZone, planMove } from '../rules/movement-track.mjs';
+import { ZONE_COLORS, allowedMoveCost, moveAllowed, moveZone, planMove } from '../rules/movement-track.mjs';
 import { movementOf } from '../rules/hud-actions.mjs';
 import { remainingOf } from '../rules/action-account.mjs';
-import { accountOf, activeCombatantFor, guardAction } from './action-account.mjs';
+import { accountOf, activeCombatantFor, combatantOfActor, guardAction } from './action-account.mjs';
 import { DarkHeresySettings } from '../dark-heresy-settings.mjs';
 import { tr } from '../i18n.mjs';
 
@@ -54,14 +56,27 @@ function movementPlan(tokenDoc, movement) {
 
 const isOwn = (user) => (user?.id ?? user) === game.user.id;
 
-/** Before the movement: no action left for it = refused (the token stays where it is) */
+/** Only moves made by hand count (dragging, arrow keys); moves of the system (dodging a blast), undo and the like are left alone */
+const byHand = (movement) => ['dragging', 'keyboard'].includes(movement?.method);
+
+/** Before the movement: not the turn of the character, or further than the actions allow = refused (the token stays where it is) */
 function onPreMove(tokenDoc, movement) {
     try {
-        if (!isOwn(game.user)) return;
+        if (!isOwn(game.user) || !enabled() || !byHand(movement)) return;
+        const actor = tokenDoc.actor;
+        if (!actor || !limitsOf(actor)) return;
+        // in a running combat only the character whose turn it is may move (the GM may always)
+        if (!game.user.isGM && combatantOfActor(actor) && !activeCombatantFor(actor)) {
+            ui.notifications.warn(tr('DH2.Movement.NotYourTurn', { name: actor.name }));
+            return false;
+        }
         const p = movementPlan(tokenDoc, movement);
         if (!p) return;
-        if (p.plan.charge > remainingOf(accountOf(p.combatant))) {
-            ui.notifications.warn(tr('DH2.Movement.NoAction', { name: p.actor.name }));
+        const { track, open } = openMove(p.combatant);
+        const check = moveAllowed({ track, open, distance: p.distance, remaining: remainingOf(accountOf(p.combatant)), limits: p.limits });
+        if (!check.allowed) {
+            const key = check.maxCost === 0 ? 'DH2.Movement.NoAction' : 'DH2.Movement.TooFar';
+            ui.notifications.warn(tr(key, { name: actor.name, max: Math.floor(check.max * 10) / 10, total: Math.round(check.total * 10) / 10 }));
             return false;
         }
     } catch (e) {
@@ -71,7 +86,7 @@ function onPreMove(tokenDoc, movement) {
 
 /** After the movement: the actions are taken from the account */
 async function onMoved(tokenDoc, movement, operation, user) {
-    if (!isOwn(user)) return;
+    if (!isOwn(user) || !byHand(movement)) return;
     try {
         const p = movementPlan(tokenDoc, movement);
         console.log('Dark Heresy 2e | movement ' + JSON.stringify({ token: tokenDoc.name, enabled: enabled(), planned: !!p, distance: p?.distance, plan: p?.plan, limits: p?.limits }));
@@ -81,7 +96,6 @@ async function onMoved(tokenDoc, movement, operation, user) {
             console.log('Dark Heresy 2e | movement booked ' + JSON.stringify({ charge: p.plan.charge, ok }));
         }
         await p.combatant.setFlag(SYSTEM_ID, FLAG, { key: accountKey(game.combat.round, game.combat.turn), ...p.plan.track });
-        if (p.plan.over) ui.notifications.warn(tr('DH2.Movement.Over', { name: p.actor.name, full: p.limits.full }));
     } catch (e) {
         console.error('Dark Heresy 2e | movement could not be booked', e);
         ui.notifications.error(`Movement could not be booked: ${e.message}`);
@@ -97,9 +111,16 @@ function colouredRuler(Base) {
                 const limits = limitsOf(actor);
                 if (!limits || !enabled()) return null;
                 const combatant = activeCombatantFor(actor);
-                const already = combatant ? (() => { const o = openMove(combatant); return o.open ? o.track.distance : 0; })() : 0;
+                // the rest of an open movement stays blue; a zone that the remaining actions cannot pay for is red
+                let already = 0;
+                let maxCost = 2;
+                if (combatant) {
+                    const o = openMove(combatant);
+                    already = o.open ? o.track.distance : 0;
+                    maxCost = allowedMoveCost({ track: o.track, open: o.open, remaining: remainingOf(accountOf(combatant)) });
+                }
                 const d = Number(waypoint?.measurement?.distance ?? 0) + already;
-                return Color.from(ZONE_COLORS[moveZone(d, limits)]);
+                return Color.from(ZONE_COLORS[moveZone(d, limits, maxCost)]);
             } catch (e) {
                 return null;
             }

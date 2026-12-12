@@ -449,7 +449,8 @@
     },
     "Movement": {
       "NoAction": "{name} hat keine Aktion mehr für diese Bewegung. Der Token geht zurück.",
-      "Over": "{name} ist weiter als die volle Strecke gelaufen ({full} m). Als volle Bewegung gebucht."
+      "NotYourTurn": "{name} ist nicht am Zug. Der Token kann jetzt nicht bewegt werden.",
+      "TooFar": "{name} kann mit den übrigen Aktionen höchstens {max} m weit gehen ({total} m geplant). Der Token geht zurück."
     },
     "Hud": {
       "NotYourTurn": "Dieser Charakter ist nicht am Zug.",
