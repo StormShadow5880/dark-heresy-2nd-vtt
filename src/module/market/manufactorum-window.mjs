@@ -254,7 +254,12 @@ export class ManufactoriumWindow extends ApplicationV2 {
     _onRender() {
         if (this.#hooked) return;
         this.#hooked = true;
-        const again = () => this.rendered && this.render();
+        // many events arrive together (a purchase changes the setting, the actor and the items): one repaint
+        let timer = null;
+        const again = () => {
+            clearTimeout(timer);
+            timer = setTimeout(() => this.rendered && this.render(), 120);
+        };
         onMarketChanged(again);
         Hooks.on('updateActor', (a) => a.id === this.#actorId && again());
         Hooks.on('updateSetting', (s) => [`${SYSTEM_ID}.${AVAILABILITY}`, `${SYSTEM_ID}.${SALES}`, `${SYSTEM_ID}.${HISTORY}`].includes(s.key) && again());

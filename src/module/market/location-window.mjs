@@ -58,8 +58,8 @@ export class LocationWindow extends ApplicationV2 {
         const byId = (id) => state.locations[id] ?? null;
         const status = tradeStatus(loc, byId);
         const list = all.map((l) => `<div class="row ${l.id === this.#sel ? 'is-sel' : ''}" data-select="${esc(l.id)}"><i class="fa-solid ${l.id === state.activeId ? 'fa-location-dot' : 'fa-circle'}"></i><span>${esc(l.worldName || l.name)}<br><small>${esc(l.name !== l.worldName ? l.name : '')} ${esc(typeLabel(l.worldType))}</small></span></div>`).join('');
-        const kinds = Object.keys(LOCATION_KINDS);
-        const types = Object.keys(WORLD_TYPES);
+        const kinds = LOCATION_KINDS.map((k) => k.key);
+        const types = WORLD_TYPES.map((t) => t.key);
         const ref = all.filter((l) => l.id !== loc.id);
         const sug = suggestedProfile(loc.worldType);
         const info = loc.id ? (status.ok ? `${T('TradeOn')}: ${esc(profileLabel(status.profile))}` : `<span class="warn">${esc(T(`Reason.${status.reason}`))}</span>`) : '';

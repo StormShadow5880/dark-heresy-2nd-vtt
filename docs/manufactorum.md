@@ -127,3 +127,47 @@ Foundry (ungeprüft): `market/intake.mjs` ist der einzige Eingang auf dem Execut
 Bereits vorher da: Besitzprüfung des Charakters durch den Executor, Preise und Kaufrecht werden dort neu entschieden, Operations-ID gegen Doppelklick, Wiederholung der Anfrage bis zur Bestätigung (Executor-Wechsel), Warnung ohne SL.
 
 Nicht geprüft / Grenzen: das Verhalten bei zwei echten GM-Fenstern, bei Verbindungsabbruch mitten in der Buchung und bei wechselndem Executor ist nur im Entwurf und mit den bestehenden Tests des Executor-Kerns abgesichert, nicht in einem laufenden Foundry. Die Ratenbegrenzung nutzt die echte Uhr (Schutz vor Flut, keine Spielzeit-Regel). Ein Verbindungsabbruch zwischen Solar-Buchung und Anlegen der Gegenstände wird wie im bestehenden Handel über „unklare Operationen“ gemeldet, nicht automatisch repariert.
+
+## Phase 13: Abschlussbericht (§30)
+
+### Neue und geänderte Dateien
+- **Regeln (rein, getestet)** `src/module/rules/market/`: `profiles`, `worlds`, `location`, `location-model`, `modifiers`, `availability`, `availability-store`, `retry`, `pricing`, `stock`, `haggle`, `catalog`, `row-view`, `cart`, `sale`, `release`, `history`, `guard`.
+- **Foundry-Anbindung** `src/module/market/`: `location-store`, `location-window`, `availability-service`, `catalog-service`, `manufactorum-window`, `order-service`, `sale-service`, `history-service`, `intake`; Buchungsfluss `src/module/actions/market-order-flow.mjs`.
+- **Geändert:** `ui/world-clock.mjs` (Standortzeile), `hooks-manager.mjs` (Registrierung, Szenenknopf, `game.dh.market`), `dark-heresy-settings.mjs` (Einstellungen), `modules.mjs` (`market`), `rules/state-flags.mjs` (Flag `market`), `lang/de.json` / `lang/en.json` (`DH2.Market`).
+- **Werkzeug / Berichte:** `scripts/market-availability-report.mjs`, `docs/manufactorum-availability-report.md`.
+
+### Wiederverwendete Funktionen
+Solar-Konto `rules/solar.mjs` (`book`, `unbook`), Executor `actions/gm-executor.mjs` (`isExecutor`, `runOnce`, `sendRequest`), Verkaufsfluss `actions/trade.mjs` / `trade-flow.mjs` (`sellItem`), `accountOf`, `cloneItemData`, `itemsForLine`, `quantityOf`, Uhrmathematik `rules/world-clock.mjs` (`DAY`), Moduleschalter `moduleOn`, `tr`, Item-Preise `item-prices.yml`.
+
+### Regeln des Regelwerks (RAW) und Hausregeln
+- **RAW (Imperium Maledictum, Grundregelwerk):** Verfügbarkeitsstufen und Chancen je Welttyp-Profil (S. 119; Verbreitet / Knapp / Selten / Exotisch, Welttypen Primitiv, Feudal, Agrar, Schrein, Hive, Schmiede), neuer Versuch bei neuem Planeten oder nach einer Woche mit offenen Handelswegen (S. 119), Lagermengen als Option (S. 120), Handeln und Schätzen (S. 120), Käufersuche, Verkaufspreis = Hälfte, Push (S. 120–121), Qualität Gut / Beste / Schlecht (S. 121–122).
+- **Hausregeln:** Konvertierung der DH2-Verfügbarkeit in die vier Stufen (Ubiquitous → Verbreitet … Unique → Exotisch), Profilzuordnung der zusätzlichen Welttypen und Schiffsarten (Seitenangaben der Namen in `worlds.mjs`), Spezialisierungsvorlagen, 26 Handels-Tags und ihre Namens-Automatik, Standortfaktoren für Kauf und Verkauf, Sperren / Freigaben / Berechtigungen, Verlauf und Rückgängig, Qualitäten Poor/Good/Best als Fehler/Merkmal, Händlerstufen.
+
+### Welttypen
+36 Typen (6 amtlich, 13 mit belegtem Namen, 16 weitere des Dark Maledictum, „Eigener Typ“ ohne Profil); 12 Standortarten (Planet, Orbitalschiff, Handelsschiff, Station, Kriegsschiff, Freihändler, Explorator, Handelshafen, Mechanicus-Station, Space Hulk, Wrack, anderes Schiff). Tote Welt, Kryptawelt, Space Hulk, Wrack = kein Handel. Zusätzlich ein Standort kann ein Profil von Hand setzen.
+
+### Migration
+Keine Datenmigration. Es gibt von selbst **keinen** Standort (`-none-`); bestehende Welten, Charaktere und Gegenstände bleiben unverändert (neues Flag nur bei Berechtigungen). Neue Welt-Einstellungen: `module-market`, `market-state`, `market-availability`, `market-sales`, `market-history`; ein verstecktes SL-Journal „Manufactorum (GM)“ entsteht erst beim ersten Speichern eines Standorts.
+
+### Tests
+Neue Testdateien: 11 (`test/market-*.test.mjs`), 76 Tests (Regeln 23, Standorte 11, Verfügbarkeitsspeicher 6, Warenkorb und Buchung 6, Katalog 5, Verkauf 5, Texte 5, Zeilenansicht 4, Freigaben 4, Sicherheit 4, Verlauf 3), alle grün. Gesamtlauf `npm test`: 853 Tests, 840 grün, **11 rot – dieselben 11 wie auf main** (Kompendium-/Vorlagen-Tests, nicht Teil dieses Auftrags). Nichts davon prüft Foundry selbst.
+
+### Nicht geprüft / Grenzen
+Kein einziger Foundry-Teil (Fenster, Sockets, Settings, Journal-Sichtbarkeit, Chat) wurde in einem laufenden Foundry oder Browser ausgeführt; das Aussehen ist nur per Inline-Style in den Designwerten umgesetzt (SCSS lässt sich hier nicht bauen). Spieler-Clients kennen SL-Daten nicht und zeigen „Ungeprüft“. Es fehlen: grafischer Modifikatoren-Editor mit Konfliktanzeige, Pflege-Dialog für Handels-Tags, Lagermengen im Kauf, Feilschen / Schätzen (die Regelfunktionen sind getestet, aber nicht im Fenster angebunden), Händlerstufe in der Oberfläche, Konzeptgrafik (kam nie an).
+
+### Nicht abbildbar
+Dienstleistungen (Tag `services`) sind keine Gegenstände und tauchen im Katalog nicht auf; die Gegenstände „Improvised“ und „Unarmed“ (Waffen ohne Preis und Verfügbarkeit) sind nicht handelbar; Gegenstände ohne Preis in `item-prices.yml` sind nicht kaufbar.
+
+### Offene Entscheidungen
+1. Fertigkeiten fürs Feilschen / Schätzen (`commerce` / `logic` als Konstanten in `haggle.mjs`; das System hat keine „Überreden (Feilschen)“-Spezialisierung).
+2. Bedeutung eines Feilschen-Bonus beim Verkauf (aus, `haggleBonusPercent`).
+3. Soll ein Spieler eine Freigabe bei der SL anfragen können?
+4. Soll die Tag-Automatik per Dialog gepflegt werden (jetzt nur Flag am Gegenstand)?
+5. Lagermengen: Modus „einfach / Regeln / eigen“ ist als Logik fertig, aber noch nicht im Kauf.
+
+### Kurzanleitung für die SL
+1. Einstellungen → Modul „Manufactorum“ an (Standard), Neuladen.
+2. In der Imperialen Uhr auf die Standortzeile klicken (SL) → Standort anlegen: Welt, Ort, Art, Welttyp, ggf. Marktprofil; „Handel aktiv“ erst, wenn das Profil gültig ist. Beispiele (Krathos IV, Gloria Imperialis, Codex Ferreus) lassen sich importieren, sie sind nie von selbst aktiv. „Spezialisierungen übernehmen“ kopiert die Vorlage des Welttyps.
+3. Standort aktivieren (die Gruppe ist da). „Neuer Besuch“ erlaubt neue Verfügbarkeitswürfe; eine andere Welt zählt von selbst als neuer Besuch.
+4. Manufactorum öffnen (Laden-Symbol in den Szenenwerkzeugen): Spieler wählen Ware, drücken „Verfügbarkeit prüfen“, legen Gefundenes in den Warenkorb und kaufen; Verkauf: Käufer suchen, ggf. Preis senken, Angebot annehmen.
+5. Als SL: Freigeben / Sperren am Gegenstand, Berechtigungen am Charakter, Modifikatoren im Standortfenster (JSON), Verlauf mit Rückgängig.
