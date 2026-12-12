@@ -29,6 +29,16 @@ const CSS = `<style>
 .dh-market-loc .warn{color:#C4A962}
 </style>`;
 
+/** The modifier list of the textarea; null when it is not valid JSON (the save is then refused) */
+function parseModifiers(text) {
+    try {
+        const list = JSON.parse(text || '[]');
+        return Array.isArray(list) ? list : null;
+    } catch {
+        return null;
+    }
+}
+
 export class LocationWindow extends ApplicationV2 {
     static DEFAULT_OPTIONS = { id: 'dh-market-locations', classes: ['dh-ui', 'dh-dialog'], position: { width: 860, height: 620 }, window: { title: 'DH2.Market.LocationsTitle', icon: 'fa-solid fa-location-dot', resizable: true } };
     #sel = null;
@@ -75,6 +85,7 @@ export class LocationWindow extends ApplicationV2 {
             <label>${esc(T('Field.sellFactor'))} %</label><input type="number" name="sellFactor" min="1" step="1" value="${loc.sellFactor}">
             <label>${esc(T('Field.publicText'))}</label><textarea name="publicText" rows="2">${esc(loc.publicText)}</textarea>
             <label>${esc(T('Field.gmNotes'))} <small>(${esc(T('GmOnlyHint'))})</small></label><textarea name="gmNotes" rows="3">${esc(loc.gmNotes)}</textarea>
+            <label>${esc(T('Field.modifiers'))} <small>(${esc(T('ModifiersHint'))})</small></label><textarea name="modifiers" rows="6" style="font-family:monospace">${esc(JSON.stringify(loc.modifiers ?? [], null, 1))}</textarea>
             <p>${info}</p>
             <div class="btns">
               <button type="button" class="gold" data-act="save">${esc(T('Save'))}</button>
@@ -97,7 +108,7 @@ export class LocationWindow extends ApplicationV2 {
         const f = content.querySelector('form');
         const v = (n) => f.elements[n];
         const num = (n) => Number(v(n).value);
-        return { id: this.#sel === 'new' ? '' : this.#sel, worldName: v('worldName').value.trim(), name: v('name').value.trim(), kind: v('kind').value, worldType: v('worldType').value || null, marketProfile: v('marketProfile').value || null, referenceId: v('referenceId').value || null, tradeEnabled: v('tradeEnabled').checked, buyEnabled: v('buyEnabled').checked, sellEnabled: v('sellEnabled').checked, routesOpen: v('routesOpen').checked, buyFactor: num('buyFactor'), sellFactor: num('sellFactor'), publicText: v('publicText').value, gmNotes: v('gmNotes').value };
+        return { id: this.#sel === 'new' ? '' : this.#sel, worldName: v('worldName').value.trim(), name: v('name').value.trim(), kind: v('kind').value, worldType: v('worldType').value || null, marketProfile: v('marketProfile').value || null, referenceId: v('referenceId').value || null, tradeEnabled: v('tradeEnabled').checked, buyEnabled: v('buyEnabled').checked, sellEnabled: v('sellEnabled').checked, routesOpen: v('routesOpen').checked, buyFactor: num('buyFactor'), sellFactor: num('sellFactor'), publicText: v('publicText').value, gmNotes: v('gmNotes').value, modifiers: parseModifiers(v('modifiers').value) };
     }
 
     async #act(act, content) {
@@ -107,6 +118,7 @@ export class LocationWindow extends ApplicationV2 {
         if (act === 'travel') return travelNow();
         if (act === 'save') {
             const data = this.#read(content);
+            if (data.modifiers === null) return ui.notifications.warn(T('ModifiersInvalid'));
             const r = await saveLocation(data);
             if (r.problems) return ui.notifications.warn(r.problems.map((p) => `${T(`Field.${p.field}`)}: ${T(`Problem.${p.code}`)}`).join(' · '));
             this.#sel = r.id;

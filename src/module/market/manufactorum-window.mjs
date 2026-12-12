@@ -20,6 +20,9 @@ import { SALES, requestSale, storedSales } from './sale-service.mjs';
 import { TRADABLE_TYPES } from '../rules/market/catalog.mjs';
 import { pushAllowed } from '../rules/market/sale.mjs';
 import { quantityOf } from '../rules/item-transfer.mjs';
+import { blockItem, releaseItem, revokeRelease, unblockItem } from './location-store.mjs';
+import { authorizationsOf } from './availability-service.mjs';
+import { normalizeReleases } from '../rules/market/release.mjs';
 import { typeLabel, profileLabel } from './location-window.mjs';
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -102,7 +105,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
         const header = `<header><div><b>${esc(loc ? [loc.worldName, loc.name !== loc.worldName ? loc.name : ''].filter(Boolean).join(', ') : T('None'))}</b> <small>${esc(loc ? typeLabel(loc.worldType) : '')}</small></div>
             <div>${trade.ok ? `<span class="chip good">${esc(T('TradeOn'))}${gm ? ` · ${esc(profileLabel(trade.profile))}` : ''}</span>` : `<span class="chip bad">${esc(T(`Reason.${trade.reason}`))}</span>`}</div>
             <div><label style="display:inline">${esc(T('Character'))}</label> <select data-actor style="width:auto">${this.#actors().map((a) => `<option value="${a.id}" ${a.id === actor?.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
-            <div><button data-mode="buy" class="${this.#mode === 'buy' ? 'gold' : ''}">${esc(T('ModeBuy'))}</button> <button data-mode="sell" class="${this.#mode === 'sell' ? 'gold' : ''}">${esc(T('ModeSell'))}</button></div></header>`;
+            <div><button data-mode="buy" class="${this.#mode === 'buy' ? 'gold' : ''}">${esc(T('ModeBuy'))}</button> <button data-mode="sell" class="${this.#mode === 'sell' ? 'gold' : ''}">${esc(T('ModeSell'))}</button>${gm ? ` <button data-auth title="${esc(T('AuthorizationsTip'))}">${esc(T('Authorizations'))}</button>` : ''}</div></header>`;
 
         const filters = `<aside>
             <h3>${esc(T('Filter'))}</h3>
@@ -130,17 +133,17 @@ export class ManufactoriumWindow extends ApplicationV2 {
               <p><span class="chip ${chipClass(v.status)}">${esc(STATUS_TEXT(v.status))}</span>${v.retry && !v.retry.allowed && v.retry.remaining ? ` <small>${esc(T('RetryIn', remaining(v.retry.remaining)))}</small>` : ''}</p>
               ${e.tags.length ? `<p><small>${esc(e.tags.map((t) => T(`Tag.${t}`)).join(' · '))}</small></p>` : ''}
               <div><button class="gold" data-check ${canCheck ? '' : 'disabled'}>${esc(T('CheckAvailability'))}</button></div>
-              <div style="display:flex;gap:6px;margin-top:6px"><input type="number" min="1" value="1" data-qty style="width:60px" aria-label="${esc(T('Quantity'))}"><button data-add ${trade.ok && loc?.buyEnabled !== false && canBuyStatus(v.status) ? '' : 'disabled'}>${esc(T('AddToCart'))}</button></div></section>`;
+              <div style="display:flex;gap:6px;margin-top:6px"><input type="number" min="1" value="1" data-qty style="width:60px" aria-label="${esc(T('Quantity'))}"><button data-add ${trade.ok && loc?.buyEnabled !== false && (canBuyStatus(v.status) || (!gm && v.status === 'unchecked')) ? '' : 'disabled'}>${esc(T('AddToCart'))}</button></div>${gm && loc ? gmTools(e, loc, actor) : ''}</section>`;
         }
         const cartRows = this.#cart.lines.map((l) => {
             const e = all.find((x) => x.key === l.key);
             const v = e ? rowView(e, ctx(e)) : null;
-            return { l, e, v, sum: v?.price != null ? v.price * l.qty : null, ok: !!v && canBuyStatus(v.status) && v.price != null };
+            return { l, e, v, sum: v?.price != null ? v.price * l.qty : null, ok: !!v && (canBuyStatus(v.status) || (!gm && v.status === 'unchecked')) && v.price != null };
         });
         const cartTotal = cartRows.reduce((n, r) => n + (r.sum ?? 0), 0);
         const buyable = cartRows.length > 0 && cartRows.every((r) => r.ok) && trade.ok && loc?.buyEnabled !== false && cartTotal <= (actor?.system?.solar ?? 0);
         const cartHtml = `<section style="border-top:1px solid #625F59;margin-top:8px;padding-top:6px"><h3>${esc(T('Cart'))} <small>(${cartCount(this.#cart)})</small></h3>
-            ${cartRows.length ? cartRows.map((r) => `<div style="display:flex;gap:4px;align-items:center;margin-bottom:3px"><span style="flex:1">${esc(r.l.name)}${r.ok ? '' : ` <span class="chip bad">${esc(T('RowStatus.unchecked'))}</span>`}</span><input type="number" min="1" value="${r.l.qty}" data-cartqty="${esc(r.l.key)}|${esc(r.l.variant)}" style="width:52px"><span>${r.sum != null ? num(r.sum) : '–'}</span><button data-remove="${esc(r.l.key)}|${esc(r.l.variant)}" title="${esc(T('Remove'))}">×</button></div>`).join('') : `<small>${esc(T('CartEmpty'))}</small>`}
+            ${cartRows.length ? cartRows.map((r) => `<div style="display:flex;gap:4px;align-items:center;margin-bottom:3px"><span style="flex:1">${esc(r.l.name)}${r.ok ? '' : ` <span class="chip bad">${esc(T('RowStatus.unavailable'))}</span>`}</span><input type="number" min="1" value="${r.l.qty}" data-cartqty="${esc(r.l.key)}|${esc(r.l.variant)}" style="width:52px"><span>${r.sum != null ? num(r.sum) : '–'}</span><button data-remove="${esc(r.l.key)}|${esc(r.l.variant)}" title="${esc(T('Remove'))}">×</button></div>`).join('') : `<small>${esc(T('CartEmpty'))}</small>`}
             <p>${esc(T('Total'))}: <b>${num(cartTotal)}</b> ${esc(T('Solar'))}</p>
             <button class="gold" data-buy ${buyable ? '' : 'disabled'}>${esc(T('Buy'))}</button></section>`;
         const footer = `<footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span><small>${esc(T('Phase8Hint'))}</small></footer>`;
@@ -214,7 +217,26 @@ export class ManufactoriumWindow extends ApplicationV2 {
             if (!rec) return;
             requestSale(`sale-${what}`, actor, { saleId: rec.id, expectPushes: Number(el.dataset.pushes) });
         }));
+        q('[data-release]').forEach((el) => el.addEventListener('click', () => {
+            const actor = this.#actor();
+            const how = el.dataset.release;
+            releaseItem(this.#sel, { actorId: how === 'all' ? null : actor?.id, once: how === 'once' });
+        }));
+        q('[data-revoke]').forEach((el) => el.addEventListener('click', () => revokeRelease(el.dataset.revoke)));
+        q('[data-block]').forEach((el) => el.addEventListener('click', () => (el.dataset.block === 'on' ? blockItem(this.#sel) : unblockItem(this.#sel))));
+        q('[data-auth]').forEach((el) => el.addEventListener('click', () => this.#editAuthorizations()));
         q('[data-check]').forEach((el) => el.addEventListener('click', () => { el.disabled = true; requestCheck({ item: { uuid: this.#sel }, actor: this.#actor() }); }));
+    }
+
+    async #editAuthorizations() {
+        const actor = this.#actor();
+        if (!actor) return;
+        const now = authorizationsOf(actor).join(', ');
+        const value = await foundry.applications.api.DialogV2.prompt({ window: { title: `${T('Authorizations')}: ${actor.name}` }, content: `<p><small>${esc(T('AuthorizationsHint'))}</small></p><input name="keys" value="${esc(now)}" style="width:100%">`, ok: { label: T('Save'), callback: (e, button) => button.form.elements.keys.value } }).catch(() => null);
+        if (value === null || value === undefined) return;
+        const keys = [...new Set(String(value).split(',').map((k) => k.trim()).filter(Boolean))];
+        await actor.setFlag(SYSTEM_ID, 'market', { ...(actor.getFlag(SYSTEM_ID, 'market') ?? {}), authorizations: keys });
+        this.render();
     }
 
     _onRender() {
@@ -226,6 +248,21 @@ export class ManufactoriumWindow extends ApplicationV2 {
         Hooks.on('updateSetting', (s) => [`${SYSTEM_ID}.${AVAILABILITY}`, `${SYSTEM_ID}.${SALES}`].includes(s.key) && again());
         for (const h of ['updateItem', 'createItem', 'deleteItem']) Hooks.on(h, (i) => i.parent?.id === this.#actorId && again());
     }
+}
+
+/** GM only: block / release the selected item at the active location */
+function gmTools(e, loc, actor) {
+    const blocked = (loc.blockedItems ?? []).includes(e.key) || (loc.blockedCategories ?? []).includes(e.category);
+    const rels = normalizeReleases(loc.releasedItems).filter((r) => r.key === e.key);
+    const name = (r) => (r.actorId ? game.actors.get(r.actorId)?.name ?? '?' : T('Everybody'));
+    return `<div style="border-top:1px solid #625F59;margin-top:8px;padding-top:6px"><small>${esc(T('GmTools'))}</small>
+      ${blocked ? `<p><span class="chip bad">${esc(T('BlockedHere'))}</span></p>` : ''}
+      ${rels.map((r) => `<p><span class="chip good">${esc(T('ReleasedFor'))}: ${esc(name(r))}${r.once ? ` · ${esc(T('Once'))}` : ''}</span> <button data-revoke="${esc(r.id)}">×</button></p>`).join('')}
+      <div style="display:flex;gap:4px;flex-wrap:wrap">
+        <button data-release="all">${esc(T('ReleaseAll'))}</button>
+        <button data-release="actor" ${actor ? '' : 'disabled'}>${esc(T('ReleaseActor'))}</button>
+        <button data-release="once" ${actor ? '' : 'disabled'}>${esc(T('ReleaseOnce'))}</button>
+        <button data-block="${(loc.blockedItems ?? []).includes(e.key) ? 'off' : 'on'}">${esc((loc.blockedItems ?? []).includes(e.key) ? T('Unblock') : T('Block'))}</button></div></div>`;
 }
 
 const remaining = (s) => {

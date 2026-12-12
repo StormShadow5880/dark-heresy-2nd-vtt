@@ -541,7 +541,8 @@
         "sellFactor": "Verkaufspreis",
         "publicText": "Öffentlicher Text",
         "gmNotes": "SL-Notizen",
-        "gm": "SL"
+        "gm": "SL",
+        "modifiers": "Modifikatoren"
       },
       "Problem": {
         "required": "erforderlich",
@@ -632,7 +633,10 @@
         "always": "immer verfügbar",
         "exotic": "exotisch: nur über die SL",
         "found": "verfügbar",
-        "outOfStock": "nicht gefunden"
+        "outOfStock": "nicht gefunden",
+        "released": "von der SL freigegeben: kaufbar",
+        "authorization": "benötigt die Berechtigung „{key}“",
+        "approval": "benötigt die Freigabe der SL"
       },
       "RetryIn": "Nächster Versuch in {days} T {hours} Std {minutes} Min, oder an einem neuen Ort.",
       "RollVsChance": "Wurf {roll} gegen {chance}%",
@@ -765,7 +769,22 @@
       "Owned": "Besitz",
       "Offer": "Angebot",
       "NothingToSell": "Nichts zu verkaufen.",
-      "Equipped": "angelegt"
+      "Equipped": "angelegt",
+      "GmTools": "SL",
+      "BlockedHere": "Hier gesperrt",
+      "ReleasedFor": "Freigegeben für",
+      "Everybody": "alle",
+      "Once": "einmalig",
+      "ReleaseAll": "Für alle freigeben",
+      "ReleaseActor": "Für Charakter freigeben",
+      "ReleaseOnce": "Einmal freigeben",
+      "Block": "Hier sperren",
+      "Unblock": "Sperre aufheben",
+      "Authorizations": "Berechtigungen",
+      "AuthorizationsTip": "Berechtigungen des gewählten Charakters",
+      "AuthorizationsHint": "Schlüssel durch Komma getrennt, z. B. houseEquipment",
+      "ModifiersHint": "JSON-Liste: mode always|steps|fixedTier|fixedChance|unavailable|approval|authorization, scope {level,key}",
+      "ModifiersInvalid": "Die Modifikatorenliste ist kein gültiges JSON."
     }
   }
 }

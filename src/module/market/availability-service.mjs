@@ -9,6 +9,7 @@ import { tr } from '../i18n.mjs';
 import { hasGM, isExecutor, runOnce, sendRequest } from '../actions/gm-executor.mjs';
 import { baseTierOf, evaluate, variantKey } from '../rules/market/availability.mjs';
 import { emptyAvailability, entryKey, lookup, planCheck, record, reset, rolledEntry } from '../rules/market/availability-store.mjs';
+import { gate } from '../rules/market/release.mjs';
 import { resolveModifier } from '../rules/market/modifiers.mjs';
 import { marketAreaOf, tradeStatus } from '../rules/market/location.mjs';
 import { remainingParts } from '../rules/market/retry.mjs';
@@ -34,6 +35,12 @@ export const describeItem = (item) => ({ uuid: itemKeyOf(item), category: item.t
 /** The explicit Manufactorum availability of an item (optional field), if the data model has one */
 const explicitTier = (item) => item.system?.manufactorum?.availability ?? item.flags?.[SYSTEM_ID]?.market?.availability ?? null;
 
+/** The authorisation keys a GM gave to a character (flag), as a list */
+export const authorizationsOf = (actor) => {
+    const list = actor?.flags?.[SYSTEM_ID]?.market?.authorizations ?? actor?.getFlag?.(SYSTEM_ID, 'market')?.authorizations;
+    return Array.isArray(list) ? list : [];
+};
+
 /** Full evaluation of an item at the active location (executor / GM only: it reads the private modifiers) */
 export function evaluateItem(item, actor = null) {
     const location = currentLocation();
@@ -43,10 +50,12 @@ export function evaluateItem(item, actor = null) {
     if (!trade.ok) return base;
     const baseTier = baseTierOf(item.system?.availability, explicitTier(item));
     const desc = describeItem(item);
-    const { modifier } = resolveModifier(location.modifiers, desc, { id: actor?.id, factions: [], authorizations: location.authorizations ?? [] });
-    const evaluation = evaluate({ baseTier, craftsmanship: item.system?.craftsmanship, profile: trade.profile, modifier });
+    const held = authorizationsOf(actor);
+    const { modifier: found } = resolveModifier(location.modifiers, desc, { id: actor?.id, factions: [], authorizations: held });
+    const g = gate({ location, desc, modifier: found, actorId: actor?.id, held });
+    const evaluation = evaluate({ baseTier, craftsmanship: item.system?.craftsmanship, profile: trade.profile, modifier: g.modifier });
     const key = entryKey(desc.uuid, variantKey(item.system?.craftsmanship));
-    return { ...base, key, evaluation, areaId: marketAreaOf(location) };
+    return { ...base, key, evaluation, areaId: marketAreaOf(location), gate: g, desc };
 }
 
 async function rollD100() {
@@ -64,11 +73,14 @@ async function runCheck({ itemUuid, actorId, userId, opId }) {
     const ctx = evaluateItem(item, actor);
     const say = (lines) => ChatMessage.create({ content: card(lines), speaker: ChatMessage.getSpeaker({ actor }) });
     if (!ctx.trade.ok) return (await say([T(`Reason.${ctx.trade.reason}`)]), { status: 'no-trade' });
+    const name = item.name;
     const now = game.time.worldTime;
     const state = marketState();
     const stored = storedAvailability();
+    if (ctx.gate?.released) return (await say([`${name}: ${T('Status.released')}`]), { status: 'released' });
+    if (ctx.evaluation?.authorization && !ctx.gate?.authorised) return (await say([`${name}: ${T('Status.authorization', { key: ctx.gate?.needs ?? '' })}`]), { status: 'authorization' });
+    if (ctx.evaluation?.approval) return (await say([`${name}: ${T('Status.approval')}`]), { status: 'approval' });
     const plan = planCheck({ evaluation: ctx.evaluation, entry: lookup(stored, ctx.areaId, ctx.key), now, visitId: state.visit.visitId, routesOpen: ctx.location.routesOpen !== false });
-    const name = item.name;
     switch (plan.action) {
         case 'missing': return (await say([`${name}: ${T('NoItemData')}`]), { status: 'missing' });
         case 'blocked': return (await say([`${name}: ${T('Status.unavailable')}`]), { status: 'blocked' });

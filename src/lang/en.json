@@ -541,7 +541,8 @@
         "sellFactor": "Sell price",
         "publicText": "Public text",
         "gmNotes": "GM notes",
-        "gm": "GM"
+        "gm": "GM",
+        "modifiers": "Modifiers"
       },
       "Problem": {
         "required": "required",
@@ -632,7 +633,10 @@
         "always": "always available",
         "exotic": "exotic: only through the GM",
         "found": "available",
-        "outOfStock": "not found"
+        "outOfStock": "not found",
+        "released": "released by the GM: it can be bought",
+        "authorization": "needs the authorisation \"{key}\"",
+        "approval": "needs the approval of the GM"
       },
       "RetryIn": "Next attempt in {days} d {hours} h {minutes} min, or at a new place.",
       "RollVsChance": "Roll {roll} against {chance}%",
@@ -765,7 +769,22 @@
       "Owned": "Owned",
       "Offer": "Offer",
       "NothingToSell": "Nothing to sell.",
-      "Equipped": "equipped"
+      "Equipped": "equipped",
+      "GmTools": "GM",
+      "BlockedHere": "Blocked here",
+      "ReleasedFor": "Released for",
+      "Everybody": "everybody",
+      "Once": "once",
+      "ReleaseAll": "Release for all",
+      "ReleaseActor": "Release for character",
+      "ReleaseOnce": "Release once",
+      "Block": "Block here",
+      "Unblock": "Lift block",
+      "Authorizations": "Authorisations",
+      "AuthorizationsTip": "Authorisations of the chosen character",
+      "AuthorizationsHint": "Keys separated by commas, e.g. houseEquipment",
+      "ModifiersHint": "JSON list: mode always|steps|fixedTier|fixedChance|unavailable|approval|authorization, scope {level,key}",
+      "ModifiersInvalid": "The modifier list is not valid JSON."
     }
   }
 }

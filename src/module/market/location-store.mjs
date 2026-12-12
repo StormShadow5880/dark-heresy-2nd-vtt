@@ -10,6 +10,7 @@
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { moduleOn } from '../modules.mjs';
+import { block, blockCategory, consume, release as addRelease, revoke, unblock, unblockCategory } from '../rules/market/release.mjs';
 import { SAMPLE_TEMPLATES, activate, activeLocation, addLocation, byIdOf, deactivate, duplicateLocation, emptyState, fromTemplate, mergeLocation, newLocation, removeLocation, splitLocation, startVisit, updateLocation, validateLocation, canEnableTrade } from '../rules/market/location-model.mjs';
 
 export const MARKET_STATE = 'market-state';
@@ -125,3 +126,16 @@ export async function importSample(key) {
     await change((s) => addLocation(s, fromTemplate(tpl, id)));
     return id;
 }
+
+/* ------------------------------ blocks and releases of the active location ------------------------------ */
+
+const onActive = (fn) => change((s) => (s.activeId ? updateLocation(s, s.activeId, fn(s.locations[s.activeId])) : s));
+export const blockItem = (key) => onActive((l) => block(l, key));
+export const unblockItem = (key) => onActive((l) => unblock(l, key));
+export const blockType = (type) => onActive((l) => blockCategory(l, type));
+export const unblockType = (type) => onActive((l) => unblockCategory(l, type));
+/** The GM releases an item here: for everybody or one character, permanent or once */
+export const releaseItem = (key, { actorId = null, once = false } = {}) => onActive((l) => addRelease(l, { key, actorId, once, id: newId() }));
+export const revokeRelease = (id) => onActive((l) => revoke(l, id));
+/** Executor: uses up a once-release after the purchase (works for a player's order too: the executor is a GM) */
+export const consumeRelease = (releaseRecord) => onActive((l) => consume(l, releaseRecord));

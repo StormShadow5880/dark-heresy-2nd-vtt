@@ -11,12 +11,14 @@ import { cloneItemData } from '../rules/item-copy.mjs';
 import { itemsForLine } from '../rules/creator-equipment.mjs';
 import { buildEntry } from '../rules/market/catalog.mjs';
 import { rowView } from '../rules/market/row-view.mjs';
+import { gate } from '../rules/market/release.mjs';
 import { resolveModifier } from '../rules/market/modifiers.mjs';
 import { marketAreaOf, tradeStatus } from '../rules/market/location.mjs';
 import { byIdOf } from '../rules/market/location-model.mjs';
 import { MAX_LINES } from '../rules/market/cart.mjs';
 import { marketOn, marketState, currentLocation } from './location-store.mjs';
-import { storedAvailability } from './availability-service.mjs';
+import { authorizationsOf, storedAvailability } from './availability-service.mjs';
+import { consumeRelease } from './location-store.mjs';
 
 const SOCKET = `system.${SYSTEM_ID}`;
 const T = (k, d) => tr(`DH2.Market.${k}`, d);
@@ -45,9 +47,12 @@ async function resolveLines(requested, actor) {
             continue;
         }
         const entry = buildEntry({ uuid: source.uuid, name: source.name, type: source.type, system: source.system, flags: source.flags }, { explicitTier: source.flags?.[SYSTEM_ID]?.market?.availability ?? null, itemTags: source.flags?.[SYSTEM_ID]?.market?.tags ?? null });
-        const modifier = resolveModifier(loc?.modifiers ?? [], { uuid: entry.key, category: entry.category, subcategory: entry.subcategory, tags: entry.tags }, { id: actor.id, authorizations: loc?.authorizations ?? [] }).modifier;
-        const v = rowView(entry, { ...ctxBase, modifier });
-        out.push({ key: entry.key, name: entry.name, qty: Number(r.qty), status: loc?.buyEnabled === false ? 'tradeDisabled' : v.status, unit: v.price, source });
+        const desc = { uuid: entry.key, category: entry.category, subcategory: entry.subcategory, tags: entry.tags };
+        const held = authorizationsOf(actor);
+        const found = resolveModifier(loc?.modifiers ?? [], desc, { id: actor.id, authorizations: held }).modifier;
+        const g = gate({ location: loc, desc, modifier: found, actorId: actor.id, held });
+        const v = rowView(entry, { ...ctxBase, modifier: g.modifier, released: g.released, authorised: g.authorised });
+        out.push({ key: entry.key, name: entry.name, qty: Number(r.qty), status: loc?.buyEnabled === false ? 'tradeDisabled' : v.status, unit: v.price, source, release: g.release });
     }
     return out;
 }
@@ -58,12 +63,12 @@ async function runOrder({ actorId, userId, orderId, lines }) {
     if (!Array.isArray(lines) || lines.length > MAX_LINES) return { status: 'refused' };
     const resolved = await resolveLines(lines, actor);
     const sources = new Map(resolved.map((l) => [l.key, l.source]));
-    return orderFlow({
+    const result = await orderFlow({
         orderId,
         actorName: actor.name,
         userName: game.users.get(userId)?.name ?? '',
         at: game.time?.worldTime ?? null,
-        lines: resolved.map(({ source, ...l }) => l),
+        lines: resolved.map(({ source, release, ...l }) => l),
         readAccount: () => accountOf(actor),
         writeAccount: (a) => writeAccount(actor, a),
         warn: (t) => ui.notifications.warn(t),
@@ -77,6 +82,9 @@ async function runOrder({ actorId, userId, orderId, lines }) {
             await actor.createEmbeddedDocuments('Item', data);
         },
     });
+    // a release for "once" is used up by the purchase
+    if (result?.status === 'done') for (const l of resolved) if (l.release?.once) await consumeRelease(l.release);
+    return result;
 }
 
 let queue = Promise.resolve();
