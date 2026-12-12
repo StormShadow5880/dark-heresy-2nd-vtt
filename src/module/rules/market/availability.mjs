@@ -7,11 +7,11 @@ import { TIERS, chanceFor, shiftTier } from './profiles.mjs';
 import { applyModifier } from './modifiers.mjs';
 
 /**
- * The tier of an item from its Dark Heresy availability text. The items of the compendia carry the 11 DH2 stages, the market rules work with
- * four tiers. This table is a PROPOSAL (CUSTOM) until the table confirms it; an item whose text is not in the table has no base tier and
- * cannot be traded (missing item data). It lives in one place so it can be replaced.
+ * Conversion of the Dark Heresy availability (11 stages, Table 5-1) into the four market tiers. HOUSE_RULE of Dark Maledictum, confirmed by the table.
+ * The DH2 value on the item is never changed; the conversion lives only in the market logic.
  */
 export const DH2_AVAILABILITY_TIER = Object.freeze({
+    ubiquitous: 'widespread',
     abundant: 'widespread',
     plentiful: 'widespread',
     common: 'widespread',
@@ -24,24 +24,40 @@ export const DH2_AVAILABILITY_TIER = Object.freeze({
     unique: 'exotic',
 });
 
-/** A manual tier set by the GM on an item (flag) wins over the table */
-export function baseTierOf(availabilityText, override = null) {
-    if (TIERS.includes(override)) return override;
+/**
+ * The base tier of an item, in this order of priority:
+ *  1. an explicit Manufactorum tier stored on the item (`explicit`),
+ *  2. a native Imperium Maledictum tier (`native`),
+ *  3. the conversion of the DH2 availability,
+ *  4. unknown = null (the item cannot be bought and shows up in the report).
+ */
+export function baseTierOf(availabilityText, explicit = null, native = null) {
+    if (TIERS.includes(explicit)) return explicit;
+    if (TIERS.includes(native)) return native;
     const key = String(availabilityText ?? '').trim().toLowerCase();
     return DH2_AVAILABILITY_TIER[key] ?? null;
 }
 
 /**
- * Craftsmanship (items carry Poor / Common / Good / Best). Core book: every flaw halves the list price (rounded up) and makes the availability
- * one tier easier; exotic stays exotic. Only "Poor" is a flaw; the counter rule for good qualities was NOT available and is not implemented.
+ * Craftsmanship of the items (Poor / Common / Good / Best) translated into the Imperium Maledictum mechanics (core book p. 121-122).
+ * HOUSE_RULE: Poor = one flaw, Good = one quality, Best = two qualities.
+ *  - a flaw halves the list price (rounded up) and makes the availability one tier easier (exotic stays exotic),
+ *  - a quality doubles the list price and makes the availability one tier harder.
+ * `shift` < 0 = easier, > 0 = harder.
  */
 export const CRAFTSMANSHIP = Object.freeze({
-    poor: { halvings: 1, ease: 1 },
-    common: { halvings: 0, ease: 0 },
-    good: { halvings: 0, ease: 0 },
-    best: { halvings: 0, ease: 0 },
+    poor: { halvings: 1, doublings: 0, shift: -1 },
+    common: { halvings: 0, doublings: 0, shift: 0 },
+    good: { halvings: 0, doublings: 1, shift: 1 },
+    best: { halvings: 0, doublings: 2, shift: 2 },
 });
 export const craftOf = (craftsmanship) => CRAFTSMANSHIP[String(craftsmanship ?? 'common').toLowerCase()] ?? CRAFTSMANSHIP.common;
+
+/** The part of a stack key that tells variants apart: a real difference of quality is a different variant (own availability roll) */
+export const variantKey = (craftsmanship) => {
+    const key = String(craftsmanship ?? 'common').toLowerCase();
+    return key in CRAFTSMANSHIP && key !== 'common' ? key : 'standard';
+};
 
 /**
  * Effective availability.
@@ -53,7 +69,7 @@ export const craftOf = (craftsmanship) => CRAFTSMANSHIP[String(craftsmanship ?? 
  */
 export function evaluate({ baseTier, craftsmanship = 'Common', profile, modifier = null }) {
     if (!TIERS.includes(baseTier)) return { ok: false, reason: 'no-item-data' };
-    const eased = shiftTier(baseTier, -craftOf(craftsmanship).ease);
+    const eased = shiftTier(baseTier, craftOf(craftsmanship).shift);
     const m = applyModifier(eased, modifier);
     const chance = m.always ? 100 : (m.fixedChance ?? chanceFor(profile, m.tier));
     return {

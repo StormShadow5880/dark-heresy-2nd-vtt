@@ -78,21 +78,21 @@ export const locationKind = (key) => LOCATION_KINDS.find((x) => x.key === key) ?
  * They are only a proposal: the GM decides per location whether to take them over. They do not depend on the market profile.
  */
 export const SPECIALISATIONS = Object.freeze({
-    agrarian: { easier: ['food', 'simpleTools'], harder: ['augmetics', 'highTech'] },
-    mining: { easier: ['tools', 'respirators', 'industrial'], harder: ['luxury'] },
-    forge: { easier: ['technology', 'augmetics', 'spareParts'], harder: ['luxury'] },
-    shrine: { easier: ['religious', 'devotionals'], harder: ['forbiddenTech'] },
+    agrarian: { easier: ['food', 'simpleTools'], harder: ['augmentation', 'highTechnology'] },
+    mining: { easier: ['tools', 'respiratoryProtection', 'industrialEquipment'], harder: ['luxury'] },
+    forge: { easier: ['technology', 'augmentation', 'spareParts'], harder: ['luxury'] },
+    shrine: { easier: ['religious', 'devotionalItems'], harder: ['forbiddenTechnology'] },
     hive: { easier: ['consumables', 'clothing'], harder: [] },
     death: { easier: ['survival', 'protectiveClothing'], harder: ['electronics', 'luxury'] },
-    administratum: { easier: ['dataSlates', 'stationery', 'informationSystems'], harder: ['industrial'] },
-    paradise: { easier: ['luxury', 'clothing', 'services'], harder: ['industrial'] },
-    research: { easier: ['diagnostics', 'scientificInstruments'], harder: ['massGoods'] },
-    frontier: { easier: ['survival', 'tools'], harder: ['augmetics', 'highTech'] },
+    administratum: { easier: ['dataSlates', 'stationery', 'informationSystems'], harder: ['industrialEquipment'] },
+    paradise: { easier: ['luxury', 'clothing', 'services'], harder: ['industrialEquipment'] },
+    research: { easier: ['diagnostics', 'scientificInstruments'], harder: ['massProducedGoods'] },
+    frontier: { easier: ['survival', 'tools'], harder: ['augmentation', 'highTechnology'] },
 });
 
-/** The trade tags (language independent keys); items may carry several */
+/** The trade tags (language independent keys, list confirmed by the table); items may carry several */
 export const TRADE_TAGS = Object.freeze([
-    'food', 'simpleTools', 'tools', 'industrial', 'respirators', 'augmetics', 'highTech', 'technology', 'spareParts', 'luxury', 'religious',
-    'devotionals', 'forbiddenTech', 'consumables', 'clothing', 'survival', 'protectiveClothing', 'electronics', 'informationSystems', 'dataSlates',
-    'stationery', 'medicine', 'diagnostics', 'scientificInstruments', 'services', 'massGoods',
+    'food', 'tools', 'simpleTools', 'industrialEquipment', 'respiratoryProtection', 'augmentation', 'highTechnology', 'technology', 'spareParts',
+    'luxury', 'religious', 'devotionalItems', 'forbiddenTechnology', 'consumables', 'clothing', 'survival', 'protectiveClothing', 'electronics',
+    'informationSystems', 'dataSlates', 'stationery', 'medicine', 'diagnostics', 'scientificInstruments', 'services', 'massProducedGoods',
 ]);

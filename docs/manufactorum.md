@@ -26,7 +26,7 @@ Found while analysing:
 ## Done (pure rules, tested in `test/market-rules.test.mjs`)
 - Phase 3: the six official profiles (24 combinations tested), 31 world types with origin and pages, location kinds, reference worlds, `tradeStatus` (no location = no trade, nothing is assumed).
 - Phase 4: modifier modes, priority 1–8, conflicts, the specialisation templates of the order as modifiers (origin world type = rank 8).
-- Phase 5 (maths only): effective availability, market status table, d100 roll, retry after one week of in-game time with open routes, new visit logic, countdown parts.
+- Phase 5 (maths only): effective availability (full craftsmanship matrix), stock quantities, haggling, market status table, d100 roll, retry after one week of in-game time with open routes, new visit logic, countdown parts.
 - Phase 15 / 18 (maths only): buy price chain, flaw, whole-Solar rounding per piece, sell offer, pushing the price.
 
 ## Not done yet
@@ -34,9 +34,16 @@ Phase 2 (location data model, world settings, clock extension), 5 (persistent st
 9 (selling flow, buyer search), 10 (GM releases), 11 (chat cards, history, undo), 12 (authoritative executor), 13 (settings, performance, localisation).
 Nothing of the Foundry side runs yet; everything above is pure logic.
 
-## Open decisions
-1. Mapping DH2 availability → four tiers (proposal in the code).
-2. Counter rule for good craftsmanship (Good / Best): price and availability.
-3. Sell price order: here list → flaw → half → pushes → location factor. Check against the book.
-4. Trade tags: some terms of the specialisations (tools, devotionals, data slates, stationery, mass goods) are not in the tag list of the order; they were added as keys.
-5. The concept graphic mentioned in the order did not arrive.
+## Decisions of the table (all HOUSE_RULE unless noted)
+1. DH2 availability → tiers: confirmed, with `Ubiquitous` added (table in `rules/market/availability.mjs`). Priority: explicit Manufactorum tier of the item → native IM tier → conversion → unknown = blocked and listed in the report. The DH2 value on the item is never changed. Statistics: `docs/manufactorum-availability-report.md` (`node scripts/market-availability-report.mjs`).
+2. Craftsmanship (core book p. 121-122, RAW mechanics, translation of Poor / Good / Best is a house rule): Poor = 1 flaw (price halved up, one tier easier), Good = 1 quality (price ×2, one tier harder), Best = 2 qualities (×4, two tiers harder); exotic stays exotic. The quality is part of the variant key.
+3. Selling (p. 120-121): list → craftsmanship → half (up) → buyer search → push (halve again, buyer one tier easier, only after a failed search) → location factor once → haggling (off by default) → quantity.
+4. Trade tags: consolidated list of 26 keys (`worlds.mjs` `TRADE_TAGS`); one modifier at most is applied to an item, so overlapping tags never give a double bonus.
+5. Stock quantities (p. 120): `rules/market/stock.mjs`, three modes (simple = default, rules, custom). Not wired up yet.
+6. Haggling (p. 120): `rules/market/haggle.mjs`, 5 % per degree up to 20 %; a lost test is the GM's setting, never random. Skills: this system has Commerce (Int/Fel) and Logic (Int/Ag) but no "Persuade (Haggle)" / "Logic (Appraise)" – haggling uses `commerce`, appraising `logic` (constants, one place). Deviation to be confirmed.
+7. The concept graphic did not arrive; the design values of the order are used.
+
+## Still open
+- Nothing of the Foundry side exists yet (see "Not done yet").
+- Which skill to use for haggling / appraising (see 6).
+- What a haggling bonus means when selling (off by default, `haggleBonusPercent`).

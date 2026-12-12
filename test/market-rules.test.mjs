@@ -4,9 +4,11 @@ import { MARKET_PROFILES, TIERS, chanceFor, shiftTier } from '../src/module/rule
 import { LOCATION_KINDS, SPECIALISATIONS, WORLD_TYPES, TRADE_TAGS, worldType } from '../src/module/rules/market/worlds.mjs';
 import { marketAreaOf, resolveProfile, tradeStatus } from '../src/module/rules/market/location.mjs';
 import { resolveModifier, specialisationModifiers } from '../src/module/rules/market/modifiers.mjs';
-import { baseTierOf, canBuyStatus, evaluate, marketStatus, needsRoll, rollSucceeds } from '../src/module/rules/market/availability.mjs';
+import { CRAFTSMANSHIP, baseTierOf, canBuyStatus, variantKey, evaluate, marketStatus, needsRoll, rollSucceeds } from '../src/module/rules/market/availability.mjs';
+import { STOCK_MODES, stockNeeds, stockQuantity, takeFromStock, returnToStock } from '../src/module/rules/market/stock.mjs';
+import { DEALER_LEVELS, haggleDiscount, lostOutcome } from '../src/module/rules/market/haggle.mjs';
 import { WEEK, canRetry, remainingParts, resolveVisit } from '../src/module/rules/market/retry.mjs';
-import { buyPrice, sellOffer } from '../src/module/rules/market/pricing.mjs';
+import { buyPrice, buyerTierAfterPushes, canPush, sellOffer } from '../src/module/rules/market/pricing.mjs';
 
 const DAY = 86400;
 
@@ -83,7 +85,7 @@ test('ships and stations take the profile of the reference world; a missing or d
 });
 
 const loc = (level, key, mode, extra = {}) => ({ id: `${level}:${key}:${mode}`, scope: { level, key }, mode, ...extra });
-const krathosMods = [loc('tag', 'tools', 'steps', { steps: -1 }), loc('tag', 'industrial', 'steps', { steps: -1 }), loc('tag', 'respirators', 'steps', { steps: -1 }), loc('tag', 'luxury', 'steps', { steps: 1 })];
+const krathosMods = [loc('tag', 'tools', 'steps', { steps: -1 }), loc('tag', 'industrialEquipment', 'steps', { steps: -1 }), loc('tag', 'respiratoryProtection', 'steps', { steps: -1 }), loc('tag', 'luxury', 'steps', { steps: 1 })];
 
 function krathosChance(baseTier, tags) {
     const { modifier } = resolveModifier(krathosMods, { uuid: 'i', tags });
@@ -92,9 +94,9 @@ function krathosChance(baseTier, tags) {
 
 test('Krathos IV: the expected results of the order', () => {
     assert.deepEqual([krathosChance('widespread', []).tier, krathosChance('widespread', []).chance], ['widespread', 100]);
-    const knappTool = krathosChance('scarce', ['industrial']);
+    const knappTool = krathosChance('scarce', ['industrialEquipment']);
     assert.deepEqual([knappTool.tier, knappTool.chance], ['widespread', 100]);
-    const rareTool = krathosChance('rare', ['industrial']);
+    const rareTool = krathosChance('rare', ['industrialEquipment']);
     assert.deepEqual([rareTool.tier, rareTool.chance], ['scarce', 45]);
     const auspex = krathosChance('scarce', []);
     assert.deepEqual([auspex.tier, auspex.chance], ['scarce', 45]);
@@ -117,7 +119,7 @@ test('modifiers: the most specific one wins, a tie with different settings is a 
     const mixed = [...spec, loc('tag', 'luxury', 'steps', { steps: -1 })];
     assert.equal(resolveModifier(mixed, { uuid: 'u', tags: ['luxury'] }).modifier.steps, -1);
     // a mining world with the agrarian profile gets the mining templates only
-    assert.ok(spec.every((m) => ['tools', 'respirators', 'industrial', 'luxury'].includes(m.scope.key)));
+    assert.ok(spec.every((m) => ['tools', 'respiratoryProtection', 'industrialEquipment', 'luxury'].includes(m.scope.key)));
     assert.equal(resolveModifier([loc('character', 'c1', 'unavailable')], { uuid: 'u' }, { id: 'c2' }).modifier, null);
     assert.equal(resolveModifier([loc('authorization', 'house', 'always')], { uuid: 'u' }, { authorizations: ['house'] }).modifier.mode, 'always');
 });
@@ -217,4 +219,116 @@ test('selling: half of the list price rounded up, a push halves again and makes 
     assert.equal(sellOffer({ listPrice: 500, factorPercent: 80 }).unit, 200);
     assert.equal(sellOffer({ listPrice: 500, factorPercent: 125 }).regular, 313); // the sell factor applies to selling (the buy factor of a world is a separate field)
     assert.equal(sellOffer({ listPrice: 0 }).ok, false);
+});
+
+test('DH2 availability -> tier (house rule, all 11 stages); explicit and native tiers come first', () => {
+    const expected = { Ubiquitous: 'widespread', Abundant: 'widespread', Plentiful: 'widespread', Common: 'widespread', Average: 'widespread', Scarce: 'scarce', Rare: 'rare', 'Very Rare': 'rare', 'Extremely Rare': 'exotic', 'Near Unique': 'exotic', Unique: 'exotic' };
+    for (const [text, tier] of Object.entries(expected)) assert.equal(baseTierOf(text), tier, text);
+    assert.equal(baseTierOf('Scarce', 'rare'), 'rare'); // explicit Manufactorum tier
+    assert.equal(baseTierOf('Scarce', null, 'exotic'), 'exotic'); // native IM tier
+    assert.equal(baseTierOf('Scarce', 'rare', 'exotic'), 'rare'); // explicit beats native
+    assert.equal(baseTierOf('Mythic'), null); // unknown: cannot be bought
+    assert.equal(baseTierOf(undefined), null);
+});
+
+test('craftsmanship: the full availability matrix of the table', () => {
+    const matrix = {
+        widespread: ['widespread', 'widespread', 'scarce', 'rare'],
+        scarce: ['widespread', 'scarce', 'rare', 'exotic'],
+        rare: ['scarce', 'rare', 'exotic', 'exotic'],
+        exotic: ['exotic', 'exotic', 'exotic', 'exotic'],
+    };
+    for (const [base, row] of Object.entries(matrix)) ['Poor', 'Common', 'Good', 'Best'].forEach((q, i) => assert.equal(evaluate({ baseTier: base, craftsmanship: q, profile: 'hive' }).tier, row[i], `${base} ${q}`));
+    // the example: 500 Solar, scarce, hive world
+    const rows = ['Poor', 'Common', 'Good', 'Best'].map((q) => {
+        const e = evaluate({ baseTier: 'scarce', craftsmanship: q, profile: 'hive' });
+        return [buyPrice({ listPrice: 500, craftsmanship: q }).unit, e.tier, e.chance];
+    });
+    assert.deepEqual(rows, [[250, 'widespread', 100], [500, 'scarce', 75], [1000, 'rare', 35], [2000, 'exotic', 0]]);
+    assert.equal(buyPrice({ listPrice: 501, craftsmanship: 'Poor' }).unit, 251);
+    assert.deepEqual(Object.keys(CRAFTSMANSHIP), ['poor', 'common', 'good', 'best']);
+});
+
+test('variants: a real quality difference is its own variant, cosmetics are not', () => {
+    assert.equal(variantKey('Common'), 'standard');
+    assert.equal(variantKey(undefined), 'standard');
+    assert.equal(variantKey('Good'), 'good');
+    assert.equal(variantKey('Best'), 'best');
+    assert.equal(variantKey('Poor'), 'poor');
+});
+
+test('selling: the worked example of the table (list 501, sell factor 80 %)', () => {
+    const table = { Poor: [251, 126, 63, 51], Common: [501, 251, 126, 101], Good: [1002, 501, 251, 201], Best: [2004, 1002, 501, 401] };
+    for (const [q, [adjusted, regular, pushed, final]] of Object.entries(table)) {
+        const { listAfterCraft } = { listAfterCraft: (p) => buyPrice({ listPrice: p, craftsmanship: q }).unit };
+        assert.equal(listAfterCraft(501), adjusted, `${q} adjusted`);
+        assert.equal(sellOffer({ listPrice: 501, craftsmanship: q }).unit, regular, `${q} regular`);
+        assert.equal(sellOffer({ listPrice: 501, craftsmanship: q, pushes: 1 }).unit, pushed, `${q} pushed`);
+        assert.equal(sellOffer({ listPrice: 501, craftsmanship: q, pushes: 1, factorPercent: 80 }).unit, final, `${q} factor`);
+    }
+    assert.equal(sellOffer({ listPrice: 501, craftsmanship: 'Poor' }).unit, 126);
+    assert.equal(sellOffer({ listPrice: 500, craftsmanship: 'Good' }).regular, 500);
+});
+
+test('pushing the price: the buyer ladder goes through exotic, a push is only offered after a failed search', () => {
+    assert.equal(buyerTierAfterPushes('exotic', 1), 'rare');
+    assert.equal(buyerTierAfterPushes('exotic', 2), 'scarce');
+    assert.equal(buyerTierAfterPushes('rare', 1), 'scarce');
+    assert.equal(buyerTierAfterPushes('rare', 2), 'widespread');
+    assert.equal(buyerTierAfterPushes('scarce', 1), 'widespread');
+    assert.equal(buyerTierAfterPushes('widespread', 3), 'widespread');
+    assert.equal(canPush({ buyerSearchFailed: true, buyerTier: 'scarce' }), true);
+    assert.equal(canPush({ buyerSearchFailed: false, buyerTier: 'scarce' }), false);
+    assert.equal(canPush({ buyerSearchFailed: true, buyerTier: 'widespread' }), false);
+});
+
+test('trade tags: two overlapping tags never give a double bonus', () => {
+    const both = resolveModifier([loc('tag', 'tools', 'steps', { steps: -1 }), loc('tag', 'simpleTools', 'steps', { steps: -1 })], { uuid: 'u', tags: ['tools', 'simpleTools'] });
+    assert.equal(both.conflict, false);
+    assert.equal(evaluate({ baseTier: 'rare', profile: 'agrarian', modifier: both.modifier }).tier, 'scarce'); // one step, not two
+    assert.ok(TRADE_TAGS.includes('industrialEquipment') && TRADE_TAGS.includes('massProducedGoods') && TRADE_TAGS.length === 26);
+});
+
+test('stock quantities (p. 120): agrarian world, roll 7', () => {
+    const q = (tier, extra = {}) => stockQuantity({ profile: 'agrarian', tier, roll: 7, ...extra });
+    assert.equal(q('widespread').quantity, 14);
+    assert.equal(q('scarce').quantity, 7);
+    assert.equal(q('rare').quantity, 4);
+    assert.equal(q('exotic').reason, 'release');
+    assert.equal(stockQuantity({ profile: 'agrarian', tier: 'scarce' }).reason, 'needs-roll');
+    assert.equal(stockQuantity({ profile: 'primitive', tier: 'widespread' }).quantity, 2);
+    assert.equal(stockQuantity({ profile: 'primitive', tier: 'scarce' }).quantity, 1);
+    assert.equal(stockQuantity({ profile: 'primitive', tier: 'rare' }).ok, false);
+    assert.equal(stockQuantity({ profile: 'feudal', tier: 'rare' }).quantity, 1);
+    assert.equal(stockQuantity({ profile: 'hive', tier: 'scarce' }).reason, 'needs-gm');
+    assert.equal(stockQuantity({ profile: 'hive', tier: 'widespread', gmQuantity: 5 }).quantity, 10);
+    assert.equal(stockQuantity({ profile: 'forge', tier: 'rare', gmQuantity: 5 }).quantity, 3);
+    assert.equal(stockNeeds('agrarian', 'scarce'), 'd10');
+    assert.equal(stockNeeds('feudal', 'scarce'), 'none');
+    assert.equal(stockNeeds('hive', 'scarce'), 'gm');
+    assert.equal(stockNeeds('shrine', 'exotic'), 'release');
+    assert.deepEqual(STOCK_MODES, ['simple', 'rules', 'custom']);
+});
+
+test('stock: taking, never below zero, empty stays empty, give back, unlimited in the simple mode', () => {
+    assert.deepEqual(takeFromStock(7, 3), { ok: true, stock: 4 });
+    assert.equal(takeFromStock(2, 3).reason, 'stock');
+    assert.deepEqual(takeFromStock(0, 1), { ok: false, reason: 'stock', stock: 0 });
+    assert.equal(takeFromStock(5, 0).reason, 'qty');
+    assert.deepEqual(takeFromStock(null, 99), { ok: true, stock: null });
+    assert.equal(returnToStock(4, 3), 7);
+    assert.equal(returnToStock(null, 3), null);
+});
+
+test('haggling: 5 % per degree, at most 20 %; the lost test is never random on its own', () => {
+    assert.deepEqual([0, 1, 2, 3, 4, 5, 7].map(haggleDiscount), [0, 5, 10, 15, 20, 20, 20]);
+    assert.equal(haggleDiscount(-2), 0);
+    assert.equal(buyPrice({ listPrice: 1000, discountPercent: haggleDiscount(3) }).unit, 850);
+    assert.equal(buyPrice({ listPrice: 1000, discountPercent: haggleDiscount(7) }).unit, 800);
+    assert.deepEqual(lostOutcome({}), { surchargePercent: 0, refused: false });
+    assert.deepEqual(lostOutcome({ mode: 'surcharge', surcharge: 25 }), { surchargePercent: 10, refused: false });
+    assert.equal(lostOutcome({ mode: 'refuse' }).refused, true);
+    assert.equal(buyPrice({ listPrice: 100, surchargePercent: 10 }).unit, 110);
+    assert.deepEqual(Object.values(DEALER_LEVELS), [25, 35, 45, 55, 65]);
+    assert.equal(sellOffer({ listPrice: 500, haggleBonusPercent: 10 }).unit, 275);
 });
