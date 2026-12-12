@@ -9,6 +9,9 @@ import { SYSTEM_ID } from '../system-id.mjs';
 import { timerRows } from '../rules/healing.mjs';
 import { HOUR, currentWatch, hoursText, modeShort, roleplayFactorOf } from '../rules/rest.mjs';
 import { tr } from '../i18n.mjs';
+import { moduleOn } from '../modules.mjs';
+import { clockLine, publicView, byIdOf } from '../rules/market/location-model.mjs';
+import { currentLocation, marketState, onMarketChanged } from '../market/location-store.mjs';
 import { ROLEPLAY_FACTOR, clockStatus, command, currentRest, decide, lastRunningMode, publicRest, roleplayFactor, setClockMode } from '../actions/time-runner.mjs';
 import { DEFAULT_CLOCK, JUMPS, clockParts, normalizeClock, parseTime, timersInFuture } from '../rules/world-clock.mjs';
 
@@ -299,6 +302,7 @@ export function renderClock() {
             <span class="dh-clock__date" title="${esc(L('DateTip'))}">${esc(parts.date)}</span>
             ${missionText ? `<span class="dh-clock__sep" aria-hidden="true"></span>${btn(`data-menu="context" aria-haspopup="dialog" title="${esc(L('DayTip'))}"`, `<span class="dh-clock__day">${esc(missionText)}</span>`, 'dh-clock__btn dh-clock__btn--text')}` : ''}
         </div>`;
+    const where = marketOn() ? locationButton(gm) : '';
     el.innerHTML = `
         <div class="dh-clock__row">
             <i class="fa-solid fa-hourglass-half dh-clock__icon" aria-hidden="true"></i>
@@ -307,10 +311,25 @@ export function renderClock() {
             <span class="dh-clock__sep" aria-hidden="true"></span>
             ${btn(`data-collapse="1" title="${esc(isCompact() ? L('Expand') : L('Collapse'))}" aria-label="${esc(isCompact() ? L('Expand') : L('Collapse'))}"`, `<i class="fa-solid ${isCompact() ? 'fa-angles-right' : 'fa-angles-left'}" aria-hidden="true"></i>`, 'dh-clock__btn dh-clock__btn--icon')}
             ${btn(`data-close="1" title="${esc(L('Close'))}" aria-label="${esc(L('Close'))}"`, '<i class="fa-solid fa-xmark" aria-hidden="true"></i>', 'dh-clock__btn dh-clock__btn--icon')}
-        </div>${sub}
+        </div>${sub}${where}
         ${rest ? `<span class="dh-clock__progress" aria-hidden="true"><i style="width:${progressPct(rest)}%"></i></span>` : ''}`;
     closeMenu();
     applyDockLayout();
+}
+
+const marketOn = () => moduleOn('market');
+
+/** The location line under the date: "📍 World · Type", or "-none-". A player sees public facts only. */
+function locationButton(gm) {
+    const loc = currentLocation();
+    const M = (k, d) => tr(`DH2.Market.${k}`, d);
+    const line = clockLine(loc);
+    const text = line ? [line.place && line.world ? `${line.world}, ${line.place}` : line.world || line.place, line.worldType ? M(`Type.${line.worldType}`) : ''].filter(Boolean).join(' · ') : M('None');
+    const view = publicView(loc, byIdOf(marketState()));
+    const tip = view
+        ? [view.worldName, view.name !== view.worldName ? view.name : '', view.worldType ? M(`Type.${view.worldType}`) : '', view.profile ? M(`Profile.${view.profile}`) : '', view.tradeOk ? M('TradeOn') : M(`Reason.${view.tradeReason}`), view.routesOpen ? '' : M('RoutesClosed'), view.text].filter(Boolean).join('\n')
+        : M('NoneTip');
+    return `<div class="dh-clock__sub dh-clock__where">${btn(`data-market="1" title="${esc(tip)}" ${gm ? '' : 'tabindex="-1"'}`, `<i class="fa-solid fa-location-dot" aria-hidden="true"></i> <span>${esc(text)}</span>`, 'dh-clock__btn dh-clock__btn--text')}</div>`;
 }
 
 function progressPct(rest) {
@@ -422,6 +441,7 @@ async function onMenuClick(event) {
 async function onClick(event) {
     const b = event.target.closest('button');
     if (!b) return;
+    if (b.dataset.market) return game.user.isGM ? (await import('../market/location-window.mjs')).LocationWindow.open() : null;
     if (b.dataset.collapse) return toggleCompact();
     if (b.dataset.close) return toggleClock();
     if (b.dataset.menu) return openMenu(b.dataset.menu, b);
@@ -559,6 +579,7 @@ export function initWorldClock() {
     bindMenuClosing();
     for (const hook of ['createCombat', 'combatStart', 'updateCombat', 'deleteCombat', 'canvasReady']) Hooks.on(hook, () => applyClockLook());
     window.addEventListener('dh-clock-changed', () => updateClock());
+    onMarketChanged(() => updateClock(true));
     // while a rest runs the texts are repainted ~5 times per second with the predicted time (minute by minute); nothing in a hidden tab
     setInterval(() => {
         if (document.hidden) return;

@@ -1,3 +1,8 @@
+import { registerHistory, requestUndo } from './market/history-service.mjs';
+import { registerSales, requestSale } from './market/sale-service.mjs';
+import { registerOrders, requestOrder } from './market/order-service.mjs';
+import { initCatalog, searchItems, catalogReport } from './market/catalog-service.mjs';
+import { registerAvailability, requestCheck, resetAvailability } from './market/availability-service.mjs';
 import { DarkHeresyItem } from './documents/item.mjs';
 import { DarkHeresy } from './rules/config.mjs';
 import { AcolyteDossierSheet } from './sheets/actor/dossier-sheet.mjs';
@@ -91,6 +96,7 @@ export class HooksManager {
         Hooks.on('renderCombatTracker', (app, html) => decorateTracker(html instanceof HTMLElement ? html : html?.[0] ?? document));
         Hooks.on('getSceneControlButtons', HooksManager.gmTools);
         Hooks.on('getSceneControlButtons', HooksManager.clockTool);
+        Hooks.on('getSceneControlButtons', HooksManager.marketTool);
         Hooks.on('preUpdateActor', HooksManager.preUpdateActor);
         // the unconscious time of fatigue runs on the world clock
         Hooks.on('updateWorldTime', () => processTimers().catch((e) => console.error('Dark Heresy | fatigue timers', e)));
@@ -116,6 +122,8 @@ Enable Debug with: game.dh.debug = true
 
         const consolePrefix = 'Dark Heresy | ';
         game.dh = {
+            /** Manufactorum: game.dh.market.requestCheck({ item, actor }) rolls the availability of an item at the active market */
+            market: { requestUndo, requestSale, requestOrder, open: async () => (await import('./market/manufactorum-window.mjs')).ManufactoriumWindow.open(), requestCheck, resetAvailability, searchItems, catalogReport },
             debug: false,
             log: (s, o) => (!!game.dh.debug ? console.log(`${consolePrefix}${s}`, o) : undefined),
             warn: (s, o) => console.warn(`${consolePrefix}${s}`, o),
@@ -205,6 +213,13 @@ Enable Debug with: game.dh.debug = true
         registerExecutor();
         registerConditions();
         registerTransfers();
+        if (moduleOn('market')) {
+            registerAvailability();
+            registerOrders();
+            registerSales();
+            registerHistory();
+            initCatalog();
+        }
         registerShocking();
         registerCriticalEffects();
         stampConditionIds().catch((e) => console.warn('Dark Heresy 2e | condition ids', e));
@@ -271,6 +286,13 @@ Enable Debug with: game.dh.debug = true
             button: true,
             onChange: async () => (await import('./ui/world-clock.mjs')).toggleClock(),
         };
+    }
+
+    /** The Manufactorum button in the scene controls (token tools, everybody) */
+    static marketTool(controls) {
+        const tools = controls.tokens?.tools;
+        if (!tools || !moduleOn('market')) return;
+        tools.dhMarket = { name: 'dhMarket', title: 'Manufactorum', icon: 'fa-solid fa-store', order: Object.keys(tools).length, visible: true, button: true, onChange: async () => (await import('./market/manufactorum-window.mjs')).ManufactoriumWindow.open() };
     }
 
     /** GM tools in the scene controls (token tools, left side): Patrons, Factions, 24 h rest. Not shown to players. */

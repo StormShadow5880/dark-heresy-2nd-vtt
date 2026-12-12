@@ -28,6 +28,7 @@ export const STATE_FLAGS = [
     { key: 'weaponState', on: 'item', get label() { return tr('DH2.WeaponTrouble.Flag.Label'); }, resettable: true, get note() { return tr('DH2.WeaponTrouble.Flag.Note'); } },
     // psychic powers
     { key: 'sustainedActive', on: 'item', label: 'Sustained (power)', resettable: true, note: 'The power counts as sustained. Reset together with the sustained count of the psyker.' },
+    { key: 'market', on: 'actor', label: 'Manufactorum authorisations', resettable: false, note: 'The authorisation keys a GM gave this character for the Manufactorum (market.authorizations). Without them goods that need an authorisation cannot be bought.' },
     { key: 'solarLog', on: 'actor', label: 'Solar bookings', resettable: false, note: 'The last bookings of the Solar account (with their ids, so nothing is booked twice). The balance itself is system.solar.' },
     { key: 'transferIds', on: 'actor', label: 'Item transfer ids', resettable: true, note: 'Ids of the last item transfers this character gave, so a repeated request does not move the pieces twice.' },
     { key: 'condition', on: 'effect', label: 'Condition', resettable: false, note: 'Which condition this Active Effect is (Burning, Bleeding, Stunned, Unconscious), its source and how it ends.' },
