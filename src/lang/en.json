@@ -561,7 +561,8 @@
         "invalid-reference": "Reference world invalid",
         "invalid-profile": "Market profile invalid",
         "trade-disabled": "Trade switched off",
-        "null": ""
+        "null": "",
+        "sell-disabled": "Selling is not possible here."
       },
       "Kind": {
         "planet": "Planet / city",
@@ -741,7 +742,30 @@
       "CartEmpty": "The cart is empty.",
       "Remove": "Remove",
       "Quantity": "Quantity",
-      "Phase8Hint": "Selling follows."
+      "Phase8Hint": "",
+      "Selling": "Selling",
+      "BuyerFound": "A buyer offers {unit} Solar per piece (×{qty}).",
+      "NoBuyer": "No buyer found.",
+      "OfferExpired": "The offer expired (the group left).",
+      "SaleRefused": {
+        "price": "has no price",
+        "tier": "has no availability data",
+        "blocked": "cannot be sold here",
+        "equipped": "is equipped",
+        "stock": "not enough pieces",
+        "qty": "invalid quantity"
+      },
+      "Sell": "Sell",
+      "SearchBuyer": "Search a buyer",
+      "Push": "Lower the price (push)",
+      "Accept": "Accept the offer",
+      "Decline": "Decline",
+      "ModeBuy": "Buy",
+      "ModeSell": "Sell",
+      "Owned": "Owned",
+      "Offer": "Offer",
+      "NothingToSell": "Nothing to sell.",
+      "Equipped": "equipped"
     }
   }
 }

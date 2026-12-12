@@ -561,7 +561,8 @@
         "invalid-reference": "Referenzwelt ungültig",
         "invalid-profile": "Marktprofil ungültig",
         "trade-disabled": "Handel ausgeschaltet",
-        "null": ""
+        "null": "",
+        "sell-disabled": "Verkauf ist hier nicht möglich."
       },
       "Kind": {
         "planet": "Planet / Stadt",
@@ -741,7 +742,30 @@
       "CartEmpty": "Der Warenkorb ist leer.",
       "Remove": "Entfernen",
       "Quantity": "Menge",
-      "Phase8Hint": "Verkauf folgt."
+      "Phase8Hint": "",
+      "Selling": "Verkauf",
+      "BuyerFound": "Ein Käufer bietet {unit} Solar pro Stück (×{qty}).",
+      "NoBuyer": "Kein Käufer gefunden.",
+      "OfferExpired": "Das Angebot ist verfallen (die Gruppe ist abgereist).",
+      "SaleRefused": {
+        "price": "hat keinen Preis",
+        "tier": "hat keine Verfügbarkeitsdaten",
+        "blocked": "kann hier nicht verkauft werden",
+        "equipped": "ist angelegt",
+        "stock": "nicht genug Stück",
+        "qty": "ungültige Menge"
+      },
+      "Sell": "Verkaufen",
+      "SearchBuyer": "Käufer suchen",
+      "Push": "Preis senken (Push)",
+      "Accept": "Angebot annehmen",
+      "Decline": "Ablehnen",
+      "ModeBuy": "Kaufen",
+      "ModeSell": "Verkaufen",
+      "Owned": "Besitz",
+      "Offer": "Angebot",
+      "NothingToSell": "Nichts zu verkaufen.",
+      "Equipped": "angelegt"
     }
   }
 }
