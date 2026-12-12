@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { allowedMoveCost, maxMoveDistance, moveAllowed, moveCost, moveZone, planMove } from '../src/module/rules/movement-track.mjs';
+import { trimTrack, allowedMoveCost, maxMoveDistance, moveAllowed, moveCost, moveZone, planMove } from '../src/module/rules/movement-track.mjs';
 
 const limits = { half: 3, full: 6 };
 
@@ -65,4 +65,14 @@ test('a movement beyond what the actions allow is refused (token goes back)', ()
     // 1 m already moved, nothing left: only up to the half distance, 2 m more
     assert.ok(moveAllowed({ track: open, open: true, distance: 2, remaining: 0, limits }).allowed);
     assert.ok(!moveAllowed({ track: open, open: true, distance: 2.5, remaining: 0, limits }).allowed);
+});
+
+test('giving a Half Action of a movement back cuts the open way', () => {
+    // one piece, one Half Action: taking it back ends the movement
+    assert.equal(trimTrack({ distance: 2, cost: 1 }, 1, limits), null);
+    // two Half Actions (4 m): taking the second back leaves the half distance
+    assert.deepEqual(trimTrack({ distance: 4, cost: 2 }, 1, limits), { cost: 1, distance: 3 });
+    // a short way stays as it is
+    assert.deepEqual(trimTrack({ distance: 2, cost: 2 }, 1, limits), { cost: 1, distance: 2 });
+    assert.equal(trimTrack(null, 1, limits), null);
 });

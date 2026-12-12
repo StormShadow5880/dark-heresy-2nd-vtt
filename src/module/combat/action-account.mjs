@@ -1,9 +1,11 @@
 import { recordStance } from './feint.mjs';
 import { AIM_FLAG } from '../rules/hud-handling.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
-import { accountKey, accountView, attackUsed, canAfford, chargeAccount, cappedCost, costFromActionText, costFromTypes, costLabel, readAccount, refundLast, shortage } from '../rules/action-account.mjs';
+import { accountKey, accountView, attackUsed, canAfford, chargeAccount, cappedCost, costFromActionText, costFromTypes, costLabel, lastPaidEntry, readAccount, refundLast, shortage } from '../rules/action-account.mjs';
 import { allCombatActions } from '../rules/combat-actions.mjs';
 import { combatantIsActor } from '../rules/combatant-match.mjs';
+import { trimTrack } from '../rules/movement-track.mjs';
+import { movementOf } from '../rules/hud-actions.mjs';
 
 const FLAG = 'actionAccount';
 
@@ -97,7 +99,22 @@ export async function guardPower(actor, power) {
 export async function refundAction(actor) {
     const combatant = activeCombatantFor(actor);
     if (!combatant) return;
-    await store(combatant, refundLast(accountOf(combatant)));
+    const account = accountOf(combatant);
+    const entry = lastPaidEntry(account);
+    await store(combatant, refundLast(account));
+    // a Half Action of a movement given back: the way of the open movement is cut with it (combat/movement.mjs)
+    if (entry?.name === 'Movement') await trimMovement(actor, combatant, entry.cost);
+}
+
+/** A Half Action of a movement was given back: the stored way of the open movement (flag of combat/movement.mjs) is cut with it */
+async function trimMovement(actor, combatant, refundedCost) {
+    const FLAG_MOVE = 'moveTrack';
+    const stored = combatant.getFlag(SYSTEM_ID, FLAG_MOVE);
+    if (!stored || stored.key !== accountKey(game.combat.round, game.combat.turn)) return;
+    const m = movementOf(actor?.system);
+    const track = m && m.full > 0 ? trimTrack({ distance: stored.distance, cost: stored.cost }, refundedCost, { half: m.half, full: m.full }) : null;
+    if (track) await combatant.setFlag(SYSTEM_ID, FLAG_MOVE, { key: stored.key, ...track });
+    else await combatant.unsetFlag(SYSTEM_ID, FLAG_MOVE);
 }
 
 export async function resetAccount(actor) {

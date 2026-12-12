@@ -57,3 +57,14 @@ export function planMove({ track, open, distance, limits }) {
 }
 
 export const ZONE_COLORS = { half: '#2fa8e8', full: '#e1c27e', over: '#c0392b' };
+
+/**
+ * The open movement after one of its Half Actions was given back: no cost left = no movement (null); otherwise the way is cut to what
+ * the remaining cost covers (1 = the half distance), so that a new piece does not count the way that was given back.
+ */
+export function trimTrack(track, refundedCost, limits) {
+    if (!track) return null;
+    const cost = (Number(track.cost) || 0) - (Number(refundedCost) || 0);
+    if (cost <= 0) return null;
+    return { cost, distance: Math.min(Number(track.distance) || 0, maxMoveDistance(cost, limits)) };
+}
