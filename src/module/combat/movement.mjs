@@ -102,6 +102,26 @@ async function onMoved(tokenDoc, movement, operation, user) {
     }
 }
 
+/**
+ * The way of the PLANNED movement up to a ruler waypoint, in scene units. Measured here and not taken from `waypoint.measurement.distance`:
+ * the ruler of Foundry may count what the token already walked in this turn, and the open movement of the account is added on top of this
+ * piece (it would be counted twice). Walks back along `previous` while the waypoints are not yet passed and starts at the last passed one.
+ * Returns null when the waypoint does not tell its stage (then the measurement of the ruler is the only thing there is).
+ */
+function plannedDistance(waypoint) {
+    if (!waypoint || waypoint.stage === undefined) return null;
+    if (waypoint.stage === 'passed') return 0;
+    const points = [];
+    let w = waypoint;
+    while (w && w.stage !== 'passed') {
+        points.unshift(w.center ?? w);
+        w = w.previous;
+    }
+    if (w) points.unshift(w.center ?? w);
+    const path = points.filter((p) => p && Number.isFinite(p.x) && Number.isFinite(p.y)).map((p) => ({ x: p.x, y: p.y }));
+    return path.length > 1 ? canvas.grid.measurePath(path).distance : 0;
+}
+
 /** The ruler of the token: grid squares and line in the colour of the zone (half / full / further) */
 function colouredRuler(Base) {
     return class DHTokenRuler extends Base {
@@ -119,7 +139,9 @@ function colouredRuler(Base) {
                     already = o.open ? o.track.distance : 0;
                     maxCost = allowedMoveCost({ track: o.track, open: o.open, remaining: remainingOf(accountOf(combatant)) });
                 }
-                const d = Number(waypoint?.measurement?.distance ?? 0) + already;
+                const planned = plannedDistance(waypoint);
+                if (waypoint?.stage === 'passed') return null; // what was walked keeps the colour of the ruler
+                const d = (planned ?? Number(waypoint?.measurement?.distance ?? 0)) + already;
                 return Color.from(ZONE_COLORS[moveZone(d, limits, maxCost)]);
             } catch (e) {
                 return null;
