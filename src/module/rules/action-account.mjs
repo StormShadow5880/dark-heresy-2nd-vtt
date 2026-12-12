@@ -72,6 +72,11 @@ export function chargeAccount(account, { name, cost, attack = false }, size = AC
 /** DH2: normally only ONE action with the subtype Attack per turn (Two-Weapon Wielder is one Attack with a free second attack) */
 export const attackUsed = (account) => (account?.log ?? []).some((l) => l.attack);
 
+/** The entry that refundLast would take back (the last one that cost something), or null */
+export function lastPaidEntry(account) {
+    return [...(account?.log ?? [])].reverse().find((l) => l.cost > 0) ?? null;
+}
+
 /** Takes the last entry back (and gives its cost back) */
 export function refundLast(account) {
     const log = [...account.log];
