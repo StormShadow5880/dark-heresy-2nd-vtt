@@ -784,7 +784,27 @@
       "AuthorizationsTip": "Authorisations of the chosen character",
       "AuthorizationsHint": "Keys separated by commas, e.g. houseEquipment",
       "ModifiersHint": "JSON list: mode always|steps|fixedTier|fixedChance|unavailable|approval|authorization, scope {level,key}",
-      "ModifiersInvalid": "The modifier list is not valid JSON."
+      "ModifiersInvalid": "The modifier list is not valid JSON.",
+      "ModeHistory": "History",
+      "Kindbuy": "Purchase",
+      "Kindsell": "Sale",
+      "Undo": "Undo",
+      "Undone": "undone",
+      "NoHistory": "Nothing traded yet.",
+      "HistoryHint": "The last 200 trades. A GM can undo a trade while the goods and the Solar are still there.",
+      "UndoConfirm": "Undo this trade? The Solar and the goods go back.",
+      "UndoDone": "Trade of {who} undone ({total} Solar).",
+      "UndoRefused": {
+        "items-gone": "Cannot undo: the bought goods are no longer there.",
+        "items-changed": "Cannot undo: the goods were partly used or sold.",
+        "undone": "Already undone.",
+        "funds": "Cannot undo: the character no longer has the Solar.",
+        "wrong-kind": "Cannot undo this entry.",
+        "no-snapshot": "Cannot undo: the data of the sold item is gone.",
+        "failed": "The undo failed; nothing was changed.",
+        "duplicate": "Already undone.",
+        "funds2": ""
+      }
     }
   }
 }

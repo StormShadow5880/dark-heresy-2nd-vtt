@@ -784,7 +784,27 @@
       "AuthorizationsTip": "Berechtigungen des gewählten Charakters",
       "AuthorizationsHint": "Schlüssel durch Komma getrennt, z. B. houseEquipment",
       "ModifiersHint": "JSON-Liste: mode always|steps|fixedTier|fixedChance|unavailable|approval|authorization, scope {level,key}",
-      "ModifiersInvalid": "Die Modifikatorenliste ist kein gültiges JSON."
+      "ModifiersInvalid": "Die Modifikatorenliste ist kein gültiges JSON.",
+      "ModeHistory": "Verlauf",
+      "Kindbuy": "Einkauf",
+      "Kindsell": "Verkauf",
+      "Undo": "Rückgängig",
+      "Undone": "rückgängig gemacht",
+      "NoHistory": "Noch nichts gehandelt.",
+      "HistoryHint": "Die letzten 200 Geschäfte. Die SL kann ein Geschäft rückgängig machen, solange Ware und Solar noch da sind.",
+      "UndoConfirm": "Dieses Geschäft rückgängig machen? Solar und Ware gehen zurück.",
+      "UndoDone": "Geschäft von {who} rückgängig gemacht ({total} Solar).",
+      "UndoRefused": {
+        "items-gone": "Nicht möglich: die gekaufte Ware ist nicht mehr da.",
+        "items-changed": "Nicht möglich: die Ware wurde teilweise verbraucht oder verkauft.",
+        "undone": "Schon rückgängig gemacht.",
+        "funds": "Nicht möglich: der Charakter hat das Solar nicht mehr.",
+        "wrong-kind": "Dieser Eintrag lässt sich nicht rückgängig machen.",
+        "no-snapshot": "Nicht möglich: die Daten des verkauften Gegenstands fehlen.",
+        "failed": "Das Rückgängigmachen ist fehlgeschlagen; nichts wurde geändert.",
+        "duplicate": "Schon rückgängig gemacht.",
+        "funds2": ""
+      }
     }
   }
 }

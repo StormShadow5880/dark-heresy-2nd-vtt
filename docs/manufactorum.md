@@ -107,3 +107,13 @@ Rein und getestet (`test/market-release.test.mjs`, 4 Tests): `rules/market/relea
 Foundry (ungeprüft): Probe und Bestellung des Executors nutzen `gate()`; eine freigegebene Ware braucht keine Probe, eine genehmigungs- oder berechtigungspflichtige meldet das in der Chatkarte. SL-Werkzeuge im Detail des Fensters: für alle / Charakter / einmal freigeben, Freigaben widerrufen, sperren / Sperre aufheben; Knopf „Berechtigungen“ für den gewählten Charakter; im Standortfenster eine JSON-Liste der Modifikatoren (rohe Bearbeitung, geprüft beim Speichern). Sperren und Freigaben liegen im privaten Teil des Standorts (Spieler lesen sie nie).
 
 Grenzen: Ein Spieler-Client kennt die SL-Daten nicht; er darf deshalb „Ungeprüft“-Waren in den Warenkorb legen, der Executor entscheidet beim Kauf (sonst Hinweis „gerade nicht kaufbar“). Die Modifikatoren werden nur als JSON bearbeitet, es gibt keinen grafischen Editor und keine Konfliktanzeige im Fenster. Genehmigungspflichtige Waren werden nur über die Freigabe kaufbar (keine Anfrage-Funktion der Spieler an die SL).
+
+## Phase 11: Chatkarten, Verlauf, Rückgängig (Stand)
+
+Chatkarten gibt es für Verfügbarkeitsprobe (Phase 5), Einkauf (Phase 8), Verkaufssuche (Phase 9) und Rückgängig; sie enthalten keine SL-Daten (keine Modifikatoren, Sperren, Freigaben).
+
+Rein und getestet (`test/market-history.test.mjs`, 3 Tests): `rules/market/history.mjs` – Verlauf (200 Einträge, neueste zuerst; die SL sieht alles, ein Spieler nur die Einträge seiner Charaktere), Planung des Rückgängigmachens. **Einkauf rückgängig**: Solar kommt zurück, die gekauften Gegenstände werden entfernt – nur wenn jeder noch da ist und mindestens die gekaufte Menge vorhanden ist (sonst „Ware nicht mehr da / teilweise verbraucht“). **Verkauf rückgängig**: das Erlös-Solar wird zurückgenommen (der Charakter muss es noch haben), der Gegenstand kommt zurück (als Menge auf den Rest oder aus einem Schnappschuss).
+
+Foundry (ungeprüft): `market/history-service.mjs` – Welt-Setting `market-history` (nichts Geheimes), Schnappschüsse der verkauften Gegenstände im versteckten SL-Journal, Rückgängig nur durch die SL und nur auf dem Executor; eigene Buchung `undo:<Eintrag>` (Geld zuerst, bei Fehler der Gegenseite zurückgebucht), Eintrag wird als rückgängig markiert, Chatkarte. Fenster: Reiter „Verlauf“ mit Rückgängig-Knopf (Bestätigung).
+
+Grenzen: nur die letzten 200 Geschäfte; ein verbrauchter oder weiterverkaufter Gegenstand lässt sich nicht rückgängig machen (Absicht: kein stilles Verfälschen); Gegenstände mit Inhalt (Behälter) werden aus dem Schnappschuss als Ganzes wiederhergestellt; Verfügbarkeitsproben und SL-Freigaben stehen nicht im Verlauf (nur Geschäfte).

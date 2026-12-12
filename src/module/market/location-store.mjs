@@ -75,7 +75,7 @@ async function writeState(state) {
     }
     const doc = await ensurePrivateJournal();
     // not merged: removed locations must disappear from the private half too
-    await doc.update({ [`flags.${SYSTEM_ID}`]: { [JOURNAL_FLAG]: true, privates } }, { recursive: false, diff: false });
+    await doc.update({ [`flags.${SYSTEM_ID}`]: { ...(doc.flags?.[SYSTEM_ID] ?? {}), [JOURNAL_FLAG]: true, privates } }, { recursive: false, diff: false });
     await game.settings.set(SYSTEM_ID, MARKET_STATE, { version: state.version, locations: pubLocations, activeId: state.activeId, visit: state.visit });
     cache = null;
 }
@@ -139,3 +139,11 @@ export const releaseItem = (key, { actorId = null, once = false } = {}) => onAct
 export const revokeRelease = (id) => onActive((l) => revoke(l, id));
 /** Executor: uses up a once-release after the purchase (works for a player's order too: the executor is a GM) */
 export const consumeRelease = (releaseRecord) => onActive((l) => consume(l, releaseRecord));
+
+/** Other GM-only data of the Manufactorum (e.g. the snapshots for undo): one named record in the hidden journal */
+export const readPrivate = (name) => (game.user.isGM ? (privateJournal()?.getFlag(SYSTEM_ID, name) ?? {}) : {});
+export async function writePrivate(name, value) {
+    if (!game.user.isGM) return;
+    const doc = await ensurePrivateJournal();
+    await doc.update({ [`flags.${SYSTEM_ID}`]: { ...(doc.flags?.[SYSTEM_ID] ?? {}), [name]: value } }, { recursive: false, diff: false });
+}

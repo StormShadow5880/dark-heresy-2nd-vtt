@@ -10,6 +10,8 @@ import { sellItem } from '../actions/trade.mjs';
 import { quantityOf } from '../rules/item-transfer.mjs';
 import { remainingParts } from '../rules/market/retry.mjs';
 import { dropRecord, checkSale, emptySales, planSearch, pushAllowed, recordFor, searchResult, setRecord, stale } from '../rules/market/sale.mjs';
+import { newEntry } from '../rules/market/history.mjs';
+import { locationLabel, recordHistory } from './history-service.mjs';
 import { marketOn, marketState, currentLocation } from './location-store.mjs';
 import { evaluateItem } from './availability-service.mjs';
 
@@ -84,7 +86,11 @@ async function run(data) {
     }
     if (data.type === 'sale-accept') {
         if (record.status !== 'found' || !record.unit) return;
+        const snapshot = item.toObject();
         const r = await sellItem(actor, { itemId: item.id, qty: record.qty, unitPrice: record.unit, txId: record.id });
+        if (r?.status === 'done') {
+            await recordHistory(newEntry({ id: record.id, kind: 'sell', at: game.time.worldTime, actorId: actor.id, actorName: actor.name, userName: game.users.get(data.userId)?.name ?? '', locationName: locationLabel(), lines: [{ name: record.name, qty: record.qty, unit: record.unit, sum: record.qty * record.unit }], total: record.qty * record.unit, removed: { itemId: item.id, name: record.name, qty: record.qty } }), snapshot);
+        }
         if (r?.status === 'done' || r?.status === 'duplicate') await save(dropRecord(storedSales(), record.id));
     }
 }

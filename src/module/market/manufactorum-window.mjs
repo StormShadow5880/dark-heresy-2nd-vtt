@@ -23,6 +23,8 @@ import { quantityOf } from '../rules/item-transfer.mjs';
 import { blockItem, releaseItem, revokeRelease, unblockItem } from './location-store.mjs';
 import { authorizationsOf } from './availability-service.mjs';
 import { normalizeReleases } from '../rules/market/release.mjs';
+import { HISTORY, requestUndo, storedHistory } from './history-service.mjs';
+import { visibleTo } from '../rules/market/history.mjs';
 import { typeLabel, profileLabel } from './location-window.mjs';
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -105,7 +107,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
         const header = `<header><div><b>${esc(loc ? [loc.worldName, loc.name !== loc.worldName ? loc.name : ''].filter(Boolean).join(', ') : T('None'))}</b> <small>${esc(loc ? typeLabel(loc.worldType) : '')}</small></div>
             <div>${trade.ok ? `<span class="chip good">${esc(T('TradeOn'))}${gm ? ` · ${esc(profileLabel(trade.profile))}` : ''}</span>` : `<span class="chip bad">${esc(T(`Reason.${trade.reason}`))}</span>`}</div>
             <div><label style="display:inline">${esc(T('Character'))}</label> <select data-actor style="width:auto">${this.#actors().map((a) => `<option value="${a.id}" ${a.id === actor?.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
-            <div><button data-mode="buy" class="${this.#mode === 'buy' ? 'gold' : ''}">${esc(T('ModeBuy'))}</button> <button data-mode="sell" class="${this.#mode === 'sell' ? 'gold' : ''}">${esc(T('ModeSell'))}</button>${gm ? ` <button data-auth title="${esc(T('AuthorizationsTip'))}">${esc(T('Authorizations'))}</button>` : ''}</div></header>`;
+            <div><button data-mode="buy" class="${this.#mode === 'buy' ? 'gold' : ''}">${esc(T('ModeBuy'))}</button> <button data-mode="sell" class="${this.#mode === 'sell' ? 'gold' : ''}">${esc(T('ModeSell'))}</button> <button data-mode="history" class="${this.#mode === 'history' ? 'gold' : ''}">${esc(T('ModeHistory'))}</button>${gm ? ` <button data-auth title="${esc(T('AuthorizationsTip'))}">${esc(T('Authorizations'))}</button>` : ''}</div></header>`;
 
         const filters = `<aside>
             <h3>${esc(T('Filter'))}</h3>
@@ -147,6 +149,12 @@ export class ManufactoriumWindow extends ApplicationV2 {
             <p>${esc(T('Total'))}: <b>${num(cartTotal)}</b> ${esc(T('Solar'))}</p>
             <button class="gold" data-buy ${buyable ? '' : 'disabled'}>${esc(T('Buy'))}</button></section>`;
         const footer = `<footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span><small>${esc(T('Phase8Hint'))}</small></footer>`;
+        if (this.#mode === 'history') {
+            const mine = this.#actors().map((a) => a.id);
+            const rows = visibleTo(storedHistory(), { isGM: gm, actorIds: mine });
+            const body = rows.length ? rows.map((e) => `<div class="item" style="grid-template-columns:1fr auto"><span><b>${esc(T(`Kind${e.kind}`))}</b> · ${esc(e.actorName)} <small>${esc(e.locationName)}</small><br><small>${esc(e.lines.map((l) => `${l.qty}× ${l.name}`).join(', '))}</small></span><span style="text-align:right">${e.kind === 'buy' ? '−' : '+'}${num(e.total)} ${esc(T('Solar'))}<br>${e.undoneAt != null ? `<span class="chip">${esc(T('Undone'))}</span>` : gm ? `<button data-undo="${esc(e.id)}">${esc(T('Undo'))}</button>` : ''}</span></div>`).join('') : `<small>${esc(T('NoHistory'))}</small>`;
+            return `${CSS}<div class="dh-mf">${header}<div class="cols" style="grid-template-columns:19% 81%"><aside><h3>${esc(T('ModeHistory'))}</h3><small>${esc(T('HistoryHint'))}</small></aside><main>${body}</main></div><footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
+        }
         if (this.#mode === 'sell') {
             const sales = storedSales();
             const text = String(this.#filter.text ?? '').toLowerCase();
@@ -225,6 +233,10 @@ export class ManufactoriumWindow extends ApplicationV2 {
         q('[data-revoke]').forEach((el) => el.addEventListener('click', () => revokeRelease(el.dataset.revoke)));
         q('[data-block]').forEach((el) => el.addEventListener('click', () => (el.dataset.block === 'on' ? blockItem(this.#sel) : unblockItem(this.#sel))));
         q('[data-auth]').forEach((el) => el.addEventListener('click', () => this.#editAuthorizations()));
+        q('[data-undo]').forEach((el) => el.addEventListener('click', async () => {
+            const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: T('Undo') }, content: `<p>${esc(T('UndoConfirm'))}</p>` });
+            if (ok) requestUndo(el.dataset.undo);
+        }));
         q('[data-check]').forEach((el) => el.addEventListener('click', () => { el.disabled = true; requestCheck({ item: { uuid: this.#sel }, actor: this.#actor() }); }));
     }
 
@@ -245,7 +257,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
         const again = () => this.rendered && this.render();
         onMarketChanged(again);
         Hooks.on('updateActor', (a) => a.id === this.#actorId && again());
-        Hooks.on('updateSetting', (s) => [`${SYSTEM_ID}.${AVAILABILITY}`, `${SYSTEM_ID}.${SALES}`].includes(s.key) && again());
+        Hooks.on('updateSetting', (s) => [`${SYSTEM_ID}.${AVAILABILITY}`, `${SYSTEM_ID}.${SALES}`, `${SYSTEM_ID}.${HISTORY}`].includes(s.key) && again());
         for (const h of ['updateItem', 'createItem', 'deleteItem']) Hooks.on(h, (i) => i.parent?.id === this.#actorId && again());
     }
 }

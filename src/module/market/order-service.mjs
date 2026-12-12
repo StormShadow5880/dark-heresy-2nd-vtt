@@ -15,6 +15,9 @@ import { gate } from '../rules/market/release.mjs';
 import { resolveModifier } from '../rules/market/modifiers.mjs';
 import { marketAreaOf, tradeStatus } from '../rules/market/location.mjs';
 import { byIdOf } from '../rules/market/location-model.mjs';
+import { newEntry } from '../rules/market/history.mjs';
+import { quantityOf } from '../rules/item-transfer.mjs';
+import { locationLabel, recordHistory } from './history-service.mjs';
 import { MAX_LINES } from '../rules/market/cart.mjs';
 import { marketOn, marketState, currentLocation } from './location-store.mjs';
 import { authorizationsOf, storedAvailability } from './availability-service.mjs';
@@ -79,10 +82,13 @@ async function runOrder({ actorId, userId, orderId, lines }) {
                 const raw = sources.get(l.key).toObject();
                 for (const x of itemsForLine({ name: l.name, quantity: l.qty }, raw, raw)) data.push(cloneItemData({ ...x, _id: undefined }, { quantity: x.system.quantity }).data);
             }
-            await actor.createEmbeddedDocuments('Item', data);
+            return actor.createEmbeddedDocuments('Item', data);
         },
     });
     // a release for "once" is used up by the purchase
+    if (result?.status === 'done') {
+        await recordHistory(newEntry({ id: orderId, kind: 'buy', at: game.time.worldTime, actorId: actor.id, actorName: actor.name, userName: game.users.get(userId)?.name ?? '', locationName: locationLabel(), lines: result.plan.lines.map((l) => ({ name: l.name, qty: l.qty, unit: l.unit, sum: l.sum })), total: result.plan.total, created: (result.created ?? []).map((d) => ({ id: d.id, name: d.name, qty: quantityOf(d) })) }));
+    }
     if (result?.status === 'done') for (const l of resolved) if (l.release?.once) await consumeRelease(l.release);
     return result;
 }
