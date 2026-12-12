@@ -3169,11 +3169,23 @@
         outline: 2px solid var(--ds-gold-soft, #c9ae78);
         outline-offset: 2px;
     }
-    // weapon qualities in the empty middle of the row; the tooltip carries a line of flavour
+    // the type of the item (weapon, armour ...) as a quiet grey chip behind the name
+    .gear-name small.gear-type {
+        margin-left: 4px;
+        padding: 0 6px;
+        font-size: 0.72rem;
+        line-height: 1.5;
+        color: rgba(255, 255, 255, 0.55);
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 8px;
+        white-space: nowrap;
+    }
+    // weapon qualities right behind the name (left aligned); the tooltip carries a line of flavour
     .gear-specials {
         display: flex;
         flex-wrap: wrap;
-        justify-content: flex-end;
+        justify-content: flex-start;
         gap: 4px;
         min-width: 0;
     }
