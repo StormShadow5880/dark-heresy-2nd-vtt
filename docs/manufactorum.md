@@ -47,3 +47,15 @@ Nothing of the Foundry side runs yet; everything above is pure logic.
 - Nothing of the Foundry side exists yet (see "Not done yet").
 - Which skill to use for haggling / appraising (see 6).
 - What a haggling bonus means when selling (off by default, `haggleBonusPercent`).
+
+## Phase 2: Standortmodell und Uhr (Stand)
+
+Fertig und getestet (`test/market-locations.test.mjs`, 11 Tests): `rules/market/location-model.mjs` (Standort mit Defaults, Validierung, öffentlich/privat getrennt, Reducer für anlegen/ändern/löschen/duplizieren/aktivieren/-none-, Besuchslogik, Beispielvorlagen Krathos IV / Gloria Imperialis / Codex Ferreus, nur auf Wunsch importierbar).
+
+Foundry-Anbindung (NICHT in einem laufenden Foundry geprüft):
+- `market/location-store.mjs`: öffentlicher Teil im Welt-Setting `market-state`, privater Teil (SL-Notizen, Modifikatoren, Sperren, Freigaben, Berechtigungen) in einem JournalEntry mit Standard-Berechtigung NONE (Spieler-Clients bekommen ihn nicht). Änderungen nur durch die SL.
+- `market/location-window.mjs`: SL-Fenster (Liste links, Formular rechts, Inline-Style in den Designwerten, kein SCSS).
+- Uhr: Standortzeile unter Datum/Uhrzeit ("-none-" ohne Standort), Tooltip mit öffentlichen Infos, SL-Klick öffnet die Verwaltung.
+- Modul-Schalter `module-market`, Texte unter `DH2.Market` (de/en).
+
+Grenzen: Welttyp-Namen sind noch automatisch aus den Schlüsseln erzeugt (englisch, auch in de.json) und müssen übersetzt werden; Sondermodifikatoren, Sperren und Freigaben sind im Fenster noch nicht bearbeitbar (kommt mit Phase 10); Fenstergröße/Design ungeprüft.

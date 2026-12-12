@@ -1,0 +1,127 @@
+/**
+ * Manufactorum: where the locations live, and the one door through which they change.
+ *
+ * - PUBLIC half (everything a player may see) + the active location + the market visit: world setting `market-state`.
+ * - PRIVATE half (GM notes, modifiers, locks, releases, authorisations): a JournalEntry whose default ownership is NONE; a player's client
+ *   never receives it. (A world setting would reach every client.) Only a GM creates, reads and writes it.
+ * - Players only read. Every change checks `game.user.isGM`; a player's attempt is refused with a message.
+ * A change is written as one new state (the reducers in rules/market/location-model.mjs), so two GMs cannot half-apply a step.
+ */
+import { SYSTEM_ID } from '../system-id.mjs';
+import { tr } from '../i18n.mjs';
+import { moduleOn } from '../modules.mjs';
+import { SAMPLE_TEMPLATES, activate, activeLocation, addLocation, byIdOf, deactivate, duplicateLocation, emptyState, fromTemplate, mergeLocation, newLocation, removeLocation, splitLocation, startVisit, updateLocation, validateLocation, canEnableTrade } from '../rules/market/location-model.mjs';
+
+export const MARKET_STATE = 'market-state';
+const JOURNAL_FLAG = 'market-private';
+const CHANGED = 'dh-market-changed';
+
+export function registerMarketSettings() {
+    game.settings.register(SYSTEM_ID, MARKET_STATE, {
+        scope: 'world',
+        config: false,
+        type: Object,
+        default: emptyState(),
+        onChange: () => {
+            cache = null;
+            window.dispatchEvent(new Event(CHANGED));
+        },
+    });
+}
+export const onMarketChanged = (fn) => window.addEventListener(CHANGED, fn);
+
+/* ------------------------------ private journal ------------------------------ */
+
+let cache = null;
+
+const privateJournal = () => game.journal?.find((j) => j.getFlag(SYSTEM_ID, JOURNAL_FLAG) === true) ?? null;
+
+async function ensurePrivateJournal() {
+    let doc = privateJournal();
+    if (doc) return doc;
+    doc = await JournalEntry.create({ name: 'Manufactorum (GM)', ownership: { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.NONE }, flags: { [SYSTEM_ID]: { [JOURNAL_FLAG]: true, privates: {} } } });
+    return doc;
+}
+
+const readPrivates = () => (game.user.isGM ? (privateJournal()?.getFlag(SYSTEM_ID, 'privates') ?? {}) : {});
+
+/** The state as this client may see it: the GM gets whole locations, a player only the public halves */
+export function marketState() {
+    if (cache) return cache;
+    const pub = foundry.utils.deepClone(game.settings.get(SYSTEM_ID, MARKET_STATE) ?? emptyState());
+    const base = { ...emptyState(), ...pub };
+    if (game.user.isGM) {
+        const privates = readPrivates();
+        base.locations = Object.fromEntries(Object.entries(base.locations ?? {}).map(([id, p]) => [id, mergeLocation(p, privates[id])]));
+    } else {
+        base.locations = Object.fromEntries(Object.entries(base.locations ?? {}).map(([id, p]) => [id, mergeLocation(p, {})]));
+    }
+    cache = base;
+    return base;
+}
+export const currentLocation = () => activeLocation(marketState());
+export const locationById = (id) => byIdOf(marketState())(id);
+export const marketOn = () => moduleOn('market');
+
+/** Writes a whole new state: public part into the setting, private part into the hidden journal */
+async function writeState(state) {
+    const pubLocations = {};
+    const privates = {};
+    for (const [id, loc] of Object.entries(state.locations)) {
+        const { public: pub, private: priv } = splitLocation(loc);
+        pubLocations[id] = pub;
+        privates[id] = priv;
+    }
+    const doc = await ensurePrivateJournal();
+    // not merged: removed locations must disappear from the private half too
+    await doc.update({ [`flags.${SYSTEM_ID}`]: { [JOURNAL_FLAG]: true, privates } }, { recursive: false, diff: false });
+    await game.settings.set(SYSTEM_ID, MARKET_STATE, { version: state.version, locations: pubLocations, activeId: state.activeId, visit: state.visit });
+    cache = null;
+}
+
+function requireGM() {
+    if (game.user.isGM) return true;
+    ui.notifications.warn(tr('DH2.Market.GmOnly'));
+    return false;
+}
+
+/** Runs one change on the current state; returns the new state or null when it was refused */
+async function change(step) {
+    if (!requireGM()) return null;
+    const next = step(marketState());
+    if (!next || next === marketState()) return null;
+    await writeState(next);
+    return marketState();
+}
+
+const newId = () => foundry.utils.randomID(16);
+
+/* ------------------------------ the operations of the GM ------------------------------ */
+
+/** Saves a location from the window: new when it has no id. Trade stays off when the configuration is not complete. Returns { id } or { problems } */
+export async function saveLocation(data) {
+    if (!requireGM()) return { problems: [{ field: 'gm', code: 'gm-only' }] };
+    const state = marketState();
+    const byId = byIdOf(state);
+    const id = data.id || newId();
+    const merged = { ...newLocation(id), ...(state.locations[id] ?? {}), ...data, id };
+    const problems = validateLocation(merged, byId);
+    if (problems.length) return { problems };
+    if (merged.tradeEnabled && !canEnableTrade(merged, (x) => (x === id ? merged : byId(x))).ok) merged.tradeEnabled = false;
+    await change((s) => (s.locations[id] ? updateLocation(s, id, merged) : addLocation(s, merged)));
+    return { id };
+}
+export const deleteLocation = (id) => change((s) => removeLocation(s, id));
+export const copyLocation = (id) => change((s) => duplicateLocation(s, id, newId()));
+export const activateLocation = (id, opts = {}) => change((s) => activate(s, id, { newVisitId: newId(), ...opts }));
+export const clearLocation = () => change((s) => deactivate(s));
+export const travelNow = () => change((s) => startVisit(s, newId()));
+
+/** Imports a sample on request. It is never active by itself. */
+export async function importSample(key) {
+    const tpl = SAMPLE_TEMPLATES[key];
+    if (!tpl || !requireGM()) return null;
+    const id = newId();
+    await change((s) => addLocation(s, fromTemplate(tpl, id)));
+    return id;
+}
