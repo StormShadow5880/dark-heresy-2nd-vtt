@@ -1,3 +1,4 @@
+import { initCatalog, searchItems, catalogReport } from './market/catalog-service.mjs';
 import { registerAvailability, requestCheck, resetAvailability } from './market/availability-service.mjs';
 import { DarkHeresyItem } from './documents/item.mjs';
 import { DarkHeresy } from './rules/config.mjs';
@@ -118,7 +119,7 @@ Enable Debug with: game.dh.debug = true
         const consolePrefix = 'Dark Heresy | ';
         game.dh = {
             /** Manufactorum: game.dh.market.requestCheck({ item, actor }) rolls the availability of an item at the active market */
-            market: { requestCheck, resetAvailability },
+            market: { requestCheck, resetAvailability, searchItems, catalogReport },
             debug: false,
             log: (s, o) => (!!game.dh.debug ? console.log(`${consolePrefix}${s}`, o) : undefined),
             warn: (s, o) => console.warn(`${consolePrefix}${s}`, o),
@@ -208,7 +209,10 @@ Enable Debug with: game.dh.debug = true
         registerExecutor();
         registerConditions();
         registerTransfers();
-        if (moduleOn('market')) registerAvailability();
+        if (moduleOn('market')) {
+            registerAvailability();
+            initCatalog();
+        }
         registerShocking();
         registerCriticalEffects();
         stampConditionIds().catch((e) => console.warn('Dark Heresy 2e | condition ids', e));

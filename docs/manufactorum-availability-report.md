@@ -104,6 +104,36 @@ Handelbare Typen: weapon, armour, ammunition, consumable, drug, tool, cybernetic
 | Nicht zuordenbar | 2 | 1.4 % |
 | **Gesamt** | **141** | |
 
+## Handels-Tags (automatische Zuordnung, nur kaufbare Gegenstände)
+
+Hausregel-Konvention; ein Item-Flag `flags.dark-heresy-2nd.market.tags` überschreibt die Automatik.
+
+- massProducedGoods: 85
+- tools: 43
+- technology: 32
+- augmentation: 27
+- highTechnology: 27
+- medicine: 14
+- consumables: 13
+- simpleTools: 13
+- electronics: 12
+- forbiddenTechnology: 9
+- clothing: 8
+- survival: 7
+- stationery: 5
+- religious: 5
+- food: 4
+- luxury: 3
+- diagnostics: 3
+- industrialEquipment: 3
+- scientificInstruments: 2
+- devotionalItems: 2
+- respiratoryProtection: 2
+- informationSystems: 1
+- dataSlates: 1
+
+Ohne jedes Tag: 143 von 375 (z. B. Armoured Bodyglove, Feudal World Plate, Heavy Leathers, Obsidian Plate, Carapace Chestplate, Carapace Gauntlets)
+
 ## Nicht zuordenbar (Erwerb gesperrt)
 
 - weapons: Improvised (Verfügbarkeit „“)

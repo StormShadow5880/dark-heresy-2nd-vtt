@@ -67,3 +67,11 @@ Rein und getestet (`test/market-availability-store.test.mjs`, 6 Tests): `rules/m
 Foundry (ungeprüft): `market/availability-service.mjs` – Welt-Setting `market-availability`, Anfrage eines Spielers per Socket, **nur der Executor-GM würfelt** (d100, Treffer bei Wurf ≤ Chance), `runOnce` mit Operations-ID gegen Doppelklick, Chatkarte ohne SL-Interna. Aufruf bis zur Oberfläche (Phase 7): `game.dh.market.requestCheck({ item, actor })`, SL: `game.dh.market.resetAvailability({ areaId, key })`.
 
 Grenzen: Item-Tags kommen aus `flags.dark-heresy-2nd.market.tags` bis der Katalog (Phase 6) klassifiziert; Exotisch wird nicht gewürfelt (nur SL); Lagermenge/Feilschen noch nicht angebunden.
+
+## Phase 6: Katalog (Stand)
+
+Rein und getestet (`test/market-catalog.test.mjs`, 5 Tests): `rules/market/catalog.mjs` – handelbare Typen, Eintrag aus Index-Daten (Preis, Marktstufe über die Konvertierung oder explizit, Qualitätsvariante, Probleme `no-price` / `no-availability` / `no-tags`), vorsichtige Tag-Automatik nach Typ und Name (Item-Flag `flags.dark-heresy-2nd.market.tags` hat Vorrang, auch eine leere Liste), Suche (Text, Kategorie, Unterkategorie, Tag, Stufe, Preis, nur Kaufbare, Schlüsselmenge, Sortierung, Seiten), Facetten, Problemliste.
+
+Foundry (ungeprüft): `market/catalog-service.mjs` – baut den Katalog aus dem Index der System-Kompendien (keine Dokumente geladen), Cache, Neuaufbau bei Änderungen an Kompendium-Items; enthält keine SL-Daten. Aufruf bis zur Oberfläche: `game.dh.market.searchItems(filter, options)`, `game.dh.market.catalogReport()`.
+
+Tag-Bericht in `docs/manufactorum-availability-report.md`: von 375 kaufbaren Gegenständen haben 143 kein Tag (v. a. Waffen und Rüstungen; sie werden über Kategorie / Unterkategorie / Item moduliert). Die Automatik ist eine Hausregel-Konvention und per Item-Flag überschreibbar; ein Pflege-Dialog für Tags fehlt noch.
