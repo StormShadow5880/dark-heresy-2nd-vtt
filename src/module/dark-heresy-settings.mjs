@@ -47,19 +47,12 @@ export class DarkHeresySettings {
             },
             onChange: () => game.actors?.forEach((a) => a.prepareData?.()),
         });
-        // Optional house rule: opposed melee test (Imperium Maledictum inspired). Only a GM can change a world setting. It acts on attacks that are made
-        // afterwards: an attack card keeps the mode it was created with.
+        // Retired: the opposed melee mode is gone, melee follows Dark Heresy 2E (Dodge and Parry use the Reaction). Kept registered so that a stored value does not break; not shown.
         game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.meleeRules, {
-            name: 'Melee Combat Rules',
-            hint: 'Dark Heresy 2E: the evasion rules of the rulebook. Dark Maledictum – Opposed Melee: a successful melee attack is answered with Parry or Dodge (no Reaction used) and compared with it; a winning defence prevents one hit per degree of success. Ranged and psychic attacks are not changed.',
             scope: 'world',
-            config: true,
+            config: false,
             default: 'dh2',
             type: String,
-            choices: {
-                dh2: 'Dark Heresy 2E',
-                opposed: 'Dark Maledictum – Opposed Melee',
-            },
         });
         game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.rulebookMacro, {
             scope: 'world',

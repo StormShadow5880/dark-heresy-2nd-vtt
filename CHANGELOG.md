@@ -6,6 +6,7 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ## [1.9.0] – Unreleased
 
+- **Opposed melee retired**: melee is always played by the Dark Heresy 2E rules. Dodge and Parry against a melee attack use the Reaction like every other evasion (before, the old *Opposed Melee* world setting made them free, so the test ran although no Reaction was left). The setting is hidden, a stored value is ignored.
 - **Movement**: with *Movement takes actions* a token can only be moved on its turn (GM excepted); the ruler is blue up to the half distance (the rest of an already paid Half Action included), yellow up to the full distance, red beyond what the actions left allow; a movement ending in red is refused and the token stays. See `docs/movement.md`.
 - **Gear list: weapon qualities in the row** – active qualities (Tearing, Reliable, Blast (4) …) sit as small chips in the empty middle of the weapon row; hovering one shows a line of flavour text (`rules/special-fluff.mjs`, one line per quality of the compendium).
 - **Solar panel simplified**: the Gear tab shows only the balance and an account button; bookings (earn, spend, buy, give) and the recent log are in the account dialog.
