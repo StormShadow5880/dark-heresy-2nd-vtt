@@ -1,3 +1,5 @@
+> **Retired.** The opposed melee mode is no longer played: melee follows Dark Heresy 2E, Dodge and Parry use the Reaction of the round (`melee-mode.mjs` always returns `dh2`, the world setting is hidden, a stored `opposed` value is ignored). The text below is kept as history; the code of the mode is not reached any more.
+
 # Optional melee rules: Dark Maledictum – Opposed Melee
 
 **A house rule of Dark Maledictum, inspired by the opposed melee test of Imperium Maledictum. It is not a takeover of the IM combat system:** DH2 values, dice, weapons and damage stay.

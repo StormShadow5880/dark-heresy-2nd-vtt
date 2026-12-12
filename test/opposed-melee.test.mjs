@@ -31,9 +31,9 @@ test('Take the Hit: no defence, the attack stands in both modes', () => {
     }
 });
 
-test('no Reaction is used by Parry / Dodge against a melee attack in the optional mode; DH2 and other answers are unchanged', () => {
-    assert.equal(cr.usesReaction({ mode: 'opposed', choice: 'parry' }), false);
-    assert.equal(cr.usesReaction({ mode: 'opposed', choice: 'dodge' }), false);
+test('Parry / Dodge use the Reaction in every mode (the opposed mode is retired); Take the Hit does not', () => {
+    assert.equal(cr.usesReaction({ mode: 'opposed', choice: 'parry' }), true); // the opposed mode is retired: a defence always uses the Reaction
+    assert.equal(cr.usesReaction({ mode: 'opposed', choice: 'dodge' }), true);
     assert.equal(cr.usesReaction({ mode: 'dh2', choice: 'parry' }), true);
     assert.equal(cr.usesReaction({ mode: 'dh2', choice: 'dodge' }), true);
     assert.equal(cr.usesReaction({ mode: 'dh2', choice: 'none' }), false);

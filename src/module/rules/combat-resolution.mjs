@@ -250,8 +250,8 @@ export function freshChoice(target, entry, choice, weaponId, { forfeited = false
     return defenceChoices(target, { melee: true, attackerArmed: !!entry.attackerArmed, opposed, evasionPenalty: entry.evasionPenalty ?? 0, unavoidable: false }).find(wanted) ?? null;
 }
 
-/** Does this answer use a Reaction? Parry and Dodge do, except against a melee attack in the optional melee mode (free defence). */
-export const usesReaction = ({ mode, choice }) => (choice === 'dodge' || choice === 'parry') && mode !== 'opposed';
+/** Does this answer use a Reaction? Parry and Dodge do (the opposed melee mode, where a defence was free, is retired). */
+export const usesReaction = ({ choice }) => choice === 'dodge' || choice === 'parry';
 
 /**
  * What an answer of the target does to the hits of one row (the one place where the DH2 evasion and the optional opposed melee are told apart).
