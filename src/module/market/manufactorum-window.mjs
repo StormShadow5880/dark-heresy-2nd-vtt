@@ -1,0 +1,152 @@
+/**
+ * Manufactorum: the shop window. Header (place, trade status, character) / body in three columns 19 % filters, 53 % goods, 28 % detail / footer (Solar).
+ * Phase 7 shows the market and asks for the availability check; the cart and the purchase follow in phase 8.
+ * A player's client has no GM modifiers: rows without a stored result show "unchecked" (see rules/market/row-view.mjs).
+ */
+import { SYSTEM_ID } from '../system-id.mjs';
+import { tr } from '../i18n.mjs';
+import { marketOn, currentLocation, marketState, onMarketChanged } from './location-store.mjs';
+import { AVAILABILITY, requestCheck, storedAvailability } from './availability-service.mjs';
+import { catalog } from './catalog-service.mjs';
+import { facets, searchCatalog } from '../rules/market/catalog.mjs';
+import { tradeStatus, marketAreaOf } from '../rules/market/location.mjs';
+import { byIdOf } from '../rules/market/location-model.mjs';
+import { resolveModifier } from '../rules/market/modifiers.mjs';
+import { rowView } from '../rules/market/row-view.mjs';
+import { typeLabel, profileLabel } from './location-window.mjs';
+
+const { ApplicationV2 } = foundry.applications.api;
+const T = (k, d) => tr(`DH2.Market.${k}`, d);
+const esc = (s) => foundry.utils.escapeHTML(String(s ?? ''));
+const TIERS = ['widespread', 'scarce', 'rare', 'exotic'];
+const STATUS_TEXT = (s) => T(`RowStatus.${s}`);
+const num = (n) => new Intl.NumberFormat(game.i18n?.lang || 'en').format(n);
+
+const CSS = `<style>
+.dh-mf{display:grid;grid-template-rows:auto 1fr auto;height:100%;min-width:900px;min-height:550px;background:#1B1B1B;color:#E5E1D8;font-size:13px}
+.dh-mf header,.dh-mf footer{background:#242424;border:1px solid #625F59;padding:6px 10px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.dh-mf header b{color:#C4A962}.dh-mf small{color:#AAA69E}
+.dh-mf .cols{display:grid;grid-template-columns:19% 53% 28%;min-height:0}
+.dh-mf .cols>*{border:1px solid #625F59;background:#242424;margin:4px;padding:8px;overflow:auto;min-height:0}
+.dh-mf label{display:block;margin:6px 0 2px;color:#AAA69E;font-size:.85em}
+.dh-mf input,.dh-mf select{width:100%;background:#1B1B1B;color:#E5E1D8;border:1px solid #625F59}
+.dh-mf .item{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:5px;border:1px solid transparent;border-bottom-color:#625F59;cursor:pointer}
+.dh-mf .item.is-sel{border-color:#C4A962}
+.dh-mf .chip{border:1px solid #625F59;padding:0 6px;border-radius:8px;font-size:.8em;color:#AAA69E;white-space:nowrap}
+.dh-mf .chip.good{border-color:#C4A962;color:#C4A962}.dh-mf .chip.bad{color:#b46a5a;border-color:#b46a5a}
+.dh-mf button{background:#242424;color:#E5E1D8;border:1px solid #625F59;cursor:pointer}
+.dh-mf button.gold{border-color:#C4A962;color:#C4A962}.dh-mf button:disabled{opacity:.5;cursor:not-allowed}
+.dh-mf .pager{display:flex;gap:8px;justify-content:center;margin-top:6px}
+.dh-mf h3{color:#C4A962;margin:0 0 6px;border:0}
+</style>`;
+
+export class ManufactoriumWindow extends ApplicationV2 {
+    static DEFAULT_OPTIONS = { id: 'dh-manufactorum', classes: ['dh-ui', 'dh-dialog'], position: { width: 1100, height: 680 }, window: { title: 'DH2.Market.Title', icon: 'fa-solid fa-store', resizable: true } };
+    #filter = { text: '', category: '', tag: '', tier: '', maxPrice: null, buyableOnly: true };
+    #sort = 'name';
+    #page = 1;
+    #sel = null;
+    #actorId = null;
+    #hooked = false;
+
+    static open() {
+        if (!marketOn()) return ui.notifications.warn(T('ModuleOff'));
+        const w = foundry.applications.instances.get(ManufactoriumWindow.DEFAULT_OPTIONS.id) ?? new ManufactoriumWindow();
+        return w.render({ force: true });
+    }
+
+    /** The characters this user may shop with */
+    #actors() {
+        return game.actors.filter((a) => a.type === 'acolyte' && (game.user.isGM || a.testUserPermission(game.user, 'OWNER')));
+    }
+    #actor() {
+        const list = this.#actors();
+        return list.find((a) => a.id === this.#actorId) ?? game.user.character ?? list[0] ?? null;
+    }
+
+    async _renderHTML() {
+        const gm = game.user.isGM;
+        const state = marketState();
+        const loc = currentLocation();
+        const byId = byIdOf(state);
+        const trade = tradeStatus(loc, byId);
+        const actor = this.#actor();
+        this.#actorId = actor?.id ?? null;
+        const all = await catalog();
+        const found = searchCatalog(all, this.#filter, { sort: this.#sort, page: this.#page });
+        this.#page = found.page;
+        const fac = facets(all);
+        const stored = storedAvailability();
+        const ctx = (e) => ({
+            trade, stored, areaId: marketAreaOf(loc), visitId: state.visit.visitId, now: game.time.worldTime, routesOpen: loc?.routesOpen !== false, buyFactor: loc?.buyFactor ?? 100, hidden: !gm,
+            modifier: gm && loc ? resolveModifier(loc.modifiers, { uuid: e.key, category: e.category, subcategory: e.subcategory, tags: e.tags }, { id: actor?.id, authorizations: loc.authorizations ?? [] }).modifier : null,
+        });
+        const rows = found.rows.map((e) => ({ e, v: rowView(e, ctx(e)) }));
+        const selEntry = all.find((e) => e.key === this.#sel) ?? null;
+        const sel = selEntry ? { e: selEntry, v: rowView(selEntry, ctx(selEntry)) } : null;
+        const chipClass = (s) => (['found', 'always'].includes(s) ? 'good' : ['unavailable', 'outOfStock', 'missingData'].includes(s) ? 'bad' : '');
+
+        const header = `<header><div><b>${esc(loc ? [loc.worldName, loc.name !== loc.worldName ? loc.name : ''].filter(Boolean).join(', ') : T('None'))}</b> <small>${esc(loc ? typeLabel(loc.worldType) : '')}</small></div>
+            <div>${trade.ok ? `<span class="chip good">${esc(T('TradeOn'))}${gm ? ` · ${esc(profileLabel(trade.profile))}` : ''}</span>` : `<span class="chip bad">${esc(T(`Reason.${trade.reason}`))}</span>`}</div>
+            <div><label style="display:inline">${esc(T('Character'))}</label> <select data-actor style="width:auto">${this.#actors().map((a) => `<option value="${a.id}" ${a.id === actor?.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div></header>`;
+
+        const filters = `<aside>
+            <h3>${esc(T('Filter'))}</h3>
+            <label>${esc(T('Search'))}</label><input data-f="text" value="${esc(this.#filter.text)}">
+            <label>${esc(T('CategoryLabel'))}</label><select data-f="category"><option value="">${esc(T('All'))}</option>${fac.categories.map((c) => `<option value="${c}" ${c === this.#filter.category ? 'selected' : ''}>${esc(T(`Category.${c}`))}</option>`).join('')}</select>
+            <label>${esc(T('TagLabel'))}</label><select data-f="tag"><option value="">${esc(T('All'))}</option>${fac.tags.map((c) => `<option value="${c}" ${c === this.#filter.tag ? 'selected' : ''}>${esc(T(`Tag.${c}`))}</option>`).join('')}</select>
+            ${gm ? `<label>${esc(T('TierLabel'))}</label><select data-f="tier"><option value="">${esc(T('All'))}</option>${TIERS.map((c) => `<option value="${c}" ${c === this.#filter.tier ? 'selected' : ''}>${esc(T(`Tier.${c}`))}</option>`).join('')}</select>` : ''}
+            <label>${esc(T('MaxPrice'))}</label><input type="number" min="0" data-f="maxPrice" value="${this.#filter.maxPrice ?? ''}">
+            <label>${esc(T('SortLabel'))}</label><select data-sort>${['name', 'price', 'priceDesc'].map((s) => `<option value="${s}" ${s === this.#sort ? 'selected' : ''}>${esc(T(`Sort.${s}`))}</option>`).join('')}</select>
+            <label><input type="checkbox" data-f="buyableOnly" style="width:auto" ${this.#filter.buyableOnly ? 'checked' : ''}> ${esc(T('BuyableOnly'))}</label></aside>`;
+
+        const list = `<main>${rows.length ? rows.map(({ e, v }) => `<div class="item ${e.key === this.#sel ? 'is-sel' : ''}" data-item="${esc(e.key)}">
+              <span>${esc(e.name)} <small>${esc(e.craftsmanship !== 'Common' ? e.craftsmanship : '')}</small><br><small>${esc(e.tags.slice(0, 3).map((t) => T(`Tag.${t}`)).join(' · '))}</small></span>
+              <span style="text-align:right">${v.price != null ? `${num(v.price)} ${esc(T('Solar'))}` : '–'}<br><span class="chip ${chipClass(v.status)}">${esc(STATUS_TEXT(v.status))}</span></span></div>`).join('') : `<small>${esc(T('NoResults'))}</small>`}
+            <div class="pager"><button data-page="-1" ${found.page <= 1 ? 'disabled' : ''}>‹</button><span>${found.page} / ${found.pages} <small>(${found.total})</small></span><button data-page="1" ${found.page >= found.pages ? 'disabled' : ''}>›</button></div></main>`;
+
+        let detail = `<section><small>${esc(T('ChooseItem'))}</small></section>`;
+        if (sel) {
+            const { e, v } = sel;
+            const canCheck = trade.ok && ['unchecked', 'retryPossible'].includes(v.status);
+            detail = `<section><h3>${esc(e.name)}</h3>
+              <p>${esc(T(`Category.${e.category}`))}${e.subcategory ? ` · ${esc(e.subcategory)}` : ''}</p>
+              <p>${esc(T('ListPrice'))}: ${num(e.price)} ${esc(T('Solar'))}<br>${esc(T('PriceHere'))}: <b>${v.price != null ? num(v.price) : '–'}</b> ${esc(T('Solar'))}</p>
+              <p>${esc(T('Craftsmanship'))}: ${esc(e.craftsmanship)}<br>${esc(T('Availability'))}: ${esc(e.availability || '–')}${gm && v.chance != null ? `<br>${esc(T('Chance'))}: ${v.chance}% (${esc(T(`Tier.${v.tier}`))})` : ''}</p>
+              <p><span class="chip ${chipClass(v.status)}">${esc(STATUS_TEXT(v.status))}</span>${v.retry && !v.retry.allowed && v.retry.remaining ? ` <small>${esc(T('RetryIn', remaining(v.retry.remaining)))}</small>` : ''}</p>
+              ${e.tags.length ? `<p><small>${esc(e.tags.map((t) => T(`Tag.${t}`)).join(' · '))}</small></p>` : ''}
+              <div><button class="gold" data-check ${canCheck ? '' : 'disabled'}>${esc(T('CheckAvailability'))}</button></div></section>`;
+        }
+        const footer = `<footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span><small>${esc(T('Phase7Hint'))}</small></footer>`;
+        return `${CSS}<div class="dh-mf">${header}<div class="cols">${filters}${list}${detail}</div>${footer}</div>`;
+    }
+
+    _replaceHTML(html, content) {
+        content.innerHTML = html;
+        const q = (s) => content.querySelectorAll(s);
+        q('[data-f]').forEach((el) => el.addEventListener('change', () => {
+            const k = el.dataset.f;
+            this.#filter[k] = el.type === 'checkbox' ? el.checked : k === 'maxPrice' ? (el.value === '' ? null : Number(el.value)) : el.value;
+            this.#page = 1;
+            this.render();
+        }));
+        q('[data-sort]').forEach((el) => el.addEventListener('change', () => { this.#sort = el.value; this.render(); }));
+        q('[data-actor]').forEach((el) => el.addEventListener('change', () => { this.#actorId = el.value; this.render(); }));
+        q('[data-item]').forEach((el) => el.addEventListener('click', () => { this.#sel = el.dataset.item; this.render(); }));
+        q('[data-page]').forEach((el) => el.addEventListener('click', () => { this.#page += Number(el.dataset.page); this.render(); }));
+        q('[data-check]').forEach((el) => el.addEventListener('click', () => { el.disabled = true; requestCheck({ item: { uuid: this.#sel }, actor: this.#actor() }); }));
+    }
+
+    _onRender() {
+        if (this.#hooked) return;
+        this.#hooked = true;
+        const again = () => this.rendered && this.render();
+        onMarketChanged(again);
+        Hooks.on('updateSetting', (s) => s.key === `${SYSTEM_ID}.${AVAILABILITY}` && again());
+    }
+}
+
+const remaining = (s) => {
+    const total = Math.max(0, Math.ceil(s / 60));
+    return { days: Math.floor(total / 1440), hours: Math.floor((total % 1440) / 60), minutes: total % 60 };
+};

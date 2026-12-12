@@ -93,6 +93,7 @@ export class HooksManager {
         Hooks.on('renderCombatTracker', (app, html) => decorateTracker(html instanceof HTMLElement ? html : html?.[0] ?? document));
         Hooks.on('getSceneControlButtons', HooksManager.gmTools);
         Hooks.on('getSceneControlButtons', HooksManager.clockTool);
+        Hooks.on('getSceneControlButtons', HooksManager.marketTool);
         Hooks.on('preUpdateActor', HooksManager.preUpdateActor);
         // the unconscious time of fatigue runs on the world clock
         Hooks.on('updateWorldTime', () => processTimers().catch((e) => console.error('Dark Heresy | fatigue timers', e)));
@@ -119,7 +120,7 @@ Enable Debug with: game.dh.debug = true
         const consolePrefix = 'Dark Heresy | ';
         game.dh = {
             /** Manufactorum: game.dh.market.requestCheck({ item, actor }) rolls the availability of an item at the active market */
-            market: { requestCheck, resetAvailability, searchItems, catalogReport },
+            market: { open: async () => (await import('./market/manufactorum-window.mjs')).ManufactoriumWindow.open(), requestCheck, resetAvailability, searchItems, catalogReport },
             debug: false,
             log: (s, o) => (!!game.dh.debug ? console.log(`${consolePrefix}${s}`, o) : undefined),
             warn: (s, o) => console.warn(`${consolePrefix}${s}`, o),
@@ -279,6 +280,13 @@ Enable Debug with: game.dh.debug = true
             button: true,
             onChange: async () => (await import('./ui/world-clock.mjs')).toggleClock(),
         };
+    }
+
+    /** The Manufactorum button in the scene controls (token tools, everybody) */
+    static marketTool(controls) {
+        const tools = controls.tokens?.tools;
+        if (!tools || !moduleOn('market')) return;
+        tools.dhMarket = { name: 'dhMarket', title: 'Manufactorum', icon: 'fa-solid fa-store', order: Object.keys(tools).length, visible: true, button: true, onChange: async () => (await import('./market/manufactorum-window.mjs')).ManufactoriumWindow.open() };
     }
 
     /** GM tools in the scene controls (token tools, left side): Patrons, Factions, 24 h rest. Not shown to players. */

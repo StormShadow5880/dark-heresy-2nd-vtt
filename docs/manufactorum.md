@@ -75,3 +75,11 @@ Rein und getestet (`test/market-catalog.test.mjs`, 5 Tests): `rules/market/catal
 Foundry (ungeprüft): `market/catalog-service.mjs` – baut den Katalog aus dem Index der System-Kompendien (keine Dokumente geladen), Cache, Neuaufbau bei Änderungen an Kompendium-Items; enthält keine SL-Daten. Aufruf bis zur Oberfläche: `game.dh.market.searchItems(filter, options)`, `game.dh.market.catalogReport()`.
 
 Tag-Bericht in `docs/manufactorum-availability-report.md`: von 375 kaufbaren Gegenständen haben 143 kein Tag (v. a. Waffen und Rüstungen; sie werden über Kategorie / Unterkategorie / Item moduliert). Die Automatik ist eine Hausregel-Konvention und per Item-Flag überschreibbar; ein Pflege-Dialog für Tags fehlt noch.
+
+## Phase 7: Manufactorum-Fenster (Stand)
+
+Rein und getestet (`test/market-row-view.test.mjs`, 4 Tests): `rules/market/row-view.mjs` – Status, Marktstufe, Chance und Preis (Qualität, Standortfaktor, aufgerundet) einer Katalogzeile. Ein Spieler-Client kennt die SL-Modifikatoren nicht: Zeilen ohne gespeichertes Ergebnis zeigen dort „Ungeprüft“, auch wenn die SL „immer verfügbar“ / „exotisch“ / „gesperrt“ sähe (erst die Probe deckt das auf).
+
+Foundry (ungeprüft): `market/manufactorum-window.mjs` – ApplicationV2 1100 × 680 (Minimum 900 × 550 per CSS), Kopf (Ort, Handelsstatus, Charakterwahl) / Spalten 19 % Filter · 53 % Waren · 28 % Detail / Fuß (Solar). Filter: Text, Kategorie, Tag, Stufe (nur SL), Höchstpreis, Sortierung, nur Kaufbare; Seiten. Detail mit Listen- und Ortspreis und Knopf „Verfügbarkeit prüfen“ (Phase 5). Das Fenster folgt Standort- und Verfügbarkeitsänderungen. Aufruf: Szenensteuerung (Token-Werkzeuge, Knopf Laden-Symbol) oder `game.dh.market.open()`.
+
+Grenzen: Warenkorb und Kauf (Phase 8), Verkauf (Phase 9) fehlen; Design nur per Inline-Style in den vorgegebenen Farben, nicht im Browser geprüft; die Spieler-Statusanzeige ist bewusst zurückhaltend (s. o.).
