@@ -13,6 +13,9 @@ import { tradeStatus, marketAreaOf } from '../rules/market/location.mjs';
 import { byIdOf } from '../rules/market/location-model.mjs';
 import { resolveModifier } from '../rules/market/modifiers.mjs';
 import { rowView } from '../rules/market/row-view.mjs';
+import { addLine, cartCount, emptyCart, removeLine, setQty } from '../rules/market/cart.mjs';
+import { requestOrder } from './order-service.mjs';
+import { canBuyStatus } from '../rules/market/availability.mjs';
 import { typeLabel, profileLabel } from './location-window.mjs';
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -48,6 +51,9 @@ export class ManufactoriumWindow extends ApplicationV2 {
     #sel = null;
     #actorId = null;
     #hooked = false;
+    #cart = emptyCart();
+    #all = null;
+    #orderId = null;
 
     static open() {
         if (!marketOn()) return ui.notifications.warn(T('ModuleOff'));
@@ -73,6 +79,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
         const actor = this.#actor();
         this.#actorId = actor?.id ?? null;
         const all = await catalog();
+        this.#all = all;
         const found = searchCatalog(all, this.#filter, { sort: this.#sort, page: this.#page });
         this.#page = found.page;
         const fac = facets(all);
@@ -115,10 +122,22 @@ export class ManufactoriumWindow extends ApplicationV2 {
               <p>${esc(T('Craftsmanship'))}: ${esc(e.craftsmanship)}<br>${esc(T('Availability'))}: ${esc(e.availability || '–')}${gm && v.chance != null ? `<br>${esc(T('Chance'))}: ${v.chance}% (${esc(T(`Tier.${v.tier}`))})` : ''}</p>
               <p><span class="chip ${chipClass(v.status)}">${esc(STATUS_TEXT(v.status))}</span>${v.retry && !v.retry.allowed && v.retry.remaining ? ` <small>${esc(T('RetryIn', remaining(v.retry.remaining)))}</small>` : ''}</p>
               ${e.tags.length ? `<p><small>${esc(e.tags.map((t) => T(`Tag.${t}`)).join(' · '))}</small></p>` : ''}
-              <div><button class="gold" data-check ${canCheck ? '' : 'disabled'}>${esc(T('CheckAvailability'))}</button></div></section>`;
+              <div><button class="gold" data-check ${canCheck ? '' : 'disabled'}>${esc(T('CheckAvailability'))}</button></div>
+              <div style="display:flex;gap:6px;margin-top:6px"><input type="number" min="1" value="1" data-qty style="width:60px" aria-label="${esc(T('Quantity'))}"><button data-add ${trade.ok && loc?.buyEnabled !== false && canBuyStatus(v.status) ? '' : 'disabled'}>${esc(T('AddToCart'))}</button></div></section>`;
         }
-        const footer = `<footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span><small>${esc(T('Phase7Hint'))}</small></footer>`;
-        return `${CSS}<div class="dh-mf">${header}<div class="cols">${filters}${list}${detail}</div>${footer}</div>`;
+        const cartRows = this.#cart.lines.map((l) => {
+            const e = all.find((x) => x.key === l.key);
+            const v = e ? rowView(e, ctx(e)) : null;
+            return { l, e, v, sum: v?.price != null ? v.price * l.qty : null, ok: !!v && canBuyStatus(v.status) && v.price != null };
+        });
+        const cartTotal = cartRows.reduce((n, r) => n + (r.sum ?? 0), 0);
+        const buyable = cartRows.length > 0 && cartRows.every((r) => r.ok) && trade.ok && loc?.buyEnabled !== false && cartTotal <= (actor?.system?.solar ?? 0);
+        const cartHtml = `<section style="border-top:1px solid #625F59;margin-top:8px;padding-top:6px"><h3>${esc(T('Cart'))} <small>(${cartCount(this.#cart)})</small></h3>
+            ${cartRows.length ? cartRows.map((r) => `<div style="display:flex;gap:4px;align-items:center;margin-bottom:3px"><span style="flex:1">${esc(r.l.name)}${r.ok ? '' : ` <span class="chip bad">${esc(T('RowStatus.unchecked'))}</span>`}</span><input type="number" min="1" value="${r.l.qty}" data-cartqty="${esc(r.l.key)}|${esc(r.l.variant)}" style="width:52px"><span>${r.sum != null ? num(r.sum) : '–'}</span><button data-remove="${esc(r.l.key)}|${esc(r.l.variant)}" title="${esc(T('Remove'))}">×</button></div>`).join('') : `<small>${esc(T('CartEmpty'))}</small>`}
+            <p>${esc(T('Total'))}: <b>${num(cartTotal)}</b> ${esc(T('Solar'))}</p>
+            <button class="gold" data-buy ${buyable ? '' : 'disabled'}>${esc(T('Buy'))}</button></section>`;
+        const footer = `<footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span><small>${esc(T('Phase8Hint'))}</small></footer>`;
+        return `${CSS}<div class="dh-mf">${header}<div class="cols">${filters}${list}<div style="padding:0;border:0;margin:0;overflow:auto">${detail}${cartHtml}</div></div>${footer}</div>`;
     }
 
     _replaceHTML(html, content) {
@@ -134,6 +153,25 @@ export class ManufactoriumWindow extends ApplicationV2 {
         q('[data-actor]').forEach((el) => el.addEventListener('change', () => { this.#actorId = el.value; this.render(); }));
         q('[data-item]').forEach((el) => el.addEventListener('click', () => { this.#sel = el.dataset.item; this.render(); }));
         q('[data-page]').forEach((el) => el.addEventListener('click', () => { this.#page += Number(el.dataset.page); this.render(); }));
+        q('[data-add]').forEach((el) => el.addEventListener('click', () => {
+            const e = this.#all?.find((x) => x.key === this.#sel);
+            const qty = Math.trunc(Number(content.querySelector('[data-qty]')?.value));
+            if (e) this.#cart = addLine(this.#cart, { key: e.key, variant: e.variant, name: e.name, qty });
+            this.render();
+        }));
+        q('[data-cartqty]').forEach((el) => el.addEventListener('change', () => { const [k, v] = el.dataset.cartqty.split('|'); this.#cart = setQty(this.#cart, k, v, Math.trunc(Number(el.value))); this.render(); }));
+        q('[data-remove]').forEach((el) => el.addEventListener('click', () => { const [k, v] = el.dataset.remove.split('|'); this.#cart = removeLine(this.#cart, k, v); this.render(); }));
+        q('[data-buy]').forEach((el) => el.addEventListener('click', () => {
+            const actor = this.#actor();
+            if (!actor || !this.#cart.lines.length) return;
+            el.disabled = true;
+            this.#orderId ??= foundry.utils.randomID(16);
+            const id = this.#orderId;
+            this.#orderId = null;
+            const lines = this.#cart.lines.map((l) => ({ key: l.key, name: l.name, qty: l.qty }));
+            this.#cart = emptyCart();
+            requestOrder({ actor, lines, orderId: id });
+        }));
         q('[data-check]').forEach((el) => el.addEventListener('click', () => { el.disabled = true; requestCheck({ item: { uuid: this.#sel }, actor: this.#actor() }); }));
     }
 
@@ -142,6 +180,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
         this.#hooked = true;
         const again = () => this.rendered && this.render();
         onMarketChanged(again);
+        Hooks.on('updateActor', (a) => a.id === this.#actorId && again());
         Hooks.on('updateSetting', (s) => s.key === `${SYSTEM_ID}.${AVAILABILITY}` && again());
     }
 }

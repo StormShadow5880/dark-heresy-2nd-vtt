@@ -721,7 +721,27 @@
       "TierLabel": "Availability tier",
       "SortLabel": "Sort",
       "CategoryLabel": "Category",
-      "TagLabel": "Tag"
+      "TagLabel": "Tag",
+      "OrderTitle": "{who} buys",
+      "OrderLine": "{qty} × {item} @ {unit} = {sum} Solar",
+      "OrderTotal": "Total: {total} Solar",
+      "OrderRefused": {
+        "empty": "The cart is empty.",
+        "too-many": "Too many lines.",
+        "qty": "Invalid quantity: {item}",
+        "status": "Not available to buy right now: {item}",
+        "price": "No valid price: {item}",
+        "total": "The sum is too large.",
+        "funds": "Not enough Solar: {total} needed, {balance} available."
+      },
+      "Cart": "Cart",
+      "AddToCart": "Add to cart",
+      "Buy": "Buy",
+      "Total": "Total",
+      "CartEmpty": "The cart is empty.",
+      "Remove": "Remove",
+      "Quantity": "Quantity",
+      "Phase8Hint": "Selling follows."
     }
   }
 }

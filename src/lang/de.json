@@ -721,7 +721,27 @@
       "TierLabel": "Marktstufe",
       "SortLabel": "Sortierung",
       "CategoryLabel": "Kategorie",
-      "TagLabel": "Tag"
+      "TagLabel": "Tag",
+      "OrderTitle": "{who} kauft ein",
+      "OrderLine": "{qty} × {item} zu {unit} = {sum} Solar",
+      "OrderTotal": "Summe: {total} Solar",
+      "OrderRefused": {
+        "empty": "Der Warenkorb ist leer.",
+        "too-many": "Zu viele Positionen.",
+        "qty": "Ungültige Menge: {item}",
+        "status": "Gerade nicht kaufbar: {item}",
+        "price": "Kein gültiger Preis: {item}",
+        "total": "Die Summe ist zu groß.",
+        "funds": "Nicht genug Solar: {total} nötig, {balance} vorhanden."
+      },
+      "Cart": "Warenkorb",
+      "AddToCart": "In den Warenkorb",
+      "Buy": "Kaufen",
+      "Total": "Summe",
+      "CartEmpty": "Der Warenkorb ist leer.",
+      "Remove": "Entfernen",
+      "Quantity": "Menge",
+      "Phase8Hint": "Verkauf folgt."
     }
   }
 }

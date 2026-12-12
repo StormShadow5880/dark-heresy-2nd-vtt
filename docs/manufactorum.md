@@ -83,3 +83,11 @@ Rein und getestet (`test/market-row-view.test.mjs`, 4 Tests): `rules/market/row-
 Foundry (ungeprüft): `market/manufactorum-window.mjs` – ApplicationV2 1100 × 680 (Minimum 900 × 550 per CSS), Kopf (Ort, Handelsstatus, Charakterwahl) / Spalten 19 % Filter · 53 % Waren · 28 % Detail / Fuß (Solar). Filter: Text, Kategorie, Tag, Stufe (nur SL), Höchstpreis, Sortierung, nur Kaufbare; Seiten. Detail mit Listen- und Ortspreis und Knopf „Verfügbarkeit prüfen“ (Phase 5). Das Fenster folgt Standort- und Verfügbarkeitsänderungen. Aufruf: Szenensteuerung (Token-Werkzeuge, Knopf Laden-Symbol) oder `game.dh.market.open()`.
 
 Grenzen: Warenkorb und Kauf (Phase 8), Verkauf (Phase 9) fehlen; Design nur per Inline-Style in den vorgegebenen Farben, nicht im Browser geprüft; die Spieler-Statusanzeige ist bewusst zurückhaltend (s. o.).
+
+## Phase 8: Warenkorb und Kauf (Stand)
+
+Rein und getestet (`test/market-cart.test.mjs`, 6 Tests): `rules/market/cart.mjs` (Warenkorb: zusammenführen, Menge, entfernen, Grenzen; `planOrder`: ganz oder gar nicht – jede Position muss jetzt kaufbar sein (Status gefunden / immer), gültigen Preis und Menge haben, Summe ≤ Guthaben) und `actions/market-order-flow.mjs` (eine Solar-Buchung für die ganze Bestellung mit `book`/`unbook` des bestehenden Solar-Kontos, alle Gegenstände in **einer** Operation, bei Fehler wird Solar zurückgebucht; gleiche Bestellnummer bucht nie zweimal, auch nicht parallel).
+
+Foundry (ungeprüft): `market/order-service.mjs` – der Client schickt nur Schlüssel und Mengen; der Executor-GM lädt die Gegenstände aus den System-Kompendien, entscheidet Status und Preis **neu** (mit den SL-Modifikatoren, Kaufpreis-Faktor, Kauf erlaubt?), prüft, dass der Benutzer den Charakter besitzt, und bucht über `runOnce` mit der Bestellnummer. Gegenstände werden wie beim bestehenden Kauf (`itemsForLine`, `cloneItemData`) angelegt. Im Fenster: „In den Warenkorb“ (Menge), Warenkorb unter dem Detail mit Menge/Entfernen/Summe, „Kaufen“ nur bei kaufbarem Warenkorb und genug Solar.
+
+Grenzen: Feilschen und Lagermenge sind nicht angebunden; Freigaben/Berechtigungen der SL (Phase 10) fehlen, solche Gegenstände sind nicht kaufbar; ein Kauf ohne Verfügbarkeitsprobe ist nicht möglich (Status „Ungeprüft“); kein Rückgängig (Phase 11).
