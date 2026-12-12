@@ -804,7 +804,10 @@
         "failed": "Das Rückgängigmachen ist fehlgeschlagen; nichts wurde geändert.",
         "duplicate": "Schon rückgängig gemacht.",
         "funds2": ""
-      }
+      },
+      "TooManyRequests": "Zu viele Anfragen. Bitte einen Moment warten.",
+      "MarketChanged": "Der Markt hat sich inzwischen geändert (die SL hat die Gruppe weitergezogen). Nichts wurde gebucht.",
+      "RevConflict": "Eine andere SL hat die Standorte gleichzeitig geändert. Bitte neu laden und erneut versuchen."
     }
   }
 }

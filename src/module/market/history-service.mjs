@@ -6,7 +6,8 @@
  */
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
-import { hasGM, isExecutor, runOnce, sendRequest } from '../actions/gm-executor.mjs';
+import { intake } from './intake.mjs';
+import { hasGM, isExecutor, sendRequest } from '../actions/gm-executor.mjs';
 import { accountOf } from '../actions/transfers-view.mjs';
 import { book, unbook } from '../rules/solar.mjs';
 import { quantityOf } from '../rules/item-transfer.mjs';
@@ -98,9 +99,7 @@ async function runUndo({ entryId, userId }) {
     await chat([T('UndoDone', { who: entry.actorName, total: entry.total })]);
 }
 
-let queue = Promise.resolve();
-const enqueue = (fn) => (queue = queue.then(fn).catch((e) => console.error('Dark Heresy 2e | market undo', e)));
-const shared = (data) => enqueue(() => runOnce({ id: data.opId, kind: data.type, label: data.type }, () => runUndo(data)));
+const shared = (raw) => intake(raw, runUndo, { needsStamp: false });
 
 /** GM only; an entry is undone once (the entry is marked, and the booking id `undo:<entry>` keeps the account from booking twice) */
 export function requestUndo(entryId) {

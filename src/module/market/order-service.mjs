@@ -4,7 +4,8 @@
  */
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
-import { hasGM, isExecutor, runOnce, sendRequest } from '../actions/gm-executor.mjs';
+import { intake, marketStamp } from './intake.mjs';
+import { hasGM, isExecutor, sendRequest } from '../actions/gm-executor.mjs';
 import { orderFlow } from '../actions/market-order-flow.mjs';
 import { accountOf } from '../actions/transfers-view.mjs';
 import { cloneItemData } from '../rules/item-copy.mjs';
@@ -93,14 +94,12 @@ async function runOrder({ actorId, userId, orderId, lines }) {
     return result;
 }
 
-let queue = Promise.resolve();
-const enqueue = (fn) => (queue = queue.then(fn).catch((e) => console.error('Dark Heresy 2e | market order', e)));
-const shared = (data) => enqueue(() => runOnce({ id: data.opId, kind: data.type, label: data.type }, () => runOrder(data)));
+const shared = (raw) => intake(raw, runOrder);
 
 /** `lines`: [{ key, qty }]; `orderId` is made when the button is pressed (a double click orders once) */
 export function requestOrder({ actor, lines, orderId = foundry.utils.randomID(16) }) {
     if (!marketOn()) return;
-    const data = { type: 'market-order', actorId: actor.id, userId: game.user.id, orderId, opId: orderId, lines: lines.map((l) => ({ key: l.key, name: l.name, qty: l.qty })) };
+    const data = { type: 'market-order', actorId: actor.id, userId: game.user.id, orderId, opId: orderId, stamp: marketStamp(), lines: lines.map((l) => ({ key: l.key, name: l.name, qty: l.qty })) };
     if (isExecutor()) return shared(data);
     if (!hasGM()) return ui.notifications.warn(T('NoGm'));
     return sendRequest(data);

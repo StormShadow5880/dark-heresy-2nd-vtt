@@ -5,7 +5,8 @@
  */
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
-import { hasGM, isExecutor, runOnce, sendRequest } from '../actions/gm-executor.mjs';
+import { intake, marketStamp } from './intake.mjs';
+import { hasGM, isExecutor, sendRequest } from '../actions/gm-executor.mjs';
 import { sellItem } from '../actions/trade.mjs';
 import { quantityOf } from '../rules/item-transfer.mjs';
 import { remainingParts } from '../rules/market/retry.mjs';
@@ -95,15 +96,13 @@ async function run(data) {
     }
 }
 
-let queue = Promise.resolve();
-const enqueue = (fn) => (queue = queue.then(fn).catch((e) => console.error('Dark Heresy 2e | market sale', e)));
-const shared = (data) => enqueue(() => runOnce({ id: data.opId, kind: data.type, label: data.type }, () => run(data)));
+const shared = (raw) => intake(raw, run);
 
 /** type: sale-search { itemId, qty } | sale-push { saleId, expectPushes } | sale-accept { saleId } | sale-cancel { saleId } */
 export function requestSale(type, actor, params = {}) {
     if (!marketOn()) return;
     const opId = foundry.utils.randomID(16);
-    const data = { type, actorId: actor.id, userId: game.user.id, opId, ...params };
+    const data = { type, actorId: actor.id, userId: game.user.id, opId, stamp: marketStamp(), ...params };
     if (isExecutor()) return shared(data);
     if (!hasGM()) return ui.notifications.warn(T('NoGm'));
     return sendRequest(data);

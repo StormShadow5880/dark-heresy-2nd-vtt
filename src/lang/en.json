@@ -804,7 +804,10 @@
         "failed": "The undo failed; nothing was changed.",
         "duplicate": "Already undone.",
         "funds2": ""
-      }
+      },
+      "TooManyRequests": "Too many requests. Please wait a moment.",
+      "MarketChanged": "The market changed meanwhile (the GM moved the group). Nothing was booked.",
+      "RevConflict": "Another GM changed the locations at the same time. Please reload and try again."
     }
   }
 }

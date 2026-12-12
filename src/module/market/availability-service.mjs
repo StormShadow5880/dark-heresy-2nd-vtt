@@ -6,7 +6,8 @@
  */
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
-import { hasGM, isExecutor, runOnce, sendRequest } from '../actions/gm-executor.mjs';
+import { intake, marketStamp } from './intake.mjs';
+import { hasGM, isExecutor, sendRequest } from '../actions/gm-executor.mjs';
 import { baseTierOf, evaluate, variantKey } from '../rules/market/availability.mjs';
 import { emptyAvailability, entryKey, lookup, planCheck, record, reset, rolledEntry } from '../rules/market/availability-store.mjs';
 import { gate } from '../rules/market/release.mjs';
@@ -68,7 +69,7 @@ const card = (lines, cls = '') => `<div class="dh-ui dh-card dh-card--ornate ${c
 /** Runs on the executor: check, roll, store, chat card. Returns { status } */
 async function runCheck({ itemUuid, actorId, userId, opId }) {
     const item = await fromUuid(itemUuid);
-    if (!item) return { status: 'missing' };
+    if (!item || item.documentName !== 'Item') return { status: 'missing' };
     const actor = actorId ? game.actors.get(actorId) : null;
     const ctx = evaluateItem(item, actor);
     const say = (lines) => ChatMessage.create({ content: card(lines), speaker: ChatMessage.getSpeaker({ actor }) });
@@ -102,14 +103,12 @@ async function runCheck({ itemUuid, actorId, userId, opId }) {
     }
 }
 
-let queue = Promise.resolve();
-const enqueue = (fn) => (queue = queue.then(fn).catch((e) => console.error('Dark Heresy 2e | market check', e)));
-const shared = (data) => enqueue(() => runOnce({ id: data.opId, kind: data.type, label: data.type }, () => runCheck(data)));
+const shared = (raw) => intake(raw, runCheck);
 
 /** A player (or the GM) asks for the availability check of an item; `opId` is made when the button is pressed, so a double click rolls once */
 export function requestCheck({ item, actor = null, opId = foundry.utils.randomID(16) }) {
     if (!marketOn()) return;
-    const data = { type: 'market-check', itemUuid: item.uuid, actorId: actor?.id ?? null, userId: game.user.id, opId };
+    const data = { type: 'market-check', itemUuid: item.uuid, actorId: actor?.id ?? null, userId: game.user.id, opId, stamp: marketStamp() };
     if (isExecutor()) return shared(data);
     if (!hasGM()) return ui.notifications.warn(T('NoGm'));
     return sendRequest(data);
