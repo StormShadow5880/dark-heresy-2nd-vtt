@@ -623,7 +623,19 @@
         "33": "33",
         "34": "34",
         "35": "35"
-      }
+      },
+      "Availability": "Availability",
+      "NoItemData": "No availability data: cannot be bought.",
+      "Status": {
+        "unavailable": "not available here",
+        "always": "always available",
+        "exotic": "exotic: only through the GM",
+        "found": "available",
+        "outOfStock": "not found"
+      },
+      "RetryIn": "Next attempt in {days} d {hours} h {minutes} min, or at a new place.",
+      "RollVsChance": "Roll {roll} against {chance}%",
+      "NoGm": "No GM is here to roll."
     }
   }
 }

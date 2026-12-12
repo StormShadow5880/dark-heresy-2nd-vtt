@@ -59,3 +59,11 @@ Foundry-Anbindung (NICHT in einem laufenden Foundry geprüft):
 - Modul-Schalter `module-market`, Texte unter `DH2.Market` (de/en).
 
 Grenzen: Welttyp-Namen sind noch automatisch aus den Schlüsseln erzeugt (englisch, auch in de.json) und müssen übersetzt werden; Sondermodifikatoren, Sperren und Freigaben sind im Fenster noch nicht bearbeitbar (kommt mit Phase 10); Fenstergröße/Design ungeprüft.
+
+## Phase 5: Verfügbarkeit speichern, würfeln, Chatkarte (Stand)
+
+Rein und getestet (`test/market-availability-store.test.mjs`, 6 Tests): `rules/market/availability-store.mjs` – Ergebnisse je Marktgebiet und Variante (nicht je Charakter), Plan einer Probe (fehlend / gesperrt / immer / exotisch / gefunden / warten / würfeln), Wiederholung nach `canRetry` (neuer Besuch oder 7 Spieltage mit offenen Handelswegen; zurückgestellte Uhr gibt keine neue Chance), Zurücksetzen je Eintrag / Gebiet / alles.
+
+Foundry (ungeprüft): `market/availability-service.mjs` – Welt-Setting `market-availability`, Anfrage eines Spielers per Socket, **nur der Executor-GM würfelt** (d100, Treffer bei Wurf ≤ Chance), `runOnce` mit Operations-ID gegen Doppelklick, Chatkarte ohne SL-Interna. Aufruf bis zur Oberfläche (Phase 7): `game.dh.market.requestCheck({ item, actor })`, SL: `game.dh.market.resetAvailability({ areaId, key })`.
+
+Grenzen: Item-Tags kommen aus `flags.dark-heresy-2nd.market.tags` bis der Katalog (Phase 6) klassifiziert; Exotisch wird nicht gewürfelt (nur SL); Lagermenge/Feilschen noch nicht angebunden.

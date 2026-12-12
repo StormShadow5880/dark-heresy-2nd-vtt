@@ -623,7 +623,19 @@
         "33": "33",
         "34": "34",
         "35": "35"
-      }
+      },
+      "Availability": "Verfügbarkeit",
+      "NoItemData": "Keine Verfügbarkeitsdaten: nicht kaufbar.",
+      "Status": {
+        "unavailable": "hier nicht verfügbar",
+        "always": "immer verfügbar",
+        "exotic": "exotisch: nur über die SL",
+        "found": "verfügbar",
+        "outOfStock": "nicht gefunden"
+      },
+      "RetryIn": "Nächster Versuch in {days} T {hours} Std {minutes} Min, oder an einem neuen Ort.",
+      "RollVsChance": "Wurf {roll} gegen {chance}%",
+      "NoGm": "Keine SL anwesend, die würfelt."
     }
   }
 }

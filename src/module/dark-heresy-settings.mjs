@@ -1,6 +1,7 @@
 import { SYSTEM_ID } from './hooks-manager.mjs';
 import { registerClockSettings } from './ui/world-clock.mjs';
 import { registerMarketSettings } from './market/location-store.mjs';
+import { registerAvailabilitySettings } from './market/availability-service.mjs';
 import { registerFactionSettings } from './relations/factions.mjs';
 import { registerTimeSettings } from './actions/time-runner.mjs';
 import { SOUND_SETTINGS, SOUND_VOLUME_SETTING } from './vfx/vfx-config.mjs';
@@ -135,6 +136,7 @@ export class DarkHeresySettings {
             requiresReload: true,
         });
         registerMarketSettings();
+        registerAvailabilitySettings();
         game.settings.register(SYSTEM_ID, 'action-account', {
             name: 'Module: Action account and reactions in combat',
             hint: 'Each turn a character has 1 Full Action (= 2 Half Actions). Attacks, psychic powers and sustained powers are taken from it; if an action does not fit, the player is asked whether to do it anyway. Other actions are taken by hand on the sheet.',
