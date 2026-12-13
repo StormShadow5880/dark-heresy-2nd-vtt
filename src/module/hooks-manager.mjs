@@ -1,3 +1,4 @@
+import { registerAcquisition, requestAcquisition } from './market/acquisition-service.mjs';
 import { registerHistory, requestUndo } from './market/history-service.mjs';
 import { registerSales, requestSale } from './market/sale-service.mjs';
 import { registerOrders, requestOrder } from './market/order-service.mjs';
@@ -123,7 +124,7 @@ Enable Debug with: game.dh.debug = true
         const consolePrefix = 'Dark Heresy | ';
         game.dh = {
             /** Manufactorum: game.dh.market.requestCheck({ item, actor }) rolls the availability of an item at the active market */
-            market: { requestUndo, requestPreroll, requestSale, requestOrder, open: async () => (await import('./market/manufactorum-window.mjs')).ManufactoriumWindow.open(), requestCheck, resetAvailability, searchItems, catalogReport },
+            market: { requestAcquisition, requestUndo, requestPreroll, requestSale, requestOrder, open: async () => (await import('./market/manufactorum-window.mjs')).ManufactoriumWindow.open(), requestCheck, resetAvailability, searchItems, catalogReport },
             debug: false,
             log: (s, o) => (!!game.dh.debug ? console.log(`${consolePrefix}${s}`, o) : undefined),
             warn: (s, o) => console.warn(`${consolePrefix}${s}`, o),
@@ -218,6 +219,7 @@ Enable Debug with: game.dh.debug = true
             registerOrders();
             registerSales();
             registerHistory();
+            registerAcquisition();
             initCatalog();
         }
         registerShocking();

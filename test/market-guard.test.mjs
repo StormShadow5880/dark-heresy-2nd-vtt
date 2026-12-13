@@ -28,6 +28,15 @@ test('requests: well formed pass, malformed are dropped, content is trimmed', ()
     assert.equal(cleanRequest({ type: 'market-undo', entryId: 'e' }), null); // no operation id
 });
 
+test('acquisition requests: form', () => {
+    assert.ok(cleanRequest(b({ type: 'acq-request', actorId: 'a', itemUuid: 'u' })));
+    assert.equal(cleanRequest(b({ type: 'acq-request', actorId: 'a' })), null);
+    assert.ok(cleanRequest(b({ type: 'acq-approve', requestId: 'r', modifier: -20 })));
+    assert.equal(cleanRequest(b({ type: 'acq-approve', requestId: 'r', modifier: 500 })), null);
+    assert.equal(cleanRequest(b({ type: 'acq-approve', requestId: 'r', modifier: 1.5 })), null);
+    assert.ok(cleanRequest(b({ type: 'acq-decline', requestId: 'r' })));
+});
+
 test('the stamp: a purchase at a place the GM left is refused', () => {
     const a = stampOf({ activeId: 'L1', visit: { visitId: 'v1' } });
     assert.equal(sameMarket(a, { locationId: 'L1', visitId: 'v1' }), true);

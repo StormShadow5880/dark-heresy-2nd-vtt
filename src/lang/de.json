@@ -809,7 +809,34 @@
       "PrerollDone": "Verfügbarkeit des Marktes für alle ausgewürfelt: {found} verfügbar, {failed} nicht gefunden.",
       "RollMarket": "Markt auswürfeln",
       "RollMarketTip": "Würfelt die Verfügbarkeit aller Waren einmal für alle (vorhandene Ergebnisse bleiben)",
-      "Close": "Schließen"
+      "Close": "Schließen",
+      "Acquisition": "Beschaffung",
+      "ModeRequests": "Anfragen",
+      "RequestAcquisition": "Beschaffung beantragen",
+      "RequestAcquisitionTip": "Die SL um einen außertourlichen Einflusstest bitten, um den Gegenstand dennoch aufzutreiben",
+      "AcqAsked": "{who} beantragt eine Beschaffung: {item}",
+      "AcqRefused": {
+        "status": "Nur für Waren, die nicht gefunden wurden.",
+        "pending": "Für diesen Gegenstand wartet schon eine Anfrage auf die SL.",
+        "done": "Für diesen Gegenstand gab es in diesem Besuch schon einen Versuch."
+      },
+      "AcqDeclined": "Die SL hat die Anfrage von {who} abgelehnt: {item}",
+      "AcqExpired": "Die Anfrage ist verfallen (die Gruppe ist abgereist): {item}",
+      "AcqSuccess": "aufgetrieben: der Charakter kann es einmal kaufen",
+      "AcqFailed": "nicht aufgetrieben",
+      "AcqRoll": "Einflusstest: {roll} gegen {target} ({degrees} Grade)",
+      "AcqPendingNotice": "{n} Beschaffungsanfrage(n) warten im Manufactorum auf dich.",
+      "Approve": "Genehmigen und würfeln",
+      "Modifier": "Modifikator",
+      "AcqStatus": {
+        "pending": "wartet",
+        "success": "aufgetrieben",
+        "failed": "nicht gefunden",
+        "declined": "abgelehnt",
+        "expired": "verfallen"
+      },
+      "NoRequests": "Keine Anfragen.",
+      "RequestsHint": "Außertourliche Einflusstests für nicht gefundene Waren. Die SL genehmigt; bei Erfolg kann der Charakter den Gegenstand einmal kaufen."
     }
   }
 }

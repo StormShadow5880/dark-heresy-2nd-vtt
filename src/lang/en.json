@@ -809,7 +809,34 @@
       "PrerollDone": "Availability of the market rolled for everybody: {found} available, {failed} not found.",
       "RollMarket": "Roll the market",
       "RollMarketTip": "Rolls the availability of all goods once for everybody (existing results stay)",
-      "Close": "Close"
+      "Close": "Close",
+      "Acquisition": "Acquisition",
+      "ModeRequests": "Requests",
+      "RequestAcquisition": "Request an acquisition test",
+      "RequestAcquisitionTip": "Ask the GM for an out-of-turn Influence test to get this item anyway",
+      "AcqAsked": "{who} asks for an acquisition test: {item}",
+      "AcqRefused": {
+        "status": "Only for goods that were not found.",
+        "pending": "A request for this item is already waiting for the GM.",
+        "done": "There was already an attempt for this item in this visit."
+      },
+      "AcqDeclined": "The GM declined the request of {who}: {item}",
+      "AcqExpired": "The request expired (the group left): {item}",
+      "AcqSuccess": "found: the character can buy it once",
+      "AcqFailed": "not found",
+      "AcqRoll": "Influence test: {roll} against {target} ({degrees} degrees)",
+      "AcqPendingNotice": "{n} acquisition request(s) wait for you in the Manufactorum.",
+      "Approve": "Approve and roll",
+      "Modifier": "Modifier",
+      "AcqStatus": {
+        "pending": "waiting",
+        "success": "found",
+        "failed": "not found",
+        "declined": "declined",
+        "expired": "expired"
+      },
+      "NoRequests": "No requests.",
+      "RequestsHint": "Out-of-turn Influence tests for goods that were not found. The GM approves; on success the character can buy the item once."
     }
   }
 }

@@ -34,6 +34,12 @@ export function cleanRequest(data) {
         case 'sale-accept':
         case 'sale-cancel':
             return isId(data.actorId) && isId(data.saleId) ? { ...base, actorId: data.actorId, saleId: data.saleId } : null;
+        case 'acq-request':
+            return isId(data.actorId) && isId(data.itemUuid) ? { ...base, actorId: data.actorId, itemUuid: data.itemUuid } : null;
+        case 'acq-approve':
+            return isId(data.requestId) && Number.isInteger(data.modifier) && Math.abs(data.modifier) <= 100 ? { ...base, requestId: data.requestId, modifier: data.modifier } : null;
+        case 'acq-decline':
+            return isId(data.requestId) ? { ...base, requestId: data.requestId } : null;
         case 'market-preroll':
             return base;
         case 'market-undo':

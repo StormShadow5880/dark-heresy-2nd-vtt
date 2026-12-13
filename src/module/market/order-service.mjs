@@ -22,6 +22,7 @@ import { locationLabel, recordHistory } from './history-service.mjs';
 import { MAX_LINES } from '../rules/market/cart.mjs';
 import { marketOn, marketState, currentLocation } from './location-store.mjs';
 import { authorizationsOf, storedAvailability } from './availability-service.mjs';
+import { useRequest } from './acquisition-service.mjs';
 import { consumeRelease } from './location-store.mjs';
 
 const SOCKET = `system.${SYSTEM_ID}`;
@@ -90,7 +91,10 @@ async function runOrder({ actorId, userId, orderId, lines }) {
     if (result?.status === 'done') {
         await recordHistory(newEntry({ id: orderId, kind: 'buy', at: game.time.worldTime, actorId: actor.id, actorName: actor.name, userName: game.users.get(userId)?.name ?? '', locationName: locationLabel(), lines: result.plan.lines.map((l) => ({ name: l.name, qty: l.qty, unit: l.unit, sum: l.sum })), total: result.plan.total, created: (result.created ?? []).map((d) => ({ id: d.id, name: d.name, qty: quantityOf(d) })) }));
     }
-    if (result?.status === 'done') for (const l of resolved) if (l.release?.once) await consumeRelease(l.release);
+    if (result?.status === 'done') for (const l of resolved) if (l.release?.once) {
+        await consumeRelease(l.release);
+        await useRequest(actor.id, l.key, marketState().visit.visitId);
+    }
     return result;
 }
 

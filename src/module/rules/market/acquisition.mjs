@@ -1,0 +1,71 @@
+/**
+ * Manufactorum: the acquisition test of Dark Heresy 2E for an item that the market roll did not find (pure).
+ * A player asks, the GM approves (and may add a modifier), then the character makes an INFLUENCE test with a modifier by the item's availability
+ * and craftsmanship. Success = the GM's release of this item for this character, once (rules/market/release.mjs), so the normal purchase follows.
+ * One attempt per character and item in a market visit.
+ *
+ * !! VERIFY: the modifier values below are the table of the Dark Heresy 2E core rulebook as recalled, they are NOT taken from a file of this
+ * project. Compare them with the book (acquisition / availability table) and correct them HERE, in one place; the tests only check the mechanics.
+ */
+export const AVAILABILITY_MODIFIER = Object.freeze({
+    ubiquitous: 70,
+    abundant: 50,
+    plentiful: 30,
+    common: 20,
+    average: 10,
+    scarce: 0,
+    rare: -10,
+    'very rare': -20,
+    'extremely rare': -30,
+    'near unique': -50,
+    unique: -70,
+});
+/** VERIFY (see above) */
+export const CRAFTSMANSHIP_MODIFIER = Object.freeze({ poor: 10, common: 0, good: -10, best: -30 });
+
+const norm = (t) => String(t ?? '').trim().toLowerCase();
+
+/** null when the availability is unknown (then no test is possible) */
+export function acquisitionModifier({ availability, craftsmanship = 'Common' }) {
+    const a = AVAILABILITY_MODIFIER[norm(availability)];
+    if (a === undefined) return null;
+    return a + (CRAFTSMANSHIP_MODIFIER[norm(craftsmanship)] ?? 0);
+}
+
+/** The target number of the Influence test: Influence + availability/craftsmanship + the GM's modifier; at least 1 */
+export function acquisitionTarget({ influence, availability, craftsmanship, gmModifier = 0 }) {
+    const base = Number(influence);
+    const mod = acquisitionModifier({ availability, craftsmanship });
+    if (!Number.isFinite(base) || mod === null) return null;
+    return Math.max(1, Math.min(100, base + mod + (Math.trunc(Number(gmModifier)) || 0)));
+}
+
+export const emptyRequests = () => ({ records: {} });
+
+/** May this character ask? Only for an item that was not found, once per visit and item (a declined request may be repeated) */
+export function canRequest({ status, requests, actorId, key, visitId }) {
+    if (status !== 'outOfStock' && status !== 'retryPossible') return { ok: false, reason: 'status' };
+    const same = Object.values(requests.records ?? {}).find((r) => r.actorId === actorId && r.key === key && r.visitId === visitId && r.status !== 'declined');
+    if (same) return { ok: false, reason: same.status === 'pending' ? 'pending' : 'done', request: same };
+    return { ok: true };
+}
+
+export const addRequest = (requests, rec) => ({ ...requests, records: { ...requests.records, [rec.id]: { status: 'pending', ...rec } } });
+export const updateRequest = (requests, id, patch) => (requests.records?.[id] ? { ...requests, records: { ...requests.records, [id]: { ...requests.records[id], ...patch } } } : requests);
+/** What a user sees: the GM all, a player the requests of the characters they own; newest first, at most 60 */
+export const visibleRequests = (requests, { isGM, actorIds = [] }) => Object.values(requests.records ?? {}).filter((r) => isGM || actorIds.includes(r.actorId)).sort((a, b) => b.createdAt - a.createdAt).slice(0, 60);
+export const pendingCount = (requests) => Object.values(requests.records ?? {}).filter((r) => r.status === 'pending').length;
+/** Old requests are cleaned away: finished ones beyond the newest 60 */
+export function prune(requests, limit = 60) {
+    const all = Object.values(requests.records ?? {}).sort((a, b) => b.createdAt - a.createdAt);
+    const keep = new Set([...all.filter((r) => r.status === 'pending'), ...all.filter((r) => r.status !== 'pending').slice(0, limit)].map((r) => r.id));
+    return { ...requests, records: Object.fromEntries(Object.entries(requests.records).filter(([id]) => keep.has(id))) };
+}
+
+/** Did this character find the item by an acquisition test in this visit and not bought it yet? (shown as buyable to the player) */
+export const acquiredFor = (requests, actorId, key, visitId) => Object.values(requests.records ?? {}).some((r) => r.actorId === actorId && r.key === key && r.visitId === visitId && r.status === 'success');
+/** The purchase used the release up */
+export function markUsed(requests, actorId, key, visitId) {
+    const hit = Object.values(requests.records ?? {}).find((r) => r.actorId === actorId && r.key === key && r.visitId === visitId && r.status === 'success');
+    return hit ? updateRequest(requests, hit.id, { status: 'used' }) : requests;
+}
