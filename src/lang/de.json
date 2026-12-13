@@ -699,7 +699,7 @@
         "price": "Preis aufsteigend",
         "priceDesc": "Preis absteigend"
       },
-      "BuyableOnly": "Nur kaufbare",
+      "BuyableOnly": "Nur verfügbare",
       "NoResults": "Nichts gefunden.",
       "ChooseItem": "Gegenstand wählen.",
       "ListPrice": "Listenpreis",
@@ -708,7 +708,6 @@
       "Craftsmanship": "Qualität",
       "Chance": "Chance",
       "CheckAvailability": "Verfügbarkeit prüfen",
-      "Phase7Hint": "Warenkorb und Kauf folgen.",
       "RowStatus": {
         "noLocation": "Kein Standort",
         "tradeDisabled": "Handel aus",
@@ -746,7 +745,6 @@
       "CartEmpty": "Der Warenkorb ist leer.",
       "Remove": "Entfernen",
       "Quantity": "Menge",
-      "Phase8Hint": "",
       "Selling": "Verkauf",
       "BuyerFound": "Ein Käufer bietet {unit} Solar pro Stück (×{qty}).",
       "NoBuyer": "Kein Käufer gefunden.",
@@ -807,7 +805,11 @@
       },
       "TooManyRequests": "Zu viele Anfragen. Bitte einen Moment warten.",
       "MarketChanged": "Der Markt hat sich inzwischen geändert (die SL hat die Gruppe weitergezogen). Nichts wurde gebucht.",
-      "RevConflict": "Eine andere SL hat die Standorte gleichzeitig geändert. Bitte neu laden und erneut versuchen."
+      "RevConflict": "Eine andere SL hat die Standorte gleichzeitig geändert. Bitte neu laden und erneut versuchen.",
+      "PrerollDone": "Verfügbarkeit des Marktes für alle ausgewürfelt: {found} verfügbar, {failed} nicht gefunden.",
+      "RollMarket": "Markt auswürfeln",
+      "RollMarketTip": "Würfelt die Verfügbarkeit aller Waren einmal für alle (vorhandene Ergebnisse bleiben)",
+      "Close": "Schließen"
     }
   }
 }

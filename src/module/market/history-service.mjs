@@ -6,6 +6,7 @@
  */
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
+import { readFresh, writeFresh } from './fresh.mjs';
 import { intake } from './intake.mjs';
 import { hasGM, isExecutor, sendRequest } from '../actions/gm-executor.mjs';
 import { accountOf } from '../actions/transfers-view.mjs';
@@ -24,7 +25,7 @@ const writeAccount = (actor, account) => actor.update({ 'system.solar': account.
 export function registerHistorySettings() {
     game.settings.register(SYSTEM_ID, HISTORY, { scope: 'world', config: false, type: Object, default: emptyHistory() });
 }
-export const storedHistory = () => ({ ...emptyHistory(), ...(game.settings.get(SYSTEM_ID, HISTORY) ?? {}) });
+export const storedHistory = () => readFresh(HISTORY, emptyHistory());
 
 export function locationLabel() {
     const l = currentLocation();
@@ -35,7 +36,7 @@ export function locationLabel() {
 export async function recordHistory(entry, snapshot = null) {
     try {
         if (snapshot) await writePrivate('market-undo', { ...readPrivate('market-undo'), [entry.id]: snapshot });
-        await game.settings.set(SYSTEM_ID, HISTORY, appendEntry(storedHistory(), entry));
+        await writeFresh(HISTORY, appendEntry(storedHistory(), entry));
     } catch (e) {
         console.warn('Dark Heresy 2e | market history', e);
     }
@@ -95,7 +96,7 @@ async function runUndo({ entryId, userId }) {
     if (!entry || !actor) return ui.notifications.warn(T('UndoRefused.items-gone'));
     const r = entry.kind === 'buy' ? await undoBuy(entry, actor) : await undoSell(entry, actor);
     if (!r.ok) return chat([T(`UndoRefused.${r.reason}`, { name: entry.actorName })]);
-    await game.settings.set(SYSTEM_ID, HISTORY, markUndone(storedHistory(), entry.id, game.time.worldTime));
+    await writeFresh(HISTORY, markUndone(storedHistory(), entry.id, game.time.worldTime));
     await chat([T('UndoDone', { who: entry.actorName, total: entry.total })]);
 }
 

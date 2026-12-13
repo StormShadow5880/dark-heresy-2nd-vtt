@@ -171,3 +171,9 @@ Dienstleistungen (Tag `services`) sind keine Gegenstände und tauchen im Katalog
 3. Standort aktivieren (die Gruppe ist da). „Neuer Besuch“ erlaubt neue Verfügbarkeitswürfe; eine andere Welt zählt von selbst als neuer Besuch.
 4. Manufactorum öffnen (Laden-Symbol in den Szenenwerkzeugen): Spieler wählen Ware, drücken „Verfügbarkeit prüfen“, legen Gefundenes in den Warenkorb und kaufen; Verkauf: Käufer suchen, ggf. Preis senken, Angebot annehmen.
 5. Als SL: Freigeben / Sperren am Gegenstand, Berechtigungen am Charakter, Modifikatoren im Standortfenster (JSON), Verlauf mit Rückgängig.
+
+## Nachtrag: gemeinsame Verfügbarkeit, Warenkorb-Modal, Filter
+
+- **Ein Ergebnis für alle:** Verfügbarkeit gilt je Marktgebiet und Besuch, nicht je Charakter. `rules/market/preroll.mjs` würfelt den ganzen Markt einmal aus (Findet-Ergebnisse bleiben, Fehlschläge nur im neuen Besuch / nach einer Woche neu); Einstellung `market-autoroll` (Standard an) macht das beim Start eines Besuchs, die SL kann es mit „Markt auswürfeln“ von Hand tun. Berechtigungs-, Genehmigungs- und freigegebene Waren entscheidet der Executor beim Kauf.
+- **Veraltet gelesen:** `market/fresh.mjs` – der Executor liest direkt nach einem Schreiben seine eigene neueste Kopie (nummeriert), nicht den noch nicht synchronisierten Cache. Das war die wahrscheinlichste Ursache für „SC1 nicht verfügbar, SC2 verfügbar“, wenn zwei Spieler fast gleichzeitig prüfen; die Ursache ist nicht in Foundry nachgestellt.
+- Fenster: Vorschaubild und Beschreibung, Warenkorb als Modal (Knopf mit Anzahl im Kopf), „Nur verfügbare“ filtert nach Marktstatus, Filter reagieren beim Tippen, kompakter Kopf.

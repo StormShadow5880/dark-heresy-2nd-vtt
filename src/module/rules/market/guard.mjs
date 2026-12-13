@@ -34,6 +34,8 @@ export function cleanRequest(data) {
         case 'sale-accept':
         case 'sale-cancel':
             return isId(data.actorId) && isId(data.saleId) ? { ...base, actorId: data.actorId, saleId: data.saleId } : null;
+        case 'market-preroll':
+            return base;
         case 'market-undo':
             return isId(data.entryId) ? { ...base, entryId: data.entryId } : null;
         default:
