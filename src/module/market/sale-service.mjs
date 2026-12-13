@@ -5,6 +5,7 @@
  */
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
+import { readFresh, writeFresh } from './fresh.mjs';
 import { intake, marketStamp } from './intake.mjs';
 import { hasGM, isExecutor, sendRequest } from '../actions/gm-executor.mjs';
 import { sellItem } from '../actions/trade.mjs';
@@ -25,8 +26,8 @@ const card = (lines, cls = '') => ChatMessage.create({ content: `<div class="dh-
 export function registerSaleSettings() {
     game.settings.register(SYSTEM_ID, SALES, { scope: 'world', config: false, type: Object, default: emptySales() });
 }
-export const storedSales = () => ({ ...emptySales(), ...(game.settings.get(SYSTEM_ID, SALES) ?? {}) });
-const save = (sales) => game.settings.set(SYSTEM_ID, SALES, sales);
+export const storedSales = () => readFresh(SALES, emptySales());
+const save = (sales) => writeFresh(SALES, sales);
 
 function mayAct(userId, actor) {
     const user = game.users.get(userId);

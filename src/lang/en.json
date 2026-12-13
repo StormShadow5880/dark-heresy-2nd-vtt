@@ -699,7 +699,7 @@
         "price": "Price up",
         "priceDesc": "Price down"
       },
-      "BuyableOnly": "Only buyable",
+      "BuyableOnly": "Only available",
       "NoResults": "Nothing found.",
       "ChooseItem": "Choose an item.",
       "ListPrice": "List price",
@@ -708,7 +708,6 @@
       "Craftsmanship": "Craftsmanship",
       "Chance": "Chance",
       "CheckAvailability": "Check availability",
-      "Phase7Hint": "Cart and purchase follow.",
       "RowStatus": {
         "noLocation": "No location",
         "tradeDisabled": "Trade off",
@@ -746,7 +745,6 @@
       "CartEmpty": "The cart is empty.",
       "Remove": "Remove",
       "Quantity": "Quantity",
-      "Phase8Hint": "",
       "Selling": "Selling",
       "BuyerFound": "A buyer offers {unit} Solar per piece (×{qty}).",
       "NoBuyer": "No buyer found.",
@@ -807,7 +805,11 @@
       },
       "TooManyRequests": "Too many requests. Please wait a moment.",
       "MarketChanged": "The market changed meanwhile (the GM moved the group). Nothing was booked.",
-      "RevConflict": "Another GM changed the locations at the same time. Please reload and try again."
+      "RevConflict": "Another GM changed the locations at the same time. Please reload and try again.",
+      "PrerollDone": "Availability of the market rolled for everybody: {found} available, {failed} not found.",
+      "RollMarket": "Roll the market",
+      "RollMarketTip": "Rolls the availability of all goods once for everybody (existing results stay)",
+      "Close": "Close"
     }
   }
 }

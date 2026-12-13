@@ -125,9 +125,18 @@ export async function saveLocation(data) {
 }
 export const deleteLocation = (id) => change((s) => removeLocation(s, id));
 export const copyLocation = (id) => change((s) => duplicateLocation(s, id, newId()));
-export const activateLocation = (id, opts = {}) => change((s) => activate(s, id, { newVisitId: newId(), ...opts }));
+export async function activateLocation(id, opts = {}) {
+    const before = marketState().visit.visitId;
+    const next = await change((s) => activate(s, id, { newVisitId: newId(), ...opts }));
+    if (next && next.visit.visitId !== before) Hooks.callAll('dhMarketVisitStarted');
+    return next;
+}
 export const clearLocation = () => change((s) => deactivate(s));
-export const travelNow = () => change((s) => startVisit(s, newId()));
+export async function travelNow() {
+    const next = await change((s) => startVisit(s, newId()));
+    if (next) Hooks.callAll('dhMarketVisitStarted');
+    return next;
+}
 
 /** Imports a sample on request. It is never active by itself. */
 export async function importSample(key) {

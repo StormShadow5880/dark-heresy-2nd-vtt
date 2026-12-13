@@ -6,8 +6,11 @@
  */
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
+import { readFresh, writeFresh } from './fresh.mjs';
 import { intake, marketStamp } from './intake.mjs';
 import { hasGM, isExecutor, sendRequest } from '../actions/gm-executor.mjs';
+import { prerollMarket } from '../rules/market/preroll.mjs';
+import { catalog } from './catalog-service.mjs';
 import { baseTierOf, evaluate, variantKey } from '../rules/market/availability.mjs';
 import { emptyAvailability, entryKey, lookup, planCheck, record, reset, rolledEntry } from '../rules/market/availability-store.mjs';
 import { gate } from '../rules/market/release.mjs';
@@ -23,9 +26,11 @@ const T = (k, d) => tr(`DH2.Market.${k}`, d);
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
 
 export function registerAvailabilitySettings() {
+    game.settings.register(SYSTEM_ID, 'market-autoroll', { name: 'Manufactorum: roll the availability of the whole market when a new visit starts', hint: 'Everybody then sees the same results; nobody has to test item by item. The GM can also roll by hand in the Manufactorum.', scope: 'world', config: true, default: true, type: Boolean });
     game.settings.register(SYSTEM_ID, AVAILABILITY, { scope: 'world', config: false, type: Object, default: emptyAvailability() });
 }
-export const storedAvailability = () => ({ ...emptyAvailability(), ...(game.settings.get(SYSTEM_ID, AVAILABILITY) ?? {}) });
+export const storedAvailability = () => readFresh(AVAILABILITY, emptyAvailability());
+export const saveAvailability = (state) => writeFresh(AVAILABILITY, state);
 
 /** Stable key of an item: the compendium source (copies in an actor keep it), else its own uuid */
 export const itemKeyOf = (item) => item.flags?.core?.sourceId ?? item._stats?.compendiumSource ?? item.uuid;
@@ -96,7 +101,7 @@ async function runCheck({ itemUuid, actorId, userId, opId }) {
         default: {
             const roll = await rollD100();
             const entry = rolledEntry({ roll: roll.total, chance: plan.chance, tier: ctx.evaluation.tier, visitId: state.visit.visitId, now, by: userId });
-            await game.settings.set(SYSTEM_ID, AVAILABILITY, record(stored, ctx.areaId, ctx.key, entry));
+            await saveAvailability(record(stored, ctx.areaId, ctx.key, entry));
             await ChatMessage.create({ rolls: [roll], content: card([`${name}: ${entry.success ? T('Status.found') : T('Status.outOfStock')}`, T('RollVsChance', { roll: entry.roll, chance: entry.chance })], entry.success ? 'is-success' : 'is-failure'), speaker: ChatMessage.getSpeaker({ actor }) });
             return { status: entry.success ? 'found' : 'failed' };
         }
@@ -116,12 +121,46 @@ export function requestCheck({ item, actor = null, opId = foundry.utils.randomID
 
 export const resetAvailability = async (opts) => {
     if (!game.user.isGM) return ui.notifications.warn(T('GmOnly'));
-    await game.settings.set(SYSTEM_ID, AVAILABILITY, reset(storedAvailability(), opts));
+    const old = storedAvailability();
+    await saveAvailability({ ...reset(old, opts), rev: old.rev });
 };
 
+/** Executor: rolls the availability of the whole catalogue for the active market once (everybody then sees the same result) */
+async function runPreroll({ userId }) {
+    if (!game.users.get(userId)?.isGM) return;
+    const loc = currentLocation();
+    const state = marketState();
+    const trade = tradeStatus(loc, byIdOf(state));
+    if (!trade.ok) return;
+    const entries = await catalog();
+    const dice = (await new Roll(`${Math.max(1, entries.length)}d100`).evaluate()).dice[0].results.map((r) => r.result);
+    let i = 0;
+    const evaluateEntry = (entry) => {
+        const desc = { uuid: entry.key, category: entry.category, subcategory: entry.subcategory, tags: entry.tags };
+        const { modifier: found } = resolveModifier(loc.modifiers ?? [], desc, { authorizations: [] });
+        const g = gate({ location: loc, desc, modifier: found, actorId: null, held: [] });
+        return { evaluation: evaluate({ baseTier: entry.baseTier, craftsmanship: entry.craftsmanship, profile: trade.profile, modifier: g.modifier }), skip: g.released || found?.mode === 'authorization' || found?.mode === 'approval' };
+    };
+    const r = prerollMarket({ entries, evaluateEntry, stored: storedAvailability(), areaId: marketAreaOf(loc), visitId: state.visit.visitId, now: game.time.worldTime, routesOpen: loc.routesOpen !== false, roll: () => dice[i++ % dice.length], by: userId });
+    if (r.rolled + r.found + r.failed === 0) return;
+    await saveAvailability(r.state);
+    await ChatMessage.create({ content: card([T('PrerollDone', { found: r.found, failed: r.failed })]) });
+}
+
+/** The GM (or the start of a visit, see `market-autoroll`) asks for the whole market to be rolled */
+export function requestPreroll() {
+    if (!game.user.isGM || !marketOn()) return;
+    const data = { type: 'market-preroll', userId: game.user.id, opId: foundry.utils.randomID(16), stamp: marketStamp() };
+    if (isExecutor()) return intake(data, runPreroll);
+    if (!hasGM()) return;
+    return sendRequest(data);
+}
+
 export function registerAvailability() {
+    Hooks.on('dhMarketVisitStarted', () => game.settings.get(SYSTEM_ID, 'market-autoroll') && requestPreroll());
     game.socket.on(SOCKET, (data) => {
-        if (data?.type !== 'market-check' || !isExecutor()) return;
-        shared(data);
+        if (!['market-check', 'market-preroll'].includes(data?.type) || !isExecutor()) return;
+        if (data.type === 'market-preroll') intake(data, runPreroll);
+        else shared(data);
     });
 }
