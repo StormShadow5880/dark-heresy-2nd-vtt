@@ -3,53 +3,31 @@
  * Keeps apart: base tier of the item, effective tier after craftsmanship and local modifiers, chance of the market profile, the stored
  * result of a roll and the right to buy. A chance of 75 % is NOT "in stock": only a roll (or 100 %, or a release) makes an item available.
  */
-import { TIERS, chanceFor, shiftTier } from './profiles.mjs';
+import { chanceFor } from './profiles.mjs';
 import { applyModifier } from './modifiers.mjs';
+import { UNIQUE_INDEX, clampIndex, indexOfStage, normalizeStage, stageAt, stageOfDh2 } from './stages.mjs';
 
 /**
- * Conversion of the Dark Heresy availability (11 stages, Table 5-1) into the four market tiers. HOUSE_RULE of Dark Maledictum, confirmed by the table.
- * The DH2 value on the item is never changed; the conversion lives only in the market logic.
- */
-export const DH2_AVAILABILITY_TIER = Object.freeze({
-    ubiquitous: 'widespread',
-    abundant: 'widespread',
-    plentiful: 'widespread',
-    common: 'widespread',
-    average: 'widespread',
-    scarce: 'scarce',
-    rare: 'rare',
-    'very rare': 'rare',
-    'extremely rare': 'exotic',
-    'near unique': 'exotic',
-    unique: 'exotic',
-});
-
-/**
- * The base tier of an item, in this order of priority:
- *  1. an explicit Manufactorum tier stored on the item (`explicit`),
- *  2. a native Imperium Maledictum tier (`native`),
- *  3. the conversion of the DH2 availability,
+ * The base stage of an item, in this order of priority:
+ *  1. an explicit Manufactorum stage stored on the item (`explicit`; a stage key, an old tier key or an index),
+ *  2. a native stage (`native`),
+ *  3. the DH2 availability of the item (eleven stages, used 1:1; the value on the item is never changed),
  *  4. unknown = null (the item cannot be bought and shows up in the report).
  */
 export function baseTierOf(availabilityText, explicit = null, native = null) {
-    if (TIERS.includes(explicit)) return explicit;
-    if (TIERS.includes(native)) return native;
-    const key = String(availabilityText ?? '').trim().toLowerCase();
-    return DH2_AVAILABILITY_TIER[key] ?? null;
+    return normalizeStage(explicit) ?? normalizeStage(native) ?? stageOfDh2(availabilityText) ?? null;
 }
 
 /**
- * Craftsmanship of the items (Poor / Common / Good / Best) translated into the Imperium Maledictum mechanics (core book p. 121-122).
- * HOUSE_RULE: Poor = one flaw, Good = one quality, Best = two qualities.
- *  - a flaw halves the list price (rounded up) and makes the availability one tier easier (exotic stays exotic),
- *  - a quality doubles the list price and makes the availability one tier harder.
- * `shift` < 0 = easier, > 0 = harder.
+ * Craftsmanship of the items (Poor / Common / Good / Best), house rule of the table (binding):
+ *  - price: Poor x 0.5 (rounded up), Common x 1, Good x 2, Best x 4;
+ *  - availability index: Poor -1, Common +-0, Good +2, Best +4 (positive = harder). These are no local modifiers and are never doubled by a migration.
  */
 export const CRAFTSMANSHIP = Object.freeze({
     poor: { halvings: 1, doublings: 0, shift: -1 },
     common: { halvings: 0, doublings: 0, shift: 0 },
-    good: { halvings: 0, doublings: 1, shift: 1 },
-    best: { halvings: 0, doublings: 2, shift: 2 },
+    good: { halvings: 0, doublings: 1, shift: 2 },
+    best: { halvings: 0, doublings: 2, shift: 4 },
 });
 export const craftOf = (craftsmanship) => CRAFTSMANSHIP[String(craftsmanship ?? 'common').toLowerCase()] ?? CRAFTSMANSHIP.common;
 
@@ -59,30 +37,52 @@ export const variantKey = (craftsmanship) => {
     return key in CRAFTSMANSHIP && key !== 'common' ? key : 'standard';
 };
 
+/** Who may trade an item: 'regular' = the normal market, 'gm' = additionally needs a release of the GM, 'none' = no trade item at all */
+export const ACCESS = Object.freeze(['regular', 'gm', 'none']);
+
 /**
- * Effective availability.
- * @param baseTier tier of the item (null = item data missing)
+ * Effective availability. Order of the calculation (binding):
+ *  1. the base stage of the item, 2. a valid local FIXED stage replaces it, 3. craftsmanship, 4. the local modifier (single stages), 5. everything is added
+ *  up BEFORE the result is limited to 0..10, 6. access rules (no trade, release of the GM), 7. the chance of the profile from the matrix.
+ * A stage "Unique" (originally, or fixed by the GM) stays Unique whatever the craftsmanship or the modifiers: it is only found by a release of the GM.
+ * @param baseTier stage of the item (null = item data missing)
  * @param craftsmanship 'Poor' | 'Common' | ...
  * @param profile market profile key
  * @param modifier the modifier that counts (see modifiers.mjs resolveModifier) or null
- * @returns {{ ok, reason?, baseTier, tier, chance, always, blocked, approval, authorization, exotic }}
+ * @param access 'regular' | 'gm' | 'none' (see ACCESS); `accessGranted`: the GM released a 'gm' item for this buyer
+ * @returns {{ ok, reason?, baseTier, tier, index, calc, chance, always, blocked, notTradable, approval, authorization, exotic }}
  */
-export function evaluate({ baseTier, craftsmanship = 'Common', profile, modifier = null }) {
-    if (!TIERS.includes(baseTier)) return { ok: false, reason: 'no-item-data' };
-    const eased = shiftTier(baseTier, craftOf(craftsmanship).shift);
-    const m = applyModifier(eased, modifier);
-    const chance = m.always ? 100 : (m.fixedChance ?? chanceFor(profile, m.tier));
+export function evaluate({ baseTier, craftsmanship = 'Common', profile, modifier = null, access = 'regular', accessGranted = false }) {
+    const baseKey = normalizeStage(baseTier);
+    if (!baseKey) return { ok: false, reason: 'no-item-data' };
+    const m = applyModifier(modifier);
+    const baseIndex = indexOfStage(baseKey);
+    const originalUnique = baseIndex === UNIQUE_INDEX;
+    const fixedIndex = !originalUnique && m.fixedStage ? indexOfStage(m.fixedStage) : null;
+    const start = fixedIndex ?? baseIndex;
+    const craftShift = craftOf(craftsmanship).shift;
+    const lockedUnique = start === UNIQUE_INDEX;
+    const raw = lockedUnique ? UNIQUE_INDEX : start + craftShift + m.steps;
+    const index = clampIndex(raw);
+    const tier = stageAt(index);
+    const notTradable = access === 'none';
+    const chance = m.always ? 100 : (m.fixedChance ?? chanceFor(profile, tier));
+    const blocked = m.blocked || notTradable;
     return {
-        ok: chance !== null || m.blocked,
-        reason: chance === null && !m.blocked ? 'no-profile' : undefined,
-        baseTier,
-        tier: m.tier,
+        ok: chance !== null || blocked,
+        reason: chance === null && !blocked ? 'no-profile' : undefined,
+        baseTier: baseKey,
+        tier,
+        index,
+        calc: { baseIndex, fixedIndex, craftShift, steps: m.steps, raw, clamped: raw !== index, lockedUnique },
         chance,
         always: m.always || chance === 100,
-        blocked: m.blocked,
-        approval: m.approval,
+        blocked,
+        notTradable,
+        gmAccess: access === 'gm' && !accessGranted,
+        approval: m.approval || (access === 'gm' && !accessGranted),
         authorization: m.authorization,
-        exotic: m.tier === 'exotic' && m.fixedChance === null && !m.always,
+        exotic: index === UNIQUE_INDEX && m.fixedChance === null && !m.always,
     };
 }
 
@@ -91,7 +91,7 @@ export const rollSucceeds = (roll, chance) => Number(roll) <= Number(chance);
 export const needsRoll = (chance) => Number.isFinite(Number(chance)) && chance >= 1 && chance <= 99;
 
 /** Status keys, see the table of the order (chapter 11.2); the UI adds colour, text and tooltip */
-export const STATUS = ['noLocation', 'tradeDisabled', 'missingData', 'always', 'unchecked', 'found', 'outOfStock', 'retryPossible', 'unavailable', 'exotic', 'approval', 'authorization'];
+export const STATUS = ['noLocation', 'tradeDisabled', 'notTradable', 'missingData', 'always', 'unchecked', 'found', 'outOfStock', 'retryPossible', 'unavailable', 'exotic', 'approval', 'authorization'];
 
 /**
  * The market status of one item for one character.
@@ -104,6 +104,7 @@ export const STATUS = ['noLocation', 'tradeDisabled', 'missingData', 'always', '
 export function marketStatus({ trade, evaluation, entry = null, retry = null, released = false, authorised = false }) {
     if (!trade?.ok) return trade?.reason === 'no-location' || !trade ? 'noLocation' : 'tradeDisabled';
     if (!evaluation || evaluation.ok === false) return 'missingData';
+    if (evaluation.notTradable) return 'notTradable';
     if (evaluation.blocked) return 'unavailable';
     if (evaluation.authorization && !authorised && !released) return 'authorization';
     if (evaluation.approval && !released) return 'approval';

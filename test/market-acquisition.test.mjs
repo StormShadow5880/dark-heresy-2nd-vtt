@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { acquiredFor, markUsed, acquisitionModifier, acquisitionTarget, addRequest, canRequest, emptyRequests, pendingCount, prune, updateRequest, visibleRequests } from '../src/module/rules/market/acquisition.mjs';
-import { DH2_AVAILABILITY_TIER } from '../src/module/rules/market/availability.mjs';
+import { DH2_TEXT } from '../src/module/rules/market/stages.mjs';
 
 test('every DH2 availability of the system has a modifier (the values themselves must be checked against the book)', () => {
-    for (const key of Object.keys(DH2_AVAILABILITY_TIER)) assert.notEqual(acquisitionModifier({ availability: key }), null, key);
+    for (const key of Object.values(DH2_TEXT)) assert.notEqual(acquisitionModifier({ availability: key }), null, key);
     assert.equal(acquisitionModifier({ availability: 'Nonsense' }), null);
     assert.equal(acquisitionModifier({ availability: '' }), null);
 });

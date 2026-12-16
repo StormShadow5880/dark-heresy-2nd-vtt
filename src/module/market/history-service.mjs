@@ -14,6 +14,7 @@ import { book, unbook } from '../rules/solar.mjs';
 import { quantityOf } from '../rules/item-transfer.mjs';
 import { appendEntry, emptyHistory, findEntry, markUndone, planUndoBuy, planUndoSell } from '../rules/market/history.mjs';
 import { currentLocation, readPrivate, writePrivate } from './location-store.mjs';
+import { releaseStock } from './stock-service.mjs';
 
 const SOCKET = `system.${SYSTEM_ID}`;
 export const HISTORY = 'market-history';
@@ -60,6 +61,8 @@ async function undoBuy(entry, actor) {
         if (back.ok) await writeAccount(actor, back.account).catch(() => {});
         return { ok: false, reason: 'failed', error: String(error?.message ?? error) };
     }
+    // the pieces go back into the stock of the visit they were taken from (nothing happens when that visit is over)
+    await releaseStock(entry.stock ?? []).catch(() => {});
     return { ok: true };
 }
 

@@ -167,3 +167,6 @@ export async function writePrivate(name, value) {
     const doc = await ensurePrivateJournal();
     await doc.update({ [`flags.${SYSTEM_ID}`]: { ...(doc.flags?.[SYSTEM_ID] ?? {}), [name]: value } }, { recursive: false, diff: false });
 }
+
+/** The migration only: replaces the whole state (public and private halves) in one write; GM only, refused on a revision conflict */
+export const replaceMarketState = (state) => change(() => state);

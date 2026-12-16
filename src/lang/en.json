@@ -631,12 +631,13 @@
       "Status": {
         "unavailable": "not to be had here - the Munitorum does not stock it",
         "always": "always in stock - standard Munitorum issue",
-        "exotic": "exotic: only by the grace of the GM",
+        "exotic": "unique: only by the grace of the GM",
         "found": "in stock - the servitors fetch it",
         "outOfStock": "cannot be found - the shelves are bare",
         "released": "released under the seal of the GM: it can be acquired",
         "authorization": "requires the writ \"{key}\"",
-        "approval": "requires the seal of the GM"
+        "approval": "requires the seal of the GM",
+        "notTradable": "no goods: a record of the system, not for sale"
       },
       "RetryIn": "Try again in {days} d {hours} h {minutes} min - or on another world where nobody knows you yet.",
       "RollVsChance": "The dice fall: {roll} against {chance}%",
@@ -684,20 +685,29 @@
         "diagnostics": "Diagnostics",
         "scientificInstruments": "Scientific instruments",
         "services": "Services",
-        "massProducedGoods": "Mass produced goods"
+        "massProducedGoods": "Mass produced goods",
+        "drugs": "Drugs"
       },
       "Tier": {
-        "widespread": "Widespread",
+        "ubiquitous": "Ubiquitous",
+        "abundant": "Abundant",
+        "plentiful": "Plentiful",
+        "common": "Common",
+        "average": "Average",
         "scarce": "Scarce",
         "rare": "Rare",
-        "exotic": "Exotic"
+        "veryRare": "Very Rare",
+        "extremelyRare": "Extremely Rare",
+        "nearUnique": "Near Unique",
+        "unique": "Unique"
       },
       "All": "all",
       "MaxPrice": "Maximum price (Solar)",
       "Sort": {
         "name": "Name",
         "price": "Price up",
-        "priceDesc": "Price down"
+        "priceDesc": "Price down",
+        "tier": "Rarity"
       },
       "BuyableOnly": "Only in stock",
       "NoResults": "The cogitators find nothing.",
@@ -718,9 +728,10 @@
         "outOfStock": "Sold out",
         "retryPossible": "Try again",
         "unavailable": "Not to be had",
-        "exotic": "Exotic",
+        "exotic": "Unique",
         "approval": "Seal needed",
-        "authorization": "Writ needed"
+        "authorization": "Writ needed",
+        "notTradable": "Not tradable"
       },
       "TierLabel": "Availability tier",
       "SortLabel": "Sort",
@@ -736,7 +747,9 @@
         "status": "Cannot be acquired: {item}",
         "price": "The price of {item} is not recorded in the archive.",
         "total": "The sum exceeds the reckoning of the cogitator.",
-        "funds": "Not enough Solar: {total} demanded, {balance} in your purse."
+        "funds": "Not enough Solar: {total} demanded, {balance} in your purse.",
+        "stock": "The Munitorum does not hold that many pieces of {item}.",
+        "stock-config": "The stock of {item} is not set; the GM has to give the base quantity of this place."
       },
       "Cart": "Cart",
       "AddToCart": "Add to cart",
@@ -755,7 +768,9 @@
         "blocked": "cannot be sold here",
         "equipped": "is still worn upon the body",
         "stock": "you do not own that many",
-        "qty": "invalid quantity"
+        "qty": "invalid quantity",
+        "notTradable": "is no goods and cannot be sold",
+        "access": "needs the seal of the GM first"
       },
       "Sell": "Sell",
       "SearchBuyer": "Seek a merchant",
@@ -781,7 +796,7 @@
       "Authorizations": "Authorisations",
       "AuthorizationsTip": "Authorisations of the chosen character",
       "AuthorizationsHint": "Keys separated by commas, e.g. houseEquipment",
-      "ModifiersHint": "JSON list: mode always|steps|fixedTier|fixedChance|unavailable|approval|authorization, scope {level,key}",
+      "ModifiersHint": "JSON list: mode always|steps|fixedTier|fixedChance|unavailable|approval|authorization, scope {level,key}; steps in single stages (-10..+10), fixedTier one of the eleven stage keys, unit \"stage\"",
       "ModifiersInvalid": "The modifier list is not valid JSON.",
       "ModeHistory": "Annals",
       "Kindbuy": "Purchase",
@@ -836,7 +851,41 @@
         "expired": "gone cold"
       },
       "NoRequests": "No petitioners.",
-      "RequestsHint": "Out-of-turn Influence tests for goods the market did not yield. The GM sets the seal; on success the character may acquire the item once."
+      "RequestsHint": "Out-of-turn Influence tests for goods the market did not yield. The GM sets the seal; on success the character may acquire the item once.",
+      "AccessGm": "GM seal",
+      "AccessGmTip": "Needs a release of the GM in addition to its rarity; a successful roll alone never opens it.",
+      "Calc": {
+        "title": "Availability",
+        "base": "Base availability",
+        "fixed": "Fixed here by the GM",
+        "craft": "Craftsmanship",
+        "local": "Local modifier",
+        "limit": "Limited to 0-10",
+        "effective": "Effective availability",
+        "profile": "Market profile",
+        "chance": "Market chance"
+      },
+      "Stock": {
+        "ModeName": "Manufactorum: stock quantities",
+        "ModeHint": "Simple: unlimited pieces after a successful availability check. Advanced: quantity by market profile and availability. Custom: the quantities of the GM per stage.",
+        "Mode": {
+          "simple": "Simple (unlimited)",
+          "rules": "Advanced (by the tables)",
+          "custom": "Custom (GM)"
+        },
+        "CustomName": "Manufactorum: custom stock quantities",
+        "CustomHint": "Only for the mode Custom. JSON with whole numbers per stage, e.g. {\"rare\": 2, \"nearUnique\": 1}. A stage that is not listed is unlimited."
+      },
+      "Migration": {
+        "DryRun": "Eleven stages: test run (nothing is written)",
+        "Refused": "Eleven stages: migration refused",
+        "Title": "Migrate the market",
+        "Confirm": "The market data of this world is migrated to the eleven availability stages. A backup is made first and offered as a file. Continue?",
+        "Done": "Eleven stages: migration done",
+        "Nothing": "There is nothing to migrate.",
+        "NoBackup": "No backup found.",
+        "Restored": "The backup was restored."
+      }
     }
   }
 }

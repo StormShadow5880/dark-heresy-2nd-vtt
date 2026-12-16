@@ -94,5 +94,5 @@ export const SPECIALISATIONS = Object.freeze({
 export const TRADE_TAGS = Object.freeze([
     'food', 'tools', 'simpleTools', 'industrialEquipment', 'respiratoryProtection', 'augmentation', 'highTechnology', 'technology', 'spareParts',
     'luxury', 'religious', 'devotionalItems', 'forbiddenTechnology', 'consumables', 'clothing', 'survival', 'protectiveClothing', 'electronics',
-    'informationSystems', 'dataSlates', 'stationery', 'medicine', 'diagnostics', 'scientificInstruments', 'services', 'massProducedGoods',
+    'informationSystems', 'dataSlates', 'stationery', 'medicine', 'drugs', 'diagnostics', 'scientificInstruments', 'services', 'massProducedGoods',
 ]);

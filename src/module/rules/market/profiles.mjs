@@ -1,24 +1,20 @@
 /**
- * Manufactorum: availability tiers and the market profiles (pure, no Foundry).
- * Source of the matrix: Imperium Maledictum, German core book p. 119 (as handed over in the order; the book itself was not available to
- * the author of this file). The six official profiles are fixed data; a GM override is stored separately and never changes this table.
+ * Manufactorum: the market profiles (pure, no Foundry). The six profiles are fixed data; a GM override is stored separately and never changes this table.
+ * The chances per availability stage are the binding matrix of Dark Maledictum (stages.mjs).
  */
+import { PROFILE_ORDER, STAGES, STAGE_MATRIX, chanceOfStage, moveStage, normalizeStage } from './stages.mjs';
 
-/** The four tiers, from easy to hard. Keys are language independent. */
-export const TIERS = ['widespread', 'scarce', 'rare', 'exotic'];
+
+/** The eleven availability stages, from easy to hard (see stages.mjs). Keys are language independent. */
+export const TIERS = STAGES;
 
 /** Rule origin of a datum: RAW (core book), HOUSE_RULE (ours), CUSTOM (GM), DISABLED (no trade) */
 export const ORIGIN = { RAW: 'RAW', HOUSE_RULE: 'HOUSE_RULE', CUSTOM: 'CUSTOM', DISABLED: 'DISABLED' };
 
-/** Chance in percent per tier. widespread is always 100, exotic always 0 (exotic needs a GM release). */
-export const MARKET_PROFILES = Object.freeze({
-    primitive: { widespread: 100, scarce: 15, rare: 0, exotic: 0 }, // Urzeitwelt
-    feudal: { widespread: 100, scarce: 30, rare: 5, exotic: 0 }, // Feudalwelt
-    agrarian: { widespread: 100, scarce: 45, rare: 15, exotic: 0 }, // Agrarwelt
-    shrine: { widespread: 100, scarce: 60, rare: 25, exotic: 0 }, // Schreinwelt
-    hive: { widespread: 100, scarce: 75, rare: 35, exotic: 0 }, // Makropolwelt
-    forge: { widespread: 100, scarce: 90, rare: 45, exotic: 0 }, // Fabrikwelt
-});
+/** Chance in percent per stage, per profile; built from the one central matrix (stages.mjs). Unique is always 0 (needs a GM release). */
+export const MARKET_PROFILES = Object.freeze(
+    Object.fromEntries(PROFILE_ORDER.map((profile, col) => [profile, Object.freeze(Object.fromEntries(STAGES.map((stage) => [stage, STAGE_MATRIX[stage][col]])))])),
+);
 
 /** "No trade" is a profile key too, but it has no chances */
 export const NO_TRADE = 'none';
@@ -26,21 +22,14 @@ export const PROFILE_KEYS = [...Object.keys(MARKET_PROFILES), NO_TRADE];
 
 export const isProfile = (key) => PROFILE_KEYS.includes(key);
 
-/** The chance (0..100) of a tier in a profile; null when the profile has no trade or does not exist */
+/** The chance (0..100) of a stage in a profile; null when the profile has no trade or does not exist, or the stage is unknown */
 export function chanceFor(profileKey, tier) {
-    const row = MARKET_PROFILES[profileKey];
-    if (!row || !TIERS.includes(tier)) return null;
-    return row[tier];
+    return chanceOfStage(profileKey, tier);
 }
 
-/**
- * Moves a tier. steps < 0 = easier, steps > 0 = harder. Exotic never changes under ordinary modifiers (p. 119 table: exotic stays exotic).
- * An ordinary tier can become exotic by a harder step (rare, one step harder = exotic).
- */
+/** Moves a stage by whole stages. steps < 0 = easier, steps > 0 = harder; the result is kept between ubiquitous and unique. */
 export function shiftTier(tier, steps) {
-    if (!TIERS.includes(tier)) return null;
-    if (tier === 'exotic') return 'exotic';
-    const n = Math.trunc(Number(steps) || 0);
-    const index = Math.min(TIERS.length - 1, Math.max(0, TIERS.indexOf(tier) + n));
-    return TIERS[index];
+    return moveStage(tier, steps);
 }
+
+export { normalizeStage };

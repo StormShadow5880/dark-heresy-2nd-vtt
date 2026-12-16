@@ -3,6 +3,7 @@ import { registerHistory, requestUndo } from './market/history-service.mjs';
 import { registerSales, requestSale } from './market/sale-service.mjs';
 import { registerOrders, requestOrder } from './market/order-service.mjs';
 import { initCatalog, searchItems, catalogReport } from './market/catalog-service.mjs';
+import { migrationApi } from './market/migration-service.mjs';
 import { registerAvailability, requestPreroll, requestCheck, resetAvailability } from './market/availability-service.mjs';
 import { DarkHeresyItem } from './documents/item.mjs';
 import { DarkHeresy } from './rules/config.mjs';
@@ -221,6 +222,7 @@ Enable Debug with: game.dh.debug = true
             registerHistory();
             registerAcquisition();
             initCatalog();
+            game.dh2Market = { migration: migrationApi };
         }
         registerShocking();
         registerCriticalEffects();

@@ -631,12 +631,13 @@
       "Status": {
         "unavailable": "hier nicht zu haben – das Munitorum führt es nicht",
         "always": "stets vorrätig – Standardbestand des Munitoriums",
-        "exotic": "exotisch: nur durch die Gnade der SL zu beschaffen",
+        "exotic": "einzigartig: nur durch die Gnade der SL zu beschaffen",
         "found": "auf Lager – die Servitoren bringen es",
         "outOfStock": "nicht aufzutreiben – die Regale sind leer",
         "released": "mit dem Siegel der SL freigegeben: erwerbbar",
         "authorization": "erfordert die Vollmacht „{key}“",
-        "approval": "erfordert das Siegel der SL"
+        "approval": "erfordert das Siegel der SL",
+        "notTradable": "keine Handelsware: ein Eintrag des Systems, nicht käuflich"
       },
       "RetryIn": "Neuer Versuch in {days} T {hours} Std {minutes} Min – oder auf einer anderen Welt, wo man dich noch nicht kennt.",
       "RollVsChance": "Der Würfel fällt: {roll} gegen {chance}%",
@@ -684,20 +685,29 @@
         "diagnostics": "Diagnostik",
         "scientificInstruments": "Wissenschaftliche Instrumente",
         "services": "Dienstleistungen",
-        "massProducedGoods": "Massenware"
+        "massProducedGoods": "Massenware",
+        "drugs": "Drogen"
       },
       "Tier": {
-        "widespread": "Verbreitet",
+        "ubiquitous": "Allgegenwärtig",
+        "abundant": "Reichlich",
+        "plentiful": "Weit verbreitet",
+        "common": "Gebräuchlich",
+        "average": "Durchschnittlich",
         "scarce": "Knapp",
         "rare": "Selten",
-        "exotic": "Exotisch"
+        "veryRare": "Sehr selten",
+        "extremelyRare": "Extrem selten",
+        "nearUnique": "Nahezu einzigartig",
+        "unique": "Einzigartig"
       },
       "All": "alle",
       "MaxPrice": "Höchstpreis (Solar)",
       "Sort": {
         "name": "Name",
         "price": "Preis aufsteigend",
-        "priceDesc": "Preis absteigend"
+        "priceDesc": "Preis absteigend",
+        "tier": "Seltenheit"
       },
       "BuyableOnly": "Nur Vorrätiges",
       "NoResults": "Die Cogitatoren finden nichts.",
@@ -718,9 +728,10 @@
         "outOfStock": "Vergriffen",
         "retryPossible": "Erneut versuchen",
         "unavailable": "Nicht zu haben",
-        "exotic": "Exotisch",
+        "exotic": "Einzigartig",
         "approval": "Siegel nötig",
-        "authorization": "Vollmacht nötig"
+        "authorization": "Vollmacht nötig",
+        "notTradable": "Nicht handelbar"
       },
       "TierLabel": "Marktstufe",
       "SortLabel": "Sortierung",
@@ -736,7 +747,9 @@
         "status": "Nicht zu beschaffen: {item}",
         "price": "Der Preis von {item} ist im Archiv nicht verzeichnet.",
         "total": "Die Summe sprengt die Rechenkraft des Cogitators.",
-        "funds": "Die Solar reichen nicht: {total} verlangt, {balance} im Beutel."
+        "funds": "Die Solar reichen nicht: {total} verlangt, {balance} im Beutel.",
+        "stock": "Das Munitorum hat nicht so viele Stück von {item} auf Lager.",
+        "stock-config": "Der Bestand von {item} ist nicht festgelegt; die SL muss den Grundbestand dieses Ortes angeben."
       },
       "Cart": "Warenkorb",
       "AddToCart": "In den Warenkorb",
@@ -755,7 +768,9 @@
         "blocked": "kann hier nicht verkauft werden",
         "equipped": "liegt noch angelegt am Körper",
         "stock": "so viele Stück besitzt du nicht",
-        "qty": "ungültige Menge"
+        "qty": "ungültige Menge",
+        "notTradable": "ist keine Handelsware und kann nicht verkauft werden",
+        "access": "braucht zuerst das Siegel der SL"
       },
       "Sell": "Verkaufen",
       "SearchBuyer": "Händler suchen",
@@ -781,7 +796,7 @@
       "Authorizations": "Berechtigungen",
       "AuthorizationsTip": "Berechtigungen des gewählten Charakters",
       "AuthorizationsHint": "Schlüssel durch Komma getrennt, z. B. houseEquipment",
-      "ModifiersHint": "JSON-Liste: mode always|steps|fixedTier|fixedChance|unavailable|approval|authorization, scope {level,key}",
+      "ModifiersHint": "JSON-Liste: mode always|steps|fixedTier|fixedChance|unavailable|approval|authorization, scope {level,key}; steps in einzelnen Stufen (-10..+10), fixedTier einer der elf Stufenschlüssel, unit \"stage\"",
       "ModifiersInvalid": "Die Modifikatorenliste ist kein gültiges JSON.",
       "ModeHistory": "Annalen",
       "Kindbuy": "Einkauf",
@@ -836,7 +851,41 @@
         "expired": "erkaltet"
       },
       "NoRequests": "Keine Bittsteller.",
-      "RequestsHint": "Außertourliche Einflusstests für Waren, die der Markt nicht hergab. Die SL setzt das Siegel; bei Erfolg kann der Charakter den Gegenstand einmal erwerben."
+      "RequestsHint": "Außertourliche Einflusstests für Waren, die der Markt nicht hergab. Die SL setzt das Siegel; bei Erfolg kann der Charakter den Gegenstand einmal erwerben.",
+      "AccessGm": "SL-Siegel",
+      "AccessGmTip": "Braucht zusätzlich zur Seltenheit eine Freigabe der SL; ein gelungener Wurf allein öffnet es nie.",
+      "Calc": {
+        "title": "Verfügbarkeit",
+        "base": "Grundverfügbarkeit",
+        "fixed": "Von der SL hier festgelegt",
+        "craft": "Fertigungsqualität",
+        "local": "Lokaler Modifikator",
+        "limit": "Begrenzt auf 0 bis 10",
+        "effective": "Effektive Verfügbarkeit",
+        "profile": "Marktprofil",
+        "chance": "Marktchance"
+      },
+      "Stock": {
+        "ModeName": "Manufactorum: Lagerbestand",
+        "ModeHint": "Vereinfacht: unbegrenzte Stückzahl nach erfolgreicher Verfügbarkeit. Erweitert: Menge nach Marktprofil und Verfügbarkeit. Benutzerdefiniert: Mengen der SL je Stufe.",
+        "Mode": {
+          "simple": "Vereinfacht (unbegrenzt)",
+          "rules": "Erweitert (nach Tabelle)",
+          "custom": "Benutzerdefiniert (SL)"
+        },
+        "CustomName": "Manufactorum: eigene Lagermengen",
+        "CustomHint": "Nur für den Modus Benutzerdefiniert. JSON mit ganzen Zahlen je Stufe, z. B. {\"rare\": 2, \"nearUnique\": 1}. Eine Stufe, die nicht aufgeführt ist, ist unbegrenzt."
+      },
+      "Migration": {
+        "DryRun": "Elf Stufen: Probelauf (es wird nichts geschrieben)",
+        "Refused": "Elf Stufen: Migration abgelehnt",
+        "Title": "Markt migrieren",
+        "Confirm": "Die Marktdaten dieser Welt werden auf die elf Verfügbarkeitsstufen umgestellt. Vorher wird eine Sicherung angelegt und als Datei angeboten. Fortfahren?",
+        "Done": "Elf Stufen: Migration abgeschlossen",
+        "Nothing": "Es gibt nichts zu migrieren.",
+        "NoBackup": "Keine Sicherung gefunden.",
+        "Restored": "Die Sicherung wurde wiederhergestellt."
+      }
     }
   }
 }

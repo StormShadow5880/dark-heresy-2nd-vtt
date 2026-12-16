@@ -8,11 +8,12 @@ import { TRADABLE_TYPES, buildEntry, catalogIssues, searchCatalog } from '../rul
 const FIELDS = ['name', 'type', 'img', 'system.price', 'system.availability', 'system.craftsmanship', 'system.class', 'system.type', 'system.weight', `flags.${SYSTEM_ID}.market`];
 
 let cache = null;
+let byKey = new Map();
 let building = null;
 
 const entryOf = (pack, row) => {
     const market = row.flags?.[SYSTEM_ID]?.market ?? {};
-    return buildEntry({ ...row, uuid: row.uuid ?? `Compendium.${pack.collection}.Item.${row._id}` }, { explicitTier: market.availability ?? null, itemTags: Array.isArray(market.tags) ? market.tags : null });
+    return buildEntry({ ...row, uuid: row.uuid ?? `Compendium.${pack.collection}.Item.${row._id}` }, { market });
 };
 
 /** All tradable compendium items of the system; built once, then from the cache */
@@ -26,14 +27,19 @@ export async function catalog() {
             for (const row of index) if (TRADABLE_TYPES.includes(row.type)) entries.push(entryOf(pack, row));
         }
         cache = entries;
+        byKey = new Map(entries.map((e) => [e.key, e]));
         building = null;
         return entries;
     })();
     return building;
 }
 
+/** The catalogue entry of a compendium key, from the built cache (null while it is not built or when the item is unknown). Synchronous. */
+export const entryByKey = (key) => byKey.get(key) ?? null;
+
 export const invalidateCatalog = () => {
     cache = null;
+    byKey = new Map();
     building = null;
 };
 
