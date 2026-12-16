@@ -887,6 +887,389 @@
         "Restored": "Die Sicherung wurde wiederhergestellt."
       },
       "PushConfirm": "Den Preis noch einmal halbieren? Das Angebot sinkt auf {price} Solar, dafür ist der Käufer zwei Stufen leichter zu finden ({stage})."
+    },
+    "Creator": {
+      "Guide": {
+        "Ui": {
+          "Info": "Leitfaden",
+          "Why": "Warum ist diese Entscheidung wichtig?",
+          "Watch": "Worauf solltest du achten?",
+          "ShowExample": "Beispiel anzeigen",
+          "HideExample": "Beispiel ausblenden",
+          "Glossary": "Begriffe",
+          "ModeLabel": "Leitfaden",
+          "ModeAuto": "Automatisch anzeigen",
+          "ModeCollapsed": "Eingeklappt anzeigen",
+          "ModeHidden": "Ausblenden",
+          "ModeHint": "Nur für dich. Die Begriffserklärungen (kleine i-Symbole) bleiben immer verfügbar.",
+          "TipLabel": "Erklärung anzeigen",
+          "YouHave": "Du besitzt diese Begabung.",
+          "YouLack": "Du besitzt diese Begabung nicht.",
+          "ExamplesHead": "Beispiele",
+          "Skills": "Fertigkeiten",
+          "Talents": "Talente",
+          "Characteristics": "Attribute",
+          "More": "und weitere",
+          "NoExamples": "Keine zugeordneten Beispiele gefunden.",
+          "Level0": "Unbekannt",
+          "Level1": "Bekannt (Known)",
+          "Level2": "Ausgebildet (Trained)",
+          "Level3": "Erfahren (Experienced)",
+          "Level4": "Veteran",
+          "YourValue": "Dein Wert",
+          "Bonus": "Bonus"
+        },
+        "SettingName": "Leitfaden zur Charaktererschaffung",
+        "SettingHint": "Wie der Leitfaden im Creator angezeigt wird. Gilt nur für dich.",
+        "Dyn": {
+          "BonusLine": "Attributswert {value} → Attributsbonus {bonus}",
+          "BonusTable": "Wert {value}: Bonus {bonus}",
+          "BonusUp": "Mit {from} hast du Bonus {bonusFrom}. Steigerst du auf {to}, wird daraus Bonus {bonusTo}.",
+          "BonusSame": "Mit {from} hast du Bonus {bonusFrom}; auf {to} bleibt er gleich.",
+          "YourChars": "Deine Werte jetzt: {list}",
+          "ChanceLine": "Erfolgschance bei Wert {value}: {value} %",
+          "CostLine": "{count} von 2 passenden Begabungen: {cost} EP",
+          "CostCharLine": "Beispiel Attribut ({from} → {to}): {list}",
+          "CostSkillLine": "Beispiel Fertigkeit ({from} → {to}): {list}",
+          "CostTalentLine": "Beispiel Talent (Tier {tier}): {list}",
+          "SkillTarget": "{name}: Zielwert {target}",
+          "SkillBase": "Bei Attributswert {value}:",
+          "WoundsRolled": "Deine Lebenspunkte werden gewürfelt: Grundwert der Heimatwelt plus 1d5.",
+          "WoundsDerived": "Deine Lebenspunkte werden berechnet: Stärkebonus + 2 × Widerstandsbonus + Willenskraftbonus. Aktuell: {value}.",
+          "FateLine": "Schicksalsschwelle {threshold}, Startschicksalspunkte {current}.",
+          "QuoteTitle": "Kosten dieser Verbesserung",
+          "QuoteFrom": "Von {from} auf {to}",
+          "QuoteReq": "Zugeordnete Begabungen",
+          "QuoteMatch": "Passende Begabungen: {count} von 2",
+          "QuoteCost": "Kosten: {cost} EP",
+          "QuoteValue": "Wert {from} → {to}",
+          "QuoteBonus": "Attributsbonus {from} → {to}",
+          "QuoteBonusSame": "Attributsbonus bleibt bei {from}",
+          "QuoteTarget": "Zielwert {from} → {to}",
+          "QuoteMax": "Maximal gesteigert.",
+          "QuoteError": "Derzeit nicht möglich: {error}",
+          "PrereqTitle": "Voraussetzungen",
+          "PrereqMet": "Alle lesbaren Voraussetzungen sind erfüllt.",
+          "PrereqUnmet": "Du erfüllst {count} Voraussetzung(en) derzeit nicht.",
+          "PrereqManual": "Der Spielleiter prüft: {list}",
+          "PrereqNone": "Keine Voraussetzungen.",
+          "CraftLine": "{name}: Preis × {price}, Verfügbarkeit {shift}",
+          "XpLine": "Gesamt {total} EP, ausgegeben {spent}, verfügbar {available}."
+        },
+        "Craft": {
+          "poor": "Schlecht",
+          "common": "Normal",
+          "good": "Gut",
+          "best": "Meisterlich"
+        },
+        "Terms": {
+          "attribute": {
+            "Name": "Attribut",
+            "Text": "Grundlegende körperliche, geistige oder gesellschaftliche Eigenschaft deines Charakters. Der Wert ist zugleich deine Erfolgschance in Prozent."
+          },
+          "attributeBonus": {
+            "Name": "Attributsbonus",
+            "Text": "Die Zehnerstelle deines Attributswerts (39 → 3, 40 → 4). Er fließt in Schaden, Lebenspunkte, Ermüdung und mehr ein. Unnatürliche Attribute erhöhen ihn zusätzlich."
+          },
+          "skill": {
+            "Name": "Fertigkeit",
+            "Text": "Ausbildung in einem Tätigkeitsbereich. Sie nutzt ein Attribut und verbessert den Zielwert je nach Ausbildungsstand."
+          },
+          "specialisation": {
+            "Name": "Spezialisierung",
+            "Text": "Ein einzelnes Fachgebiet innerhalb einer Fertigkeit, etwa eine bestimmte Sprache oder ein Wissensgebiet. Jede Spezialisierung wird einzeln ausgebildet."
+          },
+          "talent": {
+            "Name": "Talent",
+            "Text": "Besondere Fähigkeit oder dauerhafter Vorteil. Talente haben ein Tier (1 bis 3), das den Preis mitbestimmt, und oft Voraussetzungen."
+          },
+          "aptitude": {
+            "Name": "Begabung",
+            "Text": "Bestimmt, wie viele Erfahrungspunkte eine Steigerung kostet. Jede Steigerung nennt zwei Begabungen: je mehr du davon besitzt, desto billiger. Die Wurfchance verbessert sich dadurch nicht."
+          },
+          "prerequisite": {
+            "Name": "Voraussetzung",
+            "Text": "Bedingung, die vor dem Erwerb erfüllt sein muss, zum Beispiel ein Attributswert oder ein anderes Talent."
+          },
+          "xp": {
+            "Name": "Erfahrungspunkte (EP)",
+            "Text": "Währung der Charakterentwicklung. Damit steigerst du Attribute, Fertigkeiten und Talente. Nicht ausgegebene EP bleiben dir erhalten."
+          },
+          "dos": {
+            "Name": "Erfolgsgrade (EG)",
+            "Text": "Wie deutlich eine Probe gelungen ist: je zehn Punkte, um die du den Zielwert unterbietest, ein Erfolgsgrad."
+          },
+          "d100": {
+            "Name": "W100",
+            "Text": "Prozentwurf von 1 bis 100. Eine Probe gelingt, wenn das Ergebnis den Zielwert nicht überschreitet."
+          },
+          "modifier": {
+            "Name": "Modifikator",
+            "Text": "Zu- oder Abschlag auf den Zielwert einer Probe, zum Beispiel für Umstände, Ausrüstung oder Schwierigkeit."
+          },
+          "halfAction": {
+            "Name": "Halbaktion",
+            "Text": "Handlung, die die Hälfte deines Aktionsbudgets in einer Runde braucht. Zwei Halbaktionen ergeben eine Vollaktion."
+          },
+          "fullAction": {
+            "Name": "Vollaktion",
+            "Text": "Handlung, die dein gesamtes Aktionsbudget einer Runde beansprucht."
+          },
+          "reaction": {
+            "Name": "Reaktion",
+            "Text": "Besondere Handlung als unmittelbare Antwort auf ein Ereignis, etwa ein Ausweichen."
+          },
+          "wounds": {
+            "Name": "Lebenspunkte",
+            "Text": "Maß für deine körperliche Belastbarkeit. Sinken sie auf null, drohen kritische Verletzungen mit langfristigen Folgen."
+          },
+          "fate": {
+            "Name": "Schicksalspunkte",
+            "Text": "Begrenzte Ressource, mit der du in brenzligen Momenten eingreifst. Die Schicksalsschwelle ist die Höchstzahl; ein Punkt kann ausgegeben werden und kommt später zurück, die Schwelle selbst zu verbrennen ist dauerhaft."
+          },
+          "fatigue": {
+            "Name": "Erschöpfung",
+            "Text": "Angesammelte Belastung. Die Grenze ist Widerstandsbonus + Willenskraftbonus; darüber wirst du bewusstlos."
+          },
+          "psyRating": {
+            "Name": "Psy-Rating",
+            "Text": "Maß für die Stärke deiner psionischen Fähigkeiten. Es beeinflusst, wie mächtig Kräfte wirken, und kann Voraussetzung für weiterführende Kräfte sein."
+          },
+          "elite": {
+            "Name": "Elite-Aufstieg",
+            "Text": "Besondere Entwicklung mit eigenen Voraussetzungen und Auswirkungen, die über eine gewöhnliche Steigerung hinausgeht."
+          },
+          "availability": {
+            "Name": "Verfügbarkeit",
+            "Text": "Wie schwer ein Gegenstand auf dem Markt zu beschaffen ist. Das Manufactorum berücksichtigt Seltenheit, Handelsort, Marktprofil und Handwerksqualität. Startausrüstung bekommst du ohne Suche."
+          },
+          "solar": {
+            "Name": "Solar",
+            "Text": "Die Währung des Systems für Ausrüstung und Dienstleistungen. Im Creator wird nichts gekauft; dein Vermögen verwaltest du später auf dem Charakterbogen."
+          },
+          "craftsmanship": {
+            "Name": "Handwerksqualität",
+            "Text": "Wie gut ein Gegenstand gefertigt ist. Sie wirkt auf Eigenschaften, Preis und Verfügbarkeit (Schlecht, Normal, Gut, Meisterlich)."
+          }
+        },
+        "Char": {
+          "weaponSkill": {
+            "Name": "Kampfgeschick – Weapon Skill (WS)",
+            "Text": "Beschreibt dein Geschick im Nahkampf. Es bestimmt, wie zuverlässig du Nahkampfangriffe führst, und ist Grundlage der Nahkampf-Fertigkeiten und -Talente.",
+            "Affects": "Nahkampfangriffe|Parieren|Voraussetzungen von Nahkampftalenten"
+          },
+          "ballisticSkill": {
+            "Name": "Ballistische Fertigkeit – Ballistic Skill (BS)",
+            "Text": "Beschreibt deine Treffsicherheit mit Fernkampfwaffen. Ein hoher Wert verbessert deine Trefferchance und ist oft Voraussetzung für Fernkampftalente.",
+            "Affects": "Fernkampfangriffe|Verschiedene Angriffsarten im Fernkampf|Voraussetzungen von Fernkampftalenten"
+          },
+          "strength": {
+            "Name": "Stärke – Strength (S)",
+            "Text": "Beschreibt die körperliche Kraft deines Charakters.",
+            "Affects": "Kraftabhängige Proben|Schadensbonus im Nahkampf|Einschüchtern und Athletik"
+          },
+          "toughness": {
+            "Name": "Widerstandsfähigkeit – Toughness (T)",
+            "Text": "Beschreibt, wie gut dein Körper Verletzungen, Erschöpfung und Gifte aushält. Ein hoher Bonus verbessert deine Überlebenschancen spürbar.",
+            "Affects": "Schadensreduktion|Lebenspunkte|Ermüdungsgrenze|Widerstand gegen Gifte und Krankheiten"
+          },
+          "agility": {
+            "Name": "Gewandtheit – Agility (Ag)",
+            "Text": "Beschreibt Beweglichkeit, Körperbeherrschung und Reaktionsvermögen.",
+            "Affects": "Ausweichen|Initiative|Bewegung|Heimlichkeit und Akrobatik"
+          },
+          "intelligence": {
+            "Name": "Intelligenz – Intelligence (Int)",
+            "Text": "Beschreibt, wie gut du Wissen anwendest und komplexe Zusammenhänge begreifst.",
+            "Affects": "Medicae und Technik-Einsatz|Logik|Wissensfertigkeiten|Voraussetzungen vieler Talente"
+          },
+          "perception": {
+            "Name": "Wahrnehmung – Perception (Per)",
+            "Text": "Beschreibt deine Aufmerksamkeit für Einzelheiten. Ein hoher Wert hilft, Hinweise und Gefahren früh zu erkennen.",
+            "Affects": "Aufmerksamkeit|Entdecken versteckter Hinweise|Erkennen von Gefahren|Überleben"
+          },
+          "willpower": {
+            "Name": "Willenskraft – Willpower (WP)",
+            "Text": "Beschreibt geistige Widerstandskraft und Selbstbeherrschung. Sie hilft dir, unter Druck handlungsfähig zu bleiben und dem Warp zu widerstehen.",
+            "Affects": "Furcht und mentale Belastung|Widerstand gegen psionische Einflüsse|Psionische Kräfte|Ermüdungsgrenze"
+          },
+          "fellowship": {
+            "Name": "Charisma – Fellowship (Fel)",
+            "Text": "Beschreibt, wie gut du mit anderen Menschen umgehst, Vertrauen gewinnst und sie überzeugst.",
+            "Affects": "Überzeugen und Täuschen|Befehlen|Verhandeln|Gesellschaftliche Situationen"
+          },
+          "influence": {
+            "Name": "Einfluss – Influence (Inf)",
+            "Text": "Beschreibt dein Ansehen und deine Verbindungen. Er lässt sich nicht mit EP steigern. Im Manufactorum zählt er für Beschaffungsanfragen außerhalb deines Zuges: Waren, die du auf dem Markt nicht fandest, kannst du über deinen Einfluss beim Spielleiter anfragen.",
+            "Affects": "Beschaffungsanfragen im Manufactorum|Gesellschaftlicher Rang"
+          }
+        },
+        "Apt": {
+          "general": {
+            "Name": "Allgemein",
+            "Text": "Allgemeine Kompetenzen. Jeder Charakter besitzt diese Begabung automatisch."
+          },
+          "weaponSkill": {
+            "Name": "Kampfgeschick",
+            "Text": "Verbesserungen rund um das Kampfgeschick."
+          },
+          "ballisticSkill": {
+            "Name": "Ballistische Fertigkeit",
+            "Text": "Verbesserungen rund um die ballistische Fertigkeit."
+          },
+          "strength": {
+            "Name": "Stärke",
+            "Text": "Verbesserungen rund um die körperliche Kraft."
+          },
+          "toughness": {
+            "Name": "Widerstandsfähigkeit",
+            "Text": "Verbesserungen rund um die Widerstandsfähigkeit."
+          },
+          "agility": {
+            "Name": "Gewandtheit",
+            "Text": "Verbesserungen rund um die Gewandtheit."
+          },
+          "intelligence": {
+            "Name": "Intelligenz",
+            "Text": "Verbesserungen rund um die Intelligenz."
+          },
+          "perception": {
+            "Name": "Wahrnehmung",
+            "Text": "Verbesserungen rund um die Wahrnehmung."
+          },
+          "willpower": {
+            "Name": "Willenskraft",
+            "Text": "Verbesserungen rund um die Willenskraft."
+          },
+          "fellowship": {
+            "Name": "Charisma",
+            "Text": "Verbesserungen rund um das Charisma."
+          },
+          "offence": {
+            "Name": "Angriff",
+            "Text": "Offensive Handlungen und Kampffähigkeiten."
+          },
+          "defence": {
+            "Name": "Verteidigung",
+            "Text": "Defensive Fähigkeiten und Schutz vor Gefahren."
+          },
+          "finesse": {
+            "Name": "Präzision",
+            "Text": "Präzision, Geschick und kontrollierte Handlungen."
+          },
+          "knowledge": {
+            "Name": "Wissen",
+            "Text": "Wissen, Bildung und das Verständnis komplexer Sachverhalte."
+          },
+          "fieldcraft": {
+            "Name": "Feldkunst",
+            "Text": "Orientierung, Überleben und praktische Fähigkeiten im Einsatz."
+          },
+          "psyker": {
+            "Name": "Psioniker",
+            "Text": "Psionische Fähigkeiten und damit verbundene Verbesserungen."
+          },
+          "social": {
+            "Name": "Gesellschaft",
+            "Text": "Gesellschaftliche Interaktion und Kommunikation."
+          },
+          "leadership": {
+            "Name": "Führung",
+            "Text": "Führung, Befehlsgewalt und Koordination."
+          },
+          "tech": {
+            "Name": "Technik",
+            "Text": "Technik, Maschinen und spezialisierte technische Kenntnisse."
+          }
+        },
+        "Steps": {
+          "welcome": {
+            "Title": "Wie erschaffe ich meinen Charakter?",
+            "Intro": "Du übernimmst die Rolle eines Menschen, der im Dienst der Inquisition außergewöhnlichen Gefahren begegnet. Herkunft, bisheriges Leben und Berufung bestimmen, wie du diesen Herausforderungen begegnest. Überlege dir vorab: Wer soll dein Charakter sein? Was hat er vor seiner Rekrutierung getan? Worin liegen seine Stärken und Schwächen?",
+            "Why": "Manche Entscheidungen wirken sofort, andere bestimmen, wie leicht du deinen Charakter später weiterentwickeln kannst.",
+            "Watch": "Du musst nicht alle Regeln kennen: In jedem Schritt erklärt dir dieser Leitfaden die wichtigsten Zusammenhänge. Alles wird als Entwurf gespeichert, du kannst jederzeit aufhören und später weitermachen."
+          },
+          "homeworld": {
+            "Title": "Was sollte ich bei der Auswahl meiner Heimatwelt beachten?",
+            "Intro": "Deine Heimatwelt ist die Umgebung, in der du aufgewachsen bist. Das Leben in einer überfüllten Makropole prägt anders als das Überleben auf einer Todeswelt oder der Alltag auf einer Fabrikwelt.",
+            "Why": "Sie legt grundlegende Eigenschaften fest: welche Attribute begünstigt oder benachteiligt gewürfelt werden, deine Schicksalsschwelle, deine Lebenspunkte, eine Begabung und einen besonderen Heimatweltbonus.",
+            "Watch": "Die Begabung der Heimatwelt macht passende Steigerungen dauerhaft billiger, siehe Schritt Begabungen. Denk deshalb auch daran, was dein Charakter später lernen soll. Ungewöhnliche Kombinationen sind erlaubt.",
+            "Rows": "Begünstigte Attribute::Zwei Attribute werden mit Vorteil gewürfelt (drei W10, die zwei besten zählen).|Benachteiligtes Attribut::Ein Attribut wird mit Nachteil gewürfelt (drei W10, die zwei schlechtesten zählen).|Schicksalsschwelle::Wie viele Schicksalspunkte du höchstens haben kannst; ein Segen kann sie um 1 erhöhen.|Lebenspunkte::Grundwert der Heimatwelt plus 1d5, oder berechnet, wenn die Spielleitung die berechnete Variante nutzt.|Begabung::Senkt die EP-Kosten passender Steigerungen.|Heimatweltbonus::Eine besondere Fähigkeit aufgrund deiner Herkunft."
+          },
+          "characteristics": {
+            "Title": "Wie wichtig sind meine Attribute?",
+            "Intro": "Attribute sind das Fundament deines Charakters: körperliche, geistige und gesellschaftliche Fähigkeiten. Der Wert ist zugleich deine Erfolgschance in Prozent. Bei 40 gelingt eine Probe ohne Modifikatoren mit einem W100 von 1 bis 40.",
+            "Why": "Das Attribut hinter einer Probe entscheidet, wie oft sie gelingt. Seine Zehnerstelle, der Attributsbonus, fließt außerdem in Schaden, Lebenspunkte und viele weitere Werte ein.",
+            "Watch": "Überlege, was dein Charakter regelmäßig tut, auch außerhalb seines Spezialgebiets. 39 und 40 unterscheiden sich kaum in der Erfolgschance, aber um einen ganzen Bonuspunkt. Einfluss lässt sich später nicht mit EP steigern."
+          },
+          "background": {
+            "Title": "Welche Bedeutung hat mein Hintergrund?",
+            "Intro": "Dein Hintergrund beschreibt, welcher Organisation du vor deiner Rekrutierung angehört hast. Ein ehemaliger Soldat des Astra Militarum verfügt über andere Erfahrungen als ein Angehöriger des Adeptus Mechanicus oder ein Schreiber des Administratums.",
+            "Why": "Er gewährt dir von Beginn an Fertigkeiten, Talente, Ausrüstung, einen besonderen Bonus und die Wahl einer Begabung.",
+            "Watch": "Achte auf die Auswahlmöglichkeiten im Hintergrund. Was du hier geschenkt bekommst, musst du später nicht mit EP erwerben. Die gewählte Begabung bestimmt, welche Steigerungen für dich billiger werden.",
+            "Rows": "Hintergrundbonus::Eine besondere Fähigkeit aus deiner früheren Tätigkeit.|Startfertigkeiten::Fertigkeiten, die du ohne Kosten von Beginn an beherrschst.|Starttalente::Talente ohne EP-Aufwand.|Startausrüstung::Ausrüstung, die dir dein Hintergrund mitgibt.|Hintergrundbegabung::Eine Begabung deiner Wahl, die spätere Kosten beeinflusst."
+          },
+          "role": {
+            "Title": "Wie beeinflusst meine Rolle die Charakterentwicklung?",
+            "Intro": "Deine Berufung beschreibt, welchen Beitrag dein Charakter in der Gruppe leistet. Während der Hintergrund deine Vergangenheit beschreibt, prägt die Rolle vor allem deine Zukunft.",
+            "Why": "Jede Rolle gewährt Begabungen, ein Talent zur Auswahl und manchmal einen besonderen Entwicklungsweg. Die Begabungen bestimmen, welche Verbesserungen du mit wenigen EP erwirbst.",
+            "Watch": "Die Rolle legt nicht fest, was du später lernen darfst. Auch Fähigkeiten außerhalb deiner Spezialisierung kannst du entwickeln, sofern ihre Voraussetzungen erfüllt sind; sie kosten dann nur mehr.",
+            "Example": "Zwei Charaktere mit derselben Vergangenheit können sich völlig unterschiedlich entwickeln: Ein ehemaliger Soldat führt vielleicht die Gruppe, ein anderer wird Ermittler. Die Rolle unterstützt diesen Weg."
+          },
+          "aptitudes": {
+            "Title": "Warum sind Begabungen besonders wichtig?",
+            "Intro": "Begabungen bestimmen, wie viele EP deine Weiterentwicklung kostet. Jede Steigerung eines Attributs, einer Fertigkeit oder eines Talents nennt zwei Begabungen. Je mehr davon du besitzt, desto billiger wird sie.",
+            "Why": "Eine Begabung verbessert deine Würfelchance nicht. Ihr Vorteil zeigt sich erst bei der Entwicklung, dann aber über viele Spielabende hinweg.",
+            "Watch": "Wähle mit Blick auf das, was du in der Kampagne entwickeln willst. Eine doppelt erhaltene Begabung bringt nichts: Du wählst dafür eine andere. Wer eine Begabung hier verschenkt, zahlt später für jede Steigerung mehr.",
+            "Dup": "Du hast dieselbe Begabung aus mehreren Quellen erhalten. Eine zweite bringt nichts, deshalb darfst du eine andere wählen. Überlege, welche Fähigkeiten du später entwickeln willst: Die Ersatzbegabung kann deren EP-Kosten senken.",
+            "Rows": "2 von 2 Begabungen::Niedrigste EP-Kosten|1 von 2 Begabungen::Mittlere EP-Kosten|0 von 2 Begabungen::Höchste EP-Kosten"
+          },
+          "skills": {
+            "Title": "Wie funktionieren Fertigkeiten?",
+            "Intro": "Fertigkeiten beschreiben, wie gut du eine Tätigkeit beherrschst. Sie nutzen ein Attribut als Grundlage; die Ausbildung verbessert deinen Zielwert zusätzlich.",
+            "Why": "Die Fertigkeiten und Talente deiner Herkunft sind gratis und gelten als „Bekannt“. Erhältst du dieselbe Fertigkeit aus zwei Quellen, steigt sie um einen weiteren Rang.",
+            "Watch": "Ohne Ausbildung sind viele Fertigkeiten nur mit Abzug nutzbar, manche gar nicht. Bei Spezialisierungen zählt jedes Fachgebiet einzeln: Wissen über ein Gebiet heißt nicht, dass du andere kennst."
+          },
+          "vitals": {
+            "Title": "Was bedeuten Lebenspunkte, Schicksal und Omen?",
+            "Intro": "Hier legst du fest, wie viel dein Charakter aushält und wie das Schicksal zu ihm steht. Lebenspunkte sind seine körperliche Belastbarkeit; Schicksalspunkte erlauben dir besondere Eingriffe in kritischen Momenten.",
+            "Why": "Der Segen des Imperators entscheidet, ob deine Schicksalsschwelle um 1 höher liegt. Das Omen (W100) gibt dir eine kleine Besonderheit, manchmal mit Vor- und Nachteil.",
+            "Watch": "Diese Würfe sind Zufall und keine Bewertung deines Konzepts. Manche Omen wirken über den Spielleiter und stehen später auf deinem Bogen. Schicksalspunkte kannst du ausgeben (sie kommen zurück) oder dauerhaft verbrennen."
+          },
+          "elite": {
+            "Title": "Was sind Elite-Aufstiege, und was bedeutet Psioniker sein?",
+            "Intro": "Elite-Aufstiege sind besondere Entwicklungen mit eigenen Voraussetzungen, die über eine gewöhnliche Steigerung hinausgehen. Die Rolle Mystiker schenkt dir den Psioniker-Aufstieg schon bei der Erschaffung.",
+            "Why": "Psioniker greifen auf die Energien des Warp zu. Das ermöglicht Außergewöhnliches, birgt aber erhebliche Risiken. Das Psy-Rating beschreibt die Stärke deiner Fähigkeiten.",
+            "Watch": "Mit dem Segen der Adeptus Astra Telepathica (Hintergrund) bist du sanktioniert. Ohne ihn giltst du als abtrünnig und trägst 1d10+3 Verderbnis davon. Psionische Kräfte kaufst du erst später am fertigen Charakter; sie sind in Disziplinen geordnet, in denen jede Kraft einen Weg von der obersten Kraft voraussetzt."
+          },
+          "xp": {
+            "Title": "Wie investiere ich meine Erfahrungspunkte?",
+            "Intro": "Mit EP entwickelst du deinen Charakter: Attribute steigern, Fertigkeiten ausbauen, Talente erwerben. Der Preis hängt von der Verbesserung, dem bisherigen Stand und deinen passenden Begabungen ab.",
+            "Why": "Mit jeder Stufe wird eine Verbesserung teurer. Eine Begabung zu Beginn kann deshalb noch viele Spielabende später den Unterschied machen.",
+            "Watch": "Fahre über einen Preis, um zu sehen, woraus er sich zusammensetzt. Nicht ausgegebene EP bleiben erhalten. Die Herkunft kostet nichts: Startfertigkeiten, -talente und -eigenschaften sind frei.",
+            "Rows": "Gesamt-EP::Alle verfügbaren Erfahrungspunkte|Ausgegebene EP::Bereits investiert|Verfügbare EP::Noch nutzbar",
+            "Talents": "Talente::Tier|Voraussetzungen|Begabungen|Spezialisierung"
+          },
+          "equipment": {
+            "Title": "Was sollte ich bei der Auswahl meiner Ausrüstung beachten?",
+            "Intro": "Deine Ausrüstung bestimmt, welche Möglichkeiten dir bei Gefahren zur Verfügung stehen. Neben Schutz und Waffen können Werkzeuge, Medizin und Alltagsgegenstände den Ausschlag geben.",
+            "Why": "Der Creator vergibt nur, was dein Hintergrund und deine Herkunft vorsehen. Gekauft wird hier nichts.",
+            "Watch": "Fehlt ein Gegenstand in den Kompendien, wird er beim Abschluss aufgelistet. Später kaufst du über das Manufactorum mit Solar ein; dort bestimmen Seltenheit, Handelsort und Handwerksqualität, ob du etwas findest. Startausrüstung bekommst du ohne Suche."
+          },
+          "biography": {
+            "Title": "Wer ist dein Charakter?",
+            "Intro": "Hier gibst du deinem Charakter eine Identität. Interessant wird er neben seinen Fähigkeiten durch Überzeugungen, Ängste und Schwächen.",
+            "Why": "Der Name ist das Einzige, was zwingend ist. Alles andere ist freiwillig und dient dir und deiner Spielleitung.",
+            "Watch": "Denkanstöße: Wo bist du aufgewachsen? Wie kamst du zu deiner früheren Tätigkeit? Weshalb wurdest du rekrutiert? Wem gegenüber bist du loyal? Was bedeutet der Imperator für dich? Wovor fürchtest du dich? Welche Grenze würdest du nie überschreiten?"
+          },
+          "review": {
+            "Title": "Ist dein Charakter bereit?",
+            "Intro": "Du hast die wichtigsten Entscheidungen über Herkunft, Fähigkeiten und Ausrüstung getroffen. Nimm dir vor dem Abschluss einen Moment, um deine Auswahl zu prüfen.",
+            "Why": "Achte besonders auf deine Begabungen, deine Spezialisierungen und die noch verfügbaren EP.",
+            "Watch": "Dein Charakter muss nicht jede Herausforderung allein bewältigen. Viele Fähigkeiten entwickeln sich erst im Lauf der Kampagne. Fehlt noch etwas, zeigt dir der Creator über der Auswahl, was offen ist."
+          }
+        }
+      }
     }
   }
 }

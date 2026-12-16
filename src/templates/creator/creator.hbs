@@ -1,3 +1,23 @@
+{{#*inline "tip"}}<button type="button" class="guide-tip" data-guide-tip="{{key}}" data-action="guideTip"><i class="fa-solid fa-circle-info"></i></button>{{/inline}}
+{{#*inline "guideBox"}}
+    <section class="guide {{#if guide.open}}is-open{{/if}}" data-guide-step="{{guide.id}}" aria-label="{{guide.label}}">
+        <button type="button" class="guide__head" data-action="toggleGuide" aria-expanded="{{#if guide.open}}true{{else}}false{{/if}}">
+            <i class="fa-solid fa-circle-info"></i><span class="guide__title">{{guide.title}}</span><i class="fa-solid fa-chevron-down guide__chev"></i>
+        </button>
+        <div class="guide__body"><div class="guide__inner">
+            <p>{{guide.paragraphs.[0]}}</p>
+            <h5>{{guide.whyHeading}}</h5><p>{{guide.why}}</p>
+            <h5>{{guide.watchHeading}}</h5><p>{{guide.watch}}</p>
+            {{#if guide.example}}
+                <details class="guide__example"><summary>{{guide.example.title}}</summary>
+                    {{#if guide.example.rows.length}}<table class="guide__table"><tbody>{{#each guide.example.rows as |r|}}<tr><th>{{r.name}}</th><td>{{r.text}}</td></tr>{{/each}}</tbody></table>{{/if}}
+                    {{#each guide.example.lines as |l|}}<p>{{l}}</p>{{/each}}
+                </details>
+            {{/if}}
+            {{#if guide.terms.length}}<p class="guide__terms"><small>{{guide.glossary}}:</small> {{#each guide.terms as |t|}}<button type="button" class="guide__term" data-guide-tip="term:{{t.id}}" data-action="guideTip">{{t.name}}</button>{{/each}}</p>{{/if}}
+        </div></div>
+    </section>
+{{/inline}}
 {{#*inline "consequences"}}
     {{#if consequences.length}}
         <div class="consequences">
@@ -33,12 +53,15 @@
                 </li>
             {{/each}}
         </ol>
+        <label class="guide-mode" data-tooltip="{{guideMode.hint}}">{{guideMode.label}}
+            <select data-guide-mode>{{#each guideMode.options as |o|}}<option value="{{o.value}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></label>
         {{#if expert}}<p class="creator__badge" data-tooltip="Every deviation from the usual path is written into the dossier">Game Master mode</p>{{/if}}
     </nav>
 
     {{!-- ================= middle: current step ================= --}}
     <section class="creator__main">
         <h3 class="creator__step-title">{{stepLabel}}{{#if optional}} <small>(if you wish)</small>{{/if}}</h3>
+        {{#if guide.visible}}{{> guideBox}}{{/if}}
 
         {{#if blockers.length}}
             <div class="blockers" role="status"><b><i class="fa-solid fa-circle-exclamation"></i> The path ahead is still barred:</b>
@@ -116,9 +139,9 @@
                     <dl class="hw-preview__stats">
                         <div><dt>Gifts of birth</dt><dd>{{hwPreview.positiveText}}</dd></div>
                         <div><dt>Scars of birth</dt><dd>{{hwPreview.negativeText}}</dd></div>
-                        <div><dt>Favour of fate</dt><dd>{{hwPreview.fateThreshold}} <small>(the Emperor smiles on a {{hwPreview.blessing}} or higher)</small></dd></div>
-                        <div><dt>Hardiness</dt><dd>{{hwPreview.woundsText}}</dd></div>
-                        <div><dt>Natural bent</dt><dd>{{hwPreview.aptitude}}</dd></div>
+                        <div><dt>Favour of fate {{> tip key="term:fate"}}</dt><dd>{{hwPreview.fateThreshold}} <small>(the Emperor smiles on a {{hwPreview.blessing}} or higher)</small></dd></div>
+                        <div><dt>Hardiness {{> tip key="term:wounds"}}</dt><dd>{{hwPreview.woundsText}}</dd></div>
+                        <div><dt>Natural bent {{> tip key="term:aptitude"}}</dt><dd>{{hwPreview.aptitude}}</dd></div>
                     </dl>
                     <p class="hw-preview__rule"><b>{{hwPreview.bonus.name}}.</b> {{hwPreview.bonus.benefit}}</p>
                     {{#unless hwPreview.isGeneral}}
@@ -147,11 +170,11 @@
             {{#unless draft.homeWorldId}}<p class="warn">Name your home world first: it decides where fortune favours you at the dice.</p>{{/unless}}
             {{#if (eqs method "roll")}}
                 <table class="table">
-                    <thead><tr><th>Characteristic</th><th>Dice</th><th>Rolled</th><th class="num">Value</th><th></th></tr></thead>
+                    <thead><tr><th>Characteristic {{> tip key="term:attribute"}}</th><th>Dice</th><th>Rolled</th><th class="num">Value {{> tip key="term:attributeBonus"}}</th><th></th></tr></thead>
                     <tbody>
                         {{#each chars as |c|}}
                             <tr class="kind-{{c.kind}}">
-                                <td><b>{{c.label}}</b> <small>{{c.short}}</small></td>
+                                <td><b>{{c.label}}</b> <small>{{c.short}}</small> {{> tip key=(concat "char:" c.key)}}</td>
                                 <td>{{c.formula}}</td>
                                 <td>{{#if c.rolled}}{{c.dice}}{{#if c.previous}} <small data-tooltip="The first cast, set aside for the second">(was {{c.previous}})</small>{{/if}}{{/if}}</td>
                                 <td class="num strong">{{#if c.value}}{{c.value}}{{else}}–{{/if}}</td>
@@ -167,11 +190,11 @@
                     <span class="hint">{{#if rerollUsed}}You have already tempted fate once.{{else}}Fate allows one second cast, and the second result stands.{{/if}}</span></div>
             {{else}}
                 <table class="table">
-                    <thead><tr><th>Characteristic</th><th class="num">Start</th><th class="num">Points</th><th class="num">Value</th><th></th></tr></thead>
+                    <thead><tr><th>Characteristic {{> tip key="term:attribute"}}</th><th class="num">Start</th><th class="num">Points</th><th class="num">Value {{> tip key="term:attributeBonus"}}</th><th></th></tr></thead>
                     <tbody>
                         {{#each chars as |c|}}
                             <tr class="kind-{{c.kind}}">
-                                <td><b>{{c.label}}</b> <small>{{c.short}}</small></td>
+                                <td><b>{{c.label}}</b> <small>{{c.short}}</small> {{> tip key=(concat "char:" c.key)}}</td>
                                 <td class="num">{{c.base}}</td>
                                 <td class="num">{{c.points}}</td>
                                 <td class="num strong">{{c.value}}</td>
@@ -192,7 +215,7 @@
         {{#if at.background}}
             <p class="hint">The life you led before the Inquisition found you: the skills you honed, the gifts you gained, the kit you kept and the bent of your mind.</p>
             {{#if bgChoice}}
-                <div class="field warnbox"><label>Bent of your past</label>
+                <div class="field warnbox"><label>Bent of your past {{> tip key="term:aptitude"}}</label>
                     <select name="c.bg-apt"><option value="">– decide –</option>{{#each bgChoice.options as |o|}}<option value="{{o.value}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
             {{/if}}
             <div class="cards">
@@ -240,7 +263,8 @@
         {{!-- 6 aptitudes and bonuses --}}
         {{#if at.aptitudes}}
             <p class="hint">Your bents spring from your past and your calling. A bent you already own gains you nothing a second time: name another in its stead.</p>
-            <div class="chips">{{#each state.aptitudes as |a|}}<span class="chip {{#if a.replacement}}is-replaced{{/if}}" data-tooltip="{{a.source}}{{#if a.replacement}} - replaces {{a.original}}{{/if}}">{{a.name}} <small>{{a.source}}</small></span>{{/each}}</div>
+            <div class="chips">{{#each state.aptitudes as |a|}}<span class="chip {{#if a.replacement}}is-replaced{{/if}}" data-guide-tip="apt:{{a.name}}" data-action="guideTip" tabindex="0">{{a.name}} <small>{{a.source}}</small></span>{{/each}}</div>
+            {{#if aptitudeChoices.length}}{{#if guide.visible}}<p class="hint guide__dup"><i class="fa-solid fa-circle-info"></i> {{guide.duplicates}}</p>{{/if}}{{/if}}
             {{#each aptitudeChoices as |c|}}
                 <div class="field warnbox"><label>{{c.label}}</label>
                     <select name="c.{{c.id}}"><option value="">– name another –</option>{{#each c.options as |o|}}<option value="{{o.value}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
@@ -263,8 +287,8 @@
                     <select name="c.{{c.id}}"><option value="">– decide –</option>{{#each c.options as |o|}}<option value="{{o.value}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
             {{/each}}
             <div class="grid2">
-                <div><h4>Skills</h4><ul class="list">{{#each skillList as |s|}}<li>{{s.name}} <small>{{s.rank}}</small></li>{{else}}<li class="empty">Choose your past first.</li>{{/each}}</ul></div>
-                <div><h4>Talents</h4><ul class="list">{{#each state.talents as |t|}}<li>{{t.name}} <small>{{t.source}}</small></li>{{else}}<li class="empty">None as yet.</li>{{/each}}</ul>
+                <div><h4>Skills {{> tip key="term:skill"}} {{> tip key="term:specialisation"}}</h4><ul class="list">{{#each skillList as |s|}}<li>{{s.name}} <small>{{s.rank}}</small></li>{{else}}<li class="empty">Choose your past first.</li>{{/each}}</ul></div>
+                <div><h4>Talents {{> tip key="term:talent"}}</h4><ul class="list">{{#each state.talents as |t|}}<li>{{t.name}} <small>{{t.source}}</small></li>{{else}}<li class="empty">None as yet.</li>{{/each}}</ul>
                     <h4>Traits</h4><ul class="list">{{#each state.traits as |t|}}<li>{{t.name}} <small>{{t.source}}</small>{{#if t.note}}<br /><small>{{t.note}}</small>{{/if}}</li>{{else}}<li class="empty">None.</li>{{/each}}</ul></div>
             </div>
         {{/if}}
@@ -273,11 +297,11 @@
         {{#if at.vitals}}
             {{#unless vitals.hasHomeWorld}}<p class="warn">Name your home world first.</p>{{/unless}}
             <div class="panel">
-                <h4>Wounds</h4>
+                <h4>Wounds {{> tip key="term:wounds"}}</h4>
                 {{#if vitals.woundsDerived}}<p>Wounds are <b>calculated</b> (by decree of this table: Strength Bonus + 2 × Toughness Bonus + Willpower Bonus). Nothing is rolled. With your characteristics now: <b>{{vitals.derivedWoundsMax}} wounds</b>; the sheet keeps the value up to date when the characteristics change.</p>
                 {{else if vitals.wounds}}<p>The dice fell on {{vitals.woundsRoll}}: <b>{{vitals.wounds.max}} wounds</b> ({{state.homeWorld.wounds.base}} + 1d5).</p>
                 {{else}}<button type="button" class="btn" data-action="rollVital" data-what="wounds"><i class="fa-solid fa-dice-d6"></i> Test your hardiness (1d5)</button>{{/if}}
-                <h4>Fate</h4>
+                <h4>Fate {{> tip key="term:fate"}}</h4>
                 {{#if vitals.fate}}<p>The dice fell on {{vitals.fate.roll}}: {{#if vitals.fate.blessing}}the Emperor smiles upon you, +1{{else}}the Emperor looks elsewhere{{/if}}. <b>Your fate stands at {{vitals.fate.threshold}}</b>, and you begin with {{vitals.fate.current}} fate points.</p>
                 {{else}}<button type="button" class="btn" data-action="rollVital" data-what="fate"><i class="fa-solid fa-dice-d10"></i> Seek the Emperor's blessing (1d10)</button>{{/if}}
                 <h4>Divination</h4>
@@ -298,7 +322,7 @@
         {{#if at.elite}}
             {{#if elite.psyker}}
                 <div class="panel">
-                    <p>The <b>Mystic</b> calling awakens the <b>Psyker</b> within you from the very start, at no cost in experience: the Psyker trait, the Psyker bent and a psy rating of 1.</p>
+                    <p>{{> tip key="term:elite"}} {{> tip key="term:psyRating"}} The <b>Mystic</b> calling awakens the <b>Psyker</b> within you from the very start, at no cost in experience: the Psyker trait, the Psyker bent and a psy rating of 1.</p>
                     {{#if elite.sanctioned}}<p class="ok">The Adeptus Astra Telepathica has bound and blessed you: you are <b>sanctioned</b>.</p>
                     {{else}}<p class="warn">Without the Black Ships' blessing you are an <b>unsanctioned</b> psyker, a rogue the Imperium would burn, and the Warp taints you with 1d10+3 corruption.</p>
                         {{#if elite.corruptionPending}}<button type="button" class="btn" data-action="rollVital" data-what="corruption"><i class="fa-solid fa-dice-d10"></i> Let the Warp mark you (1d10 corruption)</button>
@@ -313,7 +337,7 @@
         {{!-- 10 experience --}}
         {{#if at.xp}}
             <div class="panel">
-                <p>Experience you bring: <b>{{xp.total}} XP</b>, spent <b>{{xp.spent}}</b>, still yours <b>{{xp.available}}</b>. What you do not spend now is kept for later. The skills, talents and traits of your origin cost nothing.</p>
+                <p>Experience you bring {{> tip key="term:xp"}}: <b>{{xp.total}} XP</b>, spent <b>{{xp.spent}}</b>, still yours <b>{{xp.available}}</b>. What you do not spend now is kept for later. The skills, talents and traits of your origin cost nothing.</p>
                 {{#each xp.failed as |f|}}<p class="warn">Struck from your plans: {{f.label}} ({{f.errors}})</p>{{/each}}
                 {{#if xp.purchases.length}}
                     <h4>What you have set your sights on</h4>
@@ -322,16 +346,16 @@
             </div>
             <div class="grid2">
                 <div><h4>Characteristics</h4>
-                    <ul class="list buy">{{#each xp.characteristics as |q|}}<li data-tooltip="{{q.detail}}"><span>{{q.label}} <small>{{q.fromName}} → {{#if q.maxed}}Maximum{{else}}{{q.toName}}{{/if}}</small></span><span class="num">{{q.matches}}/2</span><b class="num">{{#unless q.maxed}}{{q.cost}}{{/unless}}</b><button type="button" class="icon-btn" data-action="buy" data-kind="{{q.kind}}" data-key="{{q.key}}" {{#unless q.buyable}}disabled{{/unless}}><i class="fa-solid fa-coins"></i></button></li>{{/each}}</ul></div>
+                    <ul class="list buy">{{#each xp.characteristics as |q|}}<li data-tooltip="{{q.detail}}" data-guide-tip="quote:char:{{q.key}}" data-action="guideTip" tabindex="0"><span>{{q.label}} <small>{{q.fromName}} → {{#if q.maxed}}Maximum{{else}}{{q.toName}}{{/if}}</small></span><span class="num">{{q.matches}}/2</span><b class="num">{{#unless q.maxed}}{{q.cost}}{{/unless}}</b><button type="button" class="icon-btn" data-action="buy" data-kind="{{q.kind}}" data-key="{{q.key}}" {{#unless q.buyable}}disabled{{/unless}}><i class="fa-solid fa-coins"></i></button></li>{{/each}}</ul></div>
                 <div><h4>Skills</h4>
-                    <ul class="list buy">{{#each xp.skills as |q|}}<li data-tooltip="{{q.detail}}"><span>{{q.label}} <small>{{q.fromName}} → {{#if q.maxed}}Maximum{{else}}{{q.toName}}{{/if}}</small></span><span class="num">{{q.matches}}/2</span><b class="num">{{#unless q.maxed}}{{q.cost}}{{/unless}}</b><button type="button" class="icon-btn" data-action="buy" data-kind="{{q.kind}}" data-key="{{q.key}}" {{#unless q.buyable}}disabled{{/unless}}><i class="fa-solid fa-coins"></i></button></li>{{/each}}</ul></div>
+                    <ul class="list buy">{{#each xp.skills as |q|}}<li data-tooltip="{{q.detail}}" data-guide-tip="quote:{{q.kind}}:{{q.key}}" data-action="guideTip" tabindex="0"><span>{{q.label}} <small>{{q.fromName}} → {{#if q.maxed}}Maximum{{else}}{{q.toName}}{{/if}}</small></span><span class="num">{{q.matches}}/2</span><b class="num">{{#unless q.maxed}}{{q.cost}}{{/unless}}</b><button type="button" class="icon-btn" data-action="buy" data-kind="{{q.kind}}" data-key="{{q.key}}" {{#unless q.buyable}}disabled{{/unless}}><i class="fa-solid fa-coins"></i></button></li>{{/each}}</ul></div>
             </div>
             <div class="panel">
-                <h4>Talent</h4>
+                <h4>Talent {{> tip key="term:talent"}} {{> tip key="term:prerequisite"}}</h4>
                 {{#if xp.talentsLoaded}}
                     <div class="field"><select id="creator-talent">{{#each xp.talents as |t|}}<option value="{{t.id}}">{{t.name}} (tier {{t.tier}}; {{t.aptitudes}})</option>{{/each}}</select>
                         <input type="text" id="creator-talent-choice" placeholder="your pick (e.g. Las), for talents that ask for one" />
-                        <label class="radio"><input type="checkbox" id="creator-talent-prereq" /> requirements met</label>
+                        <label class="radio"><input type="checkbox" id="creator-talent-prereq" /> requirements met</label> {{> tip key="prereq"}}
                         <button type="button" class="btn" data-action="buyTalent"><i class="fa-solid fa-coins"></i> Buy</button></div>
                 {{else}}<p class="hint">The talents are being gathered ...</p>{{/if}}
             </div>
@@ -344,7 +368,7 @@
                 <div class="field"><label>{{c.label}}</label>
                     <select name="c.{{c.id}}"><option value="">– decide –</option>{{#each c.options as |o|}}<option value="{{o.value}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
             {{/each}}
-            <h4>What you carry</h4>
+            <h4>What you carry {{> tip key="term:availability"}} {{> tip key="term:solar"}} {{> tip key="term:craftsmanship"}}</h4>
             <ul class="list">{{#each equipment as |e|}}<li>{{e.text}}</li>{{else}}<li class="empty">Choose your past first.</li>{{/each}}</ul>
         {{/if}}
 
@@ -389,13 +413,13 @@
                 <div><dt>Home World</dt><dd>{{summary.homeWorld}}</dd></div>
                 <div><dt>Background</dt><dd>{{summary.background}}</dd></div>
                 <div><dt>Role</dt><dd>{{summary.role}}</dd></div>
-                <div><dt>Hardiness</dt><dd>{{summary.wounds}}</dd></div>
-                <div><dt>Favour of fate</dt><dd>{{summary.fate}}</dd></div>
-                <div><dt>Experience in hand</dt><dd>{{summary.xp}}</dd></div>
+                <div><dt>Hardiness {{> tip key="term:wounds"}}</dt><dd>{{summary.wounds}}</dd></div>
+                <div><dt>Favour of fate {{> tip key="term:fate"}}</dt><dd>{{summary.fate}}</dd></div>
+                <div><dt>Experience in hand {{> tip key="term:xp"}}</dt><dd>{{summary.xp}}</dd></div>
             </dl>
             <div class="sumchars">{{#each summary.chars as |c|}}<span class="sc kind-{{c.kind}}"><small>{{c.short}}</small><b>{{c.value}}</b></span>{{/each}}</div>
-            <h4>Bents</h4>
-            <div class="chips">{{#each summary.aptitudes as |a|}}<span class="chip">{{a}}</span>{{else}}<span class="empty">–</span>{{/each}}</div>
+            <h4>Bents {{> tip key="term:aptitude"}}</h4>
+            <div class="chips">{{#each summary.aptitudes as |a|}}<span class="chip" data-guide-tip="apt:{{a}}" data-action="guideTip" tabindex="0">{{a}}</span>{{else}}<span class="empty">–</span>{{/each}}</div>
         </details>
     </aside>
 

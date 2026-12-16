@@ -16,12 +16,17 @@ import { STEPS, computeCharacter, newDraft, replayAdvances, stepBlockers, stepSt
 import { applyFormData, logEvent, markStepDone, pruneChoices, rerollCharacteristic, revalidateAdvances, setBackground, setCharacteristicRoll, setHomeWorld, setRole } from './draft.mjs';
 import { characteristicFormula, characteristicKind, evaluatePointBuy, pointBuyBase, rollBase } from './rules.mjs';
 import { createCompendiumResolver, finalizeCharacter } from './finalize.mjs';
-import { talentQuote } from '../rules/advancement.mjs';
+import { aptitudeId, talentQuote } from '../rules/advancement.mjs';
+import { GUIDE_MODES, boxState, guideForStep, normalizeOpenMap, tipHtml } from './guide.mjs';
+import { TOOLTIP_CLASS } from '../ui/tooltips.mjs';
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const DRAFT_FLAG = 'creatorDraft';
 
-export const CREATOR_SETTINGS = { startingXp: 'creator-starting-xp', veteran: 'creator-veteran', random: 'creator-random' };
+export const CREATOR_SETTINGS = { startingXp: 'creator-starting-xp', veteran: 'creator-veteran', random: 'creator-random', guide: 'creator-guide', guideOpen: 'creator-guide-open' };
+
+/** Translator of the guide: localize or format a key of the language files */
+const guideT = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
 /** Rolls dice with Foundry's roll engine; the result is also shown to the roller in the chat as documentation */
 export async function rollDice(formula, flavor) {
@@ -67,6 +72,8 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             buyTalent: CharacterCreator.#onBuyTalent,
             removeAdvance: CharacterCreator.#onRemoveAdvance,
             toggleLog: CharacterCreator.#onToggleLog,
+            toggleGuide: CharacterCreator.#onToggleGuide,
+            guideTip: CharacterCreator.#onGuideTip,
             finalize: CharacterCreator.#onFinalize,
         },
     };
@@ -319,7 +326,37 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             warnings: state.warnings,
         };
         context.bio = draft.biography ?? {};
+        this.#prepareGuide(context, state, sim, quotes);
         return context;
+    }
+
+    /** Guide of the creation: explanations only, built from the data that is already there (nothing is changed or calculated again) */
+    #prepareGuide(context, state, sim, quotes) {
+        const mode = GUIDE_MODES.includes(game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.guide)) ? game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.guide) : 'auto';
+        const chars = {};
+        for (const c of CHARACTERISTICS) {
+            const v = sim.actor.system.characteristics?.[c.key];
+            const total = Number(v?.total);
+            chars[c.key] = Number.isFinite(total) && total > 0 ? total : state.characteristics[c.key];
+        }
+        const byKey = (list) => Object.fromEntries(list.map((q) => [q.key, q]));
+        this.guideCtx = {
+            chars,
+            owned: new Set(state.aptitudes.map((a) => aptitudeId(a.name)).filter(Boolean)),
+            quotes: { char: byKey(quotes.characteristics), skill: byKey(quotes.skills.filter((q) => q.kind === 'skill')), spec: byKey(quotes.skills.filter((q) => q.kind === 'spec')) },
+            talents: this.talentIndex ?? [],
+            woundsDerived: woundsFormulaIsIM(),
+            derivedWounds: maxWoundsFromCharacteristics(sim.actor.system.characteristics),
+            fate: state.fate ? { threshold: state.fate.threshold, current: state.fate.current } : null,
+            sampleValue: chars.intelligence ?? chars.agility ?? null,
+            xp: { total: sim.actor.system.experience.total, spent: sim.actor.system.experience.used, available: num(sim.actor.system.experience.total) - num(sim.actor.system.experience.used) },
+            sim: sim.actor,
+        };
+        const open = normalizeOpenMap(game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.guideOpen));
+        const bs = boxState(mode, open, this.step);
+        const box = guideForStep(this.step, this.guideCtx, guideT);
+        context.guide = box && bs.visible ? { ...box, ...bs, label: guideT('DH2.Creator.Guide.Ui.Info'), glossary: guideT('DH2.Creator.Guide.Ui.Glossary') } : { visible: false };
+        context.guideMode = { label: guideT('DH2.Creator.Guide.Ui.ModeLabel'), hint: guideT('DH2.Creator.Guide.Ui.ModeHint'), value: mode, options: GUIDE_MODES.map((m) => ({ value: m, label: guideT(`DH2.Creator.Guide.Ui.Mode${m[0].toUpperCase()}${m.slice(1)}`), selected: m === mode })) };
     }
 
     #summary(state, simActor) {
@@ -338,6 +375,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     }
 
     async _onRender() {
+        this.#setupGuide();
         markTooltips(this.element);
         if (this.step === 'xp' && !this.talentIndex) this.#loadTalents();
     }
@@ -549,6 +587,77 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     static async #onRemoveAdvance(event, target) {
         this.draft.advances.splice(Number(target.dataset.index), 1);
         await this.#changed();
+    }
+
+    /** Hover/focus/click explanations. Clicking an explanation never selects, buys or confirms anything. */
+    #setupGuide() {
+        const root = this.element;
+        const label = guideT('DH2.Creator.Guide.Ui.TipLabel');
+        const ctx = this.guideCtx;
+        const fill = (el) => {
+            const key = el.dataset.guideTip;
+            const html = key === 'prereq' ? this.#prereqTip() : tipHtml(key, ctx, guideT);
+            if (html) {
+                el.dataset.tooltip = html;
+                el.dataset.tooltipDirection = 'UP';
+            }
+            if (el.tagName === 'BUTTON' && !el.textContent.trim()) el.setAttribute('aria-label', label);
+        };
+        root.querySelectorAll('[data-guide-tip]').forEach(fill);
+        root.querySelectorAll('[data-guide-tip]:not(button)').forEach((el) => {
+            el.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); el.click(); }
+            });
+        });
+        root.querySelectorAll('[data-guide-tip]').forEach((el) => {
+            el.addEventListener('focus', () => { if (el.dataset.tooltip) game.tooltip.activate(el, { html: el.dataset.tooltip, cssClass: `${TOOLTIP_CLASS} dh-guide`, direction: 'UP' }); });
+            el.addEventListener('blur', () => { if (game.tooltip.element === el) { game.tooltip.deactivate(); this.openTip = null; } });
+        });
+        root.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && game.tooltip.element && root.contains(game.tooltip.element)) { e.stopPropagation(); game.tooltip.deactivate(); this.openTip = null; }
+        }, true);
+        const refresh = () => { const b = root.querySelector('[data-guide-tip="prereq"]'); if (b) fill(b); };
+        root.querySelector('#creator-talent')?.addEventListener('change', refresh);
+        root.querySelector('#creator-talent-choice')?.addEventListener('input', refresh);
+        root.querySelector('[data-guide-mode]')?.addEventListener('change', async (e) => {
+            await game.settings.set(SYSTEM_ID, CREATOR_SETTINGS.guide, e.currentTarget.value);
+            this.render();
+        });
+    }
+
+    /** Prerequisites of the talent that is selected right now, taken from the existing check (talentQuote) */
+    #prereqTip() {
+        const ctx = this.guideCtx;
+        const id = this.element.querySelector('#creator-talent')?.value;
+        const entry = (this.talentIndex ?? []).find((t) => t.id === id);
+        if (!entry || !ctx?.sim) return null;
+        const choice = this.element.querySelector('#creator-talent-choice')?.value?.trim() ?? '';
+        return tipHtml('prereq', { talentQuote: talentQuote(ctx.sim, entry, choice) }, guideT);
+    }
+
+    static async #onToggleGuide(event, target) {
+        const section = target.closest('.guide');
+        if (!section) return;
+        const open = !section.classList.contains('is-open');
+        section.classList.toggle('is-open', open);
+        target.setAttribute('aria-expanded', String(open));
+        const map = normalizeOpenMap(game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.guideOpen));
+        map[section.dataset.guideStep] = open;
+        await game.settings.set(SYSTEM_ID, CREATOR_SETTINGS.guideOpen, map);
+    }
+
+    static #onGuideTip(event, target) {
+        event.preventDefault();
+        event.stopPropagation();
+        const html = target.dataset.tooltip;
+        if (!html) return;
+        if (this.openTip === target) {
+            game.tooltip.deactivate();
+            this.openTip = null;
+            return;
+        }
+        game.tooltip.activate(target, { html, cssClass: `${TOOLTIP_CLASS} dh-guide`, direction: 'UP' });
+        this.openTip = target;
     }
 
     static async #onToggleLog() {

@@ -26,6 +26,8 @@ export class DarkHeresySettings {
         creatorStartingXp: 'creator-starting-xp',
         creatorVeteran: 'creator-veteran',
         creatorRandom: 'creator-random',
+        creatorGuide: 'creator-guide',
+        creatorGuideOpen: 'creator-guide-open',
         rulebookMacro: 'rulebook-macro-created',
         restEpoch: 'rest-epoch',
         vfx: 'vfx-enabled',
@@ -241,6 +243,22 @@ export class DarkHeresySettings {
             },
         });
         // Character creation wizard
+        // Guide of the character creation: personal (client) choices, never world-wide
+        game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.creatorGuide, {
+            name: 'DH2.Creator.Guide.SettingName',
+            hint: 'DH2.Creator.Guide.SettingHint',
+            scope: 'client',
+            config: true,
+            default: 'auto',
+            type: String,
+            choices: { auto: 'DH2.Creator.Guide.Ui.ModeAuto', collapsed: 'DH2.Creator.Guide.Ui.ModeCollapsed', hidden: 'DH2.Creator.Guide.Ui.ModeHidden' },
+        });
+        game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.creatorGuideOpen, {
+            scope: 'client',
+            config: false,
+            default: {},
+            type: Object,
+        });
         game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.creatorStartingXp, {
             name: 'Creation: Starting XP',
             hint: 'Experience points a new acolyte has to spend in the character creation wizard (core rulebook: 1000).',

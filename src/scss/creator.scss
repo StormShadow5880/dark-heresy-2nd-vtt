@@ -733,3 +733,164 @@
     color: #f3ead2;
     cursor: pointer;
 }
+
+// ---- Guide of the character creation (explanations only) ----
+.application.dh-creator {
+    .guide {
+        margin: 0 0 12px;
+        background: var(--ds-bg-2);
+        border: 1px solid var(--ds-gold);
+        &__head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            min-height: 34px;
+            padding: 6px 12px;
+            background: transparent;
+            border: 0;
+            color: var(--ds-gold-soft);
+            font: inherit;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+        }
+        &__title {
+            flex: 1;
+        }
+        &__chev {
+            transition: transform 0.15s ease;
+        }
+        &.is-open .guide__chev {
+            transform: rotate(180deg);
+        }
+        &__body {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.15s ease;
+        }
+        &.is-open .guide__body {
+            grid-template-rows: 1fr;
+        }
+        &__inner {
+            min-height: 0;
+            overflow: hidden;
+            padding: 0 12px;
+        }
+        &.is-open .guide__inner {
+            padding: 2px 12px 12px;
+        }
+        h5 {
+            margin: 8px 0 2px;
+            color: var(--ds-gold-soft);
+            font-family: inherit;
+            font-size: inherit;
+        }
+        p {
+            margin: 0 0 4px;
+            color: var(--ds-parchment);
+        }
+        &__example {
+            margin: 8px 0;
+            summary {
+                cursor: pointer;
+                color: var(--ds-gold);
+            }
+        }
+        &__table {
+            width: 100%;
+            margin: 6px 0;
+            border-collapse: collapse;
+            th,
+            td {
+                padding: 3px 6px;
+                text-align: left;
+                vertical-align: top;
+                border-bottom: 1px solid var(--ds-line);
+            }
+            th {
+                width: 32%;
+                color: var(--ds-gold-soft);
+                font-weight: 600;
+            }
+        }
+        &__terms {
+            margin-top: 8px;
+        }
+        &__term {
+            margin: 0 4px 2px 0;
+            padding: 1px 8px;
+            background: transparent;
+            border: 1px solid var(--ds-line);
+            border-radius: 10px;
+            color: var(--ds-parchment);
+            font: inherit;
+            font-size: 0.9em;
+            cursor: help;
+            &:hover,
+            &:focus-visible {
+                border-color: var(--ds-gold);
+            }
+        }
+    }
+    .guide__dup {
+        padding: 6px 10px;
+        border-left: 3px solid var(--ds-gold);
+        background: var(--ds-bg-2);
+    }
+    .guide-tip {
+        display: inline-flex;
+        align-items: center;
+        margin: 0 0 0 4px;
+        padding: 0;
+        width: auto;
+        height: auto;
+        min-height: 0;
+        line-height: 1;
+        background: transparent;
+        border: 0;
+        color: var(--ds-muted);
+        font-size: 0.85em;
+        cursor: help;
+        &:hover,
+        &:focus-visible {
+            color: var(--ds-gold-soft);
+        }
+    }
+    .guide-mode {
+        display: block;
+        margin: 10px 0 0;
+        font-size: 0.85em;
+        color: var(--ds-muted);
+        select {
+            width: 100%;
+            margin-top: 2px;
+        }
+    }
+    [data-guide-tip][data-action='guideTip']:not(button) {
+        cursor: help;
+    }
+}
+
+// the tooltip content (Foundry puts it into #tooltip, outside of the creator window)
+#tooltip.dh-guide {
+    max-width: 360px;
+    .dh-guide-tip {
+        b {
+            color: var(--ds-gold-soft, #c9ae78);
+        }
+        p {
+            margin: 4px 0 0;
+        }
+        ul {
+            margin: 4px 0 0;
+            padding-left: 16px;
+        }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .application.dh-creator .guide__chev,
+    .application.dh-creator .guide__body {
+        transition: none;
+    }
+}
