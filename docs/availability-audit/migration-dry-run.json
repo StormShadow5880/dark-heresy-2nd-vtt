@@ -1,0 +1,207 @@
+{
+ "world": "synthetic (format of the first market version)",
+ "report": {
+  "id": "eleven-stages-v1",
+  "locations": {
+   "total": 4,
+   "changed": 3
+  },
+  "modifiers": {
+   "total": 14,
+   "stepsMigrated": 9,
+   "fixedTierMigrated": 4,
+   "fixedTierByTier": {
+    "widespread": 1,
+    "scarce": 1,
+    "rare": 1,
+    "exotic": 1
+   },
+   "alreadyMigrated": 0,
+   "unknownFixedTier": []
+  },
+  "availability": {
+   "areas": 2,
+   "entries": 5,
+   "relabelled": 2,
+   "resultsKept": 5
+  },
+  "sales": {
+   "records": 2,
+   "relabelled": 1
+  },
+  "untouched": {
+   "releases": 1,
+   "authorizations": 1,
+   "blockedItems": 1,
+   "blockedCategories": 0,
+   "activeRetryWindows": 3
+  }
+ },
+ "checks": {
+  "inputUntouched": true,
+  "verifyProblems": [],
+  "idempotent": true,
+  "backupRoundTrip": true,
+  "needsMigration": true
+ },
+ "modifiers": {
+  "krathos": [
+   {
+    "before": {
+     "mode": "steps",
+     "steps": -1
+    },
+    "after": {
+     "mode": "steps",
+     "steps": -2,
+     "unit": "stage"
+    }
+   },
+   {
+    "before": {
+     "mode": "steps",
+     "steps": -1
+    },
+    "after": {
+     "mode": "steps",
+     "steps": -2,
+     "unit": "stage"
+    }
+   },
+   {
+    "before": {
+     "mode": "steps",
+     "steps": -1
+    },
+    "after": {
+     "mode": "steps",
+     "steps": -2,
+     "unit": "stage"
+    }
+   },
+   {
+    "before": {
+     "mode": "steps",
+     "steps": 1
+    },
+    "after": {
+     "mode": "steps",
+     "steps": 2,
+     "unit": "stage"
+    }
+   },
+   {
+    "before": {
+     "mode": "fixedTier",
+     "tier": "widespread"
+    },
+    "after": {
+     "mode": "fixedTier",
+     "tier": "ubiquitous",
+     "unit": "stage"
+    }
+   },
+   {
+    "before": {
+     "mode": "fixedTier",
+     "tier": "scarce"
+    },
+    "after": {
+     "mode": "fixedTier",
+     "tier": "scarce",
+     "unit": "stage"
+    }
+   }
+  ],
+  "gloria": [
+   {
+    "before": {
+     "mode": "steps",
+     "steps": -1
+    },
+    "after": {
+     "mode": "steps",
+     "steps": -2,
+     "unit": "stage"
+    }
+   },
+   {
+    "before": {
+     "mode": "authorization"
+    },
+    "after": {
+     "mode": "authorization"
+    }
+   },
+   {
+    "before": {
+     "mode": "fixedTier",
+     "tier": "rare"
+    },
+    "after": {
+     "mode": "fixedTier",
+     "tier": "rare",
+     "unit": "stage"
+    }
+   },
+   {
+    "before": {
+     "mode": "fixedTier",
+     "tier": "exotic"
+    },
+    "after": {
+     "mode": "fixedTier",
+     "tier": "unique",
+     "unit": "stage"
+    }
+   },
+   {
+    "before": {
+     "mode": "steps",
+     "steps": 2
+    },
+    "after": {
+     "mode": "steps",
+     "steps": 4,
+     "unit": "stage"
+    }
+   },
+   {
+    "before": {
+     "mode": "steps",
+     "steps": -2
+    },
+    "after": {
+     "mode": "steps",
+     "steps": -4,
+     "unit": "stage"
+    }
+   }
+  ],
+  "codex": [],
+  "spec": [
+   {
+    "before": {
+     "mode": "steps",
+     "steps": -1
+    },
+    "after": {
+     "mode": "steps",
+     "steps": -2,
+     "unit": "stage"
+    }
+   },
+   {
+    "before": {
+     "mode": "steps",
+     "steps": 1
+    },
+    "after": {
+     "mode": "steps",
+     "steps": 2,
+     "unit": "stage"
+    }
+   }
+  ]
+ }
+}

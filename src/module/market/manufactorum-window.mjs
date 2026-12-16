@@ -28,7 +28,7 @@ import { acquiredFor, pendingCount, visibleRequests } from '../rules/market/acqu
 import { HISTORY, requestUndo, storedHistory } from './history-service.mjs';
 import { visibleTo } from '../rules/market/history.mjs';
 import { typeLabel, profileLabel } from './location-window.mjs';
-import { STAGES, STAGE_COLOURS } from '../rules/market/stages.mjs';
+import { STAGES, STAGE_COLOURS, normalizeStage } from '../rules/market/stages.mjs';
 
 const { ApplicationV2 } = foundry.applications.api;
 const T = (k, d) => tr(`DH2.Market.${k}`, d);
@@ -410,7 +410,7 @@ function calcLines(e, v, gm, trade) {
     return lines;
 }
 const calcTip = (v, gm) => (v.calc ? `${T('Calc.title')}: ${rarityLabel(v.tier)}${gm && v.chance != null ? ` · ${v.chance} %` : ''}` : '');
-const calcTable = (e, v, gm, trade) => `<p style="margin:4px 0"><small>${esc(T('Calc.title'))}</small></p><table class="calc">${calcLines(e, v, gm, trade).map(([k, val], i, a) => `<tr><td>${esc(k)}</td><td${i === a.length - 1 || k === T('Calc.effective') ? ` style="color:${colourOf(v.tier)}"` : ''}>${esc(val)}</td></tr>`).join('')}</table>${e.access === 'gm' ? `<p><span class="chip" title="${esc(T('AccessGmTip'))}">${esc(T('AccessGm'))}</span></p>` : ''}<p><small>${esc(T('Availability'))} (DH2): ${esc(e.availability || '–')}</small></p>`;
+const calcTable = (e, v, gm, trade) => `<p style="margin:4px 0"><small>${esc(T('Calc.title'))}</small></p><table class="calc">${calcLines(e, v, gm, trade).map(([k, val]) => `<tr><td>${esc(k)}</td><td${k === T('Calc.effective') ? ` style="color:${colourOf(v.tier)}"` : ''}>${esc(val)}</td></tr>`).join('')}</table>${e.access === 'gm' ? `<p><span class="chip" title="${esc(T('AccessGmTip'))}">${esc(T('AccessGm'))}</span></p>` : ''}<p><small>${esc(T('Availability'))} (DH2): ${esc(e.availability ? rarityLabel(normalizeStage(e.availability)) : '–')}</small></p>`;
 
 const thumb = (img) => (img ? `<img class="thumb" src="${esc(img)}" alt="" loading="lazy">` : '<span class="thumb"></span>');
 

@@ -16,6 +16,7 @@ import { newEntry } from '../rules/market/history.mjs';
 import { locationLabel, recordHistory } from './history-service.mjs';
 import { marketOn, marketState, currentLocation } from './location-store.mjs';
 import { evaluateItem } from './availability-service.mjs';
+import { catalog } from './catalog-service.mjs';
 
 const SOCKET = `system.${SYSTEM_ID}`;
 export const SALES = 'market-sales';
@@ -40,6 +41,7 @@ async function d100() {
 
 /** One search step (first search with pushes 0, or a push) */
 async function searchStep({ actor, item, qty, pushes, userId, id, previousId = null }) {
+    await catalog(); // the access of the item (not tradable, SL exclusive) comes from the catalogue
     const ctx = evaluateItem(item, actor);
     const loc = ctx.location;
     if (!ctx.trade.ok || loc?.sellEnabled === false) return card([T(ctx.trade.ok ? 'Reason.sell-disabled' : `Reason.${ctx.trade.reason}`)]);

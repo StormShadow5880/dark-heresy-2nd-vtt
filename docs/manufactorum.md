@@ -15,13 +15,26 @@ was not available to the author, so they were not checked against it.
 | Undo of hits | `rules/damage-undo.mjs` (pattern for a financial undo, not reusable as is) |
 | Stack rule | creator equipment: stackable items → `quantity`, items with their own state → separate items |
 
-Found while analysing:
-- **Items carry the Dark Heresy availability (11 stages: Abundant … Near Unique, `system.availability`)**, the market rules work with four tiers
-  (widespread, scarce, rare, exotic). There was no mapping. `rules/market/availability.mjs` holds a **proposal** (`DH2_AVAILABILITY_TIER`,
-  marked CUSTOM) – it has to be confirmed. An item whose text is not in the table cannot be traded ("item data missing"); a GM flag can override a tier.
-- Craftsmanship values of items are `Poor / Common / Good / Best`. The core book rule for flaws (price halved rounded up, availability one tier easier,
-  exotic unchanged) is implemented for `Poor`. The counter rule for good qualities was not available: **not implemented**.
-- No trade tags exist on the items yet. The tag keys are defined (`worlds.mjs` `TRADE_TAGS`); the classification of the compendium is open.
+## Phase 2 (current state): eleven availability stages
+
+Since Phase 2 the market uses the **eleven Dark Heresy stages one to one** (Ubiquitous … Unique, `rules/market/stages.mjs`); the first version's conversion to four tiers is gone.
+
+- **Matrix** (`STAGE_MATRIX`, 11 stages x 6 profiles) is the one central table; `MARKET_PROFILES`, `chanceFor` and everything else are derived from it. Near Unique: 1 % hive, 5 % forge; Unique is always 0 % (only by release of the GM).
+- **Calculation order** (`availability.mjs evaluate()`): base stage of the item → a local fixed stage replaces it → craftsmanship (Poor -1, Common 0, Good +2, Best +4; price x0.5 / x1 / x2 / x4) → local modifier in single stages → everything is added before the result is limited to 0..10 → access rules → chance from the matrix. A stage Unique (original, or fixed by the GM) stays Unique: only a release opens it.
+- **Local modifiers** are written in single stages (`steps` -10..+10, marker `unit: "stage"`). Old stored modifiers are read converted (`normalizeModifier`: `steps` x 2, `fixedTier` Verbreitet → Ubiquitous, Knapp → Scarce, Selten → Rare, Exotisch → Unique), so a world works before it is migrated. World specialisations are generated with +-2.
+- **Access** (from the item flag `flags.dark-heresy-2nd.market`): `tradable: false` = system entry (Improvised, Unarmed): not in the catalogue, cannot be bought or sold, not even with a release; `access: "gm"` = SL exclusive (16 items): the rarity stays, a roll alone never opens it, a release of the GM opens the access and the roll still has to succeed.
+- **Market list** `src/data/market-list.json` (made from the approved sheet *Marktliste* by `scripts/market-list/import-marktliste.py`, assigned by the stable item id): trade tags, access and tradable flag are written into the items by the compendium build (`scripts/market-list/inject-market.cjs`). A manual value in a pack source always wins; the build stops when a list entry has no item. Check: `npm run build && node scripts/market-list/verify-build.mjs`.
+- **Tags**: priority 1 the list stored on the item (also an empty one), 2 structure of the item type, 3 name rules at the START of a word, only for items without any stored list. New tag `drugs`.
+- **Selling** (variant B): 50 % of the quality-adjusted list price (rounded up); every voluntary halving makes the buyer two stages easier (`Math.max(0, stage - 2)`); a push is offered only after a failed search and only while the buyer is not ubiquitous.
+- **Stock** (setting *Manufactorum: stock quantities*, default simple = unlimited): rules mode by profile and stage (`rules/market/stock.mjs`), custom mode by the GM; determined once per visit, item variant and area, reserved by the order together with the Solar booking and given back on failure or undo; hive/forge need the base quantity of the location (`stockBase`).
+- **Migration of a world** is never started by itself (`rules/market/migration.mjs`, `market/migration-service.mjs`): `game.dh2Market.migration.dryRun()`, `.run()` (backup first, verification before writing), `.restore(i)`. Results, retry windows, releases, authorisations and notes are not changed by it (no free retry). Dry run on a synthetic old world: `node scripts/market-list/migration-dry-run.mjs`.
+- Report of Phase 2: `docs/availability-audit/PHASE2-REPORT.md`.
+
+Not implemented / open points are listed there. The text below is the history of the first version; where it says "four tiers", the Phase 2 rules above apply.
+
+Found while analysing (first version):
+- Items carry the Dark Heresy availability (11 stages, `system.availability`); the first version converted it to four tiers. That conversion is replaced by Phase 2.
+- Craftsmanship values of items are `Poor / Common / Good / Best` (house rule, see above).
 
 ## Done (pure rules, tested in `test/market-rules.test.mjs`)
 - Phase 3: the six official profiles (24 combinations tested), 31 world types with origin and pages, location kinds, reference worlds, `tradeStatus` (no location = no trade, nothing is assumed).
