@@ -33,6 +33,8 @@ export const STATE_FLAGS = [
     { key: 'transferIds', on: 'actor', label: 'Item transfer ids', resettable: true, note: 'Ids of the last item transfers this character gave, so a repeated request does not move the pieces twice.' },
     { key: 'condition', on: 'effect', label: 'Condition', resettable: false, note: 'Which condition this Active Effect is (Burning, Bleeding, Stunned, Unconscious), its source and how it ends.' },
     { key: 'conditionClaims', on: 'combat', label: 'Condition duties done', resettable: true, note: 'Which turn start duties (bleeding, burning, stun) and tries were done in which round, so that nothing happens twice.' },
+    { key: 'tacticaPlans', on: 'combat', label: 'Tactica Imperialis plans', resettable: true, note: 'The encounter plans (GM only) whose tokens were added to this combat; the tracker row of the GM reads them. The plans themselves stay in the GM journal.' },
+    { key: 'tacticaSource', on: 'actor', label: 'Tactica Imperialis source', resettable: true, note: 'The compendium actor this world actor was imported from by Tactica Imperialis, so it is imported only once.' },
     { key: 'psyEffect', on: 'effect', label: 'Psychic effect', resettable: false, note: 'Marks the Active Effect of a sustained power.' },
 ];
 

@@ -112,6 +112,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             takeAction: AcolyteDossierSheet.#onTakeAction,
             wakeUp: AcolyteDossierSheet.#onWakeUp,
             showState: AcolyteDossierSheet.#onShowState,
+            tacticaThreat: AcolyteDossierSheet.#onTacticaThreat,
             takeReaction: AcolyteDossierSheet.#onTakeReaction,
             restoreReaction: AcolyteDossierSheet.#onRestoreReaction,
             toggleOriginLock: AcolyteDossierSheet.#onToggleOriginLock,
@@ -481,6 +482,11 @@ export class AcolyteDossierSheet extends AcolyteSheet {
     static async #onFateFatigue() {
         const { fateRemovesFatigue } = await import('../../actions/fatigue-manager.mjs');
         await fateRemovesFatigue(this.actor);
+    }
+
+    static async #onTacticaThreat() {
+        if (!game.user.isGM) return;
+        (await import('../../tactica/window.mjs')).TacticaWindow.analyse(this.actor.uuid);
     }
 
     static async #onShowState() {

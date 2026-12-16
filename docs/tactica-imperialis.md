@@ -1,0 +1,63 @@
+# Tactica Imperialis (GM encounter planning)
+
+GM only. Open it with the compass button in the token tools of the scene controls, with `game.dh.tactica.open()`, or with **Calculate threat** on the header of an NPC sheet.
+Nothing in it needs a running combat. Branch: `claude/tactica-imperialis`.
+
+## Inventory (what the code really uses)
+
+| Topic | Result |
+|---|---|
+| Foundry | system.json: minimum 13, verified 14.369. ApplicationV2 + `DialogV2`, no core change, no Argon dependency. |
+| UI pattern | Same as the Manufactorum: `ApplicationV2` with `_renderHTML` / `_replaceHTML`, dark colours `#1B1B1B / #242424 / #E5E1D8 / #C4A962`, inline CSS. |
+| Localisation | `DH2.Tactica.*` in `src/lang/de.json` and `en.json`, written by `scripts/tactica/texts.mjs`; `test/tactica-lang.test.mjs` checks both languages and every key used by the code. |
+| Spent XP | `actor.system.experience.used` (read from `_source`). Refunds of the XP rollback (`rules/xp-rollback.mjs`) already lower it. `experience.total` / `available` are not used. Missing / non-numeric = missing, a real 0 is accepted. |
+| Player characters | actors of type `acolyte` with a player owner or assigned as `user.character`. Connected players: active non-GM users and their assigned character. |
+| NPC fields | actor type `npc`: `system.faction`, `system.subfaction`, `system.type` (used as the role when it is `troop`, `elite` or `master`), `system.threatLevel` (the only TV field; `0` is the template default and means **unrated**). |
+| Compendia | the system ships no actor pack. World actors and every readable Actor compendium are indexed with `getIndex({fields})`; full documents are loaded on demand. |
+| Rights | all plans, GM values, group templates and imported reference profiles live in a **JournalEntry with default ownership NONE** (like the Manufactorum), flags `tactica-private` / `tactica`. A player's client never receives it; every read and write also checks `game.user.isGM`. |
+| Token flags | `flags.dark-heresy-2nd.tactica` on created tokens holds only plan id, wave, entry UUID and copy index (no TV, no notes). |
+| Combat | `combat.flags.dark-heresy-2nd.tacticaPlans` (registered in `rules/state-flags.mjs`). |
+
+## Terms and origin of a value
+
+- **TT (Threat Threshold)** = group budget. **TV (Threat Value)** = value of one NPC. **Troop, Elite, Master** = roles, set independently of the TV.
+- Every TV shows its origin: *Rulebook* (only a value of the checked reference list), *Campaign* (an entry on the actor), *GM value* (separate, stored per UUID in the private journal), *Estimate*. A number alone never proves an official source.
+- A **GM value** never changes the actor: the original value stays and can be restored (also for read-only compendia, the value is kept per UUID).
+
+## Rule basis and house rules
+
+Rule basis: Dark Heresy 2, core rulebook (English), chapter XII, p. 382-383, table 12-1 (factor by the average of spent XP, 14 levels), group TT = factor x number of PCs. The unrounded average decides the level.
+
+**House rules (Dark Maledictum extensions, marked in the UI):** percentage goals (Trivial 30, Light 50, Moderate 75, Balanced 100, Hard 120, Very hard 140, Extreme 160, custom), the correction by circumstances (-1, -0.5, 0, +0.5, +1 PC), commercial rounding of the final goal, the comparison limits (<40 trivial, >=40 light, >=65 moderate, >=85 balanced, >105 hard, >125 very hard, >150 extreme), waves, warnings, and the creature estimate.
+
+Two alternative modes, never both: **DH2** (table level -1 / normal / +1, goal = factor x (PCs + circumstances)) or **Dark Maledictum** (goal = TT x percent / 100 + base factor x circumstances). Utilisation refers to the chosen goal, the real difficulty to the unchanged group TT; both are labelled.
+
+## GM guide
+
+1. **Party**: tick the characters (All, None, Connected players, Last group, saved group templates). Spent XP, average, factor and group TT follow at once. A manual XP value only counts in the planner, is marked and can be reset. Wounds / fatigue can be shown; they never change the budget.
+2. **Enemies**: search, filter (faction, type, role, TV range, source, favourites, own creatures, fits the rest) and add one copy with the plus button. The name opens a preview (sheet link, analysis). An enemy without TV stays unrated: the total reads e.g. "38 known points + 2 unrated enemies" and gets no verdict.
+3. **Encounter**: choose mode, goal and circumstances. Waves (name, trigger: start, round X, manual); a round trigger only asks the GM, the wave is activated after confirmation. Planned total, active threat and reserve are shown apart.
+4. **Save / open / duplicate / import / export / delete** in the menu. Loading shows what changed since saving; recalculating is a deliberate choice. Import checks format, version and numbers and never overwrites a plan of the same name.
+5. **Prepare scene**: preview with scene, wave, placement and visibility (hidden by default). Only after confirming, tokens are created (compendium actors are imported into the folder *Tactica Imperialis* once). **Add to combat** adds each token exactly once; no combat is started and no initiative rolled.
+6. **Combat Tracker**: a foldable GM-only row with group TT, start value, active TV, reserve and PC / NPC count. Every token counts on its own; defeated enemies are left out and counted again on return.
+
+## Threat analysis (creature estimate)
+
+Method (house rule, `threat.mjs` / `extract.mjs`): five areas (offence 30, defence 30, action economy 15, special abilities 15, mobility and control 10 percent, starting values). Features come from game data: expected damage of the best single weapon against a documented reference defender (armour 4, Toughness Bonus 3), hit chance, wounds, armour, evasion, attacks, extra actions, reactions, distinct traits and effects, regeneration, fear, psy rating, movement, control, flying. Missing fields are `null`, never 0; passive effects count once; alternative attacks are not added. Features are scaled by the range of the reference stock; per area the mean absolute difference is taken, then the weighted total distance. At least three comparable independent profiles (one per variant family) and 60 % covered feature weight are needed; the estimate is the similarity-weighted median TV of up to five profiles. Without that, only references and manual rating are offered.
+
+"Apply to encounter" changes only the plan; "Save as GM value" stores a separate value; "Reset to original" removes it. An estimate saved as a GM value is marked outdated when the actor's features change.
+
+### Calibration report
+
+| Item | Result |
+|---|---|
+| Source | no official profile could be verified from the data that ships with the system (no actor compendium; `system.threatLevel` is only a campaign entry). `reference.mjs` is therefore **empty**; nothing was invented. |
+| Sample size | 0 official profiles, 0 families. |
+| Error per role | not measurable (Troop +-1 TV, Elite +-2 TV, Master +-15 % are targets only). |
+| Missing data | profiles with TV, role and book page for the official NPCs; they can be imported in the *Threat analysis* tab (template included, incomplete profiles are rejected). |
+| Verified by tests | the procedure (held-out validation without the whole variant family, tolerances, no estimate below the limits) runs on synthetic test data in `test/tactica-threat.test.mjs`; these numbers say nothing about real accuracy. |
+| Known limits | movement and some special abilities are not readable from the actor data yet (reported as not evaluated); trait names are matched by keywords. |
+
+## Not tested live
+
+The window, the dialogs, the scene preparation and the Combat Tracker row were run only against stubbed Foundry objects (tests `tactica-window`, `tactica-scene`) and rendered to screenshots (`docs/tactica-screens/`, icons replaced by characters because Font Awesome is not available outside Foundry). **Not done:** a run in a real Foundry world with GM and player login, a real compendium, two GMs at the same time, drag of the window to the compact width by hand.
