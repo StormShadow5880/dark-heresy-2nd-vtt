@@ -22,6 +22,11 @@ export const DEFAULT_STARTING_XP = 1000;
 export const POINT_BUY = { base: 25, positive: 30, negative: 20, points: 60, max: 40 };
 export const BASE_ROLL = 20;
 export const VETERAN_BASE_ROLL = 25;
+/** House rule: every characteristic is 20 + 2d10, the home world adds +5 (positive) or -5 (negative) separately */
+export const HOMEWORLD_MODIFIER = 5;
+/** Rule of the characteristic dice of a draft: 'two-d10' (house rule) or 'legacy' (a draft that was begun with the old 3d10 method) */
+export const RULE_TWO_D10 = 'two-d10';
+export const RULE_LEGACY = 'legacy';
 
 export const CHARACTERISTICS = [
     ['weaponSkill', 'Weapon Skill', 'WS'],
@@ -51,21 +56,20 @@ const slug = (name) =>
         .replace(/^-|-$/g, '');
 
 /**
- * Home worlds of the core rulebook. Numbers come from the specification (wounds differ from the older system
+ * Home worlds of the core rulebook. Numbers come from the specification (some values differ from the older system
  * data: Hive World 8+1d5, Shrine World 7+1d5 - the rules/homeworlds.mjs values were corrected to match).
  * `recommendedBackgrounds` is empty: the rulebook text is not part of the system data (see docs).
  * `bonusMechanic`: 'A' existing mechanic, 'B' new mechanic needed, 'C' visible rule entry only.
  */
 export const HOMEWORLD_DEFS = [
-    ['Feral World', { description: 'Savage, low-tech planets where only the strong survive.', hint: 'Strong and tough characters; suits warriors and hunters.' }],
-    ['Forge World', { description: 'Industrial worlds of the Adeptus Mechanicus.', hint: 'Intelligent and tough characters; suits technology-minded roles.' }],
-    ['Highborn', { description: 'The nobility of the Imperium, born to privilege and influence.', hint: 'Charismatic, influential characters; weak constitution.' }],
-    ['Hive World', { description: 'Gigantic cities of billions, spires above and slums below.', hint: 'Agile and perceptive characters; suited to alert, mobile roles.' }],
-    ['Shrine World', { description: 'Planets devoted to the worship of the God-Emperor.', hint: 'Charismatic, strong-willed characters.' }],
-    ['Voidborn', { description: 'Born on ships and stations between the stars.', hint: 'Intelligent, strong-willed characters; weak bodies.' }],
+    ['Feral World', { description: 'Savage worlds of stone, spear and ancestral spirits, where the weak are food for the strong and the old gods have never quite died.', hint: 'Strong, tough survivors: warriors and hunters.' }],
+    ['Forge World', { description: 'Planet-wide foundries under the sleepless gaze of the Adeptus Mechanicus, where the hymn of the machine drowns out every other sound.', hint: 'Sharp minds and hardy bodies: tech-priests, artificers and the machine-blessed.' }],
+    ['Highborn', { description: 'Gilded halls, ancient bloodlines and old grudges. You were raised to command, and to be obeyed.', hint: 'Charming and commanding, if a little soft: diplomats, schemers and rulers.' }],
+    ['Hive World', { description: 'Towering spires of the wealthy above, and below them rotting underhives where billions live and die unnoticed.', hint: 'Quick and watchful street-survivors: scouts, scoundrels and informants.' }],
+    ['Shrine World', { description: 'Holy worlds of cathedrals and endless prayer, where faith is the air you breathe and doubt is the gravest sin.', hint: 'Persuasive, iron-willed believers: preachers, confessors and zealots.' }],
+    ['Voidborn', { description: 'Born in the cold dark between stars, in the groaning hull of a ship or a lonely station. Planets feel strange and wrong to you.', hint: 'Cunning and strong-willed, though frail of body: navigators, void-hands and voidfarers.' }],
 ].map(([name, text]) => {
     const rule = homeworlds().find((h) => h.name === name);
-    const wounds = { 'Feral World': 9, 'Forge World': 8, Highborn: 9, 'Hive World': 8, 'Shrine World': 7, Voidborn: 7 }[name];
     return {
         id: `homeworld.${slug(name)}`,
         source: SOURCE_CORE,
@@ -76,7 +80,6 @@ export const HOMEWORLD_DEFS = [
         fateThreshold: rule.fate_threshold,
         blessing: rule.emperors_blessing,
         aptitude: rule.aptitude,
-        wounds: { base: wounds, dice: '1d5' },
         bonus: { ...rule.home_world_bonus, mechanic: name === 'Forge World' || name === 'Voidborn' ? 'A' : 'C' },
         bookPage: rule.source,
         recommendedBackgrounds: [],
@@ -85,7 +88,7 @@ export const HOMEWORLD_DEFS = [
         consequences: [],
         choices:
             name === 'Forge World'
-                ? [{ id: 'hw-talent', type: 'choose-one', label: "Omnissiah's Chosen: talent", options: [{ talent: 'Technical Knock' }, { talent: 'Weapon-Tech' }], required: true }]
+                ? [{ id: 'hw-talent', type: 'choose-one', label: "Chosen of the Omnissiah: your gift", options: [{ talent: 'Technical Knock' }, { talent: 'Weapon-Tech' }], required: true }]
                 : [],
         talents: name === 'Voidborn' ? [{ talent: 'Strong Minded' }] : [],
     };
@@ -177,7 +180,7 @@ export const BACKGROUND_DEFS = [
             { talent: 'Weapon Training', spec: 'Low-Tech' },
         ],
         // The Sanctioned trait follows from the Psyker elite advance text ("characters without the AAT background are NOT sanctioned")
-        traits: [{ trait: 'Sanctioned', note: 'Derived from the Psyker elite advance text of the rulebook (AAT characters are sanctioned).' }],
+        traits: [{ trait: 'Sanctioned', note: 'Bound and blessed by the Adeptus Astra Telepathica.' }],
         equipment: [
             { id: 'eq-1', options: [['Laspistol']] },
             { id: 'eq-2', options: [['Staff'], ['Whip']] },
@@ -570,7 +573,7 @@ const EXPANSION_HOMEWORLD_TALENTS = {
 /**
  * Fixed starting skills of the expansion home worlds (rank 1 unless `ranks` says otherwise), only where the bonus text names them
  * without a choice or a condition. Whether a specific world also gets the starting skills of its parent type is NOT assumed: the
- * data says "mechanics inherited" for characteristics, fate, wounds and aptitude only.
+ * data says "mechanics inherited" for characteristics, fate and aptitude only.
  */
 const EXPANSION_HOMEWORLD_SKILLS = {
     Pellenne: [{ skill: 'trade', spec: 'Prospector' }],
@@ -613,21 +616,19 @@ const EXPANSION_HOMEWORLD_CONSEQUENCES = {
 export const EXPANSION_HOMEWORLD_DEFS = homeworlds()
     .filter((h) => isDlc(h.source))
     .map((rule) => {
-        const [base, dice] = String(rule.wounds).split('+');
         return {
             id: `homeworld.${slug(rule.name)}`,
             source: SOURCE_EXPANSION,
             name: rule.name,
             // `parent` comes from the data (rules/homeworlds.mjs, the specific locations of the books): the creator groups by it
             parent: rule.parent ?? null,
-            description: rule.parent ? `A location of the home world type ${rule.parent}.` : 'A home world of the expansion books.',
+            description: rule.parent ? `A particular place among the worlds of this kind: ${rule.parent}.` : 'A world far from the common roads of the Imperium, with customs and dangers of its own.',
             hint: '',
             positive: rule.bonus_characteristics.map(characteristicKey),
             negative: characteristicKey(rule.negative_characteristic),
             fateThreshold: rule.fate_threshold,
             blessing: rule.emperors_blessing,
             aptitude: rule.aptitude,
-            wounds: { base: Number(base), dice },
             bonus: { ...rule.home_world_bonus, mechanic: 'C' },
             bookPage: rule.source,
             recommendedBackgrounds: [],

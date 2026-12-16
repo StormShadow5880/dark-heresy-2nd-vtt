@@ -887,6 +887,401 @@
         "Restored": "The backup was restored."
       },
       "PushConfirm": "Halve the price again? The offer falls to {price} Solar, in return the buyer is two stages easier to find ({stage})."
+    },
+    "Creator": {
+      "Guide": {
+        "Ui": {
+          "Info": "Guide",
+          "Why": "Why does this decision matter?",
+          "Watch": "What should you watch for?",
+          "ShowExample": "Show example",
+          "HideExample": "Hide example",
+          "Glossary": "Terms",
+          "ModeLabel": "Guide",
+          "ModeAuto": "Show automatically",
+          "ModeCollapsed": "Show collapsed",
+          "ModeHidden": "Hide",
+          "ModeHint": "Only for you. The term explanations (small i icons) are always available.",
+          "TipLabel": "Show explanation",
+          "YouHave": "You have this aptitude.",
+          "YouLack": "You do not have this aptitude.",
+          "ExamplesHead": "Examples",
+          "Skills": "Skills",
+          "Talents": "Talents",
+          "Characteristics": "Characteristics",
+          "More": "and more",
+          "NoExamples": "No assigned examples found.",
+          "Level0": "Unknown",
+          "Level1": "Known",
+          "Level2": "Trained",
+          "Level3": "Experienced",
+          "Level4": "Veteran",
+          "YourValue": "Your value",
+          "Bonus": "Bonus"
+        },
+        "SettingName": "Character creation guide",
+        "SettingHint": "How the guide is shown in the creator. Applies to you only.",
+        "Dyn": {
+          "BonusLine": "Characteristic {value} → bonus {bonus}",
+          "BonusTable": "Value {value}: bonus {bonus}",
+          "BonusUp": "At {from} your bonus is {bonusFrom}. Advance to {to} and it becomes {bonusTo}.",
+          "BonusSame": "At {from} your bonus is {bonusFrom}; at {to} it stays the same.",
+          "YourChars": "Your values now: {list}",
+          "ChanceLine": "Chance of success at {value}: {value}%",
+          "CostLine": "{count} of 2 matching aptitudes: {cost} XP",
+          "CostCharLine": "Characteristic example ({from} → {to}): {list}",
+          "CostSkillLine": "Skill example ({from} → {to}): {list}",
+          "CostTalentLine": "Talent example (tier {tier}): {list}",
+          "SkillTarget": "{name}: target {target}",
+          "SkillBase": "With a characteristic of {value}:",
+          "FateLine": "Fate threshold {threshold}, starting fate points {current}.",
+          "QuoteTitle": "Cost of this advance",
+          "QuoteFrom": "From {from} to {to}",
+          "QuoteReq": "Assigned aptitudes",
+          "QuoteMatch": "Matching aptitudes: {count} of 2",
+          "QuoteCost": "Cost: {cost} XP",
+          "QuoteValue": "Value {from} → {to}",
+          "QuoteBonus": "Characteristic bonus {from} → {to}",
+          "QuoteBonusSame": "Characteristic bonus stays at {from}",
+          "QuoteTarget": "Target {from} → {to}",
+          "QuoteMax": "Fully advanced.",
+          "QuoteError": "Not possible right now: {error}",
+          "PrereqTitle": "Prerequisites",
+          "PrereqMet": "All readable prerequisites are met.",
+          "PrereqUnmet": "You do not meet {count} prerequisite(s) yet.",
+          "PrereqManual": "The GM checks: {list}",
+          "PrereqNone": "No prerequisites.",
+          "CraftLine": "{name}: price × {price}, availability {shift}",
+          "XpLine": "Total {total} XP, spent {spent}, available {available}."
+        },
+        "Craft": {
+          "poor": "Poor",
+          "common": "Common",
+          "good": "Good",
+          "best": "Best"
+        },
+        "Terms": {
+          "attribute": {
+            "Name": "Characteristic",
+            "Text": "A basic physical, mental or social trait of your character. The value is also your chance of success in percent."
+          },
+          "attributeBonus": {
+            "Name": "Characteristic bonus",
+            "Text": "The tens digit of a characteristic (39 → 3, 40 → 4). It feeds into damage, wounds, fatigue and more. Unnatural characteristics add to it."
+          },
+          "skill": {
+            "Name": "Skill",
+            "Text": "Training in an area of activity. It uses a characteristic and improves the target number according to the level of training."
+          },
+          "specialisation": {
+            "Name": "Speciality",
+            "Text": "One field within a skill, such as a particular language or area of lore. Each speciality is trained separately."
+          },
+          "talent": {
+            "Name": "Talent",
+            "Text": "A special ability or lasting advantage. Talents have a tier (1 to 3) that helps set the price, and often prerequisites."
+          },
+          "aptitude": {
+            "Name": "Aptitude",
+            "Text": "Decides how many experience points an advance costs. Every advance names two aptitudes: the more you have, the cheaper it is. Your chance on the dice does not improve."
+          },
+          "prerequisite": {
+            "Name": "Prerequisite",
+            "Text": "A condition that has to be met before you can acquire something, such as a characteristic value or another talent."
+          },
+          "xp": {
+            "Name": "Experience points (XP)",
+            "Text": "The currency of character development. You spend them on characteristics, skills and talents. Unspent XP are kept."
+          },
+          "dos": {
+            "Name": "Degrees of success (DoS)",
+            "Text": "How clearly a test succeeded: one degree for every ten points you roll under your target number."
+          },
+          "d100": {
+            "Name": "d100",
+            "Text": "A percentile roll from 1 to 100. A test succeeds when the result does not exceed the target number."
+          },
+          "modifier": {
+            "Name": "Modifier",
+            "Text": "A bonus or penalty to the target number of a test, for example for circumstances, equipment or difficulty."
+          },
+          "halfAction": {
+            "Name": "Half Action",
+            "Text": "An action that takes half of your action budget in a round. Two Half Actions make a Full Action."
+          },
+          "fullAction": {
+            "Name": "Full Action",
+            "Text": "An action that takes your whole action budget for the round."
+          },
+          "reaction": {
+            "Name": "Reaction",
+            "Text": "A special action in immediate answer to an event, such as a dodge."
+          },
+          "fate": {
+            "Name": "Fate Points",
+            "Text": "A limited resource for stepping in at tense moments. The fate threshold is the maximum; a point can be spent and returns later, burning the threshold itself is permanent."
+          },
+          "fatigue": {
+            "Name": "Fatigue",
+            "Text": "Accumulated strain. The limit is Toughness Bonus + Willpower Bonus; above it you fall unconscious."
+          },
+          "psyRating": {
+            "Name": "Psy Rating",
+            "Text": "A measure of the strength of your psychic ability. It affects how powerfully powers work and can be a prerequisite for further powers."
+          },
+          "elite": {
+            "Name": "Elite Advance",
+            "Text": "A special development with its own prerequisites and effects that goes beyond an ordinary advance."
+          },
+          "availability": {
+            "Name": "Availability",
+            "Text": "How hard an item is to obtain on the market. The Manufactorum considers rarity, trading place, market profile and craftsmanship. Starting kit comes without a search."
+          },
+          "solar": {
+            "Name": "Solar",
+            "Text": "The currency of the system for equipment and services. Nothing is bought in the creator; you manage your funds later on the character sheet."
+          },
+          "craftsmanship": {
+            "Name": "Craftsmanship",
+            "Text": "How well an item is made. It affects properties, price and availability (Poor, Common, Good, Best)."
+          }
+        },
+        "Char": {
+          "weaponSkill": {
+            "Name": "Weapon Skill (WS)",
+            "Text": "Describes your skill in close combat. It decides how reliably you make melee attacks and underlies melee skills and talents.",
+            "Affects": "Melee attacks|Parrying|Prerequisites of melee talents"
+          },
+          "ballisticSkill": {
+            "Name": "Ballistic Skill (BS)",
+            "Text": "Describes your accuracy with ranged weapons. A high value improves your chance to hit and is often a prerequisite for ranged talents.",
+            "Affects": "Ranged attacks|Different kinds of ranged attacks|Prerequisites of ranged talents"
+          },
+          "strength": {
+            "Name": "Strength (S)",
+            "Text": "Describes the physical power of your character.",
+            "Affects": "Strength tests|Melee damage bonus|Intimidate and Athletics"
+          },
+          "toughness": {
+            "Name": "Toughness (T)",
+            "Text": "Describes how well your body withstands injury, exhaustion and poison. A high bonus clearly improves your chances of survival.",
+            "Affects": "Damage reduction|Wounds|Fatigue limit|Resistance to poisons and diseases"
+          },
+          "agility": {
+            "Name": "Agility (Ag)",
+            "Text": "Describes agility, body control and reflexes.",
+            "Affects": "Dodging|Initiative|Movement|Stealth and Acrobatics"
+          },
+          "intelligence": {
+            "Name": "Intelligence (Int)",
+            "Text": "Describes how well you apply knowledge and grasp complex connections.",
+            "Affects": "Medicae and Tech-Use|Logic|Lore skills|Prerequisites of many talents"
+          },
+          "perception": {
+            "Name": "Perception (Per)",
+            "Text": "Describes your attention to detail. A high value helps you notice clues and dangers early.",
+            "Affects": "Awareness|Finding hidden clues|Spotting danger|Survival"
+          },
+          "willpower": {
+            "Name": "Willpower (WP)",
+            "Text": "Describes mental resilience and self-control. It helps you stay in control under pressure and resist the Warp.",
+            "Affects": "Fear and mental strain|Resisting psychic influence|Psychic powers|Fatigue limit"
+          },
+          "fellowship": {
+            "Name": "Fellowship (Fel)",
+            "Text": "Describes how well you deal with other people, win their trust and persuade them.",
+            "Affects": "Persuading and deceiving|Commanding|Negotiating|Social situations"
+          },
+          "influence": {
+            "Name": "Influence (Inf)",
+            "Text": "Describes your standing and connections. It cannot be raised with XP. In the Manufactorum it counts for acquisition requests outside your turn: goods you did not find on the market you can ask your GM for through your influence.",
+            "Affects": "Acquisition requests in the Manufactorum|Social standing"
+          }
+        },
+        "Apt": {
+          "general": {
+            "Name": "General",
+            "Text": "General competence. Every character has this aptitude automatically."
+          },
+          "weaponSkill": {
+            "Name": "Weapon Skill",
+            "Text": "Advances related to Weapon Skill."
+          },
+          "ballisticSkill": {
+            "Name": "Ballistic Skill",
+            "Text": "Advances related to Ballistic Skill."
+          },
+          "strength": {
+            "Name": "Strength",
+            "Text": "Advances related to physical power."
+          },
+          "toughness": {
+            "Name": "Toughness",
+            "Text": "Advances related to Toughness."
+          },
+          "agility": {
+            "Name": "Agility",
+            "Text": "Advances related to Agility."
+          },
+          "intelligence": {
+            "Name": "Intelligence",
+            "Text": "Advances related to Intelligence."
+          },
+          "perception": {
+            "Name": "Perception",
+            "Text": "Advances related to Perception."
+          },
+          "willpower": {
+            "Name": "Willpower",
+            "Text": "Advances related to Willpower."
+          },
+          "fellowship": {
+            "Name": "Fellowship",
+            "Text": "Advances related to Fellowship."
+          },
+          "offence": {
+            "Name": "Offence",
+            "Text": "Offensive actions and fighting abilities."
+          },
+          "defence": {
+            "Name": "Defence",
+            "Text": "Defensive abilities and protection from danger."
+          },
+          "finesse": {
+            "Name": "Finesse",
+            "Text": "Precision, dexterity and controlled actions."
+          },
+          "knowledge": {
+            "Name": "Knowledge",
+            "Text": "Knowledge, education and understanding of complex matters."
+          },
+          "fieldcraft": {
+            "Name": "Fieldcraft",
+            "Text": "Orientation, survival and practical abilities in the field."
+          },
+          "psyker": {
+            "Name": "Psyker",
+            "Text": "Psychic abilities and the advances that go with them."
+          },
+          "social": {
+            "Name": "Social",
+            "Text": "Social interaction and communication."
+          },
+          "leadership": {
+            "Name": "Leadership",
+            "Text": "Leading, command and coordination."
+          },
+          "tech": {
+            "Name": "Tech",
+            "Text": "Technology, machines and specialised technical knowledge."
+          }
+        },
+        "Steps": {
+          "welcome": {
+            "Title": "How do I create my character?",
+            "Intro": "You play a human who faces extraordinary dangers in the service of the Inquisition. Your origin, past life and calling decide how you meet these challenges. Think ahead: who is your character? What did he or she do before being recruited? Where do their strengths and weaknesses lie?",
+            "Why": "Some decisions take effect at once, others decide how easily you can develop your character later.",
+            "Watch": "You do not need to know all the rules: in every step this guide explains the most important connections. Everything is saved as a draft, so you can stop at any time and continue later."
+          },
+          "homeworld": {
+            "Title": "What should I consider when choosing my home world?",
+            "Intro": "Your home world is the place you grew up in. Life in a crowded hive shapes you differently from survival on a death world or everyday life on a forge world.",
+            "Why": "It sets basic traits: which characteristics get a bonus or penalty of 5, your fate threshold, an aptitude and a special home world bonus.",
+            "Watch": "The aptitude of your home world makes matching advances cheaper for good, see the Aptitudes step. So also think about what your character should learn later. Unusual combinations are allowed.",
+            "Rows": "Favoured characteristics::Two characteristics get +5 on their value.|Disfavoured characteristic::One characteristic gets −5 on its value.|Fate threshold::The most fate points you can have; a blessing can raise it by 1.|Aptitude::Lowers the XP cost of matching advances.|Home world bonus::A special ability from your origin."
+          },
+          "characteristics": {
+            "Title": "How important are my characteristics?",
+            "Intro": "Characteristics are the foundation of your character: physical, mental and social ability. The value is also your chance of success in percent. At 40 an unmodified test succeeds on a d100 of 1 to 40.",
+            "Why": "The characteristic behind a test decides how often it succeeds. Its tens digit, the characteristic bonus, also feeds into damage, wounds and many other values.",
+            "Watch": "Think about what your character does regularly, also outside their speciality. 39 and 40 hardly differ in chance of success, but by a whole point of bonus. Influence cannot be raised with XP later.",
+            "SwapTitle": "Distribute your characteristics freely",
+            "Swap1": "Each of your nine characteristics is rolled with 2d10 and added to a base of 20. Depending on your home world, certain characteristics get an extra bonus of +5 or a penalty of −5.",
+            "Swap2": "With the swap symbol ⇄ you can swap your dice results between characteristics as often as you like. The bonuses and penalties of your home world stay attached to their characteristic.",
+            "Swap3": "Think about which traits matter most for your character. Mind the tens digit of your characteristics too, because it sets the characteristic bonus and with it many other values.",
+            "Swap4": "Until you finish the character creation you can change your distribution at any time."
+          },
+          "background": {
+            "Title": "What does my background mean?",
+            "Intro": "Your background describes which organisation you belonged to before being recruited. A former Astra Militarum soldier has different experience from an Adeptus Mechanicus member or an Administratum clerk.",
+            "Why": "It grants you skills, talents, equipment, a special bonus and the choice of an aptitude from the very start.",
+            "Watch": "Look closely at the choices within the background. What you are given here you will not have to buy with XP later. The aptitude you choose decides which advances become cheaper for you.",
+            "Rows": "Background bonus::A special ability from your former work.|Starting skills::Skills you master from the start at no cost.|Starting talents::Talents at no XP cost.|Starting equipment::Gear that your background provides.|Background aptitude::An aptitude of your choice that affects later costs."
+          },
+          "role": {
+            "Title": "How does my role affect development?",
+            "Intro": "Your calling describes what your character contributes to the group. While the background describes your past, the role mostly shapes your future.",
+            "Why": "Every role grants aptitudes, a talent to choose and sometimes a special path. The aptitudes decide which improvements you buy for few XP.",
+            "Watch": "The role does not fix what you may learn later. You can also develop abilities outside your speciality, if their prerequisites are met; they just cost more.",
+            "Example": "Two characters with the same past can develop very differently: a former soldier may lead the group, another becomes an investigator. The role supports that path."
+          },
+          "aptitudes": {
+            "Title": "Why are aptitudes so important?",
+            "Intro": "Aptitudes decide how many XP your development costs. Every advance of a characteristic, skill or talent names two aptitudes. The more of them you have, the cheaper it is.",
+            "Why": "An aptitude does not improve your chance on the dice. Its benefit shows in development, but then over many game sessions.",
+            "Watch": "Choose with the campaign in mind. An aptitude received twice is worth nothing: you pick another one instead. Whoever wastes one here pays more for every advance later.",
+            "Dup": "You received the same aptitude from several sources. A second copy is worth nothing, so you may pick another. Think about which abilities you want to develop later: the replacement can lower their XP cost.",
+            "Rows": "2 of 2 aptitudes::Lowest XP cost|1 of 2 aptitudes::Medium XP cost|0 of 2 aptitudes::Highest XP cost"
+          },
+          "skills": {
+            "Title": "How do skills work?",
+            "Intro": "Skills describe how well you master an activity. They use a characteristic as their basis; training improves your target number on top of it.",
+            "Why": "The skills and talents of your origin are free and count as Known. If you get the same skill from two sources, it rises one more rank.",
+            "Watch": "Without training many skills can only be used with a penalty, some not at all. For specialities each field counts separately: knowing one area does not mean you know the others."
+          },
+          "vitals": {
+            "Title": "What do fate and omens mean?",
+            "Intro": "Here you decide how fate treats your character. Fate points let you intervene at critical moments.",
+            "Why": "The Emperor's blessing decides whether your fate threshold is 1 higher. The omen (d100) gives you a small peculiarity, sometimes with an advantage and a drawback.",
+            "Watch": "These rolls are chance, not a rating of your concept. Some omens work through the GM and appear on your sheet later. Fate points can be spent (they return) or permanently burned."
+          },
+          "elite": {
+            "Title": "What are Elite Advances, and what does being a psyker mean?",
+            "Intro": "Elite Advances are special developments with their own prerequisites that go beyond an ordinary advance. The Mystic role grants the Psyker advance at creation.",
+            "Why": "Psykers draw on the energies of the Warp. That allows extraordinary feats, but carries considerable risks. The Psy Rating describes the strength of your abilities.",
+            "Watch": "With the blessing of the Adeptus Astra Telepathica (background) you are sanctioned. Without it you count as a rogue and take 1d10+3 corruption. Psychic powers are bought later on the finished character; they are arranged in disciplines in which each power needs a path from the top power."
+          },
+          "xp": {
+            "Title": "How do I spend my experience points?",
+            "Intro": "With XP you develop your character: advance characteristics, build skills, acquire talents. The price depends on the improvement, your current level and your matching aptitudes.",
+            "Why": "With every level an improvement gets more expensive. An aptitude at the start can therefore still make a difference many sessions later.",
+            "Watch": "Hover over a price to see what it consists of. Unspent XP are kept. Your origin costs nothing: starting skills, talents and traits are free.",
+            "Rows": "Total XP::All experience points available|Spent XP::Already invested|Available XP::Still usable",
+            "Talents": "Talents::Tier|Prerequisites|Aptitudes|Speciality"
+          },
+          "equipment": {
+            "Title": "What should I consider when choosing equipment?",
+            "Intro": "Your equipment decides what options you have in danger. Besides protection and weapons, tools, medicine and everyday items can make the difference.",
+            "Why": "The creator only hands out what your background and origin provide. Nothing is bought here.",
+            "Watch": "If an item is missing from the compendia, it is listed when you finish. Later you buy through the Manufactorum with Solar; there rarity, trading place and craftsmanship decide whether you find something. Starting kit comes without a search."
+          },
+          "biography": {
+            "Title": "Who is your character?",
+            "Intro": "Here you give your character an identity. Besides abilities, convictions, fears and weaknesses make a character interesting.",
+            "Why": "The name is the only thing required. Everything else is optional and serves you and your GM.",
+            "Watch": "Prompts: Where did you grow up? How did you come to your former work? Why were you recruited? Who are you loyal to? What does the Emperor mean to you? What do you fear? What line would you never cross?"
+          },
+          "review": {
+            "Title": "Is your character ready?",
+            "Intro": "You have made the main decisions about origin, abilities and equipment. Take a moment before finishing to check your choices.",
+            "Why": "Pay particular attention to your aptitudes, specialities and the XP still available.",
+            "Watch": "Your character does not have to master every challenge alone. Many abilities develop over the course of the campaign. If something is still missing, the creator shows what is open above the choices."
+          }
+        }
+      },
+      "Dice": {
+        "Hint": "Choose a second characteristic to swap the dice results.",
+        "Tip": "Swap dice results. The first click marks, a click on another characteristic swaps, Escape cancels.",
+        "Reset": "Restore the original distribution",
+        "Base": "Base",
+        "Roll": "2d10",
+        "Home": "Home world",
+        "Total": "Total",
+        "LegacyNote": "This dossier was begun with the old method (3d10 for favoured and disfavoured characteristics). Its dice are kept as they are and cannot be swapped.",
+        "Adopt": "Adopt the house rule",
+        "AdoptTitle": "House rule",
+        "AdoptConfirm": "This dossier was begun with the old method. Adopting the house rule discards its dice and you cast all characteristics again with 2d10. A re-roll you have already used stays used."
+      }
     }
   }
 }

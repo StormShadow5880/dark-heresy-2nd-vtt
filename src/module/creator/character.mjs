@@ -20,22 +20,22 @@ import {
     skillKey,
     specKey,
 } from './data.mjs';
-import { characteristicFromDice, characteristicKind, divinationEffect, divinationForRoll, evaluatePointBuy, fateFromRoll, rollBase, woundsFromRoll } from './rules.mjs';
+import { characteristicFromDice, characteristicFromTwoDice, characteristicKind, resolveAssignment, divinationEffect, divinationForRoll, evaluatePointBuy, fateFromRoll, rollBase } from './rules.mjs';
 
 export const STEPS = [
-    { id: 'welcome', label: 'Welcome' },
-    { id: 'homeworld', label: 'Home World' },
-    { id: 'characteristics', label: 'Characteristics' },
-    { id: 'background', label: 'Background' },
-    { id: 'role', label: 'Role' },
-    { id: 'aptitudes', label: 'Aptitudes & Bonuses' },
-    { id: 'skills', label: 'Skills & Talents' },
-    { id: 'vitals', label: 'Wounds, Fate, Divination' },
-    { id: 'elite', label: 'Elite Advances & Psychic', optional: true },
-    { id: 'xp', label: 'Starting Experience', optional: true },
-    { id: 'equipment', label: 'Equipment' },
-    { id: 'biography', label: 'Biography' },
-    { id: 'review', label: 'Review & Finalize' },
+    { id: 'welcome', label: 'The Summons' },
+    { id: 'homeworld', label: 'The World That Bore You' },
+    { id: 'characteristics', label: 'Flesh and Spirit' },
+    { id: 'background', label: 'Your Past' },
+    { id: 'role', label: 'Your Calling' },
+    { id: 'aptitudes', label: 'Bents and Boons' },
+    { id: 'skills', label: 'Skills and Gifts' },
+    { id: 'vitals', label: 'Fate and Omens' },
+    { id: 'elite', label: 'Hidden Paths and the Warp', optional: true },
+    { id: 'xp', label: 'Hard-won Experience', optional: true },
+    { id: 'equipment', label: 'Kit' },
+    { id: 'biography', label: 'Your Story' },
+    { id: 'review', label: 'Seal the Dossier' },
 ];
 
 export function newDraft() {
@@ -45,10 +45,9 @@ export function newDraft() {
         homeWorldId: null,
         backgroundId: null,
         roleId: null,
-        characteristics: { method: 'roll', veteran: false, rolls: {}, rerollUsed: null, points: {} },
+        characteristics: { method: 'roll', veteran: false, rule: 'two-d10', rolls: {}, assign: {}, rerollUsed: null, points: {} },
         choices: {},
         advances: [],
-        wounds: { roll: null },
         fate: { roll: null },
         divination: { roll: null },
         corruptionRoll: null,
@@ -99,7 +98,6 @@ export function computeCharacter(draft, env) {
         psy: null,
         corruption: 0,
         consequences: [],
-        wounds: null,
         fate: null,
         divination: null,
         divinationNotes: [],
@@ -173,12 +171,31 @@ export function computeCharacter(draft, env) {
         out.pointBuy = pb;
         if (hw) CHARACTERISTIC_KEYS.forEach((k) => (out.characteristics[k] = pb.values[k]));
         out.characteristicsComplete = !!hw && pb.ok;
-    } else {
+    } else if (gen.rule === 'legacy' || (gen.rule === undefined && Object.keys(gen.rolls ?? {}).length)) {
+        // a draft that was begun with the old method keeps its dice and its calculation untouched
         for (const k of CHARACTERISTIC_KEYS) {
             const r = gen.rolls[k];
             if (!r?.dice) continue;
             try {
                 out.characteristics[k] = characteristicFromDice(r.dice, kinds[k], rollBase(gen.veteran)).value;
+            } catch {
+                out.warnings.push(`${k}: invalid dice`);
+            }
+        }
+        out.characteristicsComplete = CHARACTERISTIC_KEYS.every((k) => out.characteristics[k] !== undefined);
+    } else {
+        // house rule: 20 (veteran 25) + 2d10 + home world modifier (+5 / -5, applied once); the dice can be swapped between characteristics
+        const { map, problems } = resolveAssignment(gen.rolls, gen.assign);
+        for (const p of problems) out.warnings.push(`Dice distribution: ${p}. The original distribution is used.`);
+        out.rows = {};
+        for (const k of CHARACTERISTIC_KEYS) {
+            const id = map[k];
+            const r = id ? gen.rolls[id] : null;
+            if (!r?.dice) continue;
+            try {
+                const x = characteristicFromTwoDice(r.dice, kinds[k], rollBase(gen.veteran));
+                out.characteristics[k] = x.value;
+                out.rows[k] = { id, ...x };
             } catch {
                 out.warnings.push(`${k}: invalid dice`);
             }
@@ -243,7 +260,7 @@ export function computeCharacter(draft, env) {
                 const c = addChoice({
                     id: choiceId,
                     step: 'equipment',
-                    label: 'Starting equipment',
+                    label: 'Your kit',
                     options: group.options.map((opt, i) => option(i, opt.filter((x) => typeof x === 'string').join(' and '))),
                 });
                 selected = c.resolved ? group.options[Number(c.value)] : null;
@@ -289,7 +306,7 @@ export function computeCharacter(draft, env) {
     const sources = [{ name: 'General', source: 'General' }];
     if (hw) sources.push({ name: hw.aptitude, source: 'Home World' });
     if (bg) {
-        const c = addChoice({ id: 'bg-apt', step: 'aptitudes', label: 'Background aptitude', options: bg.aptitudeChoice.map((n) => option(n, n)) });
+        const c = addChoice({ id: 'bg-apt', step: 'aptitudes', label: 'Bent of your past', options: bg.aptitudeChoice.map((n) => option(n, n)) });
         if (c.resolved) sources.push({ name: c.value, source: 'Background' });
     }
     for (const name of roleAptitudes) sources.push({ name, source: 'Role' });
@@ -354,15 +371,8 @@ export function computeCharacter(draft, env) {
         if ((out.characteristics.willpower ?? 0) < 40) out.warnings.push('The Psyker path asks for Willpower 40 (the GM\'s guidance at creation).');
     }
 
-    /* ----- wounds, fate, divination ------------------------------------ */
+    /* ----- fate, divination (wounds are not part of the creation: the sheet calculates them) ---- */
     if (hw) {
-        if (env.derivedWounds) {
-            // Imperium Maledictum rule (world setting): the maximum is calculated from the characteristics, no wounds are rolled
-            out.wounds = { derived: true, max: null, value: null, roll: null };
-        } else {
-            const max = draft.wounds.roll ? woundsFromRoll(hw, draft.wounds.roll) : null;
-            out.wounds = max ? { max, value: max, roll: draft.wounds.roll } : null;
-        }
         const fate = draft.fate.roll ? fateFromRoll(hw, draft.fate.roll) : null;
         out.fate = fate ? { ...fate, current: fate.threshold } : null;
     }
@@ -375,7 +385,7 @@ export function computeCharacter(draft, env) {
         };
         for (const d of effect.c ?? []) apply(d);
         for (const group of effect.pick ?? []) {
-            const c = addChoice({ id: `div-${group.id}`, step: 'vitals', label: `Divination: ${group.label}`, options: group.options.map((o) => option(o.key, characteristicLabel(o.key))) });
+            const c = addChoice({ id: `div-${group.id}`, step: 'vitals', label: `Omen: ${group.label}`, options: group.options.map((o) => option(o.key, characteristicLabel(o.key))) });
             if (c.resolved) apply(group.options.find((o) => o.key === c.value));
         }
         if (effect.talent) {
@@ -383,7 +393,7 @@ export function computeCharacter(draft, env) {
             let ok = true;
             if (effect.talent.choose) {
                 const choices = Array.isArray(effect.talent.choose) ? effect.talent.choose : null;
-                const c = addChoice({ id: 'div-talent', step: 'vitals', label: `Divination: ${name}`, text: !choices, options: choices ? choices.map((n) => option(n, n)) : [] });
+                const c = addChoice({ id: 'div-talent', step: 'vitals', label: `Omen: ${name}`, text: !choices, options: choices ? choices.map((n) => option(n, n)) : [] });
                 const text = choices ? c.value : String(draft.choices['div-talent'] ?? '').trim();
                 if (!choices) {
                     c.resolved = !!text;
@@ -415,7 +425,7 @@ export function computeCharacter(draft, env) {
     out.talents = out.talents.filter((t) => {
         const k = t.name.toLowerCase();
         if (seen.has(k)) {
-            out.warnings.push(`${t.name} was granted twice, it counts once (no rulebook rule for a second grant).`);
+            out.warnings.push(`${t.name} was granted twice, it counts once (a second grant adds nothing).`);
             return false;
         }
         seen.add(k);
@@ -460,7 +470,7 @@ export function buildSimActor(state, env, draft) {
         ...state.talents.map((t) => ({ type: 'talent', name: t.name, system: { cost: 0 } })),
     ];
     const flags = {
-        xpLog: [{ id: 'start', timestamp: Date.now(), user: game.user?.name ?? 'Creator', type: 'award', category: 'Award', label: 'Starting experience', cost: state.xp.total, note: 'Character creation' }],
+        xpLog: [{ id: 'start', timestamp: Date.now(), user: game.user?.name ?? 'Creator', type: 'award', category: 'Award', label: 'Experience of the origin', cost: state.xp.total, note: 'Forging of the acolyte' }],
     };
     return {
         id: 'creator-draft',
@@ -529,7 +539,7 @@ export function stepStatus(state, draft) {
         role: !!state.role && pending('role').length === 0,
         aptitudes: bgRoleReady && pending('aptitudes').length === 0,
         skills: !!state.background && pending('skills').length === 0,
-        vitals: !!state.wounds && !!state.fate && !!state.divination && pending('vitals').length === 0,
+        vitals: !!state.fate && !!state.divination && pending('vitals').length === 0,
         elite: true,
         xp: true,
         equipment: !!state.background && pending('equipment').length === 0,
@@ -545,37 +555,36 @@ export function stepStatus(state, draft) {
  * disabled). A step is complete exactly when its list is empty (optional steps never block).
  */
 export function stepBlockers(state, draft) {
-    const open = (step) => state.choices.filter((c) => c.step === step && c.required && !c.resolved).map((c) => `Choose: ${c.label}`);
-    const homeFirst = state.homeWorld ? [] : ['Choose a home world first: every story starts somewhere.'];
+    const open = (step) => state.choices.filter((c) => c.step === step && c.required && !c.resolved).map((c) => `Decide: ${c.label}`);
+    const homeFirst = state.homeWorld ? [] : ['Name your home world first: every story starts somewhere.'];
     const characteristics = [...homeFirst];
     if (state.homeWorld && !state.characteristicsComplete) {
         if (draft.characteristics.method === 'pointbuy') characteristics.push(...(state.pointBuy?.errors ?? []));
         else {
             const missing = CHARACTERISTIC_KEYS.filter((k) => state.characteristics[k] === undefined).length;
-            characteristics.push(`Roll the remaining ${missing} characteristic${missing === 1 ? '' : 's'}.`);
+            characteristics.push(`Cast the dice for the ${missing} attribute${missing === 1 ? '' : 's'} still unknown.`);
         }
     }
     const vitals = [...homeFirst];
     if (state.homeWorld) {
-        if (!state.wounds) vitals.push('Roll the wounds (1d5).');
-        if (!state.fate) vitals.push("Roll the Emperor's Blessing (1d10).");
+        if (!state.fate) vitals.push("Seek the Emperor's blessing (1d10).");
     }
-    if (!state.divination) vitals.push('Roll the divination (1d100).');
+    if (!state.divination) vitals.push('Read your omen (1d100).');
     vitals.push(...open('vitals'));
-    const needBg = state.background ? [] : ['Choose a background first.'];
+    const needBg = state.background ? [] : ['Choose your past first.'];
     return {
         welcome: [],
-        homeworld: [...(state.homeWorld ? [] : ['Choose a home world.']), ...open('homeworld')],
+        homeworld: [...(state.homeWorld ? [] : ['Name your home world.']), ...open('homeworld')],
         characteristics,
-        background: [...(state.background ? [] : ['Choose a background: what did you do before?']), ...(state.background && !state.choices.find((c) => c.id === 'bg-apt')?.resolved ? ['Choose the background aptitude of your past (above the cards).'] : [])],
-        role: [...(state.role ? [] : ['Choose a role.']), ...open('role')],
-        aptitudes: [...(state.background ? [] : needBg), ...(state.role ? [] : ['Choose a role first.']), ...open('aptitudes')],
+        background: [...(state.background ? [] : ['Choose your past: what did you do before the Inquisition found you?']), ...(state.background && !state.choices.find((c) => c.id === 'bg-apt')?.resolved ? ['Name the bent your past has given you (above the cards).'] : [])],
+        role: [...(state.role ? [] : ['Choose your calling.']), ...open('role')],
+        aptitudes: [...(state.background ? [] : needBg), ...(state.role ? [] : ['Choose your calling first.']), ...open('aptitudes')],
         skills: [...needBg, ...open('skills')],
         vitals,
-        elite: state.corruptionPending ? ['Roll the rogue psyker\'s corruption (1d10).'] : [],
+        elite: state.corruptionPending ? ['Let the Warp mark the rogue psyker (1d10).'] : [],
         xp: [],
         equipment: [...needBg, ...open('equipment')],
-        biography: String(draft.biography?.name ?? '').trim() ? [] : ['Enter a character name.'],
+        biography: String(draft.biography?.name ?? '').trim() ? [] : ['Give your acolyte a name.'],
         review: [],
     };
 }

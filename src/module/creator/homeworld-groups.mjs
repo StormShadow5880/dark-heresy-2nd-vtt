@@ -26,7 +26,7 @@ export function typeIdOf(list, id) {
 
 /**
  * What a variant does differently from the general variant of its type: [{ label, general, variant }]. `labelOf` turns a
- * characteristic key into a name. Empty list = same characteristics, fate, wounds and aptitude (only the bonus differs).
+ * characteristic key into a name. Empty list = same characteristics, fate and aptitude (only the bonus differs).
  */
 export function differences(general, variant, labelOf = (k) => k) {
     const out = [];
@@ -37,6 +37,5 @@ export function differences(general, variant, labelOf = (k) => k) {
     if (general.fateThreshold !== variant.fateThreshold) out.push({ label: 'Fate', general: String(general.fateThreshold), variant: String(variant.fateThreshold) });
     if (general.blessing !== variant.blessing) out.push({ label: 'Blessing', general: `${general.blessing}+`, variant: `${variant.blessing}+` });
     if (general.aptitude !== variant.aptitude) out.push({ label: 'Aptitude', general: general.aptitude, variant: variant.aptitude });
-    if (general.wounds.base !== variant.wounds.base || general.wounds.dice !== variant.wounds.dice) out.push({ label: 'Wounds', general: `${general.wounds.base}+${general.wounds.dice}`, variant: `${variant.wounds.base}+${variant.wounds.dice}` });
     return out;
 }

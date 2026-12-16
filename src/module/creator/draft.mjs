@@ -3,8 +3,8 @@
  * else is computed from it (character.mjs). Changing an early decision therefore cannot leave values behind:
  * decisions that no longer exist are removed here, the rest is recalculated.
  */
-import { CHARACTERISTIC_KEYS, HOMEWORLDS, byId } from './data.mjs';
-import { characteristicKind } from './rules.mjs';
+import { CHARACTERISTIC_KEYS, HOMEWORLDS, RULE_LEGACY, RULE_TWO_D10, byId } from './data.mjs';
+import { characteristicKind, resolveAssignment } from './rules.mjs';
 import { computeCharacter, replayAdvances } from './character.mjs';
 
 /** Choices that are free text and therefore not listed with fixed options */
@@ -18,18 +18,41 @@ export function markStepDone(draft, step) {
     if (!draft.completedSteps.includes(step)) draft.completedSteps.push(step);
 }
 
+/** The rule of the characteristic dice of a draft: 'two-d10' (house rule) or 'legacy' (begun with the old 3d10 method) */
+export function characteristicsRule(draft) {
+    return draft?.characteristics?.rule === RULE_LEGACY ? RULE_LEGACY : RULE_TWO_D10;
+}
+
 /**
- * Changes the home world. Dice of characteristics whose kind changes (2d10 <-> 3d10) are removed, the
- * wounds / fate / divination rolls stay (their values are still valid, the totals are recalculated).
+ * Brings a stored draft up to date without touching a single die. A draft with the old fields and dice already rolled keeps the old
+ * method ('legacy': its dice are 3d10 for positive/negative characteristics and must not change silently); a draft without dice
+ * starts under the house rule.
+ */
+export function upgradeDraft(draft) {
+    const c = draft.characteristics ?? (draft.characteristics = { method: 'roll', veteran: false, rolls: {}, rerollUsed: null, points: {} });
+    c.rolls ??= {};
+    c.points ??= {};
+    c.rerollUsed ??= null;
+    if (c.rule !== RULE_LEGACY && c.rule !== RULE_TWO_D10) c.rule = Object.keys(c.rolls).length ? RULE_LEGACY : RULE_TWO_D10;
+    c.assign ??= {};
+    return draft;
+}
+
+/**
+ * Changes the home world. House rule: the dice stay exactly as they are (the home world only changes the +5 / -5 of the totals, nothing is
+ * rolled again and nothing is removed). A 'legacy' draft keeps the old behaviour: dice of characteristics whose kind changes are removed.
+ * The fate / divination rolls stay (their values are still valid, the totals are recalculated).
  */
 export function setHomeWorld(draft, id) {
     const before = byId(HOMEWORLDS, draft.homeWorldId);
     const after = byId(HOMEWORLDS, id);
     draft.homeWorldId = after?.id ?? null;
-    for (const key of CHARACTERISTIC_KEYS) {
-        if (characteristicKind(before, key) !== characteristicKind(after, key)) {
-            delete draft.characteristics.rolls[key];
-            if (draft.characteristics.rerollUsed === key) draft.characteristics.rerollUsed = null;
+    if (characteristicsRule(draft) === RULE_LEGACY) {
+        for (const key of CHARACTERISTIC_KEYS) {
+            if (characteristicKind(before, key) !== characteristicKind(after, key)) {
+                delete draft.characteristics.rolls[key];
+                if (draft.characteristics.rerollUsed === key) draft.characteristics.rerollUsed = null;
+            }
         }
     }
     draft.characteristics.points = {};
@@ -57,10 +80,58 @@ export function setCharacteristicRoll(draft, key, dice) {
 /** The one allowed re-roll: the second result is final. Returns false if it was used already. */
 export function rerollCharacteristic(draft, key, dice) {
     const c = draft.characteristics;
-    if (c.rerollUsed || !c.rolls[key]) return false;
-    c.rerollUsed = key;
-    c.rolls[key] = { dice: dice.map(Number), previous: c.rolls[key].dice };
-    logEvent(draft, `${key}: re-rolled (${c.rolls[key].previous.join(', ')} -> ${dice.join(', ')}), the second result counts`);
+    // the result that the characteristic uses right now (after a swap it is not necessarily the one that was rolled for it)
+    const id = currentResultId(draft, key);
+    if (c.rerollUsed || !id || !c.rolls[id]) return false;
+    c.rerollUsed = id;
+    c.rolls[id] = { dice: dice.map(Number), previous: c.rolls[id].dice };
+    logEvent(draft, `${key}: re-rolled (${c.rolls[id].previous.join(', ')} -> ${dice.join(', ')}), the second result counts`);
+    return true;
+}
+
+/** The id of the dice result that a characteristic uses now (null = not rolled yet) */
+export function currentResultId(draft, key) {
+    return resolveAssignment(draft.characteristics.rolls, draft.characteristics.assign).map[key] ?? null;
+}
+
+/**
+ * Swaps the dice results of two characteristics (house rule: as often as you like, between any two). Only the dice move; the home world
+ * modifiers, advances and every other modifier stay with the characteristic. Nothing is rolled, lost or created.
+ * @returns {boolean} false if the swap is not possible (a legacy draft, the same or an unknown characteristic, a result that is not rolled yet)
+ */
+export function swapCharacteristics(draft, a, b) {
+    if (characteristicsRule(draft) !== RULE_TWO_D10 || a === b || !CHARACTERISTIC_KEYS.includes(a) || !CHARACTERISTIC_KEYS.includes(b)) return false;
+    if (a === 'influence' || b === 'influence') return false;
+    const c = draft.characteristics;
+    const { map, problems } = resolveAssignment(c.rolls, c.assign);
+    if (problems.length || !map[a] || !map[b]) return false;
+    c.assign = { ...c.assign, [a]: map[b], [b]: map[a] };
+    logEvent(draft, `${a} <-> ${b}: dice swapped`);
+    return true;
+}
+
+/** Back to the original assignment (every result with the characteristic it was rolled for). Accepted re-rolls and the used re-roll stay. */
+export function resetAssignment(draft) {
+    const c = draft.characteristics;
+    if (!c.assign || !Object.keys(c.assign).length) return false;
+    c.assign = {};
+    logEvent(draft, 'Dice: original distribution restored');
+    return true;
+}
+
+/**
+ * A draft of the old method adopts the house rule: its old dice (3d10 for positive/negative characteristics) are discarded, they would not
+ * mean the same under the new rule. A used re-roll stays used. Only ever called by an explicit decision of the player.
+ */
+export function adoptHouseRule(draft) {
+    const c = draft.characteristics;
+    if (characteristicsRule(draft) !== RULE_LEGACY) return false;
+    const hadReroll = !!c.rerollUsed;
+    c.rule = RULE_TWO_D10;
+    c.rolls = {};
+    c.assign = {};
+    c.rerollUsed = hadReroll ? 'used' : null;
+    logEvent(draft, 'Characteristics: house rule adopted, the old dice were discarded');
     return true;
 }
 

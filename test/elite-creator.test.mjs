@@ -16,8 +16,7 @@ function draftFor(role) {
     dr.setHomeWorld(d, home.id);
     dr.setBackground(d, data.BACKGROUNDS[0].id);
     dr.setRole(d, data.ROLES.find((r) => r.name === role).id);
-    for (const k of data.CHARACTERISTIC_KEYS) dr.setCharacteristicRoll(d, k, rules.characteristicKind(home, k) === 'normal' ? [6, 5] : [8, 5, 3]);
-    d.wounds.roll = 2;
+    for (const k of data.CHARACTERISTIC_KEYS) dr.setCharacteristicRoll(d, k, [6, 5]);
     d.fate.roll = 5;
     d.divination.roll = 50;
     d.corruptionRoll = 4;

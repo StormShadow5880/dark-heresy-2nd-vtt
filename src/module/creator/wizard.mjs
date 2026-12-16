@@ -3,8 +3,6 @@
  * character.mjs computes from it; the rules live there, not here.
  */
 import { MAX_SKILL_RANK, characteristicBonus, kulLoreRanks } from '../rules/origin-grants.mjs';
-import { maxWoundsFromCharacteristics } from '../rules/imperium-maledictum.mjs';
-import { woundsFormulaIsIM } from '../rules/wounds-setting.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { markTooltips } from '../ui/tooltips.mjs';
 import { aptitudeName, buildQuotes, describeQuote, num } from '../rules/advancement.mjs';
@@ -13,28 +11,33 @@ import { isDlc, sourceLabel } from '../rules/sources.mjs';
 import { differences, homeworldGroups, typeIdOf } from './homeworld-groups.mjs';
 import { BACKGROUNDS, CHARACTERISTICS, HOMEWORLDS, POINT_BUY, ROLES, byId } from './data.mjs';
 import { STEPS, computeCharacter, newDraft, replayAdvances, stepBlockers, stepStatus } from './character.mjs';
-import { applyFormData, logEvent, markStepDone, pruneChoices, rerollCharacteristic, revalidateAdvances, setBackground, setCharacteristicRoll, setHomeWorld, setRole } from './draft.mjs';
+import { adoptHouseRule, applyFormData, characteristicsRule, logEvent, markStepDone, pruneChoices, rerollCharacteristic, resetAssignment, revalidateAdvances, setBackground, setCharacteristicRoll, setHomeWorld, setRole, swapCharacteristics, upgradeDraft } from './draft.mjs';
 import { characteristicFormula, characteristicKind, evaluatePointBuy, pointBuyBase, rollBase } from './rules.mjs';
 import { createCompendiumResolver, finalizeCharacter } from './finalize.mjs';
-import { talentQuote } from '../rules/advancement.mjs';
+import { aptitudeId, talentQuote } from '../rules/advancement.mjs';
+import { GUIDE_MODES, boxState, guideForStep, normalizeOpenMap, tipHtml } from './guide.mjs';
+import { TOOLTIP_CLASS } from '../ui/tooltips.mjs';
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 const DRAFT_FLAG = 'creatorDraft';
 
-export const CREATOR_SETTINGS = { startingXp: 'creator-starting-xp', veteran: 'creator-veteran', random: 'creator-random' };
+export const CREATOR_SETTINGS = { startingXp: 'creator-starting-xp', veteran: 'creator-veteran', random: 'creator-random', guide: 'creator-guide', guideOpen: 'creator-guide-open' };
+
+/** Translator of the guide: localize or format a key of the language files */
+const guideT = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.localize(key));
 
 /** Rolls dice with Foundry's roll engine; the result is also shown to the roller in the chat as documentation */
 export async function rollDice(formula, flavor) {
     const roll = await new Roll(formula).evaluate();
     try {
-        await roll.toMessage({ flavor: `Character creation: ${flavor}`, speaker: { alias: 'Character Creator' } }, { rollMode: 'selfroll' });
+        await roll.toMessage({ flavor: `Forging an acolyte: ${flavor}`, speaker: { alias: 'The Dossier' } }, { rollMode: 'selfroll' });
     } catch (error) {
-        console.warn('Dark Heresy 2e | creator roll could not be posted', error);
+        console.warn('Creator | roll could not be posted', error);
     }
     return roll.dice.flatMap((d) => d.results.map((r) => r.result));
 }
 
-const KIND_TEXT = { normal: '2d10', positive: '3d10, best two', negative: '3d10, worst two' };
+const LEGACY_KIND_TEXT = { normal: '2d10', positive: '3d10, best two', negative: '3d10, worst two' };
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -42,7 +45,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         id: 'dh-character-creator',
         tag: 'form',
         classes: ['dh-ui', 'dh-creator'],
-        window: { title: 'Create Acolyte', icon: 'fa-solid fa-user-plus', resizable: true },
+        window: { title: 'Forge an Acolyte', icon: 'fa-solid fa-user-plus', resizable: true },
         position: { width: 1240, height: 780 },
         form: { handler: CharacterCreator.#onSubmit, submitOnChange: true, closeOnSubmit: false },
         actions: {
@@ -60,6 +63,9 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             rollCharacteristic: CharacterCreator.#onRollCharacteristic,
             rollAll: CharacterCreator.#onRollAll,
             reroll: CharacterCreator.#onReroll,
+            swapChar: CharacterCreator.#onSwapChar,
+            resetDice: CharacterCreator.#onResetDice,
+            adoptRule: CharacterCreator.#onAdoptRule,
             pointBuy: CharacterCreator.#onPointBuy,
             rollVital: CharacterCreator.#onRollVital,
             rollConsequence: CharacterCreator.#onRollConsequence,
@@ -67,6 +73,8 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             buyTalent: CharacterCreator.#onBuyTalent,
             removeAdvance: CharacterCreator.#onRemoveAdvance,
             toggleLog: CharacterCreator.#onToggleLog,
+            toggleGuide: CharacterCreator.#onToggleGuide,
+            guideTip: CharacterCreator.#onGuideTip,
             finalize: CharacterCreator.#onFinalize,
         },
     };
@@ -80,7 +88,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
 
     constructor(options = {}) {
         super(options);
-        this.draft = game.user.getFlag(SYSTEM_ID, DRAFT_FLAG) ?? newDraft();
+        this.draft = upgradeDraft(game.user.getFlag(SYSTEM_ID, DRAFT_FLAG) ?? newDraft());
         this.resumed = !!game.user.getFlag(SYSTEM_ID, DRAFT_FLAG);
         if (this.draft.currentStep) this.step = this.draft.currentStep;
     }
@@ -96,7 +104,6 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         return {
             startingXp: num(game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.startingXp), 1000),
             systemDefaults: foundry.utils.deepClone(game.model.Actor.acolyte),
-            derivedWounds: woundsFormulaIsIM(),
         };
     }
 
@@ -159,7 +166,6 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             veteranAllowed: !!game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.veteran),
             randomAllowed: !!game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.random) || game.user.isGM,
             startingXp: env.startingXp,
-            derivedWounds: woundsFormulaIsIM(),
             showLog: this.showLog,
             log: [...draft.log].reverse().slice(0, 40).map((e) => ({ ...e, date: new Date(e.time).toLocaleTimeString() })),
             overrides: draft.overrides,
@@ -173,7 +179,6 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             selected: h.id === draft.homeWorldId,
             positiveText: h.positive.map(label).join(', '),
             negativeText: label(h.negative),
-            woundsText: `${h.wounds.base}+${h.wounds.dice}`,
             bookLabel: sourceLabel(h.bookPage),
             dlc: isDlc(h.bookPage),
         });
@@ -190,8 +195,8 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         });
         const cards = hwGroups.map(typeCard);
         context.hwTypeSections = [
-            { title: 'Core Rulebook', types: cards.filter((c) => !c.dlc) },
-            { title: 'Expansion books (DLC)', types: cards.filter((c) => c.dlc) },
+            { title: 'The Worlds of the Imperium', types: cards.filter((c) => !c.dlc) },
+            { title: 'Far Reaches and Forgotten Places', types: cards.filter((c) => c.dlc) },
         ].filter((x) => x.types.length);
         const hwCurrent = hwGroups.find((g) => g.type.id === currentTypeId);
         context.hwStage2 = hwCurrent
@@ -211,16 +216,16 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         const hwSelected = hwCurrent ? context.hwStage2.entries.find((e) => e.selected) ?? null : null;
         context.hwPreview = hwSelected;
         context.hwStatus = !hwCurrent
-            ? { state: 'none', text: 'Where were you born? Choose a type of world.' }
+            ? { state: 'none', text: 'Where were you born? Choose the kind of world.' }
             : hwSelected
               ? { state: 'done', text: `Born on ${hwSelected.name}${hwSelected.parent ? ` (${hwSelected.parent})` : ''}.` }
-              : { state: 'half', text: `A ${hwCurrent.type.name}, then. Now name the world below: the general kind, or one of its ${hwCurrent.variants.length} particular worlds.` };
+              : { state: 'half', text: `A ${hwCurrent.type.name}, then. Now name your birthplace below: the common kind, or one of its ${hwCurrent.variants.length} particular places.` };
         context.hwChoices = choicesFor('homeworld');
         context.consequences = state.consequences.map((c) => ({ ...c, derivedText: c.derive === 'kul-lore' ? (() => { const k = kulLoreRanks(characteristicBonus(sim.actor.system.characteristics.intelligence)); return `With your characteristics now: Intelligence Bonus ${characteristicBonus(sim.actor.system.characteristics.intelligence)} → ${k.ranks} rank${k.ranks === 1 ? '' : 's'}${k.capped ? ` (half the bonus is ${k.wanted}, the maximum rank is ${MAX_SKILL_RANK}: the ranks are capped, check with the GM)` : ''}. The final value is calculated when you finish.`; })() : '', canRoll: c.status === 'open' && !!c.formula, resultText: c.result ? `${c.result.formula}: ${c.result.dice.join(' + ')}${c.result.total !== c.result.dice.reduce((a, b) => a + b, 0) ? ` → ${c.result.total}` : ''}` : '' }));
         context.backgrounds = BACKGROUNDS.map((b) => ({
             ...b,
             selected: b.id === draft.backgroundId,
-            skillText: b.skills.map((s) => (s.pick ? 'Scholastic Lore (pick)' : s.options.map((o) => `${skillName(o.skill)}${o.spec ? ` (${o.spec})` : ''}`).join(' / '))).join('; '),
+            skillText: b.skills.map((s) => (s.pick ? 'Scholastic Lore (your pick)' : s.options.map((o) => `${skillName(o.skill)}${o.spec ? ` (${o.spec})` : ''}`).join(' / '))).join('; '),
             talentText: b.talents.map((t) => (t.options ? t.options.map((p) => p.map((x) => `${x.talent} (${x.spec})`).join(' + ')).join(' or ') : `${t.talent}${t.spec ? ` (${t.spec})` : ''}`)).join('; '),
             aptitudeText: b.aptitudeChoice.join(' or '),
             bookLabel: sourceLabel(b.bookPage),
@@ -253,17 +258,34 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         context.veteran = !!gen.veteran;
         context.rerollUsed = gen.rerollUsed;
         context.pointBuy = { ...pb, total: POINT_BUY.points };
+        const rule = characteristicsRule(draft);
+        context.legacyRule = rule === 'legacy';
+        context.swapping = this.swapFrom ?? null;
+        context.dice = Object.fromEntries(['Hint', 'Tip', 'Reset', 'Base', 'Roll', 'Home', 'Total', 'LegacyNote', 'Adopt'].map((k) => [k.toLowerCase(), guideT(`DH2.Creator.Dice.${k}`)]));
+        context.canResetDice = !!Object.keys(gen.assign ?? {}).length;
         context.chars = CHARACTERISTICS.map((c) => {
-            const roll = gen.rolls[c.key];
             const kind = kinds[c.key];
+            // house rule: the result this characteristic uses now (a swap moves results between characteristics)
+            const row = state.rows?.[c.key];
+            const roll = rule === 'legacy' ? gen.rolls[c.key] : row ? gen.rolls[row.id] : null;
+            const value = state.characteristics[c.key];
+            const other = row ? value - row.value : 0;
             return {
                 ...c,
                 kind,
-                formula: KIND_TEXT[kind],
-                dice: roll?.dice?.join(', ') ?? '',
+                formula: rule === 'legacy' ? LEGACY_KIND_TEXT[kind] : '2d10',
+                dice: roll?.dice?.join(rule === 'legacy' ? ', ' : ' + ') ?? '',
+                diceSum: row?.sum ?? null,
+                modifier: row?.modifier ?? 0,
+                modifierText: row?.modifier ? (row.modifier > 0 ? `+${row.modifier}` : `−${-row.modifier}`) : '–',
+                modifierClass: row?.modifier > 0 ? 'pos' : row?.modifier < 0 ? 'neg' : '',
+                otherText: other ? (other > 0 ? `+${other}` : `${other}`) : '',
+                calcText: row ? `${row.base} + ${row.dice.join(' + ')}${row.modifier ? ` ${row.modifier > 0 ? '+' : '−'} ${Math.abs(row.modifier)}` : ''}${other ? ` ${other > 0 ? '+' : '−'} ${Math.abs(other)}` : ''} = ${value}` : '',
                 rolled: !!roll,
+                canSwap: rule === 'two-d10' && !!roll && c.key !== 'influence',
+                swapFrom: this.swapFrom === c.key,
                 previous: roll?.previous?.join(', '),
-                value: state.characteristics[c.key],
+                value,
                 canReroll: !!roll && !gen.rerollUsed,
                 points: gen.points?.[c.key] ?? 0,
                 base: gen.method === 'pointbuy' ? pointBuyBase(kind) : rollBase(gen.veteran),
@@ -273,13 +295,9 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
 
         // vitals
         context.vitals = {
-            wounds: state.wounds,
             fate: state.fate,
             divination: state.divination,
             divinationNotes: state.divinationNotes,
-            woundsRoll: draft.wounds.roll,
-            woundsDerived: !!state.wounds?.derived,
-            derivedWoundsMax: maxWoundsFromCharacteristics(sim.actor.system.characteristics),
             fateRoll: draft.fate.roll,
             divinationRoll: draft.divination.roll,
             hasHomeWorld: !!state.homeWorld,
@@ -304,7 +322,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             characteristics: quotes.characteristics.map(row),
             skills: quotes.skills.map(row),
             purchases: sim.applied.map((a, i) => ({ index: i, label: `${a.quote.label}: ${a.quote.fromName} → ${a.quote.toName}`, cost: a.quote.cost })),
-            failed: sim.failed.map((f) => ({ label: f.adv.key, errors: f.errors.join(' ') })),
+            failed: sim.failed.map((f) => ({ label: f.adv.key, errors: f.errors.join(' '), index: this.draft.advances.indexOf(f.adv) })),
             talents: this.talentIndex ?? [],
             talentsLoaded: !!this.talentIndex,
         };
@@ -316,21 +334,48 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         context.review = {
             ready: status.review || this.expert,
             checklist: STEPS.filter((s) => s.id !== 'review').map((s) => ({ label: s.label, done: !!status[s.id], optional: !!s.optional })),
-            warnings: state.warnings,
+            warnings: [...state.warnings, ...sim.failed.map((f) => `${f.adv.key}: no longer possible with your characteristics (${f.errors.join(' ')}). Swap back or remove it before you seal the dossier.`)],
         };
         context.bio = draft.biography ?? {};
+        this.#prepareGuide(context, state, sim, quotes);
         return context;
+    }
+
+    /** Guide of the creation: explanations only, built from the data that is already there (nothing is changed or calculated again) */
+    #prepareGuide(context, state, sim, quotes) {
+        const mode = GUIDE_MODES.includes(game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.guide)) ? game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.guide) : 'auto';
+        const chars = {};
+        for (const c of CHARACTERISTICS) {
+            const v = sim.actor.system.characteristics?.[c.key];
+            const total = Number(v?.total);
+            chars[c.key] = Number.isFinite(total) && total > 0 ? total : state.characteristics[c.key];
+        }
+        const byKey = (list) => Object.fromEntries(list.map((q) => [q.key, q]));
+        this.guideCtx = {
+            chars,
+            owned: new Set(state.aptitudes.map((a) => aptitudeId(a.name)).filter(Boolean)),
+            quotes: { char: byKey(quotes.characteristics), skill: byKey(quotes.skills.filter((q) => q.kind === 'skill')), spec: byKey(quotes.skills.filter((q) => q.kind === 'spec')) },
+            talents: this.talentIndex ?? [],
+            fate: state.fate ? { threshold: state.fate.threshold, current: state.fate.current } : null,
+            sampleValue: chars.intelligence ?? chars.agility ?? null,
+            xp: { total: sim.actor.system.experience.total, spent: sim.actor.system.experience.used, available: num(sim.actor.system.experience.total) - num(sim.actor.system.experience.used) },
+            sim: sim.actor,
+        };
+        const open = normalizeOpenMap(game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.guideOpen));
+        const bs = boxState(mode, open, this.step);
+        const box = guideForStep(this.step, this.guideCtx, guideT);
+        context.guide = box && bs.visible ? { ...box, ...bs, label: guideT('DH2.Creator.Guide.Ui.Info'), glossary: guideT('DH2.Creator.Guide.Ui.Glossary') } : { visible: false };
+        context.guideMode = { label: guideT('DH2.Creator.Guide.Ui.ModeLabel'), hint: guideT('DH2.Creator.Guide.Ui.ModeHint'), value: mode, options: GUIDE_MODES.map((m) => ({ value: m, label: guideT(`DH2.Creator.Guide.Ui.Mode${m[0].toUpperCase()}${m.slice(1)}`), selected: m === mode })) };
     }
 
     #summary(state, simActor) {
         const chars = CHARACTERISTICS.map((c) => ({ short: c.short, value: state.characteristics[c.key] ?? '–', kind: state.kinds?.[c.key] }));
         return {
-            name: this.draft.biography?.name || 'Unnamed acolyte',
+            name: this.draft.biography?.name || 'Nameless acolyte',
             homeWorld: state.homeWorld?.name ?? '–',
             background: state.background?.name ?? '–',
             role: state.role?.name ?? '–',
             chars,
-            wounds: state.wounds?.derived ? `${maxWoundsFromCharacteristics(simActor.system.characteristics)} (calculated)` : state.wounds?.max ?? '–',
             fate: state.fate?.threshold ?? '–',
             aptitudes: state.aptitudes.map((a) => a.name),
             xp: num(simActor.system.experience.total) - num(simActor.system.experience.used),
@@ -338,6 +383,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     }
 
     async _onRender() {
+        this.#setupGuide();
         markTooltips(this.element);
         if (this.step === 'xp' && !this.talentIndex) this.#loadTalents();
     }
@@ -355,8 +401,8 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     /*  State changes                               */
     /* -------------------------------------------- */
 
-    async #changed({ revalidate = true } = {}) {
-        pruneChoices(this.draft, this.env);
+    async #changed({ revalidate = true, prune = true } = {}) {
+        if (prune) pruneChoices(this.draft, this.env);
         if (revalidate) await revalidateAdvances(this.draft, this.env);
         this.draft.currentStep = this.step;
         await game.user.setFlag(SYSTEM_ID, DRAFT_FLAG, this.draft); // autosave
@@ -393,7 +439,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
 
     static async #onSaveDraft() {
         await game.user.setFlag(SYSTEM_ID, DRAFT_FLAG, this.draft);
-        ui.notifications.info('Draft saved. Your story waits for you.');
+        ui.notifications.info('Dossier kept. Your story waits for you.');
     }
 
     static async #onRestart() {
@@ -407,7 +453,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     }
 
     static async #onCancel() {
-        const ok = await DialogV2.confirm({ window: { title: 'Cancel creation' }, content: '<p>Leave for now? Your draft is kept; you can return to it.</p>', rejectClose: false, modal: false });
+        const ok = await DialogV2.confirm({ window: { title: 'Abandon the making' }, content: '<p>Step away for now? Your dossier is kept, and you may return to it.</p>', rejectClose: false, modal: false });
         if (!ok) return;
         await game.user.setFlag(SYSTEM_ID, DRAFT_FLAG, this.draft);
         this.close();
@@ -453,19 +499,54 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
 
     async #rollKey(key) {
         const kind = characteristicKind(byId(HOMEWORLDS, this.draft.homeWorldId), key);
-        const dice = await rollDice(characteristicFormula(kind), `${key} (${KIND_TEXT[kind]})`);
+        const rule = characteristicsRule(this.draft);
+        const dice = await rollDice(characteristicFormula(kind, rule), `${key} (${rule === 'legacy' ? LEGACY_KIND_TEXT[kind] : '2d10'})`);
         return { kind, dice };
     }
 
+    /**
+     * Swapping dice (house rule): the first click marks a characteristic, the second one on another swaps the dice results, a click on the
+     * marked one (or Escape) cancels. Nothing is rolled; the home world modifiers and everything else stay with the characteristic.
+     */
+    static async #onSwapChar(event, target) {
+        const key = target.dataset.key;
+        if (characteristicsRule(this.draft) !== 'two-d10' || this.draft.characteristics.method !== 'roll') return;
+        if (!this.swapFrom) {
+            this.swapFrom = key;
+            return this.render();
+        }
+        if (this.swapFrom === key) {
+            this.swapFrom = null;
+            return this.render();
+        }
+        const from = this.swapFrom;
+        this.swapFrom = null;
+        // no revalidation, no pruning: nothing the player decided is deleted; what no longer fits is shown and can be fixed by hand or by swapping back
+        if (swapCharacteristics(this.draft, from, key)) await this.#changed({ revalidate: false, prune: false });
+        else this.render();
+    }
+
+    static async #onResetDice() {
+        this.swapFrom = null;
+        if (resetAssignment(this.draft)) await this.#changed({ revalidate: false, prune: false });
+    }
+
+    static async #onAdoptRule() {
+        const ok = await DialogV2.confirm({ window: { title: guideT('DH2.Creator.Dice.AdoptTitle') }, content: `<p>${guideT('DH2.Creator.Dice.AdoptConfirm')}</p>`, rejectClose: false, modal: false });
+        if (!ok) return;
+        adoptHouseRule(this.draft);
+        await this.#changed({ revalidate: false, prune: false });
+    }
+
     static async #onRollCharacteristic(event, target) {
-        if (!this.draft.homeWorldId) return ui.notifications.warn('Choose a home world first: every story starts somewhere.');
+        if (!this.draft.homeWorldId) return ui.notifications.warn('Name your home world first: every story starts somewhere.');
         const { dice } = await this.#rollKey(target.dataset.key);
         setCharacteristicRoll(this.draft, target.dataset.key, dice);
         await this.#changed();
     }
 
     static async #onRollAll() {
-        if (!this.draft.homeWorldId) return ui.notifications.warn('Choose a home world first: every story starts somewhere.');
+        if (!this.draft.homeWorldId) return ui.notifications.warn('Name your home world first: every story starts somewhere.');
         for (const c of CHARACTERISTICS) {
             if (this.draft.characteristics.rolls[c.key]) continue;
             const { dice } = await this.#rollKey(c.key);
@@ -475,7 +556,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     }
 
     static async #onReroll(event, target) {
-        if (this.draft.characteristics.rerollUsed) return ui.notifications.warn('The dice have been cast twice already.');
+        if (this.draft.characteristics.rerollUsed) return ui.notifications.warn('Fate has been tempted once already.');
         const { dice } = await this.#rollKey(target.dataset.key);
         rerollCharacteristic(this.draft, target.dataset.key, dice);
         await this.#changed();
@@ -506,20 +587,17 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         const what = target.dataset.what;
         if (what === 'corruption') {
             if (this.draft.corruptionRoll) return;
-            this.draft.corruptionRoll = (await rollDice('1d10', 'Corruption of a rogue psyker (1d10+3)'))[0];
+            this.draft.corruptionRoll = (await rollDice('1d10', 'The Warp marks a rogue psyker (1d10+3)'))[0];
         } else if (!this.draft.homeWorldId) {
-            return ui.notifications.warn('Choose a home world first: every story starts somewhere.');
-        } else if (what === 'wounds' && !this.draft.wounds.roll && !this.env.derivedWounds) {
-            this.draft.wounds.roll = (await rollDice('1d5', 'Wounds (1d5)'))[0];
-            logEvent(this.draft, `Wounds: rolled ${this.draft.wounds.roll}`);
+            return ui.notifications.warn('Name your home world first: every story starts somewhere.');
         } else if (what === 'fate' && !this.draft.fate.roll) {
             this.draft.fate.roll = (await rollDice('1d10', "Emperor's Blessing (1d10)"))[0];
-            logEvent(this.draft, `Emperor's Blessing: rolled ${this.draft.fate.roll}`);
+            logEvent(this.draft, `Emperor's blessing: the dice fell on ${this.draft.fate.roll}`);
         } else if (what === 'divination' && !this.draft.divination.roll) {
             const roll = await new Roll('1d100').evaluate();
-            await roll.toMessage({ flavor: 'Character creation: Divination (1d100)', speaker: { alias: 'Character Creator' } }, { rollMode: 'selfroll' }).catch(() => {});
+            await roll.toMessage({ flavor: 'Forging an acolyte: omen (1d100)', speaker: { alias: 'The Dossier' } }, { rollMode: 'selfroll' }).catch(() => {});
             this.draft.divination.roll = roll.total;
-            logEvent(this.draft, `Divination: rolled ${roll.total}`);
+            logEvent(this.draft, `Omen: the dice fell on ${roll.total}`);
         }
         await this.#changed();
     }
@@ -551,6 +629,78 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         await this.#changed();
     }
 
+    /** Hover/focus/click explanations. Clicking an explanation never selects, buys or confirms anything. */
+    #setupGuide() {
+        const root = this.element;
+        const label = guideT('DH2.Creator.Guide.Ui.TipLabel');
+        const ctx = this.guideCtx;
+        const fill = (el) => {
+            const key = el.dataset.guideTip;
+            const html = key === 'prereq' ? this.#prereqTip() : tipHtml(key, ctx, guideT);
+            if (html) {
+                el.dataset.tooltip = html;
+                el.dataset.tooltipDirection = 'UP';
+            }
+            if (el.tagName === 'BUTTON' && !el.textContent.trim()) el.setAttribute('aria-label', label);
+        };
+        root.querySelectorAll('[data-guide-tip]').forEach(fill);
+        root.querySelectorAll('[data-guide-tip]:not(button)').forEach((el) => {
+            el.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); el.click(); }
+            });
+        });
+        root.querySelectorAll('[data-guide-tip]').forEach((el) => {
+            el.addEventListener('focus', () => { if (el.dataset.tooltip) game.tooltip.activate(el, { html: el.dataset.tooltip, cssClass: `${TOOLTIP_CLASS} dh-guide`, direction: 'UP' }); });
+            el.addEventListener('blur', () => { if (game.tooltip.element === el) { game.tooltip.deactivate(); this.openTip = null; } });
+        });
+        root.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && game.tooltip.element && root.contains(game.tooltip.element)) { e.stopPropagation(); game.tooltip.deactivate(); this.openTip = null; }
+            else if (e.key === 'Escape' && this.swapFrom) { e.stopPropagation(); this.swapFrom = null; this.render(); }
+        }, true);
+        const refresh = () => { const b = root.querySelector('[data-guide-tip="prereq"]'); if (b) fill(b); };
+        root.querySelector('#creator-talent')?.addEventListener('change', refresh);
+        root.querySelector('#creator-talent-choice')?.addEventListener('input', refresh);
+        root.querySelector('[data-guide-mode]')?.addEventListener('change', async (e) => {
+            await game.settings.set(SYSTEM_ID, CREATOR_SETTINGS.guide, e.currentTarget.value);
+            this.render();
+        });
+    }
+
+    /** Prerequisites of the talent that is selected right now, taken from the existing check (talentQuote) */
+    #prereqTip() {
+        const ctx = this.guideCtx;
+        const id = this.element.querySelector('#creator-talent')?.value;
+        const entry = (this.talentIndex ?? []).find((t) => t.id === id);
+        if (!entry || !ctx?.sim) return null;
+        const choice = this.element.querySelector('#creator-talent-choice')?.value?.trim() ?? '';
+        return tipHtml('prereq', { talentQuote: talentQuote(ctx.sim, entry, choice) }, guideT);
+    }
+
+    static async #onToggleGuide(event, target) {
+        const section = target.closest('.guide');
+        if (!section) return;
+        const open = !section.classList.contains('is-open');
+        section.classList.toggle('is-open', open);
+        target.setAttribute('aria-expanded', String(open));
+        const map = normalizeOpenMap(game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.guideOpen));
+        map[section.dataset.guideStep] = open;
+        await game.settings.set(SYSTEM_ID, CREATOR_SETTINGS.guideOpen, map);
+    }
+
+    static #onGuideTip(event, target) {
+        event.preventDefault();
+        event.stopPropagation();
+        const html = target.dataset.tooltip;
+        if (!html) return;
+        if (this.openTip === target) {
+            game.tooltip.deactivate();
+            this.openTip = null;
+            return;
+        }
+        game.tooltip.activate(target, { html, cssClass: `${TOOLTIP_CLASS} dh-guide`, direction: 'UP' });
+        this.openTip = target;
+    }
+
     static async #onToggleLog() {
         this.showLog = !this.showLog;
         this.render();
@@ -559,7 +709,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     static async #onFinalize() {
         if (this.busy) return;
         const ok = await DialogV2.confirm({
-            window: { title: 'Finalize character' },
+            window: { title: 'Seal the dossier' },
             content: `<p>Create <strong>${foundry.utils.escapeHTML(this.draft.biography?.name ?? '')}</strong> now? The rolls and choices can not be changed afterwards (use the Advancement tab for later changes).</p>`,
             rejectClose: false,
             modal: false,
@@ -570,12 +720,12 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             const { actor, missing, warnings } = await finalizeCharacter(this.draft, this.env, createCompendiumResolver());
             await game.user.unsetFlag(SYSTEM_ID, DRAFT_FLAG);
             if (missing.length) ui.notifications.warn(`The archives hold no entry for: ${missing.join(', ')}. Placeholders were made.`);
-            if (warnings.length) console.warn('Dark Heresy 2e | creator warnings', warnings);
+            if (warnings.length) console.warn('Creator | warnings', warnings);
             ui.notifications.info(`${actor.name} steps into the grim darkness.`);
             await this.close();
             actor.sheet.render(true);
         } catch (error) {
-            console.error('Dark Heresy 2e | character creation failed', error);
+            console.error('Creator | character creation failed', error);
             ui.notifications.error(`The acolyte could not be created: ${error.message}`);
         } finally {
             this.busy = false;

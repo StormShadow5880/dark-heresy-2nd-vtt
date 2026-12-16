@@ -8,7 +8,7 @@ and finalizing creates one `acolyte` actor with all embedded items in a single `
 | Layer | File | Notes |
 |---|---|---|
 | Rule data | `src/module/creator/data.mjs` | 6 home worlds, 7 backgrounds, 8 roles with stable ids (`homeworld.feral-world`, `background.imperial-guard`, `role.mystic`), source id `dh2-core`. Texts come from `rules/homeworlds.mjs`, `backgrounds.mjs`, `roles.mjs`, `divinations.mjs` (one text only). |
-| Dice rules | `src/module/creator/rules.mjs` | 2d10 / best-two / worst-two of 3d10, point buy (25/30/20, 60 points, max 40), wounds, fate (Emperor's Blessing), divination table 1-100 and its effects. Dice are passed in, so the rules are testable. |
+| Dice rules | `src/module/creator/rules.mjs` | House rule: always 20 + 2d10, home world +5 / -5 applied separately (the old 3d10 method only for drafts begun with it), point buy (25/30/20, 60 points, max 40), fate (Emperor's Blessing), divination table 1-100 and its effects. Dice are passed in, so the rules are testable. |
 | Computation | `src/module/creator/character.mjs` | `computeCharacter(draft, env)`: pure, deterministic. Aptitudes (General + home world + background + role + elite, duplicates -> replacement choice), skills (a skill granted twice gets +1 rank), talents, traits, bonuses, equipment, psyker rules, divination effects. `replayAdvances()` replays XP purchases on a simulated actor with the **same** `purchaseAdvancement` / cost functions as the Advancement tab (`rules/advancement.mjs`). `stepStatus()` tells which steps are complete. |
 | Draft | `src/module/creator/draft.mjs` | Changes of early decisions (home world, background, role) remove dependent choices (`pruneChoices`), keep still-valid dice, drop purchases that are no longer possible (`revalidateAdvances`). The draft only stores decisions; nothing derived, so nothing is added twice. |
 | Commit | `src/module/creator/finalize.mjs` | `buildCharacterData()` (validates, resolves compendium items, prepares the whole actor) and `finalizeCharacter()` (one create call, verifies the item count, deletes an inconsistent actor). |
@@ -18,11 +18,20 @@ Settings (world): *Creation: Starting XP* (1000), *Creation: Veteran Variant* (o
 
 ## Rules implemented
 
-* Characteristics: normal `20 + 2d10`, positive `20 + best two of 3d10`, negative `20 + worst two of 3d10`; **one** re-roll for the whole
-  generation, the second result counts; every roll is documented (draft log + self-roll in the chat). Optional veteran base 25.
+* Characteristics (**house rule**, binding for newly begun drafts): every characteristic is `20 + 2d10 + home world modifier`; the home
+  world adds **+5** (positive), **0** (neutral) or **-5** (negative) *separately* (ranges 27-45, 22-40, 17-35; the modifier is computed once from the
+  home world, never stored). The nine characteristics (all but Influence) can be swapped as often as wanted: only the **2d10 results** move
+  (each result has a stable id, the characteristic it was rolled for; `draft.characteristics.assign` maps characteristic -> result id), home world
+  modifiers, advances and other modifiers stay with the characteristic. No limits, costs or dialogs; the original distribution can be restored
+  (accepted re-rolls stay). **One** re-roll for the whole generation (2d10, the second result counts, stays used after a swap or reset). Changing the
+  home world rolls nothing and removes nothing. Switching between point buy and dice gives no new dice. Every roll is documented
+  (draft log + self-roll in the chat). Optional veteran base 25.
+  *Old drafts:* a stored draft with dice of the old method (3d10 for positive/negative) becomes `rule: 'legacy'`: dice and values stay exactly
+  as they were, swapping is off, and the player may adopt the house rule explicitly (the old dice are discarded, a used re-roll stays used).
+  A draft without dice starts under the house rule. Finished characters are never touched.
   Point buy: 60 points, start 25 / 30 / 20, max 40, all ten characteristics, the budget must be spent exactly.
-* Home world: fate threshold, Emperor's Blessing (1d10 >= threshold -> +1), wounds `base + 1d5`, aptitude, bonus.
-  *Wounds*: Feral 9, Forge 8, Highborn 9, **Hive 8, Shrine 7**, Voidborn 7 (`rules/homeworlds.mjs` had Hive 7 / Shrine 8 and was corrected to the specification).
+* Home world: fate threshold, Emperor's Blessing (1d10 >= threshold -> +1), aptitude, bonus.
+  *Wounds* are not part of the creation (see below).
 * Aptitudes: unique set, source recorded (`flags.dark-heresy-2nd.creator.aptitudes`); a duplicate must be replaced by the aptitude of a characteristic the
   character does not have; nothing is dropped silently.
 * Start skills at rank Known, free of XP; a skill granted twice gets one more rank (core FAQ); specialities are separate.
@@ -53,7 +62,7 @@ Breeding Counts, Teeming Masses, Faith in the Creed, every background and role b
 * Missing Common Lore specialities (e.g. Adeptus Ministorum) are added to the actor's skill data.
 * The Sanctioned trait for the AAT background is derived from the Psyker elite advance text.
 * Divination parts that need the Malignancies table, Phobia disorder, etc. are not automated.
-* Maximum wounds: with the world setting "Imperium Maledictum (calculated)" the sheet shows the calculated maximum; the rolled wounds are stored in the actor.
+* Wounds: the creator neither rolls nor calculates them. The official Imperium Maledictum formula (Strength Bonus + 2 x Toughness Bonus + Willpower Bonus, `rules/imperium-maledictum.mjs`) is applied by the sheet; right after the actor is created the existing wounds sync (`actions/wounds-sync.mjs`) fills maximum and current value, so a new character starts unharmed.
 * Psychic powers and disciplines are bought on the finished character (no automatic price yet).
 * Talent prerequisites are free text in the data: shown and confirmed by the player, not machine-checked.
 * Not tested in a live Foundry (persistence after restart, pack lookups, chat roll messages, window layout).
