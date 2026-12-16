@@ -249,9 +249,9 @@ export class DarkHeresySettings {
             hint: 'DH2.Creator.Guide.SettingHint',
             scope: 'client',
             config: true,
-            default: 'auto',
+            default: 'modal',
             type: String,
-            choices: { auto: 'DH2.Creator.Guide.Ui.ModeAuto', collapsed: 'DH2.Creator.Guide.Ui.ModeCollapsed', hidden: 'DH2.Creator.Guide.Ui.ModeHidden' },
+            choices: { modal: 'DH2.Creator.Guide.Ui.ModeModal', auto: 'DH2.Creator.Guide.Ui.ModeAuto', collapsed: 'DH2.Creator.Guide.Ui.ModeCollapsed', hidden: 'DH2.Creator.Guide.Ui.ModeHidden' },
         });
         game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.creatorGuideOpen, {
             scope: 'client',

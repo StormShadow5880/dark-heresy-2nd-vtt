@@ -758,6 +758,12 @@
         &__title {
             flex: 1;
         }
+        &.is-modal .guide__body {
+            display: none;
+        }
+        &__pop {
+            opacity: 0.7;
+        }
         &__chev {
             transition: transform 0.15s ease;
         }

@@ -1,8 +1,8 @@
 {{#*inline "tip"}}<button type="button" class="guide-tip" data-guide-tip="{{key}}" data-action="guideTip"><i class="fa-solid fa-circle-info"></i></button>{{/inline}}
 {{#*inline "guideBox"}}
-    <section class="guide {{#if guide.open}}is-open{{/if}}" data-guide-step="{{guide.id}}" aria-label="{{guide.label}}">
-        <button type="button" class="guide__head" data-action="toggleGuide" aria-expanded="{{#if guide.open}}true{{else}}false{{/if}}">
-            <i class="fa-solid fa-circle-info"></i><span class="guide__title">{{guide.title}}</span><i class="fa-solid fa-chevron-down guide__chev"></i>
+    <section class="guide {{#if guide.open}}is-open{{/if}} {{#if guide.modal}}is-modal{{/if}}" data-guide-step="{{guide.id}}" aria-label="{{guide.label}}">
+        <button type="button" class="guide__head" data-action="{{#if guide.modal}}openGuide{{else}}toggleGuide{{/if}}" {{#unless guide.modal}}aria-expanded="{{#if guide.open}}true{{else}}false{{/if}}"{{else}}aria-haspopup="dialog"{{/unless}}>
+            <i class="fa-solid fa-circle-info"></i><span class="guide__title">{{guide.title}}</span>{{#if guide.modal}}<i class="fa-solid fa-up-right-from-square guide__pop"></i>{{else}}<i class="fa-solid fa-chevron-down guide__chev"></i>{{/if}}
         </button>
         <div class="guide__body"><div class="guide__inner">
             <p>{{guide.paragraphs.[0]}}</p>
