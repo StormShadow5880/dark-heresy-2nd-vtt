@@ -1,0 +1,121 @@
+/**
+ * Manufactorum: the out-of-turn acquisition test (Influence, Dark Heresy 2E) for an item that was not found. The player asks, the GM approves
+ * (with an optional modifier) or declines; the executor rolls. Success = a one-time release of the item for this character (location-store.releaseItem),
+ * so the normal purchase follows. Requests live in the world setting `market-requests` (nothing secret in it).
+ */
+import { SYSTEM_ID } from '../system-id.mjs';
+import { tr } from '../i18n.mjs';
+import { hasGM, isExecutor, sendRequest } from '../actions/gm-executor.mjs';
+import { markUsed, acquisitionModifier, acquisitionTarget, addRequest, canRequest, emptyRequests, prune, updateRequest } from '../rules/market/acquisition.mjs';
+import { rowView } from '../rules/market/row-view.mjs';
+import { buildEntry } from '../rules/market/catalog.mjs';
+import { marketAreaOf, tradeStatus } from '../rules/market/location.mjs';
+import { byIdOf } from '../rules/market/location-model.mjs';
+import { readFresh, writeFresh } from './fresh.mjs';
+import { intake, marketStamp } from './intake.mjs';
+import { currentLocation, marketOn, marketState, releaseItem } from './location-store.mjs';
+import { storedAvailability } from './availability-service.mjs';
+
+const SOCKET = `system.${SYSTEM_ID}`;
+export const REQUESTS = 'market-requests';
+const T = (k, d) => tr(`DH2.Market.${k}`, d);
+const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
+const card = (lines, extra = {}) => ChatMessage.create({ content: `<div class="dh-ui dh-card dh-card--ornate"><div class="dh-card__eyebrow">${esc(T('Acquisition'))}</div>${lines.map((l) => `<p class="dh-note">${esc(l)}</p>`).join('')}</div>`, ...extra });
+
+export function registerRequestSettings() {
+    game.settings.register(SYSTEM_ID, REQUESTS, { scope: 'world', config: false, type: Object, default: emptyRequests() });
+}
+export const storedRequests = () => readFresh(REQUESTS, emptyRequests());
+const save = (r) => writeFresh(REQUESTS, prune(r));
+
+const mayAct = (userId, actor) => {
+    const user = game.users.get(userId);
+    return !!user && actor?.type === 'acolyte' && (user.isGM || actor.testUserPermission(user, 'OWNER'));
+};
+
+/** The current market status of the item for the actor, on the executor (has the GM data) */
+async function statusOf(source) {
+    const loc = currentLocation();
+    const state = marketState();
+    const trade = tradeStatus(loc, byIdOf(state));
+    const entry = buildEntry({ uuid: source.uuid, name: source.name, type: source.type, system: source.system, flags: source.flags });
+    const v = rowView(entry, { trade, stored: storedAvailability(), areaId: marketAreaOf(loc), visitId: state.visit.visitId, now: game.time.worldTime, routesOpen: loc?.routesOpen !== false, buyFactor: loc?.buyFactor ?? 100 });
+    return { entry, status: v.status, trade, visitId: state.visit.visitId };
+}
+
+async function runRequest({ actorId, itemUuid, userId }) {
+    const actor = game.actors.get(actorId);
+    if (!actor || !mayAct(userId, actor)) return;
+    const source = await fromUuid(itemUuid);
+    if (!source || source.documentName !== 'Item') return;
+    const { entry, status, trade, visitId } = await statusOf(source);
+    const tell = (text) => card([text], { whisper: [userId] });
+    if (!trade.ok) return tell(T(`Reason.${trade.reason}`));
+    if (acquisitionModifier({ availability: source.system?.availability, craftsmanship: source.system?.craftsmanship }) === null) return tell(T('NoItemData'));
+    const requests = storedRequests();
+    const can = canRequest({ status, requests, actorId, key: entry.key, visitId });
+    if (!can.ok) return tell(T(`AcqRefused.${can.reason}`));
+    const rec = { id: foundry.utils.randomID(16), actorId, actorName: actor.name, userId, userName: game.users.get(userId)?.name ?? '', key: entry.key, name: entry.name, visitId, createdAt: game.time.worldTime };
+    await save(addRequest(requests, rec));
+    await card([T('AcqAsked', { who: actor.name, item: entry.name })], { whisper: game.users.filter((u) => u.isGM || u.id === userId).map((u) => u.id) });
+}
+
+async function runDecide({ type, requestId, modifier = 0, userId }) {
+    if (!game.users.get(userId)?.isGM) return;
+    const requests = storedRequests();
+    const rec = requests.records[requestId];
+    if (!rec || rec.status !== 'pending') return;
+    if (type === 'acq-decline') {
+        await save(updateRequest(requests, requestId, { status: 'declined' }));
+        return card([T('AcqDeclined', { who: rec.actorName, item: rec.name })], { whisper: [rec.userId, userId] });
+    }
+    const actor = game.actors.get(rec.actorId);
+    const source = await fromUuid(rec.key);
+    if (!actor || !source || rec.visitId !== marketState().visit.visitId) {
+        await save(updateRequest(requests, requestId, { status: 'expired' }));
+        return card([T('AcqExpired', { item: rec.name })], { whisper: [rec.userId, userId] });
+    }
+    const target = acquisitionTarget({ influence: actor.characteristics?.influence?.total, availability: source.system?.availability, craftsmanship: source.system?.craftsmanship, gmModifier: modifier });
+    if (target === null) return card([T('NoItemData')], { whisper: [userId] });
+    const check = await actor.rollCheck(target);
+    if (check.success) await releaseItem(rec.key, { actorId: rec.actorId, once: true });
+    await save(updateRequest(requests, requestId, { status: check.success ? 'success' : 'failed', roll: check.roll.total, target, dos: check.dos, dof: check.dof }));
+    await ChatMessage.create({
+        rolls: [check.roll],
+        speaker: ChatMessage.getSpeaker({ actor }),
+        content: `<div class="dh-ui dh-card dh-card--ornate ${check.success ? 'is-success' : 'is-failure'}"><div class="dh-card__eyebrow">${esc(T('Acquisition'))}</div><p class="dh-note">${esc(rec.name)}: ${esc(check.success ? T('AcqSuccess') : T('AcqFailed'))}</p><p class="dh-note">${esc(T('AcqRoll', { roll: check.roll.total, target, degrees: check.success ? check.dos : check.dof }))}</p></div>`,
+    });
+}
+
+const run = (data) => (data.type === 'acq-request' ? runRequest(data) : runDecide(data));
+const shared = (raw) => intake(raw, run, { needsStamp: raw?.type === 'acq-request' });
+
+function send(data) {
+    if (!marketOn()) return;
+    const d = { userId: game.user.id, opId: foundry.utils.randomID(16), stamp: marketStamp(), ...data };
+    if (isExecutor()) return shared(d);
+    if (!hasGM()) return ui.notifications.warn(T('NoGm'));
+    return sendRequest(d);
+}
+
+/** A player asks for an acquisition test for an item that was not found */
+export const requestAcquisition = ({ actor, uuid }) => send({ type: 'acq-request', actorId: actor.id, itemUuid: uuid });
+/** GM only */
+export const approveAcquisition = (requestId, modifier = 0) => (game.user.isGM ? send({ type: 'acq-approve', requestId, modifier }) : ui.notifications.warn(T('GmOnly')));
+export const declineAcquisition = (requestId) => (game.user.isGM ? send({ type: 'acq-decline', requestId }) : ui.notifications.warn(T('GmOnly')));
+
+export function registerAcquisition() {
+    game.socket.on(SOCKET, (data) => {
+        if (!String(data?.type).startsWith('acq-') || !isExecutor()) return;
+        shared(data);
+    });
+    // the GM is told when a request comes in
+    Hooks.on('updateSetting', (s) => {
+        if (s.key !== `${SYSTEM_ID}.${REQUESTS}` || !game.user.isGM) return;
+        const n = Object.values(storedRequests().records).filter((r) => r.status === 'pending').length;
+        if (n) ui.notifications.info(T('AcqPendingNotice', { n }));
+    });
+}
+
+/** Executor: the purchase used the once-release up */
+export const useRequest = (actorId, key, visitId) => save(markUsed(storedRequests(), actorId, key, visitId));

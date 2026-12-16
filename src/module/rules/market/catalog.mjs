@@ -6,45 +6,65 @@
  * HOUSE_RULE: the tags are a project convention, not Imperium Maledictum rules.
  */
 import { baseTierOf, variantKey } from './availability.mjs';
+import { indexOfStage } from './stages.mjs';
 import { TRADE_TAGS } from './worlds.mjs';
 
 export const TRADABLE_TYPES = Object.freeze(['weapon', 'armour', 'ammunition', 'consumable', 'drug', 'tool', 'cybernetic', 'weaponModification', 'gear', 'forceField']);
 export const isTradable = (type) => TRADABLE_TYPES.includes(type);
 
-/** [tag, name pattern]: an item gets the tag when its name matches */
+/**
+ * [tag, name pattern]: an item without any stored tag list gets the tag when its name matches. A pattern matches only at the START of a word
+ * (never inside one): "ration" does not hit "Integration", "servo" not "Reservoir", "photo" not "Photon".
+ */
+const W = (words) => new RegExp(`(?<![a-z])(?:${words})`, 'i');
 const NAME_RULES = [
-    ['medicine', /medi|stimm|heal|antidote|salve|panacea|bandage|surgical|suture|injector|syrinx|narthecium/],
-    ['diagnostics', /auspex|scanner|monitor|diagnos|reader|detector|augur/],
-    ['scientificInstruments', /microscope|chronometer|analy[sz]er|spectro|survey|chem/],
-    ['respiratoryProtection', /respirator|rebreather|breather|gas mask|filter plug|breath/],
-    ['protectiveClothing', /vac-?suit|environment|void suit|hazard|mackintosh|poncho|photo-?visor|enviro|hazmat/],
-    ['dataSlates', /data-?slate|dataslate|slate/],
-    ['informationSystems', /cogitator|logis|data-?vault|data-?tether|data tether/],
-    ['stationery', /quill|\bink\b|parchment|paper|scroll|stylus/],
-    ['electronics', /vox|micro-?bead|lumen|glow-?(globe|lamp)|magnoc|pict|recorder|vid-|photo|comm|auspex|scanner|servo-?skull/],
-    ['simpleTools', /hammer|wrench|spanner|pliers|toolkit|lock ?pick|crowbar|shovel|grapnel|rope|chisel|saw\b|\baxe\b|pick\b/],
-    ['industrialEquipment', /servo|las-?cutter|plasma torch|welder|\bdrill\b|forge|cutter|rig\b|loader/],
-    ['religious', /aquila|reliquary|prayer|litany|rosarius|sacred|blessed|psalm|chaplet|purity seal|ecclesiarch|incense|\bicon\b|rosary/],
-    ['devotionalItems', /\bicon\b|rosary|aquila|chaplet|purity seal|incense|prayer|reliquary/],
-    ['forbiddenTechnology', /xenos|alien|archeotech|digi-|graviton|ghost|eldar|\btau\b|ork|necron|stasis|warp/],
-    ['luxury', /amasec|wine|perfume|cigar|lho|fine |jewel|gilded|noble|silk|brandy|obscura/],
-    ['food', /ration|food|nutri|protein|grain|bread|meal|\bwater\b|wine|amasec|brandy/],
-    ['survival', /survival|ration|tent|bedroll|filter|flare|canteen|compass|rebreather|rope|grapnel|\bwater\b|lantern|torch/],
-    ['clothing', /cloth|robe|uniform|\bcloak\b|boots|gloves|\bcoat\b|\bhat\b|fatigues|hood|jerkin|tunic|\bsuit\b/],
-    ['spareParts', /spare|parts|component|ammo ?belt|replacement/],
+    ['medicine', W('medi-?kit|medicae|stimm|antidote|salve|panacea|bandage|surgical|suture|injector|inhaler|syrinx|narthecium')],
+    ['diagnostics', W('auspex|scanner|monitor|diagnos|detector|augur')],
+    ['scientificInstruments', W('microscope|chronometer|analy[sz]er|spectro|survey')],
+    ['respiratoryProtection', W('respirator|rebreather|breather|gas mask|filter plug|breath')],
+    ['protectiveClothing', W('vac-?suit|void suit|hazard|mackintosh|poncho|photo-?visor|enviro|hazmat')],
+    ['dataSlates', W('data-?slate')],
+    ['informationSystems', W('cogitator|logis|data-?vault|data-?tether')],
+    ['stationery', W('quill|ink\\b|parchment|paper|scroll|stylus|writing kit')],
+    ['electronics', W('vox|micro-?bead|lumen|glow-?(globe|lamp)|magnoc|pict\\b|pict-|recorder|vid-|photo(?!n)|comm\\b|comm-|auspex|scanner|servo-?skull|hailer')],
+    ['simpleTools', W('hammer|wrench|spanner|pliers|toolkit|lock ?pick|crowbar|shovel|grapnel|rope|chisel|saw\\b|axe\\b|pick\\b|combi-?tool|multikey')],
+    ['industrialEquipment', W('servo|las-?cutter|lascutter|plasma torch|welder|drill\\b|forge|cutter|rig\\b|loader')],
+    ['religious', W('aquila|reliquary|prayer|litany|rosarius|sacred|blessed|psalm|chaplet|purity seal|ecclesiarch|incense|icon\\b|rosary')],
+    ['devotionalItems', W('icon\\b|rosary|aquila|chaplet|purity seal|incense|prayer|reliquary')],
+    ['forbiddenTechnology', W('xenos|alien|archeotech|digi-|graviton|ghost|eldar|tau\\b|ork\\b|necron|stasis|warp')],
+    ['luxury', W('amasec|wine|perfume|cigar|lho|fine |jewel|gilded|noble|silk|brandy')],
+    ['food', W('ration|food|nutri|protein|grain|bread|meal|water\\b|wine|amasec|brandy|recaf')],
+    ['survival', W('survival|ration|tent|bedroll|filter|flare\\b|canteen|compass|rebreather|rope|grapnel|water\\b|lantern|torch')],
+    ['clothing', W('robes?\\b|uniform|cloak\\b|boots|gloves|hat\\b|fatigues|hood\\b|jerkin|tunic')],
+    ['spareParts', W('spare|parts|component|replacement')],
 ];
+/** Name rules that make no sense for weapons and ammunition (a Warhammer is no hammer tool, a Quill dart is no pen) */
+const NOT_FOR_COMBAT = new Set(['medicine', 'diagnostics', 'scientificInstruments', 'respiratoryProtection', 'protectiveClothing', 'dataSlates', 'informationSystems', 'stationery', 'electronics', 'simpleTools', 'industrialEquipment', 'luxury', 'food', 'survival', 'clothing', 'spareParts']);
+const GARMENT = /robes?\b|uniform|fatigues/i;
 
-/** Tags of one item: [{ tag, source: 'item' | 'auto' }] without duplicates; only keys of TRADE_TAGS */
+/**
+ * Tags of one item: [{ tag, source: 'item' | 'auto' }] without duplicates; only keys of TRADE_TAGS.
+ * Priority: 1. a tag list stored on the item (also an EMPTY list: the item was reviewed and has no tag) - the approved market list is written
+ * there when the compendia are built, a manual list in the source wins over it; 2. the structure of the item type; 3. name rules (word start only),
+ * and only for an item with no stored list at all. An automatic result never replaces a stored list.
+ */
 export function classify({ type, name = '', itemTags = null }) {
     if (Array.isArray(itemTags)) return [...new Set(itemTags)].filter((t) => TRADE_TAGS.includes(t)).map((tag) => ({ tag, source: 'item' }));
-    const n = String(name).toLowerCase();
     const tags = new Set();
-    for (const [tag, re] of NAME_RULES) if (re.test(n)) tags.add(tag);
+    const combat = type === 'weapon' || type === 'ammunition';
+    for (const [tag, re] of NAME_RULES) {
+        if (!re.test(name)) continue;
+        if (combat && NOT_FOR_COMBAT.has(tag)) continue;
+        if (type === 'armour' && tag === 'clothing' && !GARMENT.test(name)) continue;
+        if (type === 'armour' && tag === 'survival') continue;
+        if (type === 'cybernetic' && tag === 'industrialEquipment') continue;
+        tags.add(tag);
+    }
     if (type === 'tool' || type === 'gear') tags.add('tools');
     if (type === 'consumable') tags.add('consumables');
     if (type === 'drug') {
         tags.add('consumables');
-        tags.add('medicine');
+        tags.add('drugs');
     }
     if (type === 'ammunition') tags.add('massProducedGoods');
     if (type === 'cybernetic') {
@@ -57,23 +77,33 @@ export function classify({ type, name = '', itemTags = null }) {
     }
     if (type === 'weaponModification') tags.add('technology');
     if (tags.has('simpleTools')) tags.delete('industrialEquipment');
-    return [...tags].map((tag) => ({ tag, source: 'auto' }));
+    return [...tags].filter((t) => TRADE_TAGS.includes(t)).map((tag) => ({ tag, source: 'auto' }));
 }
+
+/**
+ * Access of an item from its market flag: `tradable === false` = a system entry that is no goods ('none'), `access === 'gm'` = needs a release
+ * of the GM in addition to its rarity, anything else = the regular market.
+ */
+export const accessOf = (flag) => (flag?.tradable === false ? 'none' : flag?.access === 'gm' ? 'gm' : 'regular');
 
 /**
  * One catalogue entry from index data.
  * @param raw { uuid, name, type, img, system: { price, availability, craftsmanship, class, type, weight }, flags? }
- * @returns {{ key, uuid, name, type, img, category, subcategory, price, availability, baseTier, craftsmanship, variant, tags, issues[] }}
+ * @returns {{ key, uuid, name, type, img, category, subcategory, price, availability, baseTier, baseIndex, access, tradable, craftsmanship, variant, tags, issues[] }}
  */
-export function buildEntry(raw, { explicitTier = null, itemTags = null } = {}) {
+export function buildEntry(raw, { explicitTier = null, itemTags = null, market = null } = {}) {
     const sys = raw.system ?? {};
+    const flag = market ?? raw.flags?.['dark-heresy-2nd']?.market ?? {};
+    explicitTier ??= flag.availability ?? null;
+    itemTags ??= Array.isArray(flag.tags) ? flag.tags : null;
+    const access = accessOf(flag);
     const price = Number(sys.price);
     const baseTier = baseTierOf(sys.availability, explicitTier);
     const issues = [];
     if (!(price > 0)) issues.push('no-price');
     if (!baseTier) issues.push('no-availability');
     const tags = classify({ type: raw.type, name: raw.name, itemTags });
-    if (!tags.length) issues.push('no-tags');
+    if (!tags.length && !Array.isArray(itemTags)) issues.push('no-tags');
     return {
         key: raw.uuid,
         uuid: raw.uuid,
@@ -85,6 +115,9 @@ export function buildEntry(raw, { explicitTier = null, itemTags = null } = {}) {
         price: price > 0 ? price : 0,
         availability: sys.availability ?? '',
         baseTier,
+        baseIndex: baseTier ? indexOfStage(baseTier) : null,
+        access,
+        tradable: access !== 'none',
         craftsmanship: sys.craftsmanship ?? 'Common',
         variant: variantKey(sys.craftsmanship),
         weight: Number(sys.weight) || 0,
@@ -95,7 +128,7 @@ export function buildEntry(raw, { explicitTier = null, itemTags = null } = {}) {
 }
 
 /** An item can be bought only with a price and an availability (the catalogue still lists it, marked) */
-export const isBuyable = (entry) => entry.price > 0 && !!entry.baseTier;
+export const isBuyable = (entry) => entry.price > 0 && !!entry.baseTier && entry.access !== 'none';
 
 /**
  * Filters and sorts the catalogue.
@@ -104,8 +137,8 @@ export const isBuyable = (entry) => entry.price > 0 && !!entry.baseTier;
  */
 export function searchCatalog(entries, filter = {}, { sort = 'name', page = 1, perPage = 50 } = {}) {
     const text = String(filter.text ?? '').trim().toLowerCase();
-    const rank = { widespread: 0, scarce: 1, rare: 2, exotic: 3 };
     let rows = entries.filter((e) => {
+        if (e.access === 'none') return false; // system entries (Improvised, Unarmed) are never listed
         if (filter.buyableOnly && !isBuyable(e)) return false;
         if (filter.category && e.category !== filter.category) return false;
         if (filter.subcategory && e.subcategory !== filter.subcategory) return false;
@@ -117,7 +150,7 @@ export function searchCatalog(entries, filter = {}, { sort = 'name', page = 1, p
         if (text && !`${e.name} ${e.tags.join(' ')} ${e.subcategory ?? ''}`.toLowerCase().includes(text)) return false;
         return true;
     });
-    const by = { name: (a, b) => a.name.localeCompare(b.name), price: (a, b) => a.price - b.price, priceDesc: (a, b) => b.price - a.price, tier: (a, b) => (rank[a.baseTier] ?? 9) - (rank[b.baseTier] ?? 9) };
+    const by = { name: (a, b) => a.name.localeCompare(b.name), price: (a, b) => a.price - b.price, priceDesc: (a, b) => b.price - a.price, tier: (a, b) => (a.baseIndex ?? 99) - (b.baseIndex ?? 99) };
     rows = [...rows].sort((a, b) => (by[sort] ?? by.name)(a, b) || a.name.localeCompare(b.name));
     const pages = Math.max(1, Math.ceil(rows.length / perPage));
     const p = Math.min(Math.max(1, page), pages);

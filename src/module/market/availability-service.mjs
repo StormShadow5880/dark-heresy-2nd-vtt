@@ -10,7 +10,8 @@ import { readFresh, writeFresh } from './fresh.mjs';
 import { intake, marketStamp } from './intake.mjs';
 import { hasGM, isExecutor, sendRequest } from '../actions/gm-executor.mjs';
 import { prerollMarket } from '../rules/market/preroll.mjs';
-import { catalog } from './catalog-service.mjs';
+import { catalog, entryByKey } from './catalog-service.mjs';
+import { accessOf } from '../rules/market/catalog.mjs';
 import { baseTierOf, evaluate, variantKey } from '../rules/market/availability.mjs';
 import { emptyAvailability, entryKey, lookup, planCheck, record, reset, rolledEntry } from '../rules/market/availability-store.mjs';
 import { gate } from '../rules/market/release.mjs';
@@ -36,7 +37,18 @@ export const saveAvailability = (state) => writeFresh(AVAILABILITY, state);
 export const itemKeyOf = (item) => item.flags?.core?.sourceId ?? item._stats?.compendiumSource ?? item.uuid;
 
 /** What the modifiers see of an item. Tags come from the item's Manufactorum flag until the catalogue (phase 6) classifies them. */
-export const describeItem = (item) => ({ uuid: itemKeyOf(item), category: item.type, subcategory: item.system?.class ?? item.system?.type ?? null, tags: item.flags?.[SYSTEM_ID]?.market?.tags ?? [] });
+export const describeItem = (item) => {
+    const uuid = itemKeyOf(item);
+    const own = item.flags?.[SYSTEM_ID]?.market ?? {};
+    const entry = entryByKey(uuid);
+    return { uuid, category: item.type, subcategory: item.system?.class ?? item.system?.type ?? null, tags: Array.isArray(own.tags) ? own.tags : (entry?.tags ?? []), access: marketAccess(item, entry) };
+};
+
+/** Who may trade the item: its own flag first (an item that is no goods stays none), then the catalogue entry of its compendium source */
+export const marketAccess = (item, entry = entryByKey(itemKeyOf(item))) => {
+    const own = accessOf(item.flags?.[SYSTEM_ID]?.market);
+    return own !== 'regular' ? own : (entry?.access ?? 'regular');
+};
 
 /** The explicit Manufactorum availability of an item (optional field), if the data model has one */
 const explicitTier = (item) => item.system?.manufactorum?.availability ?? item.flags?.[SYSTEM_ID]?.market?.availability ?? null;
@@ -59,7 +71,7 @@ export function evaluateItem(item, actor = null) {
     const held = authorizationsOf(actor);
     const { modifier: found } = resolveModifier(location.modifiers, desc, { id: actor?.id, factions: [], authorizations: held });
     const g = gate({ location, desc, modifier: found, actorId: actor?.id, held });
-    const evaluation = evaluate({ baseTier, craftsmanship: item.system?.craftsmanship, profile: trade.profile, modifier: g.modifier });
+    const evaluation = evaluate({ baseTier, craftsmanship: item.system?.craftsmanship, profile: trade.profile, modifier: g.modifier, access: desc.access, accessGranted: !!g.accessGranted });
     const key = entryKey(desc.uuid, variantKey(item.system?.craftsmanship));
     return { ...base, key, evaluation, areaId: marketAreaOf(location), gate: g, desc };
 }
@@ -73,6 +85,7 @@ const card = (lines, cls = '') => `<div class="dh-ui dh-card dh-card--ornate ${c
 
 /** Runs on the executor: check, roll, store, chat card. Returns { status } */
 async function runCheck({ itemUuid, actorId, userId, opId }) {
+    await catalog();
     const item = await fromUuid(itemUuid);
     if (!item || item.documentName !== 'Item') return { status: 'missing' };
     const actor = actorId ? game.actors.get(actorId) : null;
@@ -83,7 +96,8 @@ async function runCheck({ itemUuid, actorId, userId, opId }) {
     const now = game.time.worldTime;
     const state = marketState();
     const stored = storedAvailability();
-    if (ctx.gate?.released) return (await say([`${name}: ${T('Status.released')}`]), { status: 'released' });
+    if (ctx.evaluation?.notTradable) return (await say([`${name}: ${T('Status.notTradable')}`]), { status: 'not-tradable' });
+    if (ctx.gate?.released && !ctx.gate?.rollRequired) return (await say([`${name}: ${T('Status.released')}`]), { status: 'released' });
     if (ctx.evaluation?.authorization && !ctx.gate?.authorised) return (await say([`${name}: ${T('Status.authorization', { key: ctx.gate?.needs ?? '' })}`]), { status: 'authorization' });
     if (ctx.evaluation?.approval) return (await say([`${name}: ${T('Status.approval')}`]), { status: 'approval' });
     const plan = planCheck({ evaluation: ctx.evaluation, entry: lookup(stored, ctx.areaId, ctx.key), now, visitId: state.visit.visitId, routesOpen: ctx.location.routesOpen !== false });
@@ -136,10 +150,12 @@ async function runPreroll({ userId }) {
     const dice = (await new Roll(`${Math.max(1, entries.length)}d100`).evaluate()).dice[0].results.map((r) => r.result);
     let i = 0;
     const evaluateEntry = (entry) => {
-        const desc = { uuid: entry.key, category: entry.category, subcategory: entry.subcategory, tags: entry.tags };
+        const desc = { uuid: entry.key, category: entry.category, subcategory: entry.subcategory, tags: entry.tags, access: entry.access };
         const { modifier: found } = resolveModifier(loc.modifiers ?? [], desc, { authorizations: [] });
         const g = gate({ location: loc, desc, modifier: found, actorId: null, held: [] });
-        return { evaluation: evaluate({ baseTier: entry.baseTier, craftsmanship: entry.craftsmanship, profile: trade.profile, modifier: g.modifier }), skip: g.released || found?.mode === 'authorization' || found?.mode === 'approval' };
+        // not tradable goods and items that wait for a release of the GM are never rolled in the common roll
+        const skip = entry.access === 'none' || (entry.access === 'gm' && !g.accessGranted) || (g.released && !g.rollRequired) || found?.mode === 'authorization' || found?.mode === 'approval';
+        return { evaluation: evaluate({ baseTier: entry.baseTier, craftsmanship: entry.craftsmanship, profile: trade.profile, modifier: g.modifier, access: entry.access, accessGranted: !!g.accessGranted }), skip };
     };
     const r = prerollMarket({ entries, evaluateEntry, stored: storedAvailability(), areaId: marketAreaOf(loc), visitId: state.visit.visitId, now: game.time.worldTime, routesOpen: loc.routesOpen !== false, roll: () => dice[i++ % dice.length], by: userId });
     if (r.rolled + r.found + r.failed === 0) return;

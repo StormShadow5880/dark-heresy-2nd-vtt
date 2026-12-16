@@ -4,15 +4,18 @@ import { buyerChance, checkSale, dropRecord, emptySales, planSearch, pushAllowed
 import { evaluate } from '../src/module/rules/market/availability.mjs';
 import { WEEK } from '../src/module/rules/market/retry.mjs';
 
-const ev = (baseTier, profile = 'agrarian', modifier = null) => evaluate({ baseTier, craftsmanship: 'Common', profile, modifier });
+const ev = (baseTier, profile = 'agrarian', modifier = null, access = 'regular') => evaluate({ baseTier, craftsmanship: 'Common', profile, modifier, access });
 const base = { id: 's1', actorId: 'a', itemId: 'i', key: 'k', name: 'N', qty: 1, listPrice: 1000, craftsmanship: 'Common', tier: 'rare' };
 
-test('buyer chance: tier of the item, pushes make it easier, ladder passes exotic', () => {
+test('buyer chance: stage of the item, every push makes it two stages easier', () => {
     assert.equal(buyerChance({ evaluation: ev('rare'), profile: 'agrarian', pushes: 0 }), 15);
-    assert.equal(buyerChance({ evaluation: ev('rare'), profile: 'agrarian', pushes: 1 }), 45);
-    assert.equal(buyerChance({ evaluation: ev('rare'), profile: 'agrarian', pushes: 2 }), 100);
-    assert.equal(buyerChance({ evaluation: ev('exotic'), profile: 'agrarian', pushes: 0 }), 0);
-    assert.equal(buyerChance({ evaluation: ev('exotic'), profile: 'agrarian', pushes: 1 }), 15);
+    assert.equal(buyerChance({ evaluation: ev('rare'), profile: 'agrarian', pushes: 1 }), 75); // two stages easier: average
+    assert.equal(buyerChance({ evaluation: ev('rare'), profile: 'agrarian', pushes: 2 }), 95); // plentiful
+    assert.equal(buyerChance({ evaluation: ev('rare'), profile: 'agrarian', pushes: 3 }), 100); // ubiquitous
+    assert.equal(buyerChance({ evaluation: ev('unique'), profile: 'agrarian', pushes: 0 }), 0);
+    assert.equal(buyerChance({ evaluation: ev('unique'), profile: 'agrarian', pushes: 1 }), 0); // extremely rare
+    assert.equal(buyerChance({ evaluation: ev('unique'), profile: 'agrarian', pushes: 2 }), 15); // rare
+    assert.equal(buyerChance({ evaluation: ev('unique'), profile: 'agrarian', pushes: 3 }), 75); // average
     assert.equal(buyerChance({ evaluation: { ok: true, always: true, tier: 'rare' }, profile: 'agrarian' }), 100);
     assert.equal(buyerChance({ evaluation: { ok: true, blocked: true }, profile: 'agrarian' }), null);
     assert.equal(buyerChance({ evaluation: null, profile: 'agrarian' }), null);
@@ -27,6 +30,8 @@ test('checks before a sale', () => {
     assert.equal(checkSale({ item, evaluation: ev('rare'), qty: 4 }).reason, 'stock');
     assert.equal(checkSale({ item, evaluation: ev('rare'), qty: 0 }).reason, 'qty');
     assert.equal(checkSale({ item, evaluation: { ok: true, blocked: true }, qty: 1 }).reason, 'blocked');
+    assert.equal(checkSale({ item, evaluation: ev('rare', 'agrarian', null, 'none'), qty: 1 }).reason, 'notTradable');
+    assert.equal(checkSale({ item, evaluation: ev('rare', 'agrarian', null, 'gm'), qty: 1 }).reason, 'access');
 });
 
 const step = (pushes, roll, evaluation = ev('rare')) => searchResult({ base, evaluation, profile: 'agrarian', pushes, factorPercent: 100, roll, now: 10, visitId: 'v1', by: 'u' });
@@ -38,10 +43,11 @@ test('search: found gives the offer, failed gives none; pushes halve the offer',
     assert.deepEqual([lose.status, lose.unit], ['failed', null]);
     assert.ok(pushAllowed(lose));
     const p1 = step(1, 40);
-    assert.deepEqual([p1.status, p1.unit, p1.regular, p1.buyerTier], ['found', 250, 500, 'scarce']);
-    const p2 = step(2, 99);
-    assert.deepEqual([p2.status, p2.unit, p2.chance], ['found', 125, 100]);
-    assert.equal(pushAllowed({ ...lose, pushes: 2 }), false); // the buyer is widespread already
+    assert.deepEqual([p1.status, p1.unit, p1.regular, p1.buyerTier], ['found', 250, 500, 'average']);
+    const p2 = step(2, 95);
+    assert.deepEqual([p2.status, p2.unit, p2.chance], ['found', 125, 95]);
+    assert.equal(pushAllowed({ ...lose, pushes: 2 }), true); // plentiful: one more push can still improve the buyer
+    assert.equal(pushAllowed({ ...lose, pushes: 3 }), false); // the buyer is ubiquitous already
     assert.equal(pushAllowed(win), false); // only after a failure
     assert.equal(pushAllowed(null), false);
 });

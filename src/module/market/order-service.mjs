@@ -21,8 +21,13 @@ import { quantityOf } from '../rules/item-transfer.mjs';
 import { locationLabel, recordHistory } from './history-service.mjs';
 import { MAX_LINES } from '../rules/market/cart.mjs';
 import { marketOn, marketState, currentLocation } from './location-store.mjs';
+import { canBuyStatus } from '../rules/market/availability.mjs';
 import { authorizationsOf, storedAvailability } from './availability-service.mjs';
+import { useRequest } from './acquisition-service.mjs';
 import { consumeRelease } from './location-store.mjs';
+import { catalog } from './catalog-service.mjs';
+import { determineStock, releaseStock, reserveStock } from './stock-service.mjs';
+import { entryKey } from '../rules/market/availability-store.mjs';
 
 const SOCKET = `system.${SYSTEM_ID}`;
 const T = (k, d) => tr(`DH2.Market.${k}`, d);
@@ -38,6 +43,7 @@ function mayAct(userId, actor) {
 
 /** Executor: the lines of the request with the status and the unit price decided here */
 async function resolveLines(requested, actor) {
+    await catalog();
     const state = marketState();
     const loc = currentLocation();
     const trade = tradeStatus(loc, byIdOf(state));
@@ -50,16 +56,32 @@ async function resolveLines(requested, actor) {
             out.push({ key: r?.key, name: String(r?.name ?? '?'), qty: Number(r?.qty), status: 'missingData', unit: null });
             continue;
         }
-        const entry = buildEntry({ uuid: source.uuid, name: source.name, type: source.type, system: source.system, flags: source.flags }, { explicitTier: source.flags?.[SYSTEM_ID]?.market?.availability ?? null, itemTags: source.flags?.[SYSTEM_ID]?.market?.tags ?? null });
-        const desc = { uuid: entry.key, category: entry.category, subcategory: entry.subcategory, tags: entry.tags };
+        const entry = buildEntry({ uuid: source.uuid, name: source.name, type: source.type, system: source.system, flags: source.flags }, { market: source.flags?.[SYSTEM_ID]?.market ?? {} });
+        const desc = { uuid: entry.key, category: entry.category, subcategory: entry.subcategory, tags: entry.tags, access: entry.access };
         const held = authorizationsOf(actor);
         const found = resolveModifier(loc?.modifiers ?? [], desc, { id: actor.id, authorizations: held }).modifier;
         const g = gate({ location: loc, desc, modifier: found, actorId: actor.id, held });
-        const v = rowView(entry, { ...ctxBase, modifier: g.modifier, released: g.released, authorised: g.authorised });
-        out.push({ key: entry.key, name: entry.name, qty: Number(r.qty), status: loc?.buyEnabled === false ? 'tradeDisabled' : v.status, unit: v.price, source, release: g.release });
+        const v = rowView(entry, { ...ctxBase, modifier: g.modifier, released: g.released, accessGranted: !!g.accessGranted, rollRequired: !!g.rollRequired, authorised: g.authorised });
+        out.push({ key: entry.key, stockKey: entryKey(entry.key, entry.variant), tier: v.tier, free: g.released && !g.rollRequired, name: entry.name, qty: Number(r.qty), status: entry.access === 'none' ? 'notTradable' : loc?.buyEnabled === false ? 'tradeDisabled' : v.status, unit: v.price, source, release: g.release });
+    }
+    // the stock (modes 'rules' and 'custom'): determined once per visit, only for goods that are really bought from the market (not for a release of the GM)
+    const profile = trade.ok ? trade.profile : null;
+    const stocked = await determineStock({ lines: out.filter((l) => canBuyStatus(l.status) && !l.free), profile, areaId: ctxBase.areaId, visitId: ctxBase.visitId, gmBase: loc?.stockBase ?? null });
+    for (const l of out) {
+        const st = stocked.get(l.stockKey);
+        if (!st || l.free) {
+            l.stockKey = st ? l.stockKey : null;
+            continue;
+        }
+        l.stock = st.remaining;
+        l.stockBlock = st.block;
     }
     return out;
 }
+
+/** The stock bookings of the planned lines: only lines that have a stock with a number */
+const stockLinesOf = (planned) => planned.filter((l) => l.stockKey && l.stock !== null && l.stock !== undefined).map((l) => ({ areaId: stockScope().areaId, key: l.stockKey, visitId: stockScope().visitId, qty: l.qty }));
+const stockScope = () => ({ areaId: marketAreaOf(currentLocation()), visitId: marketState().visit.visitId });
 
 async function runOrder({ actorId, userId, orderId, lines }) {
     const actor = game.actors.get(actorId);
@@ -72,7 +94,9 @@ async function runOrder({ actorId, userId, orderId, lines }) {
         actorName: actor.name,
         userName: game.users.get(userId)?.name ?? '',
         at: game.time?.worldTime ?? null,
-        lines: resolved.map(({ source, release, ...l }) => l),
+        lines: resolved.map(({ source, release, free, tier, ...l }) => l),
+        reserveStock: (planned) => reserveStock(stockLinesOf(planned)),
+        releaseStock: (planned) => releaseStock(stockLinesOf(planned)),
         readAccount: () => accountOf(actor),
         writeAccount: (a) => writeAccount(actor, a),
         warn: (t) => ui.notifications.warn(t),
@@ -88,9 +112,12 @@ async function runOrder({ actorId, userId, orderId, lines }) {
     });
     // a release for "once" is used up by the purchase
     if (result?.status === 'done') {
-        await recordHistory(newEntry({ id: orderId, kind: 'buy', at: game.time.worldTime, actorId: actor.id, actorName: actor.name, userName: game.users.get(userId)?.name ?? '', locationName: locationLabel(), lines: result.plan.lines.map((l) => ({ name: l.name, qty: l.qty, unit: l.unit, sum: l.sum })), total: result.plan.total, created: (result.created ?? []).map((d) => ({ id: d.id, name: d.name, qty: quantityOf(d) })) }));
+        await recordHistory(newEntry({ id: orderId, kind: 'buy', at: game.time.worldTime, actorId: actor.id, actorName: actor.name, userName: game.users.get(userId)?.name ?? '', locationName: locationLabel(), lines: result.plan.lines.map((l) => ({ name: l.name, qty: l.qty, unit: l.unit, sum: l.sum })), stock: stockLinesOf(result.plan.lines), total: result.plan.total, created: (result.created ?? []).map((d) => ({ id: d.id, name: d.name, qty: quantityOf(d) })) }));
     }
-    if (result?.status === 'done') for (const l of resolved) if (l.release?.once) await consumeRelease(l.release);
+    if (result?.status === 'done') for (const l of resolved) if (l.release?.once) {
+        await consumeRelease(l.release);
+        await useRequest(actor.id, l.key, marketState().visit.visitId);
+    }
     return result;
 }
 

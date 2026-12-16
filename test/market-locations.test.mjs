@@ -124,10 +124,10 @@ test('sample templates: importable, never active by themselves; Krathos IV gives
     const krathos = fromTemplate(SAMPLE_TEMPLATES.krathos, 'k1');
     assert.equal(tradeStatus(krathos).profile, 'agrarian');
     const chance = (base, tags) => evaluate({ baseTier: base, profile: 'agrarian', modifier: resolveModifier(krathos.modifiers, { uuid: 'i', tags }).modifier }).chance;
-    assert.deepEqual([chance('widespread', []), chance('scarce', ['industrialEquipment']), chance('rare', ['industrialEquipment']), chance('scarce', []), chance('rare', ['luxury'])], [100, 100, 45, 45, 0]);
+    assert.deepEqual([chance('ubiquitous', []), chance('scarce', ['industrialEquipment']), chance('rare', ['industrialEquipment']), chance('scarce', []), chance('rare', ['luxury'])], [100, 90, 75, 45, 0]);
     const gloria = fromTemplate(SAMPLE_TEMPLATES.gloria, 'g1');
     assert.equal(tradeStatus(gloria).profile, 'hive');
-    assert.equal(evaluate({ baseTier: 'scarce', profile: 'hive', modifier: resolveModifier(gloria.modifiers, { uuid: 'i', tags: ['medicine'] }).modifier }).tier, 'widespread');
+    assert.equal(evaluate({ baseTier: 'scarce', profile: 'hive', modifier: resolveModifier(gloria.modifiers, { uuid: 'i', tags: ['medicine'] }).modifier }).tier, 'common');
     assert.equal(evaluate({ baseTier: 'scarce', profile: 'hive', modifier: resolveModifier(gloria.modifiers, { uuid: 'i', tags: ['houseEquipment'] }).modifier }).authorization, true);
     const codex = fromTemplate(SAMPLE_TEMPLATES.codex, 'c1');
     assert.deepEqual([tradeStatus(codex).ok, codex.buyEnabled, codex.sellEnabled, codex.routesOpen], [false, false, false, false]);

@@ -2,7 +2,7 @@
  * Manufactorum: GM releases, blocks and authorisations (pure). House rules (the core book only says the GM decides, p. 119):
  * - BLOCK: an item key or a whole category cannot be bought or sold at this location.
  * - RELEASE: the GM lets one item be bought here although it is blocked, needs approval or an authorisation, or is exotic. A release is for the whole
- *   location (everybody) or for one character, permanent or once (it is used up by the next purchase). A release beats a block.
+ *   location (everybody) or for one character, permanent or once (it is used up by the next purchase). A release beats a block. An item with `access: 'gm'` (SL exclusive) is the exception: its release only opens the access, the roll stays.
  * - AUTHORISATION: a modifier of mode 'authorization' needs a key the character holds (GM sets them per character). The key is
  *   `modifier.authKey`, or the key of the modifier's scope when it has none.
  * Stored in the private part of the location: blockedItems [key], blockedCategories [type], releasedItems [{ id, key, actorId|null, once }].
@@ -36,6 +36,12 @@ export const isAuthorised = (modifier, held = []) => {
 export function gate({ location, desc, modifier, actorId, held = [] }) {
     const release = findRelease(location, desc, actorId);
     const blocked = isBlocked(location, desc);
+    // an item that needs the GM's release IN ADDITION to its rarity: the release opens the access, the availability roll still has to succeed
+    // (a release of the GM alone makes it a normal item of the market; a roll alone never opens it)
+    if (release && desc.access === 'gm') {
+        const restricting = ['approval', 'authorization', 'unavailable'].includes(modifier?.mode);
+        return { modifier: restricting ? null : modifier, released: true, accessGranted: true, rollRequired: true, release, blocked, authorised: true, needs: requiredAuthorization(modifier) };
+    }
     if (release) return { modifier: null, released: true, release, blocked, authorised: true, needs: requiredAuthorization(modifier) };
     if (blocked) return { modifier: { mode: 'unavailable', id: 'block' }, released: false, release: null, blocked: true, authorised: false, needs: null };
     return { modifier, released: false, release: null, blocked: false, authorised: isAuthorised(modifier, held), needs: requiredAuthorization(modifier) };

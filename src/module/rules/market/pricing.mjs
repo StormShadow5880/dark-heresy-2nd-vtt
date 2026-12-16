@@ -3,7 +3,7 @@
  * Sell: half of the list price rounded up (core book), each push halves again and makes a buyer one tier easier; the location sell factor is applied last.
  * Solar are whole numbers. Missing, invalid or negative prices cannot be traded; a price of 0 only with an explicit free issue.
  */
-import { TIERS } from './profiles.mjs';
+import { clampIndex, indexOfStage, normalizeStage, stageAt } from './stages.mjs';
 import { craftOf } from './availability.mjs';
 
 export const MAX_QTY = 9999;
@@ -42,13 +42,18 @@ export function buyPrice({ listPrice, craftsmanship = 'Common', factorPercent = 
     return { ok: true, unit, total };
 }
 
+/** Each voluntary halving of the price makes a buyer easier to find by this many stages (variant B of the GM, final) */
+export const PUSH_STAGES = 2;
+
 /**
- * The tier of a BUYER after `pushes` price reductions: one tier easier each time (core book p. 120-121). Unlike the availability of goods, the
- * ladder goes through exotic: exotic -> rare -> scarce -> widespread. (Goods keep their own rule: a flaw does not make an exotic item easier.)
+ * The stage of a BUYER after `pushes` price reductions: two stages easier each time (variant B), never below ubiquitous. The ladder goes through
+ * every stage up to unique (a buyer search is not the purchase of goods).
+ *   nextAvailability = Math.max(0, currentAvailability - 2)
  */
 export function buyerTierAfterPushes(tier, pushes) {
-    if (!TIERS.includes(tier)) return null;
-    return TIERS[Math.max(0, TIERS.indexOf(tier) - Math.max(0, Math.trunc(Number(pushes) || 0)))];
+    const key = normalizeStage(tier);
+    if (!key) return null;
+    return stageAt(clampIndex(indexOfStage(key) - PUSH_STAGES * Math.max(0, Math.trunc(Number(pushes) || 0))));
 }
 
 /**
@@ -70,5 +75,11 @@ export function sellOffer({ listPrice, craftsmanship = 'Common', factorPercent =
     return { ok: unit >= 1, unit, regular: ceilDiv(regularBase * factorPercent, 100), buyerTier: buyerTierAfterPushes(itemTier, n), pushes: n };
 }
 
-/** A push is only offered after a failed buyer search, and only while the buyer is not already easy to find */
-export const canPush = ({ buyerSearchFailed, buyerTier }) => !!buyerSearchFailed && buyerTier !== 'widespread';
+/**
+ * A push is only offered after a failed buyer search, and only while it can still change something: the buyer must not already be ubiquitous
+ * (no stage left to gain). A further halving that would improve neither the price nor the buyer is never offered.
+ */
+export function canPush({ buyerSearchFailed, buyerTier }) {
+    const key = normalizeStage(buyerTier);
+    return !!buyerSearchFailed && !!key && indexOfStage(key) > 0;
+}

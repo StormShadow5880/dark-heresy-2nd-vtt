@@ -10,12 +10,12 @@ const evalFor = (entry) => ({ evaluation: evaluate({ baseTier: entry.baseTier, c
 const base = (o) => ({ evaluateEntry: evalFor, stored: emptyAvailability(), areaId: 'w', visitId: 'v1', now: 10, routesOpen: true, roll: () => 10, by: 'u', ...o });
 
 test('one roll per item for everybody: found, failed, always, exotic', () => {
-    const entries = [e('A', 'Scarce'), e('B', 'Common'), e('C', 'Unique'), e('D', 'Ubiquitous')];
+    const entries = [e('A', 'Scarce'), e('B', 'Abundant'), e('C', 'Unique'), e('D', 'Ubiquitous')];
     const r = prerollMarket(base({ entries, roll: () => 90 }));
     assert.equal(lookup(r.state, 'w', entryKey('u.A', 'standard')).success, false); // 45 % vs 90
     assert.equal(lookup(r.state, 'w', entryKey('u.D', 'standard')).success, true); // always
     assert.equal(lookup(r.state, 'w', entryKey('u.C', 'standard')).success, false); // exotic: only by the GM
-    assert.equal(r.rolled, 1); // only A needs a roll; B (Common) is always there
+    assert.equal(r.rolled, 1); // only A needs a roll; B (Abundant) is a sure thing on an agrarian world
     const low = prerollMarket(base({ entries, roll: () => 1 }));
     assert.equal(lookup(low.state, 'w', entryKey('u.A', 'standard')).success, true);
 });

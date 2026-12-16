@@ -2,6 +2,7 @@
 import { tr } from '../i18n.mjs';
 import { LOCATION_KINDS, WORLD_TYPES } from '../rules/market/worlds.mjs';
 import { PROFILE_KEYS } from '../rules/market/profiles.mjs';
+import { UNIT_STAGE, normalizeModifier } from '../rules/market/modifiers.mjs';
 import { SAMPLE_TEMPLATES, adoptSpecialisations, newLocation, suggestedProfile } from '../rules/market/location-model.mjs';
 import { tradeStatus } from '../rules/market/location.mjs';
 import { activateLocation, clearLocation, copyLocation, deleteLocation, importSample, marketState, onMarketChanged, saveLocation, travelNow } from './location-store.mjs';
@@ -33,7 +34,8 @@ const CSS = `<style>
 function parseModifiers(text) {
     try {
         const list = JSON.parse(text || '[]');
-        return Array.isArray(list) ? list : null;
+        // a modifier typed here is written in single stages: it gets the marker (one that already has it keeps it; the old ones are shown converted)
+        return Array.isArray(list) ? list.map((m) => ((m?.mode === 'steps' || m?.mode === 'fixedTier') && m.unit !== UNIT_STAGE ? { ...m, unit: UNIT_STAGE } : m)) : null;
     } catch {
         return null;
     }
@@ -85,7 +87,7 @@ export class LocationWindow extends ApplicationV2 {
             <label>${esc(T('Field.sellFactor'))} %</label><input type="number" name="sellFactor" min="1" step="1" value="${loc.sellFactor}">
             <label>${esc(T('Field.publicText'))}</label><textarea name="publicText" rows="2">${esc(loc.publicText)}</textarea>
             <label>${esc(T('Field.gmNotes'))} <small>(${esc(T('GmOnlyHint'))})</small></label><textarea name="gmNotes" rows="3">${esc(loc.gmNotes)}</textarea>
-            <label>${esc(T('Field.modifiers'))} <small>(${esc(T('ModifiersHint'))})</small></label><textarea name="modifiers" rows="6" style="font-family:monospace">${esc(JSON.stringify(loc.modifiers ?? [], null, 1))}</textarea>
+            <label>${esc(T('Field.modifiers'))} <small>(${esc(T('ModifiersHint'))})</small></label><textarea name="modifiers" rows="6" style="font-family:monospace">${esc(JSON.stringify((loc.modifiers ?? []).map(normalizeModifier), null, 1))}</textarea>
             <p>${info}</p>
             <div class="btns">
               <button type="button" class="gold" data-act="save">${esc(T('Save'))}</button>

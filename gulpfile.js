@@ -8,6 +8,7 @@ const sass = require('gulp-sass')(require('sass'));
 const fs = require("fs");
 const path = require("path");
 const zip = require("gulp-zip");
+const { injectMarket } = require("./scripts/market-list/inject-market.cjs");
 
 const util = require('util');
 if (!util.isDate) {
@@ -55,6 +56,13 @@ async function compilePacks() {
   // Prices (Solar) of the items are maintained in src/data/item-prices.yml and written into system.price
   const itemPrices = yaml.load(fs.readFileSync(path.join("src", "data", "item-prices.yml"), "utf8")) ?? {};
 
+  // Market data of the approved list (src/data/market-list.json, made from the sheet "Marktliste"): the trade tags, the access (regular | gm | none)
+  // and, only when it differs from the DH2 value of the item, the availability stage. It is assigned by the stable `_id` of the item and written into
+  // `flags.dark-heresy-2nd.market`. A value that stands in the pack source itself (a manual assignment) always wins over the list.
+  const marketList = JSON.parse(fs.readFileSync(path.join("src", "data", "market-list.json"), "utf8"));
+  const marketUnmatched = new Set(Object.entries(marketList.items).flatMap(([pack, items]) => Object.keys(items).map((id) => `${pack}/${id}`)));
+  const marketNameClash = [];
+
   const stableId = (pack, name, index) =>
     crypto.createHash("sha1").update(`${pack}:${name}:${index}`).digest("base64").replace(/[^A-Za-z0-9]/g, "").slice(0, 16);
 
@@ -91,6 +99,12 @@ async function compilePacks() {
         while (seen.has(doc._id)) doc._id = stableId(folder, doc.name, ++counter);
         seen.add(doc._id);
         counter++;
+        const listed = marketList.items[folder]?.[doc._id];
+        if (listed) {
+          marketUnmatched.delete(`${folder}/${doc._id}`);
+          if (listed.name !== doc.name) marketNameClash.push(`${folder}/${doc._id}: list "${listed.name}" / pack "${doc.name}"`);
+          injectMarket(doc, listed);
+        }
         doc._key = `!${collection}!${doc._id}`;
         // Embedded documents need their own key as well
         for (const [i, result] of (doc.results ?? []).entries()) {
@@ -108,6 +122,10 @@ async function compilePacks() {
     fs.rmSync(dest, { recursive: true, force: true });
     await compilePack(tmpDir, dest);
     console.log(`Compiled pack ${folder} (${seen.size} documents)`);
+  }
+  // nothing of the approved list may get lost silently: an entry without an item (the item was renamed or removed) stops the build
+  if (marketNameClash.length || marketUnmatched.size) {
+    throw new Error(`Market list does not match the compendia.\n  names differ: ${marketNameClash.join("; ") || "none"}\n  no item for: ${[...marketUnmatched].join(", ") || "none"}`);
   }
   fs.rmSync(tmpRoot, { recursive: true, force: true });
 }

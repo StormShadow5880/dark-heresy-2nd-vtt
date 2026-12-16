@@ -1,0 +1,2804 @@
+{
+ "schema": "dark-maledictum-market-list/1",
+ "source": "Manufactorum_377.xlsx, sheet Marktliste",
+ "count": 377,
+ "items": {
+  "ammo": {
+   "0mjfEcVNJ9iPDyFo": {
+    "name": "Standard Ammunition (Bow)",
+    "stage": "common",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "1FqYN2pbebspQiKt": {
+    "name": "Standard Ammunition (Web Pistol)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "1OY55EORyXEhupUb": {
+    "name": "Standard Ammunition (Grenade Launcher)",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "1kGK6ueKPyExiMaL": {
+    "name": "Standard Ammunition (Flamer)",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "1kcxmKBYJ1m1mgRR": {
+    "name": "Inferno Shells",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "1m44s0lhcuBazRBR": {
+    "name": "Standard Ammunition (Stub Revolver)",
+    "stage": "plentiful",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "2NVJrExI5gNkw28g": {
+    "name": "Standard Ammunition (Musket)",
+    "stage": "common",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "4pquCESNuQPkFuxg": {
+    "name": "Standard Ammunition (Cerberus Heavy Flamer)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "7CfM3iU0MDeqezKg": {
+    "name": "Expander Rounds",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "7KpSjdCRyDTQJWGt": {
+    "name": "Purgatus Stakes",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "7YmwJp7b82n0KF7W": {
+    "name": "Standard Ammunition (Boltgun)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "7er1bERQDCNDaafQ": {
+    "name": "Bleeder Rounds",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "87uUQcSf062u1Fwn": {
+    "name": "Standard Ammunition (Godwyn-Deaz Storm Bolter)",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "8qmw0r5xV46MU6oE": {
+    "name": "Standard Ammunition (Godwyn-Deaz Heavy Bolter)",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "8xg417OaPZFzEm3d": {
+    "name": "Standard Ammunition (Storm Bolter)",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "CkIGSPcDM4TT2iOM": {
+    "name": "Ataractic Quill",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "D6kB58jlsgkuDxIC": {
+    "name": "Standard Ammunition (Gorgon Chemical Flamer)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "DvPy1SNuc0DnDCbf": {
+    "name": "Standard Ammunition (Graviton Gun)",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": [
+     "forbiddenTechnology",
+     "massProducedGoods"
+    ]
+   },
+   "E7LX8YpaOodFopV5": {
+    "name": "Standard Ammunition (Laspistol)",
+    "stage": "common",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "EPuekyXyVeddDo01": {
+    "name": "Standard Ammunition (Godwyn-Deaz Bolter)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "EqaZWytLP2qEO0hs": {
+    "name": "Standard Ammunition (Castigator Heavy Crossbow)",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "FgsgYWqTQ60mwM7x": {
+    "name": "Scrambler Rounds",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "HGPFmtuz4kjqS3Wi": {
+    "name": "Standard Ammunition (Missile Launcher)",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "HvtU4nqQOCWAIRl8": {
+    "name": "Psybolts",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "ITYvlqD8uhFe7gpo": {
+    "name": "Standard Ammunition (Plasma Gun)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "JjUovZKMJMBqwZIJ": {
+    "name": "Standard Ammunition (Autopistol)",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "Jq6NUneIGT6L3km2": {
+    "name": "Standard Ammunition (Shotgun)",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "M1efvwH5QkBWAT1Q": {
+    "name": "Standard Ammunition (Grav Pistol)",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "MuYscRTnT21JmdGF": {
+    "name": "Heretics Match Incendiary Rounds",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "NZ06Vy3Lct2rXhOe": {
+    "name": "Standard Ammunition (Condemnor)",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "PxILOZeM3dyHhmRo": {
+    "name": "Standard Ammunition (Heavy Flamer)",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "QVEdOjxMLchXj0fd": {
+    "name": "Abyssal Bolt",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "QkECr6By3RJUPz5P": {
+    "name": "Standard Ammunition (Quillgun)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "QqisHzwGYF8hGQXx": {
+    "name": "Standard Ammunition (Incinerator)",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "RJdaNiDfWzjOMUbL": {
+    "name": "Standard Ammunition (Long-Las)",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "RLhWMNp5r0TV6SLA": {
+    "name": "Standard Ammunition (Integration Cannon)",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "RmmAhXFz0wZ1nJeb": {
+    "name": "Standard Ammunition (Deliverance Light Crossbow)",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "UPEiVnl0r6HmgQMk": {
+    "name": "Standard Ammunition (Hot-shot Laspistol)",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "UVUjgRnLfBEGrSBx": {
+    "name": "Theta-Pattern Shock Bolts",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "UWqtE8GGl9aFI0r4": {
+    "name": "Standard Ammunition (Bolt Pistol)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "VRcoeO1dqB5Oj0HD": {
+    "name": "Explosive Arrows/Quarrels",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "VUlZg8AJRMZzouwI": {
+    "name": "Emperors Light Thermal Bolts",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "YJVZ0uHtUvSr2esj": {
+    "name": "Standard Ammunition (Godwyn-Deaz Bolt Pistol)",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "ZULE0z7fGlCZv6Jk": {
+    "name": "Standard Ammunition (Silverseine Launcher)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "ZqTU3hyRgAXIZ4N4": {
+    "name": "Standard Ammunition (Hydra Flamer Array)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "aBt9E1HBFdRIaVVn": {
+    "name": "Standard Ammunition (Flintlock Pistol)",
+    "stage": "common",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "aNl6YkNpyIrla0Vf": {
+    "name": "Amputator Shells",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "cGhqfA1ut5MILPmr": {
+    "name": "Standard Ammunition (Lasgun)",
+    "stage": "common",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "cYrehA3AZPqaWWIq": {
+    "name": "Tox Rounds",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "daLFDnHGabbSNhUc": {
+    "name": "Standard Ammunition (Snapper Repeating Rifle)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "eMOz6eMlyIkzcEIy": {
+    "name": "Standard Ammunition (Sentinel Plasma Rifle)",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "exjYdzmTSi2rDYyu": {
+    "name": "Purity Bolts",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "f5R43nHPicIn8tkm": {
+    "name": "Tempest Bolt Shells",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "fjjIsO5yBHPCzEu4": {
+    "name": "Emperors Wrath Shard Bolts",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "h2bdPRZImUX8vphj": {
+    "name": "Standard Ammunition (Autocannon)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "hOSdtegazNxkp7KG": {
+    "name": "Standard Ammunition (Firesprite Needler)",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "hQ4qrJZwC18w3N5w": {
+    "name": "Standard Ammunition (Shotgun (Combat))",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "hSRfELs3NcwrQMvh": {
+    "name": "Standard Ammunition (Needle Pistol)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "ht0di0L9HtJjn5UM": {
+    "name": "Sanctified Ammunition",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "iLATrFFJofmdsy8T": {
+    "name": "Standard Ammunition (Psycannon)",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "jUBPohlJ4WaHqMOD": {
+    "name": "Standard Ammunition (Heavy Stubber)",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "jYoXNyJMIJdoA7X8": {
+    "name": "Standard Ammunition (Crossbow)",
+    "stage": "common",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "jkAYEpURHhDhV0Xs": {
+    "name": "Standard Ammunition (Stub Automatic)",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "mbWz1uy64kdEDaBV": {
+    "name": "Man-Stopper Bullets",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "nK6lF6zM49M4jYv3": {
+    "name": "Standard Ammunition (Purgatus Crossbow)",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "qOpe7MdrP9yGpBul": {
+    "name": "Standard Ammunition (Hand Flamer)",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "qRzddh4Mdr7mEXhX": {
+    "name": "Standard Ammunition (Meltagun)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "qfa4vHJy5JB9lgqe": {
+    "name": "Standard Ammunition (Arquebus)",
+    "stage": "common",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "racABIVx92XLAtmz": {
+    "name": "Standard Ammunition (Needle Rifle)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "sJ5jAyMSYObYb367": {
+    "name": "Standard Ammunition (Hand Cannon)",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "sSKmbDXFIm4dd01k": {
+    "name": "Standard Ammunition (Inferno Pistol)",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "saHRyavKIY9INXIm": {
+    "name": "Hot-Shot Charge Packs",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "tCfTMd6wpxMPxd64": {
+    "name": "Standard Ammunition (Laslock)",
+    "stage": "plentiful",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "tRV1Kt6Rd9UksxJ3": {
+    "name": "Silver Stakes",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "uOxRV2rm0Kk7I6qb": {
+    "name": "Theta-Pattern Concussion Bolts",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "vQlzHCAJ58nPHRUI": {
+    "name": "Standard Ammunition (Autogun)",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "viKZFLYUMu18OGTN": {
+    "name": "Dumdum Bullets",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "xHMX1jJPwxyo64FV": {
+    "name": "Standard Ammunition (Plasma Pistol)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "xKrHAzDgFStTF0sQ": {
+    "name": "Standard Ammunition (Heavy Bolter)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "xhn58cZ8tY2XMEdf": {
+    "name": "Psyflame",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "xqH6kfEBoj7JNbgY": {
+    "name": "Nitidus Rounds",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "xv08OoQn6tnvGOFb": {
+    "name": "Veneum Quill",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "zJqZ5BKvh5vGcZME": {
+    "name": "Standard Ammunition (Webber)",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "zVq5aKMt854KAfwa": {
+    "name": "Standard Ammunition (Sniper Rifle)",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   },
+   "zzxlOJN2YN2kEU0c": {
+    "name": "Standard Ammunition (Hot-shot Lasgun)",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "massProducedGoods"
+    ]
+   }
+  },
+  "armour": {
+   "06XIkRnVwPYbXlRd": {
+    "name": "Flak Cloak",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "0M7BJwdTmKch8hiW": {
+    "name": "Mould Suit",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "clothing"
+    ]
+   },
+   "0YoapxpBhuGgRRg8": {
+    "name": "Carapace Greaves",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "1k4iVQ7ELjk7CAF7": {
+    "name": "Displacer Field",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": []
+   },
+   "1o2bLPL6SW8Ggnyx": {
+    "name": "Flak Coat",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "3LSeDlb7xMTPMIrS": {
+    "name": "Carapace Gauntlets",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "4xWWBhmzYVLoLIue": {
+    "name": "Carapace Chestplate",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "77VPjuL5Its7iwum": {
+    "name": "Militarum Tempestus Carapace",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [],
+    "hint": "Militarum Tempestus"
+   },
+   "8NcLJZXRAIDC7UWo": {
+    "name": "Rosarius",
+    "stage": "extremelyRare",
+    "access": "gm",
+    "tags": [
+     "religious"
+    ],
+    "hint": "Ekklesiarchie"
+   },
+   "9arosTpTIuZffm58": {
+    "name": "Light Flak Cloak",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "BTztLg5peMCHAdaM": {
+    "name": "Refractor Field",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "BfFCFHGt38SmiEUA": {
+    "name": "Flak Gauntlets",
+    "stage": "average",
+    "access": "regular",
+    "tags": []
+   },
+   "EjGdRNNMfhYoJq9P": {
+    "name": "Light Power Armour",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "FnPZD4N69qbyHPqI": {
+    "name": "Heavy Leathers",
+    "stage": "common",
+    "access": "regular",
+    "tags": []
+   },
+   "IEm5MbCJAOfYkWUW": {
+    "name": "Enforcer Light Carapace",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [],
+    "hint": "Arbites/Enforcer"
+   },
+   "Iqo35Nh2LfGcCdO2": {
+    "name": "Mesh Cloak",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "N5FJYrdEOBV72d9p": {
+    "name": "Carapace Helm",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "QDhXnQEc0CIejS2d": {
+    "name": "Power Field (Personnel)",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": []
+   },
+   "TyeORz00GxCfvunH": {
+    "name": "Heavy Power Armour",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "UfbTHMmw2eA8efMG": {
+    "name": "Flak Helmet",
+    "stage": "average",
+    "access": "regular",
+    "tags": []
+   },
+   "VQ9HpSrfd0OC2m5W": {
+    "name": "Flak Vest",
+    "stage": "average",
+    "access": "regular",
+    "tags": []
+   },
+   "Ve09TCotD9Rk0E3x": {
+    "name": "Flare Shield",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "XofXQHyZGrzDNuuc": {
+    "name": "Conversion Field",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "YpNaVVmIHkepO0jR": {
+    "name": "Praetor Armour",
+    "stage": "extremelyRare",
+    "access": "gm",
+    "tags": [],
+    "hint": "Inquisition / Fraktion"
+   },
+   "ZlwbkwNyAeg1NK0V": {
+    "name": "Chainmail Suit",
+    "stage": "common",
+    "access": "regular",
+    "tags": []
+   },
+   "ely9Oe5adaPQQKo2": {
+    "name": "Icon of the Just",
+    "stage": "extremelyRare",
+    "access": "gm",
+    "tags": [
+     "religious",
+     "devotionalItems"
+    ],
+    "hint": "Ekklesiarchie"
+   },
+   "fka048CHugtXo4Ag": {
+    "name": "Mesh Vest",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "oD0V3JsFVhzK8IYh": {
+    "name": "Xenos Hide Vest",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "forbiddenTechnology"
+    ]
+   },
+   "qUAexB24SmOvMA1H": {
+    "name": "Armoured Bodyglove",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "rp62bOenkZ60Hqjd": {
+    "name": "Adepta Sororitas Power Armour",
+    "stage": "extremelyRare",
+    "access": "gm",
+    "tags": [],
+    "hint": "Adepta Sororitas"
+   },
+   "tBqBSjhSnOrKbC3T": {
+    "name": "Power Field (Vehicle/Emplacement)",
+    "stage": "nearUnique",
+    "access": "gm",
+    "tags": []
+   },
+   "upsRqGX6832J15BF": {
+    "name": "Imperial Robes",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "clothing"
+    ]
+   },
+   "vHuhitNTiFLxc7pw": {
+    "name": "Field Wall Generator",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "vlafwXUQEMasagZe": {
+    "name": "Imperial Guard Flak Armour",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [],
+    "hint": "Imperiale Armee"
+   },
+   "wDd4yeYerswVTdBU": {
+    "name": "Obsidian Plate",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "wDdXK7lcpZTr7Sgy": {
+    "name": "Feudal World Plate",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   }
+  },
+  "consumables": {
+   "3CUGPBuPa0wwKJFZ": {
+    "name": "Frenzon",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "consumables",
+     "drugs"
+    ],
+    "hint": "Verbotene Droge"
+   },
+   "4VjZUJFCqLZXRDfj": {
+    "name": "Desoleum Fungus",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "consumables",
+     "drugs"
+    ]
+   },
+   "5ZVcmDO8Cd246z6r": {
+    "name": "Slaught",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "consumables",
+     "drugs"
+    ],
+    "hint": "Verbotene Droge"
+   },
+   "8ipa4ZbCrEY8GTOY": {
+    "name": "De-Tox",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "consumables",
+     "medicine"
+    ]
+   },
+   "JNQAXhcKCU2zHz6G": {
+    "name": "Amasec",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "luxury",
+     "food",
+     "consumables"
+    ]
+   },
+   "Oi9IfqL9de40IqQY": {
+    "name": "Stimm",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "medicine",
+     "consumables",
+     "drugs"
+    ]
+   },
+   "U8rfEm3cpqMoHpPm": {
+    "name": "Lho-Sticks",
+    "stage": "common",
+    "access": "regular",
+    "tags": [
+     "luxury",
+     "consumables"
+    ]
+   },
+   "UCOyTmkxDm68uh0N": {
+    "name": "Recaf",
+    "stage": "abundant",
+    "access": "regular",
+    "tags": [
+     "food",
+     "consumables"
+    ]
+   },
+   "X9fuTGx6f9xi2oL9": {
+    "name": "Spook",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "consumables",
+     "drugs"
+    ],
+    "hint": "Verbotene Droge"
+   },
+   "d1LX9GJ9NGbIuggD": {
+    "name": "Tranq",
+    "stage": "abundant",
+    "access": "regular",
+    "tags": [
+     "consumables",
+     "drugs"
+    ]
+   },
+   "hZAk5Twg86ae2oYE": {
+    "name": "Obscura",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "consumables",
+     "drugs"
+    ],
+    "hint": "Verbotene Droge"
+   },
+   "mx3XyTgKO1YsD2qI": {
+    "name": "Ration Pack",
+    "stage": "plentiful",
+    "access": "regular",
+    "tags": [
+     "food",
+     "survival",
+     "consumables"
+    ]
+   },
+   "wNctvFDK7nA8xtDO": {
+    "name": "Sacred Unguents",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "religious",
+     "consumables"
+    ]
+   }
+  },
+  "cybernetics": {
+   "0xJtYufW8dXX5SnI": {
+    "name": "Mind Impulse Unit",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "2oqdsyQhTmcDeqdn": {
+    "name": "Volitor Implant",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "572x34TcnXZ0ZyZ8": {
+    "name": "Bionic Arm",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "6bNd39opaI2S7qEp": {
+    "name": "Respiratory Filter Implant",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "respiratoryProtection",
+     "survival",
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "7kYIOgFW5MsPO3rO": {
+    "name": "Autosanguine",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "E19lEW7lRvWSjThX": {
+    "name": "Baleful Eye",
+    "stage": "nearUnique",
+    "access": "gm",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "EC2n5eNl8WbF7kA1": {
+    "name": "Interface Port",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "FnJnaQuCIWAp4c7T": {
+    "name": "MIU Weapon Interface",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "JtvJFc4cw0A4qCT2": {
+    "name": "Memorance Implant",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "Ki1NAERB7flH7zLd": {
+    "name": "Calculus Logi Upgrade",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "Nm9sFjAouwYsdSMs": {
+    "name": "Bionic Respiratory System",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "respiratoryProtection",
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "QgSav5ZUmuzSxZ6Y": {
+    "name": "Maglev Coils",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "RyNFvUaGKM4MAfxZ": {
+    "name": "Vocal Implant",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "S737AiAzzaUQmCjg": {
+    "name": "Augur Array",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "diagnostics",
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "TH7IJ8o3yHrlRr9D": {
+    "name": "Bionic Heart",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "V4SN2ZfeiXTtUkdB": {
+    "name": "Cerebral Implants",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "YdBJNz8HwSLzrq0b": {
+    "name": "Locator Matrix",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "bGAXX3gNTkxrDMsw": {
+    "name": "Mechadendrite",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "d36l6LGiNetx1sfg": {
+    "name": "Cranial Armour",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "e5vedBTa7tCOMTo3": {
+    "name": "Bionic Senses",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "gk79IIXjpI95MqCC": {
+    "name": "Internal Reservoir",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "lBpQBmxiHGmy3mvZ": {
+    "name": "Ferric Lure Implants",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "ny1AzXKwzO5m8vHk": {
+    "name": "Luminen Capacitor",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "q9xvToamofSC8BfW": {
+    "name": "Bionic Legs",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "rVUn5q9y9gYAuy6P": {
+    "name": "Subskin Armour",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "yoNGzFtAj0KWW2Kq": {
+    "name": "Scribe-tines",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   },
+   "z4skcOkE4pGw8LOw": {
+    "name": "Synthmuscle",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "augmentation",
+     "highTechnology"
+    ]
+   }
+  },
+  "tools": {
+   "0m6PzmtIsOhyHued": {
+    "name": "Grapnel and Line",
+    "stage": "common",
+    "access": "regular",
+    "tags": [
+     "simpleTools",
+     "survival",
+     "tools"
+    ]
+   },
+   "17uf2gmPs6RUTGFe": {
+    "name": "Medi-kit",
+    "stage": "common",
+    "access": "regular",
+    "tags": [
+     "medicine",
+     "tools"
+    ]
+   },
+   "21s4T2W4MMI3F1nu": {
+    "name": "Laud Hailer",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "electronics",
+     "tools"
+    ]
+   },
+   "2F4kfekEVN41NiyL": {
+    "name": "Chrono",
+    "stage": "plentiful",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ]
+   },
+   "2Mbpr90ZTNzpzCDT": {
+    "name": "Stasis Cage.",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": [
+     "forbiddenTechnology",
+     "tools"
+    ]
+   },
+   "3Ws0ypE4ETQ6o3vz": {
+    "name": "Multikey",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "simpleTools",
+     "tools"
+    ]
+   },
+   "3zqZxUFvXN8CPjLL": {
+    "name": "Magboots",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ]
+   },
+   "4JMiDY0vfDjeyTMU": {
+    "name": "Adaptive Logis-Engine",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": [
+     "informationSystems",
+     "tools"
+    ]
+   },
+   "5WMAVe5LI6teGXHB": {
+    "name": "Psy Focus",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ],
+    "hint": "Psyker-Ausrüstung"
+   },
+   "5a20yVi8jkrhGbzD": {
+    "name": "Auspex/Scanner",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "diagnostics",
+     "electronics",
+     "tools"
+    ]
+   },
+   "7YMwpuRVnWWUhXxN": {
+    "name": "Vox-caster",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "electronics",
+     "tools"
+    ]
+   },
+   "7ov6gOnysAeE8CIe": {
+    "name": "Regicide Set",
+    "stage": "plentiful",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ]
+   },
+   "AYTIPCE4sUlVmw9u": {
+    "name": "Stummer",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ]
+   },
+   "IXwAwcc9NRaygyXM": {
+    "name": "Field Suture",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "medicine",
+     "tools"
+    ]
+   },
+   "LURjkQjzYdD2sGQO": {
+    "name": "Micro-bead",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "electronics",
+     "tools"
+    ]
+   },
+   "MxrkYV7W9FiphmDW": {
+    "name": "Comm Leech",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "electronics",
+     "tools"
+    ]
+   },
+   "NFOPlhkq9oz1YLEu": {
+    "name": "Disguise Kit",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ]
+   },
+   "NwDJaL3Fj7ZuQpWv": {
+    "name": "Holo-Spectus",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ]
+   },
+   "Q2nh5AjrvxnIZXYf": {
+    "name": "Diagnostor",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "diagnostics",
+     "tools"
+    ]
+   },
+   "QhLInkPtLBKLe9cI": {
+    "name": "Lascutter",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "industrialEquipment",
+     "tools"
+    ]
+   },
+   "Rmj2c7E91nhPYVSi": {
+    "name": "Glow-globe/stab light",
+    "stage": "abundant",
+    "access": "regular",
+    "tags": [
+     "electronics",
+     "tools"
+    ]
+   },
+   "TH4j1NrNZDCSrniV": {
+    "name": "Pict Recorder",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "electronics",
+     "tools"
+    ]
+   },
+   "UTFt15nb5ci1KsaN": {
+    "name": "Static Generator",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ]
+   },
+   "ViPWmWCjhNxVZsdC": {
+    "name": "Multi Compass",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": [
+     "survival",
+     "tools"
+    ]
+   },
+   "VkqJiytJrrEoI4BD": {
+    "name": "Combat Vest",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ]
+   },
+   "Xh5XBvQIdKUGFfAb": {
+    "name": "Glow-Globe",
+    "stage": "abundant",
+    "access": "regular",
+    "tags": [
+     "electronics",
+     "tools"
+    ]
+   },
+   "YMBY5ZrFI8nG3OGJ": {
+    "name": "Excruciator Kit",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ],
+    "hint": "Inquisition/Arbites"
+   },
+   "Zf15aG6jDoYJN0rB": {
+    "name": "Stablight",
+    "stage": "abundant",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ]
+   },
+   "atHDbAE5Vw55sloH": {
+    "name": "Inhaler/Injector",
+    "stage": "common",
+    "access": "regular",
+    "tags": [
+     "medicine",
+     "tools"
+    ]
+   },
+   "e4i1prhWwkeWKKSa": {
+    "name": "Signal Jammer",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ]
+   },
+   "errmB2w6lMk2pXl8": {
+    "name": "Clip/Drop Harness",
+    "stage": "common",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ]
+   },
+   "hj99jfPKofq8k0St": {
+    "name": "Magnoculars",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "electronics",
+     "tools"
+    ]
+   },
+   "iaI2aUp4P7iL8VJc": {
+    "name": "Combi-tool",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "simpleTools",
+     "tools"
+    ]
+   },
+   "jOeX5kuKVmGkpTD2": {
+    "name": "Writing Kit",
+    "stage": "plentiful",
+    "access": "regular",
+    "tags": [
+     "stationery",
+     "tools"
+    ]
+   },
+   "jmbfxCqELRVqlsJU": {
+    "name": "Auto Quill",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "stationery",
+     "tools"
+    ]
+   },
+   "kKeqn2UAILqpsOx8": {
+    "name": "Grav Chute",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ]
+   },
+   "nQGz6DYswa0zhJmr": {
+    "name": "Screamer",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ]
+   },
+   "nat73X8xrSj2epyj": {
+    "name": "Hand-Held Targeter",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ]
+   },
+   "t2vdnEvXSosFWsYF": {
+    "name": "Demolition Kit",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ]
+   },
+   "uJROe885SoPCmtEa": {
+    "name": "Monotask Servo-Skull",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "electronics",
+     "industrialEquipment",
+     "tools"
+    ]
+   },
+   "wE6LGjz7I1BEqpWx": {
+    "name": "Null Rod",
+    "stage": "nearUnique",
+    "access": "gm",
+    "tags": [
+     "tools"
+    ],
+    "hint": "Inquisition"
+   },
+   "wY71YUY5do0JbhDs": {
+    "name": "Dataslate",
+    "stage": "common",
+    "access": "regular",
+    "tags": [
+     "dataSlates",
+     "tools"
+    ]
+   },
+   "y1YsF0wHoNOf7jnm": {
+    "name": "Manacles",
+    "stage": "plentiful",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ]
+   }
+  },
+  "weapon-mods": {
+   "2NSJAzw94vXJa1ex": {
+    "name": "Photo Sight",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "electronics",
+     "technology"
+    ]
+   },
+   "3J69La4q3ulUoN6K": {
+    "name": "Pistol Grip",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "6PHvDWqfUe6QMvGg": {
+    "name": "Preysense Sight",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "78yIzHG1yew7QQwn": {
+    "name": "Telescopic Sight",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "7Qc54tc8H4BTebJr": {
+    "name": "Fire Selector",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "94ouhf2DmTCtpqve": {
+    "name": "Custom Grip",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "BbN3Vb2uSezUzfWd": {
+    "name": "Truesilver Gilding",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "BwedWxmi2CORcbiN": {
+    "name": "Exterminator",
+    "stage": "common",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "GdRDjTaNi5SlFsjK": {
+    "name": "Compact",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "GuMSgTL2iyNm3oiY": {
+    "name": "Reinforced",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "JO5CKMU6JhgjNlvF": {
+    "name": "Mono",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "N2vLIC5B9Lub3zUY": {
+    "name": "Silencer",
+    "stage": "plentiful",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "NJbjgiFrvLhQlJWv": {
+    "name": "Red-Dot Laser Sight",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "QN0uW3keQEQBu2zW": {
+    "name": "Modified Stock",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "QpWO8KJWxEtjoxrC": {
+    "name": "Fluid Action",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "SIQ1wijmgSqU8UlV": {
+    "name": "Sacred Inscriptions",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "religious",
+     "technology"
+    ]
+   },
+   "VADGaeFgwvFtxbWi": {
+    "name": "Suspensors",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "WJTiEyhoMCiqvy6G": {
+    "name": "Expanded Magazine",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "WUahtmDlDDsCdkiE": {
+    "name": "Truesilver Weaving",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "X6yuAFt44ZdaqEDE": {
+    "name": "Vox-Operated",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "electronics",
+     "technology"
+    ]
+   },
+   "Xj41651O0T9dI36s": {
+    "name": "Tripod/Bipod",
+    "stage": "average",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "chHGBn6tdEni3AF7": {
+    "name": "Tox Dispenser",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "gCZe8IWzgqr4kciG": {
+    "name": "Warpleech Canister",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "forbiddenTechnology",
+     "technology"
+    ]
+   },
+   "iNBplt2JTqwklXCe": {
+    "name": "Backpack Ammo Supply",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "jxDRPs1S7fQNwI20": {
+    "name": "Auxiliary Grenade Launcher",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "lpCNGSrgWGQ8r0ii": {
+    "name": "Omni-Scope",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "mctBYPKukjtMqnyq": {
+    "name": "Motion Predictor",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "nRbxp6FEu4NTmCsU": {
+    "name": "Targeter",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "qSI5OUQAR6KfQaHF": {
+    "name": "Quick-Release",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "uFqbPTWbflcM8WLH": {
+    "name": "Melee Attachment",
+    "stage": "plentiful",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   },
+   "vaquOefgIRH8QZqF": {
+    "name": "Deactivated Safety Features",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ],
+    "hint": "Illegale Modifikation"
+   },
+   "xAxMGrwkW1eWC01k": {
+    "name": "Forearm Weapon Mounting",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "technology"
+    ]
+   }
+  },
+  "weapons": {
+   "0Y8KekRUhkNeKn50": {
+    "name": "Rad Grenade",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "1LrmLlNIUntGGkOP": {
+    "name": "Improvised",
+    "stage": null,
+    "access": "none",
+    "tags": []
+   },
+   "2UP7eOsORMoF2lrV": {
+    "name": "Boltgun",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "2gMoM6gcPiZgCP3n": {
+    "name": "Hunting Lance",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "2ifGIhmSod7Snpqp": {
+    "name": "Graviton Hammer",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": [
+     "forbiddenTechnology"
+    ]
+   },
+   "2j59NhyDqCqVMNz5": {
+    "name": "Praesidium Protectiva",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "2tTEVNbnmeUiBDm3": {
+    "name": "Cerberus Heavy Flamer",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "36cOdPn4S6LTd3Jm": {
+    "name": "Silver Shield",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "3Hm3PiDnkpuTL3KT": {
+    "name": "Heavy Stubber",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "3fkfj4L4hoouEp7g": {
+    "name": "Drakes Claw",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "43cIJyzudhPX0rrz": {
+    "name": "Shotgun",
+    "stage": "average",
+    "access": "regular",
+    "tags": []
+   },
+   "4pj8ApcH9p2i8201": {
+    "name": "Desoleum Power Blade",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "4t4S7MiXeAp60bSA": {
+    "name": "Spear",
+    "stage": "common",
+    "access": "regular",
+    "tags": []
+   },
+   "4xlZJOfLoydtfwks": {
+    "name": "Staff",
+    "stage": "plentiful",
+    "access": "regular",
+    "tags": []
+   },
+   "5NpoI8DghEq7RWig": {
+    "name": "Argent Globe",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "6aTksLqTrJ6CtM15": {
+    "name": "Electro-Flail",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "6hyyymOi3f75Ovc7": {
+    "name": "Inferno Pistol",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": []
+   },
+   "6yeXbZ0OXX3F7GDV": {
+    "name": "Laspistol",
+    "stage": "common",
+    "access": "regular",
+    "tags": []
+   },
+   "6yoJ7S7DJ6TTgkGJ": {
+    "name": "Arquebus",
+    "stage": "common",
+    "access": "regular",
+    "tags": []
+   },
+   "71N4xb1Xc3f80vmH": {
+    "name": "Heavy Bolter",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "7VCHTeHDW5nMzoTQ": {
+    "name": "Stun Grenade",
+    "stage": "common",
+    "access": "regular",
+    "tags": []
+   },
+   "7bnrMp5qMzaKz2My": {
+    "name": "Long-Las",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "8SvcPWoC8JMNdYL6": {
+    "name": "Frag Missile",
+    "stage": "average",
+    "access": "regular",
+    "tags": []
+   },
+   "8ivpuDshM8bVvYvR": {
+    "name": "Quillgun",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "8wDIjWmVbq6alAOS": {
+    "name": "Bow",
+    "stage": "common",
+    "access": "regular",
+    "tags": []
+   },
+   "9QlkQZNxp8WfwqVW": {
+    "name": "Knife",
+    "stage": "plentiful",
+    "access": "regular",
+    "tags": []
+   },
+   "9Rzu82emKb0TLMyv": {
+    "name": "Stub Automatic",
+    "stage": "average",
+    "access": "regular",
+    "tags": []
+   },
+   "9ZRTPn0WVDlcVhFv": {
+    "name": "Nemesis Daemon Hammer",
+    "stage": "nearUnique",
+    "access": "gm",
+    "tags": [],
+    "hint": "Ordo Malleus"
+   },
+   "9zRDtr4jhDuhbUFh": {
+    "name": "Blind Grenade",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "AnVRsd37vfEwZxKC": {
+    "name": "Warhammer",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "C1oaL3NgD6tTd0Dc": {
+    "name": "Laslock",
+    "stage": "plentiful",
+    "access": "regular",
+    "tags": []
+   },
+   "C5wb8e2e5CfcpFxP": {
+    "name": "Stub Revolver",
+    "stage": "plentiful",
+    "access": "regular",
+    "tags": []
+   },
+   "CllnEBct7jSJ9Luf": {
+    "name": "Shotgun (Combat)",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "CqJ4ROM7ybajuPfL": {
+    "name": "Silverseine Launcher",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "D9HHEvXYJHVaEskv": {
+    "name": "Power Sword",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "DNwwqKahqlVdKVQi": {
+    "name": "Web Pistol",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "E4ZPAbfqrnJX1XQu": {
+    "name": "Needle Rifle",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "E9XFxOuv2W3mc7s9": {
+    "name": "Smoke Grenade",
+    "stage": "common",
+    "access": "regular",
+    "tags": []
+   },
+   "ENPcKlBsIxkXIBBK": {
+    "name": "Condemnor",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "EhbSTAdayJ0LAJzc": {
+    "name": "Fire Gauntlets",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "F62dASWy4OXlMvpU": {
+    "name": "Whitefire Grenade",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "FKyefFOIXgZiJSAF": {
+    "name": "Axe of Retribution",
+    "stage": "nearUnique",
+    "access": "gm",
+    "tags": []
+   },
+   "FMRi4uEnyV6VcsKc": {
+    "name": "Frag Grenade",
+    "stage": "common",
+    "access": "regular",
+    "tags": []
+   },
+   "FlbCJh6Lq5gNaBgc": {
+    "name": "Krak Missile",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "HQiSqLCt1x6lQPNP": {
+    "name": "Needle Pistol",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "HqYaMqd4vMQyoqe3": {
+    "name": "Chainaxe",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "IX9BN71N1flm2uAV": {
+    "name": "Force Sword",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": []
+   },
+   "JnJxMMuOwsNU9R8A": {
+    "name": "Meltagun",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "KVHYGXpI8ea4IulG": {
+    "name": "Tears of the Emperor",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": []
+   },
+   "KiniAN3z8krMY7fz": {
+    "name": "Psychotroke Grenade",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "LeFuy3k19iCo8keh": {
+    "name": "Truncheon",
+    "stage": "plentiful",
+    "access": "regular",
+    "tags": []
+   },
+   "MPCadsQd9M7UyYUQ": {
+    "name": "Force Staff",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "MwX7X1iXuoy3OxPX": {
+    "name": "Purgatus Crossbow",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "NALlRdo071MGhUs9": {
+    "name": "Web Grenade",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "NIy6AavyyK5i0WWe": {
+    "name": "Firesprite Needler",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "NRLNQQavah9e86U2": {
+    "name": "Lasgun",
+    "stage": "common",
+    "access": "regular",
+    "tags": []
+   },
+   "OStmVmOIpjAjPE6n": {
+    "name": "Autocannon",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "OeRNvsyHiiXRzucP": {
+    "name": "Santus Hammer",
+    "stage": "nearUnique",
+    "access": "gm",
+    "tags": []
+   },
+   "Oh0tszMcdFRgxNmb": {
+    "name": "Wailing Trident",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "OpxnnsDCUWPrVyh4": {
+    "name": "Webber",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "PRmuVUkIt1v2Cr4B": {
+    "name": "Power Axe",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "PSEkLqO7QmmzWPUS": {
+    "name": "Animus Hammer",
+    "stage": "nearUnique",
+    "access": "gm",
+    "tags": []
+   },
+   "Q4pDNHhr9GfS4o0H": {
+    "name": "Whip",
+    "stage": "average",
+    "access": "regular",
+    "tags": []
+   },
+   "Q9ff1LShgLDWYTae": {
+    "name": "Power Fist",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "QMiLvFQvZKX3eVeG": {
+    "name": "Power Stake",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "QSQ7HaVb3Z8fjLAC": {
+    "name": "Plasma Gun",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "QTvgFctWy69NSP4S": {
+    "name": "Knife",
+    "stage": "plentiful",
+    "access": "regular",
+    "tags": []
+   },
+   "QlpgxhdBxom3Gusc": {
+    "name": "Hydra Flamer Array",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "QwlOHtNBzWH55syI": {
+    "name": "Unarmed",
+    "stage": null,
+    "access": "none",
+    "tags": []
+   },
+   "RGWLISr5HPYAEWbX": {
+    "name": "Great Weapon",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "RTKCnCQn3SOzTELb": {
+    "name": "Graviton Grenade",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": [
+     "forbiddenTechnology"
+    ]
+   },
+   "RjeSXkSiMpQOAj5q": {
+    "name": "Power Maul (Low)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "S99ftVGCT1OGh6iW": {
+    "name": "Man-Catcher",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "SEOltefARpoXf0aF": {
+    "name": "Melta Bomb",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "STtKBhazbvqADbkg": {
+    "name": "Castigator Heavy Crossbow",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "SqteKov1X5N7RhJf": {
+    "name": "Graviton Gun",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": [
+     "forbiddenTechnology"
+    ]
+   },
+   "TGVLivj79KOcL2ii": {
+    "name": "Chainsword",
+    "stage": "average",
+    "access": "regular",
+    "tags": []
+   },
+   "TJozpZrnih43sjSB": {
+    "name": "Krak Grenade",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "TlXt4zNwIFvrbv3c": {
+    "name": "Stealth Claw",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "UDIH9PZVrTZcKCt6": {
+    "name": "Flintlock Pistol",
+    "stage": "common",
+    "access": "regular",
+    "tags": []
+   },
+   "Ufvnvfvif0EZ83x8": {
+    "name": "Integration Cannon",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": []
+   },
+   "V3m4o2ByeLXyLg5K": {
+    "name": "Godwyn-Deaz Bolter",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "VHDCVtlGo9SSWPI9": {
+    "name": "Plasma Pistol",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "VIFazYIZRpuwvHu7": {
+    "name": "Autogun",
+    "stage": "average",
+    "access": "regular",
+    "tags": []
+   },
+   "VvQA5zn8ErrqZo9q": {
+    "name": "Ghost Blade",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": [
+     "forbiddenTechnology"
+    ]
+   },
+   "WWNF1QIrZ8Ng2l5B": {
+    "name": "Shield",
+    "stage": "common",
+    "access": "regular",
+    "tags": []
+   },
+   "Wh9o7UQrofANaw39": {
+    "name": "Brazier of Holy Fire",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "YRrPkczcIJLazrOm": {
+    "name": "Psycannon",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": []
+   },
+   "YUOUmJzZfvlQuV1F": {
+    "name": "Shock Whip",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "YXSkyNixqbHcgoG3": {
+    "name": "Ordo Malleus Power Glaive",
+    "stage": "extremelyRare",
+    "access": "gm",
+    "tags": [],
+    "hint": "Ordo Malleus"
+   },
+   "YqPiKmxsfYTRmEUE": {
+    "name": "Longflame",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "Z3KXOGNs6lJ5JokX": {
+    "name": "Bolas",
+    "stage": "average",
+    "access": "regular",
+    "tags": []
+   },
+   "ZV4zT6X7pqOoOyjg": {
+    "name": "Rune Weapon (Sword)",
+    "stage": "nearUnique",
+    "access": "gm",
+    "tags": []
+   },
+   "ZfiVOy9uACp8Z5yR": {
+    "name": "Bolt Pistol",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "aatFw59s0kKUG7aS": {
+    "name": "Fire Bomb",
+    "stage": "plentiful",
+    "access": "regular",
+    "tags": []
+   },
+   "aoVpC7KXIgPMCaQz": {
+    "name": "Sniper Rifle",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "clBqWJyKqASzdjfn": {
+    "name": "Flail of Chastisement",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "d5Eo6YQCiPOQEXHC": {
+    "name": "Storm Bolter",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "dHesArij4zCbucAZ": {
+    "name": "Power Shield",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "fVmyOvCaSAP4nEwL": {
+    "name": "Musket",
+    "stage": "common",
+    "access": "regular",
+    "tags": []
+   },
+   "gN8nyXI6W3zKDmic": {
+    "name": "Ebenus Hammer",
+    "stage": "nearUnique",
+    "access": "gm",
+    "tags": []
+   },
+   "gpxbD6pgVZx4IYun": {
+    "name": "Godwyn-Deaz Bolt Pistol",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "gwGe6mMt5t4deJiS": {
+    "name": "Hot-shot Lasgun",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "hYjopqcQPbBsVwss": {
+    "name": "Incinerator",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "hfW90iN5n9kH7XFp": {
+    "name": "Gorgon Chemical Flamer",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "iSvq7OjoUZsgXfI3": {
+    "name": "Hallucinogen Grenade",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "iocA4F0PbYUugGge": {
+    "name": "Godwyn-Deaz Heavy Bolter",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "iuSLoEKUg38bx6mp": {
+    "name": "Sword",
+    "stage": "common",
+    "access": "regular",
+    "tags": []
+   },
+   "jJGuyiS246kX5JOa": {
+    "name": "Godwyn-Deaz Storm Bolter",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": []
+   },
+   "jM7JqsGLVCBA4aD2": {
+    "name": "Hot-shot Laspistol",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "l4OtZBXGoi6ybuNA": {
+    "name": "Choke Grenade",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "lW059nSi05NAeCUS": {
+    "name": "Crossbow",
+    "stage": "common",
+    "access": "regular",
+    "tags": []
+   },
+   "ltpVbaospAMO6waz": {
+    "name": "Hand Cannon",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "luJSuO8Afy1htUFI": {
+    "name": "Desoleum Power Blade",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "lwpHm6hKRBV6FPIT": {
+    "name": "Psyk-Out Grenade",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "mGcS7fkXgD53drQ5": {
+    "name": "Ironfaith Incense Grenade",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "religious",
+     "devotionalItems"
+    ]
+   },
+   "mN4RC8RV2tetTpJz": {
+    "name": "Eviscerator",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "mkk65lm6w355prEN": {
+    "name": "Heavy Flamer",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "n2j5niApM0p9k4eY": {
+    "name": "Autopistol",
+    "stage": "average",
+    "access": "regular",
+    "tags": []
+   },
+   "pcGsFArOjm8Vgp7Y": {
+    "name": "Force Hammer",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "pqrkYgitochYh9DE": {
+    "name": "Hand Flamer",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "q24V1dTlBseiRJyK": {
+    "name": "Hellrifle",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "qLY4d04PFbIciAOx": {
+    "name": "Omnissian Axe",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "qoy9JrozfYlJ6JWf": {
+    "name": "Tempus Hammer",
+    "stage": "nearUnique",
+    "access": "gm",
+    "tags": []
+   },
+   "qw3mV1Dkp50OeeOH": {
+    "name": "Photon Flash Grenade",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "rcgdOGwes6HcFnJc": {
+    "name": "Grav Pistol",
+    "stage": "nearUnique",
+    "access": "regular",
+    "tags": []
+   },
+   "uk6UqhjUV8tS0Iig": {
+    "name": "Abyssal Charge",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "v2kghd6TBo1h8C4K": {
+    "name": "Digi-Weapon",
+    "stage": "nearUnique",
+    "access": "gm",
+    "tags": [
+     "forbiddenTechnology"
+    ],
+    "hint": "Verbotene Technologie"
+   },
+   "vVww6uyMtpVCa6Xr": {
+    "name": "Shock Maul",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "vxLFzveBAlwUtpLy": {
+    "name": "Haywire Grenade",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "w80TESCkDuIbFApH": {
+    "name": "Chainblade",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "wMICzjamKsXPliDY": {
+    "name": "Sentinel Plasma Rifle",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "wqAJvVPjs5h9SnuC": {
+    "name": "Spore Bomb",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "wwm81SH4pdTlxRV5": {
+    "name": "Grenade Launcher",
+    "stage": "average",
+    "access": "regular",
+    "tags": []
+   },
+   "xMQ7SkAWFG3w7XHS": {
+    "name": "Deliverance Light Crossbow",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   },
+   "xSiN7X9EBJKespBc": {
+    "name": "Snapper Repeating Rifle",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "xW6DpdTLkrD0w7AN": {
+    "name": "Psyk-Out Grenade",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": []
+   },
+   "xbEfNMd7gDXk6b7U": {
+    "name": "Power Maul (High)",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "zcOBzjwlBV4vQWXX": {
+    "name": "Thunder Hammer",
+    "stage": "veryRare",
+    "access": "regular",
+    "tags": []
+   },
+   "zspZb7TrlTjHmowd": {
+    "name": "Flamer",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": []
+   },
+   "zwXynQPqHBuFU31f": {
+    "name": "Missile Launcher",
+    "stage": "rare",
+    "access": "regular",
+    "tags": []
+   }
+  }
+ }
+}

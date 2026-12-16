@@ -1,7 +1,7 @@
 /**
  * Manufactorum: selling with a buyer search (pure). Core book p. 120-121 as set down in docs/manufactorum.md:
  * the buyer is searched like goods are (chance of the item's effective tier at this market); after a FAILED search the seller may push:
- * the price halves again and the buyer is one tier easier (the ladder goes through exotic). A found buyer makes the offer; the offer is kept in a
+ * the price halves again and the buyer is two stages easier (variant B). A found buyer makes the offer; the offer is kept in a
  * sale record until the seller accepts, cancels, or the visit is left. Money and items are booked by the executor only (actions/trade-flow.mjs).
  * Record: { id, actorId, itemId, key, name, qty, listPrice, craftsmanship, tier, pushes, status: 'failed'|'found', chance, roll, unit, regular, visitId, attemptedAt, by }
  */
@@ -21,11 +21,13 @@ export function buyerChance({ evaluation, profile, pushes = 0 }) {
     return chanceFor(profile, tier);
 }
 
-/** May a sale be started (checks that do not need a roll)? reason: price | tier | blocked | equipped | stock | qty */
+/** May a sale be started (checks that do not need a roll)? reason: price | tier | notTradable | blocked | access | equipped | stock | qty */
 export function checkSale({ item, evaluation, qty }) {
     if (!validPrice(Number(item.listPrice))) return { ok: false, reason: 'price' };
     if (!evaluation || evaluation.ok === false) return { ok: false, reason: 'tier' };
+    if (evaluation.notTradable) return { ok: false, reason: 'notTradable' };
     if (evaluation.blocked) return { ok: false, reason: 'blocked' };
+    if (evaluation.gmAccess) return { ok: false, reason: 'access' };
     if (item.equipped) return { ok: false, reason: 'equipped' };
     if (!Number.isInteger(qty) || qty < 1) return { ok: false, reason: 'qty' };
     if (qty > Number(item.owned)) return { ok: false, reason: 'stock' };

@@ -13,7 +13,8 @@ import { MODES, specialisationModifiers } from './modifiers.mjs';
 import { validFactor } from './pricing.mjs';
 import { DEALER_LEVELS } from './haggle.mjs';
 
-export const STATE_VERSION = 1;
+/** 2 = the eleven-stage scale (modifiers in single stages, see migration.mjs); a state of version 1 is read correctly and rewritten by the explicit migration */
+export const STATE_VERSION = 2;
 
 /** Fields that only a GM may read */
 export const PRIVATE_FIELDS = Object.freeze(['gmNotes', 'modifiers', 'blockedCategories', 'blockedItems', 'releasedItems', 'authorizations']);
@@ -40,6 +41,7 @@ export function newLocation(id, data = {}) {
         sellFactor: 100,
         haggleEnabled: false,
         dealerLevel: null, // 'novice' | ... | 'master', or null
+        stockBase: null, // base quantity of the stock for the profiles that the GM sets (hive, forge); null = not set
         publicText: '',
         origin: 'auto',
         // private
@@ -101,6 +103,7 @@ export function validateLocation(location, byId = () => null) {
     if (mp !== null && mp !== undefined && mp !== '' && !isProfile(mp)) add('marketProfile', 'invalid');
     for (const field of ['buyFactor', 'sellFactor']) if (!validFactor(location?.[field])) add(field, 'factor');
     if (location?.dealerLevel && !(location.dealerLevel in DEALER_LEVELS)) add('dealerLevel', 'invalid');
+    if (location?.stockBase !== null && location?.stockBase !== undefined && !(Number.isInteger(location.stockBase) && location.stockBase >= 1 && location.stockBase <= 999)) add('stockBase', 'invalid');
     const kind = locationKind(location?.kind);
     if (kind?.needsReference) {
         if (!location.referenceId) add('referenceId', 'required');
@@ -185,7 +188,7 @@ export const startVisit = (state, newVisitId) => ({ ...state, visit: { worldId: 
 
 /* ---------------------------------------------------------- sample templates (order, chapter 22) ---------------------------------------------------------- */
 
-const tagMod = (key, steps, id) => ({ id: `tpl:${id}`, source: 'location', scope: { level: 'tag', key }, mode: 'steps', steps });
+const tagMod = (key, steps, id) => ({ id: `tpl:${id}`, source: 'location', scope: { level: 'tag', key }, mode: 'steps', steps, unit: 'stage' });
 
 /** Importable samples. They are never created or activated by themselves. */
 export const SAMPLE_TEMPLATES = Object.freeze({
@@ -200,7 +203,7 @@ export const SAMPLE_TEMPLATES = Object.freeze({
         buyFactor: 100,
         sellFactor: 100,
         origin: 'CUSTOM',
-        modifiers: [tagMod('tools', -1, 'tools'), tagMod('industrialEquipment', -1, 'industrial'), tagMod('respiratoryProtection', -1, 'respiratory'), tagMod('luxury', 1, 'luxury')],
+        modifiers: [tagMod('tools', -2, 'tools'), tagMod('industrialEquipment', -2, 'industrial'), tagMod('respiratoryProtection', -2, 'respiratory'), tagMod('luxury', 2, 'luxury')],
     },
     gloria: {
         worldName: 'Gloria Imperialis',
@@ -213,7 +216,7 @@ export const SAMPLE_TEMPLATES = Object.freeze({
         sellFactor: 100,
         publicText: 'Haus Valcarius',
         origin: 'CUSTOM',
-        modifiers: [tagMod('medicine', -1, 'medicine'), { id: 'tpl:house', source: 'location', scope: { level: 'tag', key: 'houseEquipment' }, mode: 'authorization' }],
+        modifiers: [tagMod('medicine', -2, 'medicine'), { id: 'tpl:house', source: 'location', scope: { level: 'tag', key: 'houseEquipment' }, mode: 'authorization' }],
     },
     codex: {
         worldName: 'Codex Ferreus',

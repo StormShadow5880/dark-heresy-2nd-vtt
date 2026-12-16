@@ -19,18 +19,23 @@ import { canBuyStatus } from '../rules/market/availability.mjs';
 import { SALES, requestSale, storedSales } from './sale-service.mjs';
 import { TRADABLE_TYPES } from '../rules/market/catalog.mjs';
 import { pushAllowed } from '../rules/market/sale.mjs';
+import { sellOffer } from '../rules/market/pricing.mjs';
 import { quantityOf } from '../rules/item-transfer.mjs';
 import { blockItem, releaseItem, revokeRelease, unblockItem } from './location-store.mjs';
 import { authorizationsOf } from './availability-service.mjs';
-import { normalizeReleases } from '../rules/market/release.mjs';
+import { findRelease, normalizeReleases } from '../rules/market/release.mjs';
+import { REQUESTS, approveAcquisition, declineAcquisition, requestAcquisition, storedRequests } from './acquisition-service.mjs';
+import { acquiredFor, pendingCount, visibleRequests } from '../rules/market/acquisition.mjs';
 import { HISTORY, requestUndo, storedHistory } from './history-service.mjs';
 import { visibleTo } from '../rules/market/history.mjs';
 import { typeLabel, profileLabel } from './location-window.mjs';
+import { STAGES, STAGE_COLOURS, normalizeStage } from '../rules/market/stages.mjs';
 
 const { ApplicationV2 } = foundry.applications.api;
 const T = (k, d) => tr(`DH2.Market.${k}`, d);
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ''));
-const TIERS = ['widespread', 'scarce', 'rare', 'exotic'];
+const TIERS = STAGES;
+const colourOf = (tier) => STAGE_COLOURS[tier] ?? '#AAA69E';
 const STATUS_TEXT = (s) => T(`RowStatus.${s}`);
 const num = (n) => new Intl.NumberFormat(game.i18n?.lang || 'en').format(n);
 
@@ -54,6 +59,8 @@ const CSS = `<style>
 .dh-mf .desc{font-size:.9em;color:#E5E1D8;max-height:210px;overflow:auto;border-top:1px solid #625F59;margin-top:6px;padding-top:6px}
 .dh-mf button.gold{border-color:#C4A962;color:#C4A962}.dh-mf button:disabled{opacity:.5;cursor:not-allowed}
 .dh-mf .pager{display:flex;gap:8px;justify-content:center;margin-top:6px}
+.dh-mf .rar{font-size:.85em;white-space:nowrap}
+.dh-mf .calc{width:100%;border-collapse:collapse;font-size:.9em}.dh-mf .calc td{border-bottom:1px solid #625F59;padding:2px 4px}.dh-mf .calc td:last-child{text-align:right}
 .dh-mf h3{color:#C4A962;margin:0 0 6px;border:0;font-size:1.1em;line-height:1.2}
 </style>`;
 
@@ -101,9 +108,11 @@ export class ManufactoriumWindow extends ApplicationV2 {
         this.#all = all;
         const fac = facets(all);
         const stored = storedAvailability();
+        const requests = storedRequests();
         const ctx = (e) => ({
-            trade, stored, areaId: marketAreaOf(loc), visitId: state.visit.visitId, now: game.time.worldTime, routesOpen: loc?.routesOpen !== false, buyFactor: loc?.buyFactor ?? 100, hidden: !gm,
-            modifier: gm && loc ? resolveModifier(loc.modifiers, { uuid: e.key, category: e.category, subcategory: e.subcategory, tags: e.tags }, { id: actor?.id, authorizations: loc.authorizations ?? [] }).modifier : null,
+            accessGranted: gm && loc && e.access === 'gm' && !!findRelease(loc, { uuid: e.key }, actor?.id), rollRequired: gm && loc && e.access === 'gm' && !!findRelease(loc, { uuid: e.key }, actor?.id),
+            trade, stored, released: acquiredFor(requests, actor?.id, e.key, state.visit.visitId), areaId: marketAreaOf(loc), visitId: state.visit.visitId, now: game.time.worldTime, routesOpen: loc?.routesOpen !== false, buyFactor: loc?.buyFactor ?? 100, hidden: !gm,
+            modifier: gm && loc ? resolveModifier(loc.modifiers, { uuid: e.key, category: e.category, subcategory: e.subcategory, tags: e.tags, access: e.access }, { id: actor?.id, authorizations: loc.authorizations ?? [] }).modifier : null,
         });
         // goods with price and data; "only available" asks the market status (found / always), not the data
         const { availableOnly, ...dataFilter } = this.#filter;
@@ -123,20 +132,20 @@ export class ManufactoriumWindow extends ApplicationV2 {
         const header = `<header><div><b>${esc(loc ? [loc.worldName, loc.name !== loc.worldName ? loc.name : ''].filter(Boolean).join(', ') : T('None'))}</b> <small>${esc(loc ? typeLabel(loc.worldType) : '')}</small></div>
             <div>${trade.ok ? `<span class="chip good">${esc(T('TradeOn'))}${gm ? ` · ${esc(profileLabel(trade.profile))}` : ''}</span>` : `<span class="chip bad">${esc(T(`Reason.${trade.reason}`))}</span>`}</div>
             <div><label>${esc(T('Character'))}</label> <select data-actor>${this.#actors().map((a) => `<option value="${a.id}" ${a.id === actor?.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
-            <div class="nav"><button data-mode="buy" class="${this.#mode === 'buy' ? 'gold' : ''}">${esc(T('ModeBuy'))}</button><button data-mode="sell" class="${this.#mode === 'sell' ? 'gold' : ''}">${esc(T('ModeSell'))}</button><button data-mode="history" class="${this.#mode === 'history' ? 'gold' : ''}">${esc(T('ModeHistory'))}</button><button data-cart class="${nCart ? 'gold' : ''}" title="${esc(T('Cart'))}"><i class="fa-solid fa-cart-shopping"></i> ${nCart}</button>${gm ? `<button data-roll title="${esc(T('RollMarketTip'))}">${esc(T('RollMarket'))}</button><button data-auth title="${esc(T('AuthorizationsTip'))}">${esc(T('Authorizations'))}</button>` : ''}</div></header>`;
+            <div class="nav"><button data-mode="buy" class="${this.#mode === 'buy' ? 'gold' : ''}">${esc(T('ModeBuy'))}</button><button data-mode="sell" class="${this.#mode === 'sell' ? 'gold' : ''}">${esc(T('ModeSell'))}</button><button data-mode="history" class="${this.#mode === 'history' ? 'gold' : ''}">${esc(T('ModeHistory'))}</button><button data-mode="requests" class="${this.#mode === 'requests' ? 'gold' : ''}">${esc(T('ModeRequests'))}${gm && pendingCount(storedRequests()) ? ` (${pendingCount(storedRequests())})` : ''}</button><button data-cart class="${nCart ? 'gold' : ''}" title="${esc(T('Cart'))}"><i class="fa-solid fa-cart-shopping"></i> ${nCart}</button>${gm ? `<button data-roll title="${esc(T('RollMarketTip'))}">${esc(T('RollMarket'))}</button><button data-auth title="${esc(T('AuthorizationsTip'))}">${esc(T('Authorizations'))}</button>` : ''}</div></header>`;
 
         const filters = `<aside>
             <h3>${esc(T('Filter'))}</h3>
             <label>${esc(T('Search'))}</label><input data-f="text" value="${esc(this.#filter.text)}">
             <label>${esc(T('CategoryLabel'))}</label><select data-f="category"><option value="">${esc(T('All'))}</option>${fac.categories.map((c) => `<option value="${c}" ${c === this.#filter.category ? 'selected' : ''}>${esc(T(`Category.${c}`))}</option>`).join('')}</select>
             <label>${esc(T('TagLabel'))}</label><select data-f="tag"><option value="">${esc(T('All'))}</option>${fac.tags.map((c) => `<option value="${c}" ${c === this.#filter.tag ? 'selected' : ''}>${esc(T(`Tag.${c}`))}</option>`).join('')}</select>
-            ${gm ? `<label>${esc(T('TierLabel'))}</label><select data-f="tier"><option value="">${esc(T('All'))}</option>${TIERS.map((c) => `<option value="${c}" ${c === this.#filter.tier ? 'selected' : ''}>${esc(T(`Tier.${c}`))}</option>`).join('')}</select>` : ''}
+            <label>${esc(T('TierLabel'))}</label><select data-f="tier"><option value="">${esc(T('All'))}</option>${TIERS.map((c) => `<option value="${c}" ${c === this.#filter.tier ? 'selected' : ''}>${esc(T(`Tier.${c}`))}</option>`).join('')}</select>
             <label>${esc(T('MaxPrice'))}</label><input type="number" min="0" data-f="maxPrice" value="${this.#filter.maxPrice ?? ''}">
-            <label>${esc(T('SortLabel'))}</label><select data-sort>${['name', 'price', 'priceDesc'].map((s) => `<option value="${s}" ${s === this.#sort ? 'selected' : ''}>${esc(T(`Sort.${s}`))}</option>`).join('')}</select>
+            <label>${esc(T('SortLabel'))}</label><select data-sort>${['name', 'price', 'priceDesc', 'tier'].map((s) => `<option value="${s}" ${s === this.#sort ? 'selected' : ''}>${esc(T(`Sort.${s}`))}</option>`).join('')}</select>
             <label><input type="checkbox" data-f="availableOnly" style="width:auto" ${this.#filter.availableOnly ? 'checked' : ''}> ${esc(T('BuyableOnly'))}</label></aside>`;
 
         const list = `<main>${rows.length ? rows.map(({ e, v }) => `<div class="item ${e.key === this.#sel ? 'is-sel' : ''}" data-item="${esc(e.key)}" style="grid-template-columns:40px 1fr auto;align-items:center">
-              ${thumb(e.img)}<span>${esc(e.name)} <small>${esc(e.craftsmanship !== 'Common' ? e.craftsmanship : '')}</small><br><small>${esc(e.tags.slice(0, 3).map((t) => T(`Tag.${t}`)).join(' · '))}</small></span>
+              ${thumb(e.img)}<span>${esc(e.name)} <small>${esc(e.craftsmanship !== 'Common' ? e.craftsmanship : '')}</small><br><small>${esc([e.subcategory, e.weight ? `${e.weight} kg` : ''].filter(Boolean).join(' · '))}</small><br><span class="rar" style="color:${colourOf(v.tier)}" title="${esc(calcTip(v, gm))}">${esc(rarityLabel(v.tier))}</span>${e.access === 'gm' ? ` <span class="chip" title="${esc(T('AccessGmTip'))}">${esc(T('AccessGm'))}</span>` : ''}${gm && v.chance != null ? ` <small>${v.chance}%</small>` : ''}</span>
               <span style="text-align:right">${v.price != null ? `${num(v.price)} ${esc(T('Solar'))}` : '–'}<br><span class="chip ${chipClass(v.status)}">${esc(STATUS_TEXT(v.status))}</span></span></div>`).join('') : `<small>${esc(T('NoResults'))}</small>`}
             <div class="pager"><button data-page="-1" ${found.page <= 1 ? 'disabled' : ''}>‹</button><span>${found.page} / ${found.pages} <small>(${found.total})</small></span><button data-page="1" ${found.page >= found.pages ? 'disabled' : ''}>›</button></div></main>`;
 
@@ -148,13 +157,19 @@ export class ManufactoriumWindow extends ApplicationV2 {
             detail = `<section><div style="display:flex;gap:8px;align-items:center">${e.img ? `<img class="thumb" style="width:56px;height:56px" src="${esc(e.img)}" alt="">` : ''}<h3 style="margin:0">${esc(e.name)}</h3></div>
               <p>${esc(T(`Category.${e.category}`))}${e.subcategory ? ` · ${esc(e.subcategory)}` : ''}</p>
               <p>${esc(T('ListPrice'))}: ${num(e.price)} ${esc(T('Solar'))}<br>${esc(T('PriceHere'))}: <b>${v.price != null ? num(v.price) : '–'}</b> ${esc(T('Solar'))}</p>
-              <p>${esc(T('Craftsmanship'))}: ${esc(e.craftsmanship)}<br>${esc(T('Availability'))}: ${esc(e.availability || '–')}${gm && v.chance != null ? `<br>${esc(T('Chance'))}: ${v.chance}% (${esc(T(`Tier.${v.tier}`))})` : ''}</p>
+              ${calcTable(e, v, gm, trade)}
               <p><span class="chip ${chipClass(v.status)}">${esc(STATUS_TEXT(v.status))}</span>${v.retry && !v.retry.allowed && v.retry.remaining ? ` <small>${esc(T('RetryIn', remaining(v.retry.remaining)))}</small>` : ''}</p>
               ${e.tags.length ? `<p><small>${esc(e.tags.map((t) => T(`Tag.${t}`)).join(' · '))}</small></p>` : ''}
-              <div><button class="gold" data-check ${canCheck ? '' : 'disabled'}>${esc(T('CheckAvailability'))}</button></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="gold" data-check ${canCheck ? '' : 'disabled'}>${esc(T('CheckAvailability'))}</button>${trade.ok && ['outOfStock', 'retryPossible'].includes(v.status) ? `<button data-acq title="${esc(T('RequestAcquisitionTip'))}">${esc(T('RequestAcquisition'))}</button>` : ''}</div>
               <div style="display:flex;gap:6px;margin-top:6px"><input type="number" min="1" value="1" data-qty style="width:60px" aria-label="${esc(T('Quantity'))}"><button data-add ${trade.ok && loc?.buyEnabled !== false && (canBuyStatus(v.status) || (!gm && v.status === 'unchecked')) ? '' : 'disabled'}>${esc(T('AddToCart'))}</button></div>${description ? `<div class="desc">${description}</div>` : ''}${gm && loc ? gmTools(e, loc, actor) : ''}</section>`;
         }
         const footer = `<footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer>`;
+        if (this.#mode === 'requests') {
+            const mine = this.#actors().map((a) => a.id);
+            const rows = visibleRequests(storedRequests(), { isGM: gm, actorIds: mine });
+            const body = rows.length ? rows.map((r) => `<div class="item" style="grid-template-columns:1fr auto;align-items:center"><span><b>${esc(r.name)}</b> · ${esc(r.actorName)}<br><small>${esc(T(`AcqStatus.${r.status}`))}${r.roll != null ? ` · ${esc(T('AcqRoll', { roll: r.roll, target: r.target, degrees: r.status === 'success' ? r.dos : r.dof }))}` : ''}</small></span><span style="display:flex;gap:4px;align-items:center">${gm && r.status === 'pending' ? `<input type="number" step="10" min="-100" max="100" value="0" data-acqmod="${esc(r.id)}" style="width:62px" title="${esc(T('Modifier'))}"><button class="gold" data-approve="${esc(r.id)}">${esc(T('Approve'))}</button><button data-declinereq="${esc(r.id)}">${esc(T('Decline'))}</button>` : `<span class="chip ${r.status === 'success' ? 'good' : r.status === 'pending' ? '' : 'bad'}">${esc(T(`AcqStatus.${r.status}`))}</span>`}</span></div>`).join('') : `<small>${esc(T('NoRequests'))}</small>`;
+            return `${CSS}<div class="dh-mf">${header}<div class="cols" style="grid-template-columns:19% 81%"><aside><h3>${esc(T('ModeRequests'))}</h3><small>${esc(T('RequestsHint'))}</small></aside><main>${body}</main></div><footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
+        }
         if (this.#mode === 'history') {
             const mine = this.#actors().map((a) => a.id);
             const rows = visibleTo(storedHistory(), { isGM: gm, actorIds: mine });
@@ -224,13 +239,20 @@ export class ManufactoriumWindow extends ApplicationV2 {
         q('[data-roll]').forEach((el) => el.addEventListener('click', () => requestPreroll()));
         q('[data-mode]').forEach((el) => el.addEventListener('click', () => { this.#mode = el.dataset.mode; this.render(); }));
         q('[data-sellitem]').forEach((el) => el.addEventListener('click', () => { this.#sellSel = el.dataset.sellitem; this.render(); }));
-        q('[data-sale]').forEach((el) => el.addEventListener('click', () => {
+        q('[data-sale]').forEach((el) => el.addEventListener('click', async () => {
             const actor = this.#actor();
             const itemId = this.#sellSel;
             if (!actor || !itemId) return;
             el.disabled = true;
             const rec = Object.values(storedSales().records).find((r) => r.actorId === actor.id && r.itemId === itemId);
             const what = el.dataset.sale;
+            if (what === 'push' && rec) {
+                // every further halving needs an explicit confirmation: it costs half the price again
+                const next = sellOffer({ listPrice: rec.listPrice, craftsmanship: rec.craftsmanship, factorPercent: this.#model?.loc?.sellFactor ?? 100, pushes: rec.pushes + 1, itemTier: rec.tier });
+                const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: T('Push') }, content: `<p>${esc(T('PushConfirm', { price: num(next.unit * rec.qty), stage: rarityLabel(next.buyerTier) }))}</p>`, rejectClose: false });
+                if (!ok) return (el.disabled = false);
+                return requestSale('sale-push', actor, { saleId: rec.id, expectPushes: Number(el.dataset.pushes) });
+            }
             if (what === 'search') return requestSale('sale-search', actor, { itemId, qty: Math.trunc(Number(content.querySelector('[data-sellqty]')?.value)) });
             if (!rec) return;
             requestSale(`sale-${what}`, actor, { saleId: rec.id, expectPushes: Number(el.dataset.pushes) });
@@ -247,6 +269,13 @@ export class ManufactoriumWindow extends ApplicationV2 {
             const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: T('Undo') }, content: `<p>${esc(T('UndoConfirm'))}</p>` });
             if (ok) requestUndo(el.dataset.undo);
         }));
+        q('[data-acq]').forEach((el) => el.addEventListener('click', () => { el.disabled = true; requestAcquisition({ actor: this.#actor(), uuid: this.#sel }); }));
+        q('[data-approve]').forEach((el) => el.addEventListener('click', () => {
+            const mod = Math.trunc(Number(content.querySelector(`[data-acqmod="${el.dataset.approve}"]`)?.value)) || 0;
+            el.disabled = true;
+            approveAcquisition(el.dataset.approve, mod);
+        }));
+        q('[data-declinereq]').forEach((el) => el.addEventListener('click', () => { el.disabled = true; declineAcquisition(el.dataset.declinereq); }));
         q('[data-check]').forEach((el) => el.addEventListener('click', () => { el.disabled = true; requestCheck({ item: { uuid: this.#sel }, actor: this.#actor() }); }));
     }
 
@@ -349,7 +378,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
         };
         onMarketChanged(again);
         Hooks.on('updateActor', (a) => a.id === this.#actorId && again());
-        Hooks.on('updateSetting', (s) => [`${SYSTEM_ID}.${AVAILABILITY}`, `${SYSTEM_ID}.${SALES}`, `${SYSTEM_ID}.${HISTORY}`].includes(s.key) && again());
+        Hooks.on('updateSetting', (s) => [`${SYSTEM_ID}.${AVAILABILITY}`, `${SYSTEM_ID}.${SALES}`, `${SYSTEM_ID}.${HISTORY}`, `${SYSTEM_ID}.${REQUESTS}`].includes(s.key) && again());
         for (const h of ['updateItem', 'createItem', 'deleteItem']) Hooks.on(h, (i) => i.parent?.id === this.#actorId && again());
     }
 }
@@ -368,6 +397,28 @@ function gmTools(e, loc, actor) {
         <button data-release="once" ${actor ? '' : 'disabled'}>${esc(T('ReleaseOnce'))}</button>
         <button data-block="${(loc.blockedItems ?? []).includes(e.key) ? 'off' : 'on'}">${esc((loc.blockedItems ?? []).includes(e.key) ? T('Unblock') : T('Block'))}</button></div></div>`;
 }
+
+const rarityLabel = (tier) => (tier ? T(`Tier.${tier}`) : '–');
+const signed = (n) => (n > 0 ? `+${n}` : String(n));
+
+/** The steps of the calculation as lines [label, value] (the GM sees the local modifier and the chance, a player only the public part) */
+function calcLines(e, v, gm, trade) {
+    const c = v.calc;
+    const lines = [[T('Calc.base'), rarityLabel(e.baseTier)]];
+    if (!c) return lines;
+    if (gm && c.fixedIndex !== null) lines.push([T('Calc.fixed'), rarityLabel(STAGES[c.fixedIndex])]);
+    lines.push([T('Calc.craft'), `${e.craftsmanship} (${signed(c.craftShift)})`]);
+    if (gm && c.steps) lines.push([T('Calc.local'), signed(c.steps)]);
+    if (c.clamped) lines.push([T('Calc.limit'), `${c.raw} → ${v.index}`]);
+    lines.push([T('Calc.effective'), rarityLabel(v.tier)]);
+    if (gm && trade?.ok) {
+        lines.push([T('Calc.profile'), profileLabel(trade.profile)]);
+        if (v.chance != null) lines.push([T('Calc.chance'), `${v.chance} %`]);
+    }
+    return lines;
+}
+const calcTip = (v, gm) => (v.calc ? `${T('Calc.title')}: ${rarityLabel(v.tier)}${gm && v.chance != null ? ` · ${v.chance} %` : ''}` : '');
+const calcTable = (e, v, gm, trade) => `<p style="margin:4px 0"><small>${esc(T('Calc.title'))}</small></p><table class="calc">${calcLines(e, v, gm, trade).map(([k, val]) => `<tr><td>${esc(k)}</td><td${k === T('Calc.effective') ? ` style="color:${colourOf(v.tier)}"` : ''}>${esc(val)}</td></tr>`).join('')}</table>${e.access === 'gm' ? `<p><span class="chip" title="${esc(T('AccessGmTip'))}">${esc(T('AccessGm'))}</span></p>` : ''}<p><small>${esc(T('Availability'))} (DH2): ${esc(e.availability ? rarityLabel(normalizeStage(e.availability)) : '–')}</small></p>`;
 
 const thumb = (img) => (img ? `<img class="thumb" src="${esc(img)}" alt="" loading="lazy">` : '<span class="thumb"></span>');
 

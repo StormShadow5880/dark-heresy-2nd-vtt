@@ -1,0 +1,4296 @@
+{
+  "note": "Phase 1 simulations. Not active in the system.",
+  "variants": {
+    "A": "1 Stufe je Halbierung",
+    "B": "2 Stufen",
+    "C": "3 Stufen"
+  },
+  "deviation": {
+    "A": {
+      "meanAbsDiffPush1": 16.5,
+      "meanAbsDiffPush2": 31.8,
+      "meanTotalFound": 73.8,
+      "meanExpectedFactor": 0.348
+    },
+    "B": {
+      "meanAbsDiffPush1": 9.2,
+      "meanAbsDiffPush2": 9.2,
+      "meanTotalFound": 97.2,
+      "meanExpectedFactor": 0.445
+    },
+    "C": {
+      "meanAbsDiffPush1": 19.2,
+      "meanAbsDiffPush2": 15.3,
+      "meanTotalFound": 100,
+      "meanExpectedFactor": 0.501
+    },
+    "OLD": {
+      "meanTotalFound": 100,
+      "meanExpectedFactor": 0.452
+    }
+  },
+  "sale": [
+    {
+      "profile": "primitive",
+      "stage": "Ubiquitous",
+      "index": 0,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "primitive",
+      "stage": "Abundant",
+      "index": 1,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 90,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.95,
+        "found": [
+          0.9,
+          0.09999999999999998,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 90,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.95,
+        "found": [
+          0.9,
+          0.09999999999999998,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 90,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.95,
+        "found": [
+          0.9,
+          0.09999999999999998,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "primitive",
+      "stage": "Plentiful",
+      "index": 2,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 75,
+        "push1": 90,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.86875,
+        "found": [
+          0.75,
+          0.225,
+          0.024999999999999994,
+          0
+        ]
+      },
+      "B": {
+        "push0": 75,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.875,
+        "found": [
+          0.75,
+          0.25,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 75,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.875,
+        "found": [
+          0.75,
+          0.25,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "primitive",
+      "stage": "Common",
+      "index": 3,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 60,
+        "push1": 75,
+        "push2": 90,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.7737499999999999,
+        "found": [
+          0.6,
+          0.30000000000000004,
+          0.09000000000000001,
+          0.009999999999999998
+        ]
+      },
+      "B": {
+        "push0": 60,
+        "push1": 90,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.79,
+        "found": [
+          0.6,
+          0.36000000000000004,
+          0.039999999999999994,
+          0
+        ]
+      },
+      "C": {
+        "push0": 60,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.8,
+        "found": [
+          0.6,
+          0.4,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "primitive",
+      "stage": "Average",
+      "index": 4,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 40,
+        "push1": 60,
+        "push2": 75,
+        "push3": 90,
+        "pFoundTotal": 0.994,
+        "expectedFactor": 0.6317500000000001,
+        "found": [
+          0.4,
+          0.36,
+          0.18,
+          0.054
+        ]
+      },
+      "B": {
+        "push0": 40,
+        "push1": 75,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.6625,
+        "found": [
+          0.4,
+          0.44999999999999996,
+          0.15,
+          0
+        ]
+      },
+      "C": {
+        "push0": 40,
+        "push1": 90,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.685,
+        "found": [
+          0.4,
+          0.54,
+          0.059999999999999984,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "primitive",
+      "stage": "Scarce",
+      "index": 5,
+      "OLD": {
+        "push0": 15,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.575,
+        "found": [
+          0.15,
+          0.85,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 15,
+        "push1": 40,
+        "push2": 60,
+        "push3": 75,
+        "pFoundTotal": 0.949,
+        "expectedFactor": 0.415625,
+        "found": [
+          0.15,
+          0.34,
+          0.306,
+          0.15300000000000002
+        ]
+      },
+      "B": {
+        "push0": 15,
+        "push1": 60,
+        "push2": 90,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.48575,
+        "found": [
+          0.15,
+          0.51,
+          0.30600000000000005,
+          0.033999999999999996
+        ]
+      },
+      "C": {
+        "push0": 15,
+        "push1": 75,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.521875,
+        "found": [
+          0.15,
+          0.6375,
+          0.2125,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "primitive",
+      "stage": "Rare",
+      "index": 6,
+      "OLD": {
+        "push0": 0,
+        "push1": 15,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.2875,
+        "found": [
+          0,
+          0.15,
+          0.85,
+          0
+        ]
+      },
+      "A": {
+        "push0": 0,
+        "push1": 15,
+        "push2": 40,
+        "push3": 60,
+        "pFoundTotal": 0.796,
+        "expectedFactor": 0.19825,
+        "found": [
+          0,
+          0.15,
+          0.34,
+          0.306
+        ]
+      },
+      "B": {
+        "push0": 0,
+        "push1": 40,
+        "push2": 75,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.33125,
+        "found": [
+          0,
+          0.4,
+          0.44999999999999996,
+          0.15
+        ]
+      },
+      "C": {
+        "push0": 0,
+        "push1": 60,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.4,
+        "found": [
+          0,
+          0.6,
+          0.4,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "primitive",
+      "stage": "Very Rare",
+      "index": 7,
+      "OLD": {
+        "push0": 0,
+        "push1": 15,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.2875,
+        "found": [
+          0,
+          0.15,
+          0.85,
+          0
+        ]
+      },
+      "A": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 15,
+        "push3": 40,
+        "pFoundTotal": 0.49,
+        "expectedFactor": 0.08,
+        "found": [
+          0,
+          0,
+          0.15,
+          0.34
+        ]
+      },
+      "B": {
+        "push0": 0,
+        "push1": 15,
+        "push2": 60,
+        "push3": 90,
+        "pFoundTotal": 0.966,
+        "expectedFactor": 0.24075000000000002,
+        "found": [
+          0,
+          0.15,
+          0.51,
+          0.30600000000000005
+        ]
+      },
+      "C": {
+        "push0": 0,
+        "push1": 40,
+        "push2": 90,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.3425,
+        "found": [
+          0,
+          0.4,
+          0.54,
+          0.059999999999999984
+        ]
+      }
+    },
+    {
+      "profile": "primitive",
+      "stage": "Extremely Rare",
+      "index": 8,
+      "OLD": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 15,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.14375,
+        "found": [
+          0,
+          0,
+          0.15,
+          0.85
+        ]
+      },
+      "A": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 0,
+        "push3": 15,
+        "pFoundTotal": 0.15000000000000002,
+        "expectedFactor": 0.01875,
+        "found": [
+          0,
+          0,
+          0,
+          0.15
+        ]
+      },
+      "B": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 40,
+        "push3": 75,
+        "pFoundTotal": 0.85,
+        "expectedFactor": 0.15625,
+        "found": [
+          0,
+          0,
+          0.4,
+          0.44999999999999996
+        ]
+      },
+      "C": {
+        "push0": 0,
+        "push1": 15,
+        "push2": 75,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.2609375,
+        "found": [
+          0,
+          0.15,
+          0.6375,
+          0.2125
+        ]
+      }
+    },
+    {
+      "profile": "primitive",
+      "stage": "Near Unique",
+      "index": 9,
+      "OLD": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 15,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.14375,
+        "found": [
+          0,
+          0,
+          0.15,
+          0.85
+        ]
+      },
+      "A": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 0,
+        "push3": 0,
+        "pFoundTotal": 0,
+        "expectedFactor": 0,
+        "found": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 15,
+        "push3": 60,
+        "pFoundTotal": 0.6599999999999999,
+        "expectedFactor": 0.10125,
+        "found": [
+          0,
+          0,
+          0.15,
+          0.51
+        ]
+      },
+      "C": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 60,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.2,
+        "found": [
+          0,
+          0,
+          0.6,
+          0.4
+        ]
+      }
+    },
+    {
+      "profile": "primitive",
+      "stage": "Unique",
+      "index": 10,
+      "OLD": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 15,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.14375,
+        "found": [
+          0,
+          0,
+          0.15,
+          0.85
+        ]
+      },
+      "A": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 0,
+        "push3": 0,
+        "pFoundTotal": 0,
+        "expectedFactor": 0,
+        "found": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 0,
+        "push3": 40,
+        "pFoundTotal": 0.4,
+        "expectedFactor": 0.05,
+        "found": [
+          0,
+          0,
+          0,
+          0.4
+        ]
+      },
+      "C": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 40,
+        "push3": 90,
+        "pFoundTotal": 0.9400000000000001,
+        "expectedFactor": 0.1675,
+        "found": [
+          0,
+          0,
+          0.4,
+          0.54
+        ]
+      }
+    },
+    {
+      "profile": "feudal",
+      "stage": "Ubiquitous",
+      "index": 0,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "feudal",
+      "stage": "Abundant",
+      "index": 1,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 95,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.975,
+        "found": [
+          0.95,
+          0.050000000000000044,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 95,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.975,
+        "found": [
+          0.95,
+          0.050000000000000044,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 95,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.975,
+        "found": [
+          0.95,
+          0.050000000000000044,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "feudal",
+      "stage": "Plentiful",
+      "index": 2,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 85,
+        "push1": 95,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.923125,
+        "found": [
+          0.85,
+          0.14250000000000002,
+          0.0075000000000000075,
+          0
+        ]
+      },
+      "B": {
+        "push0": 85,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.925,
+        "found": [
+          0.85,
+          0.15000000000000002,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 85,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.925,
+        "found": [
+          0.85,
+          0.15000000000000002,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "feudal",
+      "stage": "Common",
+      "index": 3,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 75,
+        "push1": 85,
+        "push2": 95,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.865390625,
+        "found": [
+          0.75,
+          0.2125,
+          0.035625000000000004,
+          0.0018750000000000019
+        ]
+      },
+      "B": {
+        "push0": 75,
+        "push1": 95,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.8718750000000001,
+        "found": [
+          0.75,
+          0.2375,
+          0.012500000000000011,
+          0
+        ]
+      },
+      "C": {
+        "push0": 75,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.875,
+        "found": [
+          0.75,
+          0.25,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "feudal",
+      "stage": "Average",
+      "index": 4,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 55,
+        "push1": 75,
+        "push2": 85,
+        "push3": 95,
+        "pFoundTotal": 0.99915625,
+        "expectedFactor": 0.74466015625,
+        "found": [
+          0.55,
+          0.33749999999999997,
+          0.09562499999999999,
+          0.01603125
+        ]
+      },
+      "B": {
+        "push0": 55,
+        "push1": 85,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.7581249999999999,
+        "found": [
+          0.55,
+          0.38249999999999995,
+          0.0675,
+          0
+        ]
+      },
+      "C": {
+        "push0": 55,
+        "push1": 95,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.769375,
+        "found": [
+          0.55,
+          0.42749999999999994,
+          0.022500000000000017,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "feudal",
+      "stage": "Scarce",
+      "index": 5,
+      "OLD": {
+        "push0": 30,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.6499999999999999,
+        "found": [
+          0.3,
+          0.7,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 30,
+        "push1": 55,
+        "push2": 75,
+        "push3": 85,
+        "pFoundTotal": 0.9881875,
+        "expectedFactor": 0.5599296874999999,
+        "found": [
+          0.3,
+          0.385,
+          0.23624999999999996,
+          0.06693749999999998
+        ]
+      },
+      "B": {
+        "push0": 30,
+        "push1": 75,
+        "push2": 95,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.60515625,
+        "found": [
+          0.3,
+          0.5249999999999999,
+          0.16624999999999998,
+          0.008750000000000008
+        ]
+      },
+      "C": {
+        "push0": 30,
+        "push1": 85,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.6237499999999999,
+        "found": [
+          0.3,
+          0.595,
+          0.10500000000000001,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "feudal",
+      "stage": "Rare",
+      "index": 6,
+      "OLD": {
+        "push0": 5,
+        "push1": 30,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.35875,
+        "found": [
+          0.05,
+          0.285,
+          0.6649999999999999,
+          0
+        ]
+      },
+      "A": {
+        "push0": 5,
+        "push1": 30,
+        "push2": 55,
+        "push3": 75,
+        "pFoundTotal": 0.9251875,
+        "expectedFactor": 0.3119921875,
+        "found": [
+          0.05,
+          0.285,
+          0.36574999999999996,
+          0.22443749999999996
+        ]
+      },
+      "B": {
+        "push0": 5,
+        "push1": 55,
+        "push2": 85,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.410109375,
+        "found": [
+          0.05,
+          0.5225,
+          0.36337499999999995,
+          0.064125
+        ]
+      },
+      "C": {
+        "push0": 5,
+        "push1": 75,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.46562499999999996,
+        "found": [
+          0.05,
+          0.7124999999999999,
+          0.2375,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "feudal",
+      "stage": "Very Rare",
+      "index": 7,
+      "OLD": {
+        "push0": 5,
+        "push1": 30,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.35875,
+        "found": [
+          0.05,
+          0.285,
+          0.6649999999999999,
+          0
+        ]
+      },
+      "A": {
+        "push0": 0,
+        "push1": 5,
+        "push2": 30,
+        "push3": 55,
+        "pFoundTotal": 0.70075,
+        "expectedFactor": 0.14196875,
+        "found": [
+          0,
+          0.05,
+          0.285,
+          0.36574999999999996
+        ]
+      },
+      "B": {
+        "push0": 0,
+        "push1": 30,
+        "push2": 75,
+        "push3": 95,
+        "pFoundTotal": 0.99125,
+        "expectedFactor": 0.30203125,
+        "found": [
+          0,
+          0.3,
+          0.5249999999999999,
+          0.16624999999999998
+        ]
+      },
+      "C": {
+        "push0": 0,
+        "push1": 55,
+        "push2": 95,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.3846875,
+        "found": [
+          0,
+          0.55,
+          0.42749999999999994,
+          0.022500000000000017
+        ]
+      }
+    },
+    {
+      "profile": "feudal",
+      "stage": "Extremely Rare",
+      "index": 8,
+      "OLD": {
+        "push0": 0,
+        "push1": 5,
+        "push2": 30,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.179375,
+        "found": [
+          0,
+          0.05,
+          0.285,
+          0.6649999999999999
+        ]
+      },
+      "A": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 5,
+        "push3": 30,
+        "pFoundTotal": 0.3350000000000001,
+        "expectedFactor": 0.048125,
+        "found": [
+          0,
+          0,
+          0.05,
+          0.285
+        ]
+      },
+      "B": {
+        "push0": 0,
+        "push1": 5,
+        "push2": 55,
+        "push3": 85,
+        "pFoundTotal": 0.935875,
+        "expectedFactor": 0.20104687499999999,
+        "found": [
+          0,
+          0.05,
+          0.5225,
+          0.36337499999999995
+        ]
+      },
+      "C": {
+        "push0": 0,
+        "push1": 30,
+        "push2": 85,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.31187499999999996,
+        "found": [
+          0,
+          0.3,
+          0.595,
+          0.10500000000000001
+        ]
+      }
+    },
+    {
+      "profile": "feudal",
+      "stage": "Near Unique",
+      "index": 9,
+      "OLD": {
+        "push0": 0,
+        "push1": 5,
+        "push2": 30,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.179375,
+        "found": [
+          0,
+          0.05,
+          0.285,
+          0.6649999999999999
+        ]
+      },
+      "A": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 0,
+        "push3": 5,
+        "pFoundTotal": 0.050000000000000044,
+        "expectedFactor": 0.00625,
+        "found": [
+          0,
+          0,
+          0,
+          0.05
+        ]
+      },
+      "B": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 30,
+        "push3": 75,
+        "pFoundTotal": 0.825,
+        "expectedFactor": 0.140625,
+        "found": [
+          0,
+          0,
+          0.3,
+          0.5249999999999999
+        ]
+      },
+      "C": {
+        "push0": 0,
+        "push1": 5,
+        "push2": 75,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.23281249999999998,
+        "found": [
+          0,
+          0.05,
+          0.7124999999999999,
+          0.2375
+        ]
+      }
+    },
+    {
+      "profile": "feudal",
+      "stage": "Unique",
+      "index": 10,
+      "OLD": {
+        "push0": 0,
+        "push1": 5,
+        "push2": 30,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.179375,
+        "found": [
+          0,
+          0.05,
+          0.285,
+          0.6649999999999999
+        ]
+      },
+      "A": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 0,
+        "push3": 0,
+        "pFoundTotal": 0,
+        "expectedFactor": 0,
+        "found": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 5,
+        "push3": 55,
+        "pFoundTotal": 0.5725,
+        "expectedFactor": 0.07781249999999999,
+        "found": [
+          0,
+          0,
+          0.05,
+          0.5225
+        ]
+      },
+      "C": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 55,
+        "push3": 95,
+        "pFoundTotal": 0.9775,
+        "expectedFactor": 0.1909375,
+        "found": [
+          0,
+          0,
+          0.55,
+          0.42749999999999994
+        ]
+      }
+    },
+    {
+      "profile": "agrarian",
+      "stage": "Ubiquitous",
+      "index": 0,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "agrarian",
+      "stage": "Abundant",
+      "index": 1,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "agrarian",
+      "stage": "Plentiful",
+      "index": 2,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 95,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.975,
+        "found": [
+          0.95,
+          0.050000000000000044,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 95,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.975,
+        "found": [
+          0.95,
+          0.050000000000000044,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 95,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.975,
+        "found": [
+          0.95,
+          0.050000000000000044,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "agrarian",
+      "stage": "Common",
+      "index": 3,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 90,
+        "push1": 95,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.94875,
+        "found": [
+          0.9,
+          0.09499999999999997,
+          0.005000000000000004,
+          0
+        ]
+      },
+      "B": {
+        "push0": 90,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.95,
+        "found": [
+          0.9,
+          0.09999999999999998,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 90,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.95,
+        "found": [
+          0.9,
+          0.09999999999999998,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "agrarian",
+      "stage": "Average",
+      "index": 4,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 75,
+        "push1": 90,
+        "push2": 95,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.86859375,
+        "found": [
+          0.75,
+          0.225,
+          0.023749999999999993,
+          0.001250000000000001
+        ]
+      },
+      "B": {
+        "push0": 75,
+        "push1": 95,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.8718750000000001,
+        "found": [
+          0.75,
+          0.2375,
+          0.012500000000000011,
+          0
+        ]
+      },
+      "C": {
+        "push0": 75,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.875,
+        "found": [
+          0.75,
+          0.25,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "agrarian",
+      "stage": "Scarce",
+      "index": 5,
+      "OLD": {
+        "push0": 45,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.7250000000000001,
+        "found": [
+          0.45,
+          0.55,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 45,
+        "push1": 75,
+        "push2": 90,
+        "push3": 95,
+        "pFoundTotal": 0.9993125,
+        "expectedFactor": 0.6888203125,
+        "found": [
+          0.45,
+          0.41250000000000003,
+          0.12375000000000001,
+          0.013062499999999998
+        ]
+      },
+      "B": {
+        "push0": 45,
+        "push1": 90,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.71125,
+        "found": [
+          0.45,
+          0.49500000000000005,
+          0.05499999999999999,
+          0
+        ]
+      },
+      "C": {
+        "push0": 45,
+        "push1": 95,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.7181249999999999,
+        "found": [
+          0.45,
+          0.5225,
+          0.027500000000000028,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "agrarian",
+      "stage": "Rare",
+      "index": 6,
+      "OLD": {
+        "push0": 15,
+        "push1": 45,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.458125,
+        "found": [
+          0.15,
+          0.3825,
+          0.4675,
+          0
+        ]
+      },
+      "A": {
+        "push0": 15,
+        "push1": 45,
+        "push2": 75,
+        "push3": 90,
+        "pFoundTotal": 0.9883125,
+        "expectedFactor": 0.4420546875,
+        "found": [
+          0.15,
+          0.3825,
+          0.350625,
+          0.1051875
+        ]
+      },
+      "B": {
+        "push0": 15,
+        "push1": 75,
+        "push2": 95,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.520546875,
+        "found": [
+          0.15,
+          0.6375,
+          0.201875,
+          0.01062500000000001
+        ]
+      },
+      "C": {
+        "push0": 15,
+        "push1": 90,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.55375,
+        "found": [
+          0.15,
+          0.765,
+          0.08499999999999998,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "agrarian",
+      "stage": "Very Rare",
+      "index": 7,
+      "OLD": {
+        "push0": 15,
+        "push1": 45,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.458125,
+        "found": [
+          0.15,
+          0.3825,
+          0.4675,
+          0
+        ]
+      },
+      "A": {
+        "push0": 5,
+        "push1": 15,
+        "push2": 45,
+        "push3": 75,
+        "pFoundTotal": 0.88896875,
+        "expectedFactor": 0.25373046875,
+        "found": [
+          0.05,
+          0.1425,
+          0.363375,
+          0.33309375
+        ]
+      },
+      "B": {
+        "push0": 5,
+        "push1": 45,
+        "push2": 90,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.38784375,
+        "found": [
+          0.05,
+          0.4275,
+          0.47025,
+          0.052249999999999984
+        ]
+      },
+      "C": {
+        "push0": 5,
+        "push1": 75,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.46562499999999996,
+        "found": [
+          0.05,
+          0.7124999999999999,
+          0.2375,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "agrarian",
+      "stage": "Extremely Rare",
+      "index": 8,
+      "OLD": {
+        "push0": 0,
+        "push1": 15,
+        "push2": 45,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.2290625,
+        "found": [
+          0,
+          0.15,
+          0.3825,
+          0.4675
+        ]
+      },
+      "A": {
+        "push0": 0,
+        "push1": 5,
+        "push2": 15,
+        "push3": 45,
+        "pFoundTotal": 0.5558749999999999,
+        "expectedFactor": 0.106046875,
+        "found": [
+          0,
+          0.05,
+          0.1425,
+          0.363375
+        ]
+      },
+      "B": {
+        "push0": 0,
+        "push1": 15,
+        "push2": 75,
+        "push3": 95,
+        "pFoundTotal": 0.989375,
+        "expectedFactor": 0.259609375,
+        "found": [
+          0,
+          0.15,
+          0.6375,
+          0.201875
+        ]
+      },
+      "C": {
+        "push0": 0,
+        "push1": 45,
+        "push2": 95,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.35906249999999995,
+        "found": [
+          0,
+          0.45,
+          0.5225,
+          0.027500000000000028
+        ]
+      }
+    },
+    {
+      "profile": "agrarian",
+      "stage": "Near Unique",
+      "index": 9,
+      "OLD": {
+        "push0": 0,
+        "push1": 15,
+        "push2": 45,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.2290625,
+        "found": [
+          0,
+          0.15,
+          0.3825,
+          0.4675
+        ]
+      },
+      "A": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 5,
+        "push3": 15,
+        "pFoundTotal": 0.1925,
+        "expectedFactor": 0.0303125,
+        "found": [
+          0,
+          0,
+          0.05,
+          0.1425
+        ]
+      },
+      "B": {
+        "push0": 0,
+        "push1": 5,
+        "push2": 45,
+        "push3": 90,
+        "pFoundTotal": 0.94775,
+        "expectedFactor": 0.19065625,
+        "found": [
+          0,
+          0.05,
+          0.4275,
+          0.47025
+        ]
+      },
+      "C": {
+        "push0": 0,
+        "push1": 15,
+        "push2": 90,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.276875,
+        "found": [
+          0,
+          0.15,
+          0.765,
+          0.08499999999999998
+        ]
+      }
+    },
+    {
+      "profile": "agrarian",
+      "stage": "Unique",
+      "index": 10,
+      "OLD": {
+        "push0": 0,
+        "push1": 15,
+        "push2": 45,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.2290625,
+        "found": [
+          0,
+          0.15,
+          0.3825,
+          0.4675
+        ]
+      },
+      "A": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 0,
+        "push3": 5,
+        "pFoundTotal": 0.050000000000000044,
+        "expectedFactor": 0.00625,
+        "found": [
+          0,
+          0,
+          0,
+          0.05
+        ]
+      },
+      "B": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 15,
+        "push3": 75,
+        "pFoundTotal": 0.7875,
+        "expectedFactor": 0.1171875,
+        "found": [
+          0,
+          0,
+          0.15,
+          0.6375
+        ]
+      },
+      "C": {
+        "push0": 0,
+        "push1": 5,
+        "push2": 75,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.23281249999999998,
+        "found": [
+          0,
+          0.05,
+          0.7124999999999999,
+          0.2375
+        ]
+      }
+    },
+    {
+      "profile": "shrine",
+      "stage": "Ubiquitous",
+      "index": 0,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "shrine",
+      "stage": "Abundant",
+      "index": 1,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "shrine",
+      "stage": "Plentiful",
+      "index": 2,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "shrine",
+      "stage": "Common",
+      "index": 3,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 95,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.975,
+        "found": [
+          0.95,
+          0.050000000000000044,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 95,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.975,
+        "found": [
+          0.95,
+          0.050000000000000044,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 95,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.975,
+        "found": [
+          0.95,
+          0.050000000000000044,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "shrine",
+      "stage": "Average",
+      "index": 4,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 85,
+        "push1": 95,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.923125,
+        "found": [
+          0.85,
+          0.14250000000000002,
+          0.0075000000000000075,
+          0
+        ]
+      },
+      "B": {
+        "push0": 85,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.925,
+        "found": [
+          0.85,
+          0.15000000000000002,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 85,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.925,
+        "found": [
+          0.85,
+          0.15000000000000002,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "shrine",
+      "stage": "Scarce",
+      "index": 5,
+      "OLD": {
+        "push0": 60,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.8,
+        "found": [
+          0.6,
+          0.4,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 60,
+        "push1": 85,
+        "push2": 95,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.784625,
+        "found": [
+          0.6,
+          0.34,
+          0.05700000000000001,
+          0.003000000000000003
+        ]
+      },
+      "B": {
+        "push0": 60,
+        "push1": 95,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.795,
+        "found": [
+          0.6,
+          0.38,
+          0.020000000000000018,
+          0
+        ]
+      },
+      "C": {
+        "push0": 60,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.8,
+        "found": [
+          0.6,
+          0.4,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "shrine",
+      "stage": "Rare",
+      "index": 6,
+      "OLD": {
+        "push0": 25,
+        "push1": 60,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.55,
+        "found": [
+          0.25,
+          0.44999999999999996,
+          0.30000000000000004,
+          0
+        ]
+      },
+      "A": {
+        "push0": 25,
+        "push1": 60,
+        "push2": 85,
+        "push3": 95,
+        "pFoundTotal": 0.99775,
+        "expectedFactor": 0.5440937499999999,
+        "found": [
+          0.25,
+          0.44999999999999996,
+          0.255,
+          0.04275000000000001
+        ]
+      },
+      "B": {
+        "push0": 25,
+        "push1": 85,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.5968749999999999,
+        "found": [
+          0.25,
+          0.6375,
+          0.11250000000000002,
+          0
+        ]
+      },
+      "C": {
+        "push0": 25,
+        "push1": 95,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.615625,
+        "found": [
+          0.25,
+          0.7124999999999999,
+          0.03750000000000003,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "shrine",
+      "stage": "Very Rare",
+      "index": 7,
+      "OLD": {
+        "push0": 25,
+        "push1": 60,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.55,
+        "found": [
+          0.25,
+          0.44999999999999996,
+          0.30000000000000004,
+          0
+        ]
+      },
+      "A": {
+        "push0": 10,
+        "push1": 25,
+        "push2": 60,
+        "push3": 85,
+        "pFoundTotal": 0.9595,
+        "expectedFactor": 0.3424375,
+        "found": [
+          0.1,
+          0.225,
+          0.405,
+          0.2295
+        ]
+      },
+      "B": {
+        "push0": 10,
+        "push1": 60,
+        "push2": 95,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.45775000000000005,
+        "found": [
+          0.1,
+          0.54,
+          0.342,
+          0.01800000000000002
+        ]
+      },
+      "C": {
+        "push0": 10,
+        "push1": 85,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.5162500000000001,
+        "found": [
+          0.1,
+          0.765,
+          0.13500000000000004,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "shrine",
+      "stage": "Extremely Rare",
+      "index": 8,
+      "OLD": {
+        "push0": 0,
+        "push1": 25,
+        "push2": 60,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.275,
+        "found": [
+          0,
+          0.25,
+          0.44999999999999996,
+          0.30000000000000004
+        ]
+      },
+      "A": {
+        "push0": 5,
+        "push1": 10,
+        "push2": 25,
+        "push3": 60,
+        "pFoundTotal": 0.7435,
+        "expectedFactor": 0.19903125,
+        "found": [
+          0.05,
+          0.095,
+          0.21375,
+          0.38475
+        ]
+      },
+      "B": {
+        "push0": 5,
+        "push1": 25,
+        "push2": 85,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.333515625,
+        "found": [
+          0.05,
+          0.2375,
+          0.6056249999999999,
+          0.106875
+        ]
+      },
+      "C": {
+        "push0": 5,
+        "push1": 60,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.42999999999999994,
+        "found": [
+          0.05,
+          0.57,
+          0.38,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "shrine",
+      "stage": "Near Unique",
+      "index": 9,
+      "OLD": {
+        "push0": 0,
+        "push1": 25,
+        "push2": 60,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.275,
+        "found": [
+          0,
+          0.25,
+          0.44999999999999996,
+          0.30000000000000004
+        ]
+      },
+      "A": {
+        "push0": 0,
+        "push1": 5,
+        "push2": 10,
+        "push3": 25,
+        "pFoundTotal": 0.35875,
+        "expectedFactor": 0.07546875,
+        "found": [
+          0,
+          0.05,
+          0.095,
+          0.21375
+        ]
+      },
+      "B": {
+        "push0": 0,
+        "push1": 10,
+        "push2": 60,
+        "push3": 95,
+        "pFoundTotal": 0.982,
+        "expectedFactor": 0.22775,
+        "found": [
+          0,
+          0.1,
+          0.54,
+          0.342
+        ]
+      },
+      "C": {
+        "push0": 0,
+        "push1": 25,
+        "push2": 95,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.3078125,
+        "found": [
+          0,
+          0.25,
+          0.7124999999999999,
+          0.03750000000000003
+        ]
+      }
+    },
+    {
+      "profile": "shrine",
+      "stage": "Unique",
+      "index": 10,
+      "OLD": {
+        "push0": 0,
+        "push1": 25,
+        "push2": 60,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.275,
+        "found": [
+          0,
+          0.25,
+          0.44999999999999996,
+          0.30000000000000004
+        ]
+      },
+      "A": {
+        "push0": 0,
+        "push1": 0,
+        "push2": 5,
+        "push3": 10,
+        "pFoundTotal": 0.14500000000000002,
+        "expectedFactor": 0.024375,
+        "found": [
+          0,
+          0,
+          0.05,
+          0.095
+        ]
+      },
+      "B": {
+        "push0": 0,
+        "push1": 5,
+        "push2": 25,
+        "push3": 85,
+        "pFoundTotal": 0.893125,
+        "expectedFactor": 0.160078125,
+        "found": [
+          0,
+          0.05,
+          0.2375,
+          0.6056249999999999
+        ]
+      },
+      "C": {
+        "push0": 0,
+        "push1": 10,
+        "push2": 85,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.25812500000000005,
+        "found": [
+          0,
+          0.1,
+          0.765,
+          0.13500000000000004
+        ]
+      }
+    },
+    {
+      "profile": "hive",
+      "stage": "Ubiquitous",
+      "index": 0,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "hive",
+      "stage": "Abundant",
+      "index": 1,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "hive",
+      "stage": "Plentiful",
+      "index": 2,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "hive",
+      "stage": "Common",
+      "index": 3,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "hive",
+      "stage": "Average",
+      "index": 4,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 95,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.975,
+        "found": [
+          0.95,
+          0.050000000000000044,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 95,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.975,
+        "found": [
+          0.95,
+          0.050000000000000044,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 95,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.975,
+        "found": [
+          0.95,
+          0.050000000000000044,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "hive",
+      "stage": "Scarce",
+      "index": 5,
+      "OLD": {
+        "push0": 75,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.875,
+        "found": [
+          0.75,
+          0.25,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 75,
+        "push1": 95,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.8718750000000001,
+        "found": [
+          0.75,
+          0.2375,
+          0.012500000000000011,
+          0
+        ]
+      },
+      "B": {
+        "push0": 75,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.875,
+        "found": [
+          0.75,
+          0.25,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 75,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.875,
+        "found": [
+          0.75,
+          0.25,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "hive",
+      "stage": "Rare",
+      "index": 6,
+      "OLD": {
+        "push0": 35,
+        "push1": 75,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.634375,
+        "found": [
+          0.35,
+          0.48750000000000004,
+          0.1625,
+          0
+        ]
+      },
+      "A": {
+        "push0": 35,
+        "push1": 75,
+        "push2": 95,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.633359375,
+        "found": [
+          0.35,
+          0.48750000000000004,
+          0.15437499999999998,
+          0.008125000000000007
+        ]
+      },
+      "B": {
+        "push0": 35,
+        "push1": 95,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.666875,
+        "found": [
+          0.35,
+          0.6174999999999999,
+          0.03250000000000003,
+          0
+        ]
+      },
+      "C": {
+        "push0": 35,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.675,
+        "found": [
+          0.35,
+          0.65,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "hive",
+      "stage": "Very Rare",
+      "index": 7,
+      "OLD": {
+        "push0": 35,
+        "push1": 75,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.634375,
+        "found": [
+          0.35,
+          0.48750000000000004,
+          0.1625,
+          0
+        ]
+      },
+      "A": {
+        "push0": 20,
+        "push1": 35,
+        "push2": 75,
+        "push3": 95,
+        "pFoundTotal": 0.9935,
+        "expectedFactor": 0.4529375,
+        "found": [
+          0.2,
+          0.27999999999999997,
+          0.39,
+          0.1235
+        ]
+      },
+      "B": {
+        "push0": 20,
+        "push1": 75,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.55,
+        "found": [
+          0.2,
+          0.6000000000000001,
+          0.2,
+          0
+        ]
+      },
+      "C": {
+        "push0": 20,
+        "push1": 95,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.5900000000000001,
+        "found": [
+          0.2,
+          0.76,
+          0.040000000000000036,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "hive",
+      "stage": "Extremely Rare",
+      "index": 8,
+      "OLD": {
+        "push0": 0,
+        "push1": 35,
+        "push2": 75,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.3171875,
+        "found": [
+          0,
+          0.35,
+          0.48750000000000004,
+          0.1625
+        ]
+      },
+      "A": {
+        "push0": 10,
+        "push1": 20,
+        "push2": 35,
+        "push3": 75,
+        "pFoundTotal": 0.883,
+        "expectedFactor": 0.296875,
+        "found": [
+          0.1,
+          0.18000000000000002,
+          0.252,
+          0.3510000000000001
+        ]
+      },
+      "B": {
+        "push0": 10,
+        "push1": 35,
+        "push2": 95,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.40009375,
+        "found": [
+          0.1,
+          0.315,
+          0.5557500000000001,
+          0.02925000000000003
+        ]
+      },
+      "C": {
+        "push0": 10,
+        "push1": 75,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.49375,
+        "found": [
+          0.1,
+          0.675,
+          0.225,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "hive",
+      "stage": "Near Unique",
+      "index": 9,
+      "OLD": {
+        "push0": 0,
+        "push1": 35,
+        "push2": 75,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.3171875,
+        "found": [
+          0,
+          0.35,
+          0.48750000000000004,
+          0.1625
+        ]
+      },
+      "A": {
+        "push0": 1,
+        "push1": 10,
+        "push2": 20,
+        "push3": 35,
+        "pFoundTotal": 0.5366799999999999,
+        "expectedFactor": 0.135235,
+        "found": [
+          0.01,
+          0.099,
+          0.17820000000000003,
+          0.24948
+        ]
+      },
+      "B": {
+        "push0": 1,
+        "push1": 20,
+        "push2": 75,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.28225,
+        "found": [
+          0.01,
+          0.198,
+          0.5940000000000001,
+          0.198
+        ]
+      },
+      "C": {
+        "push0": 1,
+        "push1": 35,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.344125,
+        "found": [
+          0.01,
+          0.3465,
+          0.6435,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "hive",
+      "stage": "Unique",
+      "index": 10,
+      "OLD": {
+        "push0": 0,
+        "push1": 35,
+        "push2": 75,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.3171875,
+        "found": [
+          0,
+          0.35,
+          0.48750000000000004,
+          0.1625
+        ]
+      },
+      "A": {
+        "push0": 0,
+        "push1": 1,
+        "push2": 10,
+        "push3": 20,
+        "pFoundTotal": 0.2871999999999999,
+        "expectedFactor": 0.052025,
+        "found": [
+          0,
+          0.01,
+          0.099,
+          0.17820000000000003
+        ]
+      },
+      "B": {
+        "push0": 0,
+        "push1": 10,
+        "push2": 35,
+        "push3": 95,
+        "pFoundTotal": 0.97075,
+        "expectedFactor": 0.19821875,
+        "found": [
+          0,
+          0.1,
+          0.315,
+          0.5557500000000001
+        ]
+      },
+      "C": {
+        "push0": 0,
+        "push1": 20,
+        "push2": 95,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.29500000000000004,
+        "found": [
+          0,
+          0.2,
+          0.76,
+          0.040000000000000036
+        ]
+      }
+    },
+    {
+      "profile": "forge",
+      "stage": "Ubiquitous",
+      "index": 0,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "forge",
+      "stage": "Abundant",
+      "index": 1,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "forge",
+      "stage": "Plentiful",
+      "index": 2,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "forge",
+      "stage": "Common",
+      "index": 3,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "forge",
+      "stage": "Average",
+      "index": 4,
+      "OLD": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 100,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 1,
+        "found": [
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "forge",
+      "stage": "Scarce",
+      "index": 5,
+      "OLD": {
+        "push0": 90,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.95,
+        "found": [
+          0.9,
+          0.09999999999999998,
+          0,
+          0
+        ]
+      },
+      "A": {
+        "push0": 90,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.95,
+        "found": [
+          0.9,
+          0.09999999999999998,
+          0,
+          0
+        ]
+      },
+      "B": {
+        "push0": 90,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.95,
+        "found": [
+          0.9,
+          0.09999999999999998,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 90,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.95,
+        "found": [
+          0.9,
+          0.09999999999999998,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "forge",
+      "stage": "Rare",
+      "index": 6,
+      "OLD": {
+        "push0": 45,
+        "push1": 90,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.71125,
+        "found": [
+          0.45,
+          0.49500000000000005,
+          0.05499999999999999,
+          0
+        ]
+      },
+      "A": {
+        "push0": 45,
+        "push1": 90,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.71125,
+        "found": [
+          0.45,
+          0.49500000000000005,
+          0.05499999999999999,
+          0
+        ]
+      },
+      "B": {
+        "push0": 45,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.7250000000000001,
+        "found": [
+          0.45,
+          0.55,
+          0,
+          0
+        ]
+      },
+      "C": {
+        "push0": 45,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.7250000000000001,
+        "found": [
+          0.45,
+          0.55,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "forge",
+      "stage": "Very Rare",
+      "index": 7,
+      "OLD": {
+        "push0": 45,
+        "push1": 90,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.71125,
+        "found": [
+          0.45,
+          0.49500000000000005,
+          0.05499999999999999,
+          0
+        ]
+      },
+      "A": {
+        "push0": 30,
+        "push1": 45,
+        "push2": 90,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.5489375,
+        "found": [
+          0.3,
+          0.315,
+          0.34650000000000003,
+          0.03849999999999999
+        ]
+      },
+      "B": {
+        "push0": 30,
+        "push1": 90,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.6325,
+        "found": [
+          0.3,
+          0.63,
+          0.06999999999999998,
+          0
+        ]
+      },
+      "C": {
+        "push0": 30,
+        "push1": 100,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.6499999999999999,
+        "found": [
+          0.3,
+          0.7,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "forge",
+      "stage": "Extremely Rare",
+      "index": 8,
+      "OLD": {
+        "push0": 0,
+        "push1": 45,
+        "push2": 90,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.355625,
+        "found": [
+          0,
+          0.45,
+          0.49500000000000005,
+          0.05499999999999999
+        ]
+      },
+      "A": {
+        "push0": 15,
+        "push1": 30,
+        "push2": 45,
+        "push3": 90,
+        "pFoundTotal": 0.967275,
+        "expectedFactor": 0.38125312499999997,
+        "found": [
+          0.15,
+          0.255,
+          0.26775,
+          0.294525
+        ]
+      },
+      "B": {
+        "push0": 15,
+        "push1": 45,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.458125,
+        "found": [
+          0.15,
+          0.3825,
+          0.4675,
+          0
+        ]
+      },
+      "C": {
+        "push0": 15,
+        "push1": 90,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.55375,
+        "found": [
+          0.15,
+          0.765,
+          0.08499999999999998,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "forge",
+      "stage": "Near Unique",
+      "index": 9,
+      "OLD": {
+        "push0": 0,
+        "push1": 45,
+        "push2": 90,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.355625,
+        "found": [
+          0,
+          0.45,
+          0.49500000000000005,
+          0.05499999999999999
+        ]
+      },
+      "A": {
+        "push0": 5,
+        "push1": 15,
+        "push2": 30,
+        "push3": 45,
+        "pFoundTotal": 0.6891125,
+        "expectedFactor": 0.2136078125,
+        "found": [
+          0.05,
+          0.1425,
+          0.24225,
+          0.2543625
+        ]
+      },
+      "B": {
+        "push0": 5,
+        "push1": 30,
+        "push2": 90,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.3504375,
+        "found": [
+          0.05,
+          0.285,
+          0.5984999999999999,
+          0.06649999999999998
+        ]
+      },
+      "C": {
+        "push0": 5,
+        "push1": 45,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.394375,
+        "found": [
+          0.05,
+          0.4275,
+          0.5225,
+          0
+        ]
+      }
+    },
+    {
+      "profile": "forge",
+      "stage": "Unique",
+      "index": 10,
+      "OLD": {
+        "push0": 0,
+        "push1": 45,
+        "push2": 90,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.355625,
+        "found": [
+          0,
+          0.45,
+          0.49500000000000005,
+          0.05499999999999999
+        ]
+      },
+      "A": {
+        "push0": 0,
+        "push1": 5,
+        "push2": 15,
+        "push3": 30,
+        "pFoundTotal": 0.4347500000000001,
+        "expectedFactor": 0.09090625,
+        "found": [
+          0,
+          0.05,
+          0.1425,
+          0.24225
+        ]
+      },
+      "B": {
+        "push0": 0,
+        "push1": 15,
+        "push2": 45,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.2290625,
+        "found": [
+          0,
+          0.15,
+          0.3825,
+          0.4675
+        ]
+      },
+      "C": {
+        "push0": 0,
+        "push1": 30,
+        "push2": 100,
+        "push3": 100,
+        "pFoundTotal": 1,
+        "expectedFactor": 0.32499999999999996,
+        "found": [
+          0,
+          0.3,
+          0.7,
+          0
+        ]
+      }
+    }
+  ],
+  "stock": [
+    {
+      "stage": "Ubiquitous",
+      "index": 0,
+      "multiplier": null,
+      "qtyBase1": "unbegrenzt",
+      "qtyBase5": "unbegrenzt",
+      "qtyBase10": "unbegrenzt",
+      "oldQtyBase1": 2,
+      "oldQtyBase5": 10,
+      "oldQtyBase10": 20
+    },
+    {
+      "stage": "Abundant",
+      "index": 1,
+      "multiplier": null,
+      "qtyBase1": "unbegrenzt",
+      "qtyBase5": "unbegrenzt",
+      "qtyBase10": "unbegrenzt",
+      "oldQtyBase1": 2,
+      "oldQtyBase5": 10,
+      "oldQtyBase10": 20
+    },
+    {
+      "stage": "Plentiful",
+      "index": 2,
+      "multiplier": 4,
+      "qtyBase1": 4,
+      "qtyBase5": 20,
+      "qtyBase10": 40,
+      "oldQtyBase1": 2,
+      "oldQtyBase5": 10,
+      "oldQtyBase10": 20
+    },
+    {
+      "stage": "Common",
+      "index": 3,
+      "multiplier": 3,
+      "qtyBase1": 3,
+      "qtyBase5": 15,
+      "qtyBase10": 30,
+      "oldQtyBase1": 2,
+      "oldQtyBase5": 10,
+      "oldQtyBase10": 20
+    },
+    {
+      "stage": "Average",
+      "index": 4,
+      "multiplier": 2,
+      "qtyBase1": 2,
+      "qtyBase5": 10,
+      "qtyBase10": 20,
+      "oldQtyBase1": 2,
+      "oldQtyBase5": 10,
+      "oldQtyBase10": 20
+    },
+    {
+      "stage": "Scarce",
+      "index": 5,
+      "multiplier": 1,
+      "qtyBase1": 1,
+      "qtyBase5": 5,
+      "qtyBase10": 10,
+      "oldQtyBase1": 1,
+      "oldQtyBase5": 5,
+      "oldQtyBase10": 10
+    },
+    {
+      "stage": "Rare",
+      "index": 6,
+      "multiplier": 0.5,
+      "qtyBase1": 1,
+      "qtyBase5": 3,
+      "qtyBase10": 5,
+      "oldQtyBase1": 1,
+      "oldQtyBase5": 3,
+      "oldQtyBase10": 5
+    },
+    {
+      "stage": "Very Rare",
+      "index": 7,
+      "multiplier": 0.5,
+      "qtyBase1": 1,
+      "qtyBase5": 3,
+      "qtyBase10": 5,
+      "oldQtyBase1": 1,
+      "oldQtyBase5": 3,
+      "oldQtyBase10": 5
+    },
+    {
+      "stage": "Extremely Rare",
+      "index": 8,
+      "multiplier": "one",
+      "qtyBase1": 1,
+      "qtyBase5": 1,
+      "qtyBase10": 1,
+      "oldQtyBase1": "SL-Freigabe",
+      "oldQtyBase5": "SL-Freigabe",
+      "oldQtyBase10": "SL-Freigabe"
+    },
+    {
+      "stage": "Near Unique",
+      "index": 9,
+      "multiplier": "one",
+      "qtyBase1": 1,
+      "qtyBase5": 1,
+      "qtyBase10": 1,
+      "oldQtyBase1": "SL-Freigabe",
+      "oldQtyBase5": "SL-Freigabe",
+      "oldQtyBase10": "SL-Freigabe"
+    },
+    {
+      "stage": "Unique",
+      "index": 10,
+      "multiplier": "release",
+      "qtyBase1": "SL-Freigabe",
+      "qtyBase5": "SL-Freigabe",
+      "qtyBase10": "SL-Freigabe",
+      "oldQtyBase1": "SL-Freigabe",
+      "oldQtyBase5": "SL-Freigabe",
+      "oldQtyBase10": "SL-Freigabe"
+    }
+  ],
+  "stockMultiplier": [
+    null,
+    null,
+    4,
+    3,
+    2,
+    1,
+    0.5,
+    0.5,
+    "one",
+    "one",
+    "release"
+  ],
+  "ammo": [
+    {
+      "weapon": "Ubiquitous",
+      "weaponIndex": 0,
+      "weaponTier": "widespread",
+      "ammo": "Ubiquitous",
+      "ammoIndex": 0,
+      "ammoTier": "widespread",
+      "steps": 0
+    },
+    {
+      "weapon": "Abundant",
+      "weaponIndex": 1,
+      "weaponTier": "widespread",
+      "ammo": "Ubiquitous",
+      "ammoIndex": 0,
+      "ammoTier": "widespread",
+      "steps": 1
+    },
+    {
+      "weapon": "Plentiful",
+      "weaponIndex": 2,
+      "weaponTier": "widespread",
+      "ammo": "Abundant",
+      "ammoIndex": 1,
+      "ammoTier": "widespread",
+      "steps": 1
+    },
+    {
+      "weapon": "Common",
+      "weaponIndex": 3,
+      "weaponTier": "widespread",
+      "ammo": "Plentiful",
+      "ammoIndex": 2,
+      "ammoTier": "widespread",
+      "steps": 1
+    },
+    {
+      "weapon": "Average",
+      "weaponIndex": 4,
+      "weaponTier": "widespread",
+      "ammo": "Common",
+      "ammoIndex": 3,
+      "ammoTier": "widespread",
+      "steps": 1
+    },
+    {
+      "weapon": "Scarce",
+      "weaponIndex": 5,
+      "weaponTier": "scarce",
+      "ammo": "Average",
+      "ammoIndex": 4,
+      "ammoTier": "widespread",
+      "steps": 1
+    },
+    {
+      "weapon": "Rare",
+      "weaponIndex": 6,
+      "weaponTier": "rare",
+      "ammo": "Scarce",
+      "ammoIndex": 5,
+      "ammoTier": "scarce",
+      "steps": 1
+    },
+    {
+      "weapon": "Very Rare",
+      "weaponIndex": 7,
+      "weaponTier": "rare",
+      "ammo": "Scarce",
+      "ammoIndex": 5,
+      "ammoTier": "scarce",
+      "steps": 2
+    },
+    {
+      "weapon": "Extremely Rare",
+      "weaponIndex": 8,
+      "weaponTier": "exotic",
+      "ammo": "Very Rare",
+      "ammoIndex": 7,
+      "ammoTier": "rare",
+      "steps": 1
+    },
+    {
+      "weapon": "Near Unique",
+      "weaponIndex": 9,
+      "weaponTier": "exotic",
+      "ammo": "Very Rare",
+      "ammoIndex": 7,
+      "ammoTier": "rare",
+      "steps": 2
+    }
+  ],
+  "profileNames": {
+    "primitive": "Urzeit",
+    "feudal": "Feudal",
+    "agrarian": "Agrar",
+    "shrine": "Schrein",
+    "hive": "Makropol",
+    "forge": "Fabrik"
+  }
+}
