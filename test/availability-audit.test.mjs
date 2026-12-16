@@ -29,7 +29,8 @@ test('the Phase 2 matrix has 66 values, harder stages never easier, richer world
     assert.deepEqual(NEW_MATRIX.rare, [0, 5, 15, 25, 35, 45]);
 });
 
-test('every audit item is identified, valued and justified', () => {
+test('every audit item is identified, valued and justified; no individual reassessment remains', () => {
+    assert.equal(audit.schema, 'dark-maledictum-availability-audit/2');
     assert.ok(audit.items.length >= 377);
     assert.equal(new Set(audit.items.map((i) => i.itemUuid)).size, audit.items.length, 'UUIDs unique');
     assert.equal(new Set(audit.items.map((i) => i.itemId)).size, audit.items.length, 'item ids unique');
@@ -39,27 +40,61 @@ test('every audit item is identified, valued and justified', () => {
         assert.ok(i.originalAvailability === null || STAGE_NAMES.includes(i.originalAvailability), i.name);
         assert.ok(['DH2', 'IM', 'DM', 'OTHER', 'UNKNOWN'].includes(i.source), i.name);
         assert.ok(['high', 'medium', 'low'].includes(i.confidence), i.name);
+        assert.ok(['VERIFIED', 'MATCHED', 'DERIVED', 'UNVERIFIED', 'CONFLICT', 'CUSTOM'].includes(i.sourceCheck.status), i.name);
         assert.ok(i.reason && i.reason.length > 10, `reason: ${i.name}`);
         assert.equal(i.approved, false, 'nothing is approved in Phase 1');
         assert.equal(i.manualOverride, null);
-        if (i.proposedAvailability !== i.originalAvailability && i.proposedAvailability) assert.ok(['reassessed', 'review', 'gmExclusive'].includes(i.reviewStatus), `${i.name} ${i.reviewStatus}`);
+        assert.equal(i.proposedAvailability, i.originalAvailability, `${i.name}: the stored DH2 value stays (Phase 1b)`);
+        // a source field inside the item data is NOT a verification
+        if (i.sourceCheck.status === 'VERIFIED') assert.ok(i.sourceCheck.verifiedBy, i.name);
     }
 });
 
-test('Unique is never proposed, and the standard ammunition follows the weapon by the IM p. 132 table', () => {
+test('the five values checked by the GM are binding and marked VERIFIED', () => {
+    const want = { 'Combi-tool': 'Rare', 'Disguise Kit': 'Very Rare', 'Multi Compass': 'Near Unique', Stummer: 'Average', 'Laud Hailer': 'Scarce' };
+    const verified = audit.items.filter((i) => i.sourceCheck.status === 'VERIFIED');
+    assert.deepEqual(verified.map((i) => i.name).sort(), Object.keys(want).sort());
+    for (const i of verified) {
+        assert.equal(i.proposedAvailability, want[i.name]);
+        assert.equal(i.sourceCheck.officialDh2, want[i.name]);
+        assert.equal(i.sourceCheck.matchesDataset, true);
+    }
+    assert.equal(audit.items.find((i) => i.name === 'Multi Compass').sourceCheck.officialIm, 'Exotisch');
+    assert.equal(audit.items.find((i) => i.name === 'Laud Hailer').sourceCheck.officialIm, null);
+    assert.equal(audit.withdrawnProposals.length, 17);
+    assert.equal(audit.withdrawnProposals.filter((w) => w.refuted).length, 5);
+});
+
+test('Improvised and Unarmed are not regularly tradable, nothing else is', () => {
+    const non = audit.items.filter((i) => !i.tradable).map((i) => i.name).sort();
+    assert.deepEqual(non, ['Improvised', 'Unarmed']);
+    assert.ok(audit.items.filter((i) => !i.tradable).every((i) => i.reviewStatus === 'nonTradable'));
+});
+
+test('standard ammunition is a SEPARATE house-rule proposal that follows the IM p. 132 table', () => {
     assert.equal(audit.items.filter((i) => i.proposedAvailability === 'Unique').length, 0);
     const weapons = new Map(audit.items.filter((i) => i.type === 'weapon').map((i) => [i.name, i]));
-    const derived = audit.items.filter((i) => i.ruleDerived);
+    const derived = audit.items.filter((i) => i.proposalType === 'houseRuleStandardAmmo');
     assert.ok(derived.length > 50);
     for (const a of derived) {
         const w = weapons.get(a.name.slice('Standard Ammunition ('.length, -1));
         assert.ok(w, a.name);
-        assert.equal(a.proposedIndex, AMMO_FOR_WEAPON_INDEX[w.proposedIndex], a.name);
-        assert.ok(a.proposedIndex <= w.proposedIndex, 'ammunition is never harder than its weapon');
+        assert.equal(a.houseRuleAmmo.proposedIndex, AMMO_FOR_WEAPON_INDEX[w.proposedIndex], a.name);
+        assert.ok(a.houseRuleAmmo.proposedIndex <= w.proposedIndex, 'ammunition is never harder than its weapon');
+        assert.equal(a.proposedAvailability, a.originalAvailability, 'the individual value is untouched');
     }
-    // the ladder really is "one tier better" in today's four-tier mapping wherever the weapon is not widespread yet
     const order = ['widespread', 'scarce', 'rare', 'exotic'];
     for (let w = 5; w <= 9; w++) assert.equal(order.indexOf(TIER_OF_INDEX[AMMO_FOR_WEAPON_INDEX[w]]), order.indexOf(TIER_OF_INDEX[w]) - 1, `weapon stage ${w}`);
+});
+
+test('duplicates are analysed from the full item data, never merged', () => {
+    const names = audit.duplicateAnalysis.map((g) => g.name).sort();
+    assert.deepEqual(names, ['Desoleum Power Blade', 'Glow-globe/stab light', 'Knife', 'Psyk-Out Grenade']);
+    for (const g of audit.duplicateAnalysis) {
+        assert.ok(g.members.length >= 2 && g.members.every((m) => m.itemUuid));
+        assert.match(g.recommendation, /Keine automatische Zusammenführung/);
+    }
+    assert.deepEqual(audit.duplicateAnalysis.find((g) => g.name === 'Psyk-Out Grenade').differingFields.map((d) => d.field), ['source']);
 });
 
 test('the audit changes no compendium: the scripts write only below docs/ or to --out', () => {
@@ -98,6 +133,17 @@ wb = openpyxl.load_workbook(sys.argv[1]); ws = wb['Gegenstände']; ws['Y${row}']
         assert.equal(g.items[0].approved, true);
         assert.equal(edit('Selten', 3, 'bad.xlsx').status, 0);
         assert.equal(run(join(tmp, 'bad.xlsx')).status, 1, 'a value outside the eleven stages is an error');
+        const ammo = run(workbook, '--apply-ammo-rule', '--out', join(tmp, 'a.json'));
+        assert.equal(ammo.status, 0, ammo.stderr);
+        const a = JSON.parse(readFileSync(join(tmp, 'a.json'), 'utf8'));
+        assert.equal(a.summary.ammoRuleApplied, a.items.filter((i) => i.proposalType === 'houseRuleStandardAmmo').length);
+        assert.equal(JSON.parse(readFileSync(join(tmp, 'm.json'), 'utf8')).summary.changed, 0, 'without the switch nothing changes');
+        // VERIFIED without any official value is refused
+        const verifiedEmpty = spawnSync('python3', ['-I', '-c', `
+import sys, openpyxl
+wb = openpyxl.load_workbook(sys.argv[1]); ws = wb['Gegenstände']; ws['AC2'] = 'VERIFIED'; ws['AF2'] = None; ws['AG2'] = None; wb.save(sys.argv[2])`, workbook, join(tmp, 'v.xlsx')], { encoding: 'utf8' });
+        assert.equal(verifiedEmpty.status, 0);
+        assert.equal(run(join(tmp, 'v.xlsx')).status, 1);
     } finally {
         rmSync(tmp, { recursive: true, force: true });
     }

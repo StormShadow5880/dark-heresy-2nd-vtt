@@ -1,141 +1,100 @@
-# Dark Maledictum – Availability Audit (Phase 1)
+# Dark Maledictum – Availability Audit (Phase 1b)
 
-Status: **Phase 1 geliefert, nichts freigegeben, nichts migriert.** Es wurden weder Kompendiumsdaten noch Preise noch die produktive Marktmechanik verändert. Phase 2 (neue Matrix, Qualitätsindex, Verkauf, Lager) beginnt erst nach deiner Freigabe.
+Status: **Phase 1b geliefert. Keine Migration, kein Merge, keine Änderung an Kompendien, Preisen oder der produktiven Marktmechanik.** Die Freigabe einzelner Regelentscheidungen (Verkauf, Lager, Modifikatoren) ist keine Freigabe der Gesamtmigration.
+
+## Das Wichtigste vorab: Quellenabdeckung
+
+**Ich hatte kein Regelbuch.** Im Container gibt es kein DH2-Grundregelwerk, kein Imperium-Maledictum-Grundregelwerk und keines der drei Supplements (Enemies Within / Without / Beyond); es gibt keine Internetquelle dafür, die ich verwenden dürfte oder erreichen könnte. Deshalb:
+
+| Prüfstatus | Anzahl | Bedeutung |
+|---|---:|---|
+| **VERIFIED** | **5** | Combi-tool, Disguise Kit, Multi Compass, Stummer, Laud Hailer. **Von dir am Regelwerk geprüft**, nicht von mir; so dokumentiert („SL, Rückmeldung zu Phase 1“). IM-Klassen nach deinen Angaben (IM S. 151): Selten / Exotisch / Exotisch / Verbreitet / offen. DH2-Seite wurde nicht genannt und bleibt leer. |
+| MATCHED | 98 | Über den Preis einem Eintrag der IM-Preistabelle des Projekts zugeordnet. Die Verfügbarkeit ist damit **nicht** am Buch geprüft. |
+| CUSTOM | 59 | Aus den Waffendaten erzeugte Standardmunition (Dark-Maledictum-Erweiterung). |
+| UNVERIFIED | 215 | Kein Abgleich möglich. Eine Quellenangabe im Item-Datensatz („DH2 – 151“, „PG 42 EI“) genügt nicht für VERIFIED; sie steht für 145 Gegenstände (DH2 Grundregelwerk 83, Enemies Within 32, Enemies Beyond 20, Enemies Without 10) und bleibt eine Behauptung des Datensatzes. |
+| DERIVED / CONFLICT | 0 / 0 | Kein Gegenstand abgeleitet, kein Widerspruch festgestellt. |
+
+Ich habe keine Quellenangaben, Seiten oder Verfügbarkeiten ergänzt, die ich nicht belegen kann. **Ein vollständiger Regelbuchabgleich ist mit meinen Mitteln nicht möglich.** Er ist aber jetzt in der Mappe vorbereitet: Du trägst im Blatt „Gegenstände“ Status (AC), Quelle (AD), Seite (AE), offizielle DH2-Stufe (AF) und IM-Klasse (AG) ein (Dropdowns). Spalte AH zeigt sofort, ob der Datensatz abweicht (`NEIN`); das Importscript prüft alles und meldet Abweichungen als CONFLICT-Hinweis.
+
+Nebenbefund aus deinen fünf Werten: Das Disguise Kit ist DH2 *Very Rare*, IM *Exotisch*. Die bisherige Vier-Stufen-Zuordnung (Very Rare → „Selten“) hätte es also falsch eingeordnet; die Überlappungstabelle deines Auftrags (Exotisch = VR–UN) und die elf Stufen lösen das.
+
+## Neubewertung korrigiert
+
+* **Es gibt keine Einzelneubewertung mehr.** Der gespeicherte DH2-Wert bleibt bei allen 375 handelbaren Gegenständen (Excel: Spalte O = Systemwert, Blatt „Änderungen“ leer).
+* Deine fünf Werte sind verbindlich und markiert (Blatt „Entscheidungen“). Meine fünf Vorschläge dazu waren falsch.
+* Die übrigen 12 Vorschläge aus Phase 1 sind **zurückgezogen**. Sie beruhten auf Preis und Vergleich innerhalb des Datensatzes, was ausdrücklich kein Änderungsgrund ist. Zur Nachvollziehbarkeit stehen alle 17 im Blatt „Zurückgezogene Vorschläge“ (nicht als Vorschläge; die fünf widerlegten sind rot markiert). Einer davon, Combat Vest (Scarce), steht außerdem laut `docs/equipment-sources.md` mit Core Rulebook S. 170 im Datensatz.
+* Preis-/Seltenheits-Auffälligkeiten, Fraktions- und Rechtshinweise bleiben als **Hinweis** in Spalte X (kein Änderungsgrund, kein Statuswechsel). 16 Gegenstände sind weiterhin 🟣 SL-exklusiv (benannte Relikte, Fraktionsausrüstung; Wert unverändert, Einstufung ist mein Vorschlag ohne Quelle).
+* Prüfstatus jetzt: 🟢 349 · 🟣 16 · 🟡 10 · ⚪ 2 · 🔴 0 · 🔵 0. Das Blatt „Manuelle Prüfung“ listet 28 (Datenprobleme und Hinweise mit niedriger Sicherheit).
+
+## Entscheidungen des SL (festgehalten, nicht umgesetzt)
+
+| Thema | Entscheidung |
+|---|---|
+| Verkauf | Variante B: jede bestätigte Halbierung verbessert die Käuferverfügbarkeit um **zwei** Stufen; Untergrenze Ubiquitous; Unique bleibt gesperrt (SL). |
+| Lager | Tabelle UB/AB unbegrenzt, PL ×4, CM ×3, AV ×2, SC ×1, RA/VR ×½ aufgerundet, ER/NU genau 1, Unique nur SL-Freigabe. „Unbegrenzt“ gilt nur für die Stückzahl nach erfolgreicher Marktprüfung. Der vereinfachte Lagermodus bleibt als Systemeinstellung. |
+| Bestehende lokale Modifikatoren | `steps` × 2 (−1 → −2). Nur bestehende lokale Modifikatoren. Neue SL-Modifikatoren in einzelnen Stufen. |
+| Fertigungsqualität | Poor −1, Good +2, Best +4 unverändert. |
+| Nicht handelbar | Improvised und Unarmed. |
+| Standardmunition | Separater Hausregelvorschlag. |
+| Dubletten | Nur Analyse. |
+
+**Modifikator-Migration** (vorbereitet, **nicht verdrahtet**): `scripts/availability-audit/modifier-migration.mjs`. Rein funktional (verändert die Eingabe nicht), **idempotent** über den Marker `unit: "stage"`, fasst nur `mode: "steps"` an. 3 Tests. Zwei Punkte für Phase 2, die du bewusst entscheiden solltest:
+1. **`fixedTier`-Modifikatoren** nennen eine der vier alten Klassen. Sie werden gemeldet, nicht verändert; welche Stufe z. B. „fixedTier: rare“ künftig meint, ist nicht festgelegt (Vorschlag: nach der Überlappungstabelle der Mitte der Klasse, also Selten → Rare).
+2. **Weltenspezialisierungen** (leichter/schwerer) sind keine gespeicherten Daten, sondern werden in `modifiers.mjs` mit ±1 erzeugt. Dieser Generator muss in Phase 2 ebenfalls auf ±2 umgestellt werden, sonst halbiert sich ihre Wirkung stillschweigend.
+Außerdem begrenzt `clampSteps` heute auf ±2; für ×2 und „jede einzelne Stufe konfigurierbar“ muss die Grenze angehoben werden.
+
+## Handelstags (Kapitel 7)
+
+Alle Vorschläge wurden gegen die Gegenstandsbeschreibung gelesen (196 von 377 haben eine) und gegen einen **strengeren Klassifikator** geprüft (`strict-classify.mjs`, nur Audit): Treffer nur am Wortanfang („ration“ trifft nicht „Integ-ration“, „servo“ nicht „Re-servo-ir“, „photo“ nicht „Photon“), Waffen/Munition bekommen aus dem Namen keine Werkzeug-, Kleidungs-, Schreib-, Nahrungs- oder Messgeräte-Tags, Rüstungen nur echte Kleidung als „clothing“, Drogen „medicine“ nur bei Heilwirkung. Ergebnis (Blatt „Tag-Prüfung“, mit Beleg je Zeile):
+
+* **41 Korrekturen bestätigt** (u. a. Lho-Sticks/Amasec/Obscura/Spook/Slaught/Frenzon nicht „medicine“; Integration Cannon, Quillgun, Photon Flash Grenade, alle „…Hammer“-Waffen, die Flak-/Mesh-Umhänge; zusätzlich drei Standardmagazine, die denselben Namensfehler erbten). Neu gegenüber Phase 1: Desoleum Fungus ist laut Beschreibung eine Droge (nicht Nahrung); Combi-tool/Multikey erhalten „simpleTools“, Laud Hailer „electronics“, Writing Kit „stationery“.
+* **3 strittig, keine Änderung vorgeschlagen:** De-Tox, Tranq (strikte Regel würde „medicine“ entfernen; Beschreibung: Gegenmittel bzw. Straßendroge) und Mould Suit (keine Beschreibung). Hier entscheidest du.
+* Der produktive Klassifikator ist unverändert; sein Austausch gehört in Phase 2.
+
+## Nicht handelbare Gegenstände (Kapitel 8)
+
+Improvised und Unarmed sind in der Mappe ⚪ „Nicht regulär handelbar“ (JSON: `tradable: false`), werden bei der Migration nicht berührt und bleiben als Systemgegenstände erhalten. **Das Ausblenden aus der Katalogansicht habe ich nicht umgesetzt**, weil es die produktive Mechanik berührt (Auftrag: unverändert bis zur Freigabe). Vorschlag für Phase 2: Item-Flag `flags.dark-heresy-2nd.market.tradable = false`, das `buildEntry`/`searchCatalog` respektiert; der Katalog zeigt solche Einträge dann nicht (kein Löschen, die Waffen funktionieren weiter).
+
+## Dubletten (Kapitel 9)
+
+Blatt „Dubletten“, Vergleich der vollständigen Item-Daten, UUIDs und Quellen. **Nichts wurde zusammengeführt.**
+
+| Gruppe | Befund | Empfehlung |
+|---|---|---|
+| Psyk-Out Grenade (2×) | Regelwerte identisch; nur die Quelle unterscheidet sich (PG 44 EI / PG 41 EB). | Zusammenführbar, zweite Quelle als Nebenangabe. |
+| Desoleum Power Blade (2×) | Identisch bis auf `damageType`: „Energy“ gegenüber „E“. Beide Einträge PG 42 EO. | Vermutlich Datenfehler im zweiten Eintrag; prüfen, ob „E“ im Waffensystem erkannt wird, bevor zusammengeführt wird. |
+| Glow-globe / Glow-Globe / Stablight (3×) | Regelwerte gleich; Beschreibung, Quelle und Gewicht unterschiedlich (zwei Einträge stammen aus der sekundären Ausrüstungsliste, Core S. 176, laut `docs/equipment-sources.md` nicht am Buch geprüft; Namen werden vom Charakter-Assistenten aufgelöst). | Nicht ohne Prüfung des Assistenten zusammenführen. |
+| Knife (2×) | Bewusst zwei Varianten (Nahkampf/Wurf: Klasse, Reichweite, Feuerrate). | Behalten. |
+
+Eine automatische Suche nach gleichen normalisierten Namen fand keine weiteren Gruppen.
+
+## Standardmunition (Kapitel 10) – getrennt
+
+Der Hausregelvorschlag (Munition = nächstbessere bisherige Marktklasse) steht **nicht** mehr in den Einzelwerten: Excel-Spalten AK/AL, JSON `houseRuleAmmo`, Blatt „Munition (Hausregel)“ mit allen 59 Einträgen und den Chancen je Profil vorher/nachher. Im Importscript wirkt er nur mit `--apply-ammo-rule`.
+
+| Waffe | UB | AB | PL | CM | AV | SC | RA | VR | ER | NU |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Munition | UB | UB | AB | PL | CM | AV | SC | SC | VR | VR |
+
+Auswirkung (Statistik, Spalte „mit Munitionsregel“): die Munition wird erheblich leichter beschaffbar. Scarce wächst von 59 auf 80 Einträge, Rare sinkt von 74 auf 64, Very Rare von 92 auf 87, Extremely Rare von 41 auf 34, Near Unique von 29 auf 24. Beispiel Boltgun-Magazin (Very Rare → Scarce) auf einer Makropolwelt: Chance von 20 % auf 75 %. Der Ist-Zustand (Munition = Waffenwert) ist gleichzeitig der Stand, der heute im System gilt.
 
 ## Dateien
 
 | Datei | Inhalt |
 |---|---|
-| `Dark_Maledictum_Availability_Audit.xlsx` | Prüfarbeitsmappe, 12 Blätter (siehe unten). Hier prüfst und korrigierst du. |
-| `dark-maledictum-availability-audit.json` | Maschinenlesbarer Export (alle 377 Gegenstände, Struktur wie im Auftrag, plus Statistik). |
-| `simulations.json` | Rohdaten der Simulationen (Verkauf, Lager, Munition). |
-| `../../scripts/availability-audit/` | `build-audit.mjs` (JSON erzeugen), `build-audit-xlsx.py` (Excel erzeugen), `import-audit.py` (Validierung + Migrationsdatensatz), `simulate.mjs`, `scale.mjs` (elf Stufen, Matrix), `assessments.mjs` (alle Einzelbewertungen mit Begründung). |
-| `../../test/availability-audit.test.mjs` | 6 Tests: Skala, Matrix (66 Werte), Vollständigkeit/Begründungen, Munitionsableitung, Schreibschutz, Importscript. |
+| `Dark_Maledictum_Availability_Audit.xlsx` | 17 Blätter: Gegenstände (A–AL) · Statistik · Änderungen · Manuelle Prüfung · Marktverfügbarkeit · Datenqualität · Kategorien · **Quellenabdeckung · Zurückgezogene Vorschläge · Dubletten · Tag-Prüfung** · Munition (Hausregel) · Verkauf (Simulation) · Lagerbestand (freigegeben) · **Entscheidungen** · Stufen · Lesehilfe |
+| `dark-maledictum-availability-audit.json` | Schema `…/2`: je Gegenstand `sourceCheck` (Status, Prüfer, Quelle, Seite, offizielle DH2/IM-Werte, Übereinstimmung), `houseRuleAmmo`, `tradable`; dazu `decisions`, `sourceCoverage`, `withdrawnProposals`, `duplicateAnalysis`, `tagReview`. |
+| `simulations.json` | Rohdaten Verkauf/Lager/Munition. |
+| `scripts/availability-audit/` | `build-audit.mjs`, `build-audit-xlsx.py`, `import-audit.py` (Migrationsdatensatz v2), `strict-classify.mjs`, `modifier-migration.mjs`, `simulate.mjs`, `scale.mjs`, `assessments.mjs` |
+| `test/availability-audit*.test.mjs` | 12 Tests (Skala, 66-Werte-Matrix, Vollständigkeit, fünf verifizierte Werte, nicht handelbar, Munition getrennt, Dubletten, Schreibschutz, Importscript inkl. Ablehnung ungültiger Eingaben, Modifikator-Migration idempotent, strenge Tag-Regeln) |
 
-Neu erzeugen: `node scripts/availability-audit/build-audit.mjs && node scripts/availability-audit/simulate.mjs && python3 scripts/availability-audit/build-audit-xlsx.py` (Python: `pip install openpyxl`; Node: `npm install`).
+Neu erzeugen: `node scripts/availability-audit/build-audit.mjs && node scripts/availability-audit/simulate.mjs && python3 scripts/availability-audit/build-audit-xlsx.py`. Prüfen: `python3 scripts/availability-audit/import-audit.py <xlsx> --out migration.json` (nur diese Datei wird geschrieben, nie nach `src/`; Exit 1 bei Fehlern).
 
-## So prüfst du
+## Offen für dich
 
-1. Blatt **Gegenstände** öffnen (fixierte Kopfzeile, Autofilter). Gelb hinterlegt = tatsächliche Änderung gegenüber dem Systemwert; Spalte U zeigt den Prüfstatus.
-2. Eigene Entscheidung in **Spalte Y** (Dropdown mit den elf Stufen). Leer = Vorschlag (O) gilt. **Spalte Z** (Formel) ist die finale Verfügbarkeit, AA/AB Index und deutscher Name. Statistik, Marktverfügbarkeit und Kategorien rechnen live damit.
-3. Speichern, dann validieren:
-
-```bash
-python3 scripts/availability-audit/import-audit.py docs/availability-audit/Dark_Maledictum_Availability_Audit.xlsx --out migration.json
-```
-
-   Das Script prüft Header, UUIDs, Namen, Preise, den gesicherten Altwert (Spalte M), und dass Y nur eine der elf Stufen enthält. Fehler → Exit-Code 1, nichts wird geschrieben. Mit `--approve` markierst du alle gültigen Zeilen als freigegeben (deine ausdrückliche Zustimmung). Es schreibt **nur** die Datei hinter `--out` (nie nach `src/`), enthält ein `backup` aller Altwerte und ändert keine Kompendien.
-
-## Blätter der Arbeitsmappe
-
-1 Gegenstände (Spalten A–Z wie im Auftrag, zusätzlich AA/AB) · 2 Statistik · 3 Änderungen · 4 Manuelle Prüfung · 5 Marktverfügbarkeit (Chancen auf allen sechs Profilen, live aus der finalen Stufe) · 6 Datenqualität · 7 Kategorien (Verteilung je Hauptkategorie, bisher/neu) · 8 Munition (Vorschlag) · 9 Verkauf (Simulation) · 10 Lagerbestand (Vorschlag) · 11 Stufen (Skala, Matrix, Qualität) · 12 Lesehilfe.
-
-## Ergebnis der Bestandsaufnahme
-
-| Kennzahl | Wert |
-|---|---:|
-| Analysierte Gegenstände (8 handelbare Typen in 7 Kompendien) | 377 |
-| davon handelbar (Preis > 0 und Verfügbarkeit) | 375 |
-| Herkunft DH2 (Quelle im Datensatz: Grundregelwerk und Enemies Within/Without/Beyond) | 145 |
-| Herkunft IM (nur über den Preisstatus „IM-Tabellenpreis“ belegt) | 47 |
-| Herkunft DM (aus den Waffendaten erzeugte Standardmunition) | 59 |
-| Herkunft OTHER / UNKNOWN | 0 / 126 |
-| Unveränderte Bewertungen | 301 (299 davon mit gültigem Wert) |
-| Vorgeschlagene Änderungen | **76** (17 Einzelbewertungen + 59 Munition nach IM-S.-132-Regel) |
-| Fehlende Verfügbarkeit / fehlender Preis | 2 / 2 (Improvised, Unarmed: bewusst nicht handelbar) |
-| Mögliche Dubletten (Einträge) | 9 (4 Gruppen) |
-| Manuell zu prüfen (Blatt 4) | 38 |
-| Handelstag-Korrekturen | 34 |
-
-Prüfstatus: 🟢 256 · 🔵 67 · 🟡 36 · 🔴 2 · 🟣 16. Nicht handelbare Kompendiumseinträge (nicht analysiert): 122 Talente, 115 Psikräfte, 41 Traits, 40 Angriffsspezialitäten, 19 Aptitudes.
-
-### Wichtige Grenzen der Datenlage (bitte lesen)
-
-* **Im System steht bei jedem Gegenstand nur die elfstufige DH2-Verfügbarkeit.** Die IM-Verfügbarkeit (Spalte L) ist nirgends gespeichert; ich habe sie **nicht** aus dem Gedächtnis ergänzt. Die Spalte ist leer.
-* **Ich konnte kein Regelbuch gegenprüfen.** „Hoch“ heißt „Quelle im Datensatz, nicht beanstandet“, nicht „am Buch verifiziert“. Die Einzelbewertungen sind Kategorievergleiche, keine Buchzitate.
-* **Deutsche Gegenstandsnamen existieren im System nicht** (Spalte E leer). Die Lokalisierung der Stufen läuft über `Stufen`/Lang-Dateien.
-* **Herkunft:** 126 Gegenstände ohne Quellenfeld (alle Spezialmunition, viele Rüstungen, Cybernetik, Werkzeuge, Waffenmodifikationen, Drogen) sind `UNKNOWN`. Viele davon sind vermutlich DH2-Kernregeln, belegt ist es nicht. Die UUIDs sind mit dem Algorithmus des Pack-Builds (`gulpfile.js`) berechnet und in einem gebauten System zu stichprobenartig zu prüfen.
-* **Lücken im Kompendium** (Blatt 6): keine Kleidung, keine Dienstleistungen, keine Devotionalien, kaum Alltagsgüter. Deshalb ist Ubiquitous nur mit 1 und Abundant mit 9 Gegenständen belegt; die obere Skala bleibt dünn, bis es Alltagsgegenstände gibt. Eine künstliche Gleichverteilung wurde nicht erzwungen.
-
-## Vorgeschlagene Einzelbewertungen (17)
-
-Jede mit individueller Begründung in Spalte S. Preise in Solar.
-
-| Gegenstand | Kompendium | Bisher | Vorschlag | Preis | Sicherheit | Status |
-|---|---|---|---|---:|---|---|
-| Staff | weapons | Plentiful | **Ubiquitous** | 25 | Mittel | 🔵 |
-| Imperial Robes | armour | Average | **Plentiful** | 10 | Mittel | 🔵 |
-| Lho-Sticks | consumables | Common | **Abundant** | 5 | Mittel | 🔵 |
-| Ration Pack | consumables | Plentiful | **Abundant** | 10 | Mittel | 🔵 |
-| Combi-tool | tools | Rare | **Average** | 300 | Mittel | 🔵 |
-| Laud Hailer | tools | Scarce | **Average** | 100 | Mittel | 🔵 |
-| Combat Vest | tools | Scarce | **Average** | 100 | Mittel | 🔵 |
-| Pistol Grip | weapon-mods | Rare | **Average** | 50 | Mittel | 🔵 |
-| Amasec | consumables | Average | **Common** | 30 | Niedrig | 🟡 |
-| Warhammer | weapons | Scarce | **Common** | 25 | Niedrig | 🟡 |
-| Krak Grenade | weapons | Rare | **Scarce** | 60 | Mittel | 🟡 |
-| Disguise Kit | tools | Very Rare | **Scarce** | 100 | Mittel | 🟡 |
-| Stummer | tools | Average | **Scarce** | 1000 | Niedrig | 🟡 |
-| Targeter (Aufsatz) | weapon-mods | Rare | **Scarce** | 500 | Mittel | 🟡 |
-| Silencer | weapon-mods | Plentiful | **Average** | 400 | Mittel | 🟡 |
-| Multi Compass | tools | Near Unique | **Rare** | 400 | Niedrig | 🟡 |
-| Thunder Hammer | weapons | Very Rare | **Extremely Rare** | 2 500 000 | Niedrig | 🟡 |
-
-Die 🟡-Einträge sind echte Entscheidungen für dich (Vorschlag steht, ist aber unsicher). Weitere 27 Gegenstände sind 🟡 **ohne** Änderungsvorschlag (Preis/Stufe wirkt widersprüchlich, siehe Blatt 4), 16 sind 🟣 SL-exklusiv (benannte Relikte, Fraktions- und Ordo-Ausrüstung, Wert unverändert). Rechtliche und Fraktionsbeschränkungen (Schalldämpfer, Drogen, Ordo-/Ekklesiarchie-Ausrüstung u. a., 20 Gegenstände) sind als **Autorisierungshinweis** in Spalte X notiert und **nicht** in die Seltenheit eingerechnet.
-
-Die Handelstag-Korrekturen betreffen Fehltreffer der Namensautomatik (z. B. Lho-Sticks/Amasec als „medicine“, „Integration Cannon“ als „food/survival“ wegen „ration“, alle „…Hammer“ als „simpleTools“); sie stehen in Spalte W und ändern nichts an der Verfügbarkeit.
-
-## Munition (Kapitel 6)
-
-**Ist-Zustand:** Die IM-S.-132-Regel („Standardmunition eine Stufe besser als die Waffe“) ist im System **nicht umgesetzt**. Die 59 erzeugten Standardmagazine (`build-standard-ammo.mjs`) tragen exakt die Verfügbarkeit ihrer Waffe; im Markt gibt es keine Waffen-Munitions-Verknüpfung. Die 26 handgeschriebenen Spezialmunitionen (Man-Stopper, Hot-Shot-Packs …) haben eigene DH2-Werte und bleiben unberührt.
-
-**Vorschlag:** Die Munition rutscht in die nächstbessere der vier bisherigen Marktstufen (Verbreitet = UB–AV, Knapp = SC, Selten = RA–VR, Exotisch = ER–UN); ist die Waffe bereits Verbreitet, eine Stufe leichter:
-
-| Waffe | UB | AB | PL | CM | AV | SC | RA | VR | ER | NU |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Standardmunition | UB | UB | AB | PL | CM | AV | SC | SC | VR | VR |
-
-Unique-Waffen: Munition bleibt SL-Freigabe. Abgeleitet wird immer von der **vorgeschlagenen** Waffenstufe; bei einer Korrektur der Waffe muss die Munition neu abgeleitet werden (Phase 2: Ableitung zur Migrationszeit statt Tabellenwert). Blatt 8 zeigt alle 59 Paare. Alternative, falls dir „Waffe minus 1“ lieber ist: einfacher, aber bei Very Rare und Near Unique bleibt die Munition im selben IM-Tier wie die Waffe.
-
-## Empfehlung Verkauf / Preis drücken (Kapitel 14)
-
-Simuliert über alle 6 Profile und alle Stufen (Blatt 9), Vergleich mit der bisherigen Vier-Stufen-Leiter („Alt“), Stufen Scarce bis Near Unique:
-
-| | Alt | A (1 Stufe) | **B (2 Stufen)** | C (3 Stufen) |
-|---|---:|---:|---:|---:|
-| Ø Abweichung der Chance nach 1 Push von „Alt“ (Prozentpunkte) | – | 16,5 | **9,2** | 19,2 |
-| Ø Abweichung nach 2 Pushes | – | 31,8 | **9,2** | 15,3 |
-| Ø Chance, bis 3 Pushes einen Käufer zu finden | 100 % | 73,8 % | **97,2 %** | 100 % |
-| Ø erwarteter Erlösanteil (1,0 = reguläres Angebot) | 0,452 | 0,348 | **0,445** | 0,501 |
-
-**Empfehlung: Variante B.** Sie reproduziert die bisherige Wirkung am genauesten (fast identischer Erlös, Käufer praktisch immer findbar). A macht Push für seltene Ware fast wirkungslos (nur 74 % Käuferfindung, Erlös stark unten); C macht jede Ware nach zwei Pushes sicher verkäuflich und entwertet die Seltenheit. Offen für die Umsetzung: Unique darf durch Push nie verkäuflich werden (die Simulation hebt es rechnerisch an, in der Umsetzung bleibt es gesperrt/SL).
-
-## Empfehlung Lagerbestände (Kapitel 15)
-
-Bis zur Freigabe bleibt alles bei „unbegrenzt“ (Modus `simple`). Vorschlag für die elf Stufen (Blatt 10), Ankerpunkte der IM-Regel bleiben erhalten (Average ×2 = bisher „Verbreitet“, Scarce ×1, Rare/Very Rare ×½):
-
-| Stufe | UB | AB | PL | CM | AV | SC | RA | VR | ER | NU | UN |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Faktor auf die Basismenge | ∞ | ∞ | ×4 | ×3 | ×2 | ×1 | ×½ | ×½ | 1 | 1 | SL |
-
-* Alltägliche Verbrauchsgüter (UB/AB): unbegrenzt; ein Vorrat von 2 Rationspaketen auf einer Feudalwelt wäre unsinnig.
-* Professionelle Ausrüstung (CM–SC) und seltene Gegenstände (RA/VR): wie heute oder minimal großzügiger (PL ×4, CM ×3).
-* Extremely Rare / Near Unique: immer genau **1 Stück**, unabhängig von der Basismenge – keine „Fundgrube“ auf Fabrik-/Makropolwelten, auch wenn die SL dort eine große Basismenge nennt.
-* Folge der neuen Matrix: ER/NU sind erstmals ohne SL-Freigabe erhältlich (Makropol 10 %/1 %, Fabrik 15 %/5 %). Das ist beabsichtigt, aber eine spürbare Änderung gegenüber „Exotisch = immer Freigabe“.
-
-## Abschätzung der Auswirkungen auf die Implementierung (Phase 2)
-
-* **Reine Regelmodule** (`src/module/rules/market/`): `profiles.mjs` (TIERS 4 → 11 Stufen, Matrix, `shiftTier`/`chanceFor`), `availability.mjs` (Mapping, Qualitätsverschiebung Poor −1/Good +2/Best +4 statt −1/+1/+2, `evaluate`, `exotic`-Sonderfälle → „Unique = gesperrt“), `modifiers.mjs` (Modus `fixedTier`, `steps` jetzt in elf Stufen), `pricing.mjs` (`buyerTierAfterPushes` → Stufen, Variante B), `stock.mjs` (Faktorentabelle), `sale.mjs`, `catalog.mjs` (Filter/Sortierung nach Stufe). Geschätzt 8–10 Dateien, davon 3 mit echter Logikänderung.
-* **Oberfläche:** `manufactorum-window.mjs`, `location-window.mjs` (Stufen-Dropdowns, Anzeige), `availability-service.mjs`, Lang-Dateien (`DH2.Market.Tier.*` von 4 auf 11 Einträge, de + en).
-* **Gespeicherte Daten:** Verfügbarkeitsergebnisse, Verkaufsprotokolle und GM-Modifikatoren speichern Stufen-Schlüssel der vier Marktstufen (`widespread` …) und `steps`. Das braucht eine versionierte Migration (Schlüssel `marketRulesVersion`) oder einen Lesepfad für Altdaten. Ein bestehendes `steps: −1` bedeutete „ein Marktstufe leichter“ (≈ 2–3 neue Stufen); der Auftrag legt −1 neu als eine Stufe fest. Das ist eine inhaltliche Bedeutungsänderung bestehender SL-Einstellungen und sollte bewusst entschieden werden.
-* **Tests:** `market-rules`, `market-locations`, `market-sale` und `market-i18n` müssen umgeschrieben bzw. erweitert werden; die im Auftrag genannten 66 + 44 Kombinationen sind als Tabellen-Tests direkt ableitbar. Aufwand: etwa so groß wie die Tests der ursprünglichen Phase 1–3 des Manufactoriums.
-* **Nicht betroffen:** Preise, Item-IDs, Charakterinventare, Standorte/Weltentypen/Profile, Wiederholungsfristen, Persistenz pro Besuch.
-* **Risiken:** (1) Doppelanwendung überlappender Tags und Orts-Modifikatoren (Auftrag Kap. 17); (2) die Bedeutung bestehender `steps`-Modifikatoren (siehe oben); (3) Fehlbewertungen in den 🟡-Zeilen wirken sich unmittelbar auf die Chancen aus (z. B. Near Unique → Rare: von 1 % auf 35 % auf Makropolwelten).
-
-## Offene Punkte für dich
-
-1. Die 17 Einzelbewertungen und 27 offenen 🟡-Zeilen durchsehen (Spalte Y).
-2. 126 Gegenstände ohne Quellenangabe: Herkunft ergänzen, wenn bekannt.
-3. Entscheidungen zu Munition (Tabelle), Verkauf (Variante), Lager (Faktorentabelle).
-4. Dubletten: Glow-globe/Glow-Globe/Stablight, Psyk-Out Grenade (2×), Desoleum Power Blade (2×) – zusammenführen oder behalten?
-5. Soll Ubiquitous mit weiteren Alltagsgegenständen aufgefüllt werden (Kompendium-Lücke)?
+1. Quellenabgleich der restlichen 372 Gegenstände (Spalten AC–AG). Wenn du magst, beginne mit den 98 MATCHED und den 26 handgeschriebenen Spezialmunitionen.
+2. Drei strittige Tag-Fälle (De-Tox, Tranq, Mould Suit); `fixedTier`-Umrechnung; Obergrenze für `steps`.
+3. Dubletten: Psyk-Out zusammenführen? Desoleum-`damageType` „E“ klären?
+4. Soll der Katalog-Ausschluss von Improvised/Unarmed als Item-Flag umgesetzt werden (Phase 2)?
+5. Hausregel Standardmunition: übernehmen, ablehnen oder variieren?
+6. Dein Hinweis zu den fehlenden Kompendien (Alltag, Lebensmittel, Kleidung, Devotionalien, Unterkünfte/Dienste, Transport, Luxus, Schreibwaren) ist übernommen; ein Ausbauplan wäre ein eigener Auftrag.
