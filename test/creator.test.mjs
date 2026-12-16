@@ -281,14 +281,14 @@ test('blockers explain what is open in every step and match the step status', ()
     const d = ch.newDraft();
     let state = ch.computeCharacter(d, env);
     let blockers = ch.stepBlockers(state, d);
-    assert.deepEqual(blockers.homeworld, ['Choose a home world.']);
+    assert.deepEqual(blockers.homeworld, ['Name your home world.']);
     assert.ok(blockers.characteristics[0].includes('home world'));
     d.homeWorldId = 'homeworld.forge-world';
     d.backgroundId = 'background.outcast';
     state = ch.computeCharacter(d, env);
     blockers = ch.stepBlockers(state, d);
-    assert.ok(blockers.homeworld[0].includes("Omnissiah's Chosen"));
-    assert.ok(blockers.background[0].includes('background aptitude'));
+    assert.ok(blockers.homeworld[0].includes('Chosen of the Omnissiah'));
+    assert.ok(blockers.background[0].includes('bent your past'));
     const status = ch.stepStatus(state, d);
     for (const step of Object.keys(blockers)) {
         if (['welcome', 'elite', 'xp', 'review'].includes(step)) continue;

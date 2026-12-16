@@ -112,7 +112,7 @@ test('an incomplete draft cannot be finalized in guided mode', async () => {
     await assert.rejects(fin.buildCharacterData(d, env, resolve), /not complete/);
     d.choices['eq-eq-1'] = '0';
     d.biography.name = '';
-    await assert.rejects(fin.buildCharacterData(d, env, resolve), /Biography/);
+    await assert.rejects(fin.buildCharacterData(d, env, resolve), /Your Story/);
 });
 
 test('changing the role re-prices and re-validates the purchases', async () => {
