@@ -37,6 +37,7 @@ const de = {
   Changes: 'Änderungen seit dem Speichern', ChangesText: 'Seit dem Speichern haben sich Werte geändert. Mit den aktuellen Werten neu berechnen?', Recalculate: 'Neu berechnen', KeepStored: 'Gespeicherten Stand behalten',
   TargetScene: 'Zielszene', Placement: 'Platzierung', PlaceView: 'Um die aktuelle Ansicht', PlaceCenter: 'Szenenmitte', HiddenPlacement: 'Verdeckt platzieren', Confirm: 'Bestätigen', Cancel: 'Abbrechen', AlreadyPrepared: 'bereits vorbereitet', AlreadyRunning: 'Diese Welle wird gerade vorbereitet oder wurde schon vorbereitet.', NotPrepared: 'Diese Welle ist noch nicht auf einer Szene vorbereitet.',
   PrepMissing: '{n} Einträge konnten nicht aufgelöst werden und werden übersprungen.', PrepImport: '{n} Kompendium-Actors werden einmalig in die Welt übernommen (Ordner „Tactica Imperialis“).', PrepNote: 'Es werden nur Tokens erzeugt. Kein Kampf wird gestartet, keine Initiative gewürfelt.', Prepared: '{n} Tokens erzeugt.', AddedToCombat: '{n} Tokens zum Kampf hinzugefügt.',
+  ToCombat: 'Zum Kampf hinzufügen', ToCombatTip: 'Übernimmt die Tokens dieser vorbereiteten Welle genau einmal in den Kampf der Szene. Es wird nichts gestartet.',
   'Tracker.Active': 'Aktiv', 'Tracker.Start': 'Startwert', 'Tracker.Reserve': 'Reserve', 'Tracker.Counts': 'SC / NSC',
 };
 const en = {
@@ -76,6 +77,7 @@ const en = {
   Changes: 'Changes since saving', ChangesText: 'Values changed since the plan was saved. Recalculate with the current values?', Recalculate: 'Recalculate', KeepStored: 'Keep stored state',
   TargetScene: 'Target scene', Placement: 'Placement', PlaceView: 'Around the current view', PlaceCenter: 'Scene centre', HiddenPlacement: 'Place hidden', Confirm: 'Confirm', Cancel: 'Cancel', AlreadyPrepared: 'already prepared', AlreadyRunning: 'This wave is being prepared or was already prepared.', NotPrepared: 'This wave is not prepared on a scene yet.',
   PrepMissing: '{n} entries could not be resolved and are skipped.', PrepImport: '{n} compendium actors are taken into the world once (folder "Tactica Imperialis").', PrepNote: 'Only tokens are created. No combat is started, no initiative is rolled.', Prepared: '{n} tokens created.', AddedToCombat: '{n} tokens added to the combat.',
+  ToCombat: 'Add to combat', ToCombatTip: 'Adds the tokens of this prepared wave to the combat of the scene exactly once. Nothing is started.',
   'Tracker.Active': 'Active', 'Tracker.Start': 'Start value', 'Tracker.Reserve': 'Reserve', 'Tracker.Counts': 'PCs / NPCs',
 };
 const nest = (flat) => { const o = {}; for (const [k, v] of Object.entries(flat)) { const p = k.split('.'); let t = o; p.slice(0, -1).forEach((s) => (t = t[s] ??= {})); t[p.at(-1)] = v; } return o; };
@@ -86,8 +88,4 @@ for (const [lang, flat] of [['de', de], ['en', en]]) {
   json.DH2.Tactica = nest(flat);
   fs.writeFileSync(file, `${JSON.stringify(json, null, 2)}\n`);
 }
-const used = new Set(fs.readFileSync('/tmp/keys.txt', 'utf8').split('\n').filter(Boolean));
-const have = new Set(Object.keys(de));
-const missing = [...used].filter((k) => !have.has(k));
-console.log('missing in texts:', missing);
-console.log('only de / only en:', Object.keys(de).filter((k) => !(k in en)), Object.keys(en).filter((k) => !(k in de)));
+console.log('DH2.Tactica texts written:', Object.keys(de).length, Object.keys(en).length);

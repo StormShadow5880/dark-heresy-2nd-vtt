@@ -1532,6 +1532,8 @@
       "PrepNote": "Es werden nur Tokens erzeugt. Kein Kampf wird gestartet, keine Initiative gewürfelt.",
       "Prepared": "{n} Tokens erzeugt.",
       "AddedToCombat": "{n} Tokens zum Kampf hinzugefügt.",
+      "ToCombat": "Zum Kampf hinzufügen",
+      "ToCombatTip": "Übernimmt die Tokens dieser vorbereiteten Welle genau einmal in den Kampf der Szene. Es wird nichts gestartet.",
       "Tracker": {
         "Active": "Aktiv",
         "Start": "Startwert",

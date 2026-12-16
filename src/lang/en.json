@@ -1532,6 +1532,8 @@
       "PrepNote": "Only tokens are created. No combat is started, no initiative is rolled.",
       "Prepared": "{n} tokens created.",
       "AddedToCombat": "{n} tokens added to the combat.",
+      "ToCombat": "Add to combat",
+      "ToCombatTip": "Adds the tokens of this prepared wave to the combat of the scene exactly once. Nothing is started.",
       "Tracker": {
         "Active": "Active",
         "Start": "Start value",

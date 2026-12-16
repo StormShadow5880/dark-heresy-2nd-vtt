@@ -84,7 +84,7 @@ export async function executePrepare(planId, { scene: sceneUuid, wave: waveId, p
             const y = centre.y + (Math.floor(idx / dims.cols) - dims.cols / 2) * dims.size;
             const doc = await actor.getTokenDocument({ x: Math.round(x / dims.size) * dims.size, y: Math.round(y / dims.size) * dims.size, hidden: !!hidden });
             const obj = doc.toObject();
-            obj.flags = { ...(obj.flags ?? {}), [SYSTEM_ID]: { ...(obj.flags?.[SYSTEM_ID] ?? {}), tactica: { planId, waveId, entryUuid: e.uuid, index: i, tv: e.tv } } };
+            obj.flags = { ...(obj.flags ?? {}), [SYSTEM_ID]: { ...(obj.flags?.[SYSTEM_ID] ?? {}), tactica: { planId, waveId, entryUuid: e.uuid, index: i } } };
             data.push(obj);
         }
     }

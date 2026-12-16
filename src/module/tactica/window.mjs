@@ -4,9 +4,9 @@
  */
 import { tr } from '../i18n.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
-import { CIRCUMSTANCES, DM_TARGETS, DM_TARGET_KEYS, budgetOf, dh2StepsAvailable, summarizeGroup, TT_TABLE } from './tt.mjs';
-import { ROLES, addEntry, addWave, changesSince, describeTotal, duplicatePlan, exportPlan, importPlan, newPlan, positiveInt, refreshEntries, removeEntry, removeWave, setCount, totalsOf, waveTotals, warningsOf, DEFAULT_WAVE } from './encounter.mjs';
-import { AREA_WEIGHTS, estimate, importTemplate, parseReferenceImport, validate, FEATURES, MIN_COVERAGE, MIN_PROFILES } from './threat.mjs';
+import { CIRCUMSTANCES, DM_TARGETS, DM_TARGET_KEYS, budgetOf, dh2StepsAvailable, summarizeGroup } from './tt.mjs';
+import { ROLES, addEntry, addWave, changesSince, describeTotal, exportPlan, importPlan, positiveInt, refreshEntries, removeEntry, removeWave, setCount, totalsOf, waveTotals, warningsOf, DEFAULT_WAVE } from './encounter.mjs';
+import { estimate, importTemplate, parseReferenceImport, validate, FEATURES, MIN_COVERAGE, MIN_PROFILES } from './threat.mjs';
 import { blankPlan, clearOverride, copyPlan, deleteGroup, deletePlan, getPlan, isGM, lastGroup, lastPlanId, listGroups, listPlans, overrideOf, rememberGroup, saveGroup, savePlan, saveReference, setOverride } from './store.mjs';
 import { connectedCharacters, enemyIndex, featuresOfActor, groupRow, playerCharacters, referenceList, resetEnemyIndex, spentXp, tvOfUuid, uuidExists } from './world.mjs';
 import { prepareScenePreview, addWaveToCombat } from './scene.mjs';
@@ -72,7 +72,7 @@ const CSS = `<style>
 .dh-tx.compact .cols{grid-template-columns:1fr 1fr}
 .dh-tx.compact .col.pcs{grid-column:1 / span 2;border-right:0;border-bottom:1px solid #625F59;max-height:240px}
 .dh-tx.compact .col.pcs.folded .scroll,.dh-tx.compact .col.pcs.folded .foot{display:none}
-.dh-tx .fold{display:none}.dh-tx.compact .fold{display:inline-block}
+.dh-tx.compact .col.pcs .foot{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.dh-tx .fold{display:none}.dh-tx.compact .fold{display:inline-block}
 .dh-tx .ico{width:1.6em;text-align:center}
 .dh-tx .menu{position:relative}
 .dh-tx .menu .pop{position:absolute;right:0;top:100%;background:#242424;border:1px solid #625F59;z-index:5;min-width:160px;display:none;flex-direction:column}
@@ -180,7 +180,7 @@ export class TacticaWindow extends ApplicationV2 {
         const pcRows = playerCharacters().filter((a) => !plan.groupUuids.includes(a.uuid)).length;
         const rowsHtml = rows.map((r) => `<tr><td><input type="checkbox" checked data-pc="${r.uuid}" aria-label="${esc(r.name)}"></td><td>${esc(r.name)}${showStatus ? `<br><small>${esc(T('Wounds'))} ${nf(r.wounds?.value)}/${nf(r.wounds?.max)} · ${esc(T('Fatigue'))} ${nf(r.fatigue?.value)}</small>` : ''}</td>
             <td class="num">${r.xp === null && r.manualXp === null ? `<span class="chip bad">${esc(T('XpMissing'))}</span>` : nf(r.manualXp ?? r.xp)}${r.manualXp !== null ? ` <span class="chip gold" data-tooltip="${esc(T('ManualXpTip', { value: nf(r.xp) }))}">${esc(T('Manual'))}</span>` : ''}
-            <input type="number" min="0" step="1" data-manualxp="${r.uuid}" value="${r.manualXp ?? ''}" placeholder="${esc(T('ManualXp'))}" style="width:5.5em" aria-label="${esc(T('ManualXp'))}">${r.manualXp !== null ? `<button data-resetxp="${r.uuid}" aria-label="${esc(T('ResetXp'))}"><i class="fa-solid fa-rotate-left"></i></button>` : ''}</td></tr>`).join('');
+            <input type="number" min="0" step="1" data-manualxp="${r.uuid}" value="${r.manualXp ?? ''}" placeholder="…" title="${esc(T('ManualXp'))}" style="width:4.5em" aria-label="${esc(T('ManualXp'))}">${r.manualXp !== null ? `<button data-resetxp="${r.uuid}" aria-label="${esc(T('ResetXp'))}"><i class="fa-solid fa-rotate-left"></i></button>` : ''}</td></tr>`).join('');
         const addList = playerCharacters().filter((a) => !plan.groupUuids.includes(a.uuid));
         const groups = listGroups();
         const pcCol = `<section class="col pcs ${this.#folded ? 'folded' : ''}"><h3>${esc(T('Party'))} <span class="n">${group.count}</span><button class="fold" data-fold aria-label="${esc(T('Fold'))}"><i class="fa-solid fa-chevron-${this.#folded ? 'down' : 'up'}"></i></button></h3>
@@ -269,7 +269,7 @@ export class TacticaWindow extends ApplicationV2 {
         const { plan, waves } = m;
         const w = plan.waves.find((x) => x.id === this.#wave) ?? plan.waves[0];
         const trig = `${T(`Trigger.${w.trigger.type}`)}${w.trigger.type === 'round' ? ` ${w.trigger.round}` : ''}`;
-        const ctl = `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;align-items:center"><input type="text" data-wavename value="${esc(w.name)}" placeholder="${esc(T('WaveName'))}" style="flex:1;min-width:6em" aria-label="${esc(T('WaveName'))}"><select data-trigger aria-label="${esc(T('TriggerLabel'))}">${['start', 'round', 'manual'].map((t) => `<option value="${t}" ${w.trigger.type === t ? 'selected' : ''}>${esc(T(`Trigger.${t}`))}</option>`).join('')}</select>${w.trigger.type === 'round' ? `<input type="number" min="1" data-triggerround value="${w.trigger.round}" style="width:4em" aria-label="${esc(T('Round'))}">` : ''}<button data-activate ${w.activated ? 'disabled' : ''}>${esc(T('Activate'))}</button>${plan.waves.length > 1 ? `<button data-delwave aria-label="${esc(T('DeleteWave'))}"><i class="fa-solid fa-trash"></i></button>` : ''}</div>`;
+        const ctl = `<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;align-items:center"><input type="text" data-wavename value="${esc(w.name)}" placeholder="${esc(T('WaveName'))}" style="flex:1;min-width:6em" aria-label="${esc(T('WaveName'))}"><select data-trigger aria-label="${esc(T('TriggerLabel'))}">${['start', 'round', 'manual'].map((t) => `<option value="${t}" ${w.trigger.type === t ? 'selected' : ''}>${esc(T(`Trigger.${t}`))}</option>`).join('')}</select>${w.trigger.type === 'round' ? `<input type="number" min="1" data-triggerround value="${w.trigger.round}" style="width:4em" aria-label="${esc(T('Round'))}">` : ''}<button data-activate ${w.activated ? 'disabled' : ''}>${esc(T('Activate'))}</button><button data-tocombat ${w.prepared?.status === 'done' ? '' : 'disabled'} data-tooltip="${esc(T('ToCombatTip'))}">${esc(T('ToCombat'))}</button>${plan.waves.length > 1 ? `<button data-delwave aria-label="${esc(T('DeleteWave'))}"><i class="fa-solid fa-trash"></i></button>` : ''}</div>`;
         if (plan.waves.length < 2) return ctl;
         return `<div class="dim" style="margin-top:4px">${esc(T('WaveSummary', { planned: waves.planned, active: waves.active, reserve: waves.reserve }))} · ${esc(trig)}</div>${ctl}`;
     }
@@ -291,7 +291,7 @@ export class TacticaWindow extends ApplicationV2 {
             <small>${esc(T('UtilisationOfGoal'))} ${nf(util, 0)} %${over ? ` · ${esc(T('OverBudget', { n: nf(b.over) }))}` : ` · ${esc(T('RestBudget', { n: nf(b.rest) }))}`}</small></div>
             <span>${nf(util, 0)} %</span><span>${totals.enemies} ${esc(T('EnemyCount'))}</span>
             <button class="fill" data-do="prepare" ${plan.entries.length ? '' : 'disabled'}>${esc(T('PrepareScene'))}</button></div>
-            <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px"><small>${esc(totalText)}</small>${diff}<small>${esc(T('GoalLine', { mode: plan.goal.mode === 'dh2' ? T('ModeDh2') : T('ModeDm'), factor: t.factor, target: t.target }))}</small>${plan.waves.length > 1 ? `<small>${esc(T('PotentialAll', { n: nf(m.all.known) }))}</small>` : ''}</div></div>`;
+            <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px">${totals.unrated > 0 ? `<small>${esc(totalText)}</small>` : ''}${diff}<small>${esc(T('GoalLine', { mode: plan.goal.mode === 'dh2' ? T('ModeDh2') : T('ModeDm'), factor: t.factor, target: t.target }))}</small>${plan.waves.length > 1 ? `<small>${esc(T('PotentialAll', { n: nf(m.all.known) }))}</small>` : ''}</div></div>`;
     }
 
     /* --------------------------- database tab ----------------------------- */
@@ -420,6 +420,7 @@ export class TacticaWindow extends ApplicationV2 {
         one('[data-wavename]')?.addEventListener('change', (e) => mutate(() => { this.#plan.waves.find((w) => w.id === this.#wave).name = e.currentTarget.value.trim().slice(0, 60); }));
         one('[data-trigger]')?.addEventListener('change', (e) => mutate(() => { const w = this.#plan.waves.find((x) => x.id === this.#wave); w.trigger = { type: e.currentTarget.value, ...(e.currentTarget.value === 'round' ? { round: 2 } : {}) }; }));
         one('[data-triggerround]')?.addEventListener('change', (e) => mutate(() => { const w = this.#plan.waves.find((x) => x.id === this.#wave); w.trigger.round = positiveInt(e.currentTarget.value) ?? 2; }));
+        one('[data-tocombat]')?.addEventListener('click', async () => { await addWaveToCombat(this.#plan.id, this.#wave); this.render(); });
         one('[data-activate]')?.addEventListener('click', () => mutate(() => { this.#plan.waves.find((w) => w.id === this.#wave).activated = true; }));
 
         // database
