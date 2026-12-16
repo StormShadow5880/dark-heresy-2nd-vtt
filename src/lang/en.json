@@ -1283,6 +1283,134 @@
         "Adopt": "Adopt the house rule",
         "AdoptTitle": "House rule",
         "AdoptConfirm": "This dossier was begun with the old method. Adopting the house rule discards its dice and you cast all characteristics again with 2d10. A re-roll you have already used stays used."
+      },
+      "Skill": {
+        "acrobatics": {
+          "Name": "Acrobatics",
+          "Text": "Balance, tumbling and leaping: walking narrow ledges, breaking a fall, slipping out of grips and bonds."
+        },
+        "athletics": {
+          "Name": "Athletics",
+          "Text": "Physical performance such as climbing, swimming, running and jumping."
+        },
+        "awareness": {
+          "Name": "Awareness",
+          "Text": "Alertness: noticing dangers, sounds and hidden things around you."
+        },
+        "charm": {
+          "Name": "Charm",
+          "Text": "Winning others over with friendliness, wit and presence."
+        },
+        "command": {
+          "Name": "Command",
+          "Text": "Giving orders and leading subordinates, especially under pressure."
+        },
+        "commerce": {
+          "Name": "Commerce",
+          "Text": "Trading, haggling, appraising and finding your way in the markets of the Imperium."
+        },
+        "commonLore": {
+          "Name": "Common Lore",
+          "Text": "Everyday knowledge about an organisation, a people or a part of the Imperium. The speciality sets the field."
+        },
+        "deceive": {
+          "Name": "Deceive",
+          "Text": "Lying, misleading and laying false trails."
+        },
+        "dodge": {
+          "Name": "Dodge",
+          "Text": "Avoiding attacks in melee and at range."
+        },
+        "forbiddenLore": {
+          "Name": "Forbidden Lore",
+          "Text": "Forbidden and dangerous knowledge about heresy, xenos, the Warp and the like. The speciality sets the field."
+        },
+        "inquiry": {
+          "Name": "Inquiry",
+          "Text": "Quietly gathering rumours and information by asking around."
+        },
+        "interrogation": {
+          "Name": "Interrogation",
+          "Text": "Drawing the truth out of unwilling prisoners."
+        },
+        "intimidate": {
+          "Name": "Intimidate",
+          "Text": "Frightening others with threats or a menacing manner."
+        },
+        "linguistics": {
+          "Name": "Linguistics",
+          "Text": "Understanding and using languages, dialects, scripts and secret signs. The speciality sets the language."
+        },
+        "logic": {
+          "Name": "Logic",
+          "Text": "Reasoning, solving puzzles, seeing patterns and calculations through."
+        },
+        "medicae": {
+          "Name": "Medicae",
+          "Text": "Treating injuries, recognising diseases and poisons and giving care."
+        },
+        "navigate": {
+          "Name": "Navigate",
+          "Text": "Finding your way and your bearings on land, in orbit or in the Warp. The speciality sets the environment."
+        },
+        "operate": {
+          "Name": "Operate",
+          "Text": "Driving and piloting vehicles and machines. The speciality sets the kind."
+        },
+        "parry": {
+          "Name": "Parry",
+          "Text": "Fending off melee attacks with your own weapon."
+        },
+        "psyniscience": {
+          "Name": "Psyniscience",
+          "Text": "Sensing the presence of the Warp and psychic power."
+        },
+        "scholasticLore": {
+          "Name": "Scholastic Lore",
+          "Text": "Learned knowledge from the archives and schools of the Imperium. The speciality sets the field."
+        },
+        "scrutiny": {
+          "Name": "Scrutiny",
+          "Text": "Looking closely: judging lies, intentions and the worth of things and people."
+        },
+        "security": {
+          "Name": "Security",
+          "Text": "Defeating or fitting locks, alarms and safeguards."
+        },
+        "sleightOfHand": {
+          "Name": "Sleight of Hand",
+          "Text": "Nimble fingers: pickpocketing, hiding and swapping small items."
+        },
+        "stealth": {
+          "Name": "Stealth",
+          "Text": "Moving quietly and unseen, and hiding."
+        },
+        "survival": {
+          "Name": "Survival",
+          "Text": "Staying alive in the wild: reading tracks, finding food and shelter."
+        },
+        "techUse": {
+          "Name": "Tech-Use",
+          "Text": "Operating, repairing and coaxing machines, data stores and devices."
+        },
+        "trade": {
+          "Name": "Trade",
+          "Text": "Mastering a craft or trade. The speciality sets the craft."
+        }
+      },
+      "Info": {
+        "Button": "About this choice",
+        "Title": "What is this about?",
+        "Selected": "Your choice",
+        "Options": "All options",
+        "Empty": "Nothing chosen yet. The options are:",
+        "NoText": "There is no description stored for this entry.",
+        "Speciality": "Speciality",
+        "Prereq": "Prerequisite",
+        "Aptitudes": "Aptitudes",
+        "Source": "Source",
+        "Close": "Close",
+        "Book": "Description from the compendium (original text)."
       }
     },
     "Tactica": {

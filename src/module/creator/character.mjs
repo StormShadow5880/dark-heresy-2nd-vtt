@@ -62,7 +62,7 @@ export function newDraft() {
 export const talentName = (t) => (t.spec ? `${t.talent ?? t.name} (${t.spec})` : (t.talent ?? t.name));
 const MAX_SKILL_RANK = 4;
 
-const option = (value, label) => ({ value: String(value), label });
+const option = (value, label, ref) => (ref ? { value: String(value), label, ref } : { value: String(value), label });
 
 function skillLabel(entry) {
     const base = entry.skill.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
@@ -213,19 +213,19 @@ export function computeCharacter(draft, env) {
         for (const slotDef of bg.skills) {
             if (slotDef.pick) {
                 const specs = specsOf(env, slotDef.pick.skill);
-                const c = addChoice({ id: slotDef.id, step: 'skills', label: slotDef.pick.label, options: specs.map((s) => option(s.key, s.label)) });
+                const c = addChoice({ id: slotDef.id, step: 'skills', label: slotDef.pick.label, options: specs.map((s) => option(s.key, s.label, { type: 'skill', skill: slotDef.pick.skill, spec: s.label })) });
                 if (c.resolved) grantSkill({ skill: slotDef.pick.skill, spec: specs.find((s) => s.key === c.value).label, specKey: c.value });
                 continue;
             }
             let entry;
             if (slotDef.options.length > 1) {
-                const c = addChoice({ id: slotDef.id, step: 'skills', label: 'Starting skill', options: slotDef.options.map((o, i) => option(i, skillLabel({ skill: o.skill, spec: o.spec }))) });
+                const c = addChoice({ id: slotDef.id, step: 'skills', label: 'Starting skill', options: slotDef.options.map((o, i) => option(i, skillLabel({ skill: o.skill, spec: o.spec }), { type: 'skill', skill: o.skill, spec: o.spec })) });
                 if (!c.resolved) continue;
                 entry = slotDef.options[Number(c.value)];
             } else entry = slotDef.options[0];
             if (entry.pick) {
                 const specs = specsOf(env, entry.skill);
-                const c = addChoice({ id: `${slotDef.id}-spec`, step: 'skills', label: `${skillLabel(entry)} speciality`, options: specs.map((s) => option(s.key, s.label)) });
+                const c = addChoice({ id: `${slotDef.id}-spec`, step: 'skills', label: `${skillLabel(entry)} speciality`, options: specs.map((s) => option(s.key, s.label, { type: 'skill', skill: entry.skill, spec: s.label })) });
                 if (c.resolved) grantSkill({ skill: entry.skill, spec: specs.find((s) => s.key === c.value).label, specKey: c.value });
             } else grantSkill({ skill: entry.skill, spec: entry.spec ?? null });
         }
@@ -235,7 +235,7 @@ export function computeCharacter(draft, env) {
                     id: t.id,
                     step: 'skills',
                     label: t.label,
-                    options: t.options.map((pkg, i) => option(i, pkg.map(talentName).join(' + '))),
+                    options: t.options.map((pkg, i) => option(i, pkg.map(talentName).join(' + '), pkg.map((e) => ({ type: 'talent', name: e.talent, spec: e.spec })))),
                 });
                 if (c.resolved) for (const entry of t.options[Number(c.value)]) out.talents.push({ name: talentName(entry), source: bg.name });
             } else out.talents.push({ name: talentName(t), source: bg.name });
@@ -246,7 +246,7 @@ export function computeCharacter(draft, env) {
         if (bg.traitChoice) {
             const tc = bg.traitChoice;
             const text = (o) => `${o.trait}${o.level ? ` (${o.level})` : ''}`;
-            const c = addChoice({ id: tc.id, step: 'skills', label: tc.label, options: tc.options.map((o, i) => option(i, text(o))) });
+            const c = addChoice({ id: tc.id, step: 'skills', label: tc.label, options: tc.options.map((o, i) => option(i, text(o), { type: 'trait', name: o.trait })) });
             if (c.resolved) {
                 const picked = tc.options[Number(c.value)];
                 out.traits.push({ name: picked.trait, level: picked.level, source: bg.name });
@@ -283,12 +283,12 @@ export function computeCharacter(draft, env) {
         for (const [i, apt] of role.aptitudes.entries()) {
             if (apt.includes(' or ')) {
                 const names = apt.split(' or ');
-                const c = addChoice({ id: `role-apt-${i}`, step: 'role', label: apt, options: names.map((n) => option(n, n)) });
+                const c = addChoice({ id: `role-apt-${i}`, step: 'role', label: apt, options: names.map((n) => option(n, n, { type: 'apt', name: n })) });
                 if (c.resolved) roleAptitudes.push(c.value);
             } else roleAptitudes.push(apt);
         }
         const opts = role.talentOptions;
-        const c = addChoice({ id: 'role-talent', step: 'role', label: 'Role talent', options: opts.map((o, i) => option(i, o.needsSpec ?? talentName(o))) });
+        const c = addChoice({ id: 'role-talent', step: 'role', label: 'Role talent', options: opts.map((o, i) => option(i, o.needsSpec ?? talentName(o), o.talent ? { type: 'talent', name: o.talent, spec: o.spec } : undefined)) });
         if (c.resolved) {
             const picked = opts[Number(c.value)];
             if (picked.needsSpec) {
@@ -306,7 +306,7 @@ export function computeCharacter(draft, env) {
     const sources = [{ name: 'General', source: 'General' }];
     if (hw) sources.push({ name: hw.aptitude, source: 'Home World' });
     if (bg) {
-        const c = addChoice({ id: 'bg-apt', step: 'aptitudes', label: 'Bent of your past', options: bg.aptitudeChoice.map((n) => option(n, n)) });
+        const c = addChoice({ id: 'bg-apt', step: 'aptitudes', label: 'Bent of your past', options: bg.aptitudeChoice.map((n) => option(n, n, { type: 'apt', name: n })) });
         if (c.resolved) sources.push({ name: c.value, source: 'Background' });
     }
     for (const name of roleAptitudes) sources.push({ name, source: 'Role' });
@@ -335,7 +335,7 @@ export function computeCharacter(draft, env) {
         }
         const choiceId = `dup-${dupIndex++}`;
         const free = replacementPool.filter((k) => !taken.has(k));
-        const c = addChoice({ id: choiceId, step: 'aptitudes', label: `${aptitudeName(src.id)} (${src.source}) is a duplicate`, duplicateOf: src.id, options: free.map((k) => option(k, aptitudeName(k))) });
+        const c = addChoice({ id: choiceId, step: 'aptitudes', label: `${aptitudeName(src.id)} (${src.source}) is a duplicate`, duplicateOf: src.id, options: free.map((k) => option(k, aptitudeName(k), { type: 'apt', name: aptitudeName(k) })) });
         if (c.resolved) {
             taken.add(c.value);
             out.aptitudes.push({ id: c.value, name: aptitudeName(c.value), source: src.source, original: src.name, replacement: true });
@@ -385,7 +385,7 @@ export function computeCharacter(draft, env) {
         };
         for (const d of effect.c ?? []) apply(d);
         for (const group of effect.pick ?? []) {
-            const c = addChoice({ id: `div-${group.id}`, step: 'vitals', label: `Omen: ${group.label}`, options: group.options.map((o) => option(o.key, characteristicLabel(o.key))) });
+            const c = addChoice({ id: `div-${group.id}`, step: 'vitals', label: `Omen: ${group.label}`, options: group.options.map((o) => option(o.key, characteristicLabel(o.key), { type: 'char', key: o.key })) });
             if (c.resolved) apply(group.options.find((o) => o.key === c.value));
         }
         if (effect.talent) {
@@ -393,7 +393,7 @@ export function computeCharacter(draft, env) {
             let ok = true;
             if (effect.talent.choose) {
                 const choices = Array.isArray(effect.talent.choose) ? effect.talent.choose : null;
-                const c = addChoice({ id: 'div-talent', step: 'vitals', label: `Omen: ${name}`, text: !choices, options: choices ? choices.map((n) => option(n, n)) : [] });
+                const c = addChoice({ id: 'div-talent', step: 'vitals', label: `Omen: ${name}`, text: !choices, options: choices ? choices.map((n) => option(n, n, { type: 'talent', name: n })) : [] });
                 const text = choices ? c.value : String(draft.choices['div-talent'] ?? '').trim();
                 if (!choices) {
                     c.resolved = !!text;
