@@ -55,7 +55,7 @@ type: drug
 data:
   availability: Plentiful
   craftsmanship: Common
-  description: 'Besides the benefits of holding off starvation, ration packs can help to keep an Acolyte effective in the field. Eating one or more ration packs (or other, comparable meals) during a period of rest of at least two hours removes one additional level of Fatigue.'
+  description: 'Besides the benefits of holding off starvation, ration packs can help to keep an Agent effective in the field. Eating one or more ration packs (or other, comparable meals) during a period of rest of at least two hours removes one additional level of Fatigue.'
   weight: 2
 img: systems/dark-heresy-2nd/icons/talents/green/g_13.PNG
 name: Ration Pack

@@ -669,7 +669,7 @@ data:
     craftsmanship: Common
     description: Contains an integral respirator, commlink, photo-visor, targeter, and
         recoil suppression sleeves, as well as a magnetic harness on the back capable
-        of holding a single basic weapon. Any Acolyte without the Adeptus Mechanicus background
+        of holding a single basic weapon. Any Agent without the Adeptus Mechanicus background
         gains the Enemy (Adeptus Mechanicus) talent while wearing or displaying Praetor
         Armour.
     maxAgility: 50

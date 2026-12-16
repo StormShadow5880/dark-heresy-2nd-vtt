@@ -13,9 +13,9 @@ Code: `rules/unarmed.mjs` (rules), `Acolyte#unarmedWeapon` (the virtual weapon),
 ## Rules
 - **Fatigue:** when the damage *after* armour (reduced by penetration) and Toughness Bonus is at least the Toughness Bonus of the target (and above 0), the target gains **1 Fatigue**. It is applied by the existing damage application (`AssignDamageData`),
   once per hit and only for a hit that was not avoided; the damage calculation of the card shows it ("Unarmed: ... +1 Fatigue" or "no Fatigue").
-- **−20 Weapon Skill** against a target that wields a Melee or Pistol weapon. The dialog row *Target armed (Melee / Pistol)?* shows what was detected (an acolyte with a Melee/Pistol weapon equipped = armed; an acolyte without = not armed)
+- **−20 Weapon Skill** against a target that wields a Melee or Pistol weapon. The dialog row *Target armed (Melee / Pistol)?* shows what was detected (an agent with a Melee/Pistol weapon equipped = armed; an agent without = not armed)
   and lets the attacker choose *Yes (−20)* / *No*. A target whose state cannot be determined (an NPC or creature without weapon data, a target with Natural Weapons) is **unknown**: no modifier is applied until the attacker chooses. Not applied to every unarmed attack.
-- **Parry:** the Parry number on the card is −20 for a defender who is known to be unarmed (an acolyte without an equipped weapon) against an attacker with a Melee weapon (not an unarmed attack). For other defenders the card says that the GM applies it if the defender is unarmed.
+- **Parry:** the Parry number on the card is −20 for a defender who is known to be unarmed (an agent without an equipped weapon) against an attacker with a Melee weapon (not an unarmed attack). For other defenders the card says that the GM applies it if the defender is unarmed.
 - No double armour and no Primitive for the plain attack (not in the section).
 
 ## Traits and talents

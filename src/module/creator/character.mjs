@@ -2,7 +2,7 @@
  * Computes the complete character from a creation draft. Pure: the same draft always gives the same result,
  * nothing is added twice when it is computed again.
  *
- * env = { startingXp, systemDefaults }   systemDefaults: the default system data of an acolyte
+ * env = { startingXp, systemDefaults }   systemDefaults: the default system data of an agent
  *                                         (game.model.Actor.acolyte at runtime) - used for the skill list
  */
 import { lookupRoll, tableEntries } from '../rules/private-tables.mjs';
@@ -470,7 +470,7 @@ export function buildSimActor(state, env, draft) {
         ...state.talents.map((t) => ({ type: 'talent', name: t.name, system: { cost: 0 } })),
     ];
     const flags = {
-        xpLog: [{ id: 'start', timestamp: Date.now(), user: game.user?.name ?? 'Creator', type: 'award', category: 'Award', label: 'Experience of the origin', cost: state.xp.total, note: 'Forging of the acolyte' }],
+        xpLog: [{ id: 'start', timestamp: Date.now(), user: game.user?.name ?? 'Creator', type: 'award', category: 'Award', label: 'Experience of the origin', cost: state.xp.total, note: 'Forging of the agent' }],
     };
     return {
         id: 'creator-draft',
@@ -584,7 +584,7 @@ export function stepBlockers(state, draft) {
         elite: state.corruptionPending ? ['Let the Warp mark the rogue psyker (1d10).'] : [],
         xp: [],
         equipment: [...needBg, ...open('equipment')],
-        biography: String(draft.biography?.name ?? '').trim() ? [] : ['Give your acolyte a name.'],
+        biography: String(draft.biography?.name ?? '').trim() ? [] : ['Give your agent a name.'],
         review: [],
     };
 }

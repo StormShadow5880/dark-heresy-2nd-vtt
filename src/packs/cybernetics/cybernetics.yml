@@ -195,7 +195,7 @@ data:
     rightLeg: 0
   availability: Very Rare
   craftsmanship: Common
-  description: 'Powerful electromagnets are implanted in the Acolyte, allowing him to cast forth a net of invisible energy as a Full Action after a successful Challenging (+0) Willpower test. He can call an unsecured metal object into his hand; the object cannot mass more than 1 kg per point of Willpower bonus, and must be within 20 metres. He must already have Mechanicus Implants trait (see page 137) for this system to function, and it can be improved through certain talents as described in Chapter IV: Talents & Traits.'
+  description: 'Powerful electromagnets are implanted in the Agent, allowing him to cast forth a net of invisible energy as a Full Action after a successful Challenging (+0) Willpower test. He can call an unsecured metal object into his hand; the object cannot mass more than 1 kg per point of Willpower bonus, and must be within 20 metres. He must already have Mechanicus Implants trait (see page 137) for this system to function, and it can be improved through certain talents as described in Chapter IV: Talents & Traits.'
   weight: 0
   equipped: false
 img: systems/dark-heresy-2nd/icons/talents/blue/b_35.png
@@ -212,7 +212,7 @@ data:
     rightLeg: 0
   availability: Rare
   craftsmanship: Common
-  description: 'The Acolyte now has a mechanical port implanted in his body, commonly in the rear of the neck, which can be connected to machines via a data cable. This allows the user faster and smoother access to the valuable information within, and grants a +10 bonus to Common Lore, Inquiry, or Tech-Use tests whilst connected to a relevant mechanism or data spool.'
+  description: 'The Agent now has a mechanical port implanted in his body, commonly in the rear of the neck, which can be connected to machines via a data cable. This allows the user faster and smoother access to the valuable information within, and grants a +10 bonus to Common Lore, Inquiry, or Tech-Use tests whilst connected to a relevant mechanism or data spool.'
   weight: 0
   equipped: false
 img: systems/dark-heresy-2nd/icons/talents/blue/b_35.png
@@ -229,7 +229,7 @@ data:
     rightLeg: 0
   availability: Rare
   craftsmanship: Common
-  description: 'This implant acts as a powerful battery, storing energy for various implants and (especially) for functions that require energy to be expended in rapid or violent fashions. When it is fully charged, the Acolyte no longer gains Fatigue from using Luminen Capacitors either to recharge or attack something, but each use of those implants drains the reservoir by half. The battery fully recharges after one day of resting.'
+  description: 'This implant acts as a powerful battery, storing energy for various implants and (especially) for functions that require energy to be expended in rapid or violent fashions. When it is fully charged, the Agent no longer gains Fatigue from using Luminen Capacitors either to recharge or attack something, but each use of those implants drains the reservoir by half. The battery fully recharges after one day of resting.'
   weight: 0
   equipped: false
 img: systems/dark-heresy-2nd/icons/talents/blue/b_35.png
@@ -246,7 +246,7 @@ data:
     rightLeg: 0
   availability: Rare
   craftsmanship: Common
-  description: 'Micro-cogitators implanted at the base of the skull allow the user to be aware of the direction of the planetary poles, the Acolyte’s present location to within a few metres, relative velocity, altitude, time of day, and other valuable information. The user must still have access to maps and other planetary data in order to benefit from this information, however—knowing one is at a specific location on a planetary surface has little meaning without knowing what is over the next rise, or what is the direction needed to reach a given destination.'
+  description: 'Micro-cogitators implanted at the base of the skull allow the user to be aware of the direction of the planetary poles, the Agent’s present location to within a few metres, relative velocity, altitude, time of day, and other valuable information. The user must still have access to maps and other planetary data in order to benefit from this information, however—knowing one is at a specific location on a planetary surface has little meaning without knowing what is over the next rise, or what is the direction needed to reach a given destination.'
   weight: 0
   equipped: false
 img: systems/dark-heresy-2nd/icons/talents/blue/b_35.png

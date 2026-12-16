@@ -28,7 +28,7 @@ async function defaultRoll() {
 }
 
 /**
- * @param actor the acolyte (`system.fate.value`, `system.bio.homeWorld`)
+ * @param actor the agent (`system.fate.value`, `system.bio.homeWorld`)
  * @param {object} o { label, requestId, roll, announce }; `roll` and `announce` can be replaced (tests)
  * @returns {Promise<{ok:boolean, cost?:number, d10?:number|null, free?:boolean, repeated?:boolean, reason?:string}>}
  */

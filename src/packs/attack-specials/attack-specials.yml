@@ -63,7 +63,7 @@ data:
         \ by Toughness. A target's armour can be reduced multiple times by the effects\
         \ of a Corrosive weapon, and the Armour point damage is cumulative. A suit of\
         \ armour can be repaired with a successful Challenging (+0) Tech-Use test, and\
-        \ an Acolyte who possesses the Armour Monger talent can repair the armour while\
+        \ an Agent who possesses the Armour Monger talent can repair the armour while\
         \ making use of that talent."
     hasLevel: false
     level: 0

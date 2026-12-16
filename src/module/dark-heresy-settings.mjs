@@ -261,7 +261,7 @@ export class DarkHeresySettings {
         });
         game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.creatorStartingXp, {
             name: 'Creation: Starting XP',
-            hint: 'Experience points a new acolyte has to spend in the character creation wizard (core rulebook: 1000).',
+            hint: 'Experience points a new agent has to spend in the character creation wizard (core rulebook: 1000).',
             scope: 'world',
             config: true,
             default: 1000,

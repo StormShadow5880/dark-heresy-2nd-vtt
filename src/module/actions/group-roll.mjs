@@ -42,7 +42,7 @@ function cardHtml(card) {
     </div>`;
 }
 
-/** @param actors acolyte actors; @param test 'char:key' | 'skill:key' */
+/** @param actors agent actors; @param test 'char:key' | 'skill:key' */
 export async function rollGroupTest(actors, test, modifier, mode = game.settings.get('core', 'rollMode')) {
     const env = {
         isGM: () => !!game.user?.isGM,

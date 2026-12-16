@@ -82,7 +82,7 @@ function bioField(actor, key) {
 const DEFAULT_SKILL_UI = { query: '', mode: 'all', sort: 'name' };
 
 /**
- * The "dossier" character sheet for acolytes (ApplicationV2).
+ * The "dossier" character sheet for agents (ApplicationV2).
  * Rules live in the actor document / rules modules; this class only prepares view data and handles interaction.
  */
 export class AcolyteDossierSheet extends AcolyteSheet {
