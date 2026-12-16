@@ -71,6 +71,7 @@
     .step button {
         display: flex;
         align-items: center;
+        justify-content: flex-start;
         gap: 8px;
         width: 100%;
         height: auto;
@@ -98,6 +99,11 @@
         border: 1px solid var(--ds-line);
         border-radius: 50%;
         font-size: 0.72rem;
+    }
+    .step__label {
+        flex: 1;
+        min-width: 0;
+        text-align: left;
     }
     .step__label small {
         display: block;
