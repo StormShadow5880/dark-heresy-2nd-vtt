@@ -64,7 +64,8 @@ test('guide: display state per player (auto, collapsed, hidden; a choice by hand
     assert.deepEqual(g.boxState('auto', { homeworld: false }, 'homeworld'), { visible: true, open: false }, 'closed by hand stays closed');
     assert.deepEqual(g.boxState('collapsed', { homeworld: true }, 'homeworld'), { visible: true, open: true });
     assert.deepEqual(g.boxState('hidden', { homeworld: true }, 'homeworld'), { visible: false, open: false });
-    assert.deepEqual(g.boxState('nonsense', {}, 'xp'), { visible: true, open: true }, 'unknown mode falls back to auto');
+    assert.deepEqual(g.boxState('modal', { xp: true }, 'xp'), { visible: true, open: false, modal: true }, 'default: a button that opens a window');
+    assert.deepEqual(g.boxState('nonsense', {}, 'xp'), { visible: true, open: false, modal: true }, 'unknown mode falls back to the window');
     assert.deepEqual(g.normalizeOpenMap({ homeworld: true, bogus: true, xp: 'yes' }), { homeworld: true });
 });
 
@@ -188,7 +189,8 @@ test('guide: every key the code asks for exists', () => {
 test('guide: the template carries the box, the tips and the personal mode switch', () => {
     const hbs = fs.readFileSync(path.join(ROOT, 'src/templates/creator/creator.hbs'), 'utf8');
     assert.match(hbs, /\{\{> guideBox\}\}/);
-    assert.match(hbs, /data-action="toggleGuide"/);
+    assert.match(hbs, /toggleGuide/);
+    assert.match(hbs, /openGuide/);
     assert.match(hbs, /data-guide-mode/);
     assert.match(hbs, /key=\(concat "char:" c\.key\)/);
 });

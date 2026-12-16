@@ -6,7 +6,7 @@ def S(**k): return k
 
 DE = {
  'Ui': S(Info='Leitfaden', Why='Warum ist diese Entscheidung wichtig?', Watch='Worauf solltest du achten?', ShowExample='Beispiel anzeigen', HideExample='Beispiel ausblenden',
-   Glossary='Begriffe', ModeLabel='Leitfaden', ModeAuto='Automatisch anzeigen', ModeCollapsed='Eingeklappt anzeigen', ModeHidden='Ausblenden',
+   Glossary='Begriffe', ModeLabel='Leitfaden', ModeModal='Als Fenster öffnen', Close='Schließen', ModeAuto='Aufgeklappt anzeigen', ModeCollapsed='Eingeklappt anzeigen', ModeHidden='Ausblenden',
    ModeHint='Nur für dich. Die Begriffserklärungen (kleine i-Symbole) bleiben immer verfügbar.', TipLabel='Erklärung anzeigen',
    YouHave='Du besitzt diese Begabung.', YouLack='Du besitzt diese Begabung nicht.', ExamplesHead='Beispiele', Skills='Fertigkeiten', Talents='Talente', Characteristics='Attribute', More='und weitere',
    NoExamples='Keine zugeordneten Beispiele gefunden.', Level0='Unbekannt', Level1='Bekannt (Known)', Level2='Ausgebildet (Trained)', Level3='Erfahren (Experienced)', Level4='Veteran', YourValue='Dein Wert', Bonus='Bonus'),
@@ -151,7 +151,7 @@ DE = {
 
 EN = {
  'Ui': S(Info='Guide', Why='Why does this decision matter?', Watch='What should you watch for?', ShowExample='Show example', HideExample='Hide example',
-   Glossary='Terms', ModeLabel='Guide', ModeAuto='Show automatically', ModeCollapsed='Show collapsed', ModeHidden='Hide',
+   Glossary='Terms', ModeLabel='Guide', ModeModal='Open in a window', Close='Close', ModeAuto='Show expanded', ModeCollapsed='Show collapsed', ModeHidden='Hide',
    ModeHint='Only for you. The term explanations (small i icons) are always available.', TipLabel='Show explanation',
    YouHave='You have this aptitude.', YouLack='You do not have this aptitude.', ExamplesHead='Examples', Skills='Skills', Talents='Talents', Characteristics='Characteristics', More='and more',
    NoExamples='No assigned examples found.', Level0='Unknown', Level1='Known', Level2='Trained', Level3='Experienced', Level4='Veteran', YourValue='Your value', Bonus='Bonus'),

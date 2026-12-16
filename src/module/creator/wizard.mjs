@@ -74,6 +74,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             removeAdvance: CharacterCreator.#onRemoveAdvance,
             toggleLog: CharacterCreator.#onToggleLog,
             toggleGuide: CharacterCreator.#onToggleGuide,
+            openGuide: CharacterCreator.#onOpenGuide,
             guideTip: CharacterCreator.#onGuideTip,
             finalize: CharacterCreator.#onFinalize,
         },
@@ -343,7 +344,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
 
     /** Guide of the creation: explanations only, built from the data that is already there (nothing is changed or calculated again) */
     #prepareGuide(context, state, sim, quotes) {
-        const mode = GUIDE_MODES.includes(game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.guide)) ? game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.guide) : 'auto';
+        const mode = GUIDE_MODES.includes(game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.guide)) ? game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.guide) : 'modal';
         const chars = {};
         for (const c of CHARACTERISTICS) {
             const v = sim.actor.system.characteristics?.[c.key];
@@ -674,6 +675,33 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         if (!entry || !ctx?.sim) return null;
         const choice = this.element.querySelector('#creator-talent-choice')?.value?.trim() ?? '';
         return tipHtml('prereq', { talentQuote: talentQuote(ctx.sim, entry, choice) }, guideT);
+    }
+
+    /** The explanation of the step in a window of its own (default); the term buttons inside still open their tooltips */
+    static async #onOpenGuide(event, target) {
+        const section = target.closest('.guide');
+        const inner = section?.querySelector('.guide__inner');
+        if (!inner) return;
+        const title = section.querySelector('.guide__title')?.textContent ?? guideT('DH2.Creator.Guide.Ui.Info');
+        const dialog = new DialogV2({
+            window: { title, icon: 'fa-solid fa-circle-info' },
+            position: { width: 560 },
+            classes: ['dh-guide-modal'],
+            content: `<div class="guide guide--modal is-open"><div class="guide__body"><div class="guide__inner">${inner.innerHTML}</div></div></div>`,
+            buttons: [{ action: 'close', label: guideT('DH2.Creator.Guide.Ui.Close'), icon: 'fa-solid fa-check', default: true }],
+            rejectClose: false,
+            modal: true,
+        });
+        await dialog.render({ force: true });
+        const show = (el) => {
+            if (!el.dataset.tooltip) return;
+            if (game.tooltip.element === el) return game.tooltip.deactivate();
+            game.tooltip.activate(el, { html: el.dataset.tooltip, cssClass: `${TOOLTIP_CLASS} dh-guide`, direction: 'UP' });
+        };
+        dialog.element.querySelectorAll('[data-guide-tip]').forEach((el) => {
+            el.removeAttribute('data-action');
+            el.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); show(el); });
+        });
     }
 
     static async #onToggleGuide(event, target) {

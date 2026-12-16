@@ -11,7 +11,7 @@ import { TRAINING_BONUS, TRAINING_LEVELS, readableSkillName } from '../rules/ski
 import { CRAFTSMANSHIP } from '../rules/market/availability.mjs';
 
 export const GUIDE_PREFIX = 'DH2.Creator.Guide.';
-export const GUIDE_MODES = ['auto', 'collapsed', 'hidden'];
+export const GUIDE_MODES = ['modal', 'collapsed', 'auto', 'hidden'];
 export const GUIDE_STEP_IDS = ['welcome', 'homeworld', 'characteristics', 'background', 'role', 'aptitudes', 'skills', 'vitals', 'elite', 'xp', 'equipment', 'biography', 'review'];
 
 /** Explanation terms shown as small chips in the box of a step (the same terms also hang on labels, independent of the box) */
@@ -31,10 +31,14 @@ export const STEP_TERMS = {
     review: ['xp', 'aptitude'],
 };
 
-/** How the box of a step starts: hidden = no box, otherwise open or closed; a choice of the player (opened/closed by hand) wins */
+/**
+ * How the box of a step starts: hidden = no box, modal = only a button that opens the text in a window (default),
+ * otherwise open or closed inline; a choice of the player (opened/closed by hand) wins
+ */
 export function boxState(mode, openMap, stepId) {
-    const m = GUIDE_MODES.includes(mode) ? mode : 'auto';
+    const m = GUIDE_MODES.includes(mode) ? mode : 'modal';
     if (m === 'hidden') return { visible: false, open: false };
+    if (m === 'modal') return { visible: true, open: false, modal: true };
     const own = openMap?.[stepId];
     if (typeof own === 'boolean') return { visible: true, open: own };
     return { visible: true, open: m === 'auto' };
