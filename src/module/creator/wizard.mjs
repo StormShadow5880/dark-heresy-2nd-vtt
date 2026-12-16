@@ -15,6 +15,7 @@ import { adoptHouseRule, applyFormData, characteristicsRule, logEvent, markStepD
 import { characteristicFormula, characteristicKind, evaluatePointBuy, pointBuyBase, rollBase } from './rules.mjs';
 import { createCompendiumResolver, finalizeCharacter } from './finalize.mjs';
 import { aptitudeId, talentQuote } from '../rules/advancement.mjs';
+import { choiceInfoHtml } from './info.mjs';
 import { GUIDE_MODES, boxState, guideForStep, normalizeOpenMap, tipHtml } from './guide.mjs';
 import { TOOLTIP_CLASS } from '../ui/tooltips.mjs';
 
@@ -76,6 +77,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             toggleGuide: CharacterCreator.#onToggleGuide,
             openGuide: CharacterCreator.#onOpenGuide,
             guideTip: CharacterCreator.#onGuideTip,
+            choiceInfo: CharacterCreator.#onChoiceInfo,
             finalize: CharacterCreator.#onFinalize,
         },
     };
@@ -144,9 +146,11 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             options: c.options.map((o) => ({ ...o, selected: o.value === c.value })),
             textValue: c.text ? (draft.choices[c.id] ?? '') : undefined,
         }));
+        this.choiceIndex = new Map(choices.map((c) => [c.id, c]));
         const choicesFor = (...ids) => choices.filter((c) => ids.includes(c.step));
 
         const context = {
+            infoLabel: guideT('DH2.Creator.Info.Button'),
             expert: this.expert,
             isGM: game.user.isGM,
             resumed: this.resumed,
@@ -387,6 +391,39 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         this.#setupGuide();
         markTooltips(this.element);
         if (this.step === 'xp' && !this.talentIndex) this.#loadTalents();
+    }
+
+    /** Original texts of talents and traits from the compendium for the choice explanation (loaded once, by lower case name) */
+    async #infoSources() {
+        if (this.infoSources) return this.infoSources;
+        const load = async (name, fields) => {
+            const pack = game.packs.get(`${SYSTEM_ID}.${name}`);
+            const map = new Map();
+            if (pack) for (const e of await pack.getIndex({ fields })) map.set(String(e.name).toLowerCase(), e.system ?? {});
+            return map;
+        };
+        this.infoSources = {
+            talents: await load('talents', ['system.benefit', 'system.prerequisites', 'system.aptitudes']),
+            traits: await load('traits', ['system.description']),
+        };
+        return this.infoSources;
+    }
+
+    /** The explanation of one choice in a window of its own: what the entries are about, to judge what to pick */
+    static async #onChoiceInfo(event, target) {
+        const choice = this.choiceIndex?.get(target.dataset.choice);
+        if (!choice) return;
+        const sources = await this.#infoSources();
+        const dialog = new DialogV2({
+            window: { title: choice.label, icon: 'fa-solid fa-circle-info' },
+            position: { width: 520 },
+            classes: ['dh-guide-modal', 'dh-choice-info'],
+            content: `<div class="choice-info__body">${choiceInfoHtml(choice, sources, this.guideCtx, guideT)}</div>`,
+            buttons: [{ action: 'close', label: guideT('DH2.Creator.Info.Close'), icon: 'fa-solid fa-check', default: true }],
+            rejectClose: false,
+            modal: true,
+        });
+        await dialog.render({ force: true });
     }
 
     async #loadTalents() {

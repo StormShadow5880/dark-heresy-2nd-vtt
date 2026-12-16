@@ -96,7 +96,7 @@
         {{#if at.homeworld}}
             <p class="hint">The world that bore you leaves its mark on flesh and spirit: what makes you strong, where you are frail, how readily you bleed and how fortune regards you. Whatever you were born into, you carry it for life.</p>
             {{#each hwChoices as |c|}}
-                <div class="field"><label>{{c.label}}</label>
+                <div class="field"><label>{{c.label}}</label> <button type="button" class="choice-info" data-action="choiceInfo" data-choice="{{c.id}}" data-tooltip="{{@root.infoLabel}}" aria-label="{{@root.infoLabel}}"><i class="fa-solid fa-circle-info"></i></button>
                     <select name="c.{{c.id}}"><option value="">– decide –</option>{{#each c.options as |o|}}<option value="{{o.value}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
             {{/each}}
             <div class="hw-status hw-status--{{hwStatus.state}}" role="status">
@@ -266,7 +266,7 @@
         {{!-- 5 role --}}
         {{#if at.role}}
             {{#each roleChoices as |c|}}
-                <div class="field"><label>{{c.label}}</label>
+                <div class="field"><label>{{c.label}}</label> <button type="button" class="choice-info" data-action="choiceInfo" data-choice="{{c.id}}" data-tooltip="{{@root.infoLabel}}" aria-label="{{@root.infoLabel}}"><i class="fa-solid fa-circle-info"></i></button>
                     {{#if c.text}}<input type="text" name="c.{{c.id}}" value="{{c.textValue}}" placeholder="e.g. Orks, Mutants, the Warp ..." />
                     {{else}}<select name="c.{{c.id}}"><option value="">– decide –</option>{{#each c.options as |o|}}<option value="{{o.value}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>{{/if}}</div>
             {{/each}}
@@ -292,7 +292,7 @@
             <div class="chips">{{#each state.aptitudes as |a|}}<span class="chip {{#if a.replacement}}is-replaced{{/if}}" data-guide-tip="apt:{{a.name}}" data-action="guideTip" tabindex="0">{{a.name}} <small>{{a.source}}</small></span>{{/each}}</div>
             {{#if aptitudeChoices.length}}{{#if guide.visible}}<p class="hint guide__dup"><i class="fa-solid fa-circle-info"></i> {{guide.duplicates}}</p>{{/if}}{{/if}}
             {{#each aptitudeChoices as |c|}}
-                <div class="field warnbox"><label>{{c.label}}</label>
+                <div class="field warnbox"><label>{{c.label}}</label> <button type="button" class="choice-info" data-action="choiceInfo" data-choice="{{c.id}}" data-tooltip="{{@root.infoLabel}}" aria-label="{{@root.infoLabel}}"><i class="fa-solid fa-circle-info"></i></button>
                     <select name="c.{{c.id}}"><option value="">– name another –</option>{{#each c.options as |o|}}<option value="{{o.value}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
             {{/each}}
             <h4>Boons of your origin</h4>
@@ -309,7 +309,7 @@
         {{#if at.skills}}
             <p class="hint">The skills of your past are yours from the start, at no cost. Should two sources grant the same skill, it rises a further rank.</p>
             {{#each skillChoices as |c|}}
-                <div class="field"><label>{{c.label}}</label>
+                <div class="field"><label>{{c.label}}</label> <button type="button" class="choice-info" data-action="choiceInfo" data-choice="{{c.id}}" data-tooltip="{{@root.infoLabel}}" aria-label="{{@root.infoLabel}}"><i class="fa-solid fa-circle-info"></i></button>
                     <select name="c.{{c.id}}"><option value="">– decide –</option>{{#each c.options as |o|}}<option value="{{o.value}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
             {{/each}}
             <div class="grid2">
@@ -331,7 +331,7 @@
                     <p><b>"{{vitals.divination.name}}"</b> <small>(rolled {{vitals.divinationRoll}})</small></p>
                     <p>{{vitals.divination.effect}}</p>
                     {{#each vitalChoices as |c|}}
-                        <div class="field"><label>{{c.label}}</label>
+                        <div class="field"><label>{{c.label}}</label> <button type="button" class="choice-info" data-action="choiceInfo" data-choice="{{c.id}}" data-tooltip="{{@root.infoLabel}}" aria-label="{{@root.infoLabel}}"><i class="fa-solid fa-circle-info"></i></button>
                             {{#if c.text}}<input type="text" name="c.{{c.id}}" value="{{c.textValue}}" />
                             {{else}}<select name="c.{{c.id}}"><option value="">– decide –</option>{{#each c.options as |o|}}<option value="{{o.value}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>{{/if}}</div>
                     {{/each}}
@@ -387,7 +387,7 @@
         {{#if at.equipment}}
             <p class="hint">The kit your past has left you. Whatever cannot be found in the armouries is noted when you are done.</p>
             {{#each equipmentChoices as |c|}}
-                <div class="field"><label>{{c.label}}</label>
+                <div class="field"><label>{{c.label}}</label> <button type="button" class="choice-info" data-action="choiceInfo" data-choice="{{c.id}}" data-tooltip="{{@root.infoLabel}}" aria-label="{{@root.infoLabel}}"><i class="fa-solid fa-circle-info"></i></button>
                     <select name="c.{{c.id}}"><option value="">– decide –</option>{{#each c.options as |o|}}<option value="{{o.value}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select></div>
             {{/each}}
             <h4>What you carry {{> tip key="term:availability"}} {{> tip key="term:solar"}} {{> tip key="term:craftsmanship"}}</h4>

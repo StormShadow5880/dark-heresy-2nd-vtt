@@ -304,10 +304,75 @@ DICE_EN = S(Hint='Choose a second characteristic to swap the dice results.', Tip
   LegacyNote='This dossier was begun with the old method (3d10 for favoured and disfavoured characteristics). Its dice are kept as they are and cannot be swapped.',
   Adopt='Adopt the house rule', AdoptTitle='House rule',
   AdoptConfirm='This dossier was begun with the old method. Adopting the house rule discards its dice and you cast all characteristics again with 2d10. A re-roll you have already used stays used.')
-for lang, data, dice in (('de', DE, DICE_DE), ('en', EN, DICE_EN)):
+
+SKILL_DE = {
+  'acrobatics': S(Name='Akrobatik', Text='Gleichgewicht, Rollen und Springen: Balancieren auf schmalen Kanten, Abrollen, Entkommen aus Griffen und Fesseln.'),
+  'athletics': S(Name='Athletik', Text='Körperliche Leistung wie Klettern, Schwimmen, Laufen und Springen.'),
+  'awareness': S(Name='Aufmerksamkeit', Text='Aufmerksamkeit: Gefahren, Geräusche und versteckte Dinge in der Umgebung bemerken.'),
+  'charm': S(Name='Charme', Text='Andere durch Freundlichkeit, Witz und Ausstrahlung für sich einnehmen.'),
+  'command': S(Name='Befehlen', Text='Befehle geben und Untergebene führen, besonders unter Druck.'),
+  'commerce': S(Name='Handel', Text='Handeln, Feilschen, Wertschätzen und sich in den Märkten des Imperiums zurechtfinden.'),
+  'commonLore': S(Name='Allgemeinwissen', Text='Alltägliches Wissen über eine Organisation, ein Volk oder einen Bereich des Imperiums. Die Spezialisierung legt das Gebiet fest.'),
+  'deceive': S(Name='Täuschen', Text='Lügen, Täuschen und falsche Fährten legen.'),
+  'dodge': S(Name='Ausweichen', Text='Angriffen im Nahkampf und Fernkampf ausweichen.'),
+  'forbiddenLore': S(Name='Verbotenes Wissen', Text='Verbotenes und gefährliches Wissen über Ketzerei, Xenos, den Warp und Ähnliches. Die Spezialisierung legt das Gebiet fest.'),
+  'inquiry': S(Name='Nachforschen', Text='Unauffällig Gerüchte und Informationen sammeln, indem man Leute befragt und umhört.'),
+  'interrogation': S(Name='Verhör', Text='Gezielt Wahrheiten aus unwilligen Gefangenen herausholen.'),
+  'intimidate': S(Name='Einschüchtern', Text='Andere durch Drohungen oder bedrohliches Auftreten einschüchtern.'),
+  'linguistics': S(Name='Sprachkunde', Text='Sprachen, Dialekte, Schriften und Geheimzeichen verstehen und nutzen. Die Spezialisierung legt die Sprache fest.'),
+  'logic': S(Name='Logik', Text='Folgerichtig denken, Rätsel lösen, Muster und Berechnungen durchschauen.'),
+  'medicae': S(Name='Medicae', Text='Verletzungen behandeln, Krankheiten und Gifte erkennen und Heilung leisten.'),
+  'navigate': S(Name='Navigation', Text='Sich orientieren und Wege finden, zu Land, im Orbit oder im Warp. Die Spezialisierung legt die Umgebung fest.'),
+  'operate': S(Name='Steuern', Text='Fahrzeuge und Maschinen steuern. Die Spezialisierung legt die Art fest.'),
+  'parry': S(Name='Parieren', Text='Angriffe im Nahkampf mit der eigenen Waffe abwehren.'),
+  'psyniscience': S(Name='Psyniszienz', Text='Die Anwesenheit des Warp und psionischer Kräfte spüren.'),
+  'scholasticLore': S(Name='Gelehrtenwissen', Text='Gelehrtes Wissen aus Archiven und Schulen des Imperiums. Die Spezialisierung legt das Fachgebiet fest.'),
+  'scrutiny': S(Name='Prüfen', Text='Genau hinsehen: Lügen, Absichten und Wert von Dingen und Personen einschätzen.'),
+  'security': S(Name='Sicherheit', Text='Schlösser, Alarmanlagen und Sicherungen überwinden oder einbauen.'),
+  'sleightOfHand': S(Name='Fingerfertigkeit', Text='Flinke Finger: Taschendiebstahl, Verstecken und Austauschen kleiner Gegenstände.'),
+  'stealth': S(Name='Heimlichkeit', Text='Sich leise und ungesehen bewegen und verbergen.'),
+  'survival': S(Name='Überleben', Text='In der Wildnis überleben: Spuren lesen, Nahrung und Unterschlupf finden.'),
+  'techUse': S(Name='Techeinsatz', Text='Maschinen, Datenspeicher und Geräte bedienen, reparieren und zum Laufen bringen.'),
+  'trade': S(Name='Handwerk', Text='Ein Handwerk oder Gewerbe beherrschen. Die Spezialisierung legt das Handwerk fest.'),
+}
+SKILL_EN = {
+  'acrobatics': S(Name='Acrobatics', Text='Balance, tumbling and leaping: walking narrow ledges, breaking a fall, slipping out of grips and bonds.'),
+  'athletics': S(Name='Athletics', Text='Physical performance such as climbing, swimming, running and jumping.'),
+  'awareness': S(Name='Awareness', Text='Alertness: noticing dangers, sounds and hidden things around you.'),
+  'charm': S(Name='Charm', Text='Winning others over with friendliness, wit and presence.'),
+  'command': S(Name='Command', Text='Giving orders and leading subordinates, especially under pressure.'),
+  'commerce': S(Name='Commerce', Text='Trading, haggling, appraising and finding your way in the markets of the Imperium.'),
+  'commonLore': S(Name='Common Lore', Text='Everyday knowledge about an organisation, a people or a part of the Imperium. The speciality sets the field.'),
+  'deceive': S(Name='Deceive', Text='Lying, misleading and laying false trails.'),
+  'dodge': S(Name='Dodge', Text='Avoiding attacks in melee and at range.'),
+  'forbiddenLore': S(Name='Forbidden Lore', Text='Forbidden and dangerous knowledge about heresy, xenos, the Warp and the like. The speciality sets the field.'),
+  'inquiry': S(Name='Inquiry', Text='Quietly gathering rumours and information by asking around.'),
+  'interrogation': S(Name='Interrogation', Text='Drawing the truth out of unwilling prisoners.'),
+  'intimidate': S(Name='Intimidate', Text='Frightening others with threats or a menacing manner.'),
+  'linguistics': S(Name='Linguistics', Text='Understanding and using languages, dialects, scripts and secret signs. The speciality sets the language.'),
+  'logic': S(Name='Logic', Text='Reasoning, solving puzzles, seeing patterns and calculations through.'),
+  'medicae': S(Name='Medicae', Text='Treating injuries, recognising diseases and poisons and giving care.'),
+  'navigate': S(Name='Navigate', Text='Finding your way and your bearings on land, in orbit or in the Warp. The speciality sets the environment.'),
+  'operate': S(Name='Operate', Text='Driving and piloting vehicles and machines. The speciality sets the kind.'),
+  'parry': S(Name='Parry', Text='Fending off melee attacks with your own weapon.'),
+  'psyniscience': S(Name='Psyniscience', Text='Sensing the presence of the Warp and psychic power.'),
+  'scholasticLore': S(Name='Scholastic Lore', Text='Learned knowledge from the archives and schools of the Imperium. The speciality sets the field.'),
+  'scrutiny': S(Name='Scrutiny', Text='Looking closely: judging lies, intentions and the worth of things and people.'),
+  'security': S(Name='Security', Text='Defeating or fitting locks, alarms and safeguards.'),
+  'sleightOfHand': S(Name='Sleight of Hand', Text='Nimble fingers: pickpocketing, hiding and swapping small items.'),
+  'stealth': S(Name='Stealth', Text='Moving quietly and unseen, and hiding.'),
+  'survival': S(Name='Survival', Text='Staying alive in the wild: reading tracks, finding food and shelter.'),
+  'techUse': S(Name='Tech-Use', Text='Operating, repairing and coaxing machines, data stores and devices.'),
+  'trade': S(Name='Trade', Text='Mastering a craft or trade. The speciality sets the craft.'),
+}
+INFO_DE = S(Button='Erklärung zu dieser Wahl', Title='Worum geht es?', Selected='Deine Wahl', Options='Alle Möglichkeiten', Empty='Noch nichts gewählt. Hier die Möglichkeiten:', NoText='Zu diesem Eintrag ist keine Beschreibung hinterlegt.', Speciality='Spezialisierung', Prereq='Voraussetzung', Aptitudes='Begabungen', Source='Quelle', Close='Schließen', Book='Beschreibung aus dem Kompendium (Originaltext).')
+INFO_EN = S(Button='About this choice', Title='What is this about?', Selected='Your choice', Options='All options', Empty='Nothing chosen yet. The options are:', NoText='There is no description stored for this entry.', Speciality='Speciality', Prereq='Prerequisite', Aptitudes='Aptitudes', Source='Source', Close='Close', Book='Description from the compendium (original text).')
+for lang, data, dice, skill, info in (('de', DE, DICE_DE, SKILL_DE, INFO_DE), ('en', EN, DICE_EN, SKILL_EN, INFO_EN)):
     p = os.path.join(ROOT, 'src', 'lang', f'{lang}.json')
     d = json.load(open(p, encoding='utf-8'))
     d['DH2'].setdefault('Creator', {})['Guide'] = data
     d['DH2']['Creator']['Dice'] = dice
+    d['DH2']['Creator']['Skill'] = skill
+    d['DH2']['Creator']['Info'] = info
     open(p, 'w', encoding='utf-8').write(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
 print('ok')

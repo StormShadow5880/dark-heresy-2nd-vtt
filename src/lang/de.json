@@ -1283,6 +1283,134 @@
         "Adopt": "Hausregel übernehmen",
         "AdoptTitle": "Hausregel",
         "AdoptConfirm": "Dieser Entwurf wurde mit der alten Methode begonnen. Mit der Hausregel werden seine Würfel verworfen und alle Charakteristiken mit 2W10 neu gewürfelt. Ein bereits verbrauchter Wiederholungswurf bleibt verbraucht."
+      },
+      "Skill": {
+        "acrobatics": {
+          "Name": "Akrobatik",
+          "Text": "Gleichgewicht, Rollen und Springen: Balancieren auf schmalen Kanten, Abrollen, Entkommen aus Griffen und Fesseln."
+        },
+        "athletics": {
+          "Name": "Athletik",
+          "Text": "Körperliche Leistung wie Klettern, Schwimmen, Laufen und Springen."
+        },
+        "awareness": {
+          "Name": "Aufmerksamkeit",
+          "Text": "Aufmerksamkeit: Gefahren, Geräusche und versteckte Dinge in der Umgebung bemerken."
+        },
+        "charm": {
+          "Name": "Charme",
+          "Text": "Andere durch Freundlichkeit, Witz und Ausstrahlung für sich einnehmen."
+        },
+        "command": {
+          "Name": "Befehlen",
+          "Text": "Befehle geben und Untergebene führen, besonders unter Druck."
+        },
+        "commerce": {
+          "Name": "Handel",
+          "Text": "Handeln, Feilschen, Wertschätzen und sich in den Märkten des Imperiums zurechtfinden."
+        },
+        "commonLore": {
+          "Name": "Allgemeinwissen",
+          "Text": "Alltägliches Wissen über eine Organisation, ein Volk oder einen Bereich des Imperiums. Die Spezialisierung legt das Gebiet fest."
+        },
+        "deceive": {
+          "Name": "Täuschen",
+          "Text": "Lügen, Täuschen und falsche Fährten legen."
+        },
+        "dodge": {
+          "Name": "Ausweichen",
+          "Text": "Angriffen im Nahkampf und Fernkampf ausweichen."
+        },
+        "forbiddenLore": {
+          "Name": "Verbotenes Wissen",
+          "Text": "Verbotenes und gefährliches Wissen über Ketzerei, Xenos, den Warp und Ähnliches. Die Spezialisierung legt das Gebiet fest."
+        },
+        "inquiry": {
+          "Name": "Nachforschen",
+          "Text": "Unauffällig Gerüchte und Informationen sammeln, indem man Leute befragt und umhört."
+        },
+        "interrogation": {
+          "Name": "Verhör",
+          "Text": "Gezielt Wahrheiten aus unwilligen Gefangenen herausholen."
+        },
+        "intimidate": {
+          "Name": "Einschüchtern",
+          "Text": "Andere durch Drohungen oder bedrohliches Auftreten einschüchtern."
+        },
+        "linguistics": {
+          "Name": "Sprachkunde",
+          "Text": "Sprachen, Dialekte, Schriften und Geheimzeichen verstehen und nutzen. Die Spezialisierung legt die Sprache fest."
+        },
+        "logic": {
+          "Name": "Logik",
+          "Text": "Folgerichtig denken, Rätsel lösen, Muster und Berechnungen durchschauen."
+        },
+        "medicae": {
+          "Name": "Medicae",
+          "Text": "Verletzungen behandeln, Krankheiten und Gifte erkennen und Heilung leisten."
+        },
+        "navigate": {
+          "Name": "Navigation",
+          "Text": "Sich orientieren und Wege finden, zu Land, im Orbit oder im Warp. Die Spezialisierung legt die Umgebung fest."
+        },
+        "operate": {
+          "Name": "Steuern",
+          "Text": "Fahrzeuge und Maschinen steuern. Die Spezialisierung legt die Art fest."
+        },
+        "parry": {
+          "Name": "Parieren",
+          "Text": "Angriffe im Nahkampf mit der eigenen Waffe abwehren."
+        },
+        "psyniscience": {
+          "Name": "Psyniszienz",
+          "Text": "Die Anwesenheit des Warp und psionischer Kräfte spüren."
+        },
+        "scholasticLore": {
+          "Name": "Gelehrtenwissen",
+          "Text": "Gelehrtes Wissen aus Archiven und Schulen des Imperiums. Die Spezialisierung legt das Fachgebiet fest."
+        },
+        "scrutiny": {
+          "Name": "Prüfen",
+          "Text": "Genau hinsehen: Lügen, Absichten und Wert von Dingen und Personen einschätzen."
+        },
+        "security": {
+          "Name": "Sicherheit",
+          "Text": "Schlösser, Alarmanlagen und Sicherungen überwinden oder einbauen."
+        },
+        "sleightOfHand": {
+          "Name": "Fingerfertigkeit",
+          "Text": "Flinke Finger: Taschendiebstahl, Verstecken und Austauschen kleiner Gegenstände."
+        },
+        "stealth": {
+          "Name": "Heimlichkeit",
+          "Text": "Sich leise und ungesehen bewegen und verbergen."
+        },
+        "survival": {
+          "Name": "Überleben",
+          "Text": "In der Wildnis überleben: Spuren lesen, Nahrung und Unterschlupf finden."
+        },
+        "techUse": {
+          "Name": "Techeinsatz",
+          "Text": "Maschinen, Datenspeicher und Geräte bedienen, reparieren und zum Laufen bringen."
+        },
+        "trade": {
+          "Name": "Handwerk",
+          "Text": "Ein Handwerk oder Gewerbe beherrschen. Die Spezialisierung legt das Handwerk fest."
+        }
+      },
+      "Info": {
+        "Button": "Erklärung zu dieser Wahl",
+        "Title": "Worum geht es?",
+        "Selected": "Deine Wahl",
+        "Options": "Alle Möglichkeiten",
+        "Empty": "Noch nichts gewählt. Hier die Möglichkeiten:",
+        "NoText": "Zu diesem Eintrag ist keine Beschreibung hinterlegt.",
+        "Speciality": "Spezialisierung",
+        "Prereq": "Voraussetzung",
+        "Aptitudes": "Begabungen",
+        "Source": "Quelle",
+        "Close": "Schließen",
+        "Book": "Beschreibung aus dem Kompendium (Originaltext)."
       }
     },
     "Tactica": {

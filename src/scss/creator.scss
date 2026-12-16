@@ -844,6 +844,17 @@
         border-left: 3px solid var(--ds-gold);
         background: var(--ds-bg-2);
     }
+    .choice-info {
+        display: inline-flex;
+        align-items: center;
+        margin: 0 0 0 4px;
+        padding: 0 4px;
+        background: none;
+        border: 0;
+        color: var(--ds-gold);
+        cursor: pointer;
+        &:hover { filter: brightness(1.3); }
+    }
     .guide-tip {
         display: inline-flex;
         align-items: center;
@@ -931,4 +942,16 @@
         background: var(--ds-bg-2);
         color: var(--ds-gold-soft);
     }
+}
+
+.dh-choice-info .choice-info__body {
+    max-height: 60vh;
+    overflow: auto;
+    h4 { margin: 8px 0 4px; }
+    h5 { margin: 0 0 2px; }
+    .ci-opt { padding: 4px 8px; margin: 4px 0; border-left: 3px solid transparent; }
+    .ci-opt.is-selected { border-left-color: var(--ds-gold, #c9a227); }
+    .ci-chip { display: inline-block; padding: 0 6px; border: 1px solid currentColor; border-radius: 8px; opacity: 0.8; }
+    .ci-chip.is-selected { opacity: 1; font-weight: bold; }
+    .dim { opacity: 0.7; }
 }
