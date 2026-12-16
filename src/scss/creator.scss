@@ -894,3 +894,35 @@
         transition: none;
     }
 }
+
+// ---- Free distribution of the characteristic dice (house rule) ----
+.application.dh-creator {
+    .table--dice {
+        .mod--pos {
+            color: #77b978;
+        }
+        .mod--neg {
+            color: #e56b6b;
+        }
+        tr.is-swap-from {
+            outline: 2px solid var(--ds-gold);
+            outline-offset: -2px;
+            background: rgba(182, 154, 98, 0.12);
+        }
+        .swap-btn {
+            color: var(--ds-muted);
+            &:hover,
+            &.is-active {
+                color: var(--ds-gold-soft);
+                border-color: var(--ds-gold);
+            }
+        }
+    }
+    .swap-hint {
+        margin: 6px 0;
+        padding: 6px 10px;
+        border-left: 3px solid var(--ds-gold);
+        background: var(--ds-bg-2);
+        color: var(--ds-gold-soft);
+    }
+}

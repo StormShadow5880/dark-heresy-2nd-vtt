@@ -80,6 +80,7 @@ export function guideForStep(stepId, ctx, t) {
         terms: (STEP_TERMS[stepId] ?? []).map((id) => ({ id, name: T(t, `Terms.${id}.Name`) })),
         example: null,
     };
+    if (has(t, `${k}.SwapTitle`)) box.extra = { title: T(t, `${k}.SwapTitle`), paragraphs: [1, 2, 3, 4].map((n) => T(t, `${k}.Swap${n}`)) };
     const rows = has(t, `${k}.Rows`) ? pairs(T(t, `${k}.Rows`)) : null;
     const example = { title: T(t, 'Ui.ShowExample'), lines: [], rows: [] };
     if (stepId === 'homeworld' && rows) {

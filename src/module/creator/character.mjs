@@ -20,7 +20,7 @@ import {
     skillKey,
     specKey,
 } from './data.mjs';
-import { characteristicFromDice, characteristicKind, divinationEffect, divinationForRoll, evaluatePointBuy, fateFromRoll, rollBase, woundsFromRoll } from './rules.mjs';
+import { characteristicFromDice, characteristicFromTwoDice, characteristicKind, resolveAssignment, divinationEffect, divinationForRoll, evaluatePointBuy, fateFromRoll, rollBase, woundsFromRoll } from './rules.mjs';
 
 export const STEPS = [
     { id: 'welcome', label: 'The Summons' },
@@ -45,7 +45,7 @@ export function newDraft() {
         homeWorldId: null,
         backgroundId: null,
         roleId: null,
-        characteristics: { method: 'roll', veteran: false, rolls: {}, rerollUsed: null, points: {} },
+        characteristics: { method: 'roll', veteran: false, rule: 'two-d10', rolls: {}, assign: {}, rerollUsed: null, points: {} },
         choices: {},
         advances: [],
         wounds: { roll: null },
@@ -173,12 +173,31 @@ export function computeCharacter(draft, env) {
         out.pointBuy = pb;
         if (hw) CHARACTERISTIC_KEYS.forEach((k) => (out.characteristics[k] = pb.values[k]));
         out.characteristicsComplete = !!hw && pb.ok;
-    } else {
+    } else if (gen.rule === 'legacy' || (gen.rule === undefined && Object.keys(gen.rolls ?? {}).length)) {
+        // a draft that was begun with the old method keeps its dice and its calculation untouched
         for (const k of CHARACTERISTIC_KEYS) {
             const r = gen.rolls[k];
             if (!r?.dice) continue;
             try {
                 out.characteristics[k] = characteristicFromDice(r.dice, kinds[k], rollBase(gen.veteran)).value;
+            } catch {
+                out.warnings.push(`${k}: invalid dice`);
+            }
+        }
+        out.characteristicsComplete = CHARACTERISTIC_KEYS.every((k) => out.characteristics[k] !== undefined);
+    } else {
+        // house rule: 20 (veteran 25) + 2d10 + home world modifier (+5 / -5, applied once); the dice can be swapped between characteristics
+        const { map, problems } = resolveAssignment(gen.rolls, gen.assign);
+        for (const p of problems) out.warnings.push(`Dice distribution: ${p}. The original distribution is used.`);
+        out.rows = {};
+        for (const k of CHARACTERISTIC_KEYS) {
+            const id = map[k];
+            const r = id ? gen.rolls[id] : null;
+            if (!r?.dice) continue;
+            try {
+                const x = characteristicFromTwoDice(r.dice, kinds[k], rollBase(gen.veteran));
+                out.characteristics[k] = x.value;
+                out.rows[k] = { id, ...x };
             } catch {
                 out.warnings.push(`${k}: invalid dice`);
             }

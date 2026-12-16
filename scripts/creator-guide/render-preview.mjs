@@ -30,7 +30,9 @@ function page(step, open, tipKey = null) {
         steps: [{ id: 'welcome', label: 'The Summons', index: 1, complete: true }, { id: 'homeworld', label: 'The World That Bore You', index: 2, complete: true }, { id: 'characteristics', label: 'Flesh and Spirit', index: 3, current: true }],
         progress: 25, stepLabel: step === 'characteristics' ? 'Flesh and Spirit' : 'Your Past', at: { [step]: true }, step, blockers: [], method: 'roll', veteran: false, rerollUsed: false,
         draft: { homeWorldId: 'x' }, pointBuy: { total: 60 }, canBack: true, canNext: true, isLast: false,
-        chars: chars.map((k) => ({ key: k, label: labels[k][0], short: labels[k][1], kind: 'normal', formula: '2d10', dice: '12, 9', rolled: true, value: values[k], canReroll: true })),
+        legacyRule: false, swapping: 'strength', canResetDice: true,
+        dice: Object.fromEntries(['Hint', 'Tip', 'Reset', 'Base', 'Roll', 'Home', 'Total', 'LegacyNote', 'Adopt'].map((k) => [k.toLowerCase(), t(`DH2.Creator.Dice.${k}`)])),
+        chars: chars.map((k, i) => { const mod = { strength: 5, toughness: 5, influence: -5 }[k] ?? 0; const sum = 8 + ((i * 5) % 11); return { key: k, label: labels[k][0], short: labels[k][1], kind: mod > 0 ? 'positive' : mod < 0 ? 'negative' : 'normal', dice: '3 + 5', diceSum: sum, modifier: mod, modifierText: mod > 0 ? '+5' : mod < 0 ? '−5' : '–', modifierClass: mod > 0 ? 'pos' : mod < 0 ? 'neg' : '', rolled: true, base: 20, value: 20 + sum + mod, canSwap: k !== 'influence', swapFrom: k === 'strength', canReroll: true, calcText: `20 + 3 + 5 ${mod ? (mod > 0 ? '+ 5' : '− 5') : ''}` }; }),
         guide: { ...box, visible: true, open, label: t('DH2.Creator.Guide.Ui.Info'), glossary: t('DH2.Creator.Guide.Ui.Glossary') },
         guideMode: { label: 'Leitfaden', hint: '', options: [{ value: 'auto', label: 'Automatisch anzeigen', selected: true }, { value: 'collapsed', label: 'Eingeklappt anzeigen' }, { value: 'hidden', label: 'Ausblenden' }] },
         summary: { chars: [], aptitudes: [] },
@@ -45,7 +47,7 @@ function page(step, open, tipKey = null) {
 const { chromium } = createRequire(import.meta.url)('playwright');
 const browser = await chromium.launch();
 const p = await browser.newPage({ viewport: { width: 1260, height: 800 }, deviceScaleFactor: 1 });
-const shots = [['guide-open', 'characteristics', true, null], ['guide-closed', 'characteristics', false, null], ['guide-tip-attribute', 'characteristics', false, 'char:agility'], ['guide-tip-aptitude', 'characteristics', true, 'apt:Finesse']];
+const shots = [['guide-open', 'characteristics', true, null], ['guide-closed', 'characteristics', false, null], ['guide-tip-attribute', 'characteristics', false, 'char:agility'], ['guide-tip-aptitude', 'characteristics', true, 'apt:Finesse'], ['dice-swap', 'characteristics', false, null]];
 for (const [name, step, open, tip] of shots) {
     await p.setContent(page(step, open, tip));
     await p.screenshot({ path: `${out}/${name}.png` });

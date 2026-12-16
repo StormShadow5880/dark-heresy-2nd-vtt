@@ -8,6 +8,7 @@
             <p>{{guide.paragraphs.[0]}}</p>
             <h5>{{guide.whyHeading}}</h5><p>{{guide.why}}</p>
             <h5>{{guide.watchHeading}}</h5><p>{{guide.watch}}</p>
+            {{#if guide.extra}}<h5>{{guide.extra.title}}</h5>{{#each guide.extra.paragraphs as |x|}}<p>{{x}}</p>{{/each}}{{/if}}
             {{#if guide.example}}
                 <details class="guide__example"><summary>{{guide.example.title}}</summary>
                     {{#if guide.example.rows.length}}<table class="guide__table"><tbody>{{#each guide.example.rows as |r|}}<tr><th>{{r.name}}</th><td>{{r.text}}</td></tr>{{/each}}</tbody></table>{{/if}}
@@ -169,24 +170,50 @@
             </div>
             {{#unless draft.homeWorldId}}<p class="warn">Name your home world first: it decides where fortune favours you at the dice.</p>{{/unless}}
             {{#if (eqs method "roll")}}
-                <table class="table">
-                    <thead><tr><th>Characteristic {{> tip key="term:attribute"}}</th><th>Dice</th><th>Rolled</th><th class="num">Value {{> tip key="term:attributeBonus"}}</th><th></th></tr></thead>
-                    <tbody>
-                        {{#each chars as |c|}}
-                            <tr class="kind-{{c.kind}}">
-                                <td><b>{{c.label}}</b> <small>{{c.short}}</small> {{> tip key=(concat "char:" c.key)}}</td>
-                                <td>{{c.formula}}</td>
-                                <td>{{#if c.rolled}}{{c.dice}}{{#if c.previous}} <small data-tooltip="The first cast, set aside for the second">(was {{c.previous}})</small>{{/if}}{{/if}}</td>
-                                <td class="num strong">{{#if c.value}}{{c.value}}{{else}}–{{/if}}</td>
-                                <td class="act">
-                                    {{#unless c.rolled}}<button type="button" class="btn" data-action="rollCharacteristic" data-key="{{c.key}}"><i class="fa-solid fa-dice-d10"></i> Cast</button>{{/unless}}
-                                    {{#if c.canReroll}}<button type="button" class="icon-btn" data-action="reroll" data-key="{{c.key}}" data-tooltip="Tempt fate again (only once, and the second cast stands)"><i class="fa-solid fa-rotate"></i></button>{{/if}}
-                                </td>
-                            </tr>
-                        {{/each}}
-                    </tbody>
-                </table>
+                {{#if legacyRule}}
+                    <p class="note"><i class="fa-solid fa-triangle-exclamation"></i> {{dice.legacyNote}}
+                        <button type="button" class="btn" data-action="adoptRule">{{dice.adopt}}</button></p>
+                    <table class="table">
+                        <thead><tr><th>Characteristic {{> tip key="term:attribute"}}</th><th>Dice</th><th>Rolled</th><th class="num">Value {{> tip key="term:attributeBonus"}}</th><th></th></tr></thead>
+                        <tbody>
+                            {{#each chars as |c|}}
+                                <tr class="kind-{{c.kind}}">
+                                    <td><b>{{c.label}}</b> <small>{{c.short}}</small> {{> tip key=(concat "char:" c.key)}}</td>
+                                    <td>{{c.formula}}</td>
+                                    <td>{{#if c.rolled}}{{c.dice}}{{#if c.previous}} <small data-tooltip="The first cast, set aside for the second">(was {{c.previous}})</small>{{/if}}{{/if}}</td>
+                                    <td class="num strong">{{#if c.value}}{{c.value}}{{else}}–{{/if}}</td>
+                                    <td class="act">
+                                        {{#unless c.rolled}}<button type="button" class="btn" data-action="rollCharacteristic" data-key="{{c.key}}"><i class="fa-solid fa-dice-d10"></i> Cast</button>{{/unless}}
+                                        {{#if c.canReroll}}<button type="button" class="icon-btn" data-action="reroll" data-key="{{c.key}}" data-tooltip="Tempt fate again (only once, and the second cast stands)"><i class="fa-solid fa-rotate"></i></button>{{/if}}
+                                    </td>
+                                </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                {{else}}
+                    {{#if swapping}}<p class="swap-hint" role="status"><i class="fa-solid fa-right-left"></i> {{dice.hint}}</p>{{/if}}
+                    <table class="table table--dice">
+                        <thead><tr><th>Characteristic {{> tip key="term:attribute"}}</th><th class="num">{{dice.base}}</th><th class="num">{{dice.roll}}</th><th class="num">{{dice.home}}</th><th class="num">{{dice.total}} {{> tip key="term:attributeBonus"}}</th><th></th></tr></thead>
+                        <tbody>
+                            {{#each chars as |c|}}
+                                <tr class="kind-{{c.kind}} {{#if c.swapFrom}}is-swap-from{{/if}}" {{#if c.calcText}}data-tooltip="{{c.calcText}}"{{/if}}>
+                                    <td><b>{{c.label}}</b> <small>{{c.short}}</small>{{#if c.modifier}} <small class="mod mod--{{c.modifierClass}}">({{#if (eq c.modifierClass "pos")}}+{{else}}−{{/if}})</small>{{/if}} {{> tip key=(concat "char:" c.key)}}</td>
+                                    <td class="num">{{#if c.rolled}}{{c.base}}{{/if}}</td>
+                                    <td class="num">{{#if c.rolled}}<span data-tooltip="{{c.dice}}">{{c.diceSum}}</span>{{#if c.previous}} <small data-tooltip="The first cast, set aside for the second">(was {{c.previous}})</small>{{/if}}{{/if}}</td>
+                                    <td class="num mod mod--{{c.modifierClass}}">{{#if c.rolled}}{{c.modifierText}}{{/if}}</td>
+                                    <td class="num strong">{{#if c.value}}{{c.value}}{{#if c.otherText}} <small data-tooltip="Other modifiers (omens and the like)">({{c.otherText}})</small>{{/if}}{{else}}–{{/if}}</td>
+                                    <td class="act">
+                                        {{#unless c.rolled}}<button type="button" class="btn" data-action="rollCharacteristic" data-key="{{c.key}}"><i class="fa-solid fa-dice-d10"></i> Cast</button>{{/unless}}
+                                        {{#if c.canSwap}}<button type="button" class="icon-btn swap-btn {{#if c.swapFrom}}is-active{{/if}}" data-action="swapChar" data-key="{{c.key}}" data-tooltip="{{dice.tip}}" aria-pressed="{{c.swapFrom}}"><i class="fa-solid fa-right-left"></i></button>{{/if}}
+                                        {{#if c.canReroll}}<button type="button" class="icon-btn" data-action="reroll" data-key="{{c.key}}" data-tooltip="Tempt fate again (only once, and the second cast stands)"><i class="fa-solid fa-rotate"></i></button>{{/if}}
+                                    </td>
+                                </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                {{/if}}
                 <div class="btn-row"><button type="button" class="btn btn--primary" data-action="rollAll"><i class="fa-solid fa-dice"></i> Cast them all</button>
+                    {{#unless legacyRule}}<button type="button" class="btn" data-action="resetDice" {{#unless canResetDice}}disabled{{/unless}}><i class="fa-solid fa-rotate-left"></i> {{dice.reset}}</button>{{/unless}}
                     <span class="hint">{{#if rerollUsed}}You have already tempted fate once.{{else}}Fate allows one second cast, and the second result stands.{{/if}}</span></div>
             {{else}}
                 <table class="table">
@@ -338,7 +365,7 @@
         {{#if at.xp}}
             <div class="panel">
                 <p>Experience you bring {{> tip key="term:xp"}}: <b>{{xp.total}} XP</b>, spent <b>{{xp.spent}}</b>, still yours <b>{{xp.available}}</b>. What you do not spend now is kept for later. The skills, talents and traits of your origin cost nothing.</p>
-                {{#each xp.failed as |f|}}<p class="warn">Struck from your plans: {{f.label}} ({{f.errors}})</p>{{/each}}
+                {{#each xp.failed as |f|}}<p class="warn"><i class="fa-solid fa-triangle-exclamation"></i> No longer possible with your characteristics: {{f.label}} ({{f.errors}}). Swap back, or <button type="button" class="btn" data-action="removeAdvance" data-index="{{f.index}}">remove it</button></p>{{/each}}
                 {{#if xp.purchases.length}}
                     <h4>What you have set your sights on</h4>
                     <ul class="list">{{#each xp.purchases as |p|}}<li>{{p.label}} <b>{{p.cost}} XP</b> <button type="button" class="icon-btn" data-action="removeAdvance" data-index="{{p.index}}" aria-label="Remove"><i class="fa-solid fa-trash"></i></button></li>{{/each}}</ul>

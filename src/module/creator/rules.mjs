@@ -4,7 +4,7 @@
  * tested with fixed dice.
  */
 import { divinations } from '../rules/divinations.mjs';
-import { BASE_ROLL, CHARACTERISTIC_KEYS, DEFAULT_STARTING_XP, POINT_BUY, VETERAN_BASE_ROLL } from './data.mjs';
+import { BASE_ROLL, CHARACTERISTIC_KEYS, DEFAULT_STARTING_XP, HOMEWORLD_MODIFIER, POINT_BUY, RULE_LEGACY, VETERAN_BASE_ROLL } from './data.mjs';
 
 /** 'positive' | 'negative' | 'normal' for one characteristic of a home world */
 export function characteristicKind(homeWorld, key) {
@@ -14,9 +14,62 @@ export function characteristicKind(homeWorld, key) {
     return 'normal';
 }
 
-/** Dice that are rolled: 2d10 normally, 3d10 for a positive or negative characteristic */
-export function characteristicFormula(kind) {
-    return kind === 'normal' ? '2d10' : '3d10';
+/**
+ * Dice that are rolled. House rule: always 2d10. Only a draft of the old method ('legacy') rolls 3d10 for a positive or negative
+ * characteristic.
+ */
+export function characteristicFormula(kind, rule = null) {
+    return rule === RULE_LEGACY && kind !== 'normal' ? '3d10' : '2d10';
+}
+
+/** What the home world adds to a characteristic: +5 positive, -5 negative, 0 otherwise (applied once, apart from the dice) */
+export function homeworldModifier(kind) {
+    if (kind === 'positive') return HOMEWORLD_MODIFIER;
+    if (kind === 'negative') return -HOMEWORLD_MODIFIER;
+    return 0;
+}
+
+/**
+ * House rule: value = base (20, veteran 25) + 2d10 + home world modifier. The dice are the 2d10 only.
+ * @returns {{base: number, dice: number[], sum: number, modifier: number, value: number}}
+ */
+export function characteristicFromTwoDice(dice, kind, base = BASE_ROLL) {
+    const d = [...(dice ?? [])].map(Number);
+    if (d.length !== 2 || d.some((x) => !Number.isInteger(x) || x < 1 || x > 10)) throw new Error(`Invalid dice for a characteristic: ${dice}`);
+    const sum = d[0] + d[1];
+    const modifier = homeworldModifier(kind);
+    return { base, dice: d, sum, modifier, value: base + sum + modifier };
+}
+
+/**
+ * Which result (by stable id = the characteristic it was rolled for) each characteristic currently uses.
+ * The assignment may only permute rolled results: it is read defensively, anything that does not add up falls back to the original
+ * assignment (every result exactly once) and is reported in `problems`.
+ * @param rolls {Record<string, {dice: number[]}>} the results by id
+ * @param assign {Record<string, string>} characteristic -> result id (missing = its own)
+ * @returns {{map: Record<string, string|null>, problems: string[]}}
+ */
+export function resolveAssignment(rolls, assign) {
+    const map = {};
+    const seen = new Set();
+    const problems = [];
+    for (const key of CHARACTERISTIC_KEYS) {
+        const id = assign?.[key] ?? key;
+        if (!rolls?.[id]) {
+            map[key] = null;
+            if (assign?.[key] !== undefined) problems.push(`${key}: unknown result ${id}`);
+            continue;
+        }
+        if (seen.has(id)) problems.push(`${key}: result ${id} used twice`);
+        seen.add(id);
+        map[key] = id;
+    }
+    const rolled = Object.keys(rolls ?? {}).filter((id) => CHARACTERISTIC_KEYS.includes(id));
+    if (problems.length || rolled.some((id) => !seen.has(id))) {
+        if (!problems.length) problems.push('a result is not assigned');
+        return { map: Object.fromEntries(CHARACTERISTIC_KEYS.map((k) => [k, rolls?.[k] ? k : null])), problems };
+    }
+    return { map, problems };
 }
 
 export function rollBase(veteran = false) {

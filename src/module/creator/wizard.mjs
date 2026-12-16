@@ -13,7 +13,7 @@ import { isDlc, sourceLabel } from '../rules/sources.mjs';
 import { differences, homeworldGroups, typeIdOf } from './homeworld-groups.mjs';
 import { BACKGROUNDS, CHARACTERISTICS, HOMEWORLDS, POINT_BUY, ROLES, byId } from './data.mjs';
 import { STEPS, computeCharacter, newDraft, replayAdvances, stepBlockers, stepStatus } from './character.mjs';
-import { applyFormData, logEvent, markStepDone, pruneChoices, rerollCharacteristic, revalidateAdvances, setBackground, setCharacteristicRoll, setHomeWorld, setRole } from './draft.mjs';
+import { adoptHouseRule, applyFormData, characteristicsRule, logEvent, markStepDone, pruneChoices, rerollCharacteristic, resetAssignment, revalidateAdvances, setBackground, setCharacteristicRoll, setHomeWorld, setRole, swapCharacteristics, upgradeDraft } from './draft.mjs';
 import { characteristicFormula, characteristicKind, evaluatePointBuy, pointBuyBase, rollBase } from './rules.mjs';
 import { createCompendiumResolver, finalizeCharacter } from './finalize.mjs';
 import { aptitudeId, talentQuote } from '../rules/advancement.mjs';
@@ -39,7 +39,7 @@ export async function rollDice(formula, flavor) {
     return roll.dice.flatMap((d) => d.results.map((r) => r.result));
 }
 
-const KIND_TEXT = { normal: '2d10', positive: '3d10, best two', negative: '3d10, worst two' };
+const LEGACY_KIND_TEXT = { normal: '2d10', positive: '3d10, best two', negative: '3d10, worst two' };
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -65,6 +65,9 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             rollCharacteristic: CharacterCreator.#onRollCharacteristic,
             rollAll: CharacterCreator.#onRollAll,
             reroll: CharacterCreator.#onReroll,
+            swapChar: CharacterCreator.#onSwapChar,
+            resetDice: CharacterCreator.#onResetDice,
+            adoptRule: CharacterCreator.#onAdoptRule,
             pointBuy: CharacterCreator.#onPointBuy,
             rollVital: CharacterCreator.#onRollVital,
             rollConsequence: CharacterCreator.#onRollConsequence,
@@ -87,7 +90,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
 
     constructor(options = {}) {
         super(options);
-        this.draft = game.user.getFlag(SYSTEM_ID, DRAFT_FLAG) ?? newDraft();
+        this.draft = upgradeDraft(game.user.getFlag(SYSTEM_ID, DRAFT_FLAG) ?? newDraft());
         this.resumed = !!game.user.getFlag(SYSTEM_ID, DRAFT_FLAG);
         if (this.draft.currentStep) this.step = this.draft.currentStep;
     }
@@ -260,17 +263,34 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         context.veteran = !!gen.veteran;
         context.rerollUsed = gen.rerollUsed;
         context.pointBuy = { ...pb, total: POINT_BUY.points };
+        const rule = characteristicsRule(draft);
+        context.legacyRule = rule === 'legacy';
+        context.swapping = this.swapFrom ?? null;
+        context.dice = Object.fromEntries(['Hint', 'Tip', 'Reset', 'Base', 'Roll', 'Home', 'Total', 'LegacyNote', 'Adopt'].map((k) => [k.toLowerCase(), guideT(`DH2.Creator.Dice.${k}`)]));
+        context.canResetDice = !!Object.keys(gen.assign ?? {}).length;
         context.chars = CHARACTERISTICS.map((c) => {
-            const roll = gen.rolls[c.key];
             const kind = kinds[c.key];
+            // house rule: the result this characteristic uses now (a swap moves results between characteristics)
+            const row = state.rows?.[c.key];
+            const roll = rule === 'legacy' ? gen.rolls[c.key] : row ? gen.rolls[row.id] : null;
+            const value = state.characteristics[c.key];
+            const other = row ? value - row.value : 0;
             return {
                 ...c,
                 kind,
-                formula: KIND_TEXT[kind],
-                dice: roll?.dice?.join(', ') ?? '',
+                formula: rule === 'legacy' ? LEGACY_KIND_TEXT[kind] : '2d10',
+                dice: roll?.dice?.join(rule === 'legacy' ? ', ' : ' + ') ?? '',
+                diceSum: row?.sum ?? null,
+                modifier: row?.modifier ?? 0,
+                modifierText: row?.modifier ? (row.modifier > 0 ? `+${row.modifier}` : `−${-row.modifier}`) : '–',
+                modifierClass: row?.modifier > 0 ? 'pos' : row?.modifier < 0 ? 'neg' : '',
+                otherText: other ? (other > 0 ? `+${other}` : `${other}`) : '',
+                calcText: row ? `${row.base} + ${row.dice.join(' + ')}${row.modifier ? ` ${row.modifier > 0 ? '+' : '−'} ${Math.abs(row.modifier)}` : ''}${other ? ` ${other > 0 ? '+' : '−'} ${Math.abs(other)}` : ''} = ${value}` : '',
                 rolled: !!roll,
+                canSwap: rule === 'two-d10' && !!roll && c.key !== 'influence',
+                swapFrom: this.swapFrom === c.key,
                 previous: roll?.previous?.join(', '),
-                value: state.characteristics[c.key],
+                value,
                 canReroll: !!roll && !gen.rerollUsed,
                 points: gen.points?.[c.key] ?? 0,
                 base: gen.method === 'pointbuy' ? pointBuyBase(kind) : rollBase(gen.veteran),
@@ -311,7 +331,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             characteristics: quotes.characteristics.map(row),
             skills: quotes.skills.map(row),
             purchases: sim.applied.map((a, i) => ({ index: i, label: `${a.quote.label}: ${a.quote.fromName} → ${a.quote.toName}`, cost: a.quote.cost })),
-            failed: sim.failed.map((f) => ({ label: f.adv.key, errors: f.errors.join(' ') })),
+            failed: sim.failed.map((f) => ({ label: f.adv.key, errors: f.errors.join(' '), index: this.draft.advances.indexOf(f.adv) })),
             talents: this.talentIndex ?? [],
             talentsLoaded: !!this.talentIndex,
         };
@@ -323,7 +343,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         context.review = {
             ready: status.review || this.expert,
             checklist: STEPS.filter((s) => s.id !== 'review').map((s) => ({ label: s.label, done: !!status[s.id], optional: !!s.optional })),
-            warnings: state.warnings,
+            warnings: [...state.warnings, ...sim.failed.map((f) => `${f.adv.key}: no longer possible with your characteristics (${f.errors.join(' ')}). Swap back or remove it before you seal the dossier.`)],
         };
         context.bio = draft.biography ?? {};
         this.#prepareGuide(context, state, sim, quotes);
@@ -393,8 +413,8 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     /*  State changes                               */
     /* -------------------------------------------- */
 
-    async #changed({ revalidate = true } = {}) {
-        pruneChoices(this.draft, this.env);
+    async #changed({ revalidate = true, prune = true } = {}) {
+        if (prune) pruneChoices(this.draft, this.env);
         if (revalidate) await revalidateAdvances(this.draft, this.env);
         this.draft.currentStep = this.step;
         await game.user.setFlag(SYSTEM_ID, DRAFT_FLAG, this.draft); // autosave
@@ -491,8 +511,43 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
 
     async #rollKey(key) {
         const kind = characteristicKind(byId(HOMEWORLDS, this.draft.homeWorldId), key);
-        const dice = await rollDice(characteristicFormula(kind), `${key} (${KIND_TEXT[kind]})`);
+        const rule = characteristicsRule(this.draft);
+        const dice = await rollDice(characteristicFormula(kind, rule), `${key} (${rule === 'legacy' ? LEGACY_KIND_TEXT[kind] : '2d10'})`);
         return { kind, dice };
+    }
+
+    /**
+     * Swapping dice (house rule): the first click marks a characteristic, the second one on another swaps the dice results, a click on the
+     * marked one (or Escape) cancels. Nothing is rolled; the home world modifiers and everything else stay with the characteristic.
+     */
+    static async #onSwapChar(event, target) {
+        const key = target.dataset.key;
+        if (characteristicsRule(this.draft) !== 'two-d10' || this.draft.characteristics.method !== 'roll') return;
+        if (!this.swapFrom) {
+            this.swapFrom = key;
+            return this.render();
+        }
+        if (this.swapFrom === key) {
+            this.swapFrom = null;
+            return this.render();
+        }
+        const from = this.swapFrom;
+        this.swapFrom = null;
+        // no revalidation, no pruning: nothing the player decided is deleted; what no longer fits is shown and can be fixed by hand or by swapping back
+        if (swapCharacteristics(this.draft, from, key)) await this.#changed({ revalidate: false, prune: false });
+        else this.render();
+    }
+
+    static async #onResetDice() {
+        this.swapFrom = null;
+        if (resetAssignment(this.draft)) await this.#changed({ revalidate: false, prune: false });
+    }
+
+    static async #onAdoptRule() {
+        const ok = await DialogV2.confirm({ window: { title: guideT('DH2.Creator.Dice.AdoptTitle') }, content: `<p>${guideT('DH2.Creator.Dice.AdoptConfirm')}</p>`, rejectClose: false, modal: false });
+        if (!ok) return;
+        adoptHouseRule(this.draft);
+        await this.#changed({ revalidate: false, prune: false });
     }
 
     static async #onRollCharacteristic(event, target) {
@@ -615,6 +670,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         });
         root.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && game.tooltip.element && root.contains(game.tooltip.element)) { e.stopPropagation(); game.tooltip.deactivate(); this.openTip = null; }
+            else if (e.key === 'Escape' && this.swapFrom) { e.stopPropagation(); this.swapFrom = null; this.render(); }
         }, true);
         const refresh = () => { const b = root.querySelector('[data-guide-tip="prereq"]'); if (b) fill(b); };
         root.querySelector('#creator-talent')?.addEventListener('change', refresh);

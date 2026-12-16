@@ -16,13 +16,13 @@ Du übernimmst die Rolle eines Menschen, der im Dienst der Inquisition außergew
 
 Deine Heimatwelt ist die Umgebung, in der du aufgewachsen bist. Das Leben in einer überfüllten Makropole prägt anders als das Überleben auf einer Todeswelt oder der Alltag auf einer Fabrikwelt.
 
-**Warum ist diese Entscheidung wichtig?** Sie legt grundlegende Eigenschaften fest: welche Attribute begünstigt oder benachteiligt gewürfelt werden, deine Schicksalsschwelle, deine Lebenspunkte, eine Begabung und einen besonderen Heimatweltbonus.
+**Warum ist diese Entscheidung wichtig?** Sie legt grundlegende Eigenschaften fest: welche Attribute einen Bonus oder Malus von 5 erhalten, deine Schicksalsschwelle, deine Lebenspunkte, eine Begabung und einen besonderen Heimatweltbonus.
 
 **Worauf solltest du achten?** Die Begabung der Heimatwelt macht passende Steigerungen dauerhaft billiger, siehe Schritt Begabungen. Denk deshalb auch daran, was dein Charakter später lernen soll. Ungewöhnliche Kombinationen sind erlaubt.
 
 Beispiel-Tabelle:
-- Begünstigte Attribute: Zwei Attribute werden mit Vorteil gewürfelt (drei W10, die zwei besten zählen).
-- Benachteiligtes Attribut: Ein Attribut wird mit Nachteil gewürfelt (drei W10, die zwei schlechtesten zählen).
+- Begünstigte Attribute: Zwei Attribute erhalten +5 auf ihren Wert.
+- Benachteiligtes Attribut: Ein Attribut erhält −5 auf seinen Wert.
 - Schicksalsschwelle: Wie viele Schicksalspunkte du höchstens haben kannst; ein Segen kann sie um 1 erhöhen.
 - Lebenspunkte: Grundwert der Heimatwelt plus 1d5, oder berechnet, wenn die Spielleitung die berechnete Variante nutzt.
 - Begabung: Senkt die EP-Kosten passender Steigerungen.
@@ -35,6 +35,16 @@ Attribute sind das Fundament deines Charakters: körperliche, geistige und gesel
 **Warum ist diese Entscheidung wichtig?** Das Attribut hinter einer Probe entscheidet, wie oft sie gelingt. Seine Zehnerstelle, der Attributsbonus, fließt außerdem in Schaden, Lebenspunkte und viele weitere Werte ein.
 
 **Worauf solltest du achten?** Überlege, was dein Charakter regelmäßig tut, auch außerhalb seines Spezialgebiets. 39 und 40 unterscheiden sich kaum in der Erfolgschance, aber um einen ganzen Bonuspunkt. Einfluss lässt sich später nicht mit EP steigern.
+
+**Attributswerte frei verteilen**
+
+Deine neun Charakteristiken werden jeweils mit 2W10 ausgewürfelt und zu einem Grundwert von 20 addiert. Abhängig von deiner Heimatwelt erhalten bestimmte Charakteristiken einen zusätzlichen Bonus von +5 oder einen Malus von −5.
+
+Über das Tauschsymbol ⇄ kannst du deine Würfelergebnisse beliebig oft untereinander tauschen. Die Boni und Mali deiner Heimatwelt bleiben dabei fest mit der jeweiligen Charakteristik verbunden.
+
+Überlege dir, welche Eigenschaften für deinen Charakter besonders wichtig sind. Beachte dabei auch die Zehnerstelle deiner Attribute, da sie den Attributsbonus und damit zahlreiche weitere Charakterwerte beeinflusst.
+
+Bis zum Abschluss der Charaktererschaffung kannst du deine Verteilung jederzeit verändern.
 
 ### background: Welche Bedeutung hat mein Hintergrund?
 

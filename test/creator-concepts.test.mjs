@@ -18,7 +18,7 @@ function complete(homeWorld, background, role, { roll = true } = {}) {
     dr.setBackground(d, data.BACKGROUNDS.find((b) => b.name === background).id);
     dr.setRole(d, data.ROLES.find((r) => r.name === role).id);
     const home = data.HOMEWORLDS.find((h) => h.name === homeWorld);
-    for (const k of data.CHARACTERISTIC_KEYS) dr.setCharacteristicRoll(d, k, rules.characteristicKind(home, k) === 'normal' ? [6, 5] : [8, 5, 3]);
+    for (const k of data.CHARACTERISTIC_KEYS) dr.setCharacteristicRoll(d, k, [6, 5]);
     d.wounds.roll = 2;
     d.fate.roll = 5;
     d.divination.roll = 50; // table text only (no automated change)

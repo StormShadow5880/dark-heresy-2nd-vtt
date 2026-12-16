@@ -22,6 +22,11 @@ export const DEFAULT_STARTING_XP = 1000;
 export const POINT_BUY = { base: 25, positive: 30, negative: 20, points: 60, max: 40 };
 export const BASE_ROLL = 20;
 export const VETERAN_BASE_ROLL = 25;
+/** House rule: every characteristic is 20 + 2d10, the home world adds +5 (positive) or -5 (negative) separately */
+export const HOMEWORLD_MODIFIER = 5;
+/** Rule of the characteristic dice of a draft: 'two-d10' (house rule) or 'legacy' (a draft that was begun with the old 3d10 method) */
+export const RULE_TWO_D10 = 'two-d10';
+export const RULE_LEGACY = 'legacy';
 
 export const CHARACTERISTICS = [
     ['weaponSkill', 'Weapon Skill', 'WS'],

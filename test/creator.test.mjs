@@ -9,7 +9,7 @@ const ch = await import('../src/module/creator/character.mjs');
 
 const hw = (name) => data.HOMEWORLDS.find((h) => h.name === name);
 
-test('dice: normal 2d10, positive best two of 3d10, negative worst two of 3d10 (rulebook example 3,7,9)', () => {
+test('legacy dice (drafts of the old method): normal 2d10, positive best two of 3d10, negative worst two of 3d10 (rulebook example 3,7,9)', () => {
     assert.deepEqual(rules.characteristicFromDice([3, 7], 'normal'), { kept: [3, 7], value: 30 });
     assert.equal(rules.characteristicFromDice([3, 7, 9], 'positive').value, 36); // 20 + 7 + 9
     assert.equal(rules.characteristicFromDice([3, 7, 9], 'negative').value, 30); // 20 + 3 + 7
@@ -17,7 +17,9 @@ test('dice: normal 2d10, positive best two of 3d10, negative worst two of 3d10 (
     assert.equal(rules.characteristicFromDice([3, 7], 'normal', 25).value, 35); // veteran base 25
     assert.throws(() => rules.characteristicFromDice([3], 'normal'));
     assert.equal(rules.characteristicFormula('normal'), '2d10');
-    assert.equal(rules.characteristicFormula('positive'), '3d10');
+    assert.equal(rules.characteristicFormula('positive'), '2d10', 'house rule: always 2d10');
+    assert.equal(rules.characteristicFormula('negative'), '2d10');
+    assert.equal(rules.characteristicFormula('positive', 'legacy'), '3d10');
 });
 
 test('home world marks positive, negative and normal characteristics (Influence belongs to creation)', () => {
@@ -108,8 +110,7 @@ function draftWith(homeWorld, background, role, choices = {}) {
     return d;
 }
 const rolled = (d) => {
-    const home = data.HOMEWORLDS.find((h) => h.id === d.homeWorldId);
-    for (const k of data.CHARACTERISTIC_KEYS) d.characteristics.rolls[k] = { dice: rules.characteristicKind(home, k) === 'normal' ? [5, 6] : [5, 6, 2] };
+    for (const k of data.CHARACTERISTIC_KEYS) d.characteristics.rolls[k] = { dice: [5, 6] };
     d.wounds.roll = 3;
     d.fate.roll = 10;
     d.divination.roll = 72;
@@ -119,7 +120,7 @@ const rolled = (d) => {
 test('Feral World / Imperial Guard / Warrior: skills, talents, aptitudes and equipment', () => {
     const d = rolled(draftWith('Feral World', 'Imperial Guard', 'Warrior', { 'bg-apt': 'Fieldcraft', 'bg-skill-4': '0', 'bg-wt': '', 'role-talent': '0' }));
     const s = ch.computeCharacter(d, env);
-    assert.equal(s.characteristics.strength, 31); // positive: best two of 5,6,2 = 5+6
+    assert.equal(s.characteristics.strength, 36); // 20 + 2d10 (5+6) + 5 (positive)
     assert.deepEqual(s.aptitudes.map((a) => a.name), ['General', 'Toughness', 'Fieldcraft', 'Ballistic Skill', 'Defence', 'Offence', 'Strength', 'Weapon Skill']);
     assert.equal(s.skills.athletics.advance, 1);
     assert.equal(s.skills.medicae.advance, 1);
@@ -233,9 +234,9 @@ test('divination effects change characteristics, grant talents (or the bonus if 
     const d = rolled(draftWith('Hive World', 'Outcast', 'Warrior', { 'bg-apt': 'Fieldcraft', 'role-talent': '1' }));
     d.divination.roll = 72; // Toughness -3
     let s = ch.computeCharacter(d, env);
-    assert.equal(s.characteristics.toughness, 20 + 5 + 6 - 3);
+    assert.equal(s.characteristics.toughness, 20 + 5 + 6 + rules.homeworldModifier(s.kinds.toughness) - 3);
     const plain = ch.computeCharacter({ ...d, divination: { roll: 60 } }, env); // Perception -3
-    assert.equal(plain.characteristics.perception, 20 + 5 + 6 - 3);
+    assert.equal(plain.characteristics.perception, 20 + 5 + 6 + rules.homeworldModifier(plain.kinds.perception) - 3);
     d.divination.roll = 100; // fate +1
     s = ch.computeCharacter(d, env);
     assert.equal(s.fate.threshold, 4); // 2 + blessing + 1
@@ -245,7 +246,7 @@ test('divination effects change characteristics, grant talents (or the bonus if 
     d.divination.roll = 88; // Dodge: Outcast already knows Dodge -> Agility +2
     s = ch.computeCharacter(d, env);
     assert.equal(s.skills.dodge.advance, 1);
-    assert.equal(s.characteristics.agility, 20 + 5 + 6 + 2);
+    assert.equal(s.characteristics.agility, 20 + 5 + 6 + rules.homeworldModifier(s.kinds.agility) + 2);
     d.divination.roll = 1;
     s = ch.computeCharacter(d, env);
     assert.ok(s.divinationNotes.length > 0);

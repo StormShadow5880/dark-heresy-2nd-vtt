@@ -1192,15 +1192,20 @@
           "homeworld": {
             "Title": "What should I consider when choosing my home world?",
             "Intro": "Your home world is the place you grew up in. Life in a crowded hive shapes you differently from survival on a death world or everyday life on a forge world.",
-            "Why": "It sets basic traits: which characteristics are rolled with advantage or disadvantage, your fate threshold, your wounds, an aptitude and a special home world bonus.",
+            "Why": "It sets basic traits: which characteristics get a bonus or penalty of 5, your fate threshold, your wounds, an aptitude and a special home world bonus.",
             "Watch": "The aptitude of your home world makes matching advances cheaper for good, see the Aptitudes step. So also think about what your character should learn later. Unusual combinations are allowed.",
-            "Rows": "Favoured characteristics::Two characteristics are rolled with advantage (three d10, the best two count).|Disfavoured characteristic::One characteristic is rolled with disadvantage (three d10, the worst two count).|Fate threshold::The most fate points you can have; a blessing can raise it by 1.|Wounds::The home world base plus 1d5, or calculated if your GM uses the calculated variant.|Aptitude::Lowers the XP cost of matching advances.|Home world bonus::A special ability from your origin."
+            "Rows": "Favoured characteristics::Two characteristics get +5 on their value.|Disfavoured characteristic::One characteristic gets −5 on its value.|Fate threshold::The most fate points you can have; a blessing can raise it by 1.|Wounds::The home world base plus 1d5, or calculated if your GM uses the calculated variant.|Aptitude::Lowers the XP cost of matching advances.|Home world bonus::A special ability from your origin."
           },
           "characteristics": {
             "Title": "How important are my characteristics?",
             "Intro": "Characteristics are the foundation of your character: physical, mental and social ability. The value is also your chance of success in percent. At 40 an unmodified test succeeds on a d100 of 1 to 40.",
             "Why": "The characteristic behind a test decides how often it succeeds. Its tens digit, the characteristic bonus, also feeds into damage, wounds and many other values.",
-            "Watch": "Think about what your character does regularly, also outside their speciality. 39 and 40 hardly differ in chance of success, but by a whole point of bonus. Influence cannot be raised with XP later."
+            "Watch": "Think about what your character does regularly, also outside their speciality. 39 and 40 hardly differ in chance of success, but by a whole point of bonus. Influence cannot be raised with XP later.",
+            "SwapTitle": "Distribute your characteristics freely",
+            "Swap1": "Each of your nine characteristics is rolled with 2d10 and added to a base of 20. Depending on your home world, certain characteristics get an extra bonus of +5 or a penalty of −5.",
+            "Swap2": "With the swap symbol ⇄ you can swap your dice results between characteristics as often as you like. The bonuses and penalties of your home world stay attached to their characteristic.",
+            "Swap3": "Think about which traits matter most for your character. Mind the tens digit of your characteristics too, because it sets the characteristic bonus and with it many other values.",
+            "Swap4": "Until you finish the character creation you can change your distribution at any time."
           },
           "background": {
             "Title": "What does my background mean?",
@@ -1269,6 +1274,19 @@
             "Watch": "Your character does not have to master every challenge alone. Many abilities develop over the course of the campaign. If something is still missing, the creator shows what is open above the choices."
           }
         }
+      },
+      "Dice": {
+        "Hint": "Choose a second characteristic to swap the dice results.",
+        "Tip": "Swap dice results. The first click marks, a click on another characteristic swaps, Escape cancels.",
+        "Reset": "Restore the original distribution",
+        "Base": "Base",
+        "Roll": "2d10",
+        "Home": "Home world",
+        "Total": "Total",
+        "LegacyNote": "This dossier was begun with the old method (3d10 for favoured and disfavoured characteristics). Its dice are kept as they are and cannot be swapped.",
+        "Adopt": "Adopt the house rule",
+        "AdoptTitle": "House rule",
+        "AdoptConfirm": "This dossier was begun with the old method. Adopting the house rule discards its dice and you cast all characteristics again with 2d10. A re-roll you have already used stays used."
       }
     }
   }

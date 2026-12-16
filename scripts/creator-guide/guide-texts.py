@@ -90,13 +90,18 @@ DE = {
     Watch='Du musst nicht alle Regeln kennen: In jedem Schritt erklärt dir dieser Leitfaden die wichtigsten Zusammenhänge. Alles wird als Entwurf gespeichert, du kannst jederzeit aufhören und später weitermachen.'),
   'homeworld': S(Title='Was sollte ich bei der Auswahl meiner Heimatwelt beachten?',
     Intro='Deine Heimatwelt ist die Umgebung, in der du aufgewachsen bist. Das Leben in einer überfüllten Makropole prägt anders als das Überleben auf einer Todeswelt oder der Alltag auf einer Fabrikwelt.',
-    Why='Sie legt grundlegende Eigenschaften fest: welche Attribute begünstigt oder benachteiligt gewürfelt werden, deine Schicksalsschwelle, deine Lebenspunkte, eine Begabung und einen besonderen Heimatweltbonus.',
+    Why='Sie legt grundlegende Eigenschaften fest: welche Attribute einen Bonus oder Malus von 5 erhalten, deine Schicksalsschwelle, deine Lebenspunkte, eine Begabung und einen besonderen Heimatweltbonus.',
     Watch='Die Begabung der Heimatwelt macht passende Steigerungen dauerhaft billiger, siehe Schritt Begabungen. Denk deshalb auch daran, was dein Charakter später lernen soll. Ungewöhnliche Kombinationen sind erlaubt.',
-    Rows='Begünstigte Attribute::Zwei Attribute werden mit Vorteil gewürfelt (drei W10, die zwei besten zählen).|Benachteiligtes Attribut::Ein Attribut wird mit Nachteil gewürfelt (drei W10, die zwei schlechtesten zählen).|Schicksalsschwelle::Wie viele Schicksalspunkte du höchstens haben kannst; ein Segen kann sie um 1 erhöhen.|Lebenspunkte::Grundwert der Heimatwelt plus 1d5, oder berechnet, wenn die Spielleitung die berechnete Variante nutzt.|Begabung::Senkt die EP-Kosten passender Steigerungen.|Heimatweltbonus::Eine besondere Fähigkeit aufgrund deiner Herkunft.'),
+    Rows='Begünstigte Attribute::Zwei Attribute erhalten +5 auf ihren Wert.|Benachteiligtes Attribut::Ein Attribut erhält −5 auf seinen Wert.|Schicksalsschwelle::Wie viele Schicksalspunkte du höchstens haben kannst; ein Segen kann sie um 1 erhöhen.|Lebenspunkte::Grundwert der Heimatwelt plus 1d5, oder berechnet, wenn die Spielleitung die berechnete Variante nutzt.|Begabung::Senkt die EP-Kosten passender Steigerungen.|Heimatweltbonus::Eine besondere Fähigkeit aufgrund deiner Herkunft.'),
   'characteristics': S(Title='Wie wichtig sind meine Attribute?',
     Intro='Attribute sind das Fundament deines Charakters: körperliche, geistige und gesellschaftliche Fähigkeiten. Der Wert ist zugleich deine Erfolgschance in Prozent. Bei 40 gelingt eine Probe ohne Modifikatoren mit einem W100 von 1 bis 40.',
     Why='Das Attribut hinter einer Probe entscheidet, wie oft sie gelingt. Seine Zehnerstelle, der Attributsbonus, fließt außerdem in Schaden, Lebenspunkte und viele weitere Werte ein.',
-    Watch='Überlege, was dein Charakter regelmäßig tut, auch außerhalb seines Spezialgebiets. 39 und 40 unterscheiden sich kaum in der Erfolgschance, aber um einen ganzen Bonuspunkt. Einfluss lässt sich später nicht mit EP steigern.'),
+    Watch='Überlege, was dein Charakter regelmäßig tut, auch außerhalb seines Spezialgebiets. 39 und 40 unterscheiden sich kaum in der Erfolgschance, aber um einen ganzen Bonuspunkt. Einfluss lässt sich später nicht mit EP steigern.',
+    SwapTitle='Attributswerte frei verteilen',
+    Swap1='Deine neun Charakteristiken werden jeweils mit 2W10 ausgewürfelt und zu einem Grundwert von 20 addiert. Abhängig von deiner Heimatwelt erhalten bestimmte Charakteristiken einen zusätzlichen Bonus von +5 oder einen Malus von −5.',
+    Swap2='Über das Tauschsymbol ⇄ kannst du deine Würfelergebnisse beliebig oft untereinander tauschen. Die Boni und Mali deiner Heimatwelt bleiben dabei fest mit der jeweiligen Charakteristik verbunden.',
+    Swap3='Überlege dir, welche Eigenschaften für deinen Charakter besonders wichtig sind. Beachte dabei auch die Zehnerstelle deiner Attribute, da sie den Attributsbonus und damit zahlreiche weitere Charakterwerte beeinflusst.',
+    Swap4='Bis zum Abschluss der Charaktererschaffung kannst du deine Verteilung jederzeit verändern.'),
   'background': S(Title='Welche Bedeutung hat mein Hintergrund?',
     Intro='Dein Hintergrund beschreibt, welcher Organisation du vor deiner Rekrutierung angehört hast. Ein ehemaliger Soldat des Astra Militarum verfügt über andere Erfahrungen als ein Angehöriger des Adeptus Mechanicus oder ein Schreiber des Administratums.',
     Why='Er gewährt dir von Beginn an Fertigkeiten, Talente, Ausrüstung, einen besonderen Bonus und die Wahl einer Begabung.',
@@ -232,13 +237,18 @@ EN = {
     Watch='You do not need to know all the rules: in every step this guide explains the most important connections. Everything is saved as a draft, so you can stop at any time and continue later.'),
   'homeworld': S(Title='What should I consider when choosing my home world?',
     Intro='Your home world is the place you grew up in. Life in a crowded hive shapes you differently from survival on a death world or everyday life on a forge world.',
-    Why='It sets basic traits: which characteristics are rolled with advantage or disadvantage, your fate threshold, your wounds, an aptitude and a special home world bonus.',
+    Why='It sets basic traits: which characteristics get a bonus or penalty of 5, your fate threshold, your wounds, an aptitude and a special home world bonus.',
     Watch='The aptitude of your home world makes matching advances cheaper for good, see the Aptitudes step. So also think about what your character should learn later. Unusual combinations are allowed.',
-    Rows='Favoured characteristics::Two characteristics are rolled with advantage (three d10, the best two count).|Disfavoured characteristic::One characteristic is rolled with disadvantage (three d10, the worst two count).|Fate threshold::The most fate points you can have; a blessing can raise it by 1.|Wounds::The home world base plus 1d5, or calculated if your GM uses the calculated variant.|Aptitude::Lowers the XP cost of matching advances.|Home world bonus::A special ability from your origin.'),
+    Rows='Favoured characteristics::Two characteristics get +5 on their value.|Disfavoured characteristic::One characteristic gets −5 on its value.|Fate threshold::The most fate points you can have; a blessing can raise it by 1.|Wounds::The home world base plus 1d5, or calculated if your GM uses the calculated variant.|Aptitude::Lowers the XP cost of matching advances.|Home world bonus::A special ability from your origin.'),
   'characteristics': S(Title='How important are my characteristics?',
     Intro='Characteristics are the foundation of your character: physical, mental and social ability. The value is also your chance of success in percent. At 40 an unmodified test succeeds on a d100 of 1 to 40.',
     Why='The characteristic behind a test decides how often it succeeds. Its tens digit, the characteristic bonus, also feeds into damage, wounds and many other values.',
-    Watch='Think about what your character does regularly, also outside their speciality. 39 and 40 hardly differ in chance of success, but by a whole point of bonus. Influence cannot be raised with XP later.'),
+    Watch='Think about what your character does regularly, also outside their speciality. 39 and 40 hardly differ in chance of success, but by a whole point of bonus. Influence cannot be raised with XP later.',
+    SwapTitle='Distribute your characteristics freely',
+    Swap1='Each of your nine characteristics is rolled with 2d10 and added to a base of 20. Depending on your home world, certain characteristics get an extra bonus of +5 or a penalty of −5.',
+    Swap2='With the swap symbol ⇄ you can swap your dice results between characteristics as often as you like. The bonuses and penalties of your home world stay attached to their characteristic.',
+    Swap3='Think about which traits matter most for your character. Mind the tens digit of your characteristics too, because it sets the characteristic bonus and with it many other values.',
+    Swap4='Until you finish the character creation you can change your distribution at any time.'),
   'background': S(Title='What does my background mean?',
     Intro='Your background describes which organisation you belonged to before being recruited. A former Astra Militarum soldier has different experience from an Adeptus Mechanicus member or an Administratum clerk.',
     Why='It grants you skills, talents, equipment, a special bonus and the choice of an aptitude from the very start.',
@@ -288,9 +298,20 @@ EN = {
  },
 }
 
-for lang, data in (('de', DE), ('en', EN)):
+DICE_DE = S(Hint='Wähle eine zweite Charakteristik aus, um die Würfelergebnisse zu tauschen.', Tip='Würfelergebnis tauschen. Erster Klick markiert, zweiter Klick auf ein anderes Attribut tauscht, Escape bricht ab.',
+  Reset='Ursprüngliche Verteilung wiederherstellen', Base='Basis', Roll='2W10', Home='Heimatwelt', Total='Gesamt',
+  LegacyNote='Dieser Entwurf wurde mit der alten Methode begonnen (3W10 für begünstigte und benachteiligte Charakteristiken). Seine Würfel bleiben unverändert und lassen sich nicht tauschen.',
+  Adopt='Hausregel übernehmen', AdoptTitle='Hausregel',
+  AdoptConfirm='Dieser Entwurf wurde mit der alten Methode begonnen. Mit der Hausregel werden seine Würfel verworfen und alle Charakteristiken mit 2W10 neu gewürfelt. Ein bereits verbrauchter Wiederholungswurf bleibt verbraucht.')
+DICE_EN = S(Hint='Choose a second characteristic to swap the dice results.', Tip='Swap dice results. The first click marks, a click on another characteristic swaps, Escape cancels.',
+  Reset='Restore the original distribution', Base='Base', Roll='2d10', Home='Home world', Total='Total',
+  LegacyNote='This dossier was begun with the old method (3d10 for favoured and disfavoured characteristics). Its dice are kept as they are and cannot be swapped.',
+  Adopt='Adopt the house rule', AdoptTitle='House rule',
+  AdoptConfirm='This dossier was begun with the old method. Adopting the house rule discards its dice and you cast all characteristics again with 2d10. A re-roll you have already used stays used.')
+for lang, data, dice in (('de', DE, DICE_DE), ('en', EN, DICE_EN)):
     p = os.path.join(ROOT, 'src', 'lang', f'{lang}.json')
     d = json.load(open(p, encoding='utf-8'))
     d['DH2'].setdefault('Creator', {})['Guide'] = data
+    d['DH2']['Creator']['Dice'] = dice
     open(p, 'w', encoding='utf-8').write(json.dumps(d, indent=2, ensure_ascii=False) + '\n')
 print('ok')
