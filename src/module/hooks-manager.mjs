@@ -77,6 +77,7 @@ import { CharacterCreator } from './creator/wizard.mjs';
 import { preloadDossierImages } from './ui/preload-images.mjs';
 import { registerWoundsSyncHooks, syncAllWounds } from './actions/wounds-sync.mjs';
 import { registerMovement } from './combat/movement.mjs';
+import { registerTacticaHooks } from './tactica/scene.mjs';
 export { SYSTEM_ID };
 
 export class HooksManager {
@@ -104,6 +105,7 @@ export class HooksManager {
         Hooks.on('updateWorldTime', () => processTimers().catch((e) => console.error('Dark Heresy | fatigue timers', e)));
         Hooks.on('updateActor', HooksManager.updateActor);
         registerWoundsSyncHooks();
+        registerTacticaHooks();
 
         DHTargetedActionManager.initializeHooks();
         DHBasicActionManager.initializeHooks();
@@ -134,6 +136,8 @@ Enable Debug with: game.dh.debug = true
             rollSkillMacro,
             rollCharacteristicMacro,
             openCreator: () => CharacterCreator.open(),
+            /** Tactica Imperialis (GM): game.dh.tactica.open() */
+            tactica: { open: async (tab) => (await import('./tactica/window.mjs')).TacticaWindow.open(tab), analyse: async (uuid) => (await import('./tactica/window.mjs')).TacticaWindow.analyse(uuid) },
             importRulebookPages,
             /** Highborn-aware Influence loss: game.dh.loseInfluence(actor, 3, { source: 'rule', reason: '...' }) */
             loseInfluence: applyInfluenceLoss,
@@ -310,6 +314,7 @@ Enable Debug with: game.dh.debug = true
             add('dhPatrons', 'Patrons', 'fa-solid fa-user-tie', async () => (await import('./sheets/patron-dossier.mjs')).openPatronDirectory());
             add('dhFactions', 'Factions', 'fa-solid fa-landmark', async () => (await import('./relations/factions.mjs')).openFactionManager());
         }
+        add('dhTactica', 'Tactica Imperialis', 'fa-solid fa-compass', async () => (await import('./tactica/window.mjs')).TacticaWindow.open());
         add('dhParty', 'Party overview', 'fa-solid fa-people-group', async () => (await import('./ui/party-overview.mjs')).PartyOverview.open());
         add('dhRest24', '24 h rest', 'fa-solid fa-bed', async () => (await import('./actions/healing-manager.mjs')).finishRest());
     }

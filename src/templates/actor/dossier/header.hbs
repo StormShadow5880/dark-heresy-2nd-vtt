@@ -17,6 +17,7 @@
                 <label class="dossier-field"><span class="dossier-field__label">Subfaction</span><input type="text" name="system.subfaction" value="{{dossier.npcFields.subfaction}}" /></label>
                 <label class="dossier-field"><span class="dossier-field__label">Type</span><input type="text" name="system.type" value="{{dossier.npcFields.type}}" /></label>
                 <label class="dossier-field"><span class="dossier-field__label">Threat</span><input type="number" data-dtype="Number" name="system.threatLevel" value="{{dossier.npcFields.threatLevel}}" /></label>
+                {{#if dossier.isGM}}<button type="button" class="btn" data-action="tacticaThreat" data-tooltip="Tactica Imperialis: compare this creature with the reference profiles and propose a Threat Value (GM)"><i class="fa-solid fa-compass"></i> {{localize "DH2.Tactica.CalcThreat"}}</button>{{/if}}
             </div>
         {{else}}
         <div class="dossier-bio-fields">
