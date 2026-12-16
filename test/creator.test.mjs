@@ -46,26 +46,24 @@ test('point buy: 25 / 30 / 20 base, 60 points, maximum 40, all ten characteristi
     assert.equal(rules.evaluatePointBuy({ ...good, intelligence: -1 }, kinds).ok, false);
 });
 
-test('all six home worlds: modifiers, fate, blessing, aptitude and wounds', () => {
+test('all six home worlds: modifiers, fate, blessing and aptitude', () => {
     const expected = {
-        'Feral World': [['strength', 'toughness'], 'influence', 2, 3, 'Toughness', 9],
-        'Forge World': [['intelligence', 'toughness'], 'fellowship', 3, 8, 'Intelligence', 8],
-        Highborn: [['fellowship', 'influence'], 'toughness', 4, 10, 'Fellowship', 9],
-        'Hive World': [['agility', 'perception'], 'willpower', 2, 6, 'Perception', 8],
-        'Shrine World': [['fellowship', 'willpower'], 'perception', 3, 6, 'Willpower', 7],
-        Voidborn: [['intelligence', 'willpower'], 'strength', 3, 5, 'Intelligence', 7],
+        'Feral World': [['strength', 'toughness'], 'influence', 2, 3, 'Toughness'],
+        'Forge World': [['intelligence', 'toughness'], 'fellowship', 3, 8, 'Intelligence'],
+        Highborn: [['fellowship', 'influence'], 'toughness', 4, 10, 'Fellowship'],
+        'Hive World': [['agility', 'perception'], 'willpower', 2, 6, 'Perception'],
+        'Shrine World': [['fellowship', 'willpower'], 'perception', 3, 6, 'Willpower'],
+        Voidborn: [['intelligence', 'willpower'], 'strength', 3, 5, 'Intelligence'],
     };
     assert.equal(data.HOMEWORLDS.filter((h) => h.source === 'dh2-core').length, 6);
-    for (const [name, [pos, neg, fate, blessing, apt, wounds]] of Object.entries(expected)) {
+    for (const [name, [pos, neg, fate, blessing, apt]] of Object.entries(expected)) {
         const h = hw(name);
         assert.deepEqual(h.positive, pos, name);
         assert.equal(h.negative, neg, name);
         assert.equal(h.fateThreshold, fate, name);
         assert.equal(h.blessing, blessing, name);
         assert.equal(h.aptitude, apt, name);
-        assert.equal(h.wounds.base, wounds, name);
-        assert.equal(h.wounds.dice, '1d5');
-        assert.equal(rules.woundsFromRoll(h, 3), wounds + 3);
+        assert.equal(h.wounds, undefined, name); // wounds are not a creator matter (Imperium Maledictum formula on the sheet)
         // Emperor's Blessing: reaches the threshold -> +1
         assert.deepEqual(rules.fateFromRoll(h, blessing), { roll: blessing, blessing: true, threshold: fate + 1 });
         assert.equal(rules.fateFromRoll(h, blessing - 1).threshold, fate);
@@ -111,7 +109,6 @@ function draftWith(homeWorld, background, role, choices = {}) {
 }
 const rolled = (d) => {
     for (const k of data.CHARACTERISTIC_KEYS) d.characteristics.rolls[k] = { dice: [5, 6] };
-    d.wounds.roll = 3;
     d.fate.roll = 10;
     d.divination.roll = 72;
     return d;
@@ -129,7 +126,7 @@ test('Feral World / Imperial Guard / Warrior: skills, talents, aptitudes and equ
     assert.deepEqual(s.talents.map((t) => t.name), ['Weapon Training (Las)', 'Weapon Training (Low-Tech)', 'Iron Jaw']);
     assert.deepEqual(s.equipment.map((e) => e.name), ['Combat Vest', 'Imperial Guard Flak Armour', 'Grapnel and Line', 'Lho-Sticks', 'Magnoculars']); // lasgun group not chosen yet
     assert.equal(s.choices.find((c) => c.id === 'eq-eq-1').resolved, false);
-    assert.equal(s.wounds.max, 12);
+    assert.equal(s.wounds, undefined);
     assert.equal(s.fate.threshold, 3); // 2 + blessing (10 >= 3)
     assert.equal(s.xp.total, 1000);
 });
@@ -301,7 +298,6 @@ test('expansion home worlds are complete and know their source', () => {
     for (const h of data.HOMEWORLDS.filter((x) => x.source === 'dh2-expansion')) {
         assert.equal(h.positive.length, 2, h.name);
         assert.ok(h.negative && h.aptitude, h.name);
-        assert.ok(h.wounds.base > 0 && h.wounds.dice === '1d5', h.name);
         assert.ok(/^PG \d+ (EI|EO|EB|FG)$/.test(h.bookPage), `${h.name}: ${h.bookPage}`);
     }
     assert.deepEqual(hw('Temperance').talents, [{ talent: 'Weapon Training', spec: 'Flame' }]);

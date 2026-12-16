@@ -934,8 +934,6 @@
           "CostTalentLine": "Talent example (tier {tier}): {list}",
           "SkillTarget": "{name}: target {target}",
           "SkillBase": "With a characteristic of {value}:",
-          "WoundsRolled": "Your wounds are rolled: the home world base plus 1d5.",
-          "WoundsDerived": "Your wounds are calculated: Strength Bonus + 2 × Toughness Bonus + Willpower Bonus. Now: {value}.",
           "FateLine": "Fate threshold {threshold}, starting fate points {current}.",
           "QuoteTitle": "Cost of this advance",
           "QuoteFrom": "From {from} to {to}",
@@ -1018,10 +1016,6 @@
           "reaction": {
             "Name": "Reaction",
             "Text": "A special action in immediate answer to an event, such as a dodge."
-          },
-          "wounds": {
-            "Name": "Wounds",
-            "Text": "A measure of how much your body can take. At zero, critical injuries with lasting consequences threaten."
           },
           "fate": {
             "Name": "Fate Points",
@@ -1192,9 +1186,9 @@
           "homeworld": {
             "Title": "What should I consider when choosing my home world?",
             "Intro": "Your home world is the place you grew up in. Life in a crowded hive shapes you differently from survival on a death world or everyday life on a forge world.",
-            "Why": "It sets basic traits: which characteristics get a bonus or penalty of 5, your fate threshold, your wounds, an aptitude and a special home world bonus.",
+            "Why": "It sets basic traits: which characteristics get a bonus or penalty of 5, your fate threshold, an aptitude and a special home world bonus.",
             "Watch": "The aptitude of your home world makes matching advances cheaper for good, see the Aptitudes step. So also think about what your character should learn later. Unusual combinations are allowed.",
-            "Rows": "Favoured characteristics::Two characteristics get +5 on their value.|Disfavoured characteristic::One characteristic gets −5 on its value.|Fate threshold::The most fate points you can have; a blessing can raise it by 1.|Wounds::The home world base plus 1d5, or calculated if your GM uses the calculated variant.|Aptitude::Lowers the XP cost of matching advances.|Home world bonus::A special ability from your origin."
+            "Rows": "Favoured characteristics::Two characteristics get +5 on their value.|Disfavoured characteristic::One characteristic gets −5 on its value.|Fate threshold::The most fate points you can have; a blessing can raise it by 1.|Aptitude::Lowers the XP cost of matching advances.|Home world bonus::A special ability from your origin."
           },
           "characteristics": {
             "Title": "How important are my characteristics?",
@@ -1236,8 +1230,8 @@
             "Watch": "Without training many skills can only be used with a penalty, some not at all. For specialities each field counts separately: knowing one area does not mean you know the others."
           },
           "vitals": {
-            "Title": "What do wounds, fate and omens mean?",
-            "Intro": "Here you decide how much your character can take and how fate treats them. Wounds are physical resilience; fate points let you intervene at critical moments.",
+            "Title": "What do fate and omens mean?",
+            "Intro": "Here you decide how fate treats your character. Fate points let you intervene at critical moments.",
             "Why": "The Emperor's blessing decides whether your fate threshold is 1 higher. The omen (d100) gives you a small peculiarity, sometimes with an advantage and a drawback.",
             "Watch": "These rolls are chance, not a rating of your concept. Some omens work through the GM and appear on your sheet later. Fate points can be spent (they return) or permanently burned."
           },

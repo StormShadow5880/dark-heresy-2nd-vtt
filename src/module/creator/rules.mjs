@@ -1,5 +1,5 @@
 /**
- * Pure rules of character creation: characteristic dice, point buy, wounds, fate, divination.
+ * Pure rules of character creation: characteristic dice, point buy, fate, divination.
  * No Foundry code. Dice are rolled by the caller (Foundry Roll in the wizard) and passed in, so every rule can be
  * tested with fixed dice.
  */
@@ -119,13 +119,6 @@ export function evaluatePointBuy(points, kinds) {
     if (remaining < 0) errors.push(`${-remaining} points too many.`);
     if (remaining > 0) errors.push(`${remaining} points left to spend.`);
     return { ok: errors.length === 0, errors, values, spent, remaining };
-}
-
-/** Wounds: base of the home world plus 1d5 */
-export function woundsFromRoll(homeWorld, d5) {
-    const roll = Number(d5);
-    if (!homeWorld || !Number.isInteger(roll) || roll < 1 || roll > 5) return null;
-    return homeWorld.wounds.base + roll;
 }
 
 /** Fate threshold: home world value, plus 1 if the Emperor's Blessing roll (1d10) reaches the threshold of the home world */

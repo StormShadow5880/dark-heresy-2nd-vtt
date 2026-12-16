@@ -19,7 +19,6 @@ function complete(homeWorld, background, role, { roll = true } = {}) {
     dr.setRole(d, data.ROLES.find((r) => r.name === role).id);
     const home = data.HOMEWORLDS.find((h) => h.name === homeWorld);
     for (const k of data.CHARACTERISTIC_KEYS) dr.setCharacteristicRoll(d, k, [6, 5]);
-    d.wounds.roll = 2;
     d.fate.roll = 5;
     d.divination.roll = 50; // table text only (no automated change)
     d.corruptionRoll = 4;
@@ -49,7 +48,6 @@ for (const [hw, bg, role] of concepts) {
         const { data: actor, missing } = await fin.buildCharacterData(d, env, resolve);
         assert.equal(actor.system.experience.total, 1000);
         assert.equal(actor.system.experience.used, 0);
-        assert.ok(actor.system.wounds.max > 0);
         assert.ok(actor.system.fate.max >= 2);
         const aptitudes = actor.items.filter((i) => i.type === 'aptitude').map((i) => i.name);
         assert.equal(new Set(aptitudes).size, aptitudes.length, 'duplicate aptitude items');

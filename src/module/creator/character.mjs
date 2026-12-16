@@ -20,7 +20,7 @@ import {
     skillKey,
     specKey,
 } from './data.mjs';
-import { characteristicFromDice, characteristicFromTwoDice, characteristicKind, resolveAssignment, divinationEffect, divinationForRoll, evaluatePointBuy, fateFromRoll, rollBase, woundsFromRoll } from './rules.mjs';
+import { characteristicFromDice, characteristicFromTwoDice, characteristicKind, resolveAssignment, divinationEffect, divinationForRoll, evaluatePointBuy, fateFromRoll, rollBase } from './rules.mjs';
 
 export const STEPS = [
     { id: 'welcome', label: 'The Summons' },
@@ -30,7 +30,7 @@ export const STEPS = [
     { id: 'role', label: 'Your Calling' },
     { id: 'aptitudes', label: 'Bents and Boons' },
     { id: 'skills', label: 'Skills and Gifts' },
-    { id: 'vitals', label: 'Hardiness, Fate and Omens' },
+    { id: 'vitals', label: 'Fate and Omens' },
     { id: 'elite', label: 'Hidden Paths and the Warp', optional: true },
     { id: 'xp', label: 'Hard-won Experience', optional: true },
     { id: 'equipment', label: 'Kit' },
@@ -48,7 +48,6 @@ export function newDraft() {
         characteristics: { method: 'roll', veteran: false, rule: 'two-d10', rolls: {}, assign: {}, rerollUsed: null, points: {} },
         choices: {},
         advances: [],
-        wounds: { roll: null },
         fate: { roll: null },
         divination: { roll: null },
         corruptionRoll: null,
@@ -99,7 +98,6 @@ export function computeCharacter(draft, env) {
         psy: null,
         corruption: 0,
         consequences: [],
-        wounds: null,
         fate: null,
         divination: null,
         divinationNotes: [],
@@ -373,15 +371,8 @@ export function computeCharacter(draft, env) {
         if ((out.characteristics.willpower ?? 0) < 40) out.warnings.push('The Psyker path asks for Willpower 40 (the GM\'s guidance at creation).');
     }
 
-    /* ----- wounds, fate, divination ------------------------------------ */
+    /* ----- fate, divination (wounds are not part of the creation: the sheet calculates them) ---- */
     if (hw) {
-        if (env.derivedWounds) {
-            // Imperium Maledictum rule (world setting): the maximum is calculated from the characteristics, no wounds are rolled
-            out.wounds = { derived: true, max: null, value: null, roll: null };
-        } else {
-            const max = draft.wounds.roll ? woundsFromRoll(hw, draft.wounds.roll) : null;
-            out.wounds = max ? { max, value: max, roll: draft.wounds.roll } : null;
-        }
         const fate = draft.fate.roll ? fateFromRoll(hw, draft.fate.roll) : null;
         out.fate = fate ? { ...fate, current: fate.threshold } : null;
     }
@@ -548,7 +539,7 @@ export function stepStatus(state, draft) {
         role: !!state.role && pending('role').length === 0,
         aptitudes: bgRoleReady && pending('aptitudes').length === 0,
         skills: !!state.background && pending('skills').length === 0,
-        vitals: !!state.wounds && !!state.fate && !!state.divination && pending('vitals').length === 0,
+        vitals: !!state.fate && !!state.divination && pending('vitals').length === 0,
         elite: true,
         xp: true,
         equipment: !!state.background && pending('equipment').length === 0,
@@ -576,7 +567,6 @@ export function stepBlockers(state, draft) {
     }
     const vitals = [...homeFirst];
     if (state.homeWorld) {
-        if (!state.wounds) vitals.push('Test your hardiness (1d5).');
         if (!state.fate) vitals.push("Seek the Emperor's blessing (1d10).");
     }
     if (!state.divination) vitals.push('Read your omen (1d100).');

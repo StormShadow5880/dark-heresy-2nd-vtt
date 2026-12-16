@@ -934,8 +934,6 @@
           "CostTalentLine": "Beispiel Talent (Tier {tier}): {list}",
           "SkillTarget": "{name}: Zielwert {target}",
           "SkillBase": "Bei Attributswert {value}:",
-          "WoundsRolled": "Deine Lebenspunkte werden gewürfelt: Grundwert der Heimatwelt plus 1d5.",
-          "WoundsDerived": "Deine Lebenspunkte werden berechnet: Stärkebonus + 2 × Widerstandsbonus + Willenskraftbonus. Aktuell: {value}.",
           "FateLine": "Schicksalsschwelle {threshold}, Startschicksalspunkte {current}.",
           "QuoteTitle": "Kosten dieser Verbesserung",
           "QuoteFrom": "Von {from} auf {to}",
@@ -1018,10 +1016,6 @@
           "reaction": {
             "Name": "Reaktion",
             "Text": "Besondere Handlung als unmittelbare Antwort auf ein Ereignis, etwa ein Ausweichen."
-          },
-          "wounds": {
-            "Name": "Lebenspunkte",
-            "Text": "Maß für deine körperliche Belastbarkeit. Sinken sie auf null, drohen kritische Verletzungen mit langfristigen Folgen."
           },
           "fate": {
             "Name": "Schicksalspunkte",
@@ -1192,9 +1186,9 @@
           "homeworld": {
             "Title": "Was sollte ich bei der Auswahl meiner Heimatwelt beachten?",
             "Intro": "Deine Heimatwelt ist die Umgebung, in der du aufgewachsen bist. Das Leben in einer überfüllten Makropole prägt anders als das Überleben auf einer Todeswelt oder der Alltag auf einer Fabrikwelt.",
-            "Why": "Sie legt grundlegende Eigenschaften fest: welche Attribute einen Bonus oder Malus von 5 erhalten, deine Schicksalsschwelle, deine Lebenspunkte, eine Begabung und einen besonderen Heimatweltbonus.",
+            "Why": "Sie legt grundlegende Eigenschaften fest: welche Attribute einen Bonus oder Malus von 5 erhalten, deine Schicksalsschwelle, eine Begabung und einen besonderen Heimatweltbonus.",
             "Watch": "Die Begabung der Heimatwelt macht passende Steigerungen dauerhaft billiger, siehe Schritt Begabungen. Denk deshalb auch daran, was dein Charakter später lernen soll. Ungewöhnliche Kombinationen sind erlaubt.",
-            "Rows": "Begünstigte Attribute::Zwei Attribute erhalten +5 auf ihren Wert.|Benachteiligtes Attribut::Ein Attribut erhält −5 auf seinen Wert.|Schicksalsschwelle::Wie viele Schicksalspunkte du höchstens haben kannst; ein Segen kann sie um 1 erhöhen.|Lebenspunkte::Grundwert der Heimatwelt plus 1d5, oder berechnet, wenn die Spielleitung die berechnete Variante nutzt.|Begabung::Senkt die EP-Kosten passender Steigerungen.|Heimatweltbonus::Eine besondere Fähigkeit aufgrund deiner Herkunft."
+            "Rows": "Begünstigte Attribute::Zwei Attribute erhalten +5 auf ihren Wert.|Benachteiligtes Attribut::Ein Attribut erhält −5 auf seinen Wert.|Schicksalsschwelle::Wie viele Schicksalspunkte du höchstens haben kannst; ein Segen kann sie um 1 erhöhen.|Begabung::Senkt die EP-Kosten passender Steigerungen.|Heimatweltbonus::Eine besondere Fähigkeit aufgrund deiner Herkunft."
           },
           "characteristics": {
             "Title": "Wie wichtig sind meine Attribute?",
@@ -1236,8 +1230,8 @@
             "Watch": "Ohne Ausbildung sind viele Fertigkeiten nur mit Abzug nutzbar, manche gar nicht. Bei Spezialisierungen zählt jedes Fachgebiet einzeln: Wissen über ein Gebiet heißt nicht, dass du andere kennst."
           },
           "vitals": {
-            "Title": "Was bedeuten Lebenspunkte, Schicksal und Omen?",
-            "Intro": "Hier legst du fest, wie viel dein Charakter aushält und wie das Schicksal zu ihm steht. Lebenspunkte sind seine körperliche Belastbarkeit; Schicksalspunkte erlauben dir besondere Eingriffe in kritischen Momenten.",
+            "Title": "Was bedeuten Schicksal und Omen?",
+            "Intro": "Hier legst du fest, wie das Schicksal zu deinem Charakter steht. Schicksalspunkte erlauben dir besondere Eingriffe in kritischen Momenten.",
             "Why": "Der Segen des Imperators entscheidet, ob deine Schicksalsschwelle um 1 höher liegt. Das Omen (W100) gibt dir eine kleine Besonderheit, manchmal mit Vor- und Nachteil.",
             "Watch": "Diese Würfe sind Zufall und keine Bewertung deines Konzepts. Manche Omen wirken über den Spielleiter und stehen später auf deinem Bogen. Schicksalspunkte kannst du ausgeben (sie kommen zurück) oder dauerhaft verbrennen."
           },

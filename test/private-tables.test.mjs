@@ -17,7 +17,6 @@ function complete(homeWorld, background, role, e = env) {
     dr.setRole(d, data.ROLES.find((r) => r.name === role).id);
     const home = data.HOMEWORLDS.find((h) => h.name === homeWorld);
     for (const k of data.CHARACTERISTIC_KEYS) dr.setCharacteristicRoll(d, k, [6, 5]);
-    d.wounds.roll = 2;
     d.fate.roll = 5;
     d.divination.roll = 50;
     d.corruptionRoll = 4;

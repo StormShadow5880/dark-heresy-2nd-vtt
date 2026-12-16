@@ -141,7 +141,6 @@
                         <div><dt>Gifts of birth</dt><dd>{{hwPreview.positiveText}}</dd></div>
                         <div><dt>Scars of birth</dt><dd>{{hwPreview.negativeText}}</dd></div>
                         <div><dt>Favour of fate {{> tip key="term:fate"}}</dt><dd>{{hwPreview.fateThreshold}} <small>(the Emperor smiles on a {{hwPreview.blessing}} or higher)</small></dd></div>
-                        <div><dt>Hardiness {{> tip key="term:wounds"}}</dt><dd>{{hwPreview.woundsText}}</dd></div>
                         <div><dt>Natural bent {{> tip key="term:aptitude"}}</dt><dd>{{hwPreview.aptitude}}</dd></div>
                     </dl>
                     <p class="hw-preview__rule"><b>{{hwPreview.bonus.name}}.</b> {{hwPreview.bonus.benefit}}</p>
@@ -320,14 +319,10 @@
             </div>
         {{/if}}
 
-        {{!-- 8 wounds, fate, divination --}}
+        {{!-- 8 fate, divination --}}
         {{#if at.vitals}}
             {{#unless vitals.hasHomeWorld}}<p class="warn">Name your home world first.</p>{{/unless}}
             <div class="panel">
-                <h4>Wounds {{> tip key="term:wounds"}}</h4>
-                {{#if vitals.woundsDerived}}<p>Wounds are <b>calculated</b> (by decree of this table: Strength Bonus + 2 × Toughness Bonus + Willpower Bonus). Nothing is rolled. With your characteristics now: <b>{{vitals.derivedWoundsMax}} wounds</b>; the sheet keeps the value up to date when the characteristics change.</p>
-                {{else if vitals.wounds}}<p>The dice fell on {{vitals.woundsRoll}}: <b>{{vitals.wounds.max}} wounds</b> ({{state.homeWorld.wounds.base}} + 1d5).</p>
-                {{else}}<button type="button" class="btn" data-action="rollVital" data-what="wounds"><i class="fa-solid fa-dice-d6"></i> Test your hardiness (1d5)</button>{{/if}}
                 <h4>Fate {{> tip key="term:fate"}}</h4>
                 {{#if vitals.fate}}<p>The dice fell on {{vitals.fate.roll}}: {{#if vitals.fate.blessing}}the Emperor smiles upon you, +1{{else}}the Emperor looks elsewhere{{/if}}. <b>Your fate stands at {{vitals.fate.threshold}}</b>, and you begin with {{vitals.fate.current}} fate points.</p>
                 {{else}}<button type="button" class="btn" data-action="rollVital" data-what="fate"><i class="fa-solid fa-dice-d10"></i> Seek the Emperor's blessing (1d10)</button>{{/if}}
@@ -440,7 +435,6 @@
                 <div><dt>Home World</dt><dd>{{summary.homeWorld}}</dd></div>
                 <div><dt>Background</dt><dd>{{summary.background}}</dd></div>
                 <div><dt>Role</dt><dd>{{summary.role}}</dd></div>
-                <div><dt>Hardiness {{> tip key="term:wounds"}}</dt><dd>{{summary.wounds}}</dd></div>
                 <div><dt>Favour of fate {{> tip key="term:fate"}}</dt><dd>{{summary.fate}}</dd></div>
                 <div><dt>Experience in hand {{> tip key="term:xp"}}</dt><dd>{{summary.xp}}</dd></div>
             </dl>

@@ -41,7 +41,7 @@ export function upgradeDraft(draft) {
 /**
  * Changes the home world. House rule: the dice stay exactly as they are (the home world only changes the +5 / -5 of the totals, nothing is
  * rolled again and nothing is removed). A 'legacy' draft keeps the old behaviour: dice of characteristics whose kind changes are removed.
- * The wounds / fate / divination rolls stay (their values are still valid, the totals are recalculated).
+ * The fate / divination rolls stay (their values are still valid, the totals are recalculated).
  */
 export function setHomeWorld(draft, id) {
     const before = byId(HOMEWORLDS, draft.homeWorldId);

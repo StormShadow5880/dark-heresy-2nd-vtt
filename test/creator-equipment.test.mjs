@@ -52,7 +52,6 @@ function guardDraft() {
     const home = data.HOMEWORLDS[0];
     for (const k of data.CHARACTERISTIC_KEYS) dr.setCharacteristicRoll(d, k, [5, 6]);
     Object.assign(d.choices, { 'bg-apt': 'Fieldcraft', 'bg-skill-4': '0', 'role-talent': '0', 'eq-eq-1': '0' });
-    d.wounds.roll = 4;
     d.fate.roll = 1;
     d.divination.roll = 60;
     d.biography = { name: 'Aurelian Voss', gender: 'M', age: '30', appearance: 'Tall', personality: 'Stern', history: 'x' };

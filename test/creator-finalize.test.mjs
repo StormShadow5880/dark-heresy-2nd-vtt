@@ -17,7 +17,6 @@ function guardDraft() {
     const home = data.HOMEWORLDS[0];
     for (const k of data.CHARACTERISTIC_KEYS) dr.setCharacteristicRoll(d, k, [5, 6]);
     Object.assign(d.choices, { 'bg-apt': 'Fieldcraft', 'bg-skill-4': '0', 'role-talent': '0', 'eq-eq-1': '0' });
-    d.wounds.roll = 4;
     d.fate.roll = 1;
     d.divination.roll = 60;
     d.biography = { name: 'Aurelian Voss', gender: 'M', age: '30', appearance: 'Tall', personality: 'Stern', history: 'Born on a feral world' };
@@ -38,15 +37,15 @@ function containsNaN(o) {
     return false;
 }
 
-test('complete draft -> actor data: characteristics, wounds, fate, XP, items, no NaN', async () => {
+test('complete draft -> actor data: characteristics, fate, XP, items, no NaN', async () => {
     const d = guardDraft();
     const { data: actor, missing, state } = await fin.buildCharacterData(d, env, resolve);
     assert.equal(actor.name, 'Aurelian Voss');
     assert.equal(actor.type, 'acolyte');
     assert.equal(actor.system.characteristics.strength.base, 36); // 20 + 5 + 6 + 5 (Feral World: Strength is positive)
     assert.equal(actor.system.characteristics.strength.advance, 0);
-    assert.equal(actor.system.wounds.max, 13); // 9 + 4
-    assert.equal(actor.system.wounds.value, 13);
+    // wounds are not set by the creator: the system sync calculates them after creation
+    assert.equal(actor.system.wounds.max, 0);
     assert.equal(actor.system.fate.max, 2);
     assert.equal(actor.system.fate.value, 2);
     assert.equal(actor.system.experience.total, 1000);

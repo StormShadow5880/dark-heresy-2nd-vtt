@@ -17,13 +17,13 @@ export const GUIDE_STEP_IDS = ['welcome', 'homeworld', 'characteristics', 'backg
 /** Explanation terms shown as small chips in the box of a step (the same terms also hang on labels, independent of the box) */
 export const STEP_TERMS = {
     welcome: ['attribute', 'skill', 'talent', 'aptitude', 'xp'],
-    homeworld: ['aptitude', 'wounds', 'fate'],
+    homeworld: ['aptitude', 'fate'],
     characteristics: ['attribute', 'attributeBonus', 'd100', 'dos', 'modifier'],
     background: ['skill', 'talent', 'aptitude'],
     role: ['aptitude', 'talent', 'elite'],
     aptitudes: ['aptitude', 'xp', 'prerequisite'],
     skills: ['skill', 'specialisation', 'talent', 'modifier'],
-    vitals: ['wounds', 'fate', 'fatigue'],
+    vitals: ['fate', 'fatigue'],
     elite: ['elite', 'psyRating'],
     xp: ['xp', 'aptitude', 'prerequisite', 'talent'],
     equipment: ['availability', 'solar', 'craftsmanship'],
@@ -63,7 +63,7 @@ function costRows(table, level, t, tpl) {
 /**
  * The explanation of one step.
  * @param stepId one of GUIDE_STEP_IDS
- * @param ctx { chars: {key: total}, woundsDerived, derivedWounds, fate: {threshold,current}, sampleValue, talentExample }
+ * @param ctx { chars: {key: total}, fate: {threshold,current}, sampleValue, talentExample }
  * @param t translator t(key, data)
  */
 export function guideForStep(stepId, ctx, t) {
@@ -85,7 +85,6 @@ export function guideForStep(stepId, ctx, t) {
     const example = { title: T(t, 'Ui.ShowExample'), lines: [], rows: [] };
     if (stepId === 'homeworld' && rows) {
         example.rows = rows;
-        if (ctx?.woundsDerived != null) example.lines.push(ctx.woundsDerived ? T(t, 'Dyn.WoundsDerived', { value: ctx.derivedWounds ?? '–' }) : T(t, 'Dyn.WoundsRolled'));
     }
     if (stepId === 'characteristics') {
         const mine = Object.entries(ctx?.chars ?? {}).filter(([, v]) => Number.isFinite(Number(v)) && Number(v) > 0);
@@ -114,7 +113,6 @@ export function guideForStep(stepId, ctx, t) {
         if (ctx?.xp) example.lines.push(T(t, 'Dyn.XpLine', ctx.xp));
     }
     if (stepId === 'vitals' && ctx?.fate) example.lines.push(T(t, 'Dyn.FateLine', ctx.fate));
-    if (stepId === 'vitals' && ctx?.woundsDerived != null) example.lines.push(ctx.woundsDerived ? T(t, 'Dyn.WoundsDerived', { value: ctx.derivedWounds ?? '–' }) : T(t, 'Dyn.WoundsRolled'));
     if (stepId === 'equipment') {
         for (const key of ['poor', 'common', 'good', 'best']) {
             const c = CRAFTSMANSHIP[key];

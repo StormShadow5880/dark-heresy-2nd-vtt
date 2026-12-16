@@ -16,7 +16,7 @@ Du übernimmst die Rolle eines Menschen, der im Dienst der Inquisition außergew
 
 Deine Heimatwelt ist die Umgebung, in der du aufgewachsen bist. Das Leben in einer überfüllten Makropole prägt anders als das Überleben auf einer Todeswelt oder der Alltag auf einer Fabrikwelt.
 
-**Warum ist diese Entscheidung wichtig?** Sie legt grundlegende Eigenschaften fest: welche Attribute einen Bonus oder Malus von 5 erhalten, deine Schicksalsschwelle, deine Lebenspunkte, eine Begabung und einen besonderen Heimatweltbonus.
+**Warum ist diese Entscheidung wichtig?** Sie legt grundlegende Eigenschaften fest: welche Attribute einen Bonus oder Malus von 5 erhalten, deine Schicksalsschwelle, eine Begabung und einen besonderen Heimatweltbonus.
 
 **Worauf solltest du achten?** Die Begabung der Heimatwelt macht passende Steigerungen dauerhaft billiger, siehe Schritt Begabungen. Denk deshalb auch daran, was dein Charakter später lernen soll. Ungewöhnliche Kombinationen sind erlaubt.
 
@@ -24,7 +24,6 @@ Beispiel-Tabelle:
 - Begünstigte Attribute: Zwei Attribute erhalten +5 auf ihren Wert.
 - Benachteiligtes Attribut: Ein Attribut erhält −5 auf seinen Wert.
 - Schicksalsschwelle: Wie viele Schicksalspunkte du höchstens haben kannst; ein Segen kann sie um 1 erhöhen.
-- Lebenspunkte: Grundwert der Heimatwelt plus 1d5, oder berechnet, wenn die Spielleitung die berechnete Variante nutzt.
 - Begabung: Senkt die EP-Kosten passender Steigerungen.
 - Heimatweltbonus: Eine besondere Fähigkeit aufgrund deiner Herkunft.
 
@@ -94,9 +93,9 @@ Fertigkeiten beschreiben, wie gut du eine Tätigkeit beherrschst. Sie nutzen ein
 
 **Worauf solltest du achten?** Ohne Ausbildung sind viele Fertigkeiten nur mit Abzug nutzbar, manche gar nicht. Bei Spezialisierungen zählt jedes Fachgebiet einzeln: Wissen über ein Gebiet heißt nicht, dass du andere kennst.
 
-### vitals: Was bedeuten Lebenspunkte, Schicksal und Omen?
+### vitals: Was bedeuten Schicksal und Omen?
 
-Hier legst du fest, wie viel dein Charakter aushält und wie das Schicksal zu ihm steht. Lebenspunkte sind seine körperliche Belastbarkeit; Schicksalspunkte erlauben dir besondere Eingriffe in kritischen Momenten.
+Hier legst du fest, wie das Schicksal zu deinem Charakter steht. Schicksalspunkte erlauben dir besondere Eingriffe in kritischen Momenten.
 
 **Warum ist diese Entscheidung wichtig?** Der Segen des Imperators entscheidet, ob deine Schicksalsschwelle um 1 höher liegt. Das Omen (W100) gibt dir eine kleine Besonderheit, manchmal mit Vor- und Nachteil.
 
@@ -162,7 +161,6 @@ Du hast die wichtigsten Entscheidungen über Herkunft, Fähigkeiten und Ausrüst
 - **Halbaktion**: Handlung, die die Hälfte deines Aktionsbudgets in einer Runde braucht. Zwei Halbaktionen ergeben eine Vollaktion.
 - **Vollaktion**: Handlung, die dein gesamtes Aktionsbudget einer Runde beansprucht.
 - **Reaktion**: Besondere Handlung als unmittelbare Antwort auf ein Ereignis, etwa ein Ausweichen.
-- **Lebenspunkte**: Maß für deine körperliche Belastbarkeit. Sinken sie auf null, drohen kritische Verletzungen mit langfristigen Folgen.
 - **Schicksalspunkte**: Begrenzte Ressource, mit der du in brenzligen Momenten eingreifst. Die Schicksalsschwelle ist die Höchstzahl; ein Punkt kann ausgegeben werden und kommt später zurück, die Schwelle selbst zu verbrennen ist dauerhaft.
 - **Erschöpfung**: Angesammelte Belastung. Die Grenze ist Widerstandsbonus + Willenskraftbonus; darüber wirst du bewusstlos.
 - **Psy-Rating**: Maß für die Stärke deiner psionischen Fähigkeiten. Es beeinflusst, wie mächtig Kräfte wirken, und kann Voraussetzung für weiterführende Kräfte sein.

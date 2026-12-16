@@ -56,7 +56,7 @@ const slug = (name) =>
         .replace(/^-|-$/g, '');
 
 /**
- * Home worlds of the core rulebook. Numbers come from the specification (wounds differ from the older system
+ * Home worlds of the core rulebook. Numbers come from the specification (some values differ from the older system
  * data: Hive World 8+1d5, Shrine World 7+1d5 - the rules/homeworlds.mjs values were corrected to match).
  * `recommendedBackgrounds` is empty: the rulebook text is not part of the system data (see docs).
  * `bonusMechanic`: 'A' existing mechanic, 'B' new mechanic needed, 'C' visible rule entry only.
@@ -70,7 +70,6 @@ export const HOMEWORLD_DEFS = [
     ['Voidborn', { description: 'Born in the cold dark between stars, in the groaning hull of a ship or a lonely station. Planets feel strange and wrong to you.', hint: 'Cunning and strong-willed, though frail of body: navigators, void-hands and voidfarers.' }],
 ].map(([name, text]) => {
     const rule = homeworlds().find((h) => h.name === name);
-    const wounds = { 'Feral World': 9, 'Forge World': 8, Highborn: 9, 'Hive World': 8, 'Shrine World': 7, Voidborn: 7 }[name];
     return {
         id: `homeworld.${slug(name)}`,
         source: SOURCE_CORE,
@@ -81,7 +80,6 @@ export const HOMEWORLD_DEFS = [
         fateThreshold: rule.fate_threshold,
         blessing: rule.emperors_blessing,
         aptitude: rule.aptitude,
-        wounds: { base: wounds, dice: '1d5' },
         bonus: { ...rule.home_world_bonus, mechanic: name === 'Forge World' || name === 'Voidborn' ? 'A' : 'C' },
         bookPage: rule.source,
         recommendedBackgrounds: [],
@@ -575,7 +573,7 @@ const EXPANSION_HOMEWORLD_TALENTS = {
 /**
  * Fixed starting skills of the expansion home worlds (rank 1 unless `ranks` says otherwise), only where the bonus text names them
  * without a choice or a condition. Whether a specific world also gets the starting skills of its parent type is NOT assumed: the
- * data says "mechanics inherited" for characteristics, fate, wounds and aptitude only.
+ * data says "mechanics inherited" for characteristics, fate and aptitude only.
  */
 const EXPANSION_HOMEWORLD_SKILLS = {
     Pellenne: [{ skill: 'trade', spec: 'Prospector' }],
@@ -618,7 +616,6 @@ const EXPANSION_HOMEWORLD_CONSEQUENCES = {
 export const EXPANSION_HOMEWORLD_DEFS = homeworlds()
     .filter((h) => isDlc(h.source))
     .map((rule) => {
-        const [base, dice] = String(rule.wounds).split('+');
         return {
             id: `homeworld.${slug(rule.name)}`,
             source: SOURCE_EXPANSION,
@@ -632,7 +629,6 @@ export const EXPANSION_HOMEWORLD_DEFS = homeworlds()
             fateThreshold: rule.fate_threshold,
             blessing: rule.emperors_blessing,
             aptitude: rule.aptitude,
-            wounds: { base: Number(base), dice },
             bonus: { ...rule.home_world_bonus, mechanic: 'C' },
             bookPage: rule.source,
             recommendedBackgrounds: [],

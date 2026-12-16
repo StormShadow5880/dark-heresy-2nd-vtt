@@ -3,8 +3,6 @@
  * character.mjs computes from it; the rules live there, not here.
  */
 import { MAX_SKILL_RANK, characteristicBonus, kulLoreRanks } from '../rules/origin-grants.mjs';
-import { maxWoundsFromCharacteristics } from '../rules/imperium-maledictum.mjs';
-import { woundsFormulaIsIM } from '../rules/wounds-setting.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { markTooltips } from '../ui/tooltips.mjs';
 import { aptitudeName, buildQuotes, describeQuote, num } from '../rules/advancement.mjs';
@@ -106,7 +104,6 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         return {
             startingXp: num(game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.startingXp), 1000),
             systemDefaults: foundry.utils.deepClone(game.model.Actor.acolyte),
-            derivedWounds: woundsFormulaIsIM(),
         };
     }
 
@@ -169,7 +166,6 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             veteranAllowed: !!game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.veteran),
             randomAllowed: !!game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.random) || game.user.isGM,
             startingXp: env.startingXp,
-            derivedWounds: woundsFormulaIsIM(),
             showLog: this.showLog,
             log: [...draft.log].reverse().slice(0, 40).map((e) => ({ ...e, date: new Date(e.time).toLocaleTimeString() })),
             overrides: draft.overrides,
@@ -183,7 +179,6 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             selected: h.id === draft.homeWorldId,
             positiveText: h.positive.map(label).join(', '),
             negativeText: label(h.negative),
-            woundsText: `${h.wounds.base}+${h.wounds.dice}`,
             bookLabel: sourceLabel(h.bookPage),
             dlc: isDlc(h.bookPage),
         });
@@ -300,13 +295,9 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
 
         // vitals
         context.vitals = {
-            wounds: state.wounds,
             fate: state.fate,
             divination: state.divination,
             divinationNotes: state.divinationNotes,
-            woundsRoll: draft.wounds.roll,
-            woundsDerived: !!state.wounds?.derived,
-            derivedWoundsMax: maxWoundsFromCharacteristics(sim.actor.system.characteristics),
             fateRoll: draft.fate.roll,
             divinationRoll: draft.divination.roll,
             hasHomeWorld: !!state.homeWorld,
@@ -365,8 +356,6 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             owned: new Set(state.aptitudes.map((a) => aptitudeId(a.name)).filter(Boolean)),
             quotes: { char: byKey(quotes.characteristics), skill: byKey(quotes.skills.filter((q) => q.kind === 'skill')), spec: byKey(quotes.skills.filter((q) => q.kind === 'spec')) },
             talents: this.talentIndex ?? [],
-            woundsDerived: woundsFormulaIsIM(),
-            derivedWounds: maxWoundsFromCharacteristics(sim.actor.system.characteristics),
             fate: state.fate ? { threshold: state.fate.threshold, current: state.fate.current } : null,
             sampleValue: chars.intelligence ?? chars.agility ?? null,
             xp: { total: sim.actor.system.experience.total, spent: sim.actor.system.experience.used, available: num(sim.actor.system.experience.total) - num(sim.actor.system.experience.used) },
@@ -387,7 +376,6 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             background: state.background?.name ?? '–',
             role: state.role?.name ?? '–',
             chars,
-            wounds: state.wounds?.derived ? `${maxWoundsFromCharacteristics(simActor.system.characteristics)} (calculated)` : state.wounds?.max ?? '–',
             fate: state.fate?.threshold ?? '–',
             aptitudes: state.aptitudes.map((a) => a.name),
             xp: num(simActor.system.experience.total) - num(simActor.system.experience.used),
@@ -602,9 +590,6 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             this.draft.corruptionRoll = (await rollDice('1d10', 'The Warp marks a rogue psyker (1d10+3)'))[0];
         } else if (!this.draft.homeWorldId) {
             return ui.notifications.warn('Name your home world first: every story starts somewhere.');
-        } else if (what === 'wounds' && !this.draft.wounds.roll && !this.env.derivedWounds) {
-            this.draft.wounds.roll = (await rollDice('1d5', 'Wounds (1d5)'))[0];
-            logEvent(this.draft, `Hardiness: the dice fell on ${this.draft.wounds.roll}`);
         } else if (what === 'fate' && !this.draft.fate.roll) {
             this.draft.fate.roll = (await rollDice('1d10', "Emperor's Blessing (1d10)"))[0];
             logEvent(this.draft, `Emperor's blessing: the dice fell on ${this.draft.fate.roll}`);
