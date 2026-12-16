@@ -20,7 +20,7 @@ export const SPECIAL_FLUFF = {
     Inaccurate: 'Prayers help; aiming does not.',
     Indirect: 'Fired blind over the wall, trusting the voice of the spotter.',
     Lance: 'The beam goes through plate as if it were parchment.',
-    Maximal: 'The Tech-Priest warns against it; the Acolyte pulls the lever anyway.',
+    Maximal: 'The Tech-Priest warns against it; the Agent pulls the lever anyway.',
     Melta: 'Close enough to feel the heat of a small sun.',
     Overheats: 'The barrel glows, the grip burns, and the machine-spirit complains.',
     'Power Field': 'A sheath of crackling energy that turns steel to splinters.',

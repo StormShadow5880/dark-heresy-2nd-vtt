@@ -30,7 +30,7 @@ const guideT = (key, data) => (data ? game.i18n.format(key, data) : game.i18n.lo
 export async function rollDice(formula, flavor) {
     const roll = await new Roll(formula).evaluate();
     try {
-        await roll.toMessage({ flavor: `Forging an acolyte: ${flavor}`, speaker: { alias: 'The Dossier' } }, { rollMode: 'selfroll' });
+        await roll.toMessage({ flavor: `Forging an agent: ${flavor}`, speaker: { alias: 'The Dossier' } }, { rollMode: 'selfroll' });
     } catch (error) {
         console.warn('Creator | roll could not be posted', error);
     }
@@ -45,7 +45,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         id: 'dh-character-creator',
         tag: 'form',
         classes: ['dh-ui', 'dh-creator'],
-        window: { title: 'Forge an Acolyte', icon: 'fa-solid fa-user-plus', resizable: true },
+        window: { title: 'Forge an Agent', icon: 'fa-solid fa-user-plus', resizable: true },
         position: { width: 1240, height: 780 },
         form: { handler: CharacterCreator.#onSubmit, submitOnChange: true, closeOnSubmit: false },
         actions: {
@@ -372,7 +372,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     #summary(state, simActor) {
         const chars = CHARACTERISTICS.map((c) => ({ short: c.short, value: state.characteristics[c.key] ?? '–', kind: state.kinds?.[c.key] }));
         return {
-            name: this.draft.biography?.name || 'Nameless acolyte',
+            name: this.draft.biography?.name || 'Nameless agent',
             homeWorld: state.homeWorld?.name ?? '–',
             background: state.background?.name ?? '–',
             role: state.role?.name ?? '–',
@@ -596,7 +596,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             logEvent(this.draft, `Emperor's blessing: the dice fell on ${this.draft.fate.roll}`);
         } else if (what === 'divination' && !this.draft.divination.roll) {
             const roll = await new Roll('1d100').evaluate();
-            await roll.toMessage({ flavor: 'Forging an acolyte: omen (1d100)', speaker: { alias: 'The Dossier' } }, { rollMode: 'selfroll' }).catch(() => {});
+            await roll.toMessage({ flavor: 'Forging an agent: omen (1d100)', speaker: { alias: 'The Dossier' } }, { rollMode: 'selfroll' }).catch(() => {});
             this.draft.divination.roll = roll.total;
             logEvent(this.draft, `Omen: the dice fell on ${roll.total}`);
         }
@@ -754,7 +754,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
             actor.sheet.render(true);
         } catch (error) {
             console.error('Creator | character creation failed', error);
-            ui.notifications.error(`The acolyte could not be created: ${error.message}`);
+            ui.notifications.error(`The agent could not be created: ${error.message}`);
         } finally {
             this.busy = false;
         }

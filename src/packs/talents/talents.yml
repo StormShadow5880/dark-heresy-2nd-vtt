@@ -395,7 +395,7 @@ type: talent
 ---
 data:
     aptitudes: Intelligence, Tech
-    benefit: The character gains an extra amount of Armour points equal to his Intelligence bonus, which he can distribute to any locations that his armour would normally cover, as long as he has at least an hour each day to clean and repair it or make minor modifications. This bonus applies only to armour when the Acolyte is wearing it, as it combines his training with his skill at armoury.
+    benefit: The character gains an extra amount of Armour points equal to his Intelligence bonus, which he can distribute to any locations that his armour would normally cover, as long as he has at least an hour each day to clean and repair it or make minor modifications. This bonus applies only to armour when the Agent is wearing it, as it combines his training with his skill at armoury.
     cost: 0
     prerequisites: 'Intelligence 35, Tech-Use, Trade (Armourer)'
     source: PG 123 CB
@@ -1081,7 +1081,7 @@ type: talent
 ---
 data:
     aptitudes: Perception, Finesse
-    benefit: 'The Acolyte can place his hits where they inflict maximum harm, such as gaps or joints in armour. When this talent is taken, the character selects the Specialisation that matches the prerequisite used in purchase (Melee with Weapon Skill, Ranged with Ballistic Skill). When the character’s attack in that combat type inflicts Critical damage, he adds his Perception bonus to the damage result.'
+    benefit: 'The Agent can place his hits where they inflict maximum harm, such as gaps or joints in armour. When this talent is taken, the character selects the Specialisation that matches the prerequisite used in purchase (Melee with Weapon Skill, Ranged with Ballistic Skill). When the character’s attack in that combat type inflicts Critical damage, he adds his Perception bonus to the damage result.'
     cost: 0
     prerequisites: 'Ballistic Skill 45 or Weapon Skill 45'
     source: PG 125 CB

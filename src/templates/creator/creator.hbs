@@ -42,7 +42,7 @@
 <div class="creator">
     {{!-- ================= left: navigation ================= --}}
     <nav class="creator__nav" aria-label="Steps of your making">
-        <h2 class="creator__title">Forging an Acolyte</h2>
+        <h2 class="creator__title">Forging an Agent</h2>
         <div class="creator__progress" data-tooltip="How far your making has come"><span style="width: {{progress}}%"></span></div>
         <ol class="steps">
             {{#each steps as |s|}}
@@ -418,7 +418,7 @@
                 <ul class="checklist">{{#each review.checklist as |c|}}<li class="{{#if c.done}}ok{{else}}warn{{/if}}"><i class="fa-solid {{#if c.done}}fa-check{{else}}fa-xmark{{/if}}"></i> {{c.label}}{{#if c.optional}} <small>(if you wish)</small>{{/if}}</li>{{/each}}</ul>
                 {{#each review.warnings as |w|}}<p class="note"><i class="fa-solid fa-triangle-exclamation"></i> {{w}}</p>{{/each}}
                 {{> consequences}}
-                <p class="hint">When you seal the dossier, your acolyte steps forth with all their kit at once. Should anything go wrong, nothing is made.</p>
+                <p class="hint">When you seal the dossier, your agent steps forth with all their kit at once. Should anything go wrong, nothing is made.</p>
                 <button type="button" class="btn btn--primary" data-action="finalize" {{#unless review.ready}}disabled{{/unless}}><i class="fa-solid fa-stamp"></i> Seal the Dossier</button>
             </div>
         {{/if}}
@@ -429,7 +429,7 @@
     {{!-- ================= right: summary ================= --}}
     <aside class="creator__summary">
         <details open>
-            <summary>Your acolyte at a glance</summary>
+            <summary>Your agent at a glance</summary>
             <h3>{{summary.name}}</h3>
             <dl class="facts">
                 <div><dt>Home World</dt><dd>{{summary.homeWorld}}</dd></div>

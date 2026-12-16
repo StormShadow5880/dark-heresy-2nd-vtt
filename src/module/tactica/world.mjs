@@ -19,7 +19,7 @@ export function spentXp(actor) {
     return num(raw);
 }
 
-/** All player characters of the world (acolytes); several tokens of one character are one actor */
+/** All player characters of the world (agents); several tokens of one character are one actor */
 export function playerCharacters() {
     return game.actors.filter((a) => a.type === 'acolyte' && (a.hasPlayerOwner || game.users.some((u) => u.character?.id === a.id)));
 }

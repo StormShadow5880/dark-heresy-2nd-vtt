@@ -17,7 +17,7 @@ export class AcolyteSheet extends ActorContainerSheet {
     static DEFAULT_TAB = 'main';
 
     // no template of its own: this class holds the shared roll and combat handlers of the dossier sheet and of the NPC sheet
-    // (the old "Classic" acolyte sheet was removed, the dossier is the only character sheet)
+    // (the old "Classic" agent sheet was removed, the dossier is the only character sheet)
     static PARTS = {};
 
     _activateListeners(html) {

@@ -162,7 +162,7 @@ Enable Debug with: game.dh.debug = true
             patron: documents.DarkHeresyPatron,
 
         };
-        CONFIG.Actor.typeLabels = { ...(CONFIG.Actor.typeLabels ?? {}), acolyte: 'Acolyte', npc: 'NPC', patron: 'Patron', vehicle: 'Vehicle' };
+        CONFIG.Actor.typeLabels = { ...(CONFIG.Actor.typeLabels ?? {}), acolyte: 'Agent', npc: 'NPC', patron: 'Patron', vehicle: 'Vehicle' };
         CONFIG.Item.documentClass = DarkHeresyItem;
 
         // Register sheet application classes
@@ -255,7 +255,7 @@ Enable Debug with: game.dh.debug = true
         await onPsychicEffectRemoved(effect);
     }
 
-    /** Button "Create Acolyte" in the actor directory (opens the character creation wizard) */
+    /** Button "Create Agent" in the actor directory (opens the character creation wizard) */
     /**
      * Actors directory: players get no "Create Actor" / "Create Folder" (the GM tools are in the scene controls, see gmTools()); the character
      * generator is one full-width row under the buttons: "Create Character".

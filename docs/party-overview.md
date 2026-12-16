@@ -3,7 +3,7 @@
 Project feature of this software. **There is no rulebook rule behind the group test**: nothing here is quoted from the Dark Heresy rules.
 
 ## Party overview
-Scene controls (token tools) → "Party overview" (GM only). One row per player character (an acolyte with a player owner; the button "Show all acolytes" lists every acolyte): Wounds (bar), Fatigue (bold when above the limit), Fate, Corruption, Insanity, Solar, free EP, conditions, owning player. The name opens the sheet. The window follows the characters (changed values, conditions). Nothing is changed in it.
+Scene controls (token tools) → "Party overview" (GM only). One row per player character (an agent with a player owner; the button "Show all agents" lists every agent): Wounds (bar), Fatigue (bold when above the limit), Fate, Corruption, Insanity, Solar, free EP, conditions, owning player. The name opens the sheet. The window follows the characters (changed values, conditions). Nothing is changed in it.
 
 ## Group test
 Tick the characters, choose a characteristic or a plain skill and a modifier (limited to ±60), "Roll". Every character rolls one ordinary test (own value + modifier, never below 0; the same check as every other test, with dice animation). One chat card lists target, roll and degrees per character, how many succeeded, and the best and worst result (all that share it). Characters that cannot take the test are listed as skipped.

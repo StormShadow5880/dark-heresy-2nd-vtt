@@ -59,19 +59,19 @@ name: Fellowship
 type: aptitude
 ---
 data:
-    description: 'Characters with the Offence aptitude are those who prefer an all-out assault of brute force over a more careful, strategic approach. These Acolytes often charge into melee in a blood-crazed frenzy, or favour unloading overwhelming amounts of firepower into their foes.'
+    description: 'Characters with the Offence aptitude are those who prefer an all-out assault of brute force over a more careful, strategic approach. These Agents often charge into melee in a blood-crazed frenzy, or favour unloading overwhelming amounts of firepower into their foes.'
 img: systems/dark-heresy-2nd/icons/talents/violet/p_04.png
 name: Offence
 type: aptitude
 ---
 data:
-    description: 'While skills and talents with the Offence aptitude focus on sheer, brute force, those with the Finesse aptitude rely instead on precise skill and careful planning. Acolytes with the Finesse aptitude can become expert at effectively firing long-range weapons, or wielding exotic weapons with deadly results in personal combat.'
+    description: 'While skills and talents with the Offence aptitude focus on sheer, brute force, those with the Finesse aptitude rely instead on precise skill and careful planning. Agents with the Finesse aptitude can become expert at effectively firing long-range weapons, or wielding exotic weapons with deadly results in personal combat.'
 img: systems/dark-heresy-2nd/icons/talents/violet/p_04.png
 name: Finesse
 type: aptitude
 ---
 data:
-    description: 'Acolytes with this aptitude quickly learn how to keep themselves alive amongst the deadly chaos of combat that often surrounds them. Whether through skilful deterrence or dogged toughness, they weather the battlefields and violent underhives of the 41st Millennium while others fall around them.'
+    description: 'Agents with this aptitude quickly learn how to keep themselves alive amongst the deadly chaos of combat that often surrounds them. Whether through skilful deterrence or dogged toughness, they weather the battlefields and violent underhives of the 41st Millennium while others fall around them.'
 img: systems/dark-heresy-2nd/icons/talents/violet/p_04.png
 name: Defence
 type: aptitude
@@ -89,19 +89,19 @@ name: Tech
 type: aptitude
 ---
 data:
-    description: 'Amongst the countless worlds and labyrinthine organisations of the Imperium, there is more information than could be amassed in a million lifetimes. While the majority of citizens in the Imperium remain ignorant of the grand and mysterious workings of the Imperium, Acolytes with the Knowledge aptitude find it simple to acquire this information.'
+    description: 'Amongst the countless worlds and labyrinthine organisations of the Imperium, there is more information than could be amassed in a million lifetimes. While the majority of citizens in the Imperium remain ignorant of the grand and mysterious workings of the Imperium, Agents with the Knowledge aptitude find it simple to acquire this information.'
 img: systems/dark-heresy-2nd/icons/talents/violet/p_04.png
 name: Knowledge
 type: aptitude
 ---
 data:
-    description: 'There are untold billions of humans within the Imperium, but without guidance they are but bleating sheep or unruly children. Commanding them effectively is essential to defending Mankind, and Acolytes with this aptitude can turn cowering citizens into a vengeful force ready to storm a heretical shrine or defend against xenos raiders.'
+    description: 'There are untold billions of humans within the Imperium, but without guidance they are but bleating sheep or unruly children. Commanding them effectively is essential to defending Mankind, and Agents with this aptitude can turn cowering citizens into a vengeful force ready to storm a heretical shrine or defend against xenos raiders.'
 img: systems/dark-heresy-2nd/icons/talents/violet/p_04.png
 name: Leadership
 type: aptitude
 ---
 data:
-    description: 'Staying alive in the inhospitable environments across the Imperium can be as difficult as surviving an actual battle. Acolytes with the Fieldcraft aptitude easily adjust to, and thrive on, myriad settings, from oppressive jungles to bleak deserts.'
+    description: 'Staying alive in the inhospitable environments across the Imperium can be as difficult as surviving an actual battle. Agents with the Fieldcraft aptitude easily adjust to, and thrive on, myriad settings, from oppressive jungles to bleak deserts.'
 img: systems/dark-heresy-2nd/icons/talents/violet/p_04.png
 name: Fieldcraft
 type: aptitude
