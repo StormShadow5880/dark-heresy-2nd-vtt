@@ -885,7 +885,8 @@
         "Nothing": "Es gibt nichts zu migrieren.",
         "NoBackup": "Keine Sicherung gefunden.",
         "Restored": "Die Sicherung wurde wiederhergestellt."
-      }
+      },
+      "PushConfirm": "Den Preis noch einmal halbieren? Das Angebot sinkt auf {price} Solar, dafür ist der Käufer zwei Stufen leichter zu finden ({stage})."
     }
   }
 }

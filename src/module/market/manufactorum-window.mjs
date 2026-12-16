@@ -19,6 +19,7 @@ import { canBuyStatus } from '../rules/market/availability.mjs';
 import { SALES, requestSale, storedSales } from './sale-service.mjs';
 import { TRADABLE_TYPES } from '../rules/market/catalog.mjs';
 import { pushAllowed } from '../rules/market/sale.mjs';
+import { sellOffer } from '../rules/market/pricing.mjs';
 import { quantityOf } from '../rules/item-transfer.mjs';
 import { blockItem, releaseItem, revokeRelease, unblockItem } from './location-store.mjs';
 import { authorizationsOf } from './availability-service.mjs';
@@ -238,13 +239,20 @@ export class ManufactoriumWindow extends ApplicationV2 {
         q('[data-roll]').forEach((el) => el.addEventListener('click', () => requestPreroll()));
         q('[data-mode]').forEach((el) => el.addEventListener('click', () => { this.#mode = el.dataset.mode; this.render(); }));
         q('[data-sellitem]').forEach((el) => el.addEventListener('click', () => { this.#sellSel = el.dataset.sellitem; this.render(); }));
-        q('[data-sale]').forEach((el) => el.addEventListener('click', () => {
+        q('[data-sale]').forEach((el) => el.addEventListener('click', async () => {
             const actor = this.#actor();
             const itemId = this.#sellSel;
             if (!actor || !itemId) return;
             el.disabled = true;
             const rec = Object.values(storedSales().records).find((r) => r.actorId === actor.id && r.itemId === itemId);
             const what = el.dataset.sale;
+            if (what === 'push' && rec) {
+                // every further halving needs an explicit confirmation: it costs half the price again
+                const next = sellOffer({ listPrice: rec.listPrice, craftsmanship: rec.craftsmanship, factorPercent: this.#model?.loc?.sellFactor ?? 100, pushes: rec.pushes + 1, itemTier: rec.tier });
+                const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: T('Push') }, content: `<p>${esc(T('PushConfirm', { price: num(next.unit * rec.qty), stage: rarityLabel(next.buyerTier) }))}</p>`, rejectClose: false });
+                if (!ok) return (el.disabled = false);
+                return requestSale('sale-push', actor, { saleId: rec.id, expectPushes: Number(el.dataset.pushes) });
+            }
             if (what === 'search') return requestSale('sale-search', actor, { itemId, qty: Math.trunc(Number(content.querySelector('[data-sellqty]')?.value)) });
             if (!rec) return;
             requestSale(`sale-${what}`, actor, { saleId: rec.id, expectPushes: Number(el.dataset.pushes) });

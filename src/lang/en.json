@@ -885,7 +885,8 @@
         "Nothing": "There is nothing to migrate.",
         "NoBackup": "No backup found.",
         "Restored": "The backup was restored."
-      }
+      },
+      "PushConfirm": "Halve the price again? The offer falls to {price} Solar, in return the buyer is two stages easier to find ({stage})."
     }
   }
 }

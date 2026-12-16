@@ -38,7 +38,7 @@ Nebenbefund aus deinen fünf Werten: Das Disguise Kit ist DH2 *Very Rare*, IM *E
 | Standardmunition | Separater Hausregelvorschlag. |
 | Dubletten | Nur Analyse. |
 
-**Modifikator-Migration** (vorbereitet, **nicht verdrahtet**): `scripts/availability-audit/modifier-migration.mjs`. Rein funktional (verändert die Eingabe nicht), **idempotent** über den Marker `unit: "stage"`, fasst nur `mode: "steps"` an. 3 Tests. Zwei Punkte für Phase 2, die du bewusst entscheiden solltest:
+**Modifikator-Migration** (vorbereitet, **nicht verdrahtet**): `src/module/rules/market/modifiers.mjs` und `migration.mjs` (Phase 2, ersetzt das fruehere Skript). Rein funktional (verändert die Eingabe nicht), **idempotent** über den Marker `unit: "stage"`, fasst nur `mode: "steps"` an. 3 Tests. Zwei Punkte für Phase 2, die du bewusst entscheiden solltest:
 1. **`fixedTier`-Modifikatoren** nennen eine der vier alten Klassen. Sie werden gemeldet, nicht verändert; welche Stufe z. B. „fixedTier: rare“ künftig meint, ist nicht festgelegt (Vorschlag: nach der Überlappungstabelle der Mitte der Klasse, also Selten → Rare).
 2. **Weltenspezialisierungen** (leichter/schwerer) sind keine gespeicherten Daten, sondern werden in `modifiers.mjs` mit ±1 erzeugt. Dieser Generator muss in Phase 2 ebenfalls auf ±2 umgestellt werden, sonst halbiert sich ihre Wirkung stillschweigend.
 Außerdem begrenzt `clampSteps` heute auf ±2; für ×2 und „jede einzelne Stufe konfigurierbar“ muss die Grenze angehoben werden.
@@ -85,7 +85,7 @@ Auswirkung (Statistik, Spalte „mit Munitionsregel“): die Munition wird erheb
 | `Dark_Maledictum_Availability_Audit.xlsx` | 17 Blätter: Gegenstände (A–AL) · Statistik · Änderungen · Manuelle Prüfung · Marktverfügbarkeit · Datenqualität · Kategorien · **Quellenabdeckung · Zurückgezogene Vorschläge · Dubletten · Tag-Prüfung** · Munition (Hausregel) · Verkauf (Simulation) · Lagerbestand (freigegeben) · **Entscheidungen** · Stufen · Lesehilfe |
 | `dark-maledictum-availability-audit.json` | Schema `…/2`: je Gegenstand `sourceCheck` (Status, Prüfer, Quelle, Seite, offizielle DH2/IM-Werte, Übereinstimmung), `houseRuleAmmo`, `tradable`; dazu `decisions`, `sourceCoverage`, `withdrawnProposals`, `duplicateAnalysis`, `tagReview`. |
 | `simulations.json` | Rohdaten Verkauf/Lager/Munition. |
-| `scripts/availability-audit/` | `build-audit.mjs`, `build-audit-xlsx.py`, `import-audit.py` (Migrationsdatensatz v2), `strict-classify.mjs`, `modifier-migration.mjs`, `simulate.mjs`, `scale.mjs`, `assessments.mjs` |
+| `scripts/availability-audit/` | `build-audit.mjs`, `build-audit-xlsx.py`, `import-audit.py` (Migrationsdatensatz v2), `strict-classify.mjs`, `simulate.mjs`, `scale.mjs`, `assessments.mjs` |
 | `test/availability-audit*.test.mjs` | 12 Tests (Skala, 66-Werte-Matrix, Vollständigkeit, fünf verifizierte Werte, nicht handelbar, Munition getrennt, Dubletten, Schreibschutz, Importscript inkl. Ablehnung ungültiger Eingaben, Modifikator-Migration idempotent, strenge Tag-Regeln) |
 
 Neu erzeugen: `node scripts/availability-audit/build-audit.mjs && node scripts/availability-audit/simulate.mjs && python3 scripts/availability-audit/build-audit-xlsx.py`. Prüfen: `python3 scripts/availability-audit/import-audit.py <xlsx> --out migration.json` (nur diese Datei wird geschrieben, nie nach `src/`; Exit 1 bei Fehlern).
