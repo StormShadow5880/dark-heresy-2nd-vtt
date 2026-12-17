@@ -13,18 +13,24 @@ import { TRADE_TAGS } from '../src/module/rules/market/worlds.mjs';
 
 const { env } = setup();
 const load = (name) => fs.readFileSync(`src/packs/${name}/mrg.yml`, 'utf8').split(/\r?\n---\r?\n/).map((x) => JSON.parse(x));
-const items = load('mrg-items');
+// the MRG goods live in the official compendia (one mrg.yml per pack); curios, services and the table keep their own packs
+const GOODS_PACKS = ['weapons', 'armour', 'tools', 'consumables', 'cybernetics', 'ammo', 'weapon-mods', 'gear', 'armour-mods'];
+const items = GOODS_PACKS.flatMap((p) => load(p).map((d) => ({ ...d, __pack: p })));
 const curios = load('mrg-curios');
 const services = load('mrg-services');
 const tables = load('mrg-tables');
 const mrg = (d) => d.flags['dark-heresy-2nd'].mrg;
 const system = JSON.parse(fs.readFileSync('src/system.json', 'utf8'));
 
-test('pack sources: counts, one entry in the manifest per pack, no second pack', () => {
+test('pack sources: counts, one entry in the manifest per pack, goods in the official compendia', () => {
     assert.deepEqual([items.length, curios.length, services.length, tables.length], [167, 100, 111, 1]);
-    for (const name of ['mrg-items', 'mrg-curios', 'mrg-services', 'mrg-tables']) assert.equal(system.packs.filter((p) => p.name === name).length, 1, name);
-    assert.equal(system.packs.filter((p) => /^mrg-/.test(p.name)).length, 4);
-    assert.deepEqual(fs.readdirSync('src/packs/mrg-items'), ['mrg.yml']);
+    for (const name of ['mrg-curios', 'mrg-services', 'mrg-tables', 'gear', 'armour-mods', ...GOODS_PACKS]) assert.equal(system.packs.filter((p) => p.name === name).length, 1, name);
+    assert.equal(system.packs.filter((p) => /^mrg-/.test(p.name)).length, 3);
+    assert.ok(!fs.existsSync('src/packs/mrg-items'));
+    // every good sits in the pack of its type
+    const home = { weapon: 'weapons', armour: 'armour', tool: 'tools', consumable: 'consumables', drug: 'consumables', cybernetic: 'cybernetics', ammunition: 'ammo', weaponModification: 'weapon-mods', gear: 'gear', armourModification: 'armour-mods' };
+    for (const d of items) assert.equal(d.__pack, home[d.type], d.name);
+    assert.deepEqual(system.packs.filter((p) => ['gear', 'armour-mods'].includes(p.name)).map((p) => [p.label, p.type]), [['Gear', 'Item'], ['Armour Modifications', 'Item']]);
 });
 
 test('IDs are unique over all packs, well formed and stable (snapshot)', () => {
@@ -57,7 +63,7 @@ test('English plain text: no HTML in the descriptions, no German labels, English
         assert.ok(!german.test(own.replace(/Imperium Maledictum/g, '')), d.name);
         assert.ok(!german.test(d.name) && !german.test(mrg(d).category ?? ''), d.name);
     }
-    assert.deepEqual(system.packs.filter((p) => /^mrg-/.test(p.name)).map((p) => p.label), ['Macharius • Equipment', 'Macharius • Curios', 'Macharius • Services', 'Macharius • Tables']);
+    assert.deepEqual(system.packs.filter((p) => /^mrg-/.test(p.name)).map((p) => p.label), ['Macharius • Curios', 'Macharius • Services', 'Macharius • Tables']);
     assert.equal(tables[0].name, 'Macharius – Curios');
 });
 

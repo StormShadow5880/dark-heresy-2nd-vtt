@@ -9,6 +9,7 @@ const fs = require("fs");
 const path = require("path");
 const zip = require("gulp-zip");
 const { injectMarket } = require("./scripts/market-list/inject-market.cjs");
+const { deriveOrigin } = require("./scripts/item-origin.cjs");
 
 const util = require('util');
 if (!util.isDate) {
@@ -96,10 +97,14 @@ async function compilePacks() {
           doc.system = doc.system ?? {};
           doc.system.price = itemPrices[folder][doc.name].price;
         }
+        // a document with its own _id (e.g. the MRG goods) never moves the counter, so the generated ids of the other documents of the pack stay as they are
+        const ownId = doc._id !== undefined;
         doc._id = doc._id ?? stableId(folder, doc.name, counter);
         while (seen.has(doc._id)) doc._id = stableId(folder, doc.name, ++counter);
         seen.add(doc._id);
-        counter++;
+        if (!ownId) counter++;
+        // where the item comes from (see scripts/item-origin.cjs); not for tables
+        if (doc.type !== "RollTable" && doc.system) doc.system.origin = deriveOrigin(doc);
         const listed = marketList.items[folder]?.[doc._id];
         if (listed) {
           marketUnmatched.delete(`${folder}/${doc._id}`);

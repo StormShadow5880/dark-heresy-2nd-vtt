@@ -119,11 +119,16 @@
       "type": "Item"
     },
     {
-      "name": "mrg-items",
-      "label": "Macharius • Equipment",
-      "path": "./packs/mrg-items",
-      "type": "Item",
-      "system": "dark-heresy-2nd"
+      "name": "gear",
+      "label": "Gear",
+      "path": "./packs/gear",
+      "type": "Item"
+    },
+    {
+      "name": "armour-mods",
+      "label": "Armour Modifications",
+      "path": "./packs/armour-mods",
+      "type": "Item"
     },
     {
       "name": "mrg-curios",

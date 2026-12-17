@@ -6,7 +6,7 @@
  */
 import { TRADE_TAGS } from './worlds.mjs';
 
-export const MRG_PACKS = Object.freeze({ items: 'mrg-items', curios: 'mrg-curios', services: 'mrg-services', tables: 'mrg-tables' });
+export const MRG_PACKS = Object.freeze({ curios: 'mrg-curios', services: 'mrg-services', tables: 'mrg-tables' });
 /** Packs whose items are NOT goods of the shop (they have a tab of their own, or are handed out by the GM only) */
 export const MRG_NON_GOODS = Object.freeze([MRG_PACKS.curios, MRG_PACKS.services]);
 

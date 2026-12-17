@@ -1029,7 +1029,8 @@
             },
             "itemDescription": {
                 "description": "",
-                "source": ""
+                "source": "",
+                "origin": ""
             },
             "attack": {
                 "range": "",

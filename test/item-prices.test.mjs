@@ -5,7 +5,7 @@ import yaml from 'js-yaml';
 
 const prices = yaml.load(readFileSync(new URL('../src/data/item-prices.yml', import.meta.url), 'utf8'));
 const packItems = (pack) => readdirSync(new URL(`../src/packs/${pack}/`, import.meta.url))
-    .filter((f) => f.endsWith('.yml'))
+    .filter((f) => f.endsWith('.yml') && f !== 'mrg.yml') // the MRG goods carry their own prices
     .flatMap((f) => yaml.loadAll(readFileSync(new URL(`../src/packs/${pack}/${f}`, import.meta.url), 'utf8')).filter(Boolean))
     .filter((d) => d.name && d.type);
 

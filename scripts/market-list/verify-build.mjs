@@ -47,7 +47,8 @@ for (const [pack, items] of Object.entries(list.items)) {
     }
 }
 const known = new Set(rows);
-const unknown = built.filter((b) => !known.has(b.uuid));
+// the MRG goods (flag mrg) carry their own market data and are not part of the approved list
+const unknown = built.filter((b) => !known.has(b.uuid) && !b.doc.flags?.['dark-heresy-2nd']?.mrg);
 for (const b of unknown) problems.push(`item of the build that the list does not know: ${b.uuid} (${b.name})`);
 const summary = { built: built.length, listed: list.count, matched: rows.length, access, distribution, unknown: unknown.map((b) => b.uuid), problems };
 if (process.argv.includes('--json')) console.log(JSON.stringify(summary, null, 1));

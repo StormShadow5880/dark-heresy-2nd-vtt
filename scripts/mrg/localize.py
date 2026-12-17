@@ -115,8 +115,10 @@ def convert(desc):
 def load(path): return [json.loads(x) for x in open(path, encoding='utf8').read().split('\n---\n')]
 def save(path, docs): open(path, 'w', encoding='utf8').write('\n---\n'.join(json.dumps(d, ensure_ascii=False) for d in docs))
 
-for pack in ('mrg-items', 'mrg-curios', 'mrg-services'):
-    p = f'{ROOT}{pack}/mrg.yml'; docs = load(p)
+import glob
+for p in sorted(glob.glob(f'{ROOT}*/mrg.yml')):
+    if p.endswith('mrg-tables/mrg.yml'): continue
+    docs = load(p)
     for d in docs:
         d['name'] = words(d['name'])
         s = d['system']; s['description'] = convert(s['description']); s['source'] = pages(s.get('source', ''))
