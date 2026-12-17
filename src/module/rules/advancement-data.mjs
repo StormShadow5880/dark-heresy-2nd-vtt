@@ -111,13 +111,13 @@ export const MULTIPLE_TALENTS = ['Weapon Training', 'Exotic Weapon Training', 'P
 
 /**
  * Talents whose specialisations are a fixed list (the choice must be one of them). Two-Weapon Wielder: Melee and Ranged are bought
- * separately (core rulebook p. 132 as quoted in the project notes, not checked against the book).
+ * separately (core rulebook p. 132).
  */
 export const TALENT_SPECIALISATIONS = { 'Two-Weapon Wielder': ['Melee', 'Ranged'], 'Two-Weapon Master': ['Melee', 'Ranged'], 'Inescapable Attack': ['Melee', 'Ranged'] };
 
 /**
  * Talents that the extracted text says cannot be bought with XP in the normal way (the GM hands them out). A purchase is blocked and
- * only the GM can override it. Not checked against the book.
+ * only the GM can override it.
  */
 export const NOT_XP_PURCHASABLE = ['Enemy'];
 

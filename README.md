@@ -1,12 +1,12 @@
-# Dark Heresy 2nd Edition
+# Dark Maledictum
 
-This is an _unofficial_ system for playing Dark Heresy 2nd Edition on [Foundry VTT](https://foundryvtt.com/). This requires >= Foundry 13 (verified with Foundry 14).
+This is an _unofficial_ system for playing Dark Maledictum, a campaign system built on the rules and content of Dark Heresy 2nd Edition (with rules and goods from other sources, recorded per item), on [Foundry VTT](https://foundryvtt.com/). This requires >= Foundry 13 (verified with Foundry 14).
 
 It offers extensive support for character sheets, compendium packs, and automated management to save you time and allow you to focus on role playing. The existing system listed on Foundry was character sheet only and thus this system was created to facilitate the automation features I desired.
 
 ## Changes
 
-See the [changelog](CHANGELOG.md). Rules taken over from Imperium Maledictum are listed in [docs/imperium-maledictum-imports.md](docs/imperium-maledictum-imports.md).
+See the [changelog](CHANGELOG.md). Where rules and content come from (Dark Heresy 2, Imperium Maledictum, Macharian Requisition Guide, house rules) is listed in [docs/imperium-maledictum-imports.md](docs/imperium-maledictum-imports.md).
 
 ## Features
 
@@ -22,11 +22,11 @@ See the [changelog](CHANGELOG.md). Rules taken over from Imperium Maledictum are
 ## Install
  - Go to the setup page and choose _Game Systems_.
  - Click the _Install System_ button, and paste in this [manifest link](https://s3-keathley.nyc3.digitaloceanspaces.com/dark-heresy-2nd/system.json)
- - Create a Game World using the "Dark Heresy 2nd Edition" system.
+ - Create a Game World using the "Dark Maledictum" system.
 
 ## Links
   - [Foundry VTT](https://foundryvtt.com/)
-  - [Dark Heresy 2nd Edition Rules](https://www.drivethrurpg.com/browse/pub/54/Cubicle-7-Entertainment-Ltd/subcategory/179_21610/Dark-Heresy-Second-Edition)
+  - [Dark Heresy 2nd Edition Rules (basis of the system)](https://www.drivethrurpg.com/browse/pub/54/Cubicle-7-Entertainment-Ltd/subcategory/179_21610/Dark-Heresy-Second-Edition)
 
 ## Screenshots
 

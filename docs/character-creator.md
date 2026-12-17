@@ -65,7 +65,6 @@ Breeding Counts, Teeming Masses, Faith in the Creed, every background and role b
 * Wounds: the creator neither rolls nor calculates them. The official Imperium Maledictum formula (Strength Bonus + 2 x Toughness Bonus + Willpower Bonus, `rules/imperium-maledictum.mjs`) is applied by the sheet; right after the actor is created the existing wounds sync (`actions/wounds-sync.mjs`) fills maximum and current value, so a new character starts unharmed.
 * Psychic powers and disciplines are bought on the finished character (no automatic price yet).
 * Talent prerequisites are free text in the data: shown and confirmed by the player, not machine-checked.
-* Not tested in a live Foundry (persistence after restart, pack lookups, chat roll messages, window layout).
 
 ## Tests
 

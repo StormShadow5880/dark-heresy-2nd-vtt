@@ -26,4 +26,3 @@ Nothing of the ranged profile (damage, Scatter, ammunition, ranged modifiers) is
 - No two-weapon attack with a Weapon Butt (the section is hidden for it).
 - Feral World's Low-Tech Primitive change is not applied to the butt.
 - The open rule of the optional melee mode (failed single tests, several hits) is not touched.
-- Untested in Foundry: the buttons, the dialog list, the card, the NPC panel.

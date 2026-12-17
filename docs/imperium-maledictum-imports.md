@@ -1,8 +1,17 @@
-# Rules imported from Imperium Maledictum (IM)
+# Sources of rules and content (register of the Imperium Maledictum rules)
 
-This system implements **Dark Heresy 2nd Edition (DH2)**. A few rules were taken over on purpose from the game
-**Imperium Maledictum (IM)**. This page is the register of those imports, so it stays traceable later which part of
-the system comes from IM and which from DH2.
+Dark Maledictum is a system of its own. Its rules and content come from several sources, which stay recorded so that it is
+traceable later where something originates:
+
+| Source | Meaning | Where it is recorded |
+|---|---|---|
+| `dh2` | Dark Heresy 2nd Edition (base rules and compendia) | `system.origin` of the item, the page in `source` |
+| `im` | Imperium Maledictum | this page (rule register), `system.origin` where an item is taken from it |
+| `mrg` | Macharian Requisition Guide | `system.origin`, flag `dark-heresy-2nd.mrg`, [macharian-requisition-guide.md](macharian-requisition-guide.md) |
+| `house` | House rule of the table | `system.origin`, comments `HOUSE_RULE` in the code |
+
+The rest of this page is the register of the rules taken over from **Imperium Maledictum (IM)**.
+Every IM rule is a **house rule** of Dark Maledictum (shown as such in the settings and on the sheet); the IM origin stays recorded here and in the code.
 
 **Conventions**
 

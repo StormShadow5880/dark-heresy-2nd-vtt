@@ -21,6 +21,14 @@
                     {{/if}}
                 </label>
             {{/if}}
+            <select class="dh-codex__source dh-codex__origin" name="system.origin" aria-label="Origin" title="Origin: where the item comes from">
+                <option value="" {{#unless item.system.origin}}selected{{/unless}}>Origin: –</option>
+                <option value="dh2" {{#if (eq item.system.origin "dh2")}}selected{{/if}}>Dark Heresy 2e</option>
+                <option value="im" {{#if (eq item.system.origin "im")}}selected{{/if}}>Imperium Maledictum</option>
+                <option value="mrg" {{#if (eq item.system.origin "mrg")}}selected{{/if}}>Macharian Requisition Guide</option>
+                <option value="house" {{#if (eq item.system.origin "house")}}selected{{/if}}>House rule</option>
+                <option value="unknown" {{#if (eq item.system.origin "unknown")}}selected{{/if}}>Origin unknown</option>
+            </select>
             <input class="dh-codex__source" name="system.source" type="text" value="{{item.system.source}}" aria-label="Source" title="{{item.system.source}}" placeholder="Source" />
         </div>
     </div>

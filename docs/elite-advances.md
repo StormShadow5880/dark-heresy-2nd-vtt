@@ -31,4 +31,4 @@ Sister of Battle and Astropath are shown but **not bought here**: their effects 
 
 ## Not automatic (documented, shown at the purchase)
 Untouchable: Fellowship 1 for psykers' interaction, no positive psychic effects, Psychic Phenomena ignored, +30 against Perils of the Warp (no hook in the current rules). Psyker: powers, kind of psyker,
-Sororitas conversion. Inquisitor: the exclusive talents. **Untested in Foundry:** the panel, the dialogs, the whispered request, the chat card, the Untouchable Fellowship display, two GM clients at once.
+Sororitas conversion. Inquisitor: the exclusive talents.

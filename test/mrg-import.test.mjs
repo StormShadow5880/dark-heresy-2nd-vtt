@@ -13,18 +13,24 @@ import { TRADE_TAGS } from '../src/module/rules/market/worlds.mjs';
 
 const { env } = setup();
 const load = (name) => fs.readFileSync(`src/packs/${name}/mrg.yml`, 'utf8').split(/\r?\n---\r?\n/).map((x) => JSON.parse(x));
-const items = load('mrg-items');
+// the MRG goods live in the official compendia (one mrg.yml per pack); curios, services and the table keep their own packs
+const GOODS_PACKS = ['weapons', 'armour', 'tools', 'consumables', 'cybernetics', 'ammo', 'weapon-mods', 'gear', 'armour-mods'];
+const items = GOODS_PACKS.flatMap((p) => load(p).map((d) => ({ ...d, __pack: p })));
 const curios = load('mrg-curios');
 const services = load('mrg-services');
 const tables = load('mrg-tables');
 const mrg = (d) => d.flags['dark-heresy-2nd'].mrg;
 const system = JSON.parse(fs.readFileSync('src/system.json', 'utf8'));
 
-test('pack sources: counts, one entry in the manifest per pack, no second pack', () => {
+test('pack sources: counts, one entry in the manifest per pack, goods in the official compendia', () => {
     assert.deepEqual([items.length, curios.length, services.length, tables.length], [167, 100, 111, 1]);
-    for (const name of ['mrg-items', 'mrg-curios', 'mrg-services', 'mrg-tables']) assert.equal(system.packs.filter((p) => p.name === name).length, 1, name);
-    assert.equal(system.packs.filter((p) => /^mrg-/.test(p.name)).length, 4);
-    assert.deepEqual(fs.readdirSync('src/packs/mrg-items'), ['mrg.yml']);
+    for (const name of ['mrg-curios', 'mrg-services', 'mrg-tables', 'gear', 'armour-mods', ...GOODS_PACKS]) assert.equal(system.packs.filter((p) => p.name === name).length, 1, name);
+    assert.equal(system.packs.filter((p) => /^mrg-/.test(p.name)).length, 3);
+    assert.ok(!fs.existsSync('src/packs/mrg-items'));
+    // every good sits in the pack of its type
+    const home = { weapon: 'weapons', armour: 'armour', tool: 'tools', consumable: 'consumables', drug: 'consumables', cybernetic: 'cybernetics', ammunition: 'ammo', weaponModification: 'weapon-mods', gear: 'gear', armourModification: 'armour-mods' };
+    for (const d of items) assert.equal(d.__pack, home[d.type], d.name);
+    assert.deepEqual(system.packs.filter((p) => ['gear', 'armour-mods'].includes(p.name)).map((p) => [p.label, p.type]), [['Gear', 'Item'], ['Armour Mods', 'Item']]);
 });
 
 test('IDs are unique over all packs, well formed and stable (snapshot)', () => {
@@ -47,6 +53,18 @@ test('370 filled item descriptions with the original text, the pages and the sou
         assert.ok(mrg(d).handbook.sections.length && mrg(d).handbook.pages.length, d.name);
         assert.ok(d.system.source.startsWith('Macharian Requisition Guide'));
     }
+});
+
+test('English plain text: no HTML in the descriptions, no German labels, English pack labels', () => {
+    const german = /[äöüÄÖÜß]|Hausregeln|Tabelleneintrag|Originaleintrag|Verfügbarkeit|Handel gesperrt|Kein Inventar|\bS\. \d/;
+    for (const d of [...items, ...curios, ...services]) {
+        assert.ok(!/<\/?[a-z][^>]*>/i.test(d.system.description), d.name);
+        const own = d.system.description.split('Original entry')[0] + d.system.description.split('House rules and import notes')[1];
+        assert.ok(!german.test(own.replace(/Imperium Maledictum/g, '')), d.name);
+        assert.ok(!german.test(d.name) && !german.test(mrg(d).category ?? ''), d.name);
+    }
+    assert.deepEqual(system.packs.filter((p) => /^mrg-/.test(p.name)).map((p) => p.label), ['Macharius • Curios', 'Macharius • Services', 'Macharius • Tables']);
+    assert.equal(tables[0].name, 'Macharius – Curios');
 });
 
 test('8 reconciliation cases: own locked entries named "(MRG)", the existing compendium entries are untouched', () => {
@@ -261,3 +279,23 @@ test('starting Solar at the end of the creation: written once into the new chara
 });
 
 const EXPECTED_ID_SNAPSHOT = '73814c748c21826fdcfd1bd9e6d03b644711195f66d588e603a9305aa17acb9e';
+
+test('compendium folder: every pack of the system sits in exactly one folder of the manifest', () => {
+    const folders = system.packFolders;
+    assert.equal(folders.length, 1);
+    assert.equal(folders[0].name, 'Dark Maledictum');
+    const inFolders = folders.flatMap((f) => [...(f.packs ?? []), ...(f.folders ?? []).flatMap((g) => g.packs ?? [])]);
+    assert.deepEqual([...inFolders].sort(), system.packs.map((p) => p.name).sort());
+    assert.equal(new Set(inFolders).size, inFolders.length);
+});
+
+test('preview images: the MRG goods carry the standard image of their pack; every set image exists', () => {
+    const standard = { weapons: 'pistols/pistols_09.png', armour: 'armor/armor_s09.png', ammo: 'ammo/ammo_06.PNG', 'weapon-mods': 'ammo/ammo_13.png', consumables: 'talents/green/g_13.PNG', cybernetics: 'talents/blue/b_35.png', tools: 'talents/red/gr_08.png' };
+    for (const d of items.filter((x) => standard[x.__pack])) assert.equal(d.img, `systems/dark-heresy-2nd/icons/${d.__pack === 'weapons' || d.__pack === 'armour' || d.__pack === 'ammo' || d.__pack === 'weapon-mods' ? 'items/' : ''}${standard[d.__pack]}`, d.name);
+    for (const d of [...items, ...curios, ...services, ...tables]) if (d.img) assert.ok(fs.existsSync(`src/${d.img.replace('systems/dark-heresy-2nd/', '')}`), `${d.name}: ${d.img}`);
+    const own = { gear: 'gear', 'armour-mods': 'armour-mods' };
+    for (const d of items.filter((x) => own[x.__pack])) assert.equal(d.img, `systems/dark-heresy-2nd/icons/compendium/${own[d.__pack]}.png`, d.name);
+    assert.ok(curios.every((d) => d.img === 'systems/dark-heresy-2nd/icons/compendium/curios.png'));
+    assert.ok(services.every((d) => d.img === 'systems/dark-heresy-2nd/icons/compendium/services.png'));
+    assert.equal(tables[0].img, 'systems/dark-heresy-2nd/icons/compendium/tables.png');
+});

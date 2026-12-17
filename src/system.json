@@ -1,7 +1,7 @@
 {
   "id": "dark-heresy-2nd",
-  "title": "Dark Heresy 2nd Edition",
-  "description": "Dark Heresy 2nd Edition - Foundry VTT",
+  "title": "Dark Maledictum",
+  "description": "Dark Maledictum - Foundry VTT (based on Dark Heresy 2nd Edition)",
   "version": "1.9.0",
   "compatibility": {
     "minimum": 13,
@@ -119,29 +119,34 @@
       "type": "Item"
     },
     {
-      "name": "mrg-items",
-      "label": "Macharius • Ausrüstung",
-      "path": "./packs/mrg-items",
-      "type": "Item",
-      "system": "dark-heresy-2nd"
+      "name": "gear",
+      "label": "Gear",
+      "path": "./packs/gear",
+      "type": "Item"
+    },
+    {
+      "name": "armour-mods",
+      "label": "Armour Mods",
+      "path": "./packs/armour-mods",
+      "type": "Item"
     },
     {
       "name": "mrg-curios",
-      "label": "Macharius • Kuriositäten",
+      "label": "Macharius • Curios",
       "path": "./packs/mrg-curios",
       "type": "Item",
       "system": "dark-heresy-2nd"
     },
     {
       "name": "mrg-services",
-      "label": "Macharius • Dienste",
+      "label": "Macharius • Services",
       "path": "./packs/mrg-services",
       "type": "Item",
       "system": "dark-heresy-2nd"
     },
     {
       "name": "mrg-tables",
-      "label": "Macharius • Tabellen",
+      "label": "Macharius • Tables",
       "path": "./packs/mrg-tables",
       "type": "RollTable",
       "system": "dark-heresy-2nd"
@@ -180,6 +185,62 @@
       "lang": "de",
       "name": "Deutsch",
       "path": "lang/de.json"
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "Dark Maledictum",
+      "sorting": "m",
+      "color": "#5c1a1a",
+      "packs": [],
+      "folders": [
+        {
+          "name": "Equipment",
+          "sorting": "m",
+          "color": "#7a5230",
+          "packs": [
+            "weapons",
+            "armour",
+            "armour-mods",
+            "ammo",
+            "weapon-mods",
+            "tools",
+            "gear",
+            "consumables",
+            "cybernetics"
+          ]
+        },
+        {
+          "name": "Character",
+          "sorting": "m",
+          "color": "#2f5f7a",
+          "packs": [
+            "aptitudes",
+            "talents",
+            "traits",
+            "psychic-powers",
+            "attack-specials"
+          ]
+        },
+        {
+          "name": "Tables",
+          "sorting": "m",
+          "color": "#5a4a7a",
+          "packs": [
+            "tables"
+          ]
+        },
+        {
+          "name": "Macharius",
+          "sorting": "m",
+          "color": "#7a2f2f",
+          "packs": [
+            "mrg-curios",
+            "mrg-services",
+            "mrg-tables"
+          ]
+        }
+      ]
     }
   ]
 }

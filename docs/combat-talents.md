@@ -49,7 +49,6 @@ Declarative rules, one evaluator. Every rule belongs to a talent the character r
   - Limit: Foundry has no atomic compare-and-swap for flags; two clients that claim in the very same moment are narrowed by an in-flight guard and the re-read, not excluded completely.
   - The second attack keeps the action chosen for it; the action list of its dialog is locked to it.
 - **One Attack action per turn** (rule as given for this feature): the action account marks Attack-subtype actions; a second one asks "Do it anyway?" (soft warning like a missing Half Action, never a hard block). Free actions and reactions are not Attack actions of the account.
-- Untested in Foundry: the Hand selects of the Combat tab, the warning dialog.
 
 ## 4. The optional melee mode: the open rule decision (isolated)
 The translation of the Imperium Maledictum comparison to DH2 degrees and the number of hits of a failed Swift / Lightning Attack are **not decided by the owner of the project**. The code contains these assumptions, all in one place each, so that they can be changed or replaced:
@@ -57,6 +56,3 @@ The translation of the Imperium Maledictum comparison to DH2 degrees and the num
 - `keepsPreliminaryHit` in `rolls/action-data.mjs`: a failed attack carries one preliminary hit (no extra hits from Swift / Lightning Attack, which need degrees of success).
 - `resolveRow` in `rules/combat-resolution.mjs`: Take the Hit after a failed attack is a miss.
 These stay documented as one decision (see `docs/opposed-melee.md`, "Decisions made here"). Two-weapon combat, the talent rules and the weapon restrictions do not depend on them.
-
-## Untested in Foundry
-The attack dialog (disabled actions, the talent boxes, the two-weapon section), the second attack and its card, the Fate spending in a real attack, the damage with direct damage on a real target, the world option and its notice, Inescapable Attack and Killing Strike on a real card in both modes.

@@ -66,7 +66,7 @@ const CSS = `<style>
 .dh-mf .pager{display:flex;gap:8px;justify-content:center;margin-top:6px}
 .dh-mf .rar{font-size:.85em;white-space:nowrap}
 .dh-mf .calc{width:100%;border-collapse:collapse;font-size:.9em}.dh-mf .calc td{border-bottom:1px solid #625F59;padding:2px 4px}.dh-mf .calc td:last-child{text-align:right}
-.dh-mf h3{color:#C4A962;margin:0 0 6px;border:0;font-size:1.1em;line-height:1.2}
+.dh-mf .desc{white-space:pre-line}.dh-mf h3{color:#C4A962;margin:0 0 6px;border:0;font-size:1.1em;line-height:1.2}
 </style>`;
 
 export class ManufactoriumWindow extends ApplicationV2 {

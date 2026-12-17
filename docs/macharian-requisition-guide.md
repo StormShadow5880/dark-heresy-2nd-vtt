@@ -4,14 +4,58 @@ Integration of the import package `DM_MRG_Import_2_0` into Dark Maledictum. **No
 The English original texts (`system.description`, `flags.dark-heresy-2nd.mrg.handbook`) are kept as delivered; DM house rules are kept apart from them
 (`conversion`, `effectDM`, the section "Dark Maledictum · Hausregeln und Importhinweise"). No translated rule text.
 
+## Language and text format
+
+All labels, names and notes are English (pack labels "Macharius • Equipment / Curios / Services / Tables"). The item sheet shows `system.description` as **plain text**, so the HTML of
+the package was converted to text (headings and paragraphs separated by blank lines; the shop shows the line breaks) and the German labels and house-rule notes were translated
+(`scripts/mrg/localize.py`, idempotent). The English book text is unchanged. Service categories are "Voidship Travel", "Hirelings" and "Research".
+
+## Where the goods live (official compendia) and the origin field
+
+The goods of the package are part of the official compendia, one file `mrg.yml` per pack (own `_id`s):
+
+| Item type | Pack |
+|---|---|
+| weapon | Weapons (39) |
+| armour | Armour (10) |
+| tool | Tools (17) |
+| consumable, drug | Drugs and Consumables (26) |
+| cybernetic | Cybernetics (7) |
+| ammunition | Ammo (3) |
+| weaponModification | Weapon Mods (6) |
+| gear (books, servo-skulls, clothing, harnesses, medicae packs) | **Gear** (new pack, 54) |
+| armourModification | **Armour Mods** (new pack `armour-mods`, 5) |
+
+Gear and armour modifications had no pack of their own and are different item types from the tools, so they got new packs. Curios, services and the D100 table keep their own
+packs (`mrg-curios`, `mrg-services`, `mrg-tables`; tabs of the Manufactorum depend on them).
+
+**`system.origin`** (new field of every item, template `itemDescription`): where the item comes from. Written by the pack build from evidence in the item
+(`scripts/item-origin.cjs`), a value in the pack source wins; nothing is guessed:
+
+| Value | Meaning | Items now |
+|---|---|---|
+| `dh2` | Dark Heresy 2nd edition books (source "DH2 - n", "PG n CB/EI/EO/EB", "Core Rulebook p. n"; psychic powers "EWI n" / "EBY n", **inferred** from the abbreviation as Enemies Within / Enemies Beyond - please confirm) | 343 |
+| `mrg` | Macharian Requisition Guide | 167 |
+| `house` | house rule (psychic power "House rule") | 1 |
+| `im` | Imperium Maledictum (reserved; set `origin: im` in the pack source of an item taken from it; none yet) | 0 |
+| `unknown` | no printed source in the data (most armour, tools, traits, aptitudes, specials, weapon mods, ammo, 59 ammo entries are "generated from the weapon data of this system"), psychic powers "RT", "TNP", "ToF", "ITS", a bare "DH n" (could be the first edition) or no source | 370 |
+
+`system.source` (page text, read by the creator) is not changed. Existing world items have an empty `origin` until they are replaced from the compendium.
+`system.origin` is a selector in the header of the item sheet (next to the source), so it can be set by hand.
+
+**Safe for existing data:** the generated `_id`s of all existing compendium items are unchanged (the build counter ignores documents with their own `_id`; snapshot test
+`test/pack-ids.test.mjs`, also checked against the real build). **Changed UUIDs:** the compendium UUID of the MRG goods moved from `Compendium.dark-heresy-2nd.mrg-items.Item.<id>` to
+the new pack (same `<id>`). A world that already stored such a UUID (dropped items keep their own data; Manufactorum availability rolls, releases or history keys that name the old
+UUID) would not find them; there was no migration (not needed in a world that has not used the import). Do **not** run `import/import.mjs` again: it would create `mrg-items` again.
+
 ## What was installed
 
 | Pack | Content | Count |
 |---|---|---|
-| `mrg-items` | equipment (weapons, armour, gear, tools, medicae, augmetics, mods …); 159 package records + the 8 reconciliation entries | 167 |
+| *(official compendia)* | the 167 goods (159 package records + the 8 reconciliation entries) sit in the compendia of their type, see below | 167 |
 | `mrg-curios` | the curios of the D100 table (pages 8–9) | 100 |
 | `mrg-services` | services (travel, messages, hired staff, medicae, research) | 111 |
-| `mrg-tables` | RollTable "Macharius – Kuriositäten" (1d100, results 1–100) | 1 |
+| `mrg-tables` | RollTable "Macharius – Curios" (1d100, results 1–100) | 1 |
 
 Source files: `src/packs/mrg-*/mrg.yml`, `src/data/mrg-start-solar.json`, manifest entries in `src/system.json`. The installer (`import/import.mjs`, checks the
 SHA-256 sums) was run with `--apply`; a second run changes nothing (0 new files, 0 new pack entries) and stops on any difference to the installed files. The folder `import/` itself is not part of the commit.
@@ -21,8 +65,8 @@ Not imported (as ordered): vehicles, origin items, equipment packages, random en
 
 ## Integration
 
-* **Shop (Manufactorum).** `mrg-items` is part of the catalogue like every system pack: location, world profile, eleven availability stages, tags, GM release and
-  `tradable` apply unchanged. 68 records are `tradable: true` (action `stage`, fixed price, stage Common / Scarce / Rare); the other 91 (`hold`) stay locked
+* **Shop (Manufactorum).** The MRG goods are part of the catalogue like every system pack item: location, world profile, eleven availability stages, tags, GM release and
+  `tradable` apply unchanged. 68 records are `tradable: true` (action `stage`, fixed price, stage Common / Scarce / Rare); the other 99 (`hold`, incl. the 8 reconciliation entries) stay locked
   (`access: none`) – **no blanket release**. Price 0 / missing = not buyable (never free). `-none-` = no purchase. Locks are decided again on the executor GM
   (`order-service.mjs`, unchanged logic). The packs `mrg-curios` and `mrg-services` are skipped by the shop catalogue.
 * **Trade tags.** Only the hints of the package that mean the same as an existing tag are mapped (`food, tools, technology, medicine, clothing, protectiveClothing,
@@ -53,7 +97,7 @@ Not imported (as ordered): vehicles, origin items, equipment packages, random en
 ## Reconciliation cases (decided: own entries marked "(MRG)")
 
 The eight candidates exist already in the system compendia, with other prices or stages. Decision of the table: **keep the existing entries untouched** and add the MRG versions as
-**own, locked entries** named `… (MRG)` in `mrg-items` (`hold`, `tradable: false`, flag `existingCandidate` names the existing entry; nothing is bought, nothing existing is
+**own, locked entries** named `… (MRG)` in the compendium of their type (`hold`, `tradable: false`, flag `existingCandidate` names the existing entry; nothing is bought, nothing existing is
 changed). The original report with the texts stays in `docs/mrg-import/abgleich.json`.
 
 | MRG entry | Existing entry | MRG vs existing |

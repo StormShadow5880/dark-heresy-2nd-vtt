@@ -3,8 +3,8 @@ import { DarkHeresyTour } from './dark-heresy-tour.mjs';
 export class DHTourMain extends DarkHeresyTour {
     constructor() {
         super({
-            title: "Get started with DH2",
-            description: "Learn the basic features of the Dark Heresy 2nd edition system",
+            title: "Get started with Dark Maledictum",
+            description: "Learn the basic features of the Dark Maledictum system",
             canBeResumed: false,
             display: true,
             steps: [

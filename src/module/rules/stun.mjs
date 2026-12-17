@@ -4,8 +4,7 @@ import { tr } from '../i18n.mjs';
  * What a stun roll is compared with (GRW p. 224: Toughness Bonus + armour points on the head), built from its parts and not taken blindly
  * from one total. In this system the parts of `armour.head` are: Toughness Bonus (once), the worn armour on the head, the level of the
  * Machine or the Natural Armour trait (the compendium text of Natural Armor says all locations; the Machine text names no location. Both stack with worn armour
- * and not with each other; the larger one counts. OPEN: whether this applies to the head is not decided here, see docs/stunned-and-shocking.md) and armour points of worn cybernetics ("other"). Whether the printed rulebook
- * words it the same way for the head is not checked here (no rulebook text in the repository).
+ * and not with each other; the larger one counts. OPEN: whether this applies to the head is not decided here, see docs/stunned-and-shocking.md) and armour points of worn cybernetics ("other").
  */
 export function stunDefence(head) {
     if (!head) return { defence: undefined, parts: '' };

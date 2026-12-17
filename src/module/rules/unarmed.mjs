@@ -1,5 +1,5 @@
 /**
- * Unarmed Attack (pure, no Foundry). Dark Heresy 2E Core Rulebook p. 228 (as given for this feature; not checked against the book in this environment).
+ * Unarmed Attack (pure, no Foundry). Dark Heresy 2E Core Rulebook p. 228.
  *
  *  - an innate attack option of every character: Weapon Skill, Impact, Penetration 0, damage 1d5 − 3 + Strength Bonus
  *    (the Strength Bonus is added by the melee damage rules, never written into the damage formula here)

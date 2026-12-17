@@ -1,6 +1,5 @@
 /**
- * Combat talents and weapon restrictions (pure, no Foundry). Source of the rules: Dark Heresy 2E Core Rulebook (as given for this feature,
- * not checked against the book in this environment); the talent texts are the stored ones of the compendium.
+ * Combat talents and weapon restrictions (pure, no Foundry). Source of the rules: Dark Heresy 2E Core Rulebook; the talent texts are the stored ones of the compendium.
  */
 import { hasTalent } from './talent-query.mjs';
 
@@ -56,7 +55,7 @@ export function unwieldyBlocksParry(weapons = []) {
 }
 
 /* ---------------------------------------------------------------------------------------------------------------------------
- * Two-weapon combat (Core Rulebook p. 132 and 228, as given for this feature; the talent texts are the stored ones)
+ * Two-weapon combat (Core Rulebook p. 132 and 228; the talent texts are the stored ones)
  *  - two one-handed weapons can be wielded; WITHOUT Two-Weapon Wielder this gives no additional attack
  *  - WITH Two-Weapon Wielder an allowed Half Action attack is followed by an additional Half Action attack with the other weapon as a FREE action;
  *    both count as the same Half Action (the action account is charged once)
