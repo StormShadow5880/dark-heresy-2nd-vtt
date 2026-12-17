@@ -72,7 +72,3 @@ data states; whether the data is right is the open source question above.
 `test/ammo-model.test.mjs`: standard ammunition without modifiers, add/replace/type/specials, no double application, conditions and Psy Rating, manual effects,
 no leftover effects after a change, defaults for old copies, compatibility and magazine size, loading/unloading/partial/empty/incompatible with conservation of
 rounds, reserve, and the data (every compendium entry, numbers and specials agree with the item, weapon names exist, standard ammunition fits exactly its weapon).
-
-## Untested in Foundry
-Reload dialog and the loading of nested items, the sheet line (loaded ammunition, reserve), the ammunition sheet effect list, the hit card notes, that the build writes the
-effects into the compendium items, and old characters with loaded ammunition.

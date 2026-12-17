@@ -12,4 +12,3 @@
 - **Existing stored deviations** (a stored characteristic that differs from the first listed one) are **kept untouched** as a *GM override*: shown with `*` on the sheet, preselected in the dialog and marked "GM override". Only the GM sees the old dropdown (labelled as override) to change or reset it.
 - GM-resolved relationship tests roll elsewhere with the standard value; a chosen alternative is not used there (a notice says so).
 
-Untested in Foundry: dialog, live base display, chat card, GM dropdown.

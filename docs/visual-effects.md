@@ -37,7 +37,7 @@ Every psychic power gets an animation by its type and by what it works on (`powe
 | No damage, self or no target | sigil of the discipline under the psyker + flash |
 | No damage, area (point chosen) | sigil of the discipline at the point, sized to the radius + flash |
 
-The sigil is the JB2A magic circle of the discipline's school: Telepathy enchantment, Divination and Astropath divination, Pyromancy evocation, Telekinesis transmutation, Biomancy necromancy, Chrono conjuration, Sanctic Daemonology and Void Frost abjuration, Malefic Daemonology necromancy (dark), Minor and everything else illusion. Every key is in JB2A Free (checked against its `animations_flat.json`, test fixture `test/fixtures/jb2a-free-keys.json`). Not tested in Foundry: how the animations look. If nothing plays, the browser console says why ("no animation: ...").
+The sigil is the JB2A magic circle of the discipline's school: Telepathy enchantment, Divination and Astropath divination, Pyromancy evocation, Telekinesis transmutation, Biomancy necromancy, Chrono conjuration, Sanctic Daemonology and Void Frost abjuration, Malefic Daemonology necromancy (dark), Minor and everything else illusion. Every key is in JB2A Free (checked against its `animations_flat.json`, test fixture `test/fixtures/jb2a-free-keys.json`). If nothing plays, the browser console says why ("no animation: ...").
 
 ## When something plays
 - **Shot** (muzzle + beam / bolt + sound): a hit with an attack card plays it when the target has answered (Dodge / Parry / Take the hit): shot, wait until it arrives, then impact and floating number on a real hit, nothing after a miss or full evasion. A miss or an attack without a card shows the shot immediately. Needs a target token; no target → no roll → no animation.

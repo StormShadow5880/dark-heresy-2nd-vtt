@@ -64,6 +64,3 @@ The card notes say which of these apply to a row. Records: flags `feint` and `de
 ## Notes
 - The Feint and Defensive Stance records need the combat module (action account) and a started combat (the combatant carries them).
 - The setting is read when a card is made; the locks, the mode and the records belong to the card / combatant, a change of the setting does not touch a running card.
-
-## Untested in Foundry
-The setting, the card (rows, comparison line, locked buttons, the GM lock buttons, the weapon buttons), the free defence in a real combat (reaction state), the Feint and Defensive Stance records on a real combatant, the players' answers by socket and a change of the setting while a card is open. No Foundry was available for this work: only the automated tests ran.

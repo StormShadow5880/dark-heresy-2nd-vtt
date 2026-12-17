@@ -11,4 +11,4 @@ Setting *Movement takes actions* (world, off by default; needs the action accoun
 - A movement that ends in red is refused and the token stays where it was. Otherwise the missing Half Actions are taken from the action account.
 - Distances: Half = Agility Bonus + size − 4, Full = twice that (`base-actor.mjs`).
 
-Not tested in Foundry yet: only the rules are covered by tests (`test/movement-track.test.mjs`).
+The rules are covered by tests (`test/movement-track.test.mjs`).

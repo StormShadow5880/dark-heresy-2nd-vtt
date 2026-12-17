@@ -68,11 +68,10 @@ Quarantine World and Snope's World (Subtlety), Pursuit of Data (Research Station
 - **Project decision:** the player is offered the choice (gain Corruption / gain Insanity minus 1). Examples: 1 → 0, 2 → 1, 4 → 3 (`sororitasInsanity`, tested).
 - Only the +/- button on the sheet asks, because that is a rule-based gain. Direct edits of the field, macros and the update hooks are not rewritten; nothing already gained is converted afterwards. The GM gets a third button "GM correction (no rule)" that books the plain value.
 - Not covered: Corruption gained in the creation wizard (Mutant background does not apply; Sororitas starts with none) and gains by other automations (none exist).
-- Untested in Foundry (dialog).
 
 ## Origin bonuses in the skill roll dialog
 
-Code: `rules/origin-bonuses.mjs`, dialog section in `prompts/simple-prompt.mjs`, tests `test/origin-bonuses.test.mjs`. **Untested in Foundry (dialog, chat card).**
+Code: `rules/origin-bonuses.mjs`, dialog section in `prompts/simple-prompt.mjs`, tests `test/origin-bonuses.test.mjs`.
 
 - No blanket "+20" box. The dialog lists **named** options of the character's own home world, background and role that fit the skill, each with effect and condition. Nothing is ticked by default; the player judges the condition. The manual modifier and the GM modifiers stay as they were. The chat card shows every applied bonus by name.
 - Modifier options (stored wording, group C): Hive World (+20 Navigate (Surface), closed spaces), Frontier World (+20 Tech-Use weapon modifications, +10 repairs), Yanth (+20 Medicae/Survival, Crafting), The Oath Unspoken (+20 Commerce, opposed/Evaluate), Heretek (+20 Tech-Use, unfamiliar device, Forbidden Lore Rank 1+), Rogue Trader Fleet (+20 Interaction with aliens), Penitent (+10 first test after damage; the sheet does not track "first"). Forraliss: +1 degree of success on a successful Charm/Deceive, added after the roll.
@@ -82,7 +81,7 @@ Code: `rules/origin-bonuses.mjs`, dialog section in `prompts/simple-prompt.mjs`,
 
 ## Remaining origin rules (second pass)
 
-Tests: `test/private-tables.test.mjs`, `test/fate-spend.test.mjs`, `test/origin-costs.test.mjs`. **All dialogs, chat cards, the sheet buttons and the socket path are untested in Foundry.**
+Tests: `test/private-tables.test.mjs`, `test/fate-spend.test.mjs`, `test/origin-costs.test.mjs`.
 
 ### Private tables 8-15 (Malignancies) and 8-16 (Mutations)
 - Two **separate** private data sources (`rules/private-tables.mjs`), handed to the rules as `env.privateTables['8-15' | '8-16']`: a list of `{ name, text?, min?, max? }`. Nothing of them is in the repository, no entry is invented. Without the data every rule that needs a table stays open and visible (wizard panel, creation notes, character flag).

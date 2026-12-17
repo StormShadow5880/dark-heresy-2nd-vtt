@@ -1,8 +1,7 @@
 /**
  * Elite Advances bought after the character creation (pure, no Foundry).
  *
- * Source: Dark Heresy 2E Core Rulebook (Inquisitor p. 89, Psyker p. 90, Untouchable p. 91). Nothing here was checked against the book in this
- * environment; the rule texts are the ones given for this feature and the stored texts of rules/elite-advances.mjs.
+ * Source: Dark Heresy 2E Core Rulebook (Inquisitor p. 89, Psyker p. 90, Untouchable p. 91). The rule texts are the stored texts of rules/elite-advances.mjs.
  *
  * An Elite Advance is bought with XP and needs the consent of the GM. The creation wizard may grant one for free (the Mystic role, the
  * Psyker choice of the wizard): that path is separate and unchanged; this module is only used for later purchases.

@@ -26,5 +26,5 @@ Code: `rules/unarmed.mjs` (rules), `Acolyte#unarmedWeapon` (the virtual weapon),
 - Several sources never stack: one profile, one source line.
 - The texts come from the compendium entries (traits, talent); the 1d10 and Primitive (7) of Natural Weapons are the stored text of the trait.
 
-## Open / untested
-Not enforced: no Parry with natural weapons; Righteous Fury after a re-roll. **Untested in Foundry:** the table row, the attack and damage buttons, the virtual weapon in the whole attack flow (a weapon that is not in the inventory), the dialog row, the card button, the socket for players, the Fatigue application on a real target.
+## Open
+Not enforced: no Parry with natural weapons; Righteous Fury after a re-roll.

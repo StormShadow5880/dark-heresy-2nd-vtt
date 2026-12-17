@@ -1,0 +1,23 @@
+# Foundry test checklist
+
+The automated tests cover the rule modules. The parts below have only run against stubbed Foundry objects, so they are listed here once
+instead of in every feature doc. Tick off a line after a check in a real world (GM and player login).
+
+- **Character creator:** persistence after a restart, pack lookups, chat roll messages, window layout.
+- **Unarmed attack:** table row, attack and damage buttons, virtual weapon in the whole attack flow (not in the inventory), dialog row, card button, socket for players, Fatigue on a real target.
+- **Ammunition:** reload dialog and nested items, sheet line (loaded ammunition, reserve), effect list on the ammunition sheet, hit card notes, effects written into the compendium items by the build, old characters with loaded ammunition.
+- **Combat talents:** attack dialog (disabled actions, talent boxes, two-weapon section), second attack and its card, Fate spending, direct damage on a real target, world option and notice, Inescapable Attack and Killing Strike in both modes, Hand selects of the Combat tab, warning dialog.
+- **Tactica Imperialis:** window, dialogs, scene preparation and Combat Tracker row in a real world with GM and player login, real compendium, two GMs at once, dragging the window to the compact width.
+- **Opposed melee (retired mode):** setting, card, free defence in a real combat, Feint and Defensive Stance records, socket answers, change of the setting while a card is open.
+- **Codex sheets:** window sizes and look.
+- **Opposed exchange:** the power test flow after a reload.
+- **Elite advances:** panel, dialogs, whispered request, chat card, Untouchable Fellowship display, two GM clients at once.
+- **Origin special rules:** dialogs, chat cards, sheet buttons, socket path.
+- **Movement:** the movement track in a real combat.
+- **Skill characteristic:** dialog, live base display, chat card, GM dropdown.
+- **Weapon butt:** buttons, dialog list, card, NPC panel.
+- **Action account:** reaction state across a reload, defeated combatant, navigating the tracker backwards.
+- **Visual effects:** how the animations look.
+- **Psychic targeting:** template circle, line of sight on the canvas backend.
+- **Patrons and rest log:** a player client must not see documents with ownership NONE (see the checks in `patrons.md` and `rest-and-clock.md`).
+- **Manufactorum, services, curios, starting Solar:** the list in `macharian-requisition-guide.md`.

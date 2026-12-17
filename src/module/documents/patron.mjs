@@ -1,7 +1,7 @@
 import { DarkHeresyBaseActor } from './base-actor.mjs';
 
 /**
- * Patron actor: a character-like record of a patron (imitating Imperium Maledictum). It carries only the PUBLIC data in `system`
+ * Patron actor: a character-like record of a patron (a house rule of Dark Maledictum). It carries only the PUBLIC data in `system`
  * (see rules/relations-data.mjs); everything confidential is in the GM-only store (relations/store.mjs). No wounds, characteristics or
  * token bars: the patron is not a combatant.
  *

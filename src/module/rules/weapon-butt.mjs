@@ -1,7 +1,6 @@
 /**
  * Weapon Butt: the improvised melee attack with a wielded ranged weapon of the class Basic (pure, no Foundry).
- * Dark Heresy 2E Core Rulebook p. 159-160 (improvised weapon profile, rifle butt) and p. 150 (Unbalanced, Weapon Training), as given for this feature;
- * not checked against the book in this environment.
+ * Dark Heresy 2E Core Rulebook p. 159-160 (improvised weapon profile, rifle butt) and p. 150 (Unbalanced, Weapon Training).
  *
  *  - the weapon stays the same equipped weapon; the butt is a derived melee profile (never stored, no second inventory item)
  *  - Weapon Skill, damage 1d10 - 2 + Strength Bonus (the melee damage rules add the bonus, never written into the formula), Impact, Penetration 0

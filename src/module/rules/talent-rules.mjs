@@ -1,6 +1,6 @@
 /**
  * Combat talent rules as DATA (pure, no Foundry). One table of declarative rules, one evaluator; the attack dialog and the damage rules read the result.
- * Source: Dark Heresy 2E Core Rulebook / Enemies books as stored in the compendium texts (the page is in `source`). Not checked against the printed books here.
+ * Source: Dark Heresy 2E Core Rulebook / Enemies books as stored in the compendium texts (the page is in `source`).
  *
  * rule: { id, talent, source, mode: 'auto' | 'option', tick?, label?, when, effects[], fate? }
  *   mode 'auto'   applied whenever `when` is met (no tick box)

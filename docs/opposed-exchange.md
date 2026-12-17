@@ -14,4 +14,4 @@ One opposed test is one exchange on one chat card (`src/module/rules/opposed-exc
 
 **Timeouts:** the client that started the action asks the GM client to roll for an absent player after 90 s, or to confirm after 30 s (the GM client checks the clock).
 
-**Known limits:** after a reload while a power waits for the test the effect is not applied automatically (the card says so, the GM applies it). The roll of a power test made by the action itself has no Fate re-roll on this card (the action's own Re-roll button stays). Not tested in Foundry yet.
+**Known limits:** after a reload while a power waits for the test the effect is not applied automatically (the card says so, the GM applies it). The roll of a power test made by the action itself has no Fate re-roll on this card (the action's own Re-roll button stays).

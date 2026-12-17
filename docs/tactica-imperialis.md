@@ -57,7 +57,3 @@ Method (house rule, `threat.mjs` / `extract.mjs`): five areas (offence 30, defen
 | Missing data | profiles with TV, role and book page for the official NPCs; they can be imported in the *Threat analysis* tab (template included, incomplete profiles are rejected). |
 | Verified by tests | the procedure (held-out validation without the whole variant family, tolerances, no estimate below the limits) runs on synthetic test data in `test/tactica-threat.test.mjs`; these numbers say nothing about real accuracy. |
 | Known limits | movement and some special abilities are not readable from the actor data yet (reported as not evaluated); trait names are matched by keywords. |
-
-## Not tested live
-
-The window, the dialogs, the scene preparation and the Combat Tracker row were run only against stubbed Foundry objects (tests `tactica-window`, `tactica-scene`) and rendered to screenshots (`docs/tactica-screens/`, icons replaced by characters because Font Awesome is not available outside Foundry). **Not done:** a run in a real Foundry world with GM and player login, a real compendium, two GMs at the same time, drag of the window to the compact width by hand.
