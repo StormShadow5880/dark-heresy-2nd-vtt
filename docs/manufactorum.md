@@ -171,8 +171,8 @@ Dienstleistungen (Tag `services`) sind keine Gegenstände und tauchen im Katalog
 
 ### Offene Entscheidungen
 1. Soll ein Spieler eine Freigabe bei der SL anfragen können?
-4. Soll die Tag-Automatik per Dialog gepflegt werden (jetzt nur Flag am Gegenstand)?
-5. Lagermengen: Modus „einfach / Regeln / eigen“ ist als Logik fertig, aber noch nicht im Kauf.
+2. Soll die Tag-Automatik per Dialog gepflegt werden (jetzt nur Flag am Gegenstand)?
+3. Lagermengen: Modus „einfach / Regeln / eigen“ ist als Logik fertig, aber noch nicht im Kauf.
 
 ### Kurzanleitung für die SL
 1. Einstellungen → Modul „Manufactorum“ an (Standard), Neuladen.
