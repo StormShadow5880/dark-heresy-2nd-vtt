@@ -1,8 +1,8 @@
 <section class="tab dossier-tab" data-tab="talents" data-group="primary">
     <div class="two-col">
         <article class="panel">
-            <h2 class="panel__title">Talents
-                <button type="button" class="icon-btn item-create" data-type="talent" data-tooltip="New talent"><i class="fa-solid fa-plus"></i></button>
+            <h2 class="panel__title">{{localize 'DH2.Sheet.Common.Talents'}}
+                <button type="button" class="icon-btn item-create" data-type="talent" data-tooltip="{{localize 'DH2.Sheet.Talents.NewTalent'}}"><i class="fa-solid fa-plus"></i></button>
             </h2>
             <ul class="rows rows--detail">
                 {{#each dossier.talents as |t|}}
@@ -10,46 +10,46 @@
                         <details>
                             <summary>
                                 <span class="grow">{{t.name}}</span>
-                                <span class="pill" data-tooltip="Talent tier">Tier {{t.tier}}</span>
-                                <button type="button" class="icon-btn item-vocalize" data-item-id="{{t.id}}" data-tooltip="Show in chat"><i class="fa-solid fa-comment"></i></button>
-                                <button type="button" class="icon-btn item-edit" data-item-id="{{t.id}}" data-tooltip="Edit"><i class="fa-solid fa-pen"></i></button>
-                                <button type="button" class="icon-btn item-delete" data-item-id="{{t.id}}" data-tooltip="Delete"><i class="fa-solid fa-trash"></i></button>
+                                <span class="pill" data-tooltip="{{localize 'DH2.Sheet.Talents.TalentTier'}}">{{localize 'DH2.Sheet.Talents.TierValue' tier=t.tier}}</span>
+                                <button type="button" class="icon-btn item-vocalize" data-item-id="{{t.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.ShowInChat'}}"><i class="fa-solid fa-comment"></i></button>
+                                <button type="button" class="icon-btn item-edit" data-item-id="{{t.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Edit'}}"><i class="fa-solid fa-pen"></i></button>
+                                <button type="button" class="icon-btn item-delete" data-item-id="{{t.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Delete'}}"><i class="fa-solid fa-trash"></i></button>
                             </summary>
                             <div class="detail">
-                                {{#if t.prerequisites}}<p><strong>Prerequisites:</strong> {{t.prerequisites}}</p>{{/if}}
-                                {{#if t.aptitudes}}<p><strong>Aptitudes:</strong> {{t.aptitudes}}</p>{{/if}}
+                                {{#if t.prerequisites}}<p><strong>{{localize 'DH2.Sheet.Talents.Prerequisites'}}</strong> {{t.prerequisites}}</p>{{/if}}
+                                {{#if t.aptitudes}}<p><strong>{{localize 'DH2.Sheet.Talents.Aptitudes'}}</strong> {{t.aptitudes}}</p>{{/if}}
                                 <div class="prose">{{{t.benefit}}}</div>
                             </div>
                         </details>
                     </li>
                 {{else}}
-                    <li class="empty">No talents.</li>
+                    <li class="empty">{{localize 'DH2.Sheet.Talents.NoTalents'}}</li>
                 {{/each}}
             </ul>
         </article>
 
         <div class="stack">
             <article class="panel">
-                <h2 class="panel__title">Traits
-                    <button type="button" class="icon-btn item-create" data-type="trait" data-tooltip="New trait"><i class="fa-solid fa-plus"></i></button>
+                <h2 class="panel__title">{{localize 'DH2.Sheet.Talents.Traits'}}
+                    <button type="button" class="icon-btn item-create" data-type="trait" data-tooltip="{{localize 'DH2.Sheet.Talents.NewTrait'}}"><i class="fa-solid fa-plus"></i></button>
                 </h2>
                 <ul class="rows rows--detail">
                     {{#each dossier.traits as |t|}}
                         <li class="{{#unless t.derived}}item-drag{{/unless}} {{#if t.derived}}is-derived{{/if}}" {{#unless t.derived}}data-item-id="{{t.id}}"{{/unless}}>
                             <details>
                                 <summary>
-                                    <span class="grow">{{t.name}}{{#if t.derived}} <small>(effect)</small>{{/if}}</span>
+                                    <span class="grow">{{t.name}}{{#if t.derived}} <small>{{localize 'DH2.Sheet.Talents.Effect'}}</small>{{/if}}</span>
                                     {{#if t.level}}<span class="pill">{{#if t.derived}}+{{/if}}{{t.level}}</span>{{/if}}
                                     {{#unless t.derived}}
-                                    <button type="button" class="icon-btn item-edit" data-item-id="{{t.id}}" data-tooltip="Edit"><i class="fa-solid fa-pen"></i></button>
-                                    <button type="button" class="icon-btn item-delete" data-item-id="{{t.id}}" data-tooltip="Delete"><i class="fa-solid fa-trash"></i></button>
+                                    <button type="button" class="icon-btn item-edit" data-item-id="{{t.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Edit'}}"><i class="fa-solid fa-pen"></i></button>
+                                    <button type="button" class="icon-btn item-delete" data-item-id="{{t.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Delete'}}"><i class="fa-solid fa-trash"></i></button>
                                     {{/unless}}
                                 </summary>
                                 <div class="detail prose">{{{t.description}}}</div>
                             </details>
                         </li>
                     {{else}}
-                        <li class="empty">No traits.</li>
+                        <li class="empty">{{localize 'DH2.Sheet.Talents.NoTraits'}}</li>
                     {{/each}}
                 </ul>
             </article>
@@ -57,37 +57,37 @@
 {{#unless dossier.isNpc}}
             <article class="panel">
                 <h2 class="panel__title">Aptitudes
-                    {{#unless aptitudesLocked}}<button type="button" class="icon-btn item-create" data-type="aptitude" data-tooltip="New aptitude"><i class="fa-solid fa-plus"></i></button>{{else}}<span class="panel__hint" data-tooltip="Aptitudes are fixed after character creation"><i class="fa-solid fa-lock"></i> fixed</span>{{/unless}}
+                    {{#unless aptitudesLocked}}<button type="button" class="icon-btn item-create" data-type="aptitude" data-tooltip="{{localize 'DH2.Sheet.Talents.NewAptitude'}}"><i class="fa-solid fa-plus"></i></button>{{else}}<span class="panel__hint" data-tooltip="{{localize 'DH2.Sheet.Talents.AptitudesAreFixedAfterCharacter'}}"><i class="fa-solid fa-lock"></i> {{localize 'DH2.Sheet.Talents.Fixed'}}</span>{{/unless}}
                 </h2>
                 <div class="chips chips--static">
                     {{#each dossier.aptitudes as |a|}}
                         <span class="chip" data-item-id="{{a.id}}">
                             <span>{{a.name}}</span>
-                            {{#unless @root.aptitudesLocked}}<button type="button" class="chip__x item-delete" data-item-id="{{a.id}}" aria-label="Remove {{a.name}}">×</button>{{/unless}}
+                            {{#unless @root.aptitudesLocked}}<button type="button" class="chip__x item-delete" data-item-id="{{a.id}}" aria-label="{{localize 'DH2.Sheet.Talents.Remove' name=a.name}}">×</button>{{/unless}}
                         </span>
                     {{else}}
-                        <span class="empty">No aptitudes.</span>
+                        <span class="empty">{{localize 'DH2.Sheet.Talents.NoAptitudes'}}</span>
                     {{/each}}
                 </div>
             </article>
 {{/unless}}
 
             <article class="panel">
-                <h2 class="panel__title">Origin Bonuses</h2>
+                <h2 class="panel__title">{{localize 'DH2.Sheet.Common.OriginBonuses'}}</h2>
                 <ul class="rows rows--detail">
                     {{#each dossier.abilities as |ab|}}
                         <li>
                             <details>
                                 <summary>
                                     <span class="grow">{{ab.name}}</span>
-                                    <span class="pill" data-tooltip="{{#if ab.book}}{{ab.book}}{{/if}}">{{ab.source}}{{#if ab.dlc}} · DLC{{/if}}</span>
-                                    <button type="button" class="icon-btn bonus-vocalize" data-bonus-name="{{ab.name}}" data-tooltip="Show in chat"><i class="fa-solid fa-comment"></i></button>
+                                    <span class="pill" data-tooltip="{{#if ab.book}}{{ab.book}}{{/if}}">{{ab.source}}{{#if ab.dlc}} · {{localize 'DH2.Sheet.Talents.Dlc'}}{{/if}}</span>
+                                    <button type="button" class="icon-btn bonus-vocalize" data-bonus-name="{{ab.name}}" data-tooltip="{{localize 'DH2.Sheet.Common.ShowInChat'}}"><i class="fa-solid fa-comment"></i></button>
                                 </summary>
-                                <div class="detail prose">{{#if ab.benefit}}{{ab.benefit}}{{else}}No description.{{/if}}{{#if ab.book}}<p class="source-line"><small>Source: {{ab.book}}{{#if ab.dlc}} (expansion content){{/if}}</small></p>{{/if}}</div>
+                                <div class="detail prose">{{#if ab.benefit}}{{ab.benefit}}{{else}}{{localize 'DH2.Sheet.Talents.NoDescription'}}{{/if}}{{#if ab.book}}<p class="source-line"><small>{{localize 'DH2.Sheet.Talents.Source' book=ab.book}}{{#if ab.dlc}} {{localize 'DH2.Sheet.Talents.Expansion'}}{{/if}}</small></p>{{/if}}</div>
                             </details>
                         </li>
                     {{else}}
-                        <li class="empty">Select home world, background, role and divination in the header.</li>
+                        <li class="empty">{{localize 'DH2.Sheet.Talents.SelectHomeWorldBackgroundRole'}}</li>
                     {{/each}}
                 </ul>
             </article>

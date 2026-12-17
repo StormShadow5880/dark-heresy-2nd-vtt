@@ -20,9 +20,18 @@ function walk(dir) {
 const all = walk(ROOT);
 for (const file of all) hbs.registerPartial('systems/dark-heresy-2nd/templates/' + path.relative(ROOT, file).replaceAll('\\', '/'), fs.readFileSync(file, 'utf8'));
 hbs.registerHelper('helperMissing', () => '');
-for (const name of ['selectOptions', 'arrayToObject', 'checked', 'toLowerCase', 'gt', 'and', 'eq', 'not', 'concat', 'option', 'defaultVal', 'hideIf', 'hideIfNot', 'isExpanded', 'dhlog', 'getBioOptions', 'cleanFieldName', 'capitalize', 'localize']) {
+for (const name of ['selectOptions', 'arrayToObject', 'checked', 'toLowerCase', 'gt', 'and', 'eq', 'not', 'concat', 'option', 'defaultVal', 'hideIf', 'hideIfNot', 'isExpanded', 'dhlog', 'getBioOptions', 'cleanFieldName', 'capitalize']) {
     hbs.registerHelper(name, () => '');
 }
+
+/** Real localize helper on the English texts, so the tests see the sheet texts */
+const EN = JSON.parse(fs.readFileSync(new URL('../src/lang/en.json', import.meta.url), 'utf8'));
+const lookup = (key) => key.split('.').reduce((o, p) => (o && typeof o === 'object' ? o[p] : undefined), EN);
+hbs.registerHelper('localize', (key, opts) => {
+    const text = lookup(key) ?? key;
+    const hash = opts?.hash ?? {};
+    return text.replace(/\{(\w+)\}/g, (m, k) => (k in hash ? String(hash[k]) : m));
+});
 
 hbs.registerHelper('eqs', (a, b) => String(a) === String(b));
 

@@ -35,6 +35,9 @@ export const CHARACTERISTIC_ORDER = [
 
 export { TRAINING_LEVELS };
 
+/** Sheet text: the translation inside Foundry, the English text without Foundry (tests) */
+export const st = (key, en) => (globalThis.game?.i18n?.localize ? tr(`DH2.Sheet.${key}`) : en);
+
 export const TRAINING_PIP_LABELS = { 1: 'Known', 2: '+10', 3: '+20', 4: '+30' };
 
 export const CHARACTERISTIC_ADVANCE_LEVELS = {
@@ -50,6 +53,7 @@ const MAX_CHARACTERISTIC_PIPS = 5;
 const MAX_CHARACTERISTIC_ADVANCE_LEVEL = 5;
 const DEFAULT_FAVORITE_SKILLS = ['awareness', 'dodge', 'inquiry', 'techUse'];
 
+const zoneKey = (key) => key[0].toUpperCase() + key.slice(1);
 const ARMOUR_ZONES = [
     ['head', 'Head'],
     ['body', 'Body'],
@@ -136,7 +140,7 @@ export function buildResources(actor) {
     return [
         {
             id: 'wounds',
-            label: 'Wounds',
+            label: st('Res.Wounds', 'Wounds'),
             valuePath: 'system.wounds.value',
             value: s.wounds.value,
             maxPath: 'system.wounds.max',
@@ -151,7 +155,7 @@ export function buildResources(actor) {
         },
         {
             id: 'fatigue',
-            label: 'Fatigue',
+            label: st('Res.Fatigue', 'Fatigue'),
             valuePath: 'system.fatigue.value',
             value: s.fatigue.value,
             max: s.fatigue.max,
@@ -161,7 +165,7 @@ export function buildResources(actor) {
         },
         {
             id: 'fate',
-            label: 'Fate',
+            label: st('Res.Fate', 'Fate'),
             valuePath: 'system.fate.value',
             value: s.fate.value,
             maxPath: 'system.fate.max',
@@ -173,7 +177,7 @@ export function buildResources(actor) {
         },
         {
             id: 'corruption',
-            label: 'Corruption',
+            label: st('Res.Corruption', 'Corruption'),
             valuePath: 'system.corruption',
             value: s.corruption,
             pct: 0,
@@ -182,7 +186,7 @@ export function buildResources(actor) {
         },
         {
             id: 'insanity',
-            label: 'Insanity',
+            label: st('Res.Insanity', 'Insanity'),
             valuePath: 'system.insanity',
             value: s.insanity,
             pct: 0,
@@ -234,7 +238,7 @@ export function buildSkills(actor) {
             total: skill.current,
             fatigued: fatiguedShort.has(short),
             trained: advance >= 1,
-            pips: [1, 2, 3, 4].map((level) => ({ level, filled: advance >= level, label: TRAINING_PIP_LABELS[level] })),
+            pips: [1, 2, 3, 4].map((level) => ({ level, filled: advance >= level, label: level === 1 ? st('Training.Known', 'Known') : TRAINING_PIP_LABELS[level] })),
             favorite: favorites.includes(id),
             advancePath: `${basePath}.advance`,
             charPath: specKey ? null : `${basePath}.characteristic`,
@@ -370,7 +374,8 @@ function buildInventoryWeapons(actor) {
 }
 
 export function buildArmour(actor) {
-    return ARMOUR_ZONES.map(([key, label]) => {
+    return ARMOUR_ZONES.map(([key, enLabel]) => {
+        const label = st(`Zones.${zoneKey(key)}`, enLabel);
         const zone = actor.armour[key];
         return {
             key,
@@ -389,7 +394,7 @@ export function buildEquippedArmour(actor) {
         .filter((item) => item.type === 'armour' && item.equipped && !item.isNestedItem?.())
         .map((item) => {
             const ap = item.system.armourPoints ?? {};
-            const parts = ARMOUR_ZONES.map(([key, label]) => ({ label, value: toNumber(ap[key]) })).filter((p) => p.value > 0);
+            const parts = ARMOUR_ZONES.map(([key, enLabel]) => ({ label: st(`Zones.${zoneKey(key)}`, enLabel), value: toNumber(ap[key]) })).filter((p) => p.value > 0);
             return {
                 id: item.id,
                 name: item.name,
@@ -406,6 +411,7 @@ import { TRANSFERABLE, quantityOf } from '../../rules/item-transfer.mjs';
 export function buildGear(actor) {
     const groups = GEAR_GROUPS.map((group) => ({
         ...group,
+        label: st(`Groups.${group.id}`, group.label),
         items: actor.items
             .filter((item) => group.types.includes(item.type) && !item.isNestedItem?.())
             .map((item) => ({
@@ -442,7 +448,7 @@ export function buildGear(actor) {
     return {
         solar: solarView(actor),
         groups: groups.filter((g) => g.items.length),
-        allGroups: GEAR_GROUPS.map((g) => ({ id: g.id, label: g.label })),
+        allGroups: GEAR_GROUPS.map((g) => ({ id: g.id, label: st(`Groups.${g.id}`, g.label) })),
         encumbrance: {
             value: Math.round(enc.value * 100) / 100,
             max: enc.max,
@@ -691,20 +697,20 @@ export function buildStatusTiles(actor) {
     const r = Object.fromEntries(buildResources(actor).map((res) => [res.id, res]));
     const withMax = (res, label) => `${label} ${res.value}${res.max ? ' / ' + res.max : ''}`;
     return [
-        { id: 'fatigue', label: 'Fatigue', path: 'system.fatigue.value', value: r.fatigue.value, max: r.fatigue.max, tooltip: `${withMax(r.fatigue, 'Fatigue')}${fatigueStateOf(actor).ignored ? ` · effect as ${fatigueStateOf(actor).value} (the first level has no effect)` : ''}${fatigueOrigin(actor.bio).thresholdToughnessExtra ? ' · limit includes +2 Toughness Bonus (Outcast)' : ''}`, level: fatigueStateOf(actor).level, effective: fatigueStateOf(actor).value, hasEffective: fatigueStateOf(actor).ignored > 0 },
+        { id: 'fatigue', label: st('Res.Fatigue', 'Fatigue'), path: 'system.fatigue.value', value: r.fatigue.value, max: r.fatigue.max, tooltip: `${withMax(r.fatigue, 'Fatigue')}${fatigueStateOf(actor).ignored ? ` · effect as ${fatigueStateOf(actor).value} (the first level has no effect)` : ''}${fatigueOrigin(actor.bio).thresholdToughnessExtra ? ' · limit includes +2 Toughness Bonus (Outcast)' : ''}`, level: fatigueStateOf(actor).level, effective: fatigueStateOf(actor).value, hasEffective: fatigueStateOf(actor).ignored > 0 },
         {
             id: 'fate',
-            label: 'Fate',
+            label: st('Res.Fate', 'Fate'),
             path: 'system.fate.value',
             value: r.fate.value,
             max: r.fate.max,
             maxPath: 'system.fate.max',
             tooltip: withMax(r.fate, 'Fate'),
         },
-        { id: 'corruption', label: 'Corruption', path: 'system.corruption', value: r.corruption.value, max: null, tooltip: `Corruption ${r.corruption.value} · ${r.corruption.note}` },
+        { id: 'corruption', label: st('Res.Corruption', 'Corruption'), path: 'system.corruption', value: r.corruption.value, max: null, tooltip: `Corruption ${r.corruption.value} · ${r.corruption.note}` },
         {
             id: 'insanity',
-            label: 'Insanity',
+            label: st('Res.Insanity', 'Insanity'),
             path: 'system.insanity',
             value: r.insanity.value,
             max: null,

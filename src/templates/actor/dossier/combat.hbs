@@ -2,29 +2,29 @@
     {{#if dossier.account.enabled}}<article class="panel action-account" data-account>{{> systems/dark-heresy-2nd/templates/actor/dossier/action-account.hbs acct=dossier.account}}</article>{{/if}}
     <div data-pending>{{> systems/dark-heresy-2nd/templates/actor/dossier/pending-attack.hbs pending=dossier.pending}}</div>
     <article class="panel panel--ornate panel--weapons">
-        <h2 class="panel__title">Equipped Weapons
-            <button type="button" class="icon-btn item-create" data-type="weapon" data-tooltip="New weapon"><i class="fa-solid fa-plus"></i></button>
+        <h2 class="panel__title">{{localize 'DH2.Sheet.Common.EquippedWeapons'}}
+            <button type="button" class="icon-btn item-create" data-type="weapon" data-tooltip="{{localize 'DH2.Sheet.Combat.NewWeapon'}}"><i class="fa-solid fa-plus"></i></button>
         </h2>
         {{#each dossier.hands.notes as |n|}}<p class="hands__note">{{n}}</p>{{/each}}
         <table class="wtable wtable--full wtable--equipped">
             <thead>
-                <tr><th>Weapon</th><th data-tooltip="Which hand holds the weapon. A two-handed weapon takes both hands. Two-Weapon Attack uses the weapons of both hands.">Hand</th><th>Damage</th><th>Pen</th><th>Range</th><th>RoF</th><th>Clip</th><th>Reload</th><th>Special</th><th></th></tr>
+                <tr><th>{{localize 'DH2.Sheet.Common.Weapon'}}</th><th data-tooltip="{{localize 'DH2.Sheet.Combat.WhichHandHoldsTheWeapon'}}">{{localize 'DH2.Sheet.Combat.Hand'}}</th><th>{{localize 'DH2.Sheet.Common.Damage'}}</th><th data-tooltip="{{localize 'DH2.Sheet.Common.Penetration'}}">{{localize 'DH2.Sheet.Common.Pen'}}</th><th>{{localize 'DH2.Sheet.Common.Range'}}</th><th>{{localize 'DH2.Sheet.Combat.RoF'}}</th><th>{{localize 'DH2.Sheet.Common.Clip'}}</th><th>{{localize 'DH2.Sheet.Combat.Reload'}}</th><th>{{localize 'DH2.Sheet.Common.Special'}}</th><th></th></tr>
             </thead>
             <tbody>
                 {{#each dossier.weapons as |w|}}
                     {{#if w.equipped}}
                         <tr class="{{#unless w.innate}}item-drag{{/unless}} {{#if w.innate}}wtable__innate{{/if}}" {{#unless w.innate}}data-item-id="{{w.id}}" data-item-type="weapon"{{/unless}}>
-                            <td class="wtable__name" data-tooltip="{{#if w.innate}}{{w.profileNote}}{{else}}{{w.class}}{{#if w.type}} · {{w.type}}{{/if}}{{/if}}"><img src="{{w.img}}" alt="" /> <span>{{w.name}}</span>{{#if w.trouble.kind}} <small class="wtable__trouble" data-tooltip="{{w.trouble.note}}"><i class="fa-solid fa-triangle-exclamation"></i> {{w.trouble.text}}</small>{{/if}}{{#if w.innate}} <small class="wtable__mods">· WS {{w.weaponSkill}}</small>{{/if}}{{#if w.ammo}} <small class="wtable__mods" data-tooltip="Loaded ammunition and the reserve of matching magazines in the inventory">· {{w.ammo.loaded}}, reserve {{w.ammo.reserveCount}} ({{w.ammo.reserveRounds}} rounds)</small>{{/if}}{{#if w.mods.length}} <small class="wtable__mods" data-tooltip="Installed modifications">+ {{#each w.mods as |m|}}{{m}}{{#unless @last}}, {{/unless}}{{/each}}</small>{{/if}}</td>
+                            <td class="wtable__name" data-tooltip="{{#if w.innate}}{{w.profileNote}}{{else}}{{w.class}}{{#if w.type}} · {{w.type}}{{/if}}{{/if}}"><img src="{{w.img}}" alt="" /> <span>{{w.name}}</span>{{#if w.trouble.kind}} <small class="wtable__trouble" data-tooltip="{{w.trouble.note}}"><i class="fa-solid fa-triangle-exclamation"></i> {{w.trouble.text}}</small>{{/if}}{{#if w.innate}} <small class="wtable__mods">· {{localize 'DH2.Sheet.Combat.WsValue' value=w.weaponSkill}}</small>{{/if}}{{#if w.ammo}} <small class="wtable__mods" data-tooltip="{{localize 'DH2.Sheet.Combat.LoadedAmmunitionAndTheReserve'}}">· {{localize 'DH2.Sheet.Combat.AmmoLine' loaded=w.ammo.loaded reserve=w.ammo.reserveCount rounds=w.ammo.reserveRounds}}</small>{{/if}}{{#if w.mods.length}} <small class="wtable__mods" data-tooltip="{{localize 'DH2.Sheet.Combat.InstalledModifications'}}">+ {{#each w.mods as |m|}}{{m}}{{#unless @last}}, {{/unless}}{{/each}}</small>{{/if}}</td>
                             <td class="wtable__hand">
-                                {{#if w.innate}}<span class="wtable__handtext" data-tooltip="Natural weapon: always ready">—</span>
+                                {{#if w.innate}}<span class="wtable__handtext" data-tooltip="{{localize 'DH2.Sheet.Combat.NaturalWeaponAlwaysReady'}}">—</span>
                                 {{else}}{{#with (lookup @root.dossier.hands.byId w.id) as |hd|}}
-                                    <select data-hand="{{w.id}}" class="{{#unless hd.value}}is-free{{/unless}}" data-tooltip="Hand: which hand holds {{w.name}}">
+                                    <select data-hand="{{w.id}}" class="{{#unless hd.value}}is-free{{/unless}}" data-tooltip="{{localize 'DH2.Sheet.Combat.HandTip' name=w.name}}">
                                         <option value="" {{#unless hd.value}}selected{{/unless}}>—</option>
                                         {{#if hd.oneHanded}}
-                                            <option value="primary" {{#if (eq hd.value "primary")}}selected{{/if}}>Main</option>
-                                            <option value="off" {{#if (eq hd.value "off")}}selected{{/if}}>Off</option>
+                                            <option value="primary" {{#if (eq hd.value "primary")}}selected{{/if}}>{{localize 'DH2.Sheet.Combat.Main'}}</option>
+                                            <option value="off" {{#if (eq hd.value "off")}}selected{{/if}}>{{localize 'DH2.Sheet.Combat.Off'}}</option>
                                         {{else}}
-                                            <option value="both" {{#if (eq hd.value "both")}}selected{{/if}}>Both</option>
+                                            <option value="both" {{#if (eq hd.value "both")}}selected{{/if}}>{{localize 'DH2.Sheet.Combat.Both'}}</option>
                                         {{/if}}
                                     </select>
                                 {{/with}}{{/if}}
@@ -37,15 +37,15 @@
                             <td>{{#if w.usesAmmo}}{{w.reload}}{{else}}—{{/if}}</td>
                             <td class="wtable__sp">{{#each w.specials as |sp|}}{{sp}}{{#unless @last}}, {{/unless}}{{else}}—{{/each}}</td>
                             <td class="wtable__act">
-                                <button type="button" class="icon-btn icon-btn--act item-roll" data-item-id="{{w.id}}" data-tooltip="Attack"><i class="fa-solid fa-crosshairs"></i></button>
-                                <button type="button" class="icon-btn icon-btn--act item-damage" data-item-id="{{w.id}}" data-tooltip="Damage"><i class="fa-solid fa-burst"></i></button>
-                                {{#if w.canButt}}<button type="button" class="icon-btn icon-btn--act item-roll" data-item-id="butt:{{w.id}}" data-tooltip="Weapon Butt: melee attack with this weapon (Weapon Skill, 1d10−2+SB, Primitive 7, Unbalanced; Weapon Training Low-Tech, else −20). No ammunition."><i class="fa-solid fa-hand-back-fist"></i></button>{{/if}}
+                                <button type="button" class="icon-btn icon-btn--act item-roll" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Attack'}}"><i class="fa-solid fa-crosshairs"></i></button>
+                                <button type="button" class="icon-btn icon-btn--act item-damage" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Damage'}}"><i class="fa-solid fa-burst"></i></button>
+                                {{#if w.canButt}}<button type="button" class="icon-btn icon-btn--act item-roll" data-item-id="butt:{{w.id}}" data-tooltip="{{localize 'DH2.Sheet.Combat.WeaponButtMeleeAttackWith'}}"><i class="fa-solid fa-hand-back-fist"></i></button>{{/if}}
                                 {{#if w.trouble.canClear}}<button type="button" class="icon-btn icon-btn--act" data-action="clearJam" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.WeaponTrouble.Row.ClearTooltip'}}"><i class="fa-solid fa-screwdriver-wrench"></i></button>{{/if}}
                                 {{#if w.trouble.canCool}}<button type="button" class="icon-btn icon-btn--act" data-action="coolWeapon" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.WeaponTrouble.Row.CoolTooltip'}}"><i class="fa-solid fa-snowflake"></i></button>{{/if}}
                                 {{#unless w.innate}}
-                                {{#if w.usesAmmo}}<button type="button" class="icon-btn" data-action="reloadWeapon" data-item-id="{{w.id}}" data-tooltip="Reload"><i class="fa-solid fa-rotate"></i></button>{{/if}}
-                                <button type="button" class="icon-btn on" data-action="toggleEquipped" data-item-id="{{w.id}}" data-tooltip="Unequip" aria-pressed="true"><i class="fa-solid fa-hand-fist"></i></button>
-                                <button type="button" class="icon-btn item-edit" data-item-id="{{w.id}}" data-tooltip="Edit"><i class="fa-solid fa-pen"></i></button>
+                                {{#if w.usesAmmo}}<button type="button" class="icon-btn" data-action="reloadWeapon" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.Sheet.Combat.Reload'}}"><i class="fa-solid fa-rotate"></i></button>{{/if}}
+                                <button type="button" class="icon-btn on" data-action="toggleEquipped" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.Sheet.Combat.Unequip'}}" aria-pressed="true"><i class="fa-solid fa-hand-fist"></i></button>
+                                <button type="button" class="icon-btn item-edit" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Edit'}}"><i class="fa-solid fa-pen"></i></button>
                                 {{/unless}}
                             </td>
                         </tr>
@@ -57,33 +57,33 @@
 
     <div class="combat-layout combat-layout--three">
         <article class="panel panel--defence">
-            <h2 class="panel__title">Defence &amp; Movement</h2>
+            <h2 class="panel__title">{{localize 'DH2.Sheet.Combat.DefenceMovement'}}</h2>
             <div class="defence">
                 <button type="button" class="defence__btn combat-control" data-combat-action="dodge">
-                    <span class="defence__label">Dodge</span><span class="defence__value">{{#if dossier.combat.dodge}}{{dossier.combat.dodge}}{{else}}—{{/if}}</span>
+                    <span class="defence__label">{{localize 'DH2.Sheet.Common.Dodge'}}</span><span class="defence__value">{{#if dossier.combat.dodge}}{{dossier.combat.dodge}}{{else}}—{{/if}}</span>
                 </button>
                 <button type="button" class="defence__btn combat-control" data-combat-action="parry">
-                    <span class="defence__label">Parry</span><span class="defence__value">{{#if dossier.combat.parry}}{{dossier.combat.parry}}{{else}}—{{/if}}</span>
+                    <span class="defence__label">{{localize 'DH2.Sheet.Common.Parry'}}</span><span class="defence__value">{{#if dossier.combat.parry}}{{dossier.combat.parry}}{{else}}—{{/if}}</span>
                 </button>
                 <button type="button" class="defence__btn combat-control" data-combat-action="assign-damage">
-                    <span class="defence__label">Take Hit</span><span class="defence__value"><i class="fa-solid fa-burst"></i></span>
+                    <span class="defence__label">{{localize 'DH2.Sheet.Combat.TakeHit'}}</span><span class="defence__value"><i class="fa-solid fa-burst"></i></span>
                 </button>
             </div>
             <dl class="stats stats--compact">
-                <div><dt>Initiative</dt><dd>{{dossier.combat.initiativeBase}} + {{dossier.combat.initiativeBonus}} <small>({{dossier.combat.initiativeCharacteristic}})</small></dd></div>
-                <div><dt>Wounds</dt><dd>{{dossier.res.wounds.bar.damage}} / {{dossier.res.wounds.max}}{{#if dossier.res.wounds.bar.critical}} <small>+{{dossier.res.wounds.bar.critical}} crit</small>{{/if}}</dd></div>
-                <div><dt>Half / Full</dt><dd>{{dossier.combat.movement.half}} / {{dossier.combat.movement.full}} m</dd></div>
-                <div><dt>Charge / Run</dt><dd>{{dossier.combat.movement.charge}} / {{dossier.combat.movement.run}} m</dd></div>
-                <div><dt>SB / TB</dt><dd>{{dossier.combat.strengthBonus}} / {{dossier.combat.toughnessBonus}}</dd></div>
-                <div><dt>WS / BS</dt><dd>{{dossier.combat.weaponSkill}} / {{dossier.combat.ballisticSkill}}</dd></div>
+                <div><dt>{{localize 'DH2.Sheet.Common.Initiative'}}</dt><dd>{{dossier.combat.initiativeBase}} + {{dossier.combat.initiativeBonus}} <small>({{dossier.combat.initiativeCharacteristic}})</small></dd></div>
+                <div><dt>{{localize 'DH2.Sheet.Common.Wounds'}}</dt><dd>{{dossier.res.wounds.bar.damage}} / {{dossier.res.wounds.max}}{{#if dossier.res.wounds.bar.critical}} <small>+{{dossier.res.wounds.bar.critical}} {{localize 'DH2.Sheet.Combat.CritShort'}}</small>{{/if}}</dd></div>
+                <div><dt>{{localize 'DH2.Sheet.Combat.HalfFull'}}</dt><dd>{{dossier.combat.movement.half}} / {{dossier.combat.movement.full}} m</dd></div>
+                <div><dt>{{localize 'DH2.Sheet.Combat.ChargeRun'}}</dt><dd>{{dossier.combat.movement.charge}} / {{dossier.combat.movement.run}} m</dd></div>
+                <div><dt>{{localize 'DH2.Sheet.Combat.SBTB'}}</dt><dd>{{dossier.combat.strengthBonus}} / {{dossier.combat.toughnessBonus}}</dd></div>
+                <div><dt>{{localize 'DH2.Sheet.Combat.WSBS'}}</dt><dd>{{dossier.combat.weaponSkill}} / {{dossier.combat.ballisticSkill}}</dd></div>
             </dl>
         </article>
 
         <article class="panel panel--armour">
-            <h2 class="panel__title">Armour <span class="panel__hint">Total = armour + toughness bonus + trait</span></h2>
+            <h2 class="panel__title">{{localize 'DH2.Sheet.Combat.Armour'}} <span class="panel__hint">{{localize 'DH2.Sheet.Combat.TotalArmourToughnessBonusTrait'}}</span></h2>
             <div class="armour-strip">
                 {{#each dossier.armour as |z|}}
-                    <div class="azone azone--{{z.key}}" data-tooltip="{{z.label}}: armour {{z.armour}} + toughness bonus {{z.toughnessBonus}}{{#if z.traitBonus}} + trait {{z.traitBonus}}{{/if}}">
+                    <div class="azone azone--{{z.key}}" data-tooltip="{{localize 'DH2.Sheet.Combat.ZoneTip' label=z.label armour=z.armour tb=z.toughnessBonus}}{{#if z.traitBonus}} {{localize 'DH2.Sheet.Combat.ZoneTrait' value=z.traitBonus}}{{/if}}">
                         <small>{{z.label}}</small><b>{{z.total}}</b>
                     </div>
                 {{/each}}
@@ -93,30 +93,30 @@
                     <li class="item-drag" data-item-id="{{a.id}}">
                         <img src="{{a.img}}" alt="" />
                         <span class="grow">{{a.name}} <small>{{a.summary}}</small></span>
-                        <button type="button" class="icon-btn on" data-action="toggleEquipped" data-item-id="{{a.id}}" data-tooltip="Take off" aria-pressed="true"><i class="fa-solid fa-shield-halved"></i></button>
-                        <button type="button" class="icon-btn item-edit" data-item-id="{{a.id}}" data-tooltip="Edit"><i class="fa-solid fa-pen"></i></button>
+                        <button type="button" class="icon-btn on" data-action="toggleEquipped" data-item-id="{{a.id}}" data-tooltip="{{localize 'DH2.Sheet.Combat.TakeOff'}}" aria-pressed="true"><i class="fa-solid fa-shield-halved"></i></button>
+                        <button type="button" class="icon-btn item-edit" data-item-id="{{a.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Edit'}}"><i class="fa-solid fa-pen"></i></button>
                     </li>
                 {{else}}
-                    <li class="empty">No armour worn. Equip armour on the Gear tab.</li>
+                    <li class="empty">{{localize 'DH2.Sheet.Combat.NoArmourWornEquipArmour'}}</li>
                 {{/each}}
             </ul>
         </article>
         <article class="panel panel--healing">
-            <h2 class="panel__title">Opposed Test</h2>
+            <h2 class="panel__title">{{localize 'DH2.Sheet.Combat.OpposedTest'}}</h2>
             <div class="healing-actions">
-                <button type="button" class="dh-btn" data-action="opposedTest" data-tooltip="Skill or characteristic test against the targeted token; both sides roll on one card"><i class="fa-solid fa-scale-balanced"></i><span>Opposed Test (Target)</span></button>
+                <button type="button" class="dh-btn" data-action="opposedTest" data-tooltip="{{localize 'DH2.Sheet.Combat.SkillOrCharacteristicTestAgainst'}}"><i class="fa-solid fa-scale-balanced"></i><span>{{localize 'DH2.Sheet.Combat.OpposedTestTarget'}}</span></button>
             </div>
         </article>
         <article class="panel panel--healing">
-            <h2 class="panel__title">Healing</h2>
+            <h2 class="panel__title">{{localize 'DH2.Sheet.Combat.Healing'}}</h2>
             <div class="healing-actions">
-                <button type="button" class="dh-btn" data-action="firstAid" data-tooltip="Medicae test on the targeted token"><i class="fa-solid fa-kit-medical"></i><span>First Aid (Target)</span></button>
-                <button type="button" class="dh-btn" data-action="firstAidSelf" data-tooltip="Treat yourself"><i class="fa-solid fa-bandage"></i><span>Treat myself</span></button>
-                <button type="button" class="dh-btn" data-action="fateHeal" data-tooltip="Spend 1 Fate Point, heal 1d5 normal damage"><i class="fa-solid fa-star"></i><span>Fate: Heal 1d5</span></button>
+                <button type="button" class="dh-btn" data-action="firstAid" data-tooltip="{{localize 'DH2.Sheet.Combat.MedicaeTestOnTheTargeted'}}"><i class="fa-solid fa-kit-medical"></i><span>{{localize 'DH2.Sheet.Combat.FirstAidTarget'}}</span></button>
+                <button type="button" class="dh-btn" data-action="firstAidSelf" data-tooltip="{{localize 'DH2.Sheet.Combat.TreatYourself'}}"><i class="fa-solid fa-bandage"></i><span>{{localize 'DH2.Sheet.Combat.TreatMyself'}}</span></button>
+                <button type="button" class="dh-btn" data-action="fateHeal" data-tooltip="{{localize 'DH2.Sheet.Combat.Spend1FatePointHeal'}}"><i class="fa-solid fa-star"></i><span>{{localize 'DH2.Sheet.Combat.FateHeal1d5'}}</span></button>
             </div>
             <ul class="healing-timers healing-attempts">
                 {{#each dossier.attempts as |a|}}
-                    <li class="healing-timers__row is-{{a.state}}" data-tooltip="Tended since the last long rest: one attempt per patient"><span>{{a.label}} <small>(until the next long rest)</small></span><b>{{a.text}}</b>
+                    <li class="healing-timers__row is-{{a.state}}" data-tooltip="{{localize 'DH2.Sheet.Combat.TendedSinceTheLastLong'}}"><span>{{a.label}} <small>{{localize 'DH2.Sheet.Combat.UntilTheNextLongRest'}}</small></span><b>{{a.text}}</b>
                         {{#if a.flavour}}<em class="healing-attempts__flavour">{{a.flavour}}</em>{{/if}}</li>
                 {{/each}}
             </ul>
@@ -124,7 +124,7 @@
                 <ul class="healing-timers">
                     {{#each dossier.timers as |t|}}
                         <li class="healing-timers__row is-{{t.state}}"><span>{{t.label}} <small>({{t.hours}} h)</small></span>
-                            <b>{{#if t.ready}}{{#if t.text}}{{t.text}}{{else}}ready{{/if}}{{else}}{{t.text}}{{/if}}</b></li>
+                            <b>{{#if t.ready}}{{#if t.text}}{{t.text}}{{else}}{{localize 'DH2.Sheet.Combat.Ready'}}{{/if}}{{else}}{{t.text}}{{/if}}</b></li>
                     {{/each}}
                 </ul>
             {{/if}}
@@ -132,16 +132,16 @@
     </div>
 
     <article class="panel panel--stowed">
-        <h2 class="panel__title">Other Weapons</h2>
+        <h2 class="panel__title">{{localize 'DH2.Sheet.Combat.OtherWeapons'}}</h2>
         <table class="wtable wtable--full">
             <thead>
-                <tr><th>Weapon</th><th>Damage</th><th>Pen</th><th>Range</th><th>RoF</th><th>Clip</th><th>Reload</th><th>Special</th><th></th></tr>
+                <tr><th>{{localize 'DH2.Sheet.Common.Weapon'}}</th><th>{{localize 'DH2.Sheet.Common.Damage'}}</th><th data-tooltip="{{localize 'DH2.Sheet.Common.Penetration'}}">{{localize 'DH2.Sheet.Common.Pen'}}</th><th>{{localize 'DH2.Sheet.Common.Range'}}</th><th>{{localize 'DH2.Sheet.Combat.RoF'}}</th><th>{{localize 'DH2.Sheet.Common.Clip'}}</th><th>{{localize 'DH2.Sheet.Combat.Reload'}}</th><th>{{localize 'DH2.Sheet.Common.Special'}}</th><th></th></tr>
             </thead>
             <tbody>
                 {{#each dossier.weapons as |w|}}
                     {{#unless w.equipped}}
                         <tr class="item-drag is-unequipped" data-item-id="{{w.id}}" data-item-type="weapon">
-                            <td class="wtable__name" data-tooltip="{{w.class}}{{#if w.type}} · {{w.type}}{{/if}}"><img src="{{w.img}}" alt="" /> <span>{{w.name}}</span>{{#if w.ammo}} <small class="wtable__mods" data-tooltip="Loaded ammunition and the reserve of matching magazines in the inventory">· {{w.ammo.loaded}}, reserve {{w.ammo.reserveCount}} ({{w.ammo.reserveRounds}} rounds)</small>{{/if}}{{#if w.mods.length}} <small class="wtable__mods" data-tooltip="Installed modifications">+ {{#each w.mods as |m|}}{{m}}{{#unless @last}}, {{/unless}}{{/each}}</small>{{/if}}</td>
+                            <td class="wtable__name" data-tooltip="{{w.class}}{{#if w.type}} · {{w.type}}{{/if}}"><img src="{{w.img}}" alt="" /> <span>{{w.name}}</span>{{#if w.ammo}} <small class="wtable__mods" data-tooltip="{{localize 'DH2.Sheet.Combat.LoadedAmmunitionAndTheReserve'}}">· {{localize 'DH2.Sheet.Combat.AmmoLine' loaded=w.ammo.loaded reserve=w.ammo.reserveCount rounds=w.ammo.reserveRounds}}</small>{{/if}}{{#if w.mods.length}} <small class="wtable__mods" data-tooltip="{{localize 'DH2.Sheet.Combat.InstalledModifications'}}">+ {{#each w.mods as |m|}}{{m}}{{#unless @last}}, {{/unless}}{{/each}}</small>{{/if}}</td>
                             <td>{{w.damage}} <small>{{w.damageType}}</small></td>
                             <td>{{w.penetration}}</td>
                             <td>{{w.range}}</td>
@@ -150,14 +150,14 @@
                             <td>{{#if w.usesAmmo}}{{w.reload}}{{else}}—{{/if}}</td>
                             <td class="wtable__sp">{{#each w.specials as |sp|}}{{sp}}{{#unless @last}}, {{/unless}}{{else}}—{{/each}}</td>
                             <td class="wtable__act">
-                                <button type="button" class="icon-btn" data-action="toggleEquipped" data-item-id="{{w.id}}" data-tooltip="Equip"><i class="fa-solid fa-hand-fist"></i></button>
-                                <button type="button" class="icon-btn item-edit" data-item-id="{{w.id}}" data-tooltip="Edit"><i class="fa-solid fa-pen"></i></button>
-                                <button type="button" class="icon-btn item-delete" data-item-id="{{w.id}}" data-tooltip="Delete"><i class="fa-solid fa-trash"></i></button>
+                                <button type="button" class="icon-btn" data-action="toggleEquipped" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.Sheet.Combat.Equip'}}"><i class="fa-solid fa-hand-fist"></i></button>
+                                <button type="button" class="icon-btn item-edit" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Edit'}}"><i class="fa-solid fa-pen"></i></button>
+                                <button type="button" class="icon-btn item-delete" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Delete'}}"><i class="fa-solid fa-trash"></i></button>
                             </td>
                         </tr>
                     {{/unless}}
                 {{/each}}
-                {{#unless dossier.hasStowedWeapon}}<tr><td colspan="9" class="empty">No other weapons.</td></tr>{{/unless}}
+                {{#unless dossier.hasStowedWeapon}}<tr><td colspan="9" class="empty">{{localize 'DH2.Sheet.Combat.NoOtherWeapons'}}</td></tr>{{/unless}}
             </tbody>
         </table>
     </article>
@@ -182,8 +182,8 @@
         </ul>
     </article>
     <article class="panel panel--conditions">
-            <h2 class="panel__title">Conditions &amp; Effects
-                <button type="button" class="icon-btn effect-create" data-tooltip="New effect"><i class="fa-solid fa-plus"></i></button>
+            <h2 class="panel__title">{{localize 'DH2.Sheet.Combat.ConditionsEffects'}}
+                <button type="button" class="icon-btn effect-create" data-tooltip="{{localize 'DH2.Sheet.Common.NewEffect'}}"><i class="fa-solid fa-plus"></i></button>
             </h2>
             <ul class="rows">
                 {{#each effects as |effect|}}
@@ -191,33 +191,33 @@
                         <img src="{{effect.img}}" alt="" />
                         <span class="grow">{{effect.name}}</span>
                         {{#if effect.disabled}}
-                            <button type="button" class="icon-btn effect-enable" data-effect-id="{{effect.id}}" data-tooltip="Enable"><i class="fa-solid fa-toggle-off"></i></button>
+                            <button type="button" class="icon-btn effect-enable" data-effect-id="{{effect.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Enable'}}"><i class="fa-solid fa-toggle-off"></i></button>
                         {{else}}
-                            <button type="button" class="icon-btn effect-disable on" data-effect-id="{{effect.id}}" data-tooltip="Disable"><i class="fa-solid fa-toggle-on"></i></button>
+                            <button type="button" class="icon-btn effect-disable on" data-effect-id="{{effect.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Disable'}}"><i class="fa-solid fa-toggle-on"></i></button>
                         {{/if}}
-                        <button type="button" class="icon-btn effect-edit" data-effect-id="{{effect.id}}" data-tooltip="Edit"><i class="fa-solid fa-pen"></i></button>
-                        <button type="button" class="icon-btn effect-delete" data-effect-id="{{effect.id}}" data-tooltip="Delete"><i class="fa-solid fa-trash"></i></button>
+                        <button type="button" class="icon-btn effect-edit" data-effect-id="{{effect.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Edit'}}"><i class="fa-solid fa-pen"></i></button>
+                        <button type="button" class="icon-btn effect-delete" data-effect-id="{{effect.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Delete'}}"><i class="fa-solid fa-trash"></i></button>
                     </li>
                 {{else}}
-                    <li class="empty">No active effects.</li>
+                    <li class="empty">{{localize 'DH2.Sheet.Combat.NoActiveEffects'}}</li>
                 {{/each}}
             </ul>
         </article>
 
         <article class="panel panel--critical">
-            <h2 class="panel__title">Critical Injuries
-                <button type="button" class="icon-btn item-create" data-type="criticalInjury" data-tooltip="New critical injury"><i class="fa-solid fa-plus"></i></button>
+            <h2 class="panel__title">{{localize 'DH2.Sheet.Combat.CriticalInjuries'}}
+                <button type="button" class="icon-btn item-create" data-type="criticalInjury" data-tooltip="{{localize 'DH2.Sheet.Combat.NewCriticalInjury'}}"><i class="fa-solid fa-plus"></i></button>
             </h2>
             <ul class="rows">
                 {{#each dossier.criticalInjuries as |injury|}}
                     <li class="item-drag" data-item-id="{{injury.id}}">
                         <img src="{{injury.img}}" alt="" />
                         <span class="grow">{{injury.name}} <small>{{injury.part}} · {{injury.type}}</small></span>
-                        <button type="button" class="icon-btn item-edit" data-item-id="{{injury.id}}" data-tooltip="Edit"><i class="fa-solid fa-pen"></i></button>
-                        <button type="button" class="icon-btn item-delete" data-item-id="{{injury.id}}" data-tooltip="Delete"><i class="fa-solid fa-trash"></i></button>
+                        <button type="button" class="icon-btn item-edit" data-item-id="{{injury.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Edit'}}"><i class="fa-solid fa-pen"></i></button>
+                        <button type="button" class="icon-btn item-delete" data-item-id="{{injury.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Delete'}}"><i class="fa-solid fa-trash"></i></button>
                     </li>
                 {{else}}
-                    <li class="empty">No critical injuries.</li>
+                    <li class="empty">{{localize 'DH2.Sheet.Combat.NoCriticalInjuries'}}</li>
                 {{/each}}
             </ul>
         </article>

@@ -21,3 +21,4 @@ instead of in every feature doc. Tick off a line after a check in a real world (
 - **Psychic targeting:** template circle, line of sight on the canvas backend.
 - **Patrons and rest log:** a player client must not see documents with ownership NONE (see the checks in `patrons.md` and `rest-and-clock.md`).
 - **Manufactorum, services, curios, starting Solar:** the list in `macharian-requisition-guide.md`.
+- **Character sheet in German:** switch the Foundry language to German and open every tab (overview, skills, combat, gear, talents, psychic, advancement, biography): no raw key `DH2.Sheet.…` may appear, texts with placeholders (fatigue, ammunition, armour zone tooltips) read correctly. Texts that come from the rules code (fatigue state, condition and effect texts, advancement details) are still English.

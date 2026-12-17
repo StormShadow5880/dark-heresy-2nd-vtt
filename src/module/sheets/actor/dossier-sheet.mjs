@@ -44,6 +44,7 @@ import {
     getFavoriteSkills,
     CHARACTERISTIC_ADVANCE_LEVELS,
     TRAINING_LEVELS,
+    st,
 } from './dossier-context.mjs';
 import { removeLogEntry } from '../../rules/experience.mjs';
 import { MAX_CRITICAL, adjustDamage, applyTypedDamage } from '../../rules/wounds.mjs';
@@ -247,14 +248,14 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         context.dossier.conditions = buildConditions(actor, { worldTime: game.time?.worldTime, round: game.combat?.started ? game.combat.round : null, isGM: game.user.isGM });
         context.dossier.ov = buildOverview(actor, context.dossier, context.effects ?? []);
         const tabs = [
-            { id: 'overview', label: 'Overview', icon: 'fa-solid fa-id-card' },
-            { id: 'skills', label: 'Skills', icon: 'fa-solid fa-list-check' },
-            { id: 'combat', label: 'Combat', icon: 'fa-solid fa-crosshairs' },
-            { id: 'gear', label: 'Gear', icon: 'fa-solid fa-toolbox' },
-            { id: 'talents', label: 'Talents', icon: 'fa-solid fa-star' },
-            { id: 'psychic', label: 'Psychic', icon: 'fa-solid fa-eye', dim: !context.dossier.psychic.isPsyker },
-            { id: 'development', label: 'Advancement', icon: 'fa-solid fa-arrow-up-right-dots' },
-            { id: 'bio', label: 'Biography', icon: 'fa-solid fa-book' },
+            { id: 'overview', label: st('Tabs.overview', 'Overview'), icon: 'fa-solid fa-id-card' },
+            { id: 'skills', label: st('Tabs.skills', 'Skills'), icon: 'fa-solid fa-list-check' },
+            { id: 'combat', label: st('Tabs.combat', 'Combat'), icon: 'fa-solid fa-crosshairs' },
+            { id: 'gear', label: st('Tabs.gear', 'Gear'), icon: 'fa-solid fa-toolbox' },
+            { id: 'talents', label: st('Tabs.talents', 'Talents'), icon: 'fa-solid fa-star' },
+            { id: 'psychic', label: st('Tabs.psychic', 'Psychic'), icon: 'fa-solid fa-eye', dim: !context.dossier.psychic.isPsyker },
+            { id: 'development', label: st('Tabs.development', 'Advancement'), icon: 'fa-solid fa-arrow-up-right-dots' },
+            { id: 'bio', label: st('Tabs.bio', 'Biography'), icon: 'fa-solid fa-book' },
         ];
         context.dossier.tabs = npc ? tabs.filter((t) => !['development', 'bio'].includes(t.id)) : tabs;
         return context;
