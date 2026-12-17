@@ -8,7 +8,8 @@ const raw = (name, type, system = {}) => ({ uuid: `Compendium.dark-heresy-2nd.x.
 test('tradable types', () => {
     assert.ok(isTradable('weapon') && isTradable('forceField'));
     assert.ok(!isTradable('talent') && !isTradable('trait') && !isTradable('psychicPower'));
-    assert.equal(TRADABLE_TYPES.length, 10);
+    assert.ok(isTradable('armourModification'));
+    assert.equal(TRADABLE_TYPES.length, 11);
 });
 
 test('classification: item tags win; only known tags; automatic by type and name', () => {
