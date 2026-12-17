@@ -1,0 +1,721 @@
+[
+  {
+    "_id": "eed631aab2f747e4",
+    "name": "Grav Chute",
+    "type": "gear",
+    "system": {
+      "description": "<h3>Macharian Requisition Guide · EN</h3><p>Tabelleneintrag / Quelle · S. 18</p><p><strong>IM</strong> · Solar 500 · Verfügbarkeit Rare</p><h4>Originaleintrag · S. 21</h4><p>Grav Chute</p><p>Cognomens: Dead Man’s Belt, Lift Harness, Personal Descent Unit</p><p>Grav Chutes grant their wearer the capability to make controlled, high-altitude descents and, as some operators have learned, to jump greater distances than they would otherwise be able to. Some units combine directional thrusters or backup grapnel launchers to assist the operator in navigating or landing in difficult terrain. Operating a Grav Chute takes some practice and training, as novice operators frequently suffer fatal, sometimes spectacular, accidents.</p><p>Leonova’s unusual geology has resulted in a world scarred by continent-spanning canyons leading to a vast crystalline cave network, the depths of which have never been entirely explored. The planet’s crystal prospectors soon learned that a Grav Chute let them explore far more safely. Infractionists from Leonova’s many hives soon found a use for stolen Grav Chutes, which they called a Dead Man’s Belt. The devices allowed them to quickly traverse the exterior and larger interior spaces of a hive, leading to a spate of notable thefts and kidnappings. Leonova’s Vigilites were forced to follow suit, leading to numerous lethal pursuits.</p><p>Grav Chutes allow the wearer to complete high-altitude descents. On the ground, the wearer can jump up to five times their normal distance (Imperium Maledictum, page 203) but require a Piloting Test instead of Athletics. A Grapnel Launcher may be purchased at an additional cost (both Imperium Maledictum, page 148) — if used in combination, a user may make a Challenging (+0) Piloting Test to increase their Speed to Fast for one turn, ignoring any Difficult Terrain.</p><hr><h3>Dark Maledictum · Hausregeln und Importhinweise</h3><p>Namensgleichheit prüfen</p><p>SL-Prüfung vor Verwendung. Handel gesperrt.</p>",
+      "source": "Macharian Requisition Guide, S. 18, 21",
+      "quantity": 1,
+      "price": 500,
+      "availability": "Rare",
+      "craftsmanship": "Common"
+    },
+    "flags": {
+      "dark-heresy-2nd": {
+        "market": {
+          "tradable": false
+        },
+        "mrg": {
+          "externalId": "MRG-018-11",
+          "name": "Grav Chute",
+          "variant": "",
+          "category": "Kleidung",
+          "typeHint": "clothing",
+          "priceSolar": 500,
+          "priceText": "500",
+          "priceRule": "",
+          "magazineSolar": null,
+          "availabilityIM": "Rare",
+          "availabilityDM": "Rare",
+          "dmIndex": 6,
+          "requiresGMApproval": false,
+          "encIM": "",
+          "qualityIM": "",
+          "groupIM": null,
+          "specialisationIM": "",
+          "damageIM": "",
+          "rangeIM": "",
+          "magIM": "",
+          "locationsIM": "",
+          "armourIM": "",
+          "traitsIM": "",
+          "usedWithIM": "",
+          "tagHint": "clothing",
+          "sourcePage": 18,
+          "existingCandidate": "Grav Chute",
+          "existingUuid": "Compendium.dark-heresy-2nd.tools.Item.kKeqn2UAILqpsOx8",
+          "status": "Abgleich",
+          "notes": "Namensgleichheit prüfen",
+          "source": "Macharian Requisition Guide",
+          "priceType": "fixed",
+          "nameImport": "Grav Chute",
+          "availabilityKey": "rare",
+          "action": "hold",
+          "handbook": {
+            "language": "en",
+            "pages": [
+              18,
+              21
+            ],
+            "sections": [
+              {
+                "label": "Originaleintrag",
+                "pages": [
+                  21
+                ],
+                "text": "Grav Chute\n\nCognomens: Dead Man’s Belt, Lift Harness, Personal Descent Unit\n\nGrav Chutes grant their wearer the capability to make controlled, high-altitude descents and, as some operators have learned, to jump greater distances than they would otherwise be able to. Some units combine directional thrusters or backup grapnel launchers to assist the operator in navigating or landing in difficult terrain. Operating a Grav Chute takes some practice and training, as novice operators frequently suffer fatal, sometimes spectacular, accidents.\n\nLeonova’s unusual geology has resulted in a world scarred by continent-spanning canyons leading to a vast crystalline cave network, the depths of which have never been entirely explored. The planet’s crystal prospectors soon learned that a Grav Chute let them explore far more safely. Infractionists from Leonova’s many hives soon found a use for stolen Grav Chutes, which they called a Dead Man’s Belt. The devices allowed them to quickly traverse the exterior and larger interior spaces of a hive, leading to a spate of notable thefts and kidnappings. Leonova’s Vigilites were forced to follow suit, leading to numerous lethal pursuits.\n\nGrav Chutes allow the wearer to complete high-altitude descents. On the ground, the wearer can jump up to five times their normal distance (Imperium Maledictum, page 203) but require a Piloting Test instead of Athletics. A Grapnel Launcher may be purchased at an additional cost (both Imperium Maledictum, page 148) — if used in combination, a user may make a Challenging (+0) Piloting Test to increase their Speed to Fast for one turn, ignoring any Difficult Terrain."
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "_id": "a6afcb3511c741a4",
+    "name": "Ration Pack",
+    "type": "consumable",
+    "system": {
+      "description": "<h3>Macharian Requisition Guide · EN</h3><p>Tabelleneintrag / Quelle · S. 27</p><p><strong>IM</strong> · Solar 10 · Verfügbarkeit Common · Qualität Standard</p><h4>Originaleintrag · S. 27</h4><p>Ration Pack</p><p>(Standard Quality)</p><p>Ration packs contain concentrated or dehydrated foodstuffs and water for a meal. They are found everywhere and in endless forms, from standard unpalatable Militarum-issued packs to flavourful, expensive ones that elite Silent Traders consume in their search for pre-Crusade civilisations to plunder.</p><h4>Kontext und Gruppenregeln · S. 27</h4><p>MACHARIAN</p><p>FOOD &amp; DRINK</p><p>The God-Emperor provides nourishment for every accounted citizen in the Imperium, and it is the duty of the Adeptus Administratum to ensure that this promise is fulfilled. Furthermore, it is the duty of the Departmento Munitorum to ensure every Astra Militarum trooper is well fed, almost as important as ensuring their autoguns are fully loaded.</p><p>SUSTENANCE</p><p>RULES</p><p>A character who dines on only Poor Quality meals for an entire week must make a Challenging (+0) Fortitude (Endurance) Test or gain the Fatigued Condition until they can consume a higher quality meal. If a character is deprived of sustenance for at least a day, consult the rules for Thirst and Starvation in Imperium Maledictum, page 219.</p><p>Regarding Encumbrance, every 10 units of food (Ration Packs or otherwise) rounded down equates to 1 Encumbrance unless otherwise stated.</p><hr><h3>Dark Maledictum · Hausregeln und Importhinweise</h3><p>Namensgleichheit prüfen · 1 Last je 10 Einheiten</p><p>SL-Prüfung vor Verwendung. Handel gesperrt.</p>",
+      "source": "Macharian Requisition Guide, S. 27",
+      "quantity": 1,
+      "price": 10,
+      "availability": "Common",
+      "craftsmanship": "Common"
+    },
+    "flags": {
+      "dark-heresy-2nd": {
+        "market": {
+          "tradable": false
+        },
+        "mrg": {
+          "externalId": "MRG-027-04",
+          "name": "Ration Pack",
+          "variant": "",
+          "category": "Proviant",
+          "typeHint": "provisions",
+          "priceSolar": 10,
+          "priceText": "10",
+          "priceRule": "",
+          "magazineSolar": null,
+          "availabilityIM": "Common",
+          "availabilityDM": "Common",
+          "dmIndex": 3,
+          "requiresGMApproval": false,
+          "encIM": "",
+          "qualityIM": "Standard",
+          "groupIM": null,
+          "specialisationIM": "",
+          "damageIM": "",
+          "rangeIM": "",
+          "magIM": "",
+          "locationsIM": "",
+          "armourIM": "",
+          "traitsIM": "",
+          "usedWithIM": "",
+          "tagHint": "food",
+          "sourcePage": 27,
+          "existingCandidate": "Ration Pack",
+          "existingUuid": "Compendium.dark-heresy-2nd.consumables.Item.mx3XyTgKO1YsD2qI",
+          "status": "Abgleich",
+          "notes": "Namensgleichheit prüfen · 1 Last je 10 Einheiten",
+          "source": "Macharian Requisition Guide",
+          "priceType": "fixed",
+          "nameImport": "Ration Pack",
+          "availabilityKey": "common",
+          "action": "hold",
+          "profilePage": 27,
+          "handbook": {
+            "language": "en",
+            "pages": [
+              27
+            ],
+            "sections": [
+              {
+                "label": "Originaleintrag",
+                "pages": [
+                  27
+                ],
+                "text": "Ration Pack\n\n(Standard Quality)\n\nRation packs contain concentrated or dehydrated foodstuffs and water for a meal. They are found everywhere and in endless forms, from standard unpalatable Militarum-issued packs to flavourful, expensive ones that elite Silent Traders consume in their search for pre-Crusade civilisations to plunder."
+              },
+              {
+                "label": "Kontext und Gruppenregeln",
+                "pages": [
+                  27
+                ],
+                "text": "MACHARIAN\n\nFOOD & DRINK\n\nThe God-Emperor provides nourishment for every accounted citizen in the Imperium, and it is the duty of the Adeptus Administratum to ensure that this promise is fulfilled. Furthermore, it is the duty of the Departmento Munitorum to ensure every Astra Militarum trooper is well fed, almost as important as ensuring their autoguns are fully loaded.\n\nSUSTENANCE\n\nRULES\n\nA character who dines on only Poor Quality meals for an entire week must make a Challenging (+0) Fortitude (Endurance) Test or gain the Fatigued Condition until they can consume a higher quality meal. If a character is deprived of sustenance for at least a day, consult the rules for Thirst and Starvation in Imperium Maledictum, page 219.\n\nRegarding Encumbrance, every 10 units of food (Ration Packs or otherwise) rounded down equates to 1 Encumbrance unless otherwise stated."
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "_id": "35330fa0e84471f0",
+    "name": "De-tox",
+    "type": "drug",
+    "system": {
+      "description": "<h3>Macharian Requisition Guide · EN</h3><p>Tabelleneintrag / Quelle · S. 36</p><p><strong>IM</strong> · Solar 30 · Verfügbarkeit Common · Last 0</p><h4>Originaleintrag · S. 36</h4><p>DE-TOX</p><p>A potent drug used to purge the body of other drugs, toxins, and poisons. De-tox needs to be administered quickly against hazardous toxins or poisons. As a potent purgative, De-tox additionally comes with a swathe of unpleasant side effects, such as vomiting, bleeding from the nose, and even expedited voiding of the bowels.</p><p>When administered to a character, they immediately recover from the Poisoned Condition and any other recently positive or negative effects from other drugs. Challenging (+0) Toughness Test or become Stunned for the next 1d10 minutes.</p><h4>Kontext und Gruppenregeln · S. 36</h4><p>Medicae Drugs</p><p>Various forms of medicae drugs are available across the Imperium, from medicae facilities, hospitaller institutions, and unfortunately, from black market Infractionist dealers. Most are designed for quick action; liquid solutions are typically used with an Injector, while some are applicable as a gas or mist that can be administered through an Inhaler (Imperium Maledictum, page 151). An Injector or Inhaler can be loaded with a Medicae Drug listed below. Using an injector or inhaler requires an Easy (+40) Medicae (Human) Test to administer, and if successful, the effects of whichever drug was loaded are applied to the character. Prices listed are for a single dose.</p><hr><h3>Dark Maledictum · Hausregeln und Importhinweise</h3><p>Namensgleichheit prüfen</p><p>SL-Prüfung vor Verwendung. Handel gesperrt.</p>",
+      "source": "Macharian Requisition Guide, S. 36",
+      "quantity": 1,
+      "price": 30,
+      "availability": "Common",
+      "craftsmanship": "Common"
+    },
+    "flags": {
+      "dark-heresy-2nd": {
+        "market": {
+          "tradable": false
+        },
+        "mrg": {
+          "externalId": "MRG-036-04",
+          "name": "De-tox",
+          "variant": "",
+          "category": "Medikamente",
+          "typeHint": "drug",
+          "priceSolar": 30,
+          "priceText": "30",
+          "priceRule": "",
+          "magazineSolar": null,
+          "availabilityIM": "Common",
+          "availabilityDM": "Common",
+          "dmIndex": 3,
+          "requiresGMApproval": false,
+          "encIM": 0,
+          "qualityIM": "",
+          "groupIM": null,
+          "specialisationIM": "",
+          "damageIM": "",
+          "rangeIM": "",
+          "magIM": "",
+          "locationsIM": "",
+          "armourIM": "",
+          "traitsIM": "",
+          "usedWithIM": "",
+          "tagHint": "medicine",
+          "sourcePage": 36,
+          "existingCandidate": "De-Tox",
+          "existingUuid": "Compendium.dark-heresy-2nd.consumables.Item.8ipa4ZbCrEY8GTOY",
+          "status": "Abgleich",
+          "notes": "Namensgleichheit prüfen",
+          "source": "Macharian Requisition Guide",
+          "priceType": "fixed",
+          "nameImport": "De-tox",
+          "availabilityKey": "common",
+          "action": "hold",
+          "handbook": {
+            "language": "en",
+            "pages": [
+              36
+            ],
+            "sections": [
+              {
+                "label": "Originaleintrag",
+                "pages": [
+                  36
+                ],
+                "text": "DE-TOX\n\nA potent drug used to purge the body of other drugs, toxins, and poisons. De-tox needs to be administered quickly against hazardous toxins or poisons. As a potent purgative, De-tox additionally comes with a swathe of unpleasant side effects, such as vomiting, bleeding from the nose, and even expedited voiding of the bowels.\n\nWhen administered to a character, they immediately recover from the Poisoned Condition and any other recently positive or negative effects from other drugs. Challenging (+0) Toughness Test or become Stunned for the next 1d10 minutes."
+              },
+              {
+                "label": "Kontext und Gruppenregeln",
+                "pages": [
+                  36
+                ],
+                "text": "Medicae Drugs\n\nVarious forms of medicae drugs are available across the Imperium, from medicae facilities, hospitaller institutions, and unfortunately, from black market Infractionist dealers. Most are designed for quick action; liquid solutions are typically used with an Injector, while some are applicable as a gas or mist that can be administered through an Inhaler (Imperium Maledictum, page 151). An Injector or Inhaler can be loaded with a Medicae Drug listed below. Using an injector or inhaler requires an Easy (+40) Medicae (Human) Test to administer, and if successful, the effects of whichever drug was loaded are applied to the character. Prices listed are for a single dose."
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "_id": "9cc4190779d85ddf",
+    "name": "Stimm",
+    "type": "drug",
+    "system": {
+      "description": "<h3>Macharian Requisition Guide · EN</h3><p>Tabelleneintrag / Quelle · S. 36</p><p><strong>IM</strong> · Solar 40 · Verfügbarkeit Common · Last 0</p><h4>Originaleintrag · S. 37</h4><p>STIMM</p><p>Combined with battlefield first aid, Stimm is a potent drug that masks pain. It is typically applied in the middle of firefights, as it can last several minutes before beginning to fade. This causes the pain to creep back and a significant slump in motor function and combat effectiveness for the patient.</p><p>When administered to a character, they ignore the effects of any Critical Wounds and Injuries for 1d10 rounds + their Toughness Bonus.</p><h4>Kontext und Gruppenregeln · S. 36</h4><p>Medicae Drugs</p><p>Various forms of medicae drugs are available across the Imperium, from medicae facilities, hospitaller institutions, and unfortunately, from black market Infractionist dealers. Most are designed for quick action; liquid solutions are typically used with an Injector, while some are applicable as a gas or mist that can be administered through an Inhaler (Imperium Maledictum, page 151). An Injector or Inhaler can be loaded with a Medicae Drug listed below. Using an injector or inhaler requires an Easy (+40) Medicae (Human) Test to administer, and if successful, the effects of whichever drug was loaded are applied to the character. Prices listed are for a single dose.</p><hr><h3>Dark Maledictum · Hausregeln und Importhinweise</h3><p>Namensgleichheit prüfen</p><p>SL-Prüfung vor Verwendung. Handel gesperrt.</p>",
+      "source": "Macharian Requisition Guide, S. 36, 37",
+      "quantity": 1,
+      "price": 40,
+      "availability": "Common",
+      "craftsmanship": "Common"
+    },
+    "flags": {
+      "dark-heresy-2nd": {
+        "market": {
+          "tradable": false
+        },
+        "mrg": {
+          "externalId": "MRG-036-07",
+          "name": "Stimm",
+          "variant": "",
+          "category": "Medikamente",
+          "typeHint": "drug",
+          "priceSolar": 40,
+          "priceText": "40",
+          "priceRule": "",
+          "magazineSolar": null,
+          "availabilityIM": "Common",
+          "availabilityDM": "Common",
+          "dmIndex": 3,
+          "requiresGMApproval": false,
+          "encIM": 0,
+          "qualityIM": "",
+          "groupIM": null,
+          "specialisationIM": "",
+          "damageIM": "",
+          "rangeIM": "",
+          "magIM": "",
+          "locationsIM": "",
+          "armourIM": "",
+          "traitsIM": "",
+          "usedWithIM": "",
+          "tagHint": "medicine",
+          "sourcePage": 36,
+          "existingCandidate": "Stimm",
+          "existingUuid": "Compendium.dark-heresy-2nd.consumables.Item.Oi9IfqL9de40IqQY",
+          "status": "Abgleich",
+          "notes": "Namensgleichheit prüfen",
+          "source": "Macharian Requisition Guide",
+          "priceType": "fixed",
+          "nameImport": "Stimm",
+          "availabilityKey": "common",
+          "action": "hold",
+          "handbook": {
+            "language": "en",
+            "pages": [
+              36,
+              37
+            ],
+            "sections": [
+              {
+                "label": "Originaleintrag",
+                "pages": [
+                  37
+                ],
+                "text": "STIMM\n\nCombined with battlefield first aid, Stimm is a potent drug that masks pain. It is typically applied in the middle of firefights, as it can last several minutes before beginning to fade. This causes the pain to creep back and a significant slump in motor function and combat effectiveness for the patient.\n\nWhen administered to a character, they ignore the effects of any Critical Wounds and Injuries for 1d10 rounds + their Toughness Bonus."
+              },
+              {
+                "label": "Kontext und Gruppenregeln",
+                "pages": [
+                  36
+                ],
+                "text": "Medicae Drugs\n\nVarious forms of medicae drugs are available across the Imperium, from medicae facilities, hospitaller institutions, and unfortunately, from black market Infractionist dealers. Most are designed for quick action; liquid solutions are typically used with an Injector, while some are applicable as a gas or mist that can be administered through an Inhaler (Imperium Maledictum, page 151). An Injector or Inhaler can be loaded with a Medicae Drug listed below. Using an injector or inhaler requires an Easy (+40) Medicae (Human) Test to administer, and if successful, the effects of whichever drug was loaded are applied to the character. Prices listed are for a single dose."
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "_id": "42993d193f165298",
+    "name": "Lascutter",
+    "type": "weapon",
+    "system": {
+      "class": "Melee",
+      "type": "Low-Tech",
+      "damage": "2d10+4",
+      "damageType": "Energy",
+      "penetration": 10,
+      "range": 0,
+      "clip": {
+        "value": 0,
+        "max": 0
+      },
+      "rateOfFire": {
+        "single": -1,
+        "burst": -1,
+        "full": -1
+      },
+      "reload": "",
+      "special": {
+        "unwieldy": true
+      },
+      "description": "<h3>Macharian Requisition Guide · EN</h3><p>Tabelleneintrag / Quelle · S. 45</p><p><strong>IM</strong> · Solar 3,000 · Verfügbarkeit Rare · Last 3 · Spezialisierung Two-handed · Schaden 6+StrB · Merkmale Heavy (4), Loud, Penetrating (4), Two-handed</p><h4>Originaleintrag · S. 47</h4><p>LASCUTTER</p><p>Designations: Dannock Pattern 'Hellcutter’, Hulk-cutter</p><p>As a high-powered cutting tool, the Lascutter was originally designed for construction and mining operations. Unwieldy but mighty, the Lascutter uses a small disruption field (like power weapons) and laser-cutting arcs to easily cut through reinforced or armoured bulkheads, dense ore formations, and sheer rock walls. At close range, the Lascutter can cut through plasteel and even ceramite within moments. The Astra Militarum keep stockpiles of Lascutters for use in siege battles and void assaults, where daring troopers use them to break through enemy fortifications, breach enemy vehicles, or cut through bulkheads.</p><h4>Kontext und Gruppenregeln · S. 46</h4><p>Mundane Weapons</p><p>Many of the mundane weapons featured here are effectively industrial tools. It is a tale as old as the Imperium itself, in which Humanity, when threatened, often reaches for the nearest sharp implement to defend itself quickly, and it is frequently the tools of one trade or another that are in a prime place to be wielded first. Some of these weapons require a power source, usually built into the handle, or an external pack in less sophisticated models. Activating the power source is a Free Action and is usually required for a weapon to benefit from its unique Traits.</p><h4>Melee Weapons · S. 45</h4><p>MELEE WEAPONS</p><p>In the 41st Millennium, even a simple tool can be used as a weapon; an arc welder used to melt together metal can just as easily melt through flesh.</p><p>Below, the majority of melee weapons are not only defined by their lethality in combat, but also their utility out of combat. General rules for melee weapons can be found in Imperium Maledictum, page 126.</p><hr><h3>Dark Maledictum · Hausregeln und Importhinweise</h3><p>Als Schneidwerkzeug im Nahkampf −20 auf KG.</p><p>Unwieldy</p><p>Namensgleichheit prüfen</p><p>2 Hand/Hände</p><p>SL-Prüfung vor Verwendung. Handel gesperrt.</p>",
+      "source": "Macharian Requisition Guide, S. 45, 46, 47",
+      "quantity": 1,
+      "price": 3000,
+      "availability": "Rare",
+      "craftsmanship": "Common"
+    },
+    "flags": {
+      "dark-heresy-2nd": {
+        "market": {
+          "tradable": false
+        },
+        "mrg": {
+          "externalId": "MRG-045-13",
+          "name": "Lascutter",
+          "variant": "",
+          "category": "Nahkampf",
+          "typeHint": "melee",
+          "priceSolar": 3000,
+          "priceText": "3,000",
+          "priceRule": "",
+          "magazineSolar": null,
+          "availabilityIM": "Rare",
+          "availabilityDM": "Rare",
+          "dmIndex": 6,
+          "requiresGMApproval": false,
+          "encIM": 3,
+          "qualityIM": "",
+          "groupIM": "Mundane Weapons",
+          "specialisationIM": "Two-handed",
+          "damageIM": "6+StrB",
+          "rangeIM": "",
+          "magIM": "",
+          "locationsIM": "",
+          "armourIM": "",
+          "traitsIM": "Heavy (4), Loud, Penetrating (4), Two-handed",
+          "usedWithIM": "",
+          "tagHint": "melee",
+          "sourcePage": 45,
+          "existingCandidate": "Lascutter",
+          "existingUuid": "Compendium.dark-heresy-2nd.tools.Item.QhLInkPtLBKLe9cI",
+          "status": "Abgleich",
+          "notes": "Namensgleichheit prüfen",
+          "source": "Macharian Requisition Guide",
+          "priceType": "fixed",
+          "nameImport": "Lascutter",
+          "availabilityKey": "rare",
+          "action": "hold",
+          "conversion": "DM-Hausregel",
+          "effectDM": "Als Schneidwerkzeug im Nahkampf −20 auf KG.",
+          "classDM": "Melee",
+          "hands": 2,
+          "damage": "2d10+4",
+          "damageType": "Energy",
+          "pen": 10,
+          "addSB": true,
+          "rangeM": null,
+          "rof": null,
+          "clip": null,
+          "reloadFull": null,
+          "traits": "Unwieldy",
+          "purchaseId": "MRG-045-13",
+          "handbook": {
+            "language": "en",
+            "pages": [
+              45,
+              46,
+              47
+            ],
+            "sections": [
+              {
+                "label": "Originaleintrag",
+                "pages": [
+                  47
+                ],
+                "text": "LASCUTTER\n\nDesignations: Dannock Pattern 'Hellcutter’, Hulk-cutter\n\nAs a high-powered cutting tool, the Lascutter was originally designed for construction and mining operations. Unwieldy but mighty, the Lascutter uses a small disruption field (like power weapons) and laser-cutting arcs to easily cut through reinforced or armoured bulkheads, dense ore formations, and sheer rock walls. At close range, the Lascutter can cut through plasteel and even ceramite within moments. The Astra Militarum keep stockpiles of Lascutters for use in siege battles and void assaults, where daring troopers use them to break through enemy fortifications, breach enemy vehicles, or cut through bulkheads."
+              },
+              {
+                "label": "Kontext und Gruppenregeln",
+                "pages": [
+                  46
+                ],
+                "text": "Mundane Weapons\n\nMany of the mundane weapons featured here are effectively industrial tools. It is a tale as old as the Imperium itself, in which Humanity, when threatened, often reaches for the nearest sharp implement to defend itself quickly, and it is frequently the tools of one trade or another that are in a prime place to be wielded first. Some of these weapons require a power source, usually built into the handle, or an external pack in less sophisticated models. Activating the power source is a Free Action and is usually required for a weapon to benefit from its unique Traits."
+              },
+              {
+                "label": "Melee Weapons",
+                "pages": [
+                  45
+                ],
+                "text": "MELEE WEAPONS\n\nIn the 41st Millennium, even a simple tool can be used as a weapon; an arc welder used to melt together metal can just as easily melt through flesh.\n\nBelow, the majority of melee weapons are not only defined by their lethality in combat, but also their utility out of combat. General rules for melee weapons can be found in Imperium Maledictum, page 126."
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "_id": "30afbbaeff7c3989",
+    "name": "Autocannon",
+    "type": "weapon",
+    "system": {
+      "class": "Heavy",
+      "type": "Solid Projectile",
+      "damage": "3d10+8",
+      "damageType": "Impact",
+      "penetration": 6,
+      "range": 300,
+      "clip": {
+        "value": 24,
+        "max": 24
+      },
+      "rateOfFire": {
+        "single": 1,
+        "burst": 3,
+        "full": 0
+      },
+      "reload": "2 Full Actions",
+      "special": {
+        "reliable": true
+      },
+      "description": "<h3>Macharian Requisition Guide · EN</h3><p>Tabelleneintrag / Quelle · S. 51</p><p><strong>IM</strong> · Solar 9,000 (450) · Verfügbarkeit Rare · Last 3 · Spezialisierung Ordnance · Schaden 9 · Reichweite Extreme · Mag 6 · Merkmale Heavy (4), Rapid Fire (3), Rend (5), Two-handed</p><h4>Originaleintrag · S. 53</h4><p>AUTOCANNON</p><p>The thudding fire of the Autocannon is a common percussion that joins the cacophony of the Astra Militarum at war, its rapid-firing anti-armour capabilities used to lay down suppressing fire against light vehicles, armoured infantry, and fortifications. The Autocannon stands in between the heavy bolter and lascannon, harder hitting than a heavy bolter, but slower to fire; quicker to fire than a lascannon but lacking its punch, yet easier to maintain than both. The size and, more importantly, the recoil of these weapons typically limit their use as a carried weapon (without the liberal application of suspensors), thus, they are most commonly used either on a bipod mount (Imperium Maledictum, page 137) by Astra Militarum special weapons teams or a vehicle mount.</p><h4>Kontext und Gruppenregeln · S. 53</h4><p>Solid Projectile Weapons</p><p>‘They’re reliable, cheap, and noisy. What else could you want?’</p><p>— Commissar Turch</p><p>Autoguns and their solid projectile ilk come in all shapes and sizes. Despite their drawbacks compared to other weapons, citizens of the Imperium continue to develop new variations of them, each with its own use case, whether it be an increased rate of fire or greater stopping power. Perhaps their greatest advantage is their ease of manufacture, hence their popularity among Infractionists and heretics. Solid projectile weapons vary wildly in their statistics and Traits and tend to accept a wider variety of Custom Ammunition (Imperium Maledictum, page 133).</p><h4>Ranged Weapons · S. 50</h4><p>RANGED WEAPONS</p><p>Most weapon manufactorums across the Imperium aim to meet their quotas as fast as possible, pumping out volumes of standard weaponry based on common STC patterns and shipping them off to the frontlines. But in rare cases, variants and new patterns can emerge, such as when there is an availability of materials and a need to better combat a specific enemy or overcome the hostile environment of theatre of warfare. Many of these entries represent some of the best variant patterns available. General rules for ranged weapons can be found in Imperium Maledictum, page 129.</p><hr><h3>Dark Maledictum · Hausregeln und Importhinweise</h3><p>Reliable</p><p>Namensgleichheit prüfen</p><p>2 Hand/Hände</p><p>SL-Prüfung vor Verwendung. Handel gesperrt.</p>",
+      "source": "Macharian Requisition Guide, S. 50, 51, 53",
+      "quantity": 1,
+      "price": 9000,
+      "availability": "Rare",
+      "craftsmanship": "Common"
+    },
+    "flags": {
+      "dark-heresy-2nd": {
+        "market": {
+          "tradable": false
+        },
+        "mrg": {
+          "externalId": "MRG-051-14",
+          "name": "Autocannon",
+          "variant": "",
+          "category": "Fernkampf",
+          "typeHint": "ranged",
+          "priceSolar": 9000,
+          "priceText": "9,000 (450)",
+          "priceRule": "",
+          "magazineSolar": 450,
+          "availabilityIM": "Rare",
+          "availabilityDM": "Rare",
+          "dmIndex": 6,
+          "requiresGMApproval": false,
+          "encIM": 3,
+          "qualityIM": "",
+          "groupIM": "Solid Projectile Weapons",
+          "specialisationIM": "Ordnance",
+          "damageIM": "9",
+          "rangeIM": "Extreme",
+          "magIM": 6,
+          "locationsIM": "",
+          "armourIM": "",
+          "traitsIM": "Heavy (4), Rapid Fire (3), Rend (5), Two-handed",
+          "usedWithIM": "",
+          "tagHint": "ranged",
+          "sourcePage": 51,
+          "existingCandidate": "Autocannon",
+          "existingUuid": "Compendium.dark-heresy-2nd.weapons.Item.OStmVmOIpjAjPE6n",
+          "status": "Abgleich",
+          "notes": "Namensgleichheit prüfen",
+          "source": "Macharian Requisition Guide",
+          "priceType": "fixed",
+          "nameImport": "Autocannon",
+          "availabilityKey": "rare",
+          "action": "hold",
+          "conversion": "DM-Hausregel",
+          "effectDM": "",
+          "classDM": "Heavy",
+          "hands": 2,
+          "damage": "3d10+8",
+          "damageType": "Impact",
+          "pen": 6,
+          "addSB": false,
+          "rangeM": 300,
+          "rof": "S/3/-",
+          "clip": 24,
+          "reloadFull": 2,
+          "traits": "Reliable",
+          "purchaseId": "MRG-051-14",
+          "handbook": {
+            "language": "en",
+            "pages": [
+              50,
+              51,
+              53
+            ],
+            "sections": [
+              {
+                "label": "Originaleintrag",
+                "pages": [
+                  53
+                ],
+                "text": "AUTOCANNON\n\nThe thudding fire of the Autocannon is a common percussion that joins the cacophony of the Astra Militarum at war, its rapid-firing anti-armour capabilities used to lay down suppressing fire against light vehicles, armoured infantry, and fortifications. The Autocannon stands in between the heavy bolter and lascannon, harder hitting than a heavy bolter, but slower to fire; quicker to fire than a lascannon but lacking its punch, yet easier to maintain than both. The size and, more importantly, the recoil of these weapons typically limit their use as a carried weapon (without the liberal application of suspensors), thus, they are most commonly used either on a bipod mount (Imperium Maledictum, page 137) by Astra Militarum special weapons teams or a vehicle mount."
+              },
+              {
+                "label": "Kontext und Gruppenregeln",
+                "pages": [
+                  53
+                ],
+                "text": "Solid Projectile Weapons\n\n‘They’re reliable, cheap, and noisy. What else could you want?’\n\n— Commissar Turch\n\nAutoguns and their solid projectile ilk come in all shapes and sizes. Despite their drawbacks compared to other weapons, citizens of the Imperium continue to develop new variations of them, each with its own use case, whether it be an increased rate of fire or greater stopping power. Perhaps their greatest advantage is their ease of manufacture, hence their popularity among Infractionists and heretics. Solid projectile weapons vary wildly in their statistics and Traits and tend to accept a wider variety of Custom Ammunition (Imperium Maledictum, page 133)."
+              },
+              {
+                "label": "Ranged Weapons",
+                "pages": [
+                  50
+                ],
+                "text": "RANGED WEAPONS\n\nMost weapon manufactorums across the Imperium aim to meet their quotas as fast as possible, pumping out volumes of standard weaponry based on common STC patterns and shipping them off to the frontlines. But in rare cases, variants and new patterns can emerge, such as when there is an availability of materials and a need to better combat a specific enemy or overcome the hostile environment of theatre of warfare. Many of these entries represent some of the best variant patterns available. General rules for ranged weapons can be found in Imperium Maledictum, page 129."
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "_id": "47074bf5af9f3c67",
+    "name": "Amputator Rounds",
+    "type": "ammunition",
+    "system": {
+      "description": "<h3>Macharian Requisition Guide · EN</h3><p>Tabelleneintrag / Quelle · S. 57</p><p><strong>IM</strong> · Solar x3 · Verfügbarkeit Rare · Schaden +0 · Merkmale Penetrating (1) · Verwendung Solid Projectile Weapons</p><h4>Originaleintrag · S. 57</h4><p>Amputator Rounds</p><p>These are vicious explosive rounds hard-packed with razor-sharp microscopic shrapnel, designed to shred flesh and bone upon impact and detonation, causing limbs to be blown away.</p><p>If an attack using Amputator Rounds causes a Critical Hit to a Head, Arm, or Leg, Roll twice on the Critical Wounds Table and pick the higher result.</p><h4>Kontext und Gruppenregeln · S. 57</h4><p>CUSTOM</p><p>AMMUNITION</p><p>The Imperium manufactures a wide range of specialised ammunition, particularly to aid them in fighting xenos forces to overcome their unnatural defences and prey upon their weaknesses. Rules for Ammunition and Custom Ammunition can be found in Imperium Maledictum, page 132.</p><hr><h3>Dark Maledictum · Hausregeln und Importhinweise</h3><p>Bei kritischem Kopf- oder Gliedmaßentreffer Schwere +1.</p><p>3 * magazinePrice</p><p>Mögliche Variante · Bezugspreis nötig</p><p>SL-Prüfung vor Verwendung. Handel gesperrt.</p>",
+      "source": "Macharian Requisition Guide, S. 57",
+      "quantity": 1,
+      "price": 0,
+      "availability": "Rare",
+      "craftsmanship": "Common"
+    },
+    "flags": {
+      "dark-heresy-2nd": {
+        "market": {
+          "tradable": false
+        },
+        "mrg": {
+          "externalId": "MRG-057-03",
+          "name": "Amputator Rounds",
+          "variant": "",
+          "category": "Spezialmunition",
+          "typeHint": "ammunition",
+          "priceSolar": null,
+          "priceText": "x3",
+          "priceRule": "3 * magazinePrice",
+          "magazineSolar": null,
+          "availabilityIM": "Rare",
+          "availabilityDM": "Rare",
+          "dmIndex": 6,
+          "requiresGMApproval": false,
+          "encIM": "",
+          "qualityIM": "",
+          "groupIM": null,
+          "specialisationIM": "",
+          "damageIM": "+0",
+          "rangeIM": "",
+          "magIM": "",
+          "locationsIM": "",
+          "armourIM": "",
+          "traitsIM": "Penetrating (1)",
+          "usedWithIM": "Solid Projectile Weapons",
+          "tagHint": "ammunition",
+          "sourcePage": 57,
+          "existingCandidate": "Amputator Shells",
+          "existingUuid": "Compendium.dark-heresy-2nd.ammo.Item.aNl6YkNpyIrla0Vf",
+          "status": "Abgleich",
+          "notes": "Mögliche Variante · Bezugspreis nötig",
+          "source": "Macharian Requisition Guide",
+          "priceType": "relative",
+          "nameImport": "Amputator Rounds",
+          "availabilityKey": "rare",
+          "action": "hold",
+          "conversion": "DM-Hausregel",
+          "effectDM": "Bei kritischem Kopf- oder Gliedmaßentreffer Schwere +1.",
+          "purchaseId": "MRG-057-03",
+          "handbook": {
+            "language": "en",
+            "pages": [
+              57
+            ],
+            "sections": [
+              {
+                "label": "Originaleintrag",
+                "pages": [
+                  57
+                ],
+                "text": "Amputator Rounds\n\nThese are vicious explosive rounds hard-packed with razor-sharp microscopic shrapnel, designed to shred flesh and bone upon impact and detonation, causing limbs to be blown away.\n\nIf an attack using Amputator Rounds causes a Critical Hit to a Head, Arm, or Leg, Roll twice on the Critical Wounds Table and pick the higher result."
+              },
+              {
+                "label": "Kontext und Gruppenregeln",
+                "pages": [
+                  57
+                ],
+                "text": "CUSTOM\n\nAMMUNITION\n\nThe Imperium manufactures a wide range of specialised ammunition, particularly to aid them in fighting xenos forces to overcome their unnatural defences and prey upon their weaknesses. Rules for Ammunition and Custom Ammunition can be found in Imperium Maledictum, page 132."
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "_id": "786d30fab29bfc42",
+    "name": "Suspensor (Support)",
+    "type": "weaponModification",
+    "system": {
+      "description": "<h3>Macharian Requisition Guide · EN</h3><p>Tabelleneintrag / Quelle · S. 60</p><p><strong>IM</strong> · Solar 500 · Verfügbarkeit Exotic · Verwendung Any Ranged Weapon</p><h4>Originaleintrag · S. 61</h4><p>Suspensors (Support)</p><p>Suspensors are a limited form of anti-grav technology, serving both to lighten the load of a heavy weapon and to stabilise it whilst firing. These often palm-sized units take the form of plates, studs, and pucks fitted in an array across the weapon’s body to ensure their effect is evenly spread.</p><p>The conquest of Virida saw one of the few instances of large-scale infantry deployments wielding heavy flamers, only made possible through the fitting of suspensors. The 5th Persepolis ‘Immolites’ were instrumental in waging war against the floral xenos, engaging foes much larger than themselves in environments where foliage was so dense that even Sentinels could not be brought to bear.</p><p>Suspensors attached to a weapon gain the Reliable Trait, and weapons with the Heavy Trait reduce the value of the Heavy Trait by 2.</p><h4>Kontext und Gruppenregeln · S. 60</h4><p>WEAPON</p><p>MODIFICATIONS</p><p>The modification of weapons in the Imperium can be a divisive subject. Troopers on the frontlines often see a modification as something that can make them more effective or an improvement that could outright save their lives. But a Tech-priest could see any undue modification as a perversion of the weapon’s design or troubling to its machine spirit.</p><p>The modifications here are all sanctified and approved for use, provided they are combined with appropriate reverence for the weapon’s spirit and under the authority of a skilled Adeptus Mechanicus Tech-Priest. Of course, such personages are not always on hand, and many operatives are willing to forego proper procedure under their own recognisance. Regardless, the Departmento Munitorum advises that any recipient follow the modification instructions to the letter, then fill out and return all forms and warrants included to the issuing quartermaster.</p><p>Weapon attachments have three types: sights, combat attachments, and support attachments. A weapon can only have one sight and one combat attachment, and cannot have duplicate support attachments. Unless otherwise mentioned, Modifications can be applied to a weapon by spending one hour and passing a Challenging (−10) Tech (Engineering) Test.</p><hr><h3>Dark Maledictum · Hausregeln und Importhinweise</h3><p>Reliable. Mindeststärkebonus um 2 senken, mindestens 0.</p><p>Mögliche Variante · SL-Freigabe</p><p>SL-Prüfung vor Verwendung. Handel gesperrt.</p>",
+      "source": "Macharian Requisition Guide, S. 60, 61",
+      "quantity": 1,
+      "price": 500,
+      "availability": "Extremely Rare",
+      "craftsmanship": "Common"
+    },
+    "flags": {
+      "dark-heresy-2nd": {
+        "market": {
+          "tradable": false
+        },
+        "mrg": {
+          "externalId": "MRG-060-08",
+          "name": "Suspensor (Support)",
+          "variant": "",
+          "category": "Waffenmodifikationen",
+          "typeHint": "weaponMod",
+          "priceSolar": 500,
+          "priceText": "500",
+          "priceRule": "",
+          "magazineSolar": null,
+          "availabilityIM": "Exotic",
+          "availabilityDM": "Extremely Rare",
+          "dmIndex": 8,
+          "requiresGMApproval": true,
+          "encIM": "",
+          "qualityIM": "",
+          "groupIM": null,
+          "specialisationIM": "",
+          "damageIM": "",
+          "rangeIM": "",
+          "magIM": "",
+          "locationsIM": "",
+          "armourIM": "",
+          "traitsIM": "",
+          "usedWithIM": "Any Ranged Weapon",
+          "tagHint": "weaponModification",
+          "sourcePage": 60,
+          "existingCandidate": "Suspensors",
+          "existingUuid": "Compendium.dark-heresy-2nd.weapon-mods.Item.VADGaeFgwvFtxbWi",
+          "status": "Abgleich",
+          "notes": "Mögliche Variante · SL-Freigabe",
+          "source": "Macharian Requisition Guide",
+          "priceType": "fixed",
+          "nameImport": "Suspensor (Support)",
+          "availabilityKey": "extremelyRare",
+          "action": "hold",
+          "conversion": "DM-Hausregel",
+          "effectDM": "Reliable. Mindeststärkebonus um 2 senken, mindestens 0.",
+          "purchaseId": "MRG-060-08",
+          "handbook": {
+            "language": "en",
+            "pages": [
+              60,
+              61
+            ],
+            "sections": [
+              {
+                "label": "Originaleintrag",
+                "pages": [
+                  61
+                ],
+                "text": "Suspensors (Support)\n\nSuspensors are a limited form of anti-grav technology, serving both to lighten the load of a heavy weapon and to stabilise it whilst firing. These often palm-sized units take the form of plates, studs, and pucks fitted in an array across the weapon’s body to ensure their effect is evenly spread.\n\nThe conquest of Virida saw one of the few instances of large-scale infantry deployments wielding heavy flamers, only made possible through the fitting of suspensors. The 5th Persepolis ‘Immolites’ were instrumental in waging war against the floral xenos, engaging foes much larger than themselves in environments where foliage was so dense that even Sentinels could not be brought to bear.\n\nSuspensors attached to a weapon gain the Reliable Trait, and weapons with the Heavy Trait reduce the value of the Heavy Trait by 2."
+              },
+              {
+                "label": "Kontext und Gruppenregeln",
+                "pages": [
+                  60
+                ],
+                "text": "WEAPON\n\nMODIFICATIONS\n\nThe modification of weapons in the Imperium can be a divisive subject. Troopers on the frontlines often see a modification as something that can make them more effective or an improvement that could outright save their lives. But a Tech-priest could see any undue modification as a perversion of the weapon’s design or troubling to its machine spirit.\n\nThe modifications here are all sanctified and approved for use, provided they are combined with appropriate reverence for the weapon’s spirit and under the authority of a skilled Adeptus Mechanicus Tech-Priest. Of course, such personages are not always on hand, and many operatives are willing to forego proper procedure under their own recognisance. Regardless, the Departmento Munitorum advises that any recipient follow the modification instructions to the letter, then fill out and return all forms and warrants included to the issuing quartermaster.\n\nWeapon attachments have three types: sights, combat attachments, and support attachments. A weapon can only have one sight and one combat attachment, and cannot have duplicate support attachments. Unless otherwise mentioned, Modifications can be applied to a weapon by spending one hour and passing a Challenging (−10) Tech (Engineering) Test."
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+]

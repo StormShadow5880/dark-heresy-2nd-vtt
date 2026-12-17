@@ -886,7 +886,43 @@
         "NoBackup": "Keine Sicherung gefunden.",
         "Restored": "Die Sicherung wurde wiederhergestellt."
       },
-      "PushConfirm": "Den Preis noch einmal halbieren? Das Angebot sinkt auf {price} Solar, dafür ist der Käufer zwei Stufen leichter zu finden ({stage})."
+      "PushConfirm": "Den Preis noch einmal halbieren? Das Angebot sinkt auf {price} Solar, dafür ist der Käufer zwei Stufen leichter zu finden ({stage}).",
+      "ModeServices": "Dienste",
+      "ModeCurios": "Kuriositäten",
+      "ProfileChoice": "Profil",
+      "Kindservice": "Dienst",
+      "Service": {
+        "Title": "{who} bucht einen Dienst",
+        "Line": "{service}: {price} Solar",
+        "Book": "Buchen",
+        "Quote": "Preis nach SL",
+        "Blocked": "Nicht verfügbar",
+        "Quality": "Qualität / Einheit",
+        "None": "Kein Dienst passt.",
+        "Hint": "Ein Dienst ist eine Buchung: Die Solar verlassen das Konto, nichts landet im Inventar und nichts kann weiterverkauft werden. Feste Preise werden sofort abgebucht, ein Angebot braucht den Preis der Spielleitung.",
+        "Confirm": "{service} für {price} Solar für {who} buchen?",
+        "QuoteAsk": "{service}: Die Tabelle nennt \"{text}\". Nenne den Preis in Solar.",
+        "Refused": {
+          "invalid": "Das ist kein gültiger Dienst.",
+          "blocked": "{service} kann nicht gebucht werden (die Tabelle führt ihn als nicht verfügbar).",
+          "no-trade": "Hier ist kein Handel möglich.",
+          "trade-off": "Die SL hat den Einkauf an diesem Ort gesperrt.",
+          "world": "{service} gibt es nur auf der passenden Weltart.",
+          "gm-only": "Den Preis von {service} nennt die SL.",
+          "quote": "Die SL muss einen Preis in ganzen Solar nennen.",
+          "price": "{service} hat keinen gültigen Preis und wird nicht gebucht.",
+          "funds": "Nicht genug Solar für {service} ({price})."
+        }
+      },
+      "Curio": {
+        "Hint": "Kuriositäten sind kleine Erinnerungsstücke ohne Preis. Würfle auf die Tabelle (W100) oder wähle einen Eintrag und gib ihn dem gewählten Charakter. Sie werden nicht gehandelt.",
+        "Roll": "W100 würfeln",
+        "Pick": "Eintrag wählen…",
+        "Give": "An Charakter geben",
+        "Given": "{item} geht an {who}.",
+        "RollFlavor": "Kuriositäten-Tabelle (W100)",
+        "Incomplete": "Das Kuriositäten-Kompendium ist unvollständig (100 Einträge erwartet)."
+      }
     },
     "Creator": {
       "Guide": {
@@ -1411,6 +1447,9 @@
         "Source": "Quelle",
         "Close": "Schließen",
         "Book": "Beschreibung aus dem Kompendium (Originaltext)."
+      },
+      "StartSolar": {
+        "Granted": "Start-Solar der Rolle: {amount} Solar (Hausregel, einmalig)."
       }
     },
     "Tactica": {

@@ -27,6 +27,7 @@ import { useRequest } from './acquisition-service.mjs';
 import { consumeRelease } from './location-store.mjs';
 import { catalog } from './catalog-service.mjs';
 import { determineStock, releaseStock, reserveStock } from './stock-service.mjs';
+import { applyProfile, profilesOf } from '../rules/market/mrg.mjs';
 import { entryKey } from '../rules/market/availability-store.mjs';
 
 const SOCKET = `system.${SYSTEM_ID}`;
@@ -56,13 +57,20 @@ async function resolveLines(requested, actor) {
             out.push({ key: r?.key, name: String(r?.name ?? '?'), qty: Number(r?.qty), status: 'missingData', unit: null });
             continue;
         }
+        // a profile choice (weapons with two profiles): one purchase, the buyer names the profile; an unknown profile refuses the line
+        const profile = typeof r?.profile === 'string' && r.profile ? r.profile : null;
+        const pf = profilesOf(source);
+        if (profile && (!pf.choice || !pf.profiles.some((x) => x.id === profile))) {
+            out.push({ key: r.key, name: String(r?.name ?? source.name), qty: Number(r?.qty), status: 'missingData', unit: null });
+            continue;
+        }
         const entry = buildEntry({ uuid: source.uuid, name: source.name, type: source.type, system: source.system, flags: source.flags }, { market: source.flags?.[SYSTEM_ID]?.market ?? {} });
         const desc = { uuid: entry.key, category: entry.category, subcategory: entry.subcategory, tags: entry.tags, access: entry.access };
         const held = authorizationsOf(actor);
         const found = resolveModifier(loc?.modifiers ?? [], desc, { id: actor.id, authorizations: held }).modifier;
         const g = gate({ location: loc, desc, modifier: found, actorId: actor.id, held });
         const v = rowView(entry, { ...ctxBase, modifier: g.modifier, released: g.released, accessGranted: !!g.accessGranted, rollRequired: !!g.rollRequired, authorised: g.authorised });
-        out.push({ key: entry.key, stockKey: entryKey(entry.key, entry.variant), tier: v.tier, free: g.released && !g.rollRequired, name: entry.name, qty: Number(r.qty), status: entry.access === 'none' ? 'notTradable' : loc?.buyEnabled === false ? 'tradeDisabled' : v.status, unit: v.price, source, release: g.release });
+        out.push({ key: entry.key, profile, stockKey: entryKey(entry.key, entry.variant), tier: v.tier, free: g.released && !g.rollRequired, name: entry.name, qty: Number(r.qty), status: entry.access === 'none' ? 'notTradable' : loc?.buyEnabled === false ? 'tradeDisabled' : v.status, unit: v.price, source, release: g.release });
     }
     // the stock (modes 'rules' and 'custom'): determined once per visit, only for goods that are really bought from the market (not for a release of the GM)
     const profile = trade.ok ? trade.profile : null;
@@ -89,6 +97,7 @@ async function runOrder({ actorId, userId, orderId, lines }) {
     if (!Array.isArray(lines) || lines.length > MAX_LINES) return { status: 'refused' };
     const resolved = await resolveLines(lines, actor);
     const sources = new Map(resolved.map((l) => [l.key, l.source]));
+    const profileOf = new Map(resolved.map((l) => [`${l.key}|${l.profile ?? ''}`, l.profile ?? null]));
     const result = await orderFlow({
         orderId,
         actorName: actor.name,
@@ -104,8 +113,10 @@ async function runOrder({ actorId, userId, orderId, lines }) {
         addItems: async (planned) => {
             const data = [];
             for (const l of planned) {
-                const raw = sources.get(l.key).toObject();
-                for (const x of itemsForLine({ name: l.name, quantity: l.qty }, raw, raw)) data.push(cloneItemData({ ...x, _id: undefined }, { quantity: x.system.quantity }).data);
+                const source = sources.get(l.key);
+                const raw = source.toObject();
+                const base = profileOf.get(`${l.key}|${l.profile ?? ''}`) ? applyProfile(raw, source, l.profile) ?? raw : raw;
+                for (const x of itemsForLine({ name: l.name, quantity: l.qty }, base, base)) data.push(cloneItemData({ ...x, _id: undefined }, { quantity: x.system.quantity }).data);
             }
             return actor.createEmbeddedDocuments('Item', data);
         },
@@ -126,7 +137,7 @@ const shared = (raw) => intake(raw, runOrder);
 /** `lines`: [{ key, qty }]; `orderId` is made when the button is pressed (a double click orders once) */
 export function requestOrder({ actor, lines, orderId = foundry.utils.randomID(16) }) {
     if (!marketOn()) return;
-    const data = { type: 'market-order', actorId: actor.id, userId: game.user.id, orderId, opId: orderId, stamp: marketStamp(), lines: lines.map((l) => ({ key: l.key, name: l.name, qty: l.qty })) };
+    const data = { type: 'market-order', actorId: actor.id, userId: game.user.id, orderId, opId: orderId, stamp: marketStamp(), lines: lines.map((l) => ({ key: l.key, name: l.name, qty: l.qty, ...(l.profile ? { profile: l.profile } : {}) })) };
     if (isExecutor()) return shared(data);
     if (!hasGM()) return ui.notifications.warn(T('NoGm'));
     return sendRequest(data);

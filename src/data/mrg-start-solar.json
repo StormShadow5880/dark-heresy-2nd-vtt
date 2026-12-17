@@ -1,0 +1,80 @@
+{
+  "schema": "DM-MRG-staging-v2",
+  "source": "Macharian Requisition Guide",
+  "autoImport": false,
+  "collection": "startSolar",
+  "records": [
+    {
+      "role": "Assassin",
+      "startSolar": 300,
+      "basis": "Infantryman’s Pack",
+      "page": 25,
+      "reason": "Mobiler Waffeneinsatz",
+      "policy": "onceReplace",
+      "rule": "DM-Hausregel"
+    },
+    {
+      "role": "Chirurgeon",
+      "startSolar": 500,
+      "basis": "Battlefield Chirurgeon’s Pack",
+      "page": 25,
+      "reason": "Feldmedizin",
+      "policy": "onceReplace",
+      "rule": "DM-Hausregel"
+    },
+    {
+      "role": "Desperado",
+      "startSolar": 400,
+      "basis": "Voidsman’s Survival Pack",
+      "page": 26,
+      "reason": "Improvisation und Überleben",
+      "policy": "onceReplace",
+      "rule": "DM-Hausregel"
+    },
+    {
+      "role": "Hierophant",
+      "startSolar": 400,
+      "basis": "Ministorum Initiate Pack",
+      "page": 26,
+      "reason": "Predigt und Kult",
+      "policy": "onceReplace",
+      "rule": "DM-Hausregel"
+    },
+    {
+      "role": "Mystic",
+      "startSolar": 100,
+      "basis": "Scholastica Psykana Pack",
+      "page": 26,
+      "reason": "Psionische Ausbildung",
+      "policy": "onceReplace",
+      "rule": "DM-Hausregel"
+    },
+    {
+      "role": "Sage",
+      "startSolar": 500,
+      "basis": "Adeptus Administratum Clerk’s Pack",
+      "page": 24,
+      "reason": "Wissen und Verwaltung. Tech-Priest ebenfalls 500 Solar, kein Zuschlag.",
+      "policy": "onceReplace",
+      "rule": "DM-Hausregel"
+    },
+    {
+      "role": "Seeker",
+      "startSolar": 200,
+      "basis": "Enforcer’s Standard Issue Pack",
+      "page": 25,
+      "reason": "Ermittlungen und Vollzug",
+      "policy": "onceReplace",
+      "rule": "DM-Hausregel"
+    },
+    {
+      "role": "Warrior",
+      "startSolar": 300,
+      "basis": "Infantryman’s Pack",
+      "page": 25,
+      "reason": "Infanteriedienst",
+      "policy": "onceReplace",
+      "rule": "DM-Hausregel"
+    }
+  ]
+}

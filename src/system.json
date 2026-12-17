@@ -117,6 +117,34 @@
       "label": "Weapon Mods",
       "path": "./packs/weapon-mods",
       "type": "Item"
+    },
+    {
+      "name": "mrg-items",
+      "label": "Macharius • Ausrüstung",
+      "path": "./packs/mrg-items",
+      "type": "Item",
+      "system": "dark-heresy-2nd"
+    },
+    {
+      "name": "mrg-curios",
+      "label": "Macharius • Kuriositäten",
+      "path": "./packs/mrg-curios",
+      "type": "Item",
+      "system": "dark-heresy-2nd"
+    },
+    {
+      "name": "mrg-services",
+      "label": "Macharius • Dienste",
+      "path": "./packs/mrg-services",
+      "type": "Item",
+      "system": "dark-heresy-2nd"
+    },
+    {
+      "name": "mrg-tables",
+      "label": "Macharius • Tabellen",
+      "path": "./packs/mrg-tables",
+      "type": "RollTable",
+      "system": "dark-heresy-2nd"
     }
   ],
   "grid": {

@@ -886,7 +886,43 @@
         "NoBackup": "No backup found.",
         "Restored": "The backup was restored."
       },
-      "PushConfirm": "Halve the price again? The offer falls to {price} Solar, in return the buyer is two stages easier to find ({stage})."
+      "PushConfirm": "Halve the price again? The offer falls to {price} Solar, in return the buyer is two stages easier to find ({stage}).",
+      "ModeServices": "Services",
+      "ModeCurios": "Curios",
+      "ProfileChoice": "Profile",
+      "Kindservice": "Service",
+      "Service": {
+        "Title": "{who} books a service",
+        "Line": "{service}: {price} Solar",
+        "Book": "Book",
+        "Quote": "Price by the GM",
+        "Blocked": "Not available",
+        "Quality": "Quality / unit",
+        "None": "No service matches.",
+        "Hint": "A service is a booking: the Solar leave the account, nothing enters the inventory and nothing can be sold again. Fixed prices are charged at once, a quote needs the price named by the GM.",
+        "Confirm": "Book {service} for {price} Solar for {who}?",
+        "QuoteAsk": "{service}: the table says \"{text}\". Name the price in Solar.",
+        "Refused": {
+          "invalid": "This is not a valid service.",
+          "blocked": "{service} cannot be booked (the table marks it as not available).",
+          "no-trade": "No trade is possible here.",
+          "trade-off": "The GM closed buying at this place.",
+          "world": "{service} is only offered on its own kind of world.",
+          "gm-only": "The price of {service} is named by the GM.",
+          "quote": "The GM must name a price in whole Solar.",
+          "price": "{service} has no valid price and is not booked.",
+          "funds": "Not enough Solar for {service} ({price})."
+        }
+      },
+      "Curio": {
+        "Hint": "Curios are small keepsakes without a price. Roll the table (D100) or pick an entry, then hand it to the selected character. They are not traded.",
+        "Roll": "Roll D100",
+        "Pick": "Pick an entry…",
+        "Give": "Hand to character",
+        "Given": "{item} goes to {who}.",
+        "RollFlavor": "Curios table (D100)",
+        "Incomplete": "The curios compendium is incomplete (100 entries expected)."
+      }
     },
     "Creator": {
       "Guide": {
@@ -1411,6 +1447,9 @@
         "Source": "Source",
         "Close": "Close",
         "Book": "Description from the compendium (original text)."
+      },
+      "StartSolar": {
+        "Granted": "Starting Solar of the role: {amount} Solar (house rule, once)."
       }
     },
     "Tactica": {

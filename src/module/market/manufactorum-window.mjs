@@ -15,6 +15,11 @@ import { resolveModifier } from '../rules/market/modifiers.mjs';
 import { rowView } from '../rules/market/row-view.mjs';
 import { addLine, cartCount, emptyCart, removeLine, setQty } from '../rules/market/cart.mjs';
 import { requestOrder } from './order-service.mjs';
+import { profilesOf } from '../rules/market/mrg.mjs';
+import { planService, worldFits } from '../rules/market/services.mjs';
+import { curioList, serviceList } from './services-service.mjs';
+import { requestService } from './service-service.mjs';
+import { giveCurio, rollCurio } from './curio-service.mjs';
 import { canBuyStatus } from '../rules/market/availability.mjs';
 import { SALES, requestSale, storedSales } from './sale-service.mjs';
 import { TRADABLE_TYPES } from '../rules/market/catalog.mjs';
@@ -132,7 +137,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
         const header = `<header><div><b>${esc(loc ? [loc.worldName, loc.name !== loc.worldName ? loc.name : ''].filter(Boolean).join(', ') : T('None'))}</b> <small>${esc(loc ? typeLabel(loc.worldType) : '')}</small></div>
             <div>${trade.ok ? `<span class="chip good">${esc(T('TradeOn'))}${gm ? ` · ${esc(profileLabel(trade.profile))}` : ''}</span>` : `<span class="chip bad">${esc(T(`Reason.${trade.reason}`))}</span>`}</div>
             <div><label>${esc(T('Character'))}</label> <select data-actor>${this.#actors().map((a) => `<option value="${a.id}" ${a.id === actor?.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
-            <div class="nav"><button data-mode="buy" class="${this.#mode === 'buy' ? 'gold' : ''}">${esc(T('ModeBuy'))}</button><button data-mode="sell" class="${this.#mode === 'sell' ? 'gold' : ''}">${esc(T('ModeSell'))}</button><button data-mode="history" class="${this.#mode === 'history' ? 'gold' : ''}">${esc(T('ModeHistory'))}</button><button data-mode="requests" class="${this.#mode === 'requests' ? 'gold' : ''}">${esc(T('ModeRequests'))}${gm && pendingCount(storedRequests()) ? ` (${pendingCount(storedRequests())})` : ''}</button><button data-cart class="${nCart ? 'gold' : ''}" title="${esc(T('Cart'))}"><i class="fa-solid fa-cart-shopping"></i> ${nCart}</button>${gm ? `<button data-roll title="${esc(T('RollMarketTip'))}">${esc(T('RollMarket'))}</button><button data-auth title="${esc(T('AuthorizationsTip'))}">${esc(T('Authorizations'))}</button>` : ''}</div></header>`;
+            <div class="nav"><button data-mode="buy" class="${this.#mode === 'buy' ? 'gold' : ''}">${esc(T('ModeBuy'))}</button><button data-mode="sell" class="${this.#mode === 'sell' ? 'gold' : ''}">${esc(T('ModeSell'))}</button><button data-mode="history" class="${this.#mode === 'history' ? 'gold' : ''}">${esc(T('ModeHistory'))}</button><button data-mode="services" class="${this.#mode === 'services' ? 'gold' : ''}">${esc(T('ModeServices'))}</button>${gm ? `<button data-mode="curios" class="${this.#mode === 'curios' ? 'gold' : ''}">${esc(T('ModeCurios'))}</button>` : ''}<button data-mode="requests" class="${this.#mode === 'requests' ? 'gold' : ''}">${esc(T('ModeRequests'))}${gm && pendingCount(storedRequests()) ? ` (${pendingCount(storedRequests())})` : ''}</button><button data-cart class="${nCart ? 'gold' : ''}" title="${esc(T('Cart'))}"><i class="fa-solid fa-cart-shopping"></i> ${nCart}</button>${gm ? `<button data-roll title="${esc(T('RollMarketTip'))}">${esc(T('RollMarket'))}</button><button data-auth title="${esc(T('AuthorizationsTip'))}">${esc(T('Authorizations'))}</button>` : ''}</div></header>`;
 
         const filters = `<aside>
             <h3>${esc(T('Filter'))}</h3>
@@ -154,6 +159,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
             const { e, v } = sel;
             const canCheck = trade.ok && ['unchecked', 'retryPossible'].includes(v.status);
             const description = await this.#describe(e.uuid);
+            const pf = await this.#profiles(e.uuid);
             detail = `<section><div style="display:flex;gap:8px;align-items:center">${e.img ? `<img class="thumb" style="width:56px;height:56px" src="${esc(e.img)}" alt="">` : ''}<h3 style="margin:0">${esc(e.name)}</h3></div>
               <p>${esc(T(`Category.${e.category}`))}${e.subcategory ? ` · ${esc(e.subcategory)}` : ''}</p>
               <p>${esc(T('ListPrice'))}: ${num(e.price)} ${esc(T('Solar'))}<br>${esc(T('PriceHere'))}: <b>${v.price != null ? num(v.price) : '–'}</b> ${esc(T('Solar'))}</p>
@@ -161,7 +167,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
               <p><span class="chip ${chipClass(v.status)}">${esc(STATUS_TEXT(v.status))}</span>${v.retry && !v.retry.allowed && v.retry.remaining ? ` <small>${esc(T('RetryIn', remaining(v.retry.remaining)))}</small>` : ''}</p>
               ${e.tags.length ? `<p><small>${esc(e.tags.map((t) => T(`Tag.${t}`)).join(' · '))}</small></p>` : ''}
               <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="gold" data-check ${canCheck ? '' : 'disabled'}>${esc(T('CheckAvailability'))}</button>${trade.ok && ['outOfStock', 'retryPossible'].includes(v.status) ? `<button data-acq title="${esc(T('RequestAcquisitionTip'))}">${esc(T('RequestAcquisition'))}</button>` : ''}</div>
-              <div style="display:flex;gap:6px;margin-top:6px"><input type="number" min="1" value="1" data-qty style="width:60px" aria-label="${esc(T('Quantity'))}"><button data-add ${trade.ok && loc?.buyEnabled !== false && (canBuyStatus(v.status) || (!gm && v.status === 'unchecked')) ? '' : 'disabled'}>${esc(T('AddToCart'))}</button></div>${description ? `<div class="desc">${description}</div>` : ''}${gm && loc ? gmTools(e, loc, actor) : ''}</section>`;
+              ${pf.choice ? `<p><label>${esc(T('ProfileChoice'))}</label> <select data-profile>${pf.profiles.map((p) => `<option value="${esc(p.id)}" ${p.id === pf.primary ? 'selected' : ''}>${esc(p.label)} · ${esc(p.damage)}${p.range != null ? ` · ${p.range} m` : ''} · DS ${p.penetration}</option>`).join('')}</select></p>` : ''}<div style="display:flex;gap:6px;margin-top:6px"><input type="number" min="1" value="1" data-qty style="width:60px" aria-label="${esc(T('Quantity'))}"><button data-add ${trade.ok && loc?.buyEnabled !== false && (canBuyStatus(v.status) || (!gm && v.status === 'unchecked')) ? '' : 'disabled'}>${esc(T('AddToCart'))}</button></div>${description ? `<div class="desc">${description}</div>` : ''}${gm && loc ? gmTools(e, loc, actor) : ''}</section>`;
         }
         const footer = `<footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer>`;
         if (this.#mode === 'requests') {
@@ -173,9 +179,11 @@ export class ManufactoriumWindow extends ApplicationV2 {
         if (this.#mode === 'history') {
             const mine = this.#actors().map((a) => a.id);
             const rows = visibleTo(storedHistory(), { isGM: gm, actorIds: mine });
-            const body = rows.length ? rows.map((e) => `<div class="item" style="grid-template-columns:1fr auto"><span><b>${esc(T(`Kind${e.kind}`))}</b> · ${esc(e.actorName)} <small>${esc(e.locationName)}</small><br><small>${esc(e.lines.map((l) => `${l.qty}× ${l.name}`).join(', '))}</small></span><span style="text-align:right">${e.kind === 'buy' ? '−' : '+'}${num(e.total)} ${esc(T('Solar'))}<br>${e.undoneAt != null ? `<span class="chip">${esc(T('Undone'))}</span>` : gm ? `<button data-undo="${esc(e.id)}">${esc(T('Undo'))}</button>` : ''}</span></div>`).join('') : `<small>${esc(T('NoHistory'))}</small>`;
+            const body = rows.length ? rows.map((e) => `<div class="item" style="grid-template-columns:1fr auto"><span><b>${esc(T(`Kind${e.kind}`))}</b> · ${esc(e.actorName)} <small>${esc(e.locationName)}</small><br><small>${esc(e.lines.map((l) => `${l.qty}× ${l.name}`).join(', '))}</small></span><span style="text-align:right">${e.kind === 'sell' ? '+' : '−'}${num(e.total)} ${esc(T('Solar'))}<br>${e.undoneAt != null ? `<span class="chip">${esc(T('Undone'))}</span>` : gm && e.kind !== 'service' ? `<button data-undo="${esc(e.id)}">${esc(T('Undo'))}</button>` : ''}</span></div>`).join('') : `<small>${esc(T('NoHistory'))}</small>`;
             return `${CSS}<div class="dh-mf">${header}<div class="cols" style="grid-template-columns:19% 81%"><aside><h3>${esc(T('ModeHistory'))}</h3><small>${esc(T('HistoryHint'))}</small></aside><main>${body}</main></div><footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
         }
+        if (this.#mode === 'services') return `${CSS}<div class="dh-mf">${header}${await this.#servicesView({ gm, loc, trade, actor })}<footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
+        if (this.#mode === 'curios' && gm) return `${CSS}<div class="dh-mf">${header}${await this.#curiosView()}<footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
         if (this.#mode === 'sell') {
             const sales = storedSales();
             const text = String(this.#filter.text ?? '').toLowerCase();
@@ -218,7 +226,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
             else el.addEventListener('change', apply);
         });
         if (this.#refocus) {
-            const el = content.querySelector(`[data-f="${this.#refocus.f}"]`);
+            const el = content.querySelector(this.#refocus.sel ?? `[data-f="${this.#refocus.f}"]`);
             if (el) {
                 el.focus();
                 try { el.setSelectionRange(this.#refocus.pos, this.#refocus.pos); } catch { /* number inputs have no caret */ }
@@ -232,11 +240,19 @@ export class ManufactoriumWindow extends ApplicationV2 {
         q('[data-add]').forEach((el) => el.addEventListener('click', () => {
             const e = this.#all?.find((x) => x.key === this.#sel);
             const qty = Math.trunc(Number(content.querySelector('[data-qty]')?.value));
-            if (e) this.#cart = addLine(this.#cart, { key: e.key, variant: e.variant, name: e.name, qty });
+            // a weapon with two profiles: ONE purchase, the chosen profile is part of the cart line (variant "standard#two-handed")
+            const profile = content.querySelector('[data-profile]')?.value || null;
+            const label = profile ? content.querySelector(`[data-profile] option[value="${profile}"]`)?.textContent : '';
+            if (e) this.#cart = addLine(this.#cart, { key: e.key, variant: profile ? `${e.variant}#${profile}` : e.variant, name: profile ? `${e.name} (${label})` : e.name, qty });
             this.render();
         }));
         q('[data-cart]').forEach((el) => el.addEventListener('click', () => this.#openCart()));
         q('[data-roll]').forEach((el) => el.addEventListener('click', () => requestPreroll()));
+        q('[data-svc]').forEach((el) => el.addEventListener(el.matches('input') ? 'input' : 'change', () => { this.#svc[el.dataset.svc] = el.value; this.#refocus = el.matches('input') ? { sel: `[data-svc="${el.dataset.svc}"]`, pos: el.selectionStart } : null; this.render(); }));
+        q('[data-service]').forEach((el) => el.addEventListener('click', () => this.#bookService(el.dataset.service, el)));
+        q('[data-curio-roll]').forEach((el) => el.addEventListener('click', async () => { const r = await rollCurio(); if (r) { this.#curio = { n: r.n, key: r.curio.key }; this.render(); } }));
+        q('[data-curio-pick]').forEach((el) => el.addEventListener('change', async () => { const list = await curioList(); const n = Number(el.value) || null; this.#curio = { n, key: n ? list?.get(n)?.key ?? null : null }; this.render(); }));
+        q('[data-curio-give]').forEach((el) => el.addEventListener('click', async () => { el.disabled = true; const a = this.#actor(); if (a && this.#curio.key) await giveCurio({ actor: a, key: this.#curio.key }); this.render(); }));
         q('[data-mode]').forEach((el) => el.addEventListener('click', () => { this.#mode = el.dataset.mode; this.render(); }));
         q('[data-sellitem]').forEach((el) => el.addEventListener('click', () => { this.#sellSel = el.dataset.sellitem; this.render(); }));
         q('[data-sale]').forEach((el) => el.addEventListener('click', async () => {
@@ -277,6 +293,51 @@ export class ManufactoriumWindow extends ApplicationV2 {
         }));
         q('[data-declinereq]').forEach((el) => el.addEventListener('click', () => { el.disabled = true; declineAcquisition(el.dataset.declinereq); }));
         q('[data-check]').forEach((el) => el.addEventListener('click', () => { el.disabled = true; requestCheck({ item: { uuid: this.#sel }, actor: this.#actor() }); }));
+    }
+
+    #svc = { text: '', category: '', quality: '' };
+    #curio = { n: null, key: null };
+
+    /** The services: a transaction, no inventory, no stock, no resale. Fixed prices are charged, quotes are named by the GM, blocked ones never */
+    async #servicesView({ gm, loc, trade, actor }) {
+        const all = await serviceList();
+        const f = this.#svc;
+        const text = f.text.trim().toLowerCase();
+        const rows = all.filter((s) => (!f.category || s.category === f.category) && (!f.quality || s.quality === f.quality) && (!text || `${s.name} ${s.world}`.toLowerCase().includes(text)));
+        const balance = Number(actor?.system?.solar) || 0;
+        const body = rows.map((s) => {
+            const plan = planService(s, { tradeOk: trade.ok, buyEnabled: loc?.buyEnabled, worldType: loc?.worldType ?? null, isGM: gm, quote: s.mode === 'quote' ? 1 : null, balance: Number.MAX_SAFE_INTEGER });
+            const reason = plan.ok ? '' : plan.reason;
+            const price = s.mode === 'fixed' ? `${num(s.price)} ${esc(T('Solar'))}` : s.mode === 'quote' ? `<span class="chip">${esc(T('Service.Quote'))}</span> <small>${esc(s.priceText)}</small>` : `<span class="chip bad">${esc(T('Service.Blocked'))}</span>`;
+            const can = !!actor && plan.ok && (s.mode === 'quote' || s.price <= balance);
+            const why = reason ? T(`Service.Refused.${reason}`, { service: s.name, price: '' }) : s.mode === 'fixed' && s.price > balance ? T('Service.Refused.funds', { service: s.name, price: s.price }) : '';
+            return `<div class="item" style="grid-template-columns:1fr auto;align-items:center"><span><b>${esc(s.service || s.name)}</b> <small>${esc(s.category)}${s.quality ? ` · ${esc(s.quality)}` : ''}${s.world ? ` · ${esc(s.world)}` : ''}</small>${why ? `<br><small>${esc(why)}</small>` : ''}</span><span style="display:flex;gap:6px;align-items:center;text-align:right">${price}<button class="gold" data-service="${esc(s.key)}" ${can ? '' : 'disabled'}>${esc(T('Service.Book'))}</button></span></div>`;
+        }).join('') || `<small>${esc(T('Service.None'))}</small>`;
+        const cats = [...new Set(all.map((s) => s.category))];
+        const quals = [...new Set(all.map((s) => s.quality).filter(Boolean))];
+        const aside = `<aside><h3>${esc(T('ModeServices'))}</h3><small>${esc(T('Service.Hint'))}</small><label>${esc(T('Search'))}</label><input data-svc="text" value="${esc(f.text)}"><label>${esc(T('CategoryLabel'))}</label><select data-svc="category"><option value="">${esc(T('All'))}</option>${cats.map((c) => `<option ${c === f.category ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select><label>${esc(T('Service.Quality'))}</label><select data-svc="quality"><option value="">${esc(T('All'))}</option>${quals.map((c) => `<option ${c === f.quality ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></aside>`;
+        return `<div class="cols" style="grid-template-columns:22% 78%">${aside}<main>${body}</main></div>`;
+    }
+
+    /** Curios (GM only): roll the D100 table or pick an entry, hand it to the selected character. No trade. */
+    async #curiosView() {
+        const list = await curioList();
+        if (!list) return `<div class="cols"><main><small>${esc(T('Curio.Incomplete'))}</small></main></div>`;
+        const cur = this.#curio.n ? list.get(this.#curio.n) : null;
+        const options = [...list.values()].map((c) => `<option value="${c.d100}" ${c.d100 === this.#curio.n ? 'selected' : ''}>${String(c.d100).padStart(2, '0')} · ${esc(c.name)}</option>`).join('');
+        return `<div class="cols" style="grid-template-columns:100%"><main><h3>${esc(T('ModeCurios'))}</h3><p><small>${esc(T('Curio.Hint'))}</small></p>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="gold" data-curio-roll>${esc(T('Curio.Roll'))}</button><select data-curio-pick><option value="">${esc(T('Curio.Pick'))}</option>${options}</select>
+            ${cur ? `<b>${String(cur.d100).padStart(2, '0')} · ${esc(cur.name)}</b> <button class="gold" data-curio-give ${this.#actorId ? '' : 'disabled'}>${esc(T('Curio.Give'))}</button>` : ''}</div></main></div>`;
+    }
+
+    /** The profiles of a weapon (see rules/market/mrg.mjs), kept per item */
+    #pf = new Map();
+    async #profiles(uuid) {
+        if (!this.#pf.has(uuid)) {
+            const doc = await fromUuid(uuid).catch(() => null);
+            this.#pf.set(uuid, doc ? profilesOf(doc) : { choice: false, profiles: [], primary: null });
+        }
+        return this.#pf.get(uuid);
     }
 
     /** The description of an item, enriched (links, formatting), kept per item */
@@ -344,13 +405,30 @@ export class ManufactoriumWindow extends ApplicationV2 {
         });
     }
 
+    /** One service: asks for confirmation (and, for a quote service, for the price the GM names), then requests the booking once */
+    async #bookService(key, button) {
+        const actor = this.#actor();
+        const service = (await serviceList()).find((s) => s.key === key);
+        if (!actor || !service) return;
+        const { DialogV2 } = foundry.applications.api;
+        let quote = null;
+        if (service.mode === 'quote') {
+            const v = await DialogV2.prompt({ window: { title: service.name }, content: `<p>${esc(T('Service.QuoteAsk', { service: service.name, text: service.priceText }))}</p><input type="number" name="quote" min="1" step="1" style="width:100%">`, ok: { label: T('Service.Book'), callback: (e, b) => Number(b.form.elements.quote.value) }, rejectClose: false }).catch(() => null);
+            if (!Number.isSafeInteger(v) || v < 1) return;
+            quote = v;
+        } else if (!(await DialogV2.confirm({ window: { title: service.name }, content: `<p>${esc(T('Service.Confirm', { service: service.name, price: num(service.price), who: actor.name }))}</p>`, rejectClose: false }))) return;
+        if (button) button.disabled = true;
+        requestService({ actor, serviceKey: key, quote });
+        setTimeout(() => this.render(), 600);
+    }
+
     #buy() {
         const actor = this.#actor();
         if (!actor || !this.#cart.lines.length || !this.#cartModel().buyable) return;
         this.#orderId ??= foundry.utils.randomID(16);
         const id = this.#orderId;
         this.#orderId = null;
-        const lines = this.#cart.lines.map((l) => ({ key: l.key, name: l.name, qty: l.qty }));
+        const lines = this.#cart.lines.map((l) => ({ key: l.key, name: l.name, qty: l.qty, profile: l.variant.includes('#') ? l.variant.split('#')[1] : null }));
         this.#cart = emptyCart();
         requestOrder({ actor, lines, orderId: id });
         this.render();
