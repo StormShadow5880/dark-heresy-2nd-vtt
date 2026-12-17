@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanRequest, nextRev, revConflict, sameMarket, stampOf, throttle } from '../src/module/rules/market/guard.mjs';
+import { cleanRequest, sameMarket, stampOf } from '../src/module/rules/market/guard.mjs';
 
 const b = (o) => ({ opId: 'o', userId: 'u', ...o });
 
@@ -46,18 +46,3 @@ test('the stamp: a purchase at a place the GM left is refused', () => {
     assert.deepEqual(stampOf({}), { locationId: null, visitId: null });
 });
 
-test('throttle: 12 per 10 s per user', () => {
-    const log = new Map();
-    for (let i = 0; i < 12; i++) assert.equal(throttle(log, 'u', 1000 + i), true);
-    assert.equal(throttle(log, 'u', 1100), false);
-    assert.equal(throttle(log, 'other', 1100), true);
-    assert.equal(throttle(log, 'u', 12000), true); // the window moved on
-});
-
-test('revision: a second writer with an old revision is refused', () => {
-    assert.equal(nextRev({ rev: 4 }), 5);
-    assert.equal(nextRev({}), 1);
-    assert.equal(revConflict(3, 3), false);
-    assert.equal(revConflict(3, 4), true);
-    assert.equal(revConflict(undefined, 0), false);
-});

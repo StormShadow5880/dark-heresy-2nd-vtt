@@ -11,7 +11,6 @@ import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { moduleOn } from '../modules.mjs';
 import { block, blockCategory, consume, release as addRelease, revoke, unblock, unblockCategory } from '../rules/market/release.mjs';
-import { nextRev, revConflict } from '../rules/market/guard.mjs';
 import { SAMPLE_TEMPLATES, activate, activeLocation, addLocation, byIdOf, deactivate, duplicateLocation, emptyState, fromTemplate, mergeLocation, newLocation, removeLocation, splitLocation, startVisit, updateLocation, validateLocation, canEnableTrade } from '../rules/market/location-model.mjs';
 
 export const MARKET_STATE = 'market-state';
@@ -67,14 +66,8 @@ export const marketOn = () => moduleOn('market');
 
 /** Writes a whole new state: public part into the setting, private part into the hidden journal */
 async function writeState(state) {
-    // two GMs at once: the second writer works on an old revision and must reload (nothing is overwritten)
     const live = game.settings.get(SYSTEM_ID, MARKET_STATE);
-    if (revConflict(state.baseRev, live?.rev)) {
-        cache = null;
-        ui.notifications.warn(tr('DH2.Market.RevConflict'));
-        return false;
-    }
-    state = { ...state, rev: nextRev(live) };
+    state = { ...state, rev: (Number(live?.rev) || 0) + 1 };
     const pubLocations = {};
     const privates = {};
     for (const [id, loc] of Object.entries(state.locations)) {
@@ -102,7 +95,7 @@ async function change(step) {
     const current = marketState();
     const next = step(current);
     if (!next || next === current) return null;
-    const ok = await writeState({ ...next, baseRev: current.rev });
+    const ok = await writeState(next);
     return ok ? marketState() : null;
 }
 

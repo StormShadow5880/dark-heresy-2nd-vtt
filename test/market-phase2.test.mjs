@@ -509,10 +509,11 @@ test('an order: Solar and stock are booked together; a failure gives both back; 
     const bad = await orderFlow(failing.env);
     assert.equal(bad.status, 'failed');
     assert.deepEqual([failing.bank.balance, failing.bank.stock], [1000, 5], 'money and stock are back');
-    // concurrent: the same order id twice at once
+    // the same order id twice, one after the other (the intake queue runs requests in turn)
     const race = fakeOrderEnv();
-    const [a, b] = await Promise.all([orderFlow(race.env), orderFlow(race.env)]);
-    assert.deepEqual([a.status, b.status].sort(), ['busy', 'done']);
+    const a = await orderFlow(race.env);
+    const b = await orderFlow(race.env);
+    assert.deepEqual([a.status, b.status], ['done', 'duplicate']);
     assert.deepEqual([race.bank.balance, race.bank.stock], [900, 3]);
     // and again later with the same id: the log of the account knows it
     assert.equal((await orderFlow(race.env)).status, 'duplicate');

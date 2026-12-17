@@ -6,11 +6,7 @@
 import { book } from '../rules/solar.mjs';
 import { tr } from '../i18n.mjs';
 
-const busy = new Set();
-
 export async function serviceFlow(env) {
-    if (busy.has(env.orderId)) return { status: 'busy' };
-    busy.add(env.orderId);
     try {
         const account = env.readAccount();
         if ((account?.log ?? []).some((e) => e.id === env.orderId)) return { status: 'duplicate' };
@@ -20,6 +16,5 @@ export async function serviceFlow(env) {
         await env.tell(tr('DH2.Market.Service.Title', { who: env.actorName }), [tr('DH2.Market.Service.Line', { service: env.service.name, price: env.plan.price })]);
         return { status: 'done', price: env.plan.price };
     } finally {
-        busy.delete(env.orderId);
     }
 }

@@ -190,13 +190,14 @@ test('28 treatment pairs: test and typical outcome are kept apart from the DM ru
     for (const d of med) assert.ok(mrg(d).testIM && mrg(d).outcomeIM, d.name);
 });
 
-test('service flow: charged exactly once, also for a repeat and for two clients at once', async () => {
+test('service flow: charged exactly once, also for a repeat', async () => {
     const { serviceFlow } = await import('../src/module/actions/market-service-flow.mjs');
     let account = { balance: 1000, log: [] };
     const warnings = [];
     const mk = (orderId) => ({ orderId, actorName: 'A', userName: 'U', at: 1, service: { id: 'S1', name: 'Test service' }, plan: { price: 300 }, readAccount: () => account, writeAccount: async (a) => { await Promise.resolve(); account = a; }, warn: (t) => warnings.push(t), tell: async () => {} });
-    const [a, b] = await Promise.all([serviceFlow(mk('order-1')), serviceFlow(mk('order-1'))]);
-    assert.deepEqual([a.status, b.status].sort(), ['busy', 'done']);
+    const a = await serviceFlow(mk('order-1'));
+    const b = await serviceFlow(mk('order-1'));
+    assert.deepEqual([a.status, b.status], ['done', 'duplicate']);
     assert.equal(account.balance, 700);
     assert.equal((await serviceFlow(mk('order-1'))).status, 'duplicate');
     assert.equal(account.balance, 700);

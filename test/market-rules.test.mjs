@@ -6,7 +6,6 @@ import { marketAreaOf, resolveProfile, tradeStatus } from '../src/module/rules/m
 import { resolveModifier, specialisationModifiers } from '../src/module/rules/market/modifiers.mjs';
 import { CRAFTSMANSHIP, baseTierOf, canBuyStatus, variantKey, evaluate, marketStatus, needsRoll, rollSucceeds } from '../src/module/rules/market/availability.mjs';
 import { STOCK_MODES, stockNeeds, stockQuantity, takeFromStock, returnToStock } from '../src/module/rules/market/stock.mjs';
-import { DEALER_LEVELS, haggleDiscount, lostOutcome } from '../src/module/rules/market/haggle.mjs';
 import { WEEK, canRetry, remainingParts, resolveVisit } from '../src/module/rules/market/retry.mjs';
 import { buyPrice, buyerTierAfterPushes, canPush, sellOffer } from '../src/module/rules/market/pricing.mjs';
 
@@ -355,15 +354,3 @@ test('stock: taking, never below zero, empty stays empty, give back, unlimited i
     assert.equal(returnToStock(null, 3), null);
 });
 
-test('haggling: 5 % per degree, at most 20 %; the lost test is never random on its own', () => {
-    assert.deepEqual([0, 1, 2, 3, 4, 5, 7].map(haggleDiscount), [0, 5, 10, 15, 20, 20, 20]);
-    assert.equal(haggleDiscount(-2), 0);
-    assert.equal(buyPrice({ listPrice: 1000, discountPercent: haggleDiscount(3) }).unit, 850);
-    assert.equal(buyPrice({ listPrice: 1000, discountPercent: haggleDiscount(7) }).unit, 800);
-    assert.deepEqual(lostOutcome({}), { surchargePercent: 0, refused: false });
-    assert.deepEqual(lostOutcome({ mode: 'surcharge', surcharge: 25 }), { surchargePercent: 10, refused: false });
-    assert.equal(lostOutcome({ mode: 'refuse' }).refused, true);
-    assert.equal(buyPrice({ listPrice: 100, surchargePercent: 10 }).unit, 110);
-    assert.deepEqual(Object.values(DEALER_LEVELS), [25, 35, 45, 55, 65]);
-    assert.equal(sellOffer({ listPrice: 500, haggleBonusPercent: 10 }).unit, 275);
-});

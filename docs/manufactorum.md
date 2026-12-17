@@ -53,13 +53,11 @@ Nothing of the Foundry side runs yet; everything above is pure logic.
 3. Selling (p. 120-121): list → craftsmanship → half (up) → buyer search → push (halve again, buyer one tier easier, only after a failed search) → location factor once → haggling (off by default) → quantity.
 4. Trade tags: consolidated list of 26 keys (`worlds.mjs` `TRADE_TAGS`); one modifier at most is applied to an item, so overlapping tags never give a double bonus.
 5. Stock quantities (p. 120): `rules/market/stock.mjs`, three modes (simple = default, rules, custom). Not wired up yet.
-6. Haggling (p. 120): `rules/market/haggle.mjs`, 5 % per degree up to 20 %; a lost test is the GM's setting, never random. Skills: this system has Commerce (Int/Fel) and Logic (Int/Ag) but no "Persuade (Haggle)" / "Logic (Appraise)" – haggling uses `commerce`, appraising `logic` (constants, one place). Deviation to be confirmed.
+6. Haggling (p. 120): removed again (it was never wired into the window or the order flow). Skills: this system has Commerce (Int/Fel) and Logic (Int/Ag) but no "Persuade (Haggle)" / "Logic (Appraise)" – haggling uses `commerce`, appraising `logic` (constants, one place). Deviation to be confirmed.
 7. The concept graphic did not arrive; the design values of the order are used.
 
 ## Still open
 - Nothing of the Foundry side exists yet (see "Not done yet").
-- Which skill to use for haggling / appraising (see 6).
-- What a haggling bonus means when selling (off by default, `haggleBonusPercent`).
 
 ## Phase 2: Standortmodell und Uhr (Stand)
 
@@ -133,9 +131,9 @@ Grenzen: nur die letzten 200 Geschäfte; ein verbrauchter oder weiterverkaufter 
 
 ## Phase 12: Mehrspielersicherheit (Stand)
 
-Rein und getestet (`test/market-guard.test.mjs`, 4 Tests): `rules/market/guard.mjs` – Form jeder Anfrage wird geprüft und bereinigt (Typ, Operations-ID, Benutzer, Mengen 1..9999, höchstens 50 Positionen, Texte gekürzt; **ein vom Client mitgeschickter Preis wird verworfen**), Markt-Stempel (Ort + Besuch), Ratenbegrenzung (12 Anfragen je 10 s und Benutzer), Revisionsnummer des Standortzustands.
+Rein und getestet (`test/market-guard.test.mjs`, 4 Tests): `rules/market/guard.mjs` – Form jeder Anfrage wird geprüft und bereinigt (Typ, Operations-ID, Benutzer, Mengen 1..9999, höchstens 50 Positionen, Texte gekürzt; **ein vom Client mitgeschickter Preis wird verworfen**), Markt-Stempel (Ort + Besuch). (Ratenbegrenzung und Revisionsprüfung wurden entfernt, siehe unten.)
 
-Foundry (ungeprüft): `market/intake.mjs` ist der einzige Eingang auf dem Executor: Form → Modul an → Rate → **Markt-Stempel** (zieht die SL die Gruppe während des Kaufs weiter, wird nichts gebucht, der Käufer bekommt einen Hinweis) → **eine gemeinsame Warteschlange** für Probe, Kauf, Verkauf und Rückgängig (vorher hatte jeder Dienst eine eigene; zwei Dienste hätten das Solar desselben Charakters gleichzeitig lesen und schreiben können) → Operations-ID läuft nur einmal (`runOnce`). Zwei SL gleichzeitig am Standortzustand: jede Änderung trägt die gelesene Revision; stimmt sie beim Schreiben nicht mehr, wird nichts überschrieben und die SL bekommt einen Hinweis zum Neuladen. Die Verfügbarkeitsprobe lädt nur Gegenstände (keine anderen Dokumente).
+Foundry (ungeprüft): `market/intake.mjs` ist der einzige Eingang auf dem Executor: Form → Modul an → **Markt-Stempel** (zieht die SL die Gruppe während des Kaufs weiter, wird nichts gebucht, der Käufer bekommt einen Hinweis) → **eine gemeinsame Warteschlange** für Probe, Kauf, Verkauf und Rückgängig (vorher hatte jeder Dienst eine eigene; zwei Dienste hätten das Solar desselben Charakters gleichzeitig lesen und schreiben können) → Operations-ID läuft nur einmal (`runOnce`). Die Verfügbarkeitsprobe lädt nur Gegenstände (keine anderen Dokumente).
 
 Bereits vorher da: Besitzprüfung des Charakters durch den Executor, Preise und Kaufrecht werden dort neu entschieden, Operations-ID gegen Doppelklick, Wiederholung der Anfrage bis zur Bestätigung (Executor-Wechsel), Warnung ohne SL.
 
@@ -172,11 +170,9 @@ Kein einziger Foundry-Teil (Fenster, Sockets, Settings, Journal-Sichtbarkeit, Ch
 Dienstleistungen (Tag `services`) sind keine Gegenstände und tauchen im Katalog nicht auf; die Gegenstände „Improvised“ und „Unarmed“ (Waffen ohne Preis und Verfügbarkeit) sind nicht handelbar; Gegenstände ohne Preis in `item-prices.yml` sind nicht kaufbar.
 
 ### Offene Entscheidungen
-1. Fertigkeiten fürs Feilschen / Schätzen (`commerce` / `logic` als Konstanten in `haggle.mjs`; das System hat keine „Überreden (Feilschen)“-Spezialisierung).
-2. Bedeutung eines Feilschen-Bonus beim Verkauf (aus, `haggleBonusPercent`).
-3. Soll ein Spieler eine Freigabe bei der SL anfragen können?
-4. Soll die Tag-Automatik per Dialog gepflegt werden (jetzt nur Flag am Gegenstand)?
-5. Lagermengen: Modus „einfach / Regeln / eigen“ ist als Logik fertig, aber noch nicht im Kauf.
+1. Soll ein Spieler eine Freigabe bei der SL anfragen können?
+2. Soll die Tag-Automatik per Dialog gepflegt werden (jetzt nur Flag am Gegenstand)?
+3. Lagermengen: Modus „einfach / Regeln / eigen“ ist als Logik fertig, aber noch nicht im Kauf.
 
 ### Kurzanleitung für die SL
 1. Einstellungen → Modul „Manufactorum“ an (Standard), Neuladen.
@@ -196,3 +192,7 @@ Dienstleistungen (Tag `services`) sind keine Gegenstände und tauchen im Katalog
 Ablauf: Ein Spieler beantragt für eine **nicht gefundene** Ware („Nicht gefunden“ / „Wiederholbar“) eine Beschaffung (Knopf im Detail). Die SL sieht die Anfrage im Reiter „Anfragen“ (Zähler im Knopf, Hinweis beim Eingang), kann einen Modifikator setzen und **genehmigen und würfeln** oder ablehnen. Der Executor würfelt einen **Einflusstest** des Charakters mit Modifikator nach Verfügbarkeit und Qualität der Ware. Erfolg = einmalige Freigabe der Ware für diesen Charakter (Phase 10), der Spieler sieht sie als kaufbar und kauft normal; die Freigabe wird beim Kauf verbraucht. Ein Versuch je Charakter, Ware und Besuch (eine abgelehnte Anfrage darf wiederholt werden); eine Anfrage verfällt, wenn die Gruppe weiterzieht.
 
 **PRÜFEN:** Die Modifikatortabelle (`AVAILABILITY_MODIFIER`, `CRAFTSMANSHIP_MODIFIER` in `rules/market/acquisition.mjs`) stammt aus meiner Erinnerung an das DH2-Grundregelwerk, **nicht** aus einer Datei des Projekts: Ubiquitous +70, Abundant +50, Plentiful +30, Common +20, Average +10, Scarce 0, Rare −10, Very Rare −20, Extremely Rare −30, Near Unique −50, Unique −70; Qualität Poor +10, Good −10, Best −30. Bitte mit dem Buch vergleichen und dort an einer Stelle korrigieren; die Tests prüfen nur die Mechanik. Nicht abgebildet: Maßstab/Menge der Ware, Folgen eines Fehlschlags (z. B. Einfluss-Verlust) und eine Wartezeit nach Fehlschlag – die SL entscheidet das über die Genehmigung.
+
+
+## Vereinfachung (Entfernte Kontrollen)
+Für einen Tisch mit einer SL wurden entfernt: Haggling (`haggle.mjs`, Preisparameter, `haggleEnabled`, `dealerLevel`), die Ratenbegrenzung (`throttle`), die Revisionsprüfung der Standorte (`revConflict`), die interne `busy`-Sperre der Kauf- und Dienstablaufs (die gemeinsame Warteschlange und die Prüfung der Operations-ID im Solar-Log verhindern Doppelbuchungen) sowie die Filter Tag, Marktstufe und Höchstpreis im Kauf-Fenster. Bestand, Verkauf mit Käufersuche und Beschaffung blieben bestehen.

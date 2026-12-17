@@ -24,10 +24,10 @@ export function listAfterCraft(listPrice, craftsmanship) {
 export const validFactor = (f) => Number.isInteger(f) && f > 0 && f <= 10000;
 
 /**
- * Buying: list price -> craftsmanship -> location factor (whole Solar up per piece) -> haggling (discount, or a surcharge after a lost test) -> quantity.
+ * Buying: list price -> craftsmanship -> location factor (whole Solar up per piece) -> quantity.
  * @returns {{ ok, reason?: 'price'|'factor'|'qty', unit?, total? }}
  */
-export function buyPrice({ listPrice, craftsmanship = 'Common', factorPercent = 100, discountPercent = 0, surchargePercent = 0, qty = 1, free = false }) {
+export function buyPrice({ listPrice, craftsmanship = 'Common', factorPercent = 100, qty = 1, free = false }) {
     const list = Number(listPrice);
     if (free && list === 0) return { ok: true, unit: 0, total: 0 };
     if (!validPrice(list)) return { ok: false, reason: 'price' };
@@ -35,8 +35,6 @@ export function buyPrice({ listPrice, craftsmanship = 'Common', factorPercent = 
     if (!Number.isInteger(qty) || qty < 1 || qty > MAX_QTY) return { ok: false, reason: 'qty' };
     let unit = listAfterCraft(list, craftsmanship);
     unit = ceilDiv(unit * factorPercent, 100);
-    if (discountPercent > 0 && discountPercent < 100) unit = ceilDiv(unit * (100 - discountPercent), 100);
-    if (surchargePercent > 0) unit = ceilDiv(unit * (100 + surchargePercent), 100);
     const total = unit * qty;
     if (!validPrice(unit) || !Number.isSafeInteger(total)) return { ok: false, reason: 'price' };
     return { ok: true, unit, total };
@@ -62,7 +60,7 @@ export function buyerTierAfterPushes(tier, pushes) {
  * @param itemTier the tier of the buyer search before any push (the effective tier of the item)
  * @returns {{ ok, unit?, regular?, buyerTier?, pushes? }}  regular = the offer without pushes
  */
-export function sellOffer({ listPrice, craftsmanship = 'Common', factorPercent = 100, pushes = 0, itemTier = 'scarce', haggleBonusPercent = 0 }) {
+export function sellOffer({ listPrice, craftsmanship = 'Common', factorPercent = 100, pushes = 0, itemTier = 'scarce' }) {
     const list = Number(listPrice);
     if (!validPrice(list)) return { ok: false, reason: 'price' };
     if (!validFactor(factorPercent)) return { ok: false, reason: 'factor' };
@@ -71,7 +69,6 @@ export function sellOffer({ listPrice, craftsmanship = 'Common', factorPercent =
     let base = regularBase;
     for (let i = 0; i < n; i++) base = ceilDiv(base, 2);
     let unit = ceilDiv(base * factorPercent, 100);
-    if (haggleBonusPercent > 0) unit = ceilDiv(unit * (100 + haggleBonusPercent), 100);
     return { ok: unit >= 1, unit, regular: ceilDiv(regularBase * factorPercent, 100), buyerTier: buyerTierAfterPushes(itemTier, n), pushes: n };
 }
 

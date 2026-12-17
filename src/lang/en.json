@@ -703,7 +703,6 @@
         "unique": "Unique"
       },
       "All": "all",
-      "MaxPrice": "Maximum price (Solar)",
       "Sort": {
         "name": "Name",
         "price": "Price up",
@@ -734,10 +733,8 @@
         "authorization": "Writ needed",
         "notTradable": "Not tradable"
       },
-      "TierLabel": "Availability tier",
       "SortLabel": "Sort",
       "CategoryLabel": "Category",
-      "TagLabel": "Tag",
       "OrderTitle": "{who} draws equipment from the Manufactorum",
       "OrderLine": "{qty} × {item} at {unit} each = {sum} Solar",
       "OrderTotal": "Total: {total} Solar - entered in the name of the Emperor.",
@@ -819,9 +816,7 @@
         "duplicate": "Already undone.",
         "funds2": ""
       },
-      "TooManyRequests": "The servitors are overwhelmed. A moment of patience.",
       "MarketChanged": "The market has shifted (the GM moved the group on). Nothing was booked - the Munitorum saw nothing.",
-      "RevConflict": "A second GM changed the star atlas at the same time - the machine spirits disagree. Please reload and try again.",
       "PrerollDone": "The servitors have combed the stores: {found} items in stock, {failed} not to be found.",
       "RollMarket": "Comb the stores",
       "RollMarketTip": "The servitors check every store once for everybody (what was found stays).",
