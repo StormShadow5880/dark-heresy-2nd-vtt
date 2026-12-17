@@ -16,6 +16,7 @@ import { characteristicFormula, characteristicKind, evaluatePointBuy, pointBuyBa
 import { createCompendiumResolver, finalizeCharacter } from './finalize.mjs';
 import { aptitudeId, talentQuote } from '../rules/advancement.mjs';
 import { choiceInfoHtml } from './info.mjs';
+import { loadStartSolar } from './start-solar-loader.mjs';
 import { GUIDE_MODES, boxState, guideForStep, normalizeOpenMap, tipHtml } from './guide.mjs';
 import { TOOLTIP_CLASS } from '../ui/tooltips.mjs';
 
@@ -87,6 +88,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     step = 'welcome';
     showLog = false;
     talentIndex = null;
+    startSolar = null;
     busy = false;
 
     constructor(options = {}) {
@@ -107,6 +109,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         return {
             startingXp: num(game.settings.get(SYSTEM_ID, CREATOR_SETTINGS.startingXp), 1000),
             systemDefaults: foundry.utils.deepClone(game.model.Actor.acolyte),
+            startSolar: this.startSolar ?? null,
         };
     }
 
@@ -782,11 +785,13 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         if (!ok) return;
         this.busy = true;
         try {
-            const { actor, missing, warnings } = await finalizeCharacter(this.draft, this.env, createCompendiumResolver());
+            this.startSolar ??= await loadStartSolar();
+            const { actor, missing, warnings, startSolar } = await finalizeCharacter(this.draft, this.env, createCompendiumResolver());
             await game.user.unsetFlag(SYSTEM_ID, DRAFT_FLAG);
             if (missing.length) ui.notifications.warn(`The archives hold no entry for: ${missing.join(', ')}. Placeholders were made.`);
             if (warnings.length) console.warn('Creator | warnings', warnings);
             ui.notifications.info(`${actor.name} steps into the grim darkness.`);
+            if (startSolar !== null) ui.notifications.info(guideT('DH2.Creator.StartSolar.Granted', { amount: startSolar }));
             await this.close();
             actor.sheet.render(true);
         } catch (error) {

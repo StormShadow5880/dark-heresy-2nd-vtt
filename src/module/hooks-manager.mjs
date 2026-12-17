@@ -2,6 +2,7 @@ import { registerAcquisition, requestAcquisition } from './market/acquisition-se
 import { registerHistory, requestUndo } from './market/history-service.mjs';
 import { registerSales, requestSale } from './market/sale-service.mjs';
 import { registerOrders, requestOrder } from './market/order-service.mjs';
+import { registerServices } from './market/service-service.mjs';
 import { initCatalog, searchItems, catalogReport } from './market/catalog-service.mjs';
 import { migrationApi } from './market/migration-service.mjs';
 import { registerAvailability, requestPreroll, requestCheck, resetAvailability } from './market/availability-service.mjs';
@@ -222,6 +223,7 @@ Enable Debug with: game.dh.debug = true
         if (moduleOn('market')) {
             registerAvailability();
             registerOrders();
+            registerServices();
             registerSales();
             registerHistory();
             registerAcquisition();

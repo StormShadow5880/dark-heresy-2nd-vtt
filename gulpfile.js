@@ -25,7 +25,8 @@ const STATIC_FILES = [
   "src/images/**/*",
   "src/fonts/**/*",
   "src/lang/*.json",
-  "src/*.json"
+  "src/*.json",
+  "src/data/mrg-start-solar.json"
 ];
 const PACK_SRC = "src/packs";
 const BUILD_DIR = "build/dark-heresy-2nd";

@@ -9,6 +9,8 @@ import { MAX_SKILL_RANK, applyKulLoreRanks, characteristicBonus } from '../rules
 import { syncWounds } from '../actions/wounds-sync.mjs';
 import { itemsForLine, mergeEquipment } from '../rules/creator-equipment.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
+import { START_SOLAR_ID, startSolarFor } from '../rules/start-solar.mjs';
+import { book } from '../rules/solar.mjs';
 import { STEPS, computeCharacter, replayAdvances, stepStatus, talentName } from './character.mjs';
 import { CHARACTERISTIC_KEYS } from './data.mjs';
 
@@ -149,7 +151,22 @@ export async function buildCharacterData(draft, env, resolve) {
         for (const item of itemsForLine(eq, data, { name: eq.name, type: 'gear', system: { description: 'Not found in the compendium during character creation.' } })) add(item);
     }
 
+    // starting Solar of the role (house rule, data/mrg-start-solar.json): replaces the empty account ONCE, now that the creation is complete.
+    // A role that is not in the table gets nothing and is listed for the GM; purchases of the creator (env.creatorSpentSolar) reduce the amount.
+    const grant = env.startSolar === undefined ? { ok: false, reason: 'skipped' } : startSolarFor(state.role?.name, env.startSolar, env.creatorSpentSolar ?? 0);
+    let solarLog = null;
+    if (grant.ok) {
+        system.solar = grant.amount;
+        const booked = grant.amount > 0 ? book({ balance: 0, log: [] }, { id: START_SOLAR_ID, kind: 'earn', amount: grant.amount, who: 'creator', note: `start Solar: ${grant.record.role}`, at: null }) : null;
+        solarLog = booked?.ok ? booked.account.log : [];
+    } else if (grant.reason === 'unknown-role' || grant.reason === 'no-table') {
+        system.solar = 0;
+        const why = grant.reason === 'unknown-role' ? `the role "${state.role?.name}" has no starting Solar in the table` : 'the table of the starting Solar could not be loaded';
+        system.bio.notes = `${system.bio.notes}\n\nStarting Solar: ${why}. The GM decides.`.trim();
+    }
+
     const flags = {
+        ...(solarLog ? { solarLog } : {}),
         xpLog: sim.flags.xpLog,
         creator: {
             version: 1,
@@ -160,6 +177,7 @@ export async function buildCharacterData(draft, env, resolve) {
             warnings: state.warnings,
             consequences: state.consequences.map(({ id, source, kind, label, status, result, blocked }) => ({ id, source, kind, label, status, result, blocked })),
             missing,
+            ...(grant.ok ? { startSolar: { role: grant.record.role, amount: grant.amount, basis: grant.record.basis, page: grant.record.page, rule: grant.record.rule } } : {}),
             overrides: draft.overrides,
             log: draft.log,
             divination: state.divinationNotes,
@@ -169,6 +187,7 @@ export async function buildCharacterData(draft, env, resolve) {
         data: { name: bio.name.trim(), type: 'acolyte', img: bio.portrait || undefined, system, items, flags: { [SYSTEM_ID]: flags } },
         missing,
         warnings: state.warnings,
+        startSolar: grant.ok ? grant.amount : null,
         state,
         spent: applied.reduce((sum, a) => sum + (a.quote?.cost ?? 0), 0),
     };
@@ -228,7 +247,7 @@ async function createCharacter(draft, env, resolve) {
     }
     // wounds are not the creator's business: the system sheet calculates them (Imperium Maledictum) and its own sync fills them
     await syncWounds(actor).catch((err) => game.dh?.warn('Unable to synchronise the maximum wounds', err));
-    return { actor, missing: built.missing, warnings: built.warnings };
+    return { actor, missing: built.missing, warnings: built.warnings, startSolar: built.startSolar };
 }
 
 export { talentName };

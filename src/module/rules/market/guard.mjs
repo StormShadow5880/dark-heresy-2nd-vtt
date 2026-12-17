@@ -25,8 +25,13 @@ export function cleanRequest(data) {
         case 'market-order': {
             if (!isId(data.actorId) || !isId(data.orderId) || !Array.isArray(data.lines) || !data.lines.length || data.lines.length > MAX_LINES) return null;
             if (!data.lines.every((l) => l && isId(l.key) && isQty(l.qty))) return null;
-            return { ...base, actorId: data.actorId, orderId: data.orderId, lines: data.lines.map((l) => ({ key: l.key, name: text(l.name), qty: l.qty })) };
+            return { ...base, actorId: data.actorId, orderId: data.orderId, lines: data.lines.map((l) => ({ key: l.key, name: text(l.name), qty: l.qty, ...(isId(l.profile) ? { profile: l.profile } : {}) })) };
         }
+        case 'market-service':
+            // a service request: the service (uuid), who pays, and for a quote service the price the GM named (a whole number of Solar)
+            if (!isId(data.actorId) || !isId(data.orderId) || !isId(data.serviceKey)) return null;
+            if (data.quote !== undefined && data.quote !== null && !(Number.isSafeInteger(data.quote) && data.quote >= 1)) return null;
+            return { ...base, actorId: data.actorId, orderId: data.orderId, serviceKey: data.serviceKey, quote: data.quote ?? null };
         case 'sale-search':
             return isId(data.actorId) && isId(data.itemId) && isQty(data.qty) ? { ...base, actorId: data.actorId, itemId: data.itemId, qty: data.qty } : null;
         case 'sale-push':

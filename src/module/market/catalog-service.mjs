@@ -3,16 +3,22 @@
  * compendium item or a world item changes. Players may read it (it holds no GM data; availability and modifiers are NOT part of it).
  */
 import { SYSTEM_ID } from '../system-id.mjs';
+import { MRG_NON_GOODS, tagsFromHint } from '../rules/market/mrg.mjs';
 import { TRADABLE_TYPES, buildEntry, catalogIssues, searchCatalog } from '../rules/market/catalog.mjs';
 
-const FIELDS = ['name', 'type', 'img', 'system.price', 'system.availability', 'system.craftsmanship', 'system.class', 'system.type', 'system.weight', `flags.${SYSTEM_ID}.market`];
+const FIELDS = ['name', 'type', 'img', 'system.price', 'system.availability', 'system.craftsmanship', 'system.class', 'system.type', 'system.weight', `flags.${SYSTEM_ID}.market`, `flags.${SYSTEM_ID}.mrg.tagHint`];
 
 let cache = null;
 let byKey = new Map();
 let building = null;
 
 const entryOf = (pack, row) => {
-    const market = row.flags?.[SYSTEM_ID]?.market ?? {};
+    const market = { ...(row.flags?.[SYSTEM_ID]?.market ?? {}) };
+    // MRG goods: a tag hint of the package that means the same as a trade tag becomes the tag list (an own list on the item always wins)
+    if (!Array.isArray(market.tags)) {
+        const tags = tagsFromHint(row.flags?.[SYSTEM_ID]?.mrg?.tagHint);
+        if (tags) market.tags = tags;
+    }
     return buildEntry({ ...row, uuid: row.uuid ?? `Compendium.${pack.collection}.Item.${row._id}` }, { market });
 };
 
@@ -23,6 +29,7 @@ export async function catalog() {
         const entries = [];
         for (const pack of game.packs) {
             if (pack.documentName !== 'Item' || pack.metadata.packageName !== SYSTEM_ID) continue;
+            if (MRG_NON_GOODS.includes(pack.metadata.name)) continue; // curios and services are no goods (own tabs)
             const index = await pack.getIndex({ fields: FIELDS });
             for (const row of index) if (TRADABLE_TYPES.includes(row.type)) entries.push(entryOf(pack, row));
         }
