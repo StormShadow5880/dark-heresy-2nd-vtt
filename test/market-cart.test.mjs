@@ -62,9 +62,10 @@ test('flow: item creation fails -> Solar back, nothing half booked', async () =>
     assert.equal(r.status, 'failed');
     assert.deepEqual([e.account.balance, e.account.log.length], [500, 0]);
 });
-test('flow: concurrent same order id runs once', async () => {
+test('flow: the same order id again books once (the intake queue runs requests one after the other)', async () => {
     const e = env();
-    const [a, b] = await Promise.all([orderFlow(e), orderFlow(e)]);
-    assert.deepEqual([a.status, b.status].sort(), ['busy', 'done']);
+    const a = await orderFlow(e);
+    const b = await orderFlow(e);
+    assert.deepEqual([a.status, b.status], ['done', 'duplicate']);
     assert.equal(e.account.balance, 300);
 });

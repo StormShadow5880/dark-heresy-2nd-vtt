@@ -11,7 +11,6 @@ import { resolveProfile, tradeStatus } from './location.mjs';
 import { resolveVisit } from './retry.mjs';
 import { MODES, specialisationModifiers } from './modifiers.mjs';
 import { validFactor } from './pricing.mjs';
-import { DEALER_LEVELS } from './haggle.mjs';
 
 /** 2 = the eleven-stage scale (modifiers in single stages, see migration.mjs); a state of version 1 is read correctly and rewritten by the explicit migration */
 export const STATE_VERSION = 2;
@@ -39,8 +38,6 @@ export function newLocation(id, data = {}) {
         routesOpen: true,
         buyFactor: 100,
         sellFactor: 100,
-        haggleEnabled: false,
-        dealerLevel: null, // 'novice' | ... | 'master', or null
         stockBase: null, // base quantity of the stock for the profiles that the GM sets (hive, forge); null = not set
         publicText: '',
         origin: 'auto',
@@ -102,7 +99,6 @@ export function validateLocation(location, byId = () => null) {
     const mp = location?.marketProfile;
     if (mp !== null && mp !== undefined && mp !== '' && !isProfile(mp)) add('marketProfile', 'invalid');
     for (const field of ['buyFactor', 'sellFactor']) if (!validFactor(location?.[field])) add(field, 'factor');
-    if (location?.dealerLevel && !(location.dealerLevel in DEALER_LEVELS)) add('dealerLevel', 'invalid');
     if (location?.stockBase !== null && location?.stockBase !== undefined && !(Number.isInteger(location.stockBase) && location.stockBase >= 1 && location.stockBase <= 999)) add('stockBase', 'invalid');
     const kind = locationKind(location?.kind);
     if (kind?.needsReference) {

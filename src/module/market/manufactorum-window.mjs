@@ -39,7 +39,6 @@ import { STAGES, STAGE_COLOURS, normalizeStage } from '../rules/market/stages.mj
 const { ApplicationV2 } = foundry.applications.api;
 const T = (k, d) => tr(`DH2.Market.${k}`, d);
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ''));
-const TIERS = STAGES;
 const colourOf = (tier) => STAGE_COLOURS[tier] ?? '#AAA69E';
 const STATUS_TEXT = (s) => T(`RowStatus.${s}`);
 const num = (n) => new Intl.NumberFormat(game.i18n?.lang || 'en').format(n);
@@ -71,7 +70,7 @@ const CSS = `<style>
 
 export class ManufactoriumWindow extends ApplicationV2 {
     static DEFAULT_OPTIONS = { id: 'dh-manufactorum', classes: ['dh-ui', 'dh-dialog'], position: { width: 1100, height: 680 }, window: { title: 'DH2.Market.Title', icon: 'fa-solid fa-store', resizable: true } };
-    #filter = { text: '', category: '', tag: '', tier: '', maxPrice: null, availableOnly: false };
+    #filter = { text: '', category: '', availableOnly: false };
     #model = null;
     #refocus = null;
     #desc = new Map();
@@ -143,9 +142,6 @@ export class ManufactoriumWindow extends ApplicationV2 {
             <h3>${esc(T('Filter'))}</h3>
             <label>${esc(T('Search'))}</label><input data-f="text" value="${esc(this.#filter.text)}">
             <label>${esc(T('CategoryLabel'))}</label><select data-f="category"><option value="">${esc(T('All'))}</option>${fac.categories.map((c) => `<option value="${c}" ${c === this.#filter.category ? 'selected' : ''}>${esc(T(`Category.${c}`))}</option>`).join('')}</select>
-            <label>${esc(T('TagLabel'))}</label><select data-f="tag"><option value="">${esc(T('All'))}</option>${fac.tags.map((c) => `<option value="${c}" ${c === this.#filter.tag ? 'selected' : ''}>${esc(T(`Tag.${c}`))}</option>`).join('')}</select>
-            <label>${esc(T('TierLabel'))}</label><select data-f="tier"><option value="">${esc(T('All'))}</option>${TIERS.map((c) => `<option value="${c}" ${c === this.#filter.tier ? 'selected' : ''}>${esc(T(`Tier.${c}`))}</option>`).join('')}</select>
-            <label>${esc(T('MaxPrice'))}</label><input type="number" min="0" data-f="maxPrice" value="${this.#filter.maxPrice ?? ''}">
             <label>${esc(T('SortLabel'))}</label><select data-sort>${['name', 'price', 'priceDesc', 'tier'].map((s) => `<option value="${s}" ${s === this.#sort ? 'selected' : ''}>${esc(T(`Sort.${s}`))}</option>`).join('')}</select>
             <label><input type="checkbox" data-f="availableOnly" style="width:auto" ${this.#filter.availableOnly ? 'checked' : ''}> ${esc(T('BuyableOnly'))}</label></aside>`;
 
@@ -217,7 +213,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
         q('[data-f]').forEach((el) => {
             const apply = () => {
                 const k = el.dataset.f;
-                this.#filter[k] = el.type === 'checkbox' ? el.checked : k === 'maxPrice' ? (el.value === '' ? null : Number(el.value)) : el.value;
+                this.#filter[k] = el.type === 'checkbox' ? el.checked : el.value;
                 this.#page = 1;
                 this.#refocus = el.matches('input:not([type=checkbox])') ? { f: el.dataset.f, pos: el.selectionStart } : null;
                 this.render();

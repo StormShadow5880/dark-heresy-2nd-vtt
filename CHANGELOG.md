@@ -6,6 +6,7 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ## [1.9.0] – Unreleased
 
+- **Manufactorum simplified**: removed unused or redundant checks: haggling (never wired), the request throttle, the revision check of the locations, the internal busy lock of the order and service flows, and the filters Tag, Availability tier and Maximum price in the shop window.
 - **Manufactorum: category Armour mods**: armour modifications are a tradable type now (category *Armour mods* in the shop). Three Macharius armour mods with a fixed price (Auspex Array Helmet, Mounted Pict Recorder, Reinforced Mirror-visor) are released; Additional Armour Plating and Ceramite Plating (relative price) stay locked; owned armour mods can be sold like weapon mods.
 - **MRG item texts shortened**: the descriptions of all 378 Macharius entries (goods, curios, services) are now short texts in the style of the DH2 entries, with special rules kept and the house-rule notes below; the full handbook text stays in the flag `mrg.handbook`.
 - **Manufactorum (new, module `module-market`)**: shop window with availability checks (d100 against the chance of the market profile of the world), cart and purchase in Solar, selling with buyer search and pushes, imperial locations managed from the clock (the clock shows the place, `-none-` when there is none), GM blocks / releases / authorisations, trade history with undo. All money and rolls run on the executor GM. See `docs/manufactorum.md`; availability of the compendium items: `docs/manufactorum-availability-report.md`.

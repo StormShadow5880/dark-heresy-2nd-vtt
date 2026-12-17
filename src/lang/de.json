@@ -703,7 +703,6 @@
         "unique": "Einzigartig"
       },
       "All": "alle",
-      "MaxPrice": "Höchstpreis (Solar)",
       "Sort": {
         "name": "Name",
         "price": "Preis aufsteigend",
@@ -734,10 +733,8 @@
         "authorization": "Vollmacht nötig",
         "notTradable": "Nicht handelbar"
       },
-      "TierLabel": "Marktstufe",
       "SortLabel": "Sortierung",
       "CategoryLabel": "Kategorie",
-      "TagLabel": "Tag",
       "OrderTitle": "{who} bezieht Ausrüstung aus dem Manufactorum",
       "OrderLine": "{qty} × {item} zu je {unit} = {sum} Solar",
       "OrderTotal": "Gesamtsumme: {total} Solar – im Namen des Imperators verbucht.",
@@ -819,9 +816,7 @@
         "duplicate": "Schon rückgängig gemacht.",
         "funds2": ""
       },
-      "TooManyRequests": "Die Servitoren sind überlastet. Einen Moment Geduld.",
       "MarketChanged": "Der Markt hat sich verschoben (die SL hat die Gruppe weitergeführt). Nichts wurde gebucht – das Munitorum hat nichts gesehen.",
-      "RevConflict": "Eine zweite SL hat zeitgleich den Sternenatlas geändert – die Maschinengeister sind uneins. Bitte neu laden und erneut versuchen.",
       "PrerollDone": "Die Servitoren haben die Lager durchkämmt: {found} Posten auf Lager, {failed} nicht aufzutreiben.",
       "RollMarket": "Lager durchkämmen",
       "RollMarketTip": "Die Servitoren prüfen einmal alle Lager für alle (bereits Gefundenes bleibt).",

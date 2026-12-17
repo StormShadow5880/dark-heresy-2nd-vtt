@@ -53,18 +53,3 @@ export function cleanRequest(data) {
             return null;
     }
 }
-
-/** A user may not send more than `max` requests per `windowMs` (a stuck button or a script must not flood the GM); `now` in ms of the real clock */
-export function throttle(log, userId, now, { max = 12, windowMs = 10000 } = {}) {
-    const recent = (log.get(userId) ?? []).filter((t) => now - t < windowMs);
-    if (recent.length >= max) {
-        log.set(userId, recent);
-        return false;
-    }
-    log.set(userId, [...recent, now]);
-    return true;
-}
-
-/** Two GMs changing the locations at the same time: the second writer sees that the revision moved and must reload */
-export const revConflict = (expected, actual) => (Number(expected) || 0) !== (Number(actual) || 0);
-export const nextRev = (state) => (Number(state?.rev) || 0) + 1;
