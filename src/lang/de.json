@@ -1842,7 +1842,11 @@
         "CriticalValue": "kritisch {value}",
         "FatigueFirstLevel": "Die erste Erschöpfungsstufe wird gespeichert, wirkt aber nicht: die Effekte werden wie bei Erschöpfung {value} berechnet",
         "Decrease": "{label} verringern",
-        "Increase": "{label} erhöhen"
+        "Increase": "{label} erhöhen",
+        "TrainedSkills": "Geschulte Fertigkeiten",
+        "NoTrainedSkills": "Keine geschulten Fertigkeiten. Im Fertigkeiten-Tab stehen alle.",
+        "NpcNotes": "SL-Notizen",
+        "NpcNotesHint": "Taktik, Verhalten, Beute …"
       },
       "Skills": {
         "TrainedKnown": "Geschult / Bekannt",

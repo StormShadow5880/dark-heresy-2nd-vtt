@@ -904,7 +904,8 @@
                 "faction": "",
                 "subfaction": "",
                 "type": "troop",
-                "threatLevel": 0
+                "threatLevel": 0,
+                "notes": ""
             },
             "vehicle": {
                 "front": "",

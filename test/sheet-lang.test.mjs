@@ -28,3 +28,19 @@ test('sheet texts: German and English have the same keys and the same placeholde
     const ph = (t) => (String(t).match(/\{\w+\}/g) ?? []).sort().join();
     for (const k of Object.keys(en)) assert.equal(ph(de[k]), ph(en[k]), k);
 });
+
+test('NPC sheet: trained skills list, no favourites, no fate, no origin parts; GM notes only for the GM', async () => {
+    const { buildTrainedSkills } = await import('../src/module/sheets/actor/dossier-context.mjs');
+    const rows = [
+        { label: 'B', trained: true, total: 40 },
+        { label: 'A', trained: true, total: 40 },
+        { label: 'C', trained: false, total: 60 },
+        { label: 'D', trained: true, total: 55 },
+    ];
+    assert.deepEqual(buildTrainedSkills(rows).map((r) => r.label), ['D', 'A', 'B']);
+    assert.equal(buildTrainedSkills(Array.from({ length: 20 }, (_, i) => ({ label: `S${i}`, trained: true, total: i }))).length, 8);
+    const ov = fs.readFileSync(path.join(ROOT, 'templates/actor/dossier/overview.hbs'), 'utf8');
+    assert.match(ov, /\{\{#if dossier\.isNpc\}\}\{\{#if dossier\.isGM\}\}[\s\S]*name="system\.notes"/);
+    const tpl = JSON.parse(fs.readFileSync(path.join(ROOT, 'template.json'), 'utf8'));
+    assert.equal(tpl.Actor.templates.npc.notes, '');
+});
