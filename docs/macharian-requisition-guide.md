@@ -8,7 +8,7 @@ The English original texts (`system.description`, `flags.dark-heresy-2nd.mrg.han
 
 | Pack | Content | Count |
 |---|---|---|
-| `mrg-items` | equipment (weapons, armour, gear, tools, medicae, augmetics, mods …) | 159 |
+| `mrg-items` | equipment (weapons, armour, gear, tools, medicae, augmetics, mods …); 159 package records + the 8 reconciliation entries | 167 |
 | `mrg-curios` | the curios of the D100 table (pages 8–9) | 100 |
 | `mrg-services` | services (travel, messages, hired staff, medicae, research) | 111 |
 | `mrg-tables` | RollTable "Macharius – Kuriositäten" (1d100, results 1–100) | 1 |
@@ -50,26 +50,28 @@ Not imported (as ordered): vehicles, origin items, equipment packages, random en
 * No migration of characters, worlds or existing items. The existing compendia are unchanged. Names: no duplicate with the existing compendia (test).
 * Weights were not taken from IM carrying load (no `weight` set).
 
-## Reconciliation cases (reported only, not imported)
+## Reconciliation cases (decided: own entries marked "(MRG)")
 
-`docs/mrg-import/abgleich.json` holds the eight deferred candidates with texts. Existing entry in the system compendia / MRG data:
+The eight candidates exist already in the system compendia, with other prices or stages. Decision of the table: **keep the existing entries untouched** and add the MRG versions as
+**own, locked entries** named `… (MRG)` in `mrg-items` (`hold`, `tradable: false`, flag `existingCandidate` names the existing entry; nothing is bought, nothing existing is
+changed). The original report with the texts stays in `docs/mrg-import/abgleich.json`.
 
-| MRG | Existing | Remark |
+| MRG entry | Existing entry | MRG vs existing |
 |---|---|---|
-| Grav Chute (500, Rare) | tools: Grav Chute (Rare) | same name, existing has no price |
-| Ration Pack (10, Common; 1 Enc per 10) | consumables: Ration Pack (Plentiful) | stage differs |
-| De-tox (30, Common) | consumables: De-Tox (Rare) | stage differs |
-| Stimm (40, Common) | consumables: Stimm (Average) | stage differs |
-| Lascutter (3000, Rare) | tools: Lascutter (Average) | existing is a tool, MRG has a weapon profile |
-| Autocannon (9000, Rare) | weapons: Autocannon (Very Rare) | stage differs |
-| Amputator Rounds (price needed) | ammo: Amputator Shells (Extremely Rare) | possible variant |
-| Suspensor (Support) (500, Exotic) | weapon-mods: Suspensors (Extremely Rare) | possible variant, GM release |
+| Grav Chute (MRG) | tools: Grav Chute | 500 Rare vs 2000 Rare |
+| Ration Pack (MRG) | consumables: Ration Pack | 10 Common vs 10 Plentiful (1 Enc per 10) |
+| De-tox (MRG) | consumables: De-Tox | 30 Common vs 50 Rare |
+| Stimm (MRG) | consumables: Stimm | 40 Common vs 50 Average |
+| Lascutter (MRG) | tools: Lascutter | weapon profile 3000 Rare vs tool 170 Average |
+| Autocannon (MRG) | weapons: Autocannon | same profile, 9000 Rare vs 4500 Very Rare |
+| Amputator Rounds (MRG) | ammo: Amputator Shells | price rule x3 (no base price), Rare vs Extremely Rare |
+| Suspensor (Support) (MRG) | weapon-mods: Suspensors | 500 Exotic vs 3000 Extremely Rare, GM release |
 
-Decision for the table: update the existing entries or keep both. Until then nothing was changed.
+Open: whether the GM later releases one of them (`tradable: true`) or replaces the existing entry; the shop shows both names, so the duplicate is visible on purpose.
 
 ## Open rule decisions / deviations
 
-1. The 91 `hold` records (incl. the three profile weapons, the Honour Guard armour, Scare Gas Grenade `3 * SB`) are not buyable. The profile selector is ready and works as soon as the
+1. The 99 `hold` records (91 of the package + the 8 reconciliation entries) (incl. the three profile weapons, the Honour Guard armour, Scare Gas Grenade `3 * SB`) are not buyable. The profile selector is ready and works as soon as the
    GM sets `tradable: true` on such an item; nothing was released in bulk.
 2. Quote services: the price is named by the GM when booking (also for "Treating Disease 25–125" and "Augmetic Installation 300 + augmetic"); a player request to the GM is not built.
 3. Services cannot be undone from the history (nothing was created). A refund is a manual Solar booking of the GM.

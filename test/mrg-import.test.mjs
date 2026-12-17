@@ -21,7 +21,7 @@ const mrg = (d) => d.flags['dark-heresy-2nd'].mrg;
 const system = JSON.parse(fs.readFileSync('src/system.json', 'utf8'));
 
 test('pack sources: counts, one entry in the manifest per pack, no second pack', () => {
-    assert.deepEqual([items.length, curios.length, services.length, tables.length], [159, 100, 111, 1]);
+    assert.deepEqual([items.length, curios.length, services.length, tables.length], [167, 100, 111, 1]);
     for (const name of ['mrg-items', 'mrg-curios', 'mrg-services', 'mrg-tables']) assert.equal(system.packs.filter((p) => p.name === name).length, 1, name);
     assert.equal(system.packs.filter((p) => /^mrg-/.test(p.name)).length, 4);
     assert.deepEqual(fs.readdirSync('src/packs/mrg-items'), ['mrg.yml']);
@@ -40,7 +40,7 @@ test('IDs are unique over all packs, well formed and stable (snapshot)', () => {
 
 test('370 filled item descriptions with the original text, the pages and the source', () => {
     const docs = [...items, ...curios, ...services];
-    assert.equal(docs.length, 370);
+    assert.equal(docs.length, 378); // 370 package records + the 8 reconciliation entries
     for (const d of docs) {
         assert.ok(d.system.description.length > 100, d.name);
         assert.ok(d.system.description.includes('Macharian Requisition Guide'));
@@ -49,13 +49,18 @@ test('370 filled item descriptions with the original text, the pages and the sou
     }
 });
 
-test('8 reconciliation cases are only reported: no pack entry, no duplicate of an existing compendium name', () => {
+test('8 reconciliation cases: own locked entries named "(MRG)", the existing compendium entries are untouched', () => {
     const report = JSON.parse(fs.readFileSync('docs/mrg-import/abgleich.json', 'utf8'));
     assert.equal(report.length, 8);
-    const names = new Set(items.map((d) => d.name.toLowerCase()));
-    const ids = new Set(items.map((d) => mrg(d).externalId));
-    for (const r of report) assert.ok(!names.has(r.name.toLowerCase()) && !ids.has(r.flags['dark-heresy-2nd'].mrg.externalId), r.name);
-    assert.ok(items.every((d) => !mrg(d).existingCandidate));
+    for (const r of report) {
+        const d = items.find((x) => mrg(x).externalId === r.flags['dark-heresy-2nd'].mrg.externalId);
+        assert.ok(d, r.name);
+        assert.equal(d.name, `${r.name} (MRG)`);
+        assert.equal(d.flags['dark-heresy-2nd'].market.tradable, false);
+        assert.equal(mrg(d).action, 'hold');
+        assert.ok(mrg(d).existingCandidate);
+    }
+    assert.equal(items.filter((d) => mrg(d).existingCandidate).length, 8);
 });
 
 test('no duplicate names with the existing compendia and none inside the package', () => {
@@ -255,4 +260,4 @@ test('starting Solar at the end of the creation: written once into the new chara
     assert.match(broken.data.system.bio.notes, /Starting Solar/);
 });
 
-const EXPECTED_ID_SNAPSHOT = 'e9456fb8f46b35ecbc8b680d8d280fd6296fcafc858b953abdcdb20032c64a7b';
+const EXPECTED_ID_SNAPSHOT = '73814c748c21826fdcfd1bd9e6d03b644711195f66d588e603a9305aa17acb9e';
