@@ -96,10 +96,10 @@ test('no duplicate names with the existing compendia and none inside the package
     assert.deepEqual(own.filter((n) => existing.has(n)), []);
 });
 
-test('Manufactorum: 68 tradable goods, every one with price and a known stage; hold records stay locked', () => {
+test('Manufactorum: 71 tradable goods, every one with price and a known stage; hold records stay locked', () => {
     const entries = items.map((d) => ({ d, e: buildEntry({ uuid: d._id, name: d.name, type: d.type, system: d.system, flags: d.flags }, { market: d.flags['dark-heresy-2nd'].market }) }));
     const tradable = entries.filter(({ d }) => d.flags['dark-heresy-2nd'].market.tradable);
-    assert.equal(tradable.length, 68);
+    assert.equal(tradable.length, 71);
     for (const { d, e } of tradable) {
         assert.equal(mrg(d).action, 'stage');
         assert.ok(isBuyable(e), d.name);
