@@ -186,5 +186,61 @@
       "name": "Deutsch",
       "path": "lang/de.json"
     }
+  ],
+  "packFolders": [
+    {
+      "name": "Dark Maledictum",
+      "sorting": "m",
+      "color": "#5c1a1a",
+      "packs": [],
+      "folders": [
+        {
+          "name": "Equipment",
+          "sorting": "m",
+          "color": "#7a5230",
+          "packs": [
+            "weapons",
+            "armour",
+            "armour-mods",
+            "ammo",
+            "weapon-mods",
+            "tools",
+            "gear",
+            "consumables",
+            "cybernetics"
+          ]
+        },
+        {
+          "name": "Character",
+          "sorting": "m",
+          "color": "#2f5f7a",
+          "packs": [
+            "aptitudes",
+            "talents",
+            "traits",
+            "psychic-powers",
+            "attack-specials"
+          ]
+        },
+        {
+          "name": "Tables",
+          "sorting": "m",
+          "color": "#5a4a7a",
+          "packs": [
+            "tables"
+          ]
+        },
+        {
+          "name": "Macharius",
+          "sorting": "m",
+          "color": "#7a2f2f",
+          "packs": [
+            "mrg-curios",
+            "mrg-services",
+            "mrg-tables"
+          ]
+        }
+      ]
+    }
   ]
 }

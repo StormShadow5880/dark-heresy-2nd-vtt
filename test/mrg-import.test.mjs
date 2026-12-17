@@ -279,3 +279,12 @@ test('starting Solar at the end of the creation: written once into the new chara
 });
 
 const EXPECTED_ID_SNAPSHOT = '73814c748c21826fdcfd1bd9e6d03b644711195f66d588e603a9305aa17acb9e';
+
+test('compendium folder: every pack of the system sits in exactly one folder of the manifest', () => {
+    const folders = system.packFolders;
+    assert.equal(folders.length, 1);
+    assert.equal(folders[0].name, 'Dark Maledictum');
+    const inFolders = folders.flatMap((f) => [...(f.packs ?? []), ...(f.folders ?? []).flatMap((g) => g.packs ?? [])]);
+    assert.deepEqual([...inFolders].sort(), system.packs.map((p) => p.name).sort());
+    assert.equal(new Set(inFolders).size, inFolders.length);
+});
