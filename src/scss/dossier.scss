@@ -1471,10 +1471,14 @@
             display: block;
         }
     }
-    @container dossier (max-width: 1000px) {
-        // narrow: ten tiles in two rows of five
+    @container dossier (max-width: 820px) {
+        // narrow: ten tiles in two rows of five, low tiles (not square: a square tile would be huge here)
         .chars {
             grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+        .char {
+            aspect-ratio: auto;
+            min-height: 88px;
         }
         .char:nth-child(5n + 1) .char__pop,
         .char:nth-child(5n + 2) .char__pop,
@@ -1491,6 +1495,9 @@
     @container dossier (max-width: 560px) {
         .chars {
             grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+        .char {
+            min-height: 84px;
         }
     }
 
