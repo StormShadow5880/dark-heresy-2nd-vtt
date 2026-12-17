@@ -34,14 +34,14 @@ packs (`mrg-curios`, `mrg-services`, `mrg-tables`; tabs of the Manufactorum depe
 
 | Value | Meaning | Items now |
 |---|---|---|
-| `dh2` | Dark Heresy 2nd edition books (source "DH2 - n", "DH n", "PG n CB/EI/EO/EB", "Core Rulebook p. n") | 317 |
+| `dh2` | Dark Heresy 2nd edition books (source "DH2 - n", "PG n CB/EI/EO/EB", "Core Rulebook p. n"; psychic powers "EWI n" / "EBY n", **inferred** from the abbreviation as Enemies Within / Enemies Beyond - please confirm) | 343 |
 | `mrg` | Macharian Requisition Guide | 167 |
 | `house` | house rule (psychic power "House rule") | 1 |
 | `im` | Imperium Maledictum (reserved; set `origin: im` in the pack source of an item taken from it; none yet) | 0 |
-| `unknown` | no printed source in the data (most armour, tools, traits, aptitudes, specials, weapon mods, ammo; psychic powers of books the project does not list: EBY, EWI, RT, TNP, ToF, ITS) | 396 |
+| `unknown` | no printed source in the data (most armour, tools, traits, aptitudes, specials, weapon mods, ammo, 59 ammo entries are "generated from the weapon data of this system"), psychic powers "RT", "TNP", "ToF", "ITS", a bare "DH n" (could be the first edition) or no source | 370 |
 
 `system.source` (page text, read by the creator) is not changed. Existing world items have an empty `origin` until they are replaced from the compendium.
-`system.origin` is not shown on the item sheet yet.
+`system.origin` is a selector in the header of the item sheet (next to the source), so it can be set by hand.
 
 **Safe for existing data:** the generated `_id`s of all existing compendium items are unchanged (the build counter ignores documents with their own `_id`; snapshot test
 `test/pack-ids.test.mjs`, also checked against the real build). **Changed UUIDs:** the compendium UUID of the MRG goods moved from `Compendium.dark-heresy-2nd.mrg-items.Item.<id>` to

@@ -45,10 +45,13 @@ test('the MRG goods keep their own ids in the official packs and the ids are uni
 test('origin: only from evidence, never guessed', () => {
     assert.deepEqual(ORIGINS, ['dh2', 'im', 'mrg', 'house', 'unknown']);
     assert.equal(deriveOrigin({ system: { source: 'DH2 - 151' } }), 'dh2');
-    assert.equal(deriveOrigin({ system: { source: 'DH123 4' } }), 'dh2');
+    assert.equal(deriveOrigin({ system: { source: 'DH 165' } }), 'unknown'); // could be the first edition: not taken
+    assert.equal(deriveOrigin({ system: { source: 'DH123 4' } }), 'unknown');
+    assert.equal(deriveOrigin({ system: { source: 'EWI 59' } }), 'dh2');
+    assert.equal(deriveOrigin({ system: { source: 'EBY 54' } }), 'dh2');
+    assert.equal(deriveOrigin({ system: { source: 'RT 169' } }), 'unknown');
     assert.equal(deriveOrigin({ system: { source: 'PG 42 EI' } }), 'dh2');
     assert.equal(deriveOrigin({ system: { source: 'Core Rulebook p. 170 (from a secondary list)' } }), 'dh2');
-    assert.equal(deriveOrigin({ system: { source: 'EBY 12' } }), 'unknown'); // a book the project does not know
     assert.equal(deriveOrigin({ system: {} }), 'unknown');
     assert.equal(deriveOrigin({ system: { source: 'House rule' } }), 'house');
     assert.equal(deriveOrigin({ system: { source: 'DH2 - 3' }, flags: { 'dark-heresy-2nd': { mrg: { externalId: 'X' } } } }), 'mrg');

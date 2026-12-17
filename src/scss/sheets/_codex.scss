@@ -252,6 +252,12 @@ $cx-body: 'IM Fell DW Pica', 'Palatino Linotype', Georgia, 'Times New Roman', se
     }
 
 
+    &__origin {
+        flex: 0 1 auto;
+        cursor: pointer;
+        option { color: #1a1410; background: #efe2c0; text-transform: none; letter-spacing: 0; }
+    }
+
     // ---- stat bar: the key values of an item as tiles (damage, type, pen, range …) ----------------------------------------
     &__stats {
         display: flex;
