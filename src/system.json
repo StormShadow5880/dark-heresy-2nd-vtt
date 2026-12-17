@@ -1,7 +1,7 @@
 {
   "id": "dark-heresy-2nd",
-  "title": "Dark Heresy 2nd Edition",
-  "description": "Dark Heresy 2nd Edition - Foundry VTT",
+  "title": "Dark Maledictum",
+  "description": "Dark Maledictum - Foundry VTT (based on Dark Heresy 2nd Edition)",
   "version": "1.9.0",
   "compatibility": {
     "minimum": 13,

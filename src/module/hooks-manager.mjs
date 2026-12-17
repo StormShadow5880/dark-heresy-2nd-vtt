@@ -176,8 +176,8 @@ Enable Debug with: game.dh.debug = true
         } catch (err) {
             game.dh.warn('Unable to unregister core sheets', err);
         }
-        Actors.registerSheet(SYSTEM_ID, AcolyteDossierSheet, {types: ['acolyte'], makeDefault: true, label: 'Dark Heresy Dossier'});
-        Actors.registerSheet(SYSTEM_ID, NpcDossierSheet, {types: ['npc'], makeDefault: true, label: 'Dark Heresy NPC Dossier'});
+        Actors.registerSheet(SYSTEM_ID, AcolyteDossierSheet, {types: ['acolyte'], makeDefault: true, label: 'Dark Maledictum Dossier'});
+        Actors.registerSheet(SYSTEM_ID, NpcDossierSheet, {types: ['npc'], makeDefault: true, label: 'Dark Maledictum NPC Dossier'});
         Actors.registerSheet(SYSTEM_ID, PatronSheet, {types: ['patron'], makeDefault: true, label: 'Patron Dossier'});
         Actors.registerSheet(SYSTEM_ID, VehicleSheet, {types: ['vehicle'], makeDefault: true });
 

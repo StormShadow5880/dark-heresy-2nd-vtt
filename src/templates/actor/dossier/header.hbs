@@ -1,4 +1,4 @@
-{{!-- IM-001 (Imperium Maledictum): the maximum wounds are calculated, see docs/imperium-maledictum-imports.md --}}
+{{!-- IM-001 (house rule, source Imperium Maledictum): the maximum wounds are calculated, see docs/imperium-maledictum-imports.md --}}
 <header class="dossier-header">
     <div class="shield">
         <div class="shield__portrait">
@@ -49,7 +49,7 @@
                 <input type="number" class="damage-input" min="0" value="{{dossier.res.wounds.bar.damage}}" aria-label="Wounds taken" />
                 <span>/</span>
                 {{#if dossier.res.wounds.derived}}
-                    <span class="hmini__max" data-tooltip="{{dossier.res.wounds.breakdown}} · rule from Imperium Maledictum">{{dossier.res.wounds.max}}</span>
+                    <span class="hmini__max" data-tooltip="{{dossier.res.wounds.breakdown}} · house rule">{{dossier.res.wounds.max}}</span>
                     {{!-- the maximum is calculated and fixed; only the GM can add a modifier for special cases --}}
                     {{#if dossier.isGM}}<label class="hmini__mod" data-tooltip="Wounds modifier (GM: talents, traits, special cases)">+<input type="number" data-dtype="Number" name="system.wounds.modifier" value="{{dossier.res.wounds.modifier}}" aria-label="Wounds modifier" /></label>
                     {{else if dossier.res.wounds.modifier}}<span class="hmini__mod" data-tooltip="Wounds modifier set by the GM">+{{dossier.res.wounds.modifier}}</span>{{/if}}

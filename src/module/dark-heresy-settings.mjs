@@ -42,16 +42,16 @@ export class DarkHeresySettings {
     }
 
     static registerSettings() {
-        // IM-001: rule taken over from Imperium Maledictum, see docs/imperium-maledictum-imports.md
+        // IM-001: house rule of Dark Maledictum (source: Imperium Maledictum), see docs/imperium-maledictum-imports.md
         game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.woundsFormula, {
             name: 'Maximum Wounds Rule',
-            hint: 'Imperium Maledictum: Max Wounds = Strength Bonus + 2 x Toughness Bonus + Willpower Bonus, calculated automatically for player characters and updated when traits, powers or effects change a characteristic. Manual: the maximum entered on the sheet is used.',
+            hint: 'House rule (source: Imperium Maledictum): Max Wounds = Strength Bonus + 2 x Toughness Bonus + Willpower Bonus, calculated automatically for player characters and updated when traits, powers or effects change a characteristic. Manual: the maximum entered on the sheet is used.',
             scope: 'world',
             config: true,
             default: 'im',
             type: String,
             choices: {
-                im: 'Imperium Maledictum (calculated)',
+                im: 'House rule (calculated)',
                 manual: 'Manual (as entered)',
             },
             onChange: () => game.actors?.forEach((a) => a.prepareData?.()),

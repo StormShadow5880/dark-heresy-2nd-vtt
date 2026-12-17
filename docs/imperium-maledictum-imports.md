@@ -11,6 +11,7 @@ traceable later where something originates:
 | `house` | House rule of the table | `system.origin`, comments `HOUSE_RULE` in the code |
 
 The rest of this page is the register of the rules taken over from **Imperium Maledictum (IM)**.
+Every IM rule is a **house rule** of Dark Maledictum (shown as such in the settings and on the sheet); the IM origin stays recorded here and in the code.
 
 **Conventions**
 
