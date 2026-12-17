@@ -2,6 +2,8 @@
 
 Integration of the import package `DM_MRG_Import_2_0` into Dark Maledictum. **Not merged, not published.** The package is not for public distribution.
 The English original texts (`system.description`, `flags.dark-heresy-2nd.mrg.handbook`) are kept as delivered; DM house rules are kept apart from them
+
+**Short descriptions:** `system.description` of the MRG entries is a short text in the style of the Dark Heresy 2 entries (what the item is, its special rule, the house-rule notes). The full handbook text stays unchanged in `flags.dark-heresy-2nd.mrg.handbook`. The goods texts are written by hand in `scripts/mrg/descriptions/<pack>.json`; `scripts/mrg/condense.py` writes them into the pack sources (curios and services are built from the data of the entry).
 (`conversion`, `effectDM`, the section "Dark Maledictum · Hausregeln und Importhinweise"). No translated rule text.
 
 ## Language and text format
@@ -66,7 +68,7 @@ Not imported (as ordered): vehicles, origin items, equipment packages, random en
 ## Integration
 
 * **Shop (Manufactorum).** The MRG goods are part of the catalogue like every system pack item: location, world profile, eleven availability stages, tags, GM release and
-  `tradable` apply unchanged. 68 records are `tradable: true` (action `stage`, fixed price, stage Common / Scarce / Rare); the other 99 (`hold`, incl. the 8 reconciliation entries) stay locked
+  `tradable` apply unchanged. 71 records are `tradable: true` (action `stage`, fixed price, stage Common / Scarce / Rare); the other 96 (`hold`, incl. the 8 reconciliation entries) stay locked
   (`access: none`) – **no blanket release**. Price 0 / missing = not buyable (never free). `-none-` = no purchase. Locks are decided again on the executor GM
   (`order-service.mjs`, unchanged logic). The packs `mrg-curios` and `mrg-services` are skipped by the shop catalogue.
 * **Trade tags.** Only the hints of the package that mean the same as an existing tag are mapped (`food, tools, technology, medicine, clothing, protectiveClothing,
@@ -128,7 +130,7 @@ Open: whether the GM later releases one of them (`tradable: true`) or replaces t
 
 ## Manual checks in a Foundry test world
 
-* Open the Manufactorum: the 68 goods are listed, hold goods are not; a place with `-none-` blocks purchases; a stage matrix result for Rare/Scarce/Common.
+* Open the Manufactorum: the 71 goods are listed, hold goods are not; a place with `-none-` blocks purchases; a stage matrix result for Rare/Scarce/Common.
 * Release one hold weapon (flag) in the test world: profile selector, one purchase, the item has the chosen profile and the unchanged magazine.
 * Services tab: fixed booking (once even with a double click and two GM clients), quote only as GM, blocked disabled, world-bound services only on the right world.
 * Curios tab (GM): roll D100, hand to a character; no price in the shop.

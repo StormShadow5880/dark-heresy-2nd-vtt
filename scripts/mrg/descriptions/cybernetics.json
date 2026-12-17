@@ -1,0 +1,9 @@
+{
+"Aortic Supercharger": "A cybernetic heart booster. Once per session the bearer may automatically pass a Test to resist becoming Fatigued.",
+"Augmetic Organs": "Replacement organs, common among governors, rogue traders and the wealthy. They give +1 SL on Toughness Tests and extend the natural lifespan by 3 + 1d10 decades. They work properly for only around 50 years and must be replaced before they fail and threaten the bearer’s life.",
+"Implanted Weapon": "A weapon with Encumbrance up to 3 installed in the body. It loses the Two-handed Trait. Taking the Aim Action with an implanted ranged weapon gives Advantage on the Aimed Shot. If it replaces a limb, that Hit Location has an Armour value equal to the weapon’s Encumbrance, and no other armour can be applied there.",
+"Internal Compartment": "A hidden cavity, which may be shielded or skin-grafted for further concealment. It holds one object of Encumbrance 0 no bigger than the compartment’s body area. A character can have a number of compartments up to half their Toughness Bonus, rounded down.",
+"Simple Prosthesis": "A simple prosthetic limb that a character may take as part of their starting equipment at no extra cost. It works like the standard augmetic limb but gives no +1 Armour and no bonus SL on related Tests.",
+"Skinplant": "A skin implant with a trigger (touch, light or a specific external control) and a display: an image, a dim light or a Chrono.",
+"Toxiphage": "An implant that filters poison. The bearer may automatically pass the first Test to resist Poisoned once per day."
+}

@@ -9,7 +9,7 @@ import { baseTierOf, variantKey } from './availability.mjs';
 import { indexOfStage } from './stages.mjs';
 import { TRADE_TAGS } from './worlds.mjs';
 
-export const TRADABLE_TYPES = Object.freeze(['weapon', 'armour', 'ammunition', 'consumable', 'drug', 'tool', 'cybernetic', 'weaponModification', 'gear', 'forceField']);
+export const TRADABLE_TYPES = Object.freeze(['weapon', 'armour', 'ammunition', 'consumable', 'drug', 'tool', 'cybernetic', 'weaponModification', 'armourModification', 'gear', 'forceField']);
 export const isTradable = (type) => TRADABLE_TYPES.includes(type);
 
 /**
