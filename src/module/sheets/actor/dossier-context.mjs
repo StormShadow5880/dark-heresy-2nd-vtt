@@ -292,6 +292,14 @@ export function buildQuickSkills(actor, skills) {
     return favorites.map((id) => skills.find((s) => s.id === id)).filter(Boolean);
 }
 
+/** The overview list of an NPC: its trained skills, the best values first (an NPC has no favourite skills) */
+export function buildTrainedSkills(skills, max = 8) {
+    return skills
+        .filter((s) => s.trained)
+        .sort((a, b) => b.total - a.total || a.label.localeCompare(b.label))
+        .slice(0, max);
+}
+
 /** The innate Unarmed Attack as a row of the weapon table: always there, once, not an inventory item */
 function unarmedRow(actor) {
     const item = actor.unarmedWeapon;

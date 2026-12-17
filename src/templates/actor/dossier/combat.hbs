@@ -112,7 +112,7 @@
             <div class="healing-actions">
                 <button type="button" class="dh-btn" data-action="firstAid" data-tooltip="{{localize 'DH2.Sheet.Combat.MedicaeTestOnTheTargeted'}}"><i class="fa-solid fa-kit-medical"></i><span>{{localize 'DH2.Sheet.Combat.FirstAidTarget'}}</span></button>
                 <button type="button" class="dh-btn" data-action="firstAidSelf" data-tooltip="{{localize 'DH2.Sheet.Combat.TreatYourself'}}"><i class="fa-solid fa-bandage"></i><span>{{localize 'DH2.Sheet.Combat.TreatMyself'}}</span></button>
-                <button type="button" class="dh-btn" data-action="fateHeal" data-tooltip="{{localize 'DH2.Sheet.Combat.Spend1FatePointHeal'}}"><i class="fa-solid fa-star"></i><span>{{localize 'DH2.Sheet.Combat.FateHeal1d5'}}</span></button>
+                {{#unless dossier.isNpc}}<button type="button" class="dh-btn" data-action="fateHeal" data-tooltip="{{localize 'DH2.Sheet.Combat.Spend1FatePointHeal'}}"><i class="fa-solid fa-star"></i><span>{{localize 'DH2.Sheet.Combat.FateHeal1d5'}}</span></button>{{/unless}}
             </div>
             <ul class="healing-timers healing-attempts">
                 {{#each dossier.attempts as |a|}}

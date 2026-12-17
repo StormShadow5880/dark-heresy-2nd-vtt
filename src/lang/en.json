@@ -1842,7 +1842,11 @@
         "CriticalValue": "critical {value}",
         "FatigueFirstLevel": "The first level of fatigue is stored but has no effect: the effects are calculated as fatigue {value}",
         "Decrease": "Decrease {label}",
-        "Increase": "Increase {label}"
+        "Increase": "Increase {label}",
+        "TrainedSkills": "Trained Skills",
+        "NoTrainedSkills": "No trained skills. Open the Skills tab to see all.",
+        "NpcNotes": "GM Notes",
+        "NpcNotesHint": "Tactics, behaviour, loot …"
       },
       "Skills": {
         "TrainedKnown": "Trained / Known",

@@ -55,7 +55,7 @@
                                 <i class="sicon sicon--{{t.id}}"></i>
                                 <span class="stat-list__label">{{t.label}}</span>
                                 <span class="stat-list__value">{{t.value}}{{#if t.hasEffective}}<small class="stat-list__eff" data-tooltip="{{localize 'DH2.Sheet.Overview.FatigueFirstLevel' value=t.effective}}"> → {{t.effective}}</small>{{/if}}</span>
-                                {{#if (eq t.id "fatigue")}}<button type="button" class="step" data-action="fateFatigue" data-tooltip="{{localize 'DH2.Sheet.Overview.SpendAFatePointRemove'}}" aria-label="{{localize 'DH2.Sheet.Overview.SpendAFatePointTo'}}"><i class="fa-solid fa-star"></i></button>{{/if}}
+                                {{#if (eq t.id "fatigue")}}{{#unless @root.dossier.isNpc}}<button type="button" class="step" data-action="fateFatigue" data-tooltip="{{localize 'DH2.Sheet.Overview.SpendAFatePointRemove'}}" aria-label="{{localize 'DH2.Sheet.Overview.SpendAFatePointTo'}}"><i class="fa-solid fa-star"></i></button>{{/unless}}{{/if}}
                                 {{#if t.garden}}<button type="button" class="step" data-action="removeInsanity" data-tooltip="{{localize 'DH2.Sheet.Overview.SerenityOfTheGreenRemove'}}" aria-label="{{localize 'DH2.Sheet.Overview.RemoveInsanityForExperience'}}"><i class="fa-solid fa-leaf"></i></button>{{/if}}
                                 <button type="button" class="step" data-action="adjustValue" data-path="{{t.path}}" data-delta="-1" data-max="{{#unless (eq t.id "fatigue")}}{{t.max}}{{/unless}}" aria-label="{{localize 'DH2.Sheet.Overview.Decrease' label=t.label}}">−</button>
                                 <button type="button" class="step" data-action="adjustValue" data-path="{{t.path}}" data-delta="1" data-max="{{#unless (eq t.id "fatigue")}}{{t.max}}{{/unless}}" aria-label="{{localize 'DH2.Sheet.Overview.Increase' label=t.label}}">+</button>
@@ -77,7 +77,7 @@
                             <li><i class="fa-solid fa-bolt"></i><span>{{localize 'DH2.Sheet.Common.Initiative'}}</span><b>{{#if dossier.combat.initiativeBonus}}+{{/if}}{{dossier.combat.initiativeBonus}}</b></li>
                             <li><i class="fa-solid fa-angles-right"></i><span>{{localize 'DH2.Sheet.Overview.Charge'}}</span><b>{{dossier.combat.movement.charge}} m</b></li>
                             <li><i class="fa-solid fa-gauge-high"></i><span>{{localize 'DH2.Sheet.Overview.Run'}}</span><b>{{dossier.combat.movement.run}} m</b></li>
-                            <li><i class="fa-solid fa-weight-hanging"></i><span>{{localize 'DH2.Sheet.Common.Encumbrance'}}</span><b class="{{#if dossier.gear.encumbrance.encumbered}}warn{{/if}}">{{dossier.gear.encumbrance.value}} / {{dossier.gear.encumbrance.max}}</b></li>
+                            {{#unless dossier.isNpc}}<li><i class="fa-solid fa-weight-hanging"></i><span>{{localize 'DH2.Sheet.Common.Encumbrance'}}</span><b class="{{#if dossier.gear.encumbrance.encumbered}}warn{{/if}}">{{dossier.gear.encumbrance.value}} / {{dossier.gear.encumbrance.max}}</b></li>{{/unless}}
                         </ul>
                     </div>
                 </article>
@@ -85,7 +85,7 @@
 
             <div class="ov2__pair">
                 <article class="panel panel--quick">
-                    <h2 class="panel__title">{{localize 'DH2.Sheet.Overview.FavouriteSkills'}} <span class="panel__hint">{{dossier.quickSkills.length}} <button type="button" class="icon-btn" data-action="goTab" data-tab="skills" data-tooltip="{{localize 'DH2.Sheet.Overview.ChooseFavouriteSkillsOnThe'}}"><i class="fa-solid fa-pen"></i></button></span></h2>
+                    <h2 class="panel__title">{{#if dossier.isNpc}}{{localize 'DH2.Sheet.Overview.TrainedSkills'}}{{else}}{{localize 'DH2.Sheet.Overview.FavouriteSkills'}}{{/if}} <span class="panel__hint">{{dossier.quickSkills.length}} <button type="button" class="icon-btn" data-action="goTab" data-tab="skills" data-tooltip="{{localize 'DH2.Sheet.Overview.ChooseFavouriteSkillsOnThe'}}"><i class="fa-solid fa-pen"></i></button></span></h2>
                     <ul class="qs qs--one">
                         {{#each dossier.quickSkills as |s|}}
                             <li class="qs__item {{#if s.fatigued}}is-fatigued{{/if}}" data-tooltip="{{s.label}} · {{s.training}} ({{s.characteristic}})">
@@ -95,7 +95,7 @@
                                 <button type="button" class="icon-btn roll-skill" data-skill="{{s.skillKey}}" data-specialty="{{s.specKey}}" data-tooltip="{{localize 'DH2.Sheet.Common.RollSkill' label=s.label total=s.total}}"><i class="fa-solid fa-dice-d20"></i></button>
                             </li>
                         {{else}}
-                            <li class="empty">{{localize 'DH2.Sheet.Overview.NoFavouriteSkillsUseThe'}}</li>
+                            <li class="empty">{{#if dossier.isNpc}}{{localize 'DH2.Sheet.Overview.NoTrainedSkills'}}{{else}}{{localize 'DH2.Sheet.Overview.NoFavouriteSkillsUseThe'}}{{/if}}</li>
                         {{/each}}
                     </ul>
                 </article>
@@ -176,16 +176,22 @@
                         <h3>{{localize 'DH2.Sheet.Talents.Traits'}} ({{dossier.traits.length}}) <button type="button" class="icon-btn" data-action="goTab" data-tab="talents" data-tooltip="{{localize 'DH2.Sheet.Overview.OpenTheTalentsTab'}}"><i class="fa-solid fa-pen"></i></button></h3>
                         <ul>{{#each dossier.ov.traits as |t|}}<li>{{t}}</li>{{else}}<li class="empty">{{localize 'DH2.Sheet.Common.None'}}</li>{{/each}}</ul>
                     </section>
-                    <section class="qi__block">
+                    {{#unless dossier.isNpc}}<section class="qi__block">
                         <h3>{{localize 'DH2.Sheet.Common.OriginBonuses'}} <button type="button" class="icon-btn" data-action="goTab" data-tab="talents" data-tooltip="{{localize 'DH2.Sheet.Overview.OpenTheTalentsTab'}}"><i class="fa-solid fa-pen"></i></button></h3>
                         <ul class="qi__bonus">
                             {{#each dossier.abilities as |ab|}}
                                 <li><b>{{ab.source}}:</b> {{ab.name}}{{#if ab.benefit}}<small>{{ab.benefit}}</small>{{/if}}</li>
                             {{else}}<li class="empty">{{#if dossier.isNpc}}{{localize 'DH2.Sheet.Common.None'}}{{else}}{{localize 'DH2.Sheet.Talents.SelectHomeWorldBackgroundRole'}}{{/if}}</li>{{/each}}
                         </ul>
-                    </section>
+                    </section>{{/unless}}
                 </div>
             </article>
+            {{#if dossier.isNpc}}{{#if dossier.isGM}}
+            <article class="panel panel--npc-notes">
+                <h2 class="panel__title">{{localize 'DH2.Sheet.Overview.NpcNotes'}}</h2>
+                <textarea class="npc-notes" name="system.notes" rows="9" placeholder="{{localize 'DH2.Sheet.Overview.NpcNotesHint'}}">{{actor.system.notes}}</textarea>
+            </article>
+            {{/if}}{{/if}}
         </aside>
     </div>
 </section>

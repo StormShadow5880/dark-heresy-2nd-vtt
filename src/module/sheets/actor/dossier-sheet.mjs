@@ -31,6 +31,7 @@ import {
     buildEquippedArmour,
     buildPsychic,
     buildQuickSkills,
+    buildTrainedSkills,
     fatigueStateOf,
     enrichPowerDescriptions,
     buildRelations,
@@ -167,7 +168,8 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         bio: { template: `${T}/bio.hbs`, scrollable: [''] },
     };
 
-    _skillUi = { ...DEFAULT_SKILL_UI };
+    // an NPC starts with the trained skills only
+    _skillUi = { ...DEFAULT_SKILL_UI, mode: this.actor?.type === 'npc' ? 'trained' : DEFAULT_SKILL_UI.mode };
     _gearFilter = 'all';
     /** Characteristic tiles that are currently open for editing (kept across re-renders) */
     _openCharEdits = new Set();
@@ -193,10 +195,10 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             account: accountViewFor(actor),
             fatigue: { ...fatigueStateOf(actor), wake: timerView(actor.getFlag(SYSTEM_ID, 'fatigueTimer'), game.time.worldTime) },
             isNpc: npc,
-            statusTiles: buildStatusTiles(actor).filter((t) => !npc || !['corruption', 'insanity'].includes(t.id)),
+            statusTiles: buildStatusTiles(actor).filter((t) => !npc || !['corruption', 'insanity', 'fate'].includes(t.id)),
             res: Object.fromEntries(resources.map((r) => [r.id, r])),
             skills,
-            quickSkills: buildQuickSkills(actor, skills),
+            quickSkills: npc ? buildTrainedSkills(skills) : buildQuickSkills(actor, skills),
             specialistGroups: buildSpecialistGroups(actor),
             combat: buildCombatProfile(actor, skills),
             armour: buildArmour(actor),

@@ -821,6 +821,12 @@
             }
         }
     }
+    .npc-notes {
+        width: 100%;
+        min-height: 9em;
+        resize: vertical;
+    }
+
     .panel--info .qi {
         padding: 6px 12px 10px;
         &__line {
