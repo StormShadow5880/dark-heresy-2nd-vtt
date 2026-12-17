@@ -2,77 +2,77 @@
     <div class="two-col two-col--narrow-left">
         <div class="stack">
         <article class="panel">
-            <h2 class="panel__title">Experience</h2>
+            <h2 class="panel__title">{{localize 'DH2.Sheet.Development.Experience'}}</h2>
             <div class="panel__body details">
-                <label><span>Total earned</span><input type="number" data-dtype="Number" name="system.experience.total" value="{{actor.system.experience.total}}" /></label>
-                <label><span>Spent</span><input type="number" data-dtype="Number" name="system.experience.used" value="{{actor.system.experience.used}}" /></label>
-                <label><span>Available</span><span class="static strong">{{dossier.development.available}}</span></label>
+                <label><span>{{localize 'DH2.Sheet.Development.TotalEarned'}}</span><input type="number" data-dtype="Number" name="system.experience.total" value="{{actor.system.experience.total}}" /></label>
+                <label><span>{{localize 'DH2.Sheet.Development.Spent'}}</span><input type="number" data-dtype="Number" name="system.experience.used" value="{{actor.system.experience.used}}" /></label>
+                <label><span>{{localize 'DH2.Sheet.Development.Available'}}</span><span class="static strong">{{dossier.development.available}}</span></label>
             </div>
             <div class="resource__bar"><span style="width: {{dossier.development.pct}}%"></span></div>
             <dl class="stats stats--compact">
-                <div><dt>Characteristics</dt><dd>{{dossier.development.spentCharacteristics}}</dd></div>
-                <div><dt>Skills</dt><dd>{{dossier.development.spentSkills}}</dd></div>
-                <div><dt>Talents</dt><dd>{{dossier.development.spentTalents}}</dd></div>
-                <div><dt>Psychic</dt><dd>{{dossier.development.spentPsychicPowers}}</dd></div>
-                <div><dt>Elite</dt><dd>{{dossier.development.spentElite}}</dd></div>
-                <div><dt>Sum of entries</dt><dd class="{{#if dossier.development.mismatch}}warn{{/if}}" {{#if dossier.development.mismatch}}data-tooltip="Differs from 'Spent' - entries may have been edited manually"{{/if}}>{{dossier.development.calculatedTotal}}</dd></div>
+                <div><dt>{{localize 'DH2.Sheet.Common.Characteristics'}}</dt><dd>{{dossier.development.spentCharacteristics}}</dd></div>
+                <div><dt>{{localize 'DH2.Sheet.Common.Skills'}}</dt><dd>{{dossier.development.spentSkills}}</dd></div>
+                <div><dt>{{localize 'DH2.Sheet.Common.Talents'}}</dt><dd>{{dossier.development.spentTalents}}</dd></div>
+                <div><dt>{{localize 'DH2.Sheet.Development.Psychic'}}</dt><dd>{{dossier.development.spentPsychicPowers}}</dd></div>
+                <div><dt>{{localize 'DH2.Sheet.Development.Elite'}}</dt><dd>{{dossier.development.spentElite}}</dd></div>
+                <div><dt>{{localize 'DH2.Sheet.Development.SumOfEntries'}}</dt><dd class="{{#if dossier.development.mismatch}}warn{{/if}}" {{#if dossier.development.mismatch}}data-tooltip="{{localize 'DH2.Sheet.Development.DiffersFromSpentEntriesMay'}}"{{/if}}>{{dossier.development.calculatedTotal}}</dd></div>
             </dl>
             <div class="btn-row">
-                <button type="button" class="btn btn--primary" data-action="spendExperience"><i class="fa-solid fa-coins"></i> Spend EP</button>
-                <button type="button" class="btn" data-action="openPsychicTrees" data-tooltip="The five psychic discipline trees: what you have learned and what lies ahead"><i class="fa-solid fa-diagram-project"></i> Discipline trees</button>
-                <button type="button" class="btn" data-action="awardExperience"><i class="fa-solid fa-plus"></i> Award EP</button>
+                <button type="button" class="btn btn--primary" data-action="spendExperience"><i class="fa-solid fa-coins"></i> {{localize 'DH2.Sheet.Development.SpendEP'}}</button>
+                <button type="button" class="btn" data-action="openPsychicTrees" data-tooltip="{{localize 'DH2.Sheet.Development.TheFivePsychicDisciplineTrees'}}"><i class="fa-solid fa-diagram-project"></i> {{localize 'DH2.Sheet.Development.DisciplineTrees'}}</button>
+                <button type="button" class="btn" data-action="awardExperience"><i class="fa-solid fa-plus"></i> {{localize 'DH2.Sheet.Development.AwardEP'}}</button>
             </div>
-            <p class="hint">The more your aptitudes fit, the cheaper the advance. Psychic powers and other oddments are priced by hand.</p>
+            <p class="hint">{{localize 'DH2.Sheet.Development.TheMoreYourAptitudesFit'}}</p>
         </article>
 
         <article class="panel">
-            <h2 class="panel__title">Aptitudes <span class="panel__hint">{{dossier.progression.aptitudes.length}}</span></h2>
+            <h2 class="panel__title">{{localize 'DH2.Sheet.Common.Aptitudes'}} <span class="panel__hint">{{dossier.progression.aptitudes.length}}</span></h2>
             <div class="psyp__tags">{{#each dossier.progression.aptitudes as |a|}}<span class="chip">{{a}}</span>{{/each}}</div>
         </article>
         </div>
 
         <div class="stack">
         <article class="panel">
-            <h2 class="panel__title">Advancement Overview <span class="panel__hint">Current level → next level</span></h2>
+            <h2 class="panel__title">{{localize 'DH2.Sheet.Development.AdvancementOverview'}} <span class="panel__hint">{{localize 'DH2.Sheet.Development.CurrentLevelNextLevel'}}</span></h2>
             <div class="progress-grid">
                 <ul class="rows rows--compact adv-list">
-                    <li class="adv-head"><span>Characteristic</span><span>Next level</span><span>Apt.</span><span>EP</span><span></span></li>
+                    <li class="adv-head"><span>{{localize 'DH2.Sheet.Common.Characteristic'}}</span><span>{{localize 'DH2.Sheet.Development.NextLevel'}}</span><span>{{localize 'DH2.Sheet.Development.Apt'}}</span><span>{{localize 'DH2.Sheet.Common.EP'}}</span><span></span></li>
                     {{#each dossier.progression.characteristics as |c|}}
                         <li class="adv {{#if maxed}}is-max{{/if}}" data-tooltip="{{detail}}">
                             <span class="adv__name"><b>{{label}}</b><small>{{required}}</small></span>
-                            <span class="adv__step">{{from}} → {{#if maxed}}<em>Maximum</em>{{else}}{{to}}{{/if}}{{#if valueFrom}}{{#unless maxed}}<small class="adv__value" data-tooltip="Value now → after this advance">{{valueFrom}} → {{valueTo}}</small>{{/unless}}{{/if}}</span>
-                            <span class="adv__match" data-tooltip="Matching aptitudes">{{#unless maxed}}{{matches}}/2{{/unless}}</span>
+                            <span class="adv__step">{{from}} → {{#if maxed}}<em>{{localize 'DH2.Sheet.Development.Maximum'}}</em>{{else}}{{to}}{{/if}}{{#if valueFrom}}{{#unless maxed}}<small class="adv__value" data-tooltip="{{localize 'DH2.Sheet.Development.ValueNowAfterThisAdvance'}}">{{valueFrom}} → {{valueTo}}</small>{{/unless}}{{/if}}</span>
+                            <span class="adv__match" data-tooltip="{{localize 'DH2.Sheet.Development.MatchingAptitudes'}}">{{#unless maxed}}{{matches}}/2{{/unless}}</span>
                             <span class="adv__cost">{{#if maxed}}—{{else}}{{cost}}{{/if}}</span>
-                            <button type="button" class="icon-btn" data-action="buyAdvance" data-kind="{{kind}}" data-key="{{key}}" {{#unless advanceable}}disabled{{/unless}} data-tooltip="{{#if maxed}}Maximum reached{{else}}Spend EP on this advance{{/if}}"><i class="fa-solid fa-coins"></i></button>
+                            <button type="button" class="icon-btn" data-action="buyAdvance" data-kind="{{kind}}" data-key="{{key}}" {{#unless advanceable}}disabled{{/unless}} data-tooltip="{{#if maxed}}{{localize 'DH2.Sheet.Development.MaxReached'}}{{else}}{{localize 'DH2.Sheet.Development.SpendOnAdvance'}}{{/if}}"><i class="fa-solid fa-coins"></i></button>
                         </li>
                     {{/each}}
                 </ul>
                 <ul class="rows rows--compact adv-list">
-                    <li class="adv-head"><span>Skill</span><span>Next level</span><span>Apt.</span><span>EP</span><span></span></li>
+                    <li class="adv-head"><span>{{localize 'DH2.Sheet.Common.Skill'}}</span><span>{{localize 'DH2.Sheet.Development.NextLevel'}}</span><span>{{localize 'DH2.Sheet.Development.Apt'}}</span><span>{{localize 'DH2.Sheet.Common.EP'}}</span><span></span></li>
                     {{#each dossier.progression.skills as |s|}}
                         <li class="adv {{#if maxed}}is-max{{/if}}" data-tooltip="{{detail}}">
                             <span class="adv__name"><b>{{label}}</b><small>{{required}}</small></span>
-                            <span class="adv__step">{{from}} → {{#if maxed}}<em>Maximum</em>{{else}}{{to}}{{/if}}{{#if valueFrom}}{{#unless maxed}}<small class="adv__value" data-tooltip="Value now → after this advance">{{valueFrom}} → {{valueTo}}</small>{{/unless}}{{/if}}</span>
-                            <span class="adv__match" data-tooltip="Matching aptitudes">{{#unless maxed}}{{matches}}/2{{/unless}}</span>
+                            <span class="adv__step">{{from}} → {{#if maxed}}<em>{{localize 'DH2.Sheet.Development.Maximum'}}</em>{{else}}{{to}}{{/if}}{{#if valueFrom}}{{#unless maxed}}<small class="adv__value" data-tooltip="{{localize 'DH2.Sheet.Development.ValueNowAfterThisAdvance'}}">{{valueFrom}} → {{valueTo}}</small>{{/unless}}{{/if}}</span>
+                            <span class="adv__match" data-tooltip="{{localize 'DH2.Sheet.Development.MatchingAptitudes'}}">{{#unless maxed}}{{matches}}/2{{/unless}}</span>
                             <span class="adv__cost">{{#if maxed}}—{{else}}{{cost}}{{/if}}</span>
-                            <button type="button" class="icon-btn" data-action="buyAdvance" data-kind="{{kind}}" data-key="{{key}}" {{#unless advanceable}}disabled{{/unless}} data-tooltip="{{#if maxed}}Maximum reached{{else}}Spend EP on this advance{{/if}}"><i class="fa-solid fa-coins"></i></button>
+                            <button type="button" class="icon-btn" data-action="buyAdvance" data-kind="{{kind}}" data-key="{{key}}" {{#unless advanceable}}disabled{{/unless}} data-tooltip="{{#if maxed}}{{localize 'DH2.Sheet.Development.MaxReached'}}{{else}}{{localize 'DH2.Sheet.Development.SpendOnAdvance'}}{{/if}}"><i class="fa-solid fa-coins"></i></button>
                         </li>
                     {{/each}}
                 </ul>
             </div>
-            <p class="hint">Hover a row to see which aptitudes make it cheaper. Talents are bought with "Spend EP".</p>
+            <p class="hint">{{localize 'DH2.Sheet.Development.HoverARowToSee'}}</p>
         </article>
 
         <article class="panel panel--elite">
-            <h2 class="panel__title">Elite Advances <span class="panel__hint">GM consent required</span></h2>
+            <h2 class="panel__title">{{localize 'DH2.Sheet.Development.EliteAdvances'}} <span class="panel__hint">{{localize 'DH2.Sheet.Development.GMConsentRequired'}}</span></h2>
             <ul class="rows elite-list">
                 {{#each dossier.elite.list as |e|}}
                     <li class="elite {{#if e.owned}}is-owned{{/if}}">
                         <details>
                             <summary>
                                 <span class="grow"><b>{{e.name}}</b> <small>{{e.source}}</small></span>
-                                <span class="pill">{{e.cost}} XP</span>
-                                {{#if e.owned}}<span class="pill">owned</span>{{/if}}
+                                <span class="pill">{{e.cost}} EP</span>
+                                {{#if e.owned}}<span class="pill">{{localize 'DH2.Sheet.Development.Owned'}}</span>{{/if}}
                                 {{#if e.pending}}<span class="pill warn">{{e.pending.status}}</span>{{/if}}
                             </summary>
                             <div class="detail">
@@ -80,16 +80,16 @@
                                 <ul class="elite-checks">
                                     {{#each e.lines as |l|}}<li class="is-{{l.status}}"><b>{{#if (eq l.status "met")}}✓{{else if (eq l.status "gm")}}GM{{else}}✗{{/if}}</b> {{l.text}}{{#if l.detail}} <small>{{l.detail}}</small>{{/if}}</li>{{/each}}
                                 </ul>
-                                {{#if e.grants.length}}<p><b>Gains:</b> {{#each e.grants as |g|}}{{g}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
+                                {{#if e.grants.length}}<p><b>{{localize 'DH2.Sheet.Development.Gains'}}</b> {{#each e.grants as |g|}}{{g}}{{#unless @last}}, {{/unless}}{{/each}}</p>{{/if}}
                                 {{#if e.skipped.length}}<p class="hint">{{#each e.skipped as |g|}}{{g}}. {{/each}}</p>{{/if}}
-                                {{#if e.manual.length}}<p><b>By hand / automatic notes:</b></p><ul>{{#each e.manual as |m|}}<li><small>{{m}}</small></li>{{/each}}</ul>{{/if}}
+                                {{#if e.manual.length}}<p><b>{{localize 'DH2.Sheet.Development.ByHandAutomaticNotes'}}</b></p><ul>{{#each e.manual as |m|}}<li><small>{{m}}</small></li>{{/each}}</ul>{{/if}}
                                 <div class="btn-row">
-                                    {{#if e.canRequest}}<button type="button" class="btn btn--primary" data-action="eliteAction" data-op="request" data-advance="{{e.id}}">Ask the GM</button>{{/if}}
-                                    {{#if e.canGrant}}<button type="button" class="btn" data-action="eliteAction" data-op="grant" data-advance="{{e.id}}">Grant (GM)</button>{{/if}}
-                                    {{#if e.canDecide}}<button type="button" class="btn btn--primary" data-action="eliteAction" data-op="approve" data-request="{{e.pending.id}}">Approve</button><button type="button" class="btn" data-action="eliteAction" data-op="decline" data-request="{{e.pending.id}}">Decline</button>{{/if}}
-                                    {{#if e.canCancel}}<button type="button" class="btn" data-action="eliteAction" data-op="cancel" data-request="{{e.pending.id}}">Cancel request</button>{{/if}}
+                                    {{#if e.canRequest}}<button type="button" class="btn btn--primary" data-action="eliteAction" data-op="request" data-advance="{{e.id}}">{{localize 'DH2.Sheet.Development.AskTheGM'}}</button>{{/if}}
+                                    {{#if e.canGrant}}<button type="button" class="btn" data-action="eliteAction" data-op="grant" data-advance="{{e.id}}">{{localize 'DH2.Sheet.Development.GrantGM'}}</button>{{/if}}
+                                    {{#if e.canDecide}}<button type="button" class="btn btn--primary" data-action="eliteAction" data-op="approve" data-request="{{e.pending.id}}">{{localize 'DH2.Sheet.Development.Approve'}}</button><button type="button" class="btn" data-action="eliteAction" data-op="decline" data-request="{{e.pending.id}}">{{localize 'DH2.Sheet.Development.Decline'}}</button>{{/if}}
+                                    {{#if e.canCancel}}<button type="button" class="btn" data-action="eliteAction" data-op="cancel" data-request="{{e.pending.id}}">{{localize 'DH2.Sheet.Development.CancelRequest'}}</button>{{/if}}
                                 </div>
-                                {{#if e.pending}}<p class="hint">Requested by {{e.pending.userName}}{{#if e.pending.note}}: {{e.pending.note}}{{/if}}. Nothing is spent until the GM approves.</p>{{/if}}
+                                {{#if e.pending}}<p class="hint">{{localize 'DH2.Sheet.Development.RequestedBy' user=e.pending.userName}}{{#if e.pending.note}}: {{e.pending.note}}{{/if}}. {{localize 'DH2.Sheet.Development.NothingSpent'}}</p>{{/if}}
                             </div>
                         </details>
                     </li>
@@ -99,21 +99,21 @@
         </article>
 
         <article class="panel">
-            <h2 class="panel__title">Advancement Log</h2>
+            <h2 class="panel__title">{{localize 'DH2.Sheet.Development.AdvancementLog'}}</h2>
             <div class="table-scroll">
                 <table class="dtable">
-                    <thead><tr><th>Date</th><th>Entry</th><th class="num">EP</th><th>By</th><th></th></tr></thead>
+                    <thead><tr><th>{{localize 'DH2.Sheet.Development.Date'}}</th><th>{{localize 'DH2.Sheet.Development.Entry'}}</th><th class="num">{{localize 'DH2.Sheet.Common.EP'}}</th><th>{{localize 'DH2.Sheet.Development.By'}}</th><th></th></tr></thead>
                     <tbody>
                         {{#each dossier.development.log as |entry|}}
                             <tr>
                                 <td>{{entry.date}}</td>
-                                <td{{#if entry.isRefunded}} class="is-refunded"{{/if}}>{{#if entry.isRefund}}{{localize "DH2.XpRollback.RefundLabel"}}: {{/if}}{{entry.label}}{{#if entry.isRefunded}} <span class="pill">{{localize "DH2.XpRollback.Refunded"}}</span>{{/if}}{{#if entry.override}} <span class="pill warn">GM override</span>{{/if}}{{#if entry.note}}<br /><small>{{entry.note}}</small>{{/if}}</td>
+                                <td{{#if entry.isRefunded}} class="is-refunded"{{/if}}>{{#if entry.isRefund}}{{localize "DH2.XpRollback.RefundLabel"}}: {{/if}}{{entry.label}}{{#if entry.isRefunded}} <span class="pill">{{localize "DH2.XpRollback.Refunded"}}</span>{{/if}}{{#if entry.override}} <span class="pill warn">{{localize 'DH2.Sheet.Development.GMOverride'}}</span>{{/if}}{{#if entry.note}}<br /><small>{{entry.note}}</small>{{/if}}</td>
                                 <td class="num strong">{{#if entry.isSpend}}−{{else}}+{{/if}}{{entry.cost}}</td>
                                 <td>{{entry.user}}</td>
-                                <td class="act">{{#if @root.dossier.isGM}}{{#if entry.canRollback}}<button type="button" class="icon-btn" data-action="rollbackPurchase" data-log-id="{{entry.id}}" data-tooltip="{{#if entry.hasPurchase}}{{localize "DH2.XpRollback.Button"}}{{else}}{{localize "DH2.XpRollback.ButtonManual"}}{{/if}}"><i class="fa-solid fa-rotate-left"></i></button>{{/if}}<button type="button" class="icon-btn" data-action="removeLogEntry" data-log-id="{{entry.id}}" data-tooltip="Remove entry"><i class="fa-solid fa-trash"></i></button>{{/if}}</td>
+                                <td class="act">{{#if @root.dossier.isGM}}{{#if entry.canRollback}}<button type="button" class="icon-btn" data-action="rollbackPurchase" data-log-id="{{entry.id}}" data-tooltip="{{#if entry.hasPurchase}}{{localize "DH2.XpRollback.Button"}}{{else}}{{localize "DH2.XpRollback.ButtonManual"}}{{/if}}"><i class="fa-solid fa-rotate-left"></i></button>{{/if}}<button type="button" class="icon-btn" data-action="removeLogEntry" data-log-id="{{entry.id}}" data-tooltip="{{localize 'DH2.Sheet.Development.RemoveEntry'}}"><i class="fa-solid fa-trash"></i></button>{{/if}}</td>
                             </tr>
                         {{else}}
-                            <tr><td colspan="5" class="empty">No entries yet.</td></tr>
+                            <tr><td colspan="5" class="empty">{{localize 'DH2.Sheet.Development.NoEntriesYet'}}</td></tr>
                         {{/each}}
                     </tbody>
                 </table>

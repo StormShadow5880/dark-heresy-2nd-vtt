@@ -1,21 +1,21 @@
 {{#if acct.active}}
     <div class="action-account__pips" role="img" aria-label="{{acct.text}}">{{#each acct.pips}}<i class="pip {{#if on}}is-on{{/if}}"></i>{{/each}}</div>
-    <div class="action-account__text {{#if acct.over}}is-over{{/if}}"><strong>Actions this turn:</strong> {{acct.text}}{{#if acct.log.length}} <small>· {{#each acct.log}}{{name}} ({{label}}){{#unless @last}}, {{/unless}}{{/each}}</small>{{/if}}</div>
+    <div class="action-account__text {{#if acct.over}}is-over{{/if}}"><strong>{{localize 'DH2.Sheet.ActionAccount.ActionsThisTurn'}}</strong> {{acct.text}}{{#if acct.log.length}} <small>· {{#each acct.log}}{{name}} ({{label}}){{#unless @last}}, {{/unless}}{{/each}}</small>{{/if}}</div>
     <div class="action-account__btns">
-        <button type="button" class="icon-btn" data-action="takeAction" data-tooltip="Take an action (movement, aim, reload …)"><i class="fa-solid fa-person-running"></i> Take an action</button>
-        {{#if acct.canRefund}}<button type="button" class="icon-btn" data-action="refundAction" data-tooltip="Give the last action back"><i class="fa-solid fa-rotate-left"></i></button>{{/if}}
-        <button type="button" class="icon-btn" data-action="resetAccount" data-tooltip="Full account again"><i class="fa-solid fa-arrows-rotate"></i></button>
+        <button type="button" class="icon-btn" data-action="takeAction" data-tooltip="{{localize 'DH2.Sheet.ActionAccount.TakeAnActionMovementAim'}}"><i class="fa-solid fa-person-running"></i> {{localize 'DH2.Sheet.ActionAccount.TakeAnAction'}}</button>
+        {{#if acct.canRefund}}<button type="button" class="icon-btn" data-action="refundAction" data-tooltip="{{localize 'DH2.Sheet.ActionAccount.GiveTheLastActionBack'}}"><i class="fa-solid fa-rotate-left"></i></button>{{/if}}
+        <button type="button" class="icon-btn" data-action="resetAccount" data-tooltip="{{localize 'DH2.Sheet.ActionAccount.FullAccountAgain'}}"><i class="fa-solid fa-arrows-rotate"></i></button>
     </div>
 {{else}}
-    <div class="action-account__text is-idle">Actions: it is not the turn of this character.</div>
+    <div class="action-account__text is-idle">{{localize 'DH2.Sheet.ActionAccount.ActionsItIsNotThe'}}</div>
 {{/if}}
 {{#if acct.reaction.inCombat}}
     <div class="action-account__reaction">
         <div class="action-account__pips" role="img" aria-label="{{acct.reaction.text}}">{{#each acct.reaction.pips}}<i class="pip pip--reaction {{#if on}}is-on{{/if}}"></i>{{/each}}</div>
-        <div class="action-account__text {{#if acct.reaction.over}}is-over{{/if}}"><strong>Reaction this round:</strong> {{acct.reaction.text}} <small>· one per round, Dodge and Parry use it, Take the Hit does not</small></div>
+        <div class="action-account__text {{#if acct.reaction.over}}is-over{{/if}}"><strong>{{localize 'DH2.Sheet.ActionAccount.ReactionThisRound'}}</strong> {{acct.reaction.text}} <small>{{localize 'DH2.Sheet.ActionAccount.OnePerRoundDodgeAnd'}}</small></div>
         <div class="action-account__btns">
-            <button type="button" class="icon-btn" data-action="takeReaction" data-tooltip="Use the Reaction by hand"><i class="fa-solid fa-shield-halved"></i></button>
-            <button type="button" class="icon-btn" data-action="restoreReaction" data-tooltip="Give the last Reaction back"><i class="fa-solid fa-rotate-left"></i></button>
+            <button type="button" class="icon-btn" data-action="takeReaction" data-tooltip="{{localize 'DH2.Sheet.ActionAccount.UseTheReactionByHand'}}"><i class="fa-solid fa-shield-halved"></i></button>
+            <button type="button" class="icon-btn" data-action="restoreReaction" data-tooltip="{{localize 'DH2.Sheet.ActionAccount.GiveTheLastReactionBack'}}"><i class="fa-solid fa-rotate-left"></i></button>
         </div>
     </div>
 {{/if}}

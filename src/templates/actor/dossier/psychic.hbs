@@ -1,46 +1,46 @@
 <section class="tab dossier-tab dossier-tab--psychic" data-tab="psychic" data-group="primary">
     <div class="psy">
-        <header class="psy__bar"><span><i class="fa-solid fa-eye"></i> Sanctum Psykana</span><span class="psy__sub">Psychic dossier</span></header>
+        <header class="psy__bar"><span><i class="fa-solid fa-eye"></i> {{localize 'DH2.Sheet.Psychic.SanctumPsykana'}}</span><span class="psy__sub">{{localize 'DH2.Sheet.Psychic.PsychicDossier'}}</span></header>
 
         <article class="psy__profile">
             <div class="psyp">
-                <span class="ring ring--psy" data-tooltip="Current Psy Rating (rating minus sustained powers)"><b>{{dossier.psychic.current}}</b><small>Psy Rating</small></span>
+                <span class="ring ring--psy" data-tooltip="{{localize 'DH2.Sheet.Psychic.CurrentPsyRatingRatingMinus'}}"><b>{{dossier.psychic.current}}</b><small>{{localize 'DH2.Sheet.Psychic.PsyRating'}}</small></span>
                 <dl class="psyp__stats">
-                    <div><dt>Current PR</dt><dd>{{dossier.psychic.current}}</dd></div>
-                    <div><dt>Sustained Powers</dt><dd>{{dossier.psychic.sustainedPowers.length}}</dd></div>
-                    <div><dt>Classification</dt><dd>{{#if dossier.psychic.class}}{{dossier.psychic.class}}{{else}}—{{/if}}</dd></div>
+                    <div><dt>{{localize 'DH2.Sheet.Psychic.CurrentPR'}}</dt><dd>{{dossier.psychic.current}}</dd></div>
+                    <div><dt>{{localize 'DH2.Sheet.Psychic.SustainedPowers'}}</dt><dd>{{dossier.psychic.sustainedPowers.length}}</dd></div>
+                    <div><dt>{{localize 'DH2.Sheet.Psychic.Classification'}}</dt><dd>{{#if dossier.psychic.class}}{{dossier.psychic.class}}{{else}}—{{/if}}</dd></div>
                 </dl>
             </div>
             <div class="psyp__tags">{{#each dossier.psychic.disciplines as |d|}}<span class="chip">{{d}}</span>{{/each}}</div>
             <details class="psyp__edit">
-                <summary>Edit values</summary>
+                <summary>{{localize 'DH2.Sheet.Psychic.EditValues'}}</summary>
                 <div class="panel__body details">
-                    <label><span>Psy Rating</span><input type="number" data-dtype="Number" name="system.psy.rating" value="{{actor.system.psy.rating}}" /></label>
-                    <label><span>Sustained</span><input type="number" data-dtype="Number" name="system.psy.sustained" value="{{actor.system.psy.sustained}}" data-tooltip="Number of powers currently sustained" /></label>
-                    <label><span>Class</span><input type="text" name="system.psy.class" value="{{actor.system.psy.class}}" /></label>
-                    <label><span>Has focus</span><input type="checkbox" name="system.psy.hasFocus" data-dtype="Boolean" {{checked actor.system.psy.hasFocus}} /></label>
+                    <label><span>{{localize 'DH2.Sheet.Psychic.PsyRating'}}</span><input type="number" data-dtype="Number" name="system.psy.rating" value="{{actor.system.psy.rating}}" /></label>
+                    <label><span>{{localize 'DH2.Sheet.Psychic.Sustained'}}</span><input type="number" data-dtype="Number" name="system.psy.sustained" value="{{actor.system.psy.sustained}}" data-tooltip="{{localize 'DH2.Sheet.Psychic.NumberOfPowersCurrentlySustained'}}" /></label>
+                    <label><span>{{localize 'DH2.Sheet.Psychic.Class'}}</span><input type="text" name="system.psy.class" value="{{actor.system.psy.class}}" /></label>
+                    <label><span>{{localize 'DH2.Sheet.Psychic.HasFocus'}}</span><input type="checkbox" name="system.psy.hasFocus" data-dtype="Boolean" {{checked actor.system.psy.hasFocus}} /></label>
                 </div>
             </details>
         </article>
 
-        <h3 class="psy__head">Sustained Powers <span>{{dossier.psychic.sustainedPowers.length}} active</span></h3>
+        <h3 class="psy__head">{{localize 'DH2.Sheet.Psychic.SustainedPowers'}} <span>{{dossier.psychic.sustainedPowers.length}} {{localize 'DH2.Sheet.Psychic.ActiveCount'}}</span></h3>
         <ul class="psy__active">
             {{#each dossier.psychic.sustainedPowers as |p|}}
                 <li class="item-drag" data-item-id="{{p.id}}">
                     <span class="pw__name"><b>{{p.name}}</b>
-                        <small>{{p.discipline}} · sustain {{p.sustainAction}} · PR {{p.pr}}</small>
+                        <small>{{p.discipline}} · {{localize 'DH2.Sheet.Psychic.SustainLine' action=p.sustainAction pr=p.pr}}</small>
                         {{#if p.effectText}}<small class="effect-text">{{p.effectText}}</small>{{/if}}
                     </span>
-                    <button type="button" class="icon-btn on" data-action="togglePsychicEffect" data-item-id="{{p.id}}" data-tooltip="End this power (gives back the psy rating)"><i class="fa-solid fa-hourglass-end"></i></button>
+                    <button type="button" class="icon-btn on" data-action="togglePsychicEffect" data-item-id="{{p.id}}" data-tooltip="{{localize 'DH2.Sheet.Psychic.EndThisPowerGivesBack'}}"><i class="fa-solid fa-hourglass-end"></i></button>
                 </li>
             {{else}}
-                <li class="psy__none">No powers currently sustained</li>
+                <li class="psy__none">{{localize 'DH2.Sheet.Psychic.NoPowersCurrentlySustained'}}</li>
             {{/each}}
         </ul>
 
-        <h3 class="psy__head">Psychic Disciplines
-            <button type="button" class="icon-btn" data-action="openPsychicTrees" data-tooltip="The five discipline trees: what you have learned and what lies ahead" aria-label="Open the discipline trees"><i class="fa-solid fa-diagram-project"></i></button>
-            <button type="button" class="icon-btn item-create" data-type="psychicPower" data-tooltip="New psychic power"><i class="fa-solid fa-plus"></i></button>
+        <h3 class="psy__head">{{localize 'DH2.Sheet.Psychic.PsychicDisciplines'}}
+            <button type="button" class="icon-btn" data-action="openPsychicTrees" data-tooltip="{{localize 'DH2.Sheet.Psychic.TheFiveDisciplineTreesWhat'}}" aria-label="{{localize 'DH2.Sheet.Psychic.OpenTheDisciplineTrees'}}"><i class="fa-solid fa-diagram-project"></i></button>
+            <button type="button" class="icon-btn item-create" data-type="psychicPower" data-tooltip="{{localize 'DH2.Sheet.Psychic.NewPsychicPower'}}"><i class="fa-solid fa-plus"></i></button>
         </h3>
         <ul class="pw-list psy__list">
             {{#each dossier.psychic.powers as |p|}}
@@ -51,40 +51,40 @@
                             <span class="pw__name"><b>{{p.name}}</b>
                                 <small>{{p.discipline}}{{#if p.subtitle}} · {{p.subtitle}}{{/if}}</small>
                             </span>
-                            {{#if p.active}}<span class="pill pill--on" data-tooltip="In effect, sustained">Active</span>{{/if}}
+                            {{#if p.active}}<span class="pill pill--on" data-tooltip="{{localize 'DH2.Sheet.Psychic.InEffectSustained'}}">{{localize 'DH2.Sheet.Psychic.Active'}}</span>{{/if}}
                             <i class="fa-solid fa-chevron-down pw__chev"></i>
                         </button>
-                        {{#if p.active}}<span class="pw__running" data-tooltip="This power is running. End it under Sustained Powers."><i class="fa-solid fa-hourglass-half"></i></span>{{/if}}
+                        {{#if p.active}}<span class="pw__running" data-tooltip="{{localize 'DH2.Sheet.Psychic.ThisPowerIsRunningEnd'}}"><i class="fa-solid fa-hourglass-half"></i></span>{{/if}}
                     </div>
                     <div class="pw__detail"><div class="fold__inner">
                                                     <dl class="pw__facts">
-                                                        <div><dt>XP</dt><dd>{{p.cost}}</dd></div>
-                                                        <div><dt>Action</dt><dd>{{p.action}}</dd></div>
-                                                        <div><dt>Sustained</dt><dd>{{p.sustained}}</dd></div>
-                                                        <div><dt>Range</dt><dd>{{#if p.range}}{{p.range}}{{else}}—{{/if}}</dd></div>
-                                                        <div><dt>Damage</dt><dd>{{#if p.isAttack}}{{p.damage}} <small>pen {{p.penetration}}</small>{{else}}—{{/if}}</dd></div>
-                                                        <div><dt>Type</dt><dd>{{#if p.subtype}}{{p.subtype}}{{else}}—{{/if}}</dd></div>
+                                                        <div><dt>{{localize 'DH2.Sheet.Common.EP'}}</dt><dd>{{p.cost}}</dd></div>
+                                                        <div><dt>{{localize 'DH2.Sheet.Psychic.Action'}}</dt><dd>{{p.action}}</dd></div>
+                                                        <div><dt>{{localize 'DH2.Sheet.Psychic.Sustained'}}</dt><dd>{{p.sustained}}</dd></div>
+                                                        <div><dt>{{localize 'DH2.Sheet.Common.Range'}}</dt><dd>{{#if p.range}}{{p.range}}{{else}}—{{/if}}</dd></div>
+                                                        <div><dt>{{localize 'DH2.Sheet.Common.Damage'}}</dt><dd>{{#if p.isAttack}}{{p.damage}} <small>{{localize 'DH2.Sheet.Psychic.PenValue' value=p.penetration}}</small>{{else}}—{{/if}}</dd></div>
+                                                        <div><dt>{{localize 'DH2.Sheet.Common.Type'}}</dt><dd>{{#if p.subtype}}{{p.subtype}}{{else}}—{{/if}}</dd></div>
                                                     </dl>
-                                                    {{#if p.prerequisite}}<p class="pw__line"><b>Prerequisite</b> {{p.prerequisite}}</p>{{/if}}
-                                                    {{#if p.effectLine}}<p class="pw__line"><b>Effect</b> <span class="effect-text" data-tooltip="Applied after a successful manifestation">{{p.effectLine}}</span></p>{{/if}}
+                                                    {{#if p.prerequisite}}<p class="pw__line"><b>{{localize 'DH2.Sheet.Psychic.Prerequisite'}}</b> {{p.prerequisite}}</p>{{/if}}
+                                                    {{#if p.effectLine}}<p class="pw__line"><b>{{localize 'DH2.Sheet.Psychic.Effect'}}</b> <span class="effect-text" data-tooltip="{{localize 'DH2.Sheet.Psychic.AppliedAfterASuccessfulManifestation'}}">{{p.effectLine}}</span></p>{{/if}}
                                                     <div class="pw__desc prose">{{{p.descriptionHtml}}}</div>
                                                     <div class="pw__buttons">
-                                                        <button type="button" class="btn btn--manifest item-roll" data-item-id="{{p.id}}" {{#if p.active}}disabled data-tooltip="Already running - end it under Sustained Powers first"{{else}}data-tooltip="Focus power test"{{/if}}><i class="fa-solid fa-eye"></i> Manifest</button>
-                                                        {{#if p.isAttack}}<button type="button" class="btn item-damage" data-item-id="{{p.id}}"><i class="fa-solid fa-burst"></i> Damage</button>{{/if}}
-                                                        <button type="button" class="btn item-vocalize" data-item-id="{{p.id}}"><i class="fa-solid fa-comment"></i> Chat</button>
-                                                        <button type="button" class="btn item-edit" data-item-id="{{p.id}}"><i class="fa-solid fa-pen"></i> Edit</button>
-                                                        <button type="button" class="btn btn--danger item-delete" data-item-id="{{p.id}}"><i class="fa-solid fa-trash"></i> Delete</button>
+                                                        <button type="button" class="btn btn--manifest item-roll" data-item-id="{{p.id}}" {{#if p.active}}disabled data-tooltip="{{localize 'DH2.Sheet.Psychic.AlreadyRunningEndItUnder'}}"{{else}}data-tooltip="{{localize 'DH2.Sheet.Psychic.FocusPowerTest'}}"{{/if}}><i class="fa-solid fa-eye"></i> {{localize 'DH2.Sheet.Psychic.Manifest'}}</button>
+                                                        {{#if p.isAttack}}<button type="button" class="btn item-damage" data-item-id="{{p.id}}"><i class="fa-solid fa-burst"></i> {{localize 'DH2.Sheet.Common.Damage'}}</button>{{/if}}
+                                                        <button type="button" class="btn item-vocalize" data-item-id="{{p.id}}"><i class="fa-solid fa-comment"></i> {{localize 'DH2.Sheet.Psychic.Chat'}}</button>
+                                                        <button type="button" class="btn item-edit" data-item-id="{{p.id}}"><i class="fa-solid fa-pen"></i> {{localize 'DH2.Sheet.Common.Edit'}}</button>
+                                                        <button type="button" class="btn btn--danger item-delete" data-item-id="{{p.id}}"><i class="fa-solid fa-trash"></i> {{localize 'DH2.Sheet.Common.Delete'}}</button>
                                                     </div>
                                                 </div></div>
                 </li>
             {{else}}
-                <li class="psy__none">No psychic powers. Drag powers from the compendium onto the sheet.</li>
+                <li class="psy__none">{{localize 'DH2.Sheet.Psychic.NoPsychicPowersDragPowers'}}</li>
             {{/each}}
         </ul>
 
         <div class="warp-row">
-            <button type="button" class="btn btn--warp" data-action="rollTable" data-table="Psychic Phenomena" data-tooltip="Roll on the Psychic Phenomena table">Psychic Phenomena</button>
-            <button type="button" class="btn btn--warp btn--danger" data-action="rollTable" data-table="Perils of the Warp" data-tooltip="Roll on the Perils of the Warp table">Perils of the Warp</button>
+            <button type="button" class="btn btn--warp" data-action="rollTable" data-table="Psychic Phenomena" data-tooltip="{{localize 'DH2.Sheet.Psychic.RollOnThePsychicPhenomena'}}">{{localize 'DH2.Sheet.Psychic.PsychicPhenomena'}}</button>
+            <button type="button" class="btn btn--warp btn--danger" data-action="rollTable" data-table="Perils of the Warp" data-tooltip="{{localize 'DH2.Sheet.Psychic.RollOnThePerilsOf'}}">{{localize 'DH2.Sheet.Psychic.PerilsOfTheWarp'}}</button>
         </div>
     </div>
 </section>

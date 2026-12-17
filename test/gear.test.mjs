@@ -31,6 +31,11 @@ function render(items) {
     const hb = Handlebars.create();
     hb.registerHelper('eq', (a, b) => a === b);
     hb.registerHelper('helperMissing', () => '');
+    const en = JSON.parse(readFileSync(new URL('../src/lang/en.json', import.meta.url), 'utf8'));
+    hb.registerHelper('localize', (key, opts) => {
+        const text = key.split('.').reduce((o, p) => o?.[p], en) ?? key;
+        return text.replace(/\{(\w+)\}/g, (m, k) => String(opts?.hash?.[k] ?? m));
+    });
     const template = hb.compile(readFileSync(new URL('../src/templates/actor/dossier/gear.hbs', import.meta.url), 'utf8'));
     return template({ dossier: { gear: { allGroups: [], encumbrance: {}, groups: [{ id: 'g', label: 'Gear', types: ['gear'], items }] } } });
 }

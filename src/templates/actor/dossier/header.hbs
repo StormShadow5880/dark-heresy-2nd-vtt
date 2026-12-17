@@ -2,28 +2,28 @@
 <header class="dossier-header">
     <div class="shield">
         <div class="shield__portrait">
-            <img src="{{actor.img}}" alt="{{actor.name}}" data-edit="img" data-action="editImage" data-tooltip="Change portrait" />
+            <img src="{{actor.img}}" alt="{{actor.name}}" data-edit="img" data-action="editImage" data-tooltip="{{localize 'DH2.Sheet.Header.ChangePortrait'}}" />
         </div>
     </div>
 
     <div class="dossier-identity">
         <div class="dossier-name-row">
-            <input class="dossier-name" name="name" type="text" value="{{actor.name}}" aria-label="Name" />
-            {{#if dossier.isGM}}<button type="button" class="icon-btn" data-action="showState" data-tooltip="Module state of this character: timers, combat counters, locks (GM)" aria-label="Module state"><i class="fa-solid fa-database"></i></button>{{/if}}
+            <input class="dossier-name" name="name" type="text" value="{{actor.name}}" aria-label="{{localize 'DH2.Sheet.Header.Name'}}" />
+            {{#if dossier.isGM}}<button type="button" class="icon-btn" data-action="showState" data-tooltip="{{localize 'DH2.Sheet.Header.ModuleStateOfThisCharacter'}}" aria-label="{{localize 'DH2.Sheet.Header.ModuleState'}}"><i class="fa-solid fa-database"></i></button>{{/if}}
         </div>
         {{#if dossier.isNpc}}
             <div class="dossier-bio-fields">
-                <label class="dossier-field"><span class="dossier-field__label">Faction</span><input type="text" name="system.faction" value="{{dossier.npcFields.faction}}" /></label>
-                <label class="dossier-field"><span class="dossier-field__label">Subfaction</span><input type="text" name="system.subfaction" value="{{dossier.npcFields.subfaction}}" /></label>
-                <label class="dossier-field"><span class="dossier-field__label">Type</span><input type="text" name="system.type" value="{{dossier.npcFields.type}}" /></label>
-                <label class="dossier-field"><span class="dossier-field__label">Threat</span><input type="number" data-dtype="Number" name="system.threatLevel" value="{{dossier.npcFields.threatLevel}}" /></label>
-                {{#if dossier.isGM}}<button type="button" class="btn" data-action="tacticaThreat" data-tooltip="Tactica Imperialis: compare this creature with the reference profiles and propose a Threat Value (GM)"><i class="fa-solid fa-compass"></i> {{localize "DH2.Tactica.CalcThreat"}}</button>{{/if}}
+                <label class="dossier-field"><span class="dossier-field__label">{{localize 'DH2.Sheet.Common.Faction'}}</span><input type="text" name="system.faction" value="{{dossier.npcFields.faction}}" /></label>
+                <label class="dossier-field"><span class="dossier-field__label">{{localize 'DH2.Sheet.Header.Subfaction'}}</span><input type="text" name="system.subfaction" value="{{dossier.npcFields.subfaction}}" /></label>
+                <label class="dossier-field"><span class="dossier-field__label">{{localize 'DH2.Sheet.Common.Type'}}</span><input type="text" name="system.type" value="{{dossier.npcFields.type}}" /></label>
+                <label class="dossier-field"><span class="dossier-field__label">{{localize 'DH2.Sheet.Header.Threat'}}</span><input type="number" data-dtype="Number" name="system.threatLevel" value="{{dossier.npcFields.threatLevel}}" /></label>
+                {{#if dossier.isGM}}<button type="button" class="btn" data-action="tacticaThreat" data-tooltip="{{localize 'DH2.Sheet.Header.TacticaImperialisCompareThisCreature'}}"><i class="fa-solid fa-compass"></i> {{localize "DH2.Tactica.CalcThreat"}}</button>{{/if}}
             </div>
         {{else}}
         <div class="dossier-bio-fields">
             {{#each dossier.bioFields as |field|}}
                 <label class="dossier-field">
-                    <span class="dossier-field__label">{{field.label}}{{#if field.origin}}{{#if field.gm}} <button type="button" class="icon-btn" data-action="toggleOriginLock" data-tooltip="{{#if field.unlocked}}Unlocked for the players: click to lock home world, background and role again{{else}}Locked for the players: click to unlock home world, background and role of this character{{/if}}" aria-label="Lock or unlock the origin"><i class="fa-solid {{#if field.unlocked}}fa-lock-open{{else}}fa-lock{{/if}}"></i></button>{{else}}{{#if field.locked}} <i class="fa-solid fa-lock" data-tooltip="Fixed: only the GM can change it" aria-label="Fixed"></i>{{/if}}{{/if}}{{/if}}</span>
+                    <span class="dossier-field__label">{{field.label}}{{#if field.origin}}{{#if field.gm}} <button type="button" class="icon-btn" data-action="toggleOriginLock" data-tooltip="{{#if field.unlocked}}{{localize 'DH2.Sheet.Header.Unlocked'}}{{else}}{{localize 'DH2.Sheet.Header.Locked'}}{{/if}}" aria-label="{{localize 'DH2.Sheet.Header.LockOrUnlockTheOrigin'}}"><i class="fa-solid {{#if field.unlocked}}fa-lock-open{{else}}fa-lock{{/if}}"></i></button>{{else}}{{#if field.locked}} <i class="fa-solid fa-lock" data-tooltip="{{localize 'DH2.Sheet.Header.FixedOnlyTheGMCan'}}" aria-label="{{localize 'DH2.Sheet.Header.Fixed'}}"></i>{{/if}}{{/if}}{{/if}}</span>
                     <select class="acolyte-{{field.key}}" name="system.bio.{{field.key}}" {{#if field.locked}}disabled{{/if}} {{#if field.sourceText}}title="{{field.sourceText}}" data-tooltip="{{field.sourceText}}"{{/if}}>
                         <option value=""></option>
                         {{#if field.groups}}
@@ -42,25 +42,25 @@
         {{/if}}
     </div>
 
-    <div class="hmini" aria-label="Wounds">
+    <div class="hmini" aria-label="{{localize 'DH2.Sheet.Common.Wounds'}}">
         <div class="hmini__top">
-            <span class="hmini__label">Wounds</span>
-            <span class="hmini__fields" data-tooltip="Wounds taken / maximum wounds">
-                <input type="number" class="damage-input" min="0" value="{{dossier.res.wounds.bar.damage}}" aria-label="Wounds taken" />
+            <span class="hmini__label">{{localize 'DH2.Sheet.Common.Wounds'}}</span>
+            <span class="hmini__fields" data-tooltip="{{localize 'DH2.Sheet.Header.WoundsTakenMaximumWounds'}}">
+                <input type="number" class="damage-input" min="0" value="{{dossier.res.wounds.bar.damage}}" aria-label="{{localize 'DH2.Sheet.Header.WoundsTaken'}}" />
                 <span>/</span>
                 {{#if dossier.res.wounds.derived}}
-                    <span class="hmini__max" data-tooltip="{{dossier.res.wounds.breakdown}} · house rule">{{dossier.res.wounds.max}}</span>
+                    <span class="hmini__max" data-tooltip="{{dossier.res.wounds.breakdown}} · {{localize 'DH2.Sheet.Header.HouseRule'}}">{{dossier.res.wounds.max}}</span>
                     {{!-- the maximum is calculated and fixed; only the GM can add a modifier for special cases --}}
-                    {{#if dossier.isGM}}<label class="hmini__mod" data-tooltip="Wounds modifier (GM: talents, traits, special cases)">+<input type="number" data-dtype="Number" name="system.wounds.modifier" value="{{dossier.res.wounds.modifier}}" aria-label="Wounds modifier" /></label>
-                    {{else if dossier.res.wounds.modifier}}<span class="hmini__mod" data-tooltip="Wounds modifier set by the GM">+{{dossier.res.wounds.modifier}}</span>{{/if}}
+                    {{#if dossier.isGM}}<label class="hmini__mod" data-tooltip="{{localize 'DH2.Sheet.Header.WoundsModifierGMTalentsTraits'}}">+<input type="number" data-dtype="Number" name="system.wounds.modifier" value="{{dossier.res.wounds.modifier}}" aria-label="{{localize 'DH2.Sheet.Header.WoundsModifier'}}" /></label>
+                    {{else if dossier.res.wounds.modifier}}<span class="hmini__mod" data-tooltip="{{localize 'DH2.Sheet.Header.WoundsModifierSetByThe'}}">+{{dossier.res.wounds.modifier}}</span>{{/if}}
                 {{else}}
-                    {{#if dossier.isGM}}<input type="number" data-dtype="Number" name="system.wounds.max" value="{{dossier.res.wounds.max}}" aria-label="Maximum wounds" />
-                    {{else}}<span class="hmini__max" data-tooltip="Maximum wounds (fixed, only the GM can change it)">{{dossier.res.wounds.max}}</span>{{/if}}
+                    {{#if dossier.isGM}}<input type="number" data-dtype="Number" name="system.wounds.max" value="{{dossier.res.wounds.max}}" aria-label="{{localize 'DH2.Sheet.Header.MaximumWounds'}}" />
+                    {{else}}<span class="hmini__max" data-tooltip="{{localize 'DH2.Sheet.Header.MaximumWoundsFixedOnlyThe'}}">{{dossier.res.wounds.max}}</span>{{/if}}
                 {{/if}}
             </span>
             <span class="hmini__steps">
-                <button type="button" class="step" data-action="adjustDamage" data-delta="-1" aria-label="Heal one point" data-tooltip="Heal 1 (critical damage first, then wounds)">−</button>
-                <button type="button" class="step" data-action="adjustDamage" data-delta="1" aria-label="Take one point of damage" data-tooltip="+1 damage (on the wounds first, beyond the maximum it becomes critical damage)">+</button>
+                <button type="button" class="step" data-action="adjustDamage" data-delta="-1" aria-label="{{localize 'DH2.Sheet.Common.HealOnePoint'}}" data-tooltip="{{localize 'DH2.Sheet.Header.Heal1CriticalDamageFirst'}}">−</button>
+                <button type="button" class="step" data-action="adjustDamage" data-delta="1" aria-label="{{localize 'DH2.Sheet.Common.TakeOnePointOfDamage'}}" data-tooltip="{{localize 'DH2.Sheet.Header.1DamageOnTheWounds'}}">+</button>
             </span>
         </div>
         <div class="wbar wbar--mini {{#if dossier.res.wounds.bar.serious}}is-serious{{/if}} {{#if dossier.res.wounds.bar.dead}}is-dead{{/if}}" role="progressbar" aria-valuemin="0" aria-valuemax="{{dossier.res.wounds.max}}" aria-valuenow="{{dossier.res.wounds.bar.damage}}">
@@ -71,33 +71,33 @@
             <i class="wbar__cap wbar__cap--r"></i>
         </div>
         {{#if dossier.res.wounds.bar.cells.length}}
-            <div class="wzones" data-tooltip="Minor damage: the first 2 × toughness bonus points of damage. Beyond that the character is seriously injured.">
-                {{#if dossier.res.wounds.bar.minorCells}}<span class="wzones__minor" style="flex: {{dossier.res.wounds.bar.minorCells}}">Minor · {{dossier.res.wounds.bar.minorLimit}}</span>{{/if}}
-                {{#if dossier.res.wounds.bar.seriousCells}}<span class="wzones__serious" style="flex: {{dossier.res.wounds.bar.seriousCells}}">Serious</span>{{/if}}
+            <div class="wzones" data-tooltip="{{localize 'DH2.Sheet.Header.MinorDamageTheFirst2'}}">
+                {{#if dossier.res.wounds.bar.minorCells}}<span class="wzones__minor" style="flex: {{dossier.res.wounds.bar.minorCells}}">{{localize 'DH2.Sheet.Header.MinorLimit' limit=dossier.res.wounds.bar.minorLimit}}</span>{{/if}}
+                {{#if dossier.res.wounds.bar.seriousCells}}<span class="wzones__serious" style="flex: {{dossier.res.wounds.bar.seriousCells}}">{{localize 'DH2.Sheet.Header.Serious'}}</span>{{/if}}
             </div>
         {{/if}}
         <div class="crit {{#if dossier.res.wounds.bar.dead}}is-dead{{/if}}">
-            <span class="crit__label" data-tooltip="Critical damage: the damage beyond the maximum wounds. The critical injuries themselves are handled with the critical damage rules, they are listed on the Combat tab. At 10 the character is dead.">Critical</span>
-            <span class="crit__pips" role="group" aria-label="Critical damage">
-                {{#each dossier.res.wounds.bar.criticalPips as |p|}}<button type="button" class="crit__pip {{#if p.filled}}on{{/if}}" data-action="setCritical" data-level="{{p.level}}" aria-label="Set critical damage to {{p.level}}" aria-pressed="{{p.filled}}"></button>{{/each}}
+            <span class="crit__label" data-tooltip="{{localize 'DH2.Sheet.Header.CriticalDamageTheDamageBeyond'}}">{{localize 'DH2.Sheet.Header.Critical'}}</span>
+            <span class="crit__pips" role="group" aria-label="{{localize 'DH2.Sheet.Header.CriticalDamage'}}">
+                {{#each dossier.res.wounds.bar.criticalPips as |p|}}<button type="button" class="crit__pip {{#if p.filled}}on{{/if}}" data-action="setCritical" data-level="{{p.level}}" aria-label="{{localize 'DH2.Sheet.Header.SetCritical' level=p.level}}" aria-pressed="{{p.filled}}"></button>{{/each}}
             </span>
             {{#if dossier.res.wounds.bar.dead}}
-                <span class="wstate is-dead">Dead</span>
+                <span class="wstate is-dead">{{localize 'DH2.Sheet.Header.Dead'}}</span>
             {{else if dossier.fatigue.dead}}
-                <span class="wstate is-dead" data-tooltip="{{dossier.fatigue.text}}">Dead (fatigue)</span>
+                <span class="wstate is-dead" data-tooltip="{{dossier.fatigue.text}}">{{localize 'DH2.Sheet.Header.DeadFatigue'}}</span>
             {{else if dossier.fatigue.unconscious}}
-                <span class="wstate is-unconscious" data-tooltip="{{dossier.fatigue.text}}">Unconscious</span>
-                <button type="button" class="icon-btn wstate__wake" data-action="wakeUp" data-tooltip="Wake up: fatigue drops by the Toughness Bonus (at most one level below the limit)"><i class="fa-solid fa-sun"></i> Wake up</button>
+                <span class="wstate is-unconscious" data-tooltip="{{dossier.fatigue.text}}">{{localize 'DH2.Sheet.Header.Unconscious'}}</span>
+                <button type="button" class="icon-btn wstate__wake" data-action="wakeUp" data-tooltip="{{localize 'DH2.Sheet.Header.WakeUpFatigueDropsBy'}}"><i class="fa-solid fa-sun"></i> {{localize 'DH2.Sheet.Common.WakeUp'}}</button>
             {{else if dossier.res.wounds.bar.serious}}
-                <span class="wstate is-serious">Seriously injured</span>
+                <span class="wstate is-serious">{{localize 'DH2.Sheet.Header.SeriouslyInjured'}}</span>
             {{else if dossier.res.wounds.bar.hasDamage}}
-                <span class="wstate">Minor damage</span>
+                <span class="wstate">{{localize 'DH2.Sheet.Header.MinorDamage'}}</span>
             {{/if}}
         </div>
     </div>
 
     {{#unless dossier.isNpc}}
-    <div class="banner" data-tooltip="Available experience points">
+    <div class="banner" data-tooltip="{{localize 'DH2.Sheet.Header.AvailableExperiencePoints'}}">
         <b class="banner__value">{{dossier.development.available}}</b>
     </div>
     {{/unless}}
