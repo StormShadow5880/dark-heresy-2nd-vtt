@@ -30,7 +30,7 @@ test('pack sources: counts, one entry in the manifest per pack, goods in the off
     // every good sits in the pack of its type
     const home = { weapon: 'weapons', armour: 'armour', tool: 'tools', consumable: 'consumables', drug: 'consumables', cybernetic: 'cybernetics', ammunition: 'ammo', weaponModification: 'weapon-mods', gear: 'gear', armourModification: 'armour-mods' };
     for (const d of items) assert.equal(d.__pack, home[d.type], d.name);
-    assert.deepEqual(system.packs.filter((p) => ['gear', 'armour-mods'].includes(p.name)).map((p) => [p.label, p.type]), [['Gear', 'Item'], ['Armour Modifications', 'Item']]);
+    assert.deepEqual(system.packs.filter((p) => ['gear', 'armour-mods'].includes(p.name)).map((p) => [p.label, p.type]), [['Gear', 'Item'], ['Armour Mods', 'Item']]);
 });
 
 test('IDs are unique over all packs, well formed and stable (snapshot)', () => {

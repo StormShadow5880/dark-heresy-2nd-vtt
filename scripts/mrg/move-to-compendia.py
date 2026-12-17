@@ -4,7 +4,7 @@ gear and armour modifications get new packs (`gear`, `armour-mods`). Curios, ser
 import json, os, shutil
 TARGET = {'weapon': 'weapons', 'armour': 'armour', 'tool': 'tools', 'consumable': 'consumables', 'drug': 'consumables', 'cybernetic': 'cybernetics',
           'ammunition': 'ammo', 'weaponModification': 'weapon-mods', 'gear': 'gear', 'armourModification': 'armour-mods'}
-NEW_PACKS = [{'name': 'gear', 'label': 'Gear', 'path': './packs/gear', 'type': 'Item'}, {'name': 'armour-mods', 'label': 'Armour Modifications', 'path': './packs/armour-mods', 'type': 'Item'}]
+NEW_PACKS = [{'name': 'gear', 'label': 'Gear', 'path': './packs/gear', 'type': 'Item'}, {'name': 'armour-mods', 'label': 'Armour Mods', 'path': './packs/armour-mods', 'type': 'Item'}]
 src = 'src/packs/mrg-items/mrg.yml'
 docs = [json.loads(x) for x in open(src, encoding='utf8').read().split('\n---\n')]
 groups = {}

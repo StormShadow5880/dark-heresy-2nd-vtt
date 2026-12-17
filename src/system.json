@@ -126,7 +126,7 @@
     },
     {
       "name": "armour-mods",
-      "label": "Armour Modifications",
+      "label": "Armour Mods",
       "path": "./packs/armour-mods",
       "type": "Item"
     },

@@ -24,7 +24,7 @@ The goods of the package are part of the official compendia, one file `mrg.yml` 
 | ammunition | Ammo (3) |
 | weaponModification | Weapon Mods (6) |
 | gear (books, servo-skulls, clothing, harnesses, medicae packs) | **Gear** (new pack, 54) |
-| armourModification | **Armour Modifications** (new pack `armour-mods`, 5) |
+| armourModification | **Armour Mods** (new pack `armour-mods`, 5) |
 
 Gear and armour modifications had no pack of their own and are different item types from the tools, so they got new packs. Curios, services and the D100 table keep their own
 packs (`mrg-curios`, `mrg-services`, `mrg-tables`; tabs of the Manufactorum depend on them).
