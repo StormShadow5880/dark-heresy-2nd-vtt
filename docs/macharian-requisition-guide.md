@@ -2,6 +2,8 @@
 
 Integration of the import package `DM_MRG_Import_2_0` into Dark Maledictum. **Not merged, not published.** The package is not for public distribution.
 The English original texts (`system.description`, `flags.dark-heresy-2nd.mrg.handbook`) are kept as delivered; DM house rules are kept apart from them
+
+**Short descriptions:** `system.description` of the MRG entries is a short text in the style of the Dark Heresy 2 entries (what the item is, its special rule, the house-rule notes). The full handbook text stays unchanged in `flags.dark-heresy-2nd.mrg.handbook`. The goods texts are written by hand in `scripts/mrg/descriptions/<pack>.json`; `scripts/mrg/condense.py` writes them into the pack sources (curios and services are built from the data of the entry).
 (`conversion`, `effectDM`, the section "Dark Maledictum · Hausregeln und Importhinweise"). No translated rule text.
 
 ## Language and text format

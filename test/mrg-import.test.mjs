@@ -44,22 +44,26 @@ test('IDs are unique over all packs, well formed and stable (snapshot)', () => {
     for (const d of [...items, ...curios, ...services]) assert.ok(d._id && d.name && d.type && d.system && d.flags['dark-heresy-2nd'].mrg.externalId);
 });
 
-test('370 filled item descriptions with the original text, the pages and the source', () => {
+test('370 filled item descriptions: short, in the style of the DH2 entries; the full handbook text stays in the flag', () => {
     const docs = [...items, ...curios, ...services];
     assert.equal(docs.length, 378); // 370 package records + the 8 reconciliation entries
     for (const d of docs) {
-        assert.ok(d.system.description.length > 100, d.name);
-        assert.ok(d.system.description.includes('Macharian Requisition Guide'));
+        const text = d.system.description;
+        assert.ok(text.length > 40 && text.length < 2000, `${d.name}: ${text.length}`);
+        if (!items.includes(d)) assert.ok(text.includes('House rules and import notes'), d.name);
+        assert.ok(!/Table entry|Original entry|Context and group rules|Cognomens|Designations:/.test(text), d.name);
         assert.ok(mrg(d).handbook.sections.length && mrg(d).handbook.pages.length, d.name);
         assert.ok(d.system.source.startsWith('Macharian Requisition Guide'));
     }
+    // the goods are short: no more than a few sentences plus the house note
+    assert.ok(items.every((d) => d.system.description.split('\n\n----------')[0].length < 900), 'goods text too long');
 });
 
 test('English plain text: no HTML in the descriptions, no German labels, English pack labels', () => {
     const german = /[äöüÄÖÜß]|Hausregeln|Tabelleneintrag|Originaleintrag|Verfügbarkeit|Handel gesperrt|Kein Inventar|\bS\. \d/;
     for (const d of [...items, ...curios, ...services]) {
         assert.ok(!/<\/?[a-z][^>]*>/i.test(d.system.description), d.name);
-        const own = d.system.description.split('Original entry')[0] + d.system.description.split('House rules and import notes')[1];
+        const own = d.system.description;
         assert.ok(!german.test(own.replace(/Imperium Maledictum/g, '')), d.name);
         assert.ok(!german.test(d.name) && !german.test(mrg(d).category ?? ''), d.name);
     }
