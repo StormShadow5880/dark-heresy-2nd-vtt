@@ -4,6 +4,12 @@ Integration of the import package `DM_MRG_Import_2_0` into Dark Maledictum. **No
 The English original texts (`system.description`, `flags.dark-heresy-2nd.mrg.handbook`) are kept as delivered; DM house rules are kept apart from them
 (`conversion`, `effectDM`, the section "Dark Maledictum · Hausregeln und Importhinweise"). No translated rule text.
 
+## Language and text format
+
+All labels, names and notes are English (pack labels "Macharius • Equipment / Curios / Services / Tables"). The item sheet shows `system.description` as **plain text**, so the HTML of
+the package was converted to text (headings and paragraphs separated by blank lines; the shop shows the line breaks) and the German labels and house-rule notes were translated
+(`scripts/mrg/localize.py`, idempotent). The English book text is unchanged. Service categories are "Voidship Travel", "Hirelings" and "Research".
+
 ## What was installed
 
 | Pack | Content | Count |
@@ -11,7 +17,7 @@ The English original texts (`system.description`, `flags.dark-heresy-2nd.mrg.han
 | `mrg-items` | equipment (weapons, armour, gear, tools, medicae, augmetics, mods …); 159 package records + the 8 reconciliation entries | 167 |
 | `mrg-curios` | the curios of the D100 table (pages 8–9) | 100 |
 | `mrg-services` | services (travel, messages, hired staff, medicae, research) | 111 |
-| `mrg-tables` | RollTable "Macharius – Kuriositäten" (1d100, results 1–100) | 1 |
+| `mrg-tables` | RollTable "Macharius – Curios" (1d100, results 1–100) | 1 |
 
 Source files: `src/packs/mrg-*/mrg.yml`, `src/data/mrg-start-solar.json`, manifest entries in `src/system.json`. The installer (`import/import.mjs`, checks the
 SHA-256 sums) was run with `--apply`; a second run changes nothing (0 new files, 0 new pack entries) and stops on any difference to the installed files. The folder `import/` itself is not part of the commit.

@@ -49,6 +49,18 @@ test('370 filled item descriptions with the original text, the pages and the sou
     }
 });
 
+test('English plain text: no HTML in the descriptions, no German labels, English pack labels', () => {
+    const german = /[äöüÄÖÜß]|Hausregeln|Tabelleneintrag|Originaleintrag|Verfügbarkeit|Handel gesperrt|Kein Inventar|\bS\. \d/;
+    for (const d of [...items, ...curios, ...services]) {
+        assert.ok(!/<\/?[a-z][^>]*>/i.test(d.system.description), d.name);
+        const own = d.system.description.split('Original entry')[0] + d.system.description.split('House rules and import notes')[1];
+        assert.ok(!german.test(own.replace(/Imperium Maledictum/g, '')), d.name);
+        assert.ok(!german.test(d.name) && !german.test(mrg(d).category ?? ''), d.name);
+    }
+    assert.deepEqual(system.packs.filter((p) => /^mrg-/.test(p.name)).map((p) => p.label), ['Macharius • Equipment', 'Macharius • Curios', 'Macharius • Services', 'Macharius • Tables']);
+    assert.equal(tables[0].name, 'Macharius – Curios');
+});
+
 test('8 reconciliation cases: own locked entries named "(MRG)", the existing compendium entries are untouched', () => {
     const report = JSON.parse(fs.readFileSync('docs/mrg-import/abgleich.json', 'utf8'));
     assert.equal(report.length, 8);

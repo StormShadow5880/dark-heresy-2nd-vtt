@@ -120,28 +120,28 @@
     },
     {
       "name": "mrg-items",
-      "label": "Macharius • Ausrüstung",
+      "label": "Macharius • Equipment",
       "path": "./packs/mrg-items",
       "type": "Item",
       "system": "dark-heresy-2nd"
     },
     {
       "name": "mrg-curios",
-      "label": "Macharius • Kuriositäten",
+      "label": "Macharius • Curios",
       "path": "./packs/mrg-curios",
       "type": "Item",
       "system": "dark-heresy-2nd"
     },
     {
       "name": "mrg-services",
-      "label": "Macharius • Dienste",
+      "label": "Macharius • Services",
       "path": "./packs/mrg-services",
       "type": "Item",
       "system": "dark-heresy-2nd"
     },
     {
       "name": "mrg-tables",
-      "label": "Macharius • Tabellen",
+      "label": "Macharius • Tables",
       "path": "./packs/mrg-tables",
       "type": "RollTable",
       "system": "dark-heresy-2nd"
