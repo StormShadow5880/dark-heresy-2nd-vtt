@@ -288,3 +288,11 @@ test('compendium folder: every pack of the system sits in exactly one folder of 
     assert.deepEqual([...inFolders].sort(), system.packs.map((p) => p.name).sort());
     assert.equal(new Set(inFolders).size, inFolders.length);
 });
+
+test('preview images: the MRG goods carry the standard image of their pack; every set image exists', () => {
+    const standard = { weapons: 'pistols/pistols_09.png', armour: 'armor/armor_s09.png', ammo: 'ammo/ammo_06.PNG', 'weapon-mods': 'ammo/ammo_13.png', consumables: 'talents/green/g_13.PNG', cybernetics: 'talents/blue/b_35.png', tools: 'talents/red/gr_08.png' };
+    for (const d of items.filter((x) => standard[x.__pack])) assert.equal(d.img, `systems/dark-heresy-2nd/icons/${d.__pack === 'weapons' || d.__pack === 'armour' || d.__pack === 'ammo' || d.__pack === 'weapon-mods' ? 'items/' : ''}${standard[d.__pack]}`, d.name);
+    for (const d of [...items, ...curios, ...services]) if (d.img) assert.ok(fs.existsSync(`src/${d.img.replace('systems/dark-heresy-2nd/', '')}`), `${d.name}: ${d.img}`);
+    // no standard image exists yet for these packs (reported to the table): Gear, Armour Mods, curios, services
+    assert.ok(items.filter((x) => ['gear', 'armour-mods'].includes(x.__pack)).every((d) => !d.img));
+});
