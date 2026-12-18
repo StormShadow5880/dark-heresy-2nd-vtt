@@ -84,6 +84,13 @@
       "type": "RollTable"
     },
     {
+      "name": "loot-tables",
+      "system": "dark-heresy-2nd",
+      "label": "Loot tables",
+      "path": "./packs/loot-tables",
+      "type": "RollTable"
+    },
+    {
       "name": "talents",
       "system": "dark-heresy-2nd",
       "label": "Talents",
@@ -227,7 +234,8 @@
           "sorting": "m",
           "color": "#5a4a7a",
           "packs": [
-            "tables"
+            "tables",
+            "loot-tables"
           ]
         },
         {
