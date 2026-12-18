@@ -6,6 +6,7 @@ import { tr } from '../i18n.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { DM_TARGETS, DM_TARGET_KEYS, budgetOf, summarizeGroup } from './tt.mjs';
 import { ROLES, addEntry, addWave, changesSince, describeTotal, exportPlan, importPlan, positiveInt, refreshEntries, removeEntry, removeWave, setCount, totalsOf, waveTotals, warningsOf, DEFAULT_WAVE } from './encounter.mjs';
+import { fitPoints, estimatePoints, validatePoints, MIN_POINT_PROFILES } from './points.mjs';
 import { estimate, importTemplate, parseReferenceImport, validate, FEATURES, MIN_COVERAGE, MIN_PROFILES } from './threat.mjs';
 import { blankPlan, clearOverride, copyPlan, deleteGroup, deletePlan, getPlan, isGM, lastGroup, lastPlanId, listGroups, listPlans, overrideOf, rememberGroup, saveGroup, savePlan, saveReference, setOverride } from './store.mjs';
 import { connectedCharacters, enemyIndex, featuresOfActor, groupRow, playerCharacters, referenceList, resetEnemyIndex, spentXp, tvOfUuid, uuidExists } from './world.mjs';
@@ -312,12 +313,23 @@ export class TacticaWindow extends ApplicationV2 {
         const options = enemies.map((e) => `<option value="${esc(e.uuid)}" ${a?.uuid === e.uuid ? 'selected' : ''}>${esc(e.name)}${e.packLabel ? ` (${esc(e.packLabel)})` : ''}</option>`).join('');
         const refs = referenceList();
         const v = validate(refs);
+        const vp = validatePoints(refs);
         const pick = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select data-analyse-pick style="max-width:28em"><option value="">${esc(T('PickActor'))}</option>${options}</select><button data-analyse-run class="gold" ${a?.uuid ? '' : 'disabled'}>${esc(T('Calculate'))}</button></div>`;
         const result = a?.result ? this.#analysisResult(a) : `<p class="dim">${esc(T('AnalysisHint'))}</p>`;
         const calib = `<h4>${esc(T('Calibration'))}</h4><p>${esc(T('CalibStock', { n: v.officialProfiles, f: v.families, min: MIN_PROFILES }))}</p>
             ${v.samples ? `<table><thead><tr><th>${esc(T('RoleLabel'))}</th><th class="num">n</th><th class="num">${esc(T('Mae'))}</th><th class="num">${esc(T('HitShare'))}</th></tr></thead><tbody>${['troop', 'elite', 'master'].map((r) => `<tr><td>${esc(ROLE_LABEL(r))}</td><td class="num">${v.perRole[r].n}</td><td class="num">${nf(v.perRole[r].mae, 2)}</td><td class="num">${v.perRole[r].hitShare === null ? '–' : `${nf(v.perRole[r].hitShare * 100)} %`}</td></tr>`).join('')}</tbody></table>` : `<p class="warn">${esc(T('NoCalibration'))}</p>`}
+            ${vp.samples ? `<p>${esc(T('PointsCalib', { mae: nf(vp.mae, 1), troop: nf(vp.perRole.troop.mae, 1), elite: nf(vp.perRole.elite.mae, 1), master: nf(vp.perRole.master.mae, 1) }))}</p>` : ''}
             <div style="display:flex;gap:6px;margin-top:6px"><button data-ref-template>${esc(T('RefTemplate'))}</button><button data-ref-import>${esc(T('RefImport'))}</button></div>`;
         return `<div class="page">${pick}${result}${calib}<p class="dim">${esc(T('HouseRule'))}</p></div>`;
+    }
+
+    /** The points table: value, base of the role and the points of every criterion (explainable) */
+    #pointsHtml(pt) {
+        if (!pt?.ok) return `<h4>${esc(T('Points'))}</h4><p class="dim">${esc(T(`NoPoints.${pt?.reason ?? 'no-table'}`, { min: MIN_POINT_PROFILES }))}</p>`;
+        const rows = pt.parts.map((x) => `<tr><td>${esc(T(`Criterion.${x.key}`))}</td><td class="num">${x.value === null ? '–' : nf(x.value, 1)}</td><td class="num">${nf(x.points, 1)}</td></tr>`).join('');
+        return `<h4>${esc(T('Points'))}</h4><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div class="stat"><span>${esc(T('PointsValue'))}</span><span>${pt.tv}</span></div><button data-use-points>${esc(T('UsePoints'))}</button></div>
+            <table><thead><tr><th>${esc(T('CriterionHead'))}</th><th class="num">${esc(T('Value'))}</th><th class="num">${esc(T('PointsCol'))}</th></tr></thead><tbody><tr><td>${esc(T('BaseOfRole', { role: ROLE_LABEL(pt.role) }))}</td><td></td><td class="num">${nf(pt.base, 1)}</td></tr>${rows}</tbody></table>
+            <p class="dim">${esc(T('PointsNote', { n: pt.n }))}</p>`;
     }
 
     #analysisResult(a) {
@@ -331,7 +343,7 @@ export class TacticaWindow extends ApplicationV2 {
         return `<h4>${esc(r.name)}</h4>${stale}
             <div class="grid2"><div><div class="stat"><span>${esc(T('CurrentTv'))}</span><span>${r.current.tv === null ? T('Unrated') : r.current.tv}</span></div><div class="stat"><span>${esc(T('OriginLabel'))}</span><span>${esc(r.current.origin ? ORIGIN_LABEL(r.current.origin) : '–')}</span></div>${r.current.overridden ? `<div class="stat"><span>${esc(T('Original'))}</span><span>${r.current.original ?? '–'}</span></div>` : ''}</div>
             <div><div class="stat"><span>${esc(T('Proposal'))}</span><span>${e.ok ? e.tv : '–'}</span></div>${e.ok ? `<div class="stat"><span>${esc(T('Range'))}</span><span>${e.low} – ${e.high}</span></div><div class="stat"><span>${esc(T('Coverage'))}</span><span>${nf(e.coverage * 100)} %</span></div>` : ''}</div></div>
-            ${refsHtml}${missing}${uneval}
+            ${refsHtml}${this.#pointsHtml(r.points)}${missing}${uneval}
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><label>${esc(T('ManualCorrection'))} <input type="number" min="0" step="1" data-final value="${finalTv ?? ''}" style="width:5em"></label>
             <label>${esc(T('RoleLabel'))} <select data-final-role><option value="">–</option>${ROLES.map((x) => `<option value="${x}" ${(a.role ?? r.current.role) === x ? 'selected' : ''}>${esc(ROLE_LABEL(x))}</option>`).join('')}</select></label>
             <button data-apply class="gold">${esc(T('ApplyToPlan'))}</button><button data-save-sl>${esc(T('SaveSl'))}</button><button data-validate class="gold" title="${esc(T('ValidateTip'))}">${esc(T('Validate'))}</button><button data-reset-sl ${r.current.overridden ? '' : 'disabled'}>${esc(T('ResetOriginal'))}</button><button data-open-sheet>${esc(T('OpenSheet'))}</button></div>`;
@@ -425,6 +437,7 @@ export class TacticaWindow extends ApplicationV2 {
         one('[data-analyse-run]')?.addEventListener('click', () => this.#runAnalysis());
         one('[data-final]')?.addEventListener('change', (e) => { this.#analysis.final = e.currentTarget.value === '' ? null : Number(e.currentTarget.value); });
         one('[data-final-role]')?.addEventListener('change', (e) => { this.#analysis.role = e.currentTarget.value || null; });
+        one('[data-use-points]')?.addEventListener('click', () => { this.#analysis.final = this.#analysis.result.points.tv; this.render(); });
         one('[data-apply]')?.addEventListener('click', () => this.#applyAnalysis());
         one('[data-save-sl]')?.addEventListener('click', () => this.#saveSl());
         one('[data-validate]')?.addEventListener('click', () => this.#validate());
@@ -514,11 +527,12 @@ export class TacticaWindow extends ApplicationV2 {
         const refs = referenceList();
         const fam = (doc.name ?? '').toLowerCase();
         const est = estimate({ role: info?.role, features }, refs, { exclude: (p) => (p.name ?? '').toLowerCase() === fam || (p.family ?? '').toLowerCase() === fam });
+        const points = estimatePoints({ role: info?.role, features }, fitPoints(refs));
         const hash = JSON.stringify(features);
         const stored = overrideOf(a.uuid);
         const missing = [];
         for (const [area, names] of Object.entries(FEATURES)) for (const n of names) if (features[area][n] === null) missing.push(`${area}.${n}`);
-        a.result = { name: doc.name, est, current: info, unevaluated, missing, hash, stale: !!(stored?.source === 'estimate' && stored.hash && stored.hash !== hash) };
+        a.result = { name: doc.name, est, points, current: info, unevaluated, missing, hash, stale: !!(stored?.source === 'estimate' && stored.hash && stored.hash !== hash) };
         a.running = false;
         a.final = est.ok ? est.tv : (info?.tv ?? null);
         a.role = info?.role ?? null;
@@ -528,7 +542,7 @@ export class TacticaWindow extends ApplicationV2 {
     #applyAnalysis() {
         const a = this.#analysis;
         if (a?.final === null || a?.final === undefined || !(a.final >= 0)) return ui.notifications.warn(T('PositiveOnly'));
-        const origin = a.result.est.ok && a.final === a.result.est.tv ? 'estimate' : 'manual';
+        const origin = (a.result.est.ok && a.final === a.result.est.tv) || (a.result.points?.ok && a.final === a.result.points.tv) ? 'estimate' : 'manual';
         const existing = this.#plan.entries.filter((e) => e.uuid === a.uuid);
         if (!existing.length) addEntry(this.#plan, { uuid: a.uuid, name: a.result.name, role: a.role, tv: a.final, origin }, this.#wave);
         for (const e of this.#plan.entries.filter((x) => x.uuid === a.uuid)) { e.tv = a.final; e.role = a.role ?? e.role; e.origin = origin; }
@@ -544,7 +558,7 @@ export class TacticaWindow extends ApplicationV2 {
         const doc = await fromUuid(a.uuid).catch(() => null);
         if (doc?.documentName !== 'Actor' || doc.type !== 'npc' || doc.pack && doc.collection?.locked) return ui.notifications.warn(T('ValidateFailed'));
         // what backs the value: checked reference, estimate of the tool, or nothing (then the GM confirms it)
-        const origin = originOfValidation({ current: a.result?.current, est: a.result?.est, final: a.final });
+        const origin = originOfValidation({ current: a.result?.current, est: a.result?.est, points: a.result?.points, final: a.final });
         if (origin === 'manual') {
             const ok = await DialogV2.confirm({ window: { title: T('Validate') }, content: `<p>${esc(T('ValidateManualText', { tv: a.final }))}</p>`, rejectClose: false });
             if (!ok) return;
@@ -561,7 +575,7 @@ export class TacticaWindow extends ApplicationV2 {
     async #saveSl() {
         const a = this.#analysis;
         if (a?.final === null || a?.final === undefined || !(a.final >= 0)) return ui.notifications.warn(T('PositiveOnly'));
-        const origin = a.result.est.ok && a.final === a.result.est.tv ? 'estimate' : 'manual';
+        const origin = (a.result.est.ok && a.final === a.result.est.tv) || (a.result.points?.ok && a.final === a.result.points.tv) ? 'estimate' : 'manual';
         await setOverride(a.uuid, { tv: a.final, role: a.role, source: origin, original: a.result.current.original, hash: a.result.hash, coverage: a.result.est.coverage });
         resetEnemyIndex();
         this.#enemies = null;
