@@ -54,6 +54,10 @@ Method (house rule, `threat.mjs` / `extract.mjs`): five areas (offence 30, defen
 
 "Apply to encounter" changes only the plan; "Save as GM value" stores a separate value; "Reset to original" removes it. An estimate saved as a GM value is marked outdated when the actor's features change.
 
+### Points table per role (second estimate)
+
+`points.mjs`: TV = base value of the role + points per criterion (expected damage per round, wounds, armour + Toughness Bonus, traits, psy rating, fear, extra actions + reactions), each criterion scaled to the largest value of the references. Base values and points are **fitted to the imported official reference profiles** (non-negative least squares with a small ridge term; more of a criterion never lowers the TV), so nothing is invented. At least 10 official profiles and a set role are needed; criteria without data count 0 points. The analysis shows the value with the full breakdown (base + points per criterion) and a button to take it as the final TV; it does not replace the comparison estimate, both are shown. On the 20 core rulebook profiles, held out one by one, the mean deviation is about 2.4 TV (Troop 2.2, Elite 0.6, Master 3.4); the table was fitted to the same profiles, so this is optimistic.
+
 ### Calibration report
 
 | Item | Result |

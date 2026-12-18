@@ -152,3 +152,24 @@ test('Master estimate follows a trend (values between and not only the reference
     assert.ok(r.ok && r.trend);
     assert.ok(Math.abs(r.tv - 55) <= 2, `estimate ${r.tv} should be near 55`);
 });
+
+test('points table: fitted from references, explainable, monotonic, no value without data', async () => {
+    const pt = await import('../src/module/tactica/points.mjs');
+    const roles = ['troop', 'elite', 'master'];
+    const mk = (i, k, role) => ({ id: `p${i}`, name: `P${i}`, role, tv: ({ troop: 3, elite: 8, master: 17 })[role] + k * 2, source: 'x', features: {
+        offense: { expectedDamage: k, hitChance: 0.5, maxDamage: 10, penetration: 0 }, defense: { wounds: 8 + k * 3, armour: 1, toughnessBonus: 3, evasion: 30 },
+        economy: { attacksPerRound: 1, reactions: 0, extraActions: 0 }, special: { traitCount: k, activeEffects: 0, regeneration: 0, fear: 0, psyRating: null },
+        mobility: { movement: 6, control: 0, flying: 0 } } });
+    const pool = [];
+    for (let i = 0; i < 12; i++) pool.push(mk(i, i % 4, roles[i % 3]));
+    assert.equal(pt.fitPoints(pool.slice(0, 5)).ok, false, 'too few profiles');
+    const model = pt.fitPoints(pool);
+    assert.ok(model.ok);
+    for (const k of Object.keys(model.points)) assert.ok(model.points[k] >= 0, `${k} never lowers the TV`);
+    const weak = pt.estimatePoints({ role: 'master', features: mk(90, 0, 'master').features }, model);
+    const strong = pt.estimatePoints({ role: 'master', features: mk(91, 3, 'master').features }, model);
+    assert.ok(weak.ok && strong.ok && strong.tv >= weak.tv);
+    assert.equal(Math.round(weak.base + weak.parts.reduce((s, x) => s + x.points, 0)), weak.tv, 'breakdown adds up');
+    assert.equal(pt.estimatePoints({ role: null, features: strong.features }, model).reason, 'no-role');
+    assert.equal(pt.estimatePoints({ role: 'troop', features: {} }, model).ok, false);
+});

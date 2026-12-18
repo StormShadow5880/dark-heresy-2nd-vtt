@@ -20,9 +20,10 @@ export function validatedOf(system, stamp) {
  * What backs a value that is about to be validated: the checked reference list (rulebook), the estimate of the tool, or nothing
  * (manual: the GM has to confirm). current = resolved TV of the actor, est = estimate result.
  */
-export function originOfValidation({ current, est, final }) {
+export function originOfValidation({ current, est, points, final }) {
     if (current?.origin === 'rulebook' && Number(current.tv) === Number(final)) return 'rulebook';
     if (est?.ok && Number(est.tv) === Number(final)) return 'estimate';
+    if (points?.ok && Number(points.tv) === Number(final)) return 'estimate';
     return 'manual';
 }
 
