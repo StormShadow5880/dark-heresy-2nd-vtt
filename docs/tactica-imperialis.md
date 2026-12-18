@@ -50,6 +50,8 @@ Older plans (free percentage, table-level mode, circumstances) are mapped to the
 
 ## Threat analysis (creature estimate)
 
+Procedure for the table: [`tactica-enemy-guide.md`](tactica-enemy-guide.md).
+
 Method (house rule, `threat.mjs` / `extract.mjs`): five areas (offence 30, defence 30, action economy 15, special abilities 30, mobility and control 10 percent, starting values). Features come from game data: expected damage of the best single weapon against a documented reference defender (armour 4, Toughness Bonus 3), hit chance, wounds, armour, evasion, attacks, extra actions, reactions, distinct traits and effects, regeneration, fear, psy rating, movement, control, flying. Missing fields are `null`, never 0; passive effects count once; alternative attacks are not added. Features are scaled by the range of the reference stock; per area the mean absolute difference is taken, then the weighted total distance. At least three comparable independent profiles (one per variant family) and 60 % covered feature weight are needed; the estimate is the similarity-weighted median TV of up to five profiles. **Masters**: with at least five Master references the estimate is a linear trend of TV over the power score (weighted mean of the scaled areas) of the Master profiles, which can exceed the neighbours' range; the range shown is the estimate plus or minus the residual of the fit. Without that, only references and manual rating are offered.
 
 "Apply to encounter" changes only the plan; "Save as GM value" stores a separate value; "Reset to original" removes it. An estimate saved as a GM value is marked outdated when the actor's features change.
