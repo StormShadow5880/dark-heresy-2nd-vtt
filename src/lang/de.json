@@ -918,7 +918,9 @@
         "Given": "{item} geht an {who}.",
         "RollFlavor": "Kuriositäten-Tabelle (W100)",
         "Incomplete": "Das Kuriositäten-Kompendium ist unvollständig (100 Einträge erwartet)."
-      }
+      },
+      "ItemCard": "Itemkarte öffnen",
+      "ItemCardFailed": "Die Itemkarte konnte nicht geöffnet werden."
     },
     "Creator": {
       "Guide": {

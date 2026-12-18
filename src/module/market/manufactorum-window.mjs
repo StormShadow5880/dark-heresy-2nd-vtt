@@ -50,6 +50,7 @@ const CSS = `<style>
 .dh-mf header select{width:auto;max-width:170px;height:auto}
 .dh-mf header label{display:inline;margin:0}
 .dh-mf header b{color:#C4A962}.dh-mf small{color:#AAA69E}
+.dh-mf button.info{width:auto;height:auto;min-height:0;line-height:1;padding:0 3px;margin:0;border:0;background:none;color:#C4A962;cursor:pointer}.dh-mf button.info:hover{color:#fff}
 .dh-mf .cols{display:grid;grid-template-columns:19% 53% 28%;min-height:0}
 .dh-mf .cols>*{border:1px solid #625F59;background:#242424;margin:4px;padding:8px;overflow:auto;min-height:0}
 .dh-mf label{display:block;margin:6px 0 2px;color:#AAA69E;font-size:.85em}
@@ -146,7 +147,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
             <label><input type="checkbox" data-f="availableOnly" style="width:auto" ${this.#filter.availableOnly ? 'checked' : ''}> ${esc(T('BuyableOnly'))}</label></aside>`;
 
         const list = `<main>${rows.length ? rows.map(({ e, v }) => `<div class="item ${e.key === this.#sel ? 'is-sel' : ''}" data-item="${esc(e.key)}" style="grid-template-columns:40px 1fr auto;align-items:center">
-              ${thumb(e.img)}<span>${esc(e.name)} <small>${esc(e.craftsmanship !== 'Common' ? e.craftsmanship : '')}</small><br><small>${esc([e.subcategory, e.weight ? `${e.weight} kg` : ''].filter(Boolean).join(' · '))}</small><br><span class="rar" style="color:${colourOf(v.tier)}" title="${esc(calcTip(v, gm))}">${esc(rarityLabel(v.tier))}</span>${e.access === 'gm' ? ` <span class="chip" title="${esc(T('AccessGmTip'))}">${esc(T('AccessGm'))}</span>` : ''}${gm && v.chance != null ? ` <small>${v.chance}%</small>` : ''}</span>
+              ${thumb(e.img)}<span>${esc(e.name)} <button type="button" class="info" data-info="${esc(e.uuid)}" title="${esc(T('ItemCard'))}" aria-label="${esc(T('ItemCard'))}"><i class="fa-solid fa-circle-info"></i></button> <small>${esc(e.craftsmanship !== 'Common' ? e.craftsmanship : '')}</small><br><small>${esc([e.subcategory, e.weight ? `${e.weight} kg` : ''].filter(Boolean).join(' · '))}</small><br><span class="rar" style="color:${colourOf(v.tier)}" title="${esc(calcTip(v, gm))}">${esc(rarityLabel(v.tier))}</span>${e.access === 'gm' ? ` <span class="chip" title="${esc(T('AccessGmTip'))}">${esc(T('AccessGm'))}</span>` : ''}${gm && v.chance != null ? ` <small>${v.chance}%</small>` : ''}</span>
               <span style="text-align:right">${v.price != null ? `${num(v.price)} ${esc(T('Solar'))}` : '–'}<br><span class="chip ${chipClass(v.status)}">${esc(STATUS_TEXT(v.status))}</span></span></div>`).join('') : `<small>${esc(T('NoResults'))}</small>`}
             <div class="pager"><button data-page="-1" ${found.page <= 1 ? 'disabled' : ''}>‹</button><span>${found.page} / ${found.pages} <small>(${found.total})</small></span><button data-page="1" ${found.page >= found.pages ? 'disabled' : ''}>›</button></div></main>`;
 
@@ -156,7 +157,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
             const canCheck = trade.ok && ['unchecked', 'retryPossible'].includes(v.status);
             const description = await this.#describe(e.uuid);
             const pf = await this.#profiles(e.uuid);
-            detail = `<section><div style="display:flex;gap:8px;align-items:center">${e.img ? `<img class="thumb" style="width:56px;height:56px" src="${esc(e.img)}" alt="">` : ''}<h3 style="margin:0">${esc(e.name)}</h3></div>
+            detail = `<section><div style="display:flex;gap:8px;align-items:center">${e.img ? `<img class="thumb" style="width:56px;height:56px" src="${esc(e.img)}" alt="">` : ''}<h3 style="margin:0">${esc(e.name)}</h3> <button type="button" class="info" data-info="${esc(e.uuid)}" title="${esc(T('ItemCard'))}" aria-label="${esc(T('ItemCard'))}"><i class="fa-solid fa-circle-info"></i></button></div>
               <p>${esc(T(`Category.${e.category}`))}${e.subcategory ? ` · ${esc(e.subcategory)}` : ''}</p>
               <p>${esc(T('ListPrice'))}: ${num(e.price)} ${esc(T('Solar'))}<br>${esc(T('PriceHere'))}: <b>${v.price != null ? num(v.price) : '–'}</b> ${esc(T('Solar'))}</p>
               ${calcTable(e, v, gm, trade)}
@@ -231,6 +232,17 @@ export class ManufactoriumWindow extends ApplicationV2 {
         }
         q('[data-sort]').forEach((el) => el.addEventListener('change', () => { this.#sort = el.value; this.render(); }));
         q('[data-actor]').forEach((el) => el.addEventListener('change', () => { this.#actorId = el.value; this.render(); }));
+        // the info icon opens the item card (sheet of the compendium item) without selecting the row
+        q('[data-info]').forEach((el) => el.addEventListener('click', async (ev) => {
+            ev.stopPropagation();
+            try {
+                const doc = await fromUuid(el.dataset.info);
+                if (!doc?.sheet) throw new Error('no sheet');
+                doc.sheet.render(true);
+            } catch {
+                ui.notifications?.warn(T('ItemCardFailed'));
+            }
+        }));
         q('[data-item]').forEach((el) => el.addEventListener('click', () => { this.#sel = el.dataset.item; this.render(); }));
         q('[data-page]').forEach((el) => el.addEventListener('click', () => { this.#page += Number(el.dataset.page); this.render(); }));
         q('[data-add]').forEach((el) => el.addEventListener('click', () => {
