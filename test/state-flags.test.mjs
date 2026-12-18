@@ -32,7 +32,7 @@ test('every flag that the code writes with setFlag is in the registry (a new fla
     const written = new Set();
     for (const f of files) for (const m of fs.readFileSync(f, 'utf8').matchAll(/setFlag\(\s*SYSTEM_ID,\s*'([A-Za-z]+)'/g)) written.add(m[1]);
     // not documents of a character: world storage and settings-like records of other features
-    const other = new Set(['rulebookCss', 'restStore', 'restJson', 'patronJson', 'relation', 'pending', 'peer', 'aptitude']);
+    const other = new Set(['rulebookCss', 'restStore', 'restJson', 'patronJson', 'relation', 'pending', 'peer', 'aptitude', 'lootJson', 'lootStore']);
     const known = new Set(STATE_FLAGS.map((f) => f.key));
     const missing = [...written].filter((k) => !known.has(k) && !other.has(k));
     assert.deepEqual(missing, [], 'register the new flag in rules/state-flags.mjs');

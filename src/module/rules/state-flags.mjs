@@ -35,6 +35,8 @@ export const STATE_FLAGS = [
     { key: 'conditionClaims', on: 'combat', label: 'Condition duties done', resettable: true, note: 'Which turn start duties (bleeding, burning, stun) and tries were done in which round, so that nothing happens twice.' },
     { key: 'tacticaPlans', on: 'combat', label: 'Tactica Imperialis plans', resettable: true, note: 'The encounter plans (GM only) whose tokens were added to this combat; the tracker row of the GM reads them. The plans themselves stay in the GM journal.' },
     { key: 'tacticaSource', on: 'actor', label: 'Tactica Imperialis source', resettable: true, note: 'The compendium actor this world actor was imported from by Tactica Imperialis, so it is imported only once.' },
+    { key: 'looted', on: 'token', label: 'Looted (treasure board)', resettable: true, note: 'The treasure board this token was added to, so the GM is warned before it is looted twice.' },
+    { key: 'lootLine', on: 'item', label: 'Loot origin', resettable: true, note: 'The treasure board line this item was handed over from, so a repeated close of the board never gives it twice.' },
     { key: 'psyEffect', on: 'effect', label: 'Psychic effect', resettable: false, note: 'Marks the Active Effect of a sustained power.' },
 ];
 

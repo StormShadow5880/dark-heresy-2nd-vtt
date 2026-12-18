@@ -1,5 +1,6 @@
 import { stripManualThreat } from './tactica/threat-validation.mjs';
 import { registerAcquisition, requestAcquisition } from './market/acquisition-service.mjs';
+import { registerLoot, currentBoard as currentLootBoard } from './loot/loot-service.mjs';
 import { registerHistory, requestUndo } from './market/history-service.mjs';
 import { registerSales, requestSale } from './market/sale-service.mjs';
 import { registerOrders, requestOrder } from './market/order-service.mjs';
@@ -102,6 +103,7 @@ export class HooksManager {
         Hooks.on('getSceneControlButtons', HooksManager.gmTools);
         Hooks.on('getSceneControlButtons', HooksManager.clockTool);
         Hooks.on('getSceneControlButtons', HooksManager.marketTool);
+        Hooks.on('getSceneControlButtons', HooksManager.lootTool);
         Hooks.on('preUpdateActor', HooksManager.preUpdateActor);
         // the unconscious time of fatigue runs on the world clock
         Hooks.on('updateWorldTime', () => processTimers().catch((e) => console.error('Dark Heresy | fatigue timers', e)));
@@ -130,6 +132,8 @@ Enable Debug with: game.dh.debug = true
         game.dh = {
             /** Manufactorum: game.dh.market.requestCheck({ item, actor }) rolls the availability of an item at the active market */
             market: { requestAcquisition, requestUndo, requestPreroll, requestSale, requestOrder, open: async () => (await import('./market/manufactorum-window.mjs')).ManufactoriumWindow.open(), requestCheck, resetAvailability, searchItems, catalogReport },
+            /** Treasure board: game.dh.loot.open() */
+            loot: { open: async () => (await import('./loot/loot-window.mjs')).LootWindow.open() },
             debug: false,
             log: (s, o) => (!!game.dh.debug ? console.log(`${consolePrefix}${s}`, o) : undefined),
             warn: (s, o) => console.warn(`${consolePrefix}${s}`, o),
@@ -238,6 +242,7 @@ Enable Debug with: game.dh.debug = true
             initCatalog();
             game.dh2Market = { migration: migrationApi };
         }
+        if (moduleOn('loot')) registerLoot();
         registerShocking();
         registerCriticalEffects();
         stampConditionIds().catch((e) => console.warn('Dark Heresy 2e | condition ids', e));
@@ -304,6 +309,15 @@ Enable Debug with: game.dh.debug = true
             button: true,
             onChange: async () => (await import('./ui/world-clock.mjs')).toggleClock(),
         };
+    }
+
+    /** The treasure board button in the scene controls: the GM always, players only while a board is open */
+    static lootTool(controls) {
+        const tools = controls.tokens?.tools;
+        if (!tools || !moduleOn('loot')) return;
+        const board = currentLootBoard();
+        if (!game.user.isGM && board?.status !== 'open') return;
+        tools.dhLoot = { name: 'dhLoot', title: 'Treasure board', icon: 'fa-solid fa-sack-dollar', order: Object.keys(tools).length, visible: true, button: true, onChange: async () => (await import('./loot/loot-window.mjs')).LootWindow.open() };
     }
 
     /** The Manufactorum button in the scene controls (token tools, everybody) */
