@@ -6,6 +6,7 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ## [1.9.0] – Unreleased
 
+- **Tactica Imperialis, estimate for Masters**: with at least five Master references the estimate follows a linear trend over a power score instead of the median of the nearest profiles, so it can leave the range of its neighbours (before: capped near 30 although Master TVs span 17-50). The special-abilities area now weighs 30 (was 15). On 20 reference profiles the mean error of Masters dropped from 9.1 to 6.2 TV; Troops and Elites are unchanged.
 - **Tactica Imperialis, logic fixes**: *Validate on NPC* records what backs the value (rulebook / estimate / by hand, a manual value needs a confirmation) and shows it in the header; the validated value is the single source (beats and removes the GM value); the role of a new NPC is empty instead of *troop*; the Toughness Bonus is no longer counted twice in the defence area of the estimate.
 - **Enemy compendium**: Actor compendium `world.enemies` in the world (folders Faction / Role), button *Store in enemy compendium* on the NPC sheet (copy or move), `game.dh.enemyPack.storeAll()`; read by the Tactica Imperialis.
 - **Threat level of NPCs validated**: shown read-only in the NPC header; set only by the new button *Validate on NPC* in the Tactica threat analysis (stamp on the actor); manual changes are blocked, older values show *not validated*.
