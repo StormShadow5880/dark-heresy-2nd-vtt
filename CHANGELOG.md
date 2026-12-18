@@ -6,6 +6,7 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ## [1.9.0] – Unreleased
 
+- **Manufactorum: item card**: an info icon next to the item name (in the list and in the detail view) opens the item sheet of the compendium item.
 - **GM note on items**: every item has a new field `system.gmNote`; the item sheet shows it to the GM only, folded by default. The Macharius entries no longer carry the block *House rules and import notes* in the description: management and import notes (GM review, trade lock, handle manually, price hints, trait lists) moved to the GM note; rule lines and alternative profiles stay in the description without a heading. Script: `scripts/mrg/gm-note.py`. The note is hidden in the sheet only: a player with observer rights could still read it in the item data.
 - **Characteristic tiles smaller**: ten in a row down to a sheet width of 820 px (before: only above 1000 px, so a normal NPC sheet showed two rows of huge square tiles); in the narrow layout the tiles are low instead of square.
 - **NPC sheet optimised**: new GM notes field on the overview (`system.notes`, shown only to the GM); the overview lists the trained skills (best values first, at most 8) instead of favourites; the skills tab starts with the filter *Trained / Known*; hidden for NPCs: Fate (status tile, fate-for-fatigue button, Fate heal), Encumbrance, Origin Bonuses. Existing NPCs keep working (the new field is empty).
