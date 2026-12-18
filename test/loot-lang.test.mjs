@@ -28,3 +28,10 @@ test('the board rejection reasons of the rules all have a text', () => {
     const en = load('en');
     for (const r of reasons) assert.ok(typeof en.Rejected[r] === 'string' || r === 'taken', `Rejected.${r}`);
 });
+
+test('the board windows and the tool button repaint on the FIRST save too (createSetting), not only on updates', () => {
+    for (const f of ['../src/module/loot/loot-window.mjs', '../src/module/loot/loot-service.mjs']) {
+        const code = fs.readFileSync(new URL(f, import.meta.url), 'utf8');
+        assert.match(code, /'createSetting', 'updateSetting'/, f);
+    }
+});

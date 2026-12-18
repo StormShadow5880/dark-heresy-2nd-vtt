@@ -1,6 +1,6 @@
 /**
  * Treasure board: storage and the executor side (Foundry glue; the rules are in rules/loot/board.mjs).
- * The OPEN board is one world setting (only a GM writes it, every client reads it and repaints on `updateSetting`).
+ * The OPEN board is one world setting (only a GM writes it, every client reads it and repaints on `createSetting` / `updateSetting`).
  * Players and a second GM window send their wishes to the executor GM (actions/gm-executor.mjs), which checks WHO may do WHAT and writes.
  * A closed board goes to the GM-only journal "Dark Heresy: loot log (GM only)" and a summary card to the chat.
  */
@@ -196,7 +196,8 @@ export function registerLoot() {
         if (data?.type === 'loot-op' && isExecutor()) shared(data);
         if (data?.type === 'loot-opened' && !game.user.isGM) openForPlayer();
     });
-    Hooks.on('updateSetting', (s) => { if (s.key === `${SYSTEM_ID}.${LOOT_BOARD}`) ui.controls?.render?.(); });
+    // the very first save CREATES the setting document (createSetting), later saves update it (updateSetting)
+    for (const h of ['createSetting', 'updateSetting']) Hooks.on(h, (s) => { if (s.key === `${SYSTEM_ID}.${LOOT_BOARD}`) ui.controls?.render?.(); });
     // joining later: a notice instead of forcing the window open
     const b = currentBoard();
     if (b?.status === 'open' && !game.user.isGM) ui.notifications.info(T('OpenNotice'));

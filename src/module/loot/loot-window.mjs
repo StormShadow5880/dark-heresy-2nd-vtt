@@ -182,7 +182,8 @@ export class LootWindow extends ApplicationV2 {
         this.#hooked = true;
         let timer = null;
         const again = () => { clearTimeout(timer); timer = setTimeout(() => this.rendered && this.render(), 120); };
-        Hooks.on('updateSetting', (s) => s.key === `${SYSTEM_ID}.${LOOT_BOARD}` && again());
+        // the very first save CREATES the setting document (createSetting), later saves update it (updateSetting)
+        for (const h of ['createSetting', 'updateSetting']) Hooks.on(h, (s) => s.key === `${SYSTEM_ID}.${LOOT_BOARD}` && again());
         for (const h of ['updateActor', 'createActor', 'deleteActor']) Hooks.on(h, again);
     }
 }
