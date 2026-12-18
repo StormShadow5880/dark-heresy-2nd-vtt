@@ -2,7 +2,7 @@
  * Tactica Imperialis: group budget (Threat Threshold) - pure, no Foundry.
  *
  * Rule basis: Dark Heresy 2, core rulebook (English), chapter XII, p. 382-383, table 12-1: factor by the average of the spent XP.
- * HOUSE RULES (Dark Maledictum extensions, not from the book): the percentage targets, the warning limits of the comparison
+ * HOUSE RULES (Dark Maledictum extensions, not from the book): the percentage goal levels, the warning limits of the comparison
  * display, rounding of the final result, wave management and the creature estimate.
  */
 
@@ -12,12 +12,9 @@ export const TT_TABLE = Object.freeze([
     [10000, 14], [13500, 17], [17500, 20], [22000, 23], [27000, 27], [31000, 31], [36000, 35],
 ]);
 
-/** HOUSE RULE: percentage goals of the Dark Maledictum mode */
+/** HOUSE RULE: the fixed goal levels, in percent of the group TT (one method: goal = group TT x percent / 100) */
 export const DM_TARGETS = Object.freeze({ trivial: 30, light: 50, moderate: 75, balanced: 100, hard: 120, veryHard: 140, extreme: 160 });
 export const DM_TARGET_KEYS = Object.freeze(Object.keys(DM_TARGETS));
-
-/** HOUSE RULE: allowed corrections of the group strength (advantages / disadvantages of the characters) */
-export const CIRCUMSTANCES = Object.freeze([-1, -0.5, 0, 0.5, 1]);
 
 /** HOUSE RULE: limits of the comparison display against the unchanged group TT (percent of the group TT) */
 export const DIFFICULTY_BANDS = Object.freeze([
@@ -77,36 +74,17 @@ export function summarizeGroup(list) {
 }
 
 /**
- * The goal of the encounter. Two alternative modes, never both:
- * - { mode: 'dh2', step: -1|0|1 }: table level lower / normal / higher; goal = factor of that level x (PCs + circumstances)
- * - { mode: 'dm', percent: n }: goal = group TT x percent / 100 + base factor x circumstances
- * Only the final result is rounded. A goal of 0 or less is an invalid combination (nothing is divided by it).
+ * The goal of the encounter: one method. goal = { key } with a key of DM_TARGETS (trivial ... extreme);
+ * goal = group TT x percent / 100, only the final result is rounded. A goal of 0 or less is invalid (nothing is divided by it).
  */
-export function targetFor(group, goal, circumstances = 0) {
+export function targetFor(group, goal) {
     if (!group?.complete) return { valid: false, reason: group?.status ?? 'empty', target: null };
-    const circ = isNum(circumstances) ? Number(circumstances) : 0;
-    let raw;
-    let factor = group.factor;
-    let step = 0;
-    if (goal?.mode === 'dh2') {
-        step = [-1, 0, 1].includes(Number(goal.step)) ? Number(goal.step) : 0;
-        const idx = group.level + step;
-        if (idx < 0 || idx >= TT_TABLE.length) return { valid: false, reason: 'table-end', target: null, mode: 'dh2', step };
-        factor = TT_TABLE[idx][1];
-        raw = factor * (group.count + circ);
-    } else {
-        const percent = Number(goal?.percent);
-        if (!(percent > 0)) return { valid: false, reason: 'percent', target: null, mode: 'dm' };
-        raw = (group.tt * percent) / 100 + group.factor * circ;
-    }
+    const percent = DM_TARGETS[goal?.key];
+    if (!(percent > 0)) return { valid: false, reason: 'percent', target: null };
+    const raw = (group.tt * percent) / 100;
     const target = roundFinal(raw);
-    if (!(target > 0)) return { valid: false, reason: 'non-positive', target, raw, mode: goal?.mode ?? 'dm' };
-    return { valid: true, target, raw, factor, step, mode: goal?.mode === 'dh2' ? 'dh2' : 'dm', circumstances: circ };
-}
-
-/** Which steps of the DH2 mode are possible for this group (a step beyond the ends of the table is not) */
-export function dh2StepsAvailable(group) {
-    return [-1, 0, 1].map((step) => ({ step, allowed: !!group?.complete && group.level + step >= 0 && group.level + step < TT_TABLE.length, factor: group?.complete && TT_TABLE[group.level + step] ? TT_TABLE[group.level + step][1] : null }));
+    if (!(target > 0)) return { valid: false, reason: 'non-positive', target, raw };
+    return { valid: true, target, raw, factor: group.factor, percent, key: goal.key };
 }
 
 /** Key of the comparison display from the real percentage of the group TT (unrounded values) */
@@ -123,8 +101,8 @@ export function difficultyOf(percent) {
  * Budget figures of an encounter: goal, spent points, rest, over-budget points, utilisation (of the chosen goal) and the real
  * difficulty (of the unchanged group TT). Missing values stay missing: `complete` is false when a value is unrated.
  */
-export function budgetOf(group, goal, circumstances, spent) {
-    const t = targetFor(group, goal, circumstances);
+export function budgetOf(group, goal, spent) {
+    const t = targetFor(group, goal);
     const out = { target: t, spent, groupTT: group?.tt ?? null, rest: null, over: 0, utilisation: null, ttPercent: null, difficulty: null, reliable: false };
     if (!t.valid) return out;
     const known = Number(spent?.known) || 0;

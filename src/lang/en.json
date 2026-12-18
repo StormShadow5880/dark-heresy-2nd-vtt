@@ -1568,9 +1568,6 @@
       "OriginLabel": "Origin",
       "OriginNote": "A number alone does not prove an official source: \"Campaign\" is an entry on the actor, \"Rulebook\" only a value of the checked reference list.",
       "Encounter": "Encounter",
-      "Mode": "Mode",
-      "ModeDm": "Dark Maledictum (percent)",
-      "ModeDh2": "Dark Heresy 2 (table level)",
       "GoalLabel": "Goal",
       "Goal": {
         "trivial": "Trivial",
@@ -1579,18 +1576,8 @@
         "balanced": "Balanced",
         "hard": "Hard",
         "veryHard": "Very hard",
-        "extreme": "Extreme",
-        "custom": "Custom"
+        "extreme": "Extreme"
       },
-      "Percent": "Percent",
-      "Level": "Table level",
-      "Step": {
-        "0": "Normal",
-        "1": "One level higher",
-        "-1": "One level lower"
-      },
-      "Circumstances": "Circumstances",
-      "CircumstancesTip": "House rule: advantages of the PCs raise the budget, disadvantages lower it (−1, −½, 0, +½, +1 PC). No automatic double counting.",
       "Wave": "Wave",
       "Wave1": "Main wave",
       "WaveN": "Wave {n}",
@@ -1645,10 +1632,8 @@
         "extreme": "Extreme"
       },
       "OfGroupTT": "of the group TT ({tt})",
-      "GoalLine": "Goal: {target} ({mode}, factor {factor})",
-      "InvalidStep": "This table level does not exist.",
+      "GoalLine": "Goal: {target} ({goal}, factor {factor})",
       "InvalidGoal": "Invalid combination: the goal is 0 or less.",
-      "InvalidPercent": "Please choose a positive percentage.",
       "PrepareScene": "Prepare scene",
       "Database": "Enemy database",
       "Compare": "Compare",

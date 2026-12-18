@@ -28,15 +28,22 @@ Nothing in it needs a running combat. Branch: `claude/tactica-imperialis`.
 
 Rule basis: Dark Heresy 2, core rulebook (English), chapter XII, p. 382-383, table 12-1 (factor by the average of spent XP, 14 levels), group TT = factor x number of PCs. The unrounded average decides the level.
 
-**House rules (Dark Maledictum extensions, marked in the UI):** percentage goals (Trivial 30, Light 50, Moderate 75, Balanced 100, Hard 120, Very hard 140, Extreme 160, custom), the correction by circumstances (-1, -0.5, 0, +0.5, +1 PC), commercial rounding of the final goal, the comparison limits (<40 trivial, >=40 light, >=65 moderate, >=85 balanced, >105 hard, >125 very hard, >150 extreme), waves, warnings, and the creature estimate.
+**House rules (Dark Maledictum extensions, marked in the UI):** the fixed goal levels (Trivial 30, Light 50, Moderate 75, Balanced 100, Hard 120, Very hard 140, Extreme 160 percent of the group TT), commercial rounding of the final goal, the comparison limits (<40 trivial, >=40 light, >=65 moderate, >=85 balanced, >105 hard, >125 very hard, >150 extreme), waves, warnings, and the creature estimate.
 
-Two alternative modes, never both: **DH2** (table level -1 / normal / +1, goal = factor x (PCs + circumstances)) or **Dark Maledictum** (goal = TT x percent / 100 + base factor x circumstances). Utilisation refers to the chosen goal, the real difficulty to the unchanged group TT; both are labelled.
+## The method (one way, always the same)
+
+1. Spent XP of the chosen characters -> average (unrounded) -> table level -> **factor** (table 12-1).
+2. **Group TT** = factor x number of characters.
+3. **Goal** = group TT x the percentage of the chosen level (fixed levels, no free percentage, no second mode, no circumstances); only the final result is rounded.
+4. **Enemies**: the sum of the TV of the enemies against the goal. Utilisation refers to the goal, the real difficulty to the unchanged group TT; both are labelled. An unrated enemy (TV 0) makes the sum incomplete: no verdict.
+
+Older plans (free percentage, table-level mode, circumstances) are mapped to the nearest fixed level when they are opened or imported, otherwise to *Balanced*; the circumstances value is dropped.
 
 ## GM guide
 
 1. **Party**: tick the characters (All, None, Connected players, Last group, saved group templates). Spent XP, average, factor and group TT follow at once. A manual XP value only counts in the planner, is marked and can be reset. Wounds / fatigue can be shown; they never change the budget.
 2. **Enemies**: search, filter (faction, type, role, TV range, source, favourites, own creatures, fits the rest) and add one copy with the plus button. The name opens a preview (sheet link, analysis). An enemy without TV stays unrated: the total reads e.g. "38 known points + 2 unrated enemies" and gets no verdict.
-3. **Encounter**: choose mode, goal and circumstances. Waves (name, trigger: start, round X, manual); a round trigger only asks the GM, the wave is activated after confirmation. Planned total, active threat and reserve are shown apart.
+3. **Encounter**: choose the goal level. Waves (name, trigger: start, round X, manual); a round trigger only asks the GM, the wave is activated after confirmation. Planned total, active threat and reserve are shown apart.
 4. **Save / open / duplicate / import / export / delete** in the menu. Loading shows what changed since saving; recalculating is a deliberate choice. Import checks format, version and numbers and never overwrites a plan of the same name.
 5. **Prepare scene**: preview with scene, wave, placement and visibility (hidden by default). Only after confirming, tokens are created (compendium actors are imported into the folder *Tactica Imperialis* once). **Add to combat** adds each token exactly once; no combat is started and no initiative rolled.
 6. **Combat Tracker**: a foldable GM-only row with group TT, start value, active TV, reserve and PC / NPC count. Every token counts on its own; defeated enemies are left out and counted again on return.

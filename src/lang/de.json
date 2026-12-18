@@ -1568,9 +1568,6 @@
       "OriginLabel": "Herkunft",
       "OriginNote": "Ein vorhandener Zahlenwert allein belegt keine offizielle Quelle: „Kampagne“ ist ein Eintrag am Actor, „Regelbuch“ nur ein Wert der geprüften Referenzliste.",
       "Encounter": "Begegnung",
-      "Mode": "Modus",
-      "ModeDm": "Dark Maledictum (Prozent)",
-      "ModeDh2": "Dark Heresy 2 (Tabellenstufe)",
       "GoalLabel": "Ziel",
       "Goal": {
         "trivial": "Trivial",
@@ -1579,18 +1576,8 @@
         "balanced": "Ausgeglichen",
         "hard": "Schwer",
         "veryHard": "Sehr schwer",
-        "extreme": "Extrem",
-        "custom": "Frei"
+        "extreme": "Extrem"
       },
-      "Percent": "Prozent",
-      "Level": "Tabellenstufe",
-      "Step": {
-        "0": "Normal",
-        "1": "Stufe höher",
-        "-1": "Stufe tiefer"
-      },
-      "Circumstances": "Umstände",
-      "CircumstancesTip": "Hausregel: Vorteile der SC erhöhen das Budget, Nachteile senken es (−1, −½, 0, +½, +1 SC). Keine automatische Doppelanrechnung.",
       "Wave": "Welle",
       "Wave1": "Hauptwelle",
       "WaveN": "Welle {n}",
@@ -1645,10 +1632,8 @@
         "extreme": "Extrem"
       },
       "OfGroupTT": "des Gruppen-TT ({tt})",
-      "GoalLine": "Ziel: {target} ({mode}, Faktor {factor})",
-      "InvalidStep": "Diese Tabellenstufe gibt es nicht.",
+      "GoalLine": "Ziel: {target} ({goal}, Faktor {factor})",
       "InvalidGoal": "Ungültige Kombination: das Ziel ist 0 oder kleiner.",
-      "InvalidPercent": "Bitte eine positive Prozentzahl wählen.",
       "PrepareScene": "Szene vorbereiten",
       "Database": "Gegnerdatenbank",
       "Compare": "Vergleichen",

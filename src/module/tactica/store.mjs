@@ -4,7 +4,7 @@
  * One flag key per plan / override, so two GMs saving different plans do not overwrite each other.
  */
 import { SYSTEM_ID } from '../system-id.mjs';
-import { duplicatePlan, newPlan } from './encounter.mjs';
+import { duplicatePlan, newPlan, normalizeGoal } from './encounter.mjs';
 
 const FLAG = 'tactica-private';
 const NS = 'tactica';
@@ -37,7 +37,13 @@ async function drop(path) {
 
 /* ------------------------------- plans -------------------------------- */
 export const listPlans = () => Object.values(data().plans).sort((a, b) => (b.modified ?? 0) - (a.modified ?? 0));
-export const getPlan = (id) => (data().plans[id] ? foundry.utils.deepClone(data().plans[id]) : null);
+export function getPlan(id) {
+    if (!data().plans[id]) return null;
+    const plan = foundry.utils.deepClone(data().plans[id]);
+    plan.goal = normalizeGoal(plan.goal);
+    delete plan.circumstances;
+    return plan;
+}
 export const blankPlan = (name = '') => newPlan(randomId(), name);
 
 export async function savePlan(plan) {

@@ -4,7 +4,7 @@
  */
 import { tr } from '../i18n.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
-import { CIRCUMSTANCES, DM_TARGETS, DM_TARGET_KEYS, budgetOf, dh2StepsAvailable, summarizeGroup } from './tt.mjs';
+import { DM_TARGETS, DM_TARGET_KEYS, budgetOf, summarizeGroup } from './tt.mjs';
 import { ROLES, addEntry, addWave, changesSince, describeTotal, exportPlan, importPlan, positiveInt, refreshEntries, removeEntry, removeWave, setCount, totalsOf, waveTotals, warningsOf, DEFAULT_WAVE } from './encounter.mjs';
 import { estimate, importTemplate, parseReferenceImport, validate, FEATURES, MIN_COVERAGE, MIN_PROFILES } from './threat.mjs';
 import { blankPlan, clearOverride, copyPlan, deleteGroup, deletePlan, getPlan, isGM, lastGroup, lastPlanId, listGroups, listPlans, overrideOf, rememberGroup, saveGroup, savePlan, saveReference, setOverride } from './store.mjs';
@@ -140,7 +140,7 @@ export class TacticaWindow extends ApplicationV2 {
         const wave = plan.waves.find((w) => w.id === this.#wave) ?? plan.waves[0];
         const waveTotals1 = totalsOf(plan.entries, [wave.id]);
         const allTotals = totalsOf(plan.entries);
-        const budget = budgetOf(group, plan.goal, plan.circumstances, waveTotals1);
+        const budget = budgetOf(group, plan.goal, waveTotals1);
         return { plan, rows, group, wave, totals: waveTotals1, all: allTotals, budget, waves: waveTotals(plan), warnings: warningsOf(plan, { pcs: group.count, target: budget.target.valid ? budget.target.target : null }) };
     }
 
@@ -246,13 +246,7 @@ export class TacticaWindow extends ApplicationV2 {
     #encounterColumn(m) {
         const { plan, wave, totals } = m;
         const goal = plan.goal;
-        const steps = dh2StepsAvailable(m.group);
-        const dm = goal.mode === 'dm';
-        const modeSel = `<select data-mode aria-label="${esc(T('Mode'))}"><option value="dm" ${dm ? 'selected' : ''}>${esc(T('ModeDm'))}</option><option value="dh2" ${!dm ? 'selected' : ''}>${esc(T('ModeDh2'))}</option></select>`;
-        const goalSel = dm
-            ? `<select data-goal aria-label="${esc(T('GoalLabel'))}">${DM_TARGET_KEYS.map((k) => `<option value="${k}" ${goal.key === k ? 'selected' : ''}>${esc(T(`Goal.${k}`))} ${DM_TARGETS[k]} %</option>`).join('')}<option value="custom" ${goal.key === 'custom' ? 'selected' : ''}>${esc(T('Goal.custom'))}</option></select>${goal.key === 'custom' ? `<input type="number" min="1" step="1" data-percent value="${goal.percent}" style="width:5em" aria-label="${esc(T('Percent'))}"> %` : ''}`
-            : `<select data-step aria-label="${esc(T('Level'))}">${steps.map((s) => `<option value="${s.step}" ${goal.step === s.step ? 'selected' : ''} ${s.allowed ? '' : 'disabled'}>${esc(T(`Step.${s.step}`))}${s.factor ? ` (× ${s.factor})` : ''}</option>`).join('')}</select>`;
-        const circ = `<select data-circ aria-label="${esc(T('Circumstances'))}" data-tooltip="${esc(T('CircumstancesTip'))}">${CIRCUMSTANCES.map((c) => `<option value="${c}" ${plan.circumstances === c ? 'selected' : ''}>${esc(T('Circumstances'))} ${c > 0 ? '+' : c < 0 ? '−' : '±'}${nf(Math.abs(c), 1)}</option>`).join('')}</select>`;
+        const goalSel = `<select data-goal aria-label="${esc(T('GoalLabel'))}">${DM_TARGET_KEYS.map((k) => `<option value="${k}" ${goal.key === k ? 'selected' : ''}>${esc(T(`Goal.${k}`))} ${DM_TARGETS[k]} %</option>`).join('')}</select>`;
         const waves = `<div class="waves" role="tablist">${plan.waves.map((w, i) => `<button data-wave="${w.id}" class="${w.id === wave.id ? 'on' : ''}" role="tab" aria-selected="${w.id === wave.id}">${esc(w.name || (plan.waves.length > 1 ? T('WaveN', { n: i + 1 }) : T('Wave1')))}${w.activated ? '' : ` <small>${esc(T('Reserve'))}</small>`}${w.prepared ? ' <i class="fa-solid fa-check" aria-hidden="true"></i>' : ''}</button>`).join('')}<button data-addwave aria-label="${esc(T('AddWave'))}"><i class="fa-solid fa-plus"></i> ${esc(T('Wave'))}</button></div>`;
         const lines = plan.entries.filter((e) => e.wave === wave.id).map((e) => `<div style="padding:6px 0;border-bottom:1px solid #3a3a3a"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(e.name)}${plan.unresolved?.includes(e.uuid) ? ` <span class="chip bad">${esc(T('Unresolved'))}</span>` : ''}</b><button data-remove="${esc(e.uuid)}" aria-label="${esc(T('Remove', { name: e.name }))}"><i class="fa-solid fa-xmark"></i></button></div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="chip">${esc(ROLE_LABEL(e.role))}</span><span class="dim">${e.tv === null ? esc(T('Unrated')) : `TV ${nf(e.tv)}`}</span>${e.origin ? `<span class="chip ${e.origin === 'estimate' ? 'bad' : ''}">${esc(ORIGIN_LABEL(e.origin))}</span>` : ''}
@@ -261,7 +255,7 @@ export class TacticaWindow extends ApplicationV2 {
         const roles = ROLES.map((r) => `${esc(ROLE_LABEL(r))}: ${totals.byRole[r].count} / ${nf(totals.byRole[r].sum)}`).join(' · ');
         const warns = m.warnings.map((w) => `<p class="warn" role="note"><i class="fa-solid fa-triangle-exclamation"></i> ${esc(T(`Warn.${w.code}`, w.data))}</p>`).join('');
         return `<section class="col"><h3>${esc(T('Encounter'))}</h3>
-            <div style="display:flex;gap:6px;padding:0 12px 6px;flex-wrap:wrap">${modeSel}${goalSel}${circ}</div>${waves}
+            <div style="display:flex;gap:6px;padding:0 12px 6px;flex-wrap:wrap">${goalSel}</div>${waves}
             <div class="scroll">${lines || `<p class="dim">${esc(T('NoEntries'))}</p>`}${warns}</div>
             <div class="foot"><small>${roles}</small>${this.#waveNote(m)}</div></section>`;
     }
@@ -279,7 +273,7 @@ export class TacticaWindow extends ApplicationV2 {
         const { budget: b, totals, plan, group } = m;
         const t = b.target;
         if (!t.valid) {
-            const reason = t.reason === 'table-end' ? T('InvalidStep') : t.reason === 'non-positive' ? T('InvalidGoal') : t.reason === 'percent' ? T('InvalidPercent') : T('NoBudget');
+            const reason = t.reason === 'non-positive' ? T('InvalidGoal') : T('NoBudget');
             return `<div class="foot"><div class="btm"><span class="err" role="alert">${esc(reason)}</span><span class="dim">${esc(describeTotal(totals, { known: T('KnownPoints'), unrated: T('UnratedEnemies') }))}</span><span>${totals.enemies} ${esc(T('EnemyCount'))}</span><button class="fill" disabled>${esc(T('PrepareScene'))}</button></div></div>`;
         }
         const util = b.utilisation;
@@ -292,7 +286,7 @@ export class TacticaWindow extends ApplicationV2 {
             <small>${esc(T('UtilisationOfGoal'))} ${nf(util, 0)} %${over ? ` · ${esc(T('OverBudget', { n: nf(b.over) }))}` : ` · ${esc(T('RestBudget', { n: nf(b.rest) }))}`}</small></div>
             <span>${nf(util, 0)} %</span><span>${totals.enemies} ${esc(T('EnemyCount'))}</span>
             <button class="fill" data-do="prepare" ${plan.entries.length ? '' : 'disabled'}>${esc(T('PrepareScene'))}</button></div>
-            <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px">${totals.unrated > 0 ? `<small>${esc(totalText)}</small>` : ''}${diff}<small>${esc(T('GoalLine', { mode: plan.goal.mode === 'dh2' ? T('ModeDh2') : T('ModeDm'), factor: t.factor, target: t.target }))}</small>${plan.waves.length > 1 ? `<small>${esc(T('PotentialAll', { n: nf(m.all.known) }))}</small>` : ''}</div></div>`;
+            <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:4px">${totals.unrated > 0 ? `<small>${esc(totalText)}</small>` : ''}${diff}<small>${esc(T('GoalLine', { goal: `${T(`Goal.${plan.goal.key}`)} ${DM_TARGETS[plan.goal.key]} %`, factor: t.factor, target: t.target }))}</small>${plan.waves.length > 1 ? `<small>${esc(T('PotentialAll', { n: nf(m.all.known) }))}</small>` : ''}</div></div>`;
     }
 
     /* --------------------------- database tab ----------------------------- */
@@ -410,11 +404,7 @@ export class TacticaWindow extends ApplicationV2 {
             mutate(() => setCount(this.#plan, el.dataset.count, this.#wave, el.value));
         }));
         q('[data-remove]').forEach((b) => b.addEventListener('click', () => mutate(() => removeEntry(this.#plan, b.dataset.remove, this.#wave))));
-        one('[data-mode]')?.addEventListener('change', (e) => mutate(() => { this.#plan.goal.mode = e.currentTarget.value; }));
-        one('[data-goal]')?.addEventListener('change', (e) => mutate(() => { const k = e.currentTarget.value; this.#plan.goal.key = k; if (k !== 'custom') this.#plan.goal.percent = DM_TARGETS[k]; }));
-        one('[data-percent]')?.addEventListener('change', (e) => mutate(() => { const n = Number(e.currentTarget.value); this.#plan.goal.percent = n > 0 ? n : 100; }));
-        one('[data-step]')?.addEventListener('change', (e) => mutate(() => { this.#plan.goal.step = Number(e.currentTarget.value); }));
-        one('[data-circ]')?.addEventListener('change', (e) => mutate(() => { this.#plan.circumstances = Number(e.currentTarget.value); }));
+        one('[data-goal]')?.addEventListener('change', (e) => mutate(() => { this.#plan.goal.key = DM_TARGET_KEYS.includes(e.currentTarget.value) ? e.currentTarget.value : 'balanced'; }));
         q('[data-wave]').forEach((b) => b.addEventListener('click', () => { this.#wave = b.dataset.wave; redraw(); }));
         one('[data-addwave]')?.addEventListener('click', () => mutate(() => { this.#wave = addWave(this.#plan).id; }));
         one('[data-delwave]')?.addEventListener('click', async () => { if (await DialogV2.confirm({ window: { title: T('DeleteWave') }, content: `<p>${esc(T('DeleteWaveConfirm'))}</p>`, rejectClose: false, modal: false })) mutate(() => { removeWave(this.#plan, this.#wave); this.#wave = this.#plan.waves[0].id; }); });
