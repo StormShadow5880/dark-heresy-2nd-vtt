@@ -125,3 +125,15 @@ test('loading shows changes against the stored state; recalculating is a deliber
     e.refreshEntries(p, current.tv);
     assert.equal(p.entries[0].tv, 6);
 });
+
+test('goal: one method; old plans (percent, table level, circumstances) map to a fixed level', () => {
+    assert.deepEqual(e.newPlan('p', 'x').goal, { key: 'balanced' });
+    assert.deepEqual(e.normalizeGoal({ mode: 'dm', percent: 120, key: 'hard', step: 0 }), { key: 'hard' });
+    assert.deepEqual(e.normalizeGoal({ mode: 'dm', percent: 75, key: '' }), { key: 'moderate' });
+    assert.deepEqual(e.normalizeGoal({ mode: 'dm', percent: 133, key: 'custom' }), { key: 'balanced' });
+    assert.deepEqual(e.normalizeGoal({ mode: 'dh2', percent: 140, step: 1 }), { key: 'balanced' });
+    assert.deepEqual(e.normalizeGoal(undefined), { key: 'balanced' });
+    const imported = e.importPlan(JSON.stringify({ format: 'tactica-imperialis', version: 1, name: 'old', goal: { mode: 'dm', percent: 50 }, circumstances: 1 }), 'n');
+    assert.equal(imported.plan.goal.key, 'light');
+    assert.equal(imported.plan.circumstances, undefined);
+});

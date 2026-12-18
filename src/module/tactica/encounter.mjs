@@ -2,6 +2,7 @@
  * Tactica Imperialis: the encounter plan (pure, no Foundry): entries, quantities, totals, warnings, waves, export / import.
  * A missing TV is never counted as zero: it stays open (`unrated`) and the total is then marked incomplete.
  */
+import { DM_TARGETS, DM_TARGET_KEYS } from './tt.mjs';
 export const PLAN_VERSION = 1;
 export const ROLES = Object.freeze(['troop', 'elite', 'master']);
 export const ORIGINS = Object.freeze(['rulebook', 'campaign', 'manual', 'estimate']);
@@ -27,10 +28,16 @@ export function normalizeRole(role) {
     return ROLES.includes(r) ? r : null;
 }
 
+/** One method: a goal level. Older plans (percent, table level, circumstances) map to the matching fixed level, otherwise 'balanced'. */
+export function normalizeGoal(g) {
+    const byPercent = DM_TARGET_KEYS.find((k) => DM_TARGETS[k] === Number(g?.percent));
+    return { key: DM_TARGET_KEYS.includes(g?.key) ? g.key : g?.mode !== 'dh2' && byPercent ? byPercent : 'balanced' };
+}
+
 export function newPlan(id, name = '') {
     return {
         version: PLAN_VERSION, id, name, sceneUuid: '', groupUuids: [], manualXp: {}, xpSnapshot: {},
-        goal: { mode: 'dm', percent: 100, key: 'balanced', step: 0 }, circumstances: 0, notes: '',
+        goal: { key: 'balanced' }, notes: '',
         waves: [{ id: DEFAULT_WAVE, name: '', trigger: { type: 'start', round: 1 }, activated: true }],
         entries: [], unresolved: [], created: 0, modified: 0,
     };
@@ -196,8 +203,7 @@ export function importPlan(text, newId, resolve = () => true) {
         }
     }
     const g = data.goal ?? {};
-    plan.goal = { mode: g.mode === 'dh2' ? 'dh2' : 'dm', percent: Number(g.percent) > 0 ? Number(g.percent) : 100, key: String(g.key ?? ''), step: [-1, 0, 1].includes(Number(g.step)) ? Number(g.step) : 0 };
-    plan.circumstances = [-1, -0.5, 0, 0.5, 1].includes(Number(data.circumstances)) ? Number(data.circumstances) : 0;
+    plan.goal = normalizeGoal(g);
     const waves = (Array.isArray(data.waves) ? data.waves : []).filter((w) => w && typeof w.id === 'string');
     plan.waves = waves.length ? waves.map((w) => ({ id: w.id, name: String(w.name ?? ''), trigger: TRIGGERS.includes(w.trigger?.type) ? { type: w.trigger.type, ...(w.trigger.type === 'round' ? { round: positiveInt(w.trigger.round) ?? 2 } : {}) } : { type: 'manual' }, activated: false })) : plan.waves;
     plan.waves[0].activated = true;
