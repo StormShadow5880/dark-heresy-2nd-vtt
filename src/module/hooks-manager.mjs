@@ -1,3 +1,4 @@
+import { stripManualThreat } from './tactica/threat-validation.mjs';
 import { registerAcquisition, requestAcquisition } from './market/acquisition-service.mjs';
 import { registerHistory, requestUndo } from './market/history-service.mjs';
 import { registerSales, requestSale } from './market/sale-service.mjs';
@@ -138,6 +139,13 @@ Enable Debug with: game.dh.debug = true
             rollCharacteristicMacro,
             openCreator: () => CharacterCreator.open(),
             /** Tactica Imperialis (GM): game.dh.tactica.open() */
+            /** Enemy compendium of the world (GM): game.dh.enemyPack.storeAll() copies all NPCs of the world into it */
+            enemyPack: {
+                ensure: async () => (await import('./tactica/enemy-pack.mjs')).ensureEnemyPack(),
+                open: async () => (await import('./tactica/enemy-pack.mjs')).openEnemyPack(),
+                store: async (actor, options) => (await import('./tactica/enemy-pack.mjs')).storeEnemy(actor, options),
+                storeAll: async (options) => (await import('./tactica/enemy-pack.mjs')).storeAllEnemies(options),
+            },
             tactica: { open: async (tab) => (await import('./tactica/window.mjs')).TacticaWindow.open(tab), analyse: async (uuid) => (await import('./tactica/window.mjs')).TacticaWindow.analyse(uuid) },
             importRulebookPages,
             /** Highborn-aware Influence loss: game.dh.loseInfluence(actor, 3, { source: 'rule', reason: '...' }) */
@@ -347,6 +355,10 @@ Enable Debug with: game.dh.debug = true
         if (originLocked(actor) && changedOrigin(actor, changes).length) {
             ui.notifications.warn('Home world, background and role are fixed by fate. Ask the GM to lift the lock.');
             return false;
+        }
+        // the threat level of an NPC is only set by the Tactica Imperialis (validated), never by hand
+        if (actor.type === 'npc' && stripManualThreat(changes, options, foundry.utils.getProperty, (o) => { if (o.system) delete o.system.threatLevel; delete o['system.threatLevel']; })) {
+            ui.notifications.warn(game.i18n.localize('DH2.Tactica.ThreatManualBlocked'));
         }
         if (foundry.utils.getProperty(changes, 'system.fatigue.value') !== undefined) options.dhFatigueFrom = Number(actor.system?.fatigue?.value) || 0;
     }

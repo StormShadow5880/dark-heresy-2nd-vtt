@@ -1,3 +1,4 @@
+import { VALIDATION_FLAG, threatView } from '../../tactica/threat-validation.mjs';
 import { discardPending, startSecondAttack } from '../../combat/two-weapon.mjs';
 import { buildConditions } from '../../combat/condition-list.mjs';
 import { clearJam, coolWeapon } from '../../combat/weapon-state.mjs';
@@ -115,6 +116,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             wakeUp: AcolyteDossierSheet.#onWakeUp,
             showState: AcolyteDossierSheet.#onShowState,
             tacticaThreat: AcolyteDossierSheet.#onTacticaThreat,
+            storeEnemy: AcolyteDossierSheet.#onStoreEnemy,
             takeReaction: AcolyteDossierSheet.#onTakeReaction,
             restoreReaction: AcolyteDossierSheet.#onRestoreReaction,
             toggleOriginLock: AcolyteDossierSheet.#onToggleOriginLock,
@@ -217,7 +219,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             relations: buildRelations(actor),
             favorites: getFavoriteSkills(actor),
             bioFields: npc ? [] : ['homeWorld', 'background', 'role', 'elite', 'divination'].map((key) => bioField(actor, key)),
-            npcFields: npc ? { faction: actor.system.faction ?? '', subfaction: actor.system.subfaction ?? '', type: actor.system.type ?? '', threatLevel: actor.system.threatLevel ?? 0 } : null,
+            npcFields: npc ? { faction: actor.system.faction ?? '', subfaction: actor.system.subfaction ?? '', type: actor.system.type ?? '', threat: threatView(actor.system, actor.getFlag(SYSTEM_ID, VALIDATION_FLAG)) } : null,
             characteristicAdvanceLevels: CHARACTERISTIC_ADVANCE_LEVELS,
             trainingLevels: TRAINING_LEVELS,
             skillUi: this._skillUi,
@@ -490,6 +492,11 @@ export class AcolyteDossierSheet extends AcolyteSheet {
     static async #onTacticaThreat() {
         if (!game.user.isGM) return;
         (await import('../../tactica/window.mjs')).TacticaWindow.analyse(this.actor.uuid);
+    }
+
+    static async #onStoreEnemy() {
+        if (!game.user.isGM) return;
+        (await import('../../tactica/enemy-pack.mjs')).storeEnemyDialog(this.actor);
     }
 
     static async #onShowState() {

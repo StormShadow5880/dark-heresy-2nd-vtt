@@ -57,3 +57,11 @@ Method (house rule, `threat.mjs` / `extract.mjs`): five areas (offence 30, defen
 | Missing data | profiles with TV, role and book page for the official NPCs; they can be imported in the *Threat analysis* tab (template included, incomplete profiles are rejected). |
 | Verified by tests | the procedure (held-out validation without the whole variant family, tolerances, no estimate below the limits) runs on synthetic test data in `test/tactica-threat.test.mjs`; these numbers say nothing about real accuracy. |
 | Known limits | movement and some special abilities are not readable from the actor data yet (reported as not evaluated); trait names are matched by keywords. |
+
+## Enemy compendium and validated threat level
+
+- **Enemy compendium** (`world.enemies`, label *Gegner* / *Enemies*): an Actor compendium of the **world** (not of the system, so a system update never touches your own creatures). Folders: Faction -> Role (Troop / Elite / Master; an NPC without a faction goes to *(no faction)*). The Tactica enemy database reads it like every readable Actor compendium. It is created on first use.
+- **Store one NPC**: button *Store in enemy compendium* in the header of an NPC sheet (GM). Choose *Copy* (the NPC stays in the world) or *Move* (the world actor is deleted). An entry with the same name in the same folder asks before it is replaced. Nothing is changed until the button is used.
+- **Store all**: `game.dh.enemyPack.storeAll()` copies every NPC of the world (existing entries are skipped); `game.dh.enemyPack.open()` opens the compendium.
+- **Threat level on the NPC sheet**: shown in the header, **not editable**. It counts as *validated* only when the Tactica wrote it: in the *Threat analysis* tab the button **Validate on NPC** writes `system.threatLevel` plus the stamp `flags.dark-heresy-2nd.threatValidation = { tv, by, at }`. A value without a matching stamp (older campaign entries) is shown as *not validated*; a manual change of `system.threatLevel` (sheet, macro) is removed by the `preUpdateActor` hook with a notice. The GM value (separate, per UUID) of the analysis is unchanged by this.
+
