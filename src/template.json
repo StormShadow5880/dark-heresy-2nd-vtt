@@ -1030,6 +1030,7 @@
             },
             "itemDescription": {
                 "description": "",
+                "gmNote": "",
                 "source": "",
                 "origin": ""
             },

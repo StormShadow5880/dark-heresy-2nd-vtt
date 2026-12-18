@@ -3,7 +3,7 @@
 
 Goods: the texts in scripts/mrg/descriptions/<pack>.json (written by hand, mechanics kept, flavour shortened).
 Curios and services: built from the data of the entry itself.
-The full handbook texts stay in the flag `dark-heresy-2nd.mrg.handbook` of every entry. Run once; idempotent.
+The full handbook texts stay in the flag `dark-heresy-2nd.mrg.handbook` of every entry. Run once; idempotent. Afterwards run gm-note.py (moves the house block into the GM note).
 """
 import json, re, sys, pathlib
 

@@ -974,3 +974,27 @@ $cx-body: 'IM Fell DW Pica', 'Palatino Linotype', Georgia, 'Times New Roman', se
         }
     }
 }
+
+// GM note of an item (only the GM sees it; folded by default)
+.dh-gmnote {
+    margin-top: 0.8em;
+    border: 1px dashed rgba(110, 82, 40, 0.7);
+    summary {
+        padding: 0.3em 0.8em;
+        cursor: pointer;
+        font-variant: small-caps;
+        letter-spacing: 0.08em;
+        color: #6b1d24;
+    }
+    &__text {
+        width: 100%;
+        min-height: 5em;
+        resize: vertical;
+    }
+    &__hint {
+        margin: 0;
+        padding: 0 0.8em 0.4em;
+        font-size: 0.8em;
+        opacity: 0.7;
+    }
+}

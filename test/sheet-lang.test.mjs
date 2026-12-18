@@ -44,3 +44,16 @@ test('NPC sheet: trained skills list, no favourites, no fate, no origin parts; G
     const tpl = JSON.parse(fs.readFileSync(path.join(ROOT, 'template.json'), 'utf8'));
     assert.equal(tpl.Actor.templates.npc.notes, '');
 });
+
+test('item GM note: partial shown only for the GM, in every description sheet; the field exists in the item template', () => {
+    const partial = fs.readFileSync(path.join(ROOT, 'templates/item/partial/gm-note.hbs'), 'utf8');
+    assert.match(partial, /\{\{#if isGM\}\}[\s\S]*<details[\s\S]*name="system\.gmNote"/);
+    assert.doesNotMatch(partial, /<details[^>]*\bopen\b/);
+    const dir = path.join(ROOT, 'templates/item');
+    for (const f of fs.readdirSync(dir).filter((n) => n.endsWith('-sheet.hbs'))) {
+        const text = fs.readFileSync(path.join(dir, f), 'utf8');
+        if (text.includes('name="system.description"')) assert.ok(text.includes('partial/gm-note.hbs'), f);
+    }
+    const tpl = JSON.parse(fs.readFileSync(path.join(ROOT, 'template.json'), 'utf8'));
+    assert.equal(tpl.Item.templates.itemDescription.gmNote, '');
+});

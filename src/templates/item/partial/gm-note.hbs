@@ -1,0 +1,11 @@
+{{!--
+  GM note of an item: only the GM sees it, folded by default. The text sits in system.gmNote (import and management notes).
+  A player gets no field, so saving the sheet never touches the note.
+--}}
+{{#if isGM}}
+<details class="dh-gmnote">
+    <summary>{{localize 'DH2.Item.GmNote'}}</summary>
+    <textarea class="dh-codex__text dh-gmnote__text" name="system.gmNote" rows="4" aria-label="{{localize 'DH2.Item.GmNote'}}" placeholder="{{localize 'DH2.Item.GmNoteHint'}}">{{item.system.gmNote}}</textarea>
+    <p class="dh-gmnote__hint">{{localize 'DH2.Item.GmNoteOnlyGm'}}</p>
+</details>
+{{/if}}

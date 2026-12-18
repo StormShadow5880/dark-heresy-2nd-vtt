@@ -50,13 +50,19 @@ test('370 filled item descriptions: short, in the style of the DH2 entries; the 
     for (const d of docs) {
         const text = d.system.description;
         assert.ok(text.length > 40 && text.length < 2000, `${d.name}: ${text.length}`);
-        if (!items.includes(d)) assert.ok(text.includes('House rules and import notes'), d.name);
+        // no import block in the description any more: the management notes sit in the GM note
+        assert.ok(!/House rules and import notes|----------/.test(text), d.name);
+        assert.equal(typeof d.system.gmNote, 'string', d.name);
+        if (!items.includes(d)) assert.ok(d.system.gmNote.length > 0, d.name);
         assert.ok(!/Table entry|Original entry|Context and group rules|Cognomens|Designations:/.test(text), d.name);
         assert.ok(mrg(d).handbook.sections.length && mrg(d).handbook.pages.length, d.name);
         assert.ok(d.system.source.startsWith('Macharian Requisition Guide'));
     }
     // the goods are short: no more than a few sentences plus the house note
-    assert.ok(items.every((d) => d.system.description.split('\n\n----------')[0].length < 900), 'goods text too long');
+    assert.ok(items.every((d) => d.system.description.length < 1200), 'goods text too long');
+    // the GM note holds the trade lock; the description does not mention it
+    assert.ok(items.some((d) => /Trade locked/.test(d.system.gmNote)));
+    assert.ok(docs.every((d) => !/Trade locked|GM review before use/.test(d.system.description)));
 });
 
 test('English plain text: no HTML in the descriptions, no German labels, English pack labels', () => {
