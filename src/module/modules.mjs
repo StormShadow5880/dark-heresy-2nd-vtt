@@ -9,6 +9,7 @@ export const MODULES = {
     time: { setting: 'module-time', label: 'Time: world clock bar, running clock, rest planner' },
     relations: { setting: 'module-relations', label: 'Patrons, contacts and relationships' },
     market: { setting: 'module-market', label: 'Manufactorum: shop and imperial locations' },
+    loot: { setting: 'module-loot', label: 'Treasure board: shared loot with live claims' },
     combat: { setting: 'action-account', label: 'Combat: action account and reactions' },
     sustain: { setting: 'sustain-prompt', label: 'Combat: sustained powers at the start of the turn' },
     vfx: { setting: 'vfx', label: 'Visual effects and sounds (Sequencer + JB2A)' },
