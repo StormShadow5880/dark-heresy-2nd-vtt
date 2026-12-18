@@ -12,6 +12,7 @@ import { book } from '../rules/solar.mjs';
 import { cloneItemData } from '../rules/item-copy.mjs';
 import { itemsForLine } from '../rules/creator-equipment.mjs';
 import * as B from '../rules/loot/board.mjs';
+import { rollLoot, typesOf } from '../rules/loot/tables.mjs';
 
 export const LOOT_BOARD = 'lootBoard';
 const SOCKET = `system.${SYSTEM_ID}`;
@@ -204,4 +205,50 @@ export function registerLoot() {
 async function openForPlayer() {
     const { LootWindow } = await import('./loot-window.mjs');
     LootWindow.open();
+}
+
+/* ----------------------------- random loot (tables) ----------------------------- */
+
+const LOOT_PACK = `${SYSTEM_ID}.loot-tables`;
+let tableCache = null;
+
+/** The tables of the compendium as { type: [{ range, loot }] } */
+async function lootTables() {
+    if (tableCache) return tableCache;
+    const pack = game.packs.get(LOOT_PACK);
+    if (!pack) return null;
+    const out = {};
+    for (const doc of await pack.getDocuments()) {
+        const type = doc.getFlag(SYSTEM_ID, 'lootType');
+        if (type) out[type] = doc.results.map((r) => ({ range: r.range, loot: r.getFlag(SYSTEM_ID, 'loot') ?? { kind: 'none' } }));
+    }
+    return (tableCache = out);
+}
+
+/** Rolls the random loot of the selected tokens and puts it on the board (GM). Returns { lines, money, tokens } */
+export async function rollRandomLoot(tokens) {
+    const tables = await lootTables();
+    if (!tables || !Object.keys(tables).length) { ui.notifications.warn(T('RandomNoTables')); return null; }
+    const die = (n) => Math.floor(Math.random() * n) + 1;
+    const lines = [];
+    let money = 0;
+    for (const t of tokens) {
+        const actor = t.actor;
+        if (!actor || actor.type === 'acolyte') continue;
+        const hints = { traits: actor.items.filter((i) => i.type === 'trait').map((i) => i.name), faction: actor.system.faction, subfaction: actor.system.subfaction };
+        const r = rollLoot({ types: typesOf(actor.system.lootTypes, hints), role: actor.system.type, tables, die });
+        money += r.money;
+        const datas = [];
+        for (const it of r.items) {
+            const pack = game.packs.get(`${SYSTEM_ID}.${it.pack}`);
+            const entry = pack?.index.find((e) => e.name === it.name);
+            const doc = entry ? await pack.getDocument(entry._id) : null;
+            if (!doc) continue;
+            const data = doc.toObject();
+            data.system = { ...data.system, quantity: it.qty };
+            datas.push(data);
+        }
+        lines.push(...B.linesFromItems(T('RandomSource', { name: t.name || actor.name }), datas).lines);
+    }
+    return { lines, money };
 }

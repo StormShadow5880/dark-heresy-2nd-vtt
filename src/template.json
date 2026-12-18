@@ -905,6 +905,7 @@
                 "subfaction": "",
                 "type": "",
                 "threatLevel": 0,
+                "lootTypes": [],
                 "notes": ""
             },
             "vehicle": {

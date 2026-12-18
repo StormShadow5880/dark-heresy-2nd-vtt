@@ -8,6 +8,7 @@ import { SYSTEM_ID } from '../../system-id.mjs';
 import { assignHand, describeWeapon, HANDS_FLAG, handForNewWeapon, handsOfActor } from '../../rules/hands.mjs';
 import { isOneHanded } from '../../rules/combat-talents.mjs';
 import { moduleOn } from '../../modules.mjs';
+import { LOOT_TYPES, typesOf, suggestTypes } from '../../rules/loot/tables.mjs';
 import { homeworlds } from '../../rules/homeworlds.mjs';
 import { backgrounds } from '../../rules/backgrounds.mjs';
 import { roles } from '../../rules/roles.mjs';
@@ -219,7 +220,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             relations: buildRelations(actor),
             favorites: getFavoriteSkills(actor),
             bioFields: npc ? [] : ['homeWorld', 'background', 'role', 'elite', 'divination'].map((key) => bioField(actor, key)),
-            npcFields: npc ? { faction: actor.system.faction ?? '', subfaction: actor.system.subfaction ?? '', type: actor.system.type ?? '', threat: threatView(actor.system, actor.getFlag(SYSTEM_ID, VALIDATION_FLAG)) } : null,
+            npcFields: npc ? { faction: actor.system.faction ?? '', subfaction: actor.system.subfaction ?? '', type: actor.system.type ?? '', threat: threatView(actor.system, actor.getFlag(SYSTEM_ID, VALIDATION_FLAG)), loot: lootView(actor) } : null,
             characteristicAdvanceLevels: CHARACTERISTIC_ADVANCE_LEVELS,
             trainingLevels: TRAINING_LEVELS,
             skillUi: this._skillUi,
@@ -855,4 +856,12 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         const table = await pack.getDocument(entry._id);
         await table.draw();
     }
+}
+
+/** Loot type of an NPC for the sheet: the options, which are chosen, and the suggestion that counts while nothing is chosen */
+function lootView(actor) {
+    const hints = { traits: actor.items.filter((i) => i.type === 'trait').map((i) => i.name), faction: actor.system.faction, subfaction: actor.system.subfaction };
+    const chosen = (Array.isArray(actor.system.lootTypes) ? actor.system.lootTypes : []).filter((t) => LOOT_TYPES.includes(t));
+    const label = (k) => game.i18n.localize(`DH2.Loot.Types.${k}`);
+    return { options: LOOT_TYPES.map((k) => ({ key: k, label: label(k), selected: chosen.includes(k) })), suggested: suggestTypes(hints).map(label).join(', '), effective: typesOf(chosen, hints).map(label).join(', '), chosen: chosen.length > 0 };
 }

@@ -2253,7 +2253,25 @@
         "not-open": "Die Tafel ist nicht offen.",
         "actor": "Kein Charakter gewählt.",
         "other": "Das war nicht möglich."
-      }
+      },
+      "TypeTitle": "Beutetyp",
+      "TypeTip": "Für die Zufallsbeute der Schatztafel. Ohne Auswahl gilt der Vorschlag.",
+      "TypeChosen": "Gewählt: {types}",
+      "TypeSuggested": "Vorschlag (aus Traits und Fraktion): {types}",
+      "Types": {
+        "human": "Mensch",
+        "cultist": "Chaoskultist",
+        "daemon": "Dämon",
+        "machine": "Maschine",
+        "xenos": "Xenos",
+        "beast": "Bestie"
+      },
+      "RandomLoot": "Zufallsbeute würfeln",
+      "RandomLootTip": "Würfelt für die gewählten Tokens auf die Beutetabellen ihres Typs (Troop 1, Elite 2, Master 3 Würfe) und legt das Ergebnis auf die Tafel.",
+      "RandomDone": "Zufallsbeute: {n} Zeilen und {money} Solar für {tokens} Tokens.",
+      "RandomNothing": "Die Würfe ergaben keine Beute.",
+      "RandomNoTables": "Das Kompendium Beutetabellen fehlt oder ist leer.",
+      "RandomSource": "{name} (Zufall)"
     }
   }
 }

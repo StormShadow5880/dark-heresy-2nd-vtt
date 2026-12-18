@@ -1,6 +1,6 @@
-# Beutetabellen: ENTWURF zur Freigabe
+# Beutetabellen: freigegebener Entwurf
 
-**Status: Entwurf, nichts davon ist im System.** Alle Wahrscheinlichkeiten, Mengen und Geldbeträge sind **Vorschläge** und Hausregel-Material (das Regelbuch kennt keine Beutetabellen). Die Gegenstände sind echte Einträge aus den System-Kompendien; erst nach deiner Freigabe (Streichen, Ändern, Ergänzen) werden daraus die RollTables des Kompendiums „Beutetabellen“.
+**Status: vom SL freigegeben und als Kompendium „Loot tables“ umgesetzt** (`scripts/loot/gen.mjs` erzeugt `src/packs/loot-tables/loot.yml` aus diesem Entwurf). Alle Wahrscheinlichkeiten, Mengen und Geldbeträge sind **Vorschläge** und Hausregel-Material (das Regelbuch kennt keine Beutetabellen). Die Gegenstände sind echte Einträge aus den System-Kompendien; erst nach deiner Freigabe (Streichen, Ändern, Ergänzen) werden daraus die RollTables des Kompendiums „Beutetabellen“.
 
 ## Gemeinsame Regeln (Vorschlag)
 

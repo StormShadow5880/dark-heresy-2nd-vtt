@@ -5,7 +5,7 @@
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import * as B from '../rules/loot/board.mjs';
-import { LOOT_BOARD, claimants, currentBoard, linesOfTokens, lootOp, readLog } from './loot-service.mjs';
+import { LOOT_BOARD, claimants, currentBoard, linesOfTokens, lootOp, readLog, rollRandomLoot } from './loot-service.mjs';
 
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
 const T = (k, d) => tr(`DH2.Loot.${k}`, d);
@@ -102,8 +102,8 @@ export class LootWindow extends ApplicationV2 {
         if (!gm) return '<footer></footer>';
         const check = B.canClose(board);
         const buttons = [];
-        if (board.status === 'draft') buttons.push(`<button data-tokens class="gold">${esc(T('AddFromTokens'))}</button>`, `<button data-open class="gold">${esc(T('OpenBoard'))}</button>`);
-        if (board.status === 'open') buttons.push(`<button data-tokens>${esc(T('AddFromTokens'))}</button>`, `<button data-close class="gold" ${check.ok ? '' : 'disabled'} title="${esc(check.ok ? '' : T('CloseDisputed'))}">${esc(T('CloseBoard'))}</button>`);
+        if (board.status === 'draft') buttons.push(`<button data-tokens class="gold">${esc(T('AddFromTokens'))}</button>`, `<button data-random title="${esc(T('RandomLootTip'))}">${esc(T('RandomLoot'))}</button>`, `<button data-open class="gold">${esc(T('OpenBoard'))}</button>`);
+        if (board.status === 'open') buttons.push(`<button data-tokens>${esc(T('AddFromTokens'))}</button>`, `<button data-random title="${esc(T('RandomLootTip'))}">${esc(T('RandomLoot'))}</button>`, `<button data-close class="gold" ${check.ok ? '' : 'disabled'} title="${esc(check.ok ? '' : T('CloseDisputed'))}">${esc(T('CloseBoard'))}</button>`);
         buttons.push(`<button data-discard>${esc(T('Discard'))}</button>`);
         return `<footer>${buttons.join('')}${board.status === 'draft' ? `<small>${esc(T('DraftHint'))}</small>` : ''}</footer>`;
     }
@@ -138,6 +138,7 @@ export class LootWindow extends ApplicationV2 {
             if (n) lootOp('addMoney', { amount: n });
         }));
         q('[data-tokens]').forEach((el) => el.addEventListener('click', () => this.#addTokens()));
+        q('[data-random]').forEach((el) => el.addEventListener('click', () => this.#addRandom()));
         q('[data-open]').forEach((el) => el.addEventListener('click', () => lootOp('open')));
         q('[data-close]').forEach((el) => el.addEventListener('click', async () => {
             const ok = await DialogV2.confirm({ window: { title: T('CloseBoard') }, content: `<p>${esc(T('CloseConfirm'))}</p>`, rejectClose: false, modal: false }).catch(() => false);
@@ -147,6 +148,17 @@ export class LootWindow extends ApplicationV2 {
             const ok = await DialogV2.confirm({ window: { title: T('Discard') }, content: `<p>${esc(T('DiscardConfirm'))}</p>`, rejectClose: false, modal: false }).catch(() => false);
             if (ok) lootOp('discard');
         }));
+    }
+
+    async #addRandom() {
+        const tokens = canvas?.tokens?.controlled ?? [];
+        if (!tokens.length) return ui.notifications.warn(T('NoTokens'));
+        const r = await rollRandomLoot(tokens);
+        if (!r) return;
+        if (!r.lines.length && !r.money) return ui.notifications.info(T('RandomNothing'));
+        if (r.lines.length) lootOp('addLines', { lines: r.lines });
+        if (r.money) lootOp('addMoney', { amount: r.money });
+        ui.notifications.info(T('RandomDone', { n: r.lines.length, money: r.money, tokens: tokens.length }));
     }
 
     async #addTokens() {

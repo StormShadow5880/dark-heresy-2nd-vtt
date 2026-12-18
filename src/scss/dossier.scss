@@ -847,6 +847,17 @@
         min-height: 9em;
         resize: vertical;
     }
+    .npc-loot {
+        width: 100%;
+        &__title {
+            margin: 10px 0 4px;
+            font-size: 0.9rem;
+            color: var(--ds-muted);
+        }
+        &__hint {
+            padding: 4px 0 0;
+        }
+    }
 
     .panel--info .qi {
         padding: 6px 12px 10px;
