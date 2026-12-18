@@ -9,7 +9,7 @@ import { ROLES, addEntry, addWave, changesSince, describeTotal, exportPlan, impo
 import { estimate, importTemplate, parseReferenceImport, validate, FEATURES, MIN_COVERAGE, MIN_PROFILES } from './threat.mjs';
 import { blankPlan, clearOverride, copyPlan, deleteGroup, deletePlan, getPlan, isGM, lastGroup, lastPlanId, listGroups, listPlans, overrideOf, rememberGroup, saveGroup, savePlan, saveReference, setOverride } from './store.mjs';
 import { connectedCharacters, enemyIndex, featuresOfActor, groupRow, playerCharacters, referenceList, resetEnemyIndex, spentXp, tvOfUuid, uuidExists } from './world.mjs';
-import { VALIDATION_FLAG, VALIDATION_OPTION, validThreatValue } from './threat-validation.mjs';
+import { VALIDATION_FLAG, VALIDATION_OPTION, originOfValidation, validThreatValue } from './threat-validation.mjs';
 import { prepareScenePreview, addWaveToCombat } from './scene.mjs';
 
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
@@ -553,7 +553,15 @@ export class TacticaWindow extends ApplicationV2 {
         if (!validThreatValue(a?.final)) return ui.notifications.warn(T('PositiveOnly'));
         const doc = await fromUuid(a.uuid).catch(() => null);
         if (doc?.documentName !== 'Actor' || doc.type !== 'npc' || doc.pack && doc.collection?.locked) return ui.notifications.warn(T('ValidateFailed'));
-        await doc.update({ 'system.threatLevel': Number(a.final), [`flags.${SYSTEM_ID}.${VALIDATION_FLAG}`]: { tv: Number(a.final), by: game.user.id, at: Date.now() } }, { [VALIDATION_OPTION]: true });
+        // what backs the value: checked reference, estimate of the tool, or nothing (then the GM confirms it)
+        const origin = originOfValidation({ current: a.result?.current, est: a.result?.est, final: a.final });
+        if (origin === 'manual') {
+            const ok = await DialogV2.confirm({ window: { title: T('Validate') }, content: `<p>${esc(T('ValidateManualText', { tv: a.final }))}</p>`, rejectClose: false });
+            if (!ok) return;
+        }
+        await doc.update({ 'system.threatLevel': Number(a.final), [`flags.${SYSTEM_ID}.${VALIDATION_FLAG}`]: { tv: Number(a.final), origin, by: game.user.id, at: Date.now() } }, { [VALIDATION_OPTION]: true });
+        // one source: the separate SL value is replaced by the validated value
+        await clearOverride(a.uuid);
         resetEnemyIndex();
         this.#enemies = null;
         ui.notifications.info(T('Validated', { tv: a.final }));
@@ -567,7 +575,7 @@ export class TacticaWindow extends ApplicationV2 {
         await setOverride(a.uuid, { tv: a.final, role: a.role, source: origin, original: a.result.current.original, hash: a.result.hash, coverage: a.result.est.coverage });
         resetEnemyIndex();
         this.#enemies = null;
-        ui.notifications.info(T('SlSaved'));
+        ui.notifications.info(T(a.result?.current?.validated ? 'SlSavedValidatedWins' : 'SlSaved'));
         await this.#runAnalysis();
     }
 

@@ -903,7 +903,7 @@
             "npc": {
                 "faction": "",
                 "subfaction": "",
-                "type": "troop",
+                "type": "",
                 "threatLevel": 0,
                 "notes": ""
             },

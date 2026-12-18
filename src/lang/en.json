@@ -1449,6 +1449,13 @@
       }
     },
     "Tactica": {
+      "ThreatOrigin": {
+        "rulebook": "rulebook",
+        "estimate": "estimate",
+        "manual": "by hand"
+      },
+      "ValidateManualText": "The value {tv} is backed neither by a checked reference profile nor by an estimate of the tool. Validate it anyway as set by hand?",
+      "SlSavedValidatedWins": "GM value saved. Note: the value validated on the NPC takes priority; change it with Validate on NPC.",
       "Validate": "Validate on NPC",
       "ValidateTip": "Writes the value as the threat level of the NPC. This is the only way to set it; it can not be edited on the sheet.",
       "Validated": "Threat level {tv} validated on the NPC.",

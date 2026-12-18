@@ -13,10 +13,15 @@ export const ORIGIN_KEYS = Object.freeze(['rulebook', 'campaign', 'manual', 'est
  * @param d.systemTv number|null|undefined   system.threatLevel of the actor (0 = nothing entered)
  * @param d.systemRole string                system.type of the actor ('troop' | 'elite' | 'master' | free text)
  * @param d.reference { tv, role, source, page } | undefined  official reference profile for this actor
+ * @param d.validated { tv, origin } | undefined  the value validated on the actor (matches system.threatLevel): it beats the separate SL value
+ *        so the sheet, the plan and the database always show the same number
  */
-export function resolveTv({ override, systemTv, systemRole, reference } = {}) {
+export function resolveTv({ override, systemTv, systemRole, reference, validated } = {}) {
     const original = Number(systemTv) > 0 ? Number(systemTv) : null;
     const role = normalizeRole(override?.role) ?? normalizeRole(systemRole);
+    if (validated && original !== null && Number(validated.tv) === original) {
+        return { tv: original, role, origin: validated.origin === 'manual' ? 'manual' : validated.origin === 'estimate' ? 'estimate' : 'rulebook', original, overridden: false, validated: true, source: '' };
+    }
     if (override && override.tv !== undefined && override.tv !== null && normalizeTv(override.tv) !== null) {
         return { tv: normalizeTv(override.tv), role, origin: override.source === 'estimate' ? 'estimate' : 'manual', original, overridden: true, source: '' };
     }

@@ -1449,6 +1449,13 @@
       }
     },
     "Tactica": {
+      "ThreatOrigin": {
+        "rulebook": "Regelbuch",
+        "estimate": "Schätzung",
+        "manual": "von Hand"
+      },
+      "ValidateManualText": "Der Wert {tv} stützt sich weder auf ein geprüftes Referenzprofil noch auf eine Schätzung des Tools. Trotzdem als von Hand gesetzt validieren?",
+      "SlSavedValidatedWins": "SL-Wert gespeichert. Hinweis: Der am NPC validierte Wert hat Vorrang; ändere ihn mit Am NPC validieren.",
       "Validate": "Am NPC validieren",
       "ValidateTip": "Trägt den Wert als Bedrohungswert in den NPC ein. Nur so lässt er sich setzen; am Bogen ist er nicht editierbar.",
       "Validated": "Bedrohungswert {tv} am NPC validiert.",

@@ -5,11 +5,44 @@ import fs from 'node:fs';
 const tv = await import('../src/module/tactica/threat-validation.mjs');
 
 test('threat level view: validated only with a matching stamp, otherwise unvalidated; 0 means none', () => {
-    assert.deepEqual(tv.threatView({ threatLevel: 12 }, { tv: 12 }), { value: 12, state: 'validated' });
-    assert.deepEqual(tv.threatView({ threatLevel: 12 }, { tv: 10 }), { value: 12, state: 'unvalidated' });
-    assert.deepEqual(tv.threatView({ threatLevel: 12 }, undefined), { value: 12, state: 'unvalidated' });
-    assert.deepEqual(tv.threatView({ threatLevel: 0 }, { tv: 0 }), { value: null, state: 'none' });
-    assert.deepEqual(tv.threatView({}, undefined), { value: null, state: 'none' });
+    assert.deepEqual(tv.threatView({ threatLevel: 12 }, { tv: 12, origin: 'estimate' }), { value: 12, state: 'validated', origin: 'estimate' });
+    assert.deepEqual(tv.threatView({ threatLevel: 12 }, { tv: 12 }), { value: 12, state: 'validated', origin: 'manual' });
+    assert.deepEqual(tv.threatView({ threatLevel: 12 }, { tv: 10, origin: 'rulebook' }), { value: 12, state: 'unvalidated', origin: null });
+    assert.deepEqual(tv.threatView({ threatLevel: 12 }, undefined), { value: 12, state: 'unvalidated', origin: null });
+    assert.deepEqual(tv.threatView({ threatLevel: 0 }, { tv: 0 }), { value: null, state: 'none', origin: null });
+    assert.deepEqual(tv.threatView({}, undefined), { value: null, state: 'none', origin: null });
+});
+
+test('what backs a validation: reference (rulebook), estimate, otherwise manual', () => {
+    assert.equal(tv.originOfValidation({ current: { origin: 'rulebook', tv: 8 }, est: { ok: true, tv: 9 }, final: 8 }), 'rulebook');
+    assert.equal(tv.originOfValidation({ current: { origin: 'rulebook', tv: 8 }, est: { ok: true, tv: 9 }, final: 9 }), 'estimate');
+    assert.equal(tv.originOfValidation({ current: { origin: 'campaign', tv: 8 }, est: { ok: false }, final: 8 }), 'manual');
+    assert.equal(tv.originOfValidation({ current: null, est: null, final: 5 }), 'manual');
+});
+
+test('one source: a validated value beats the separate SL value; without a matching stamp the SL value still wins', async () => {
+    const { resolveTv } = await import('../src/module/tactica/tv.mjs');
+    const override = { tv: 15, source: 'manual' };
+    const a = resolveTv({ override, systemTv: 12, systemRole: 'elite', validated: { tv: 12, origin: 'estimate' } });
+    assert.deepEqual([a.tv, a.origin, a.validated, a.overridden], [12, 'estimate', true, false]);
+    assert.equal(resolveTv({ override, systemTv: 12, validated: { tv: 10, origin: 'estimate' } }).tv, 15);
+    assert.equal(resolveTv({ override, systemTv: 0, validated: { tv: 12, origin: 'manual' } }).tv, 15);
+    assert.equal(resolveTv({ systemTv: 12, validated: { tv: 12, origin: 'manual' } }).origin, 'manual');
+});
+
+test('role: a new NPC has no role (not troop), so an estimate is not limited to troop profiles', async () => {
+    const tpl = JSON.parse(fs.readFileSync(new URL('../src/template.json', import.meta.url), 'utf8'));
+    assert.equal(tpl.Actor.templates.npc.type, '');
+    const { resolveTv } = await import('../src/module/tactica/tv.mjs');
+    assert.equal(resolveTv({ systemTv: 5, systemRole: '' }).role, null);
+});
+
+test('defence: the armour of the snapshot has the Toughness Bonus taken out (it is its own feature)', async () => {
+    const { snapshotOf } = await import('../src/module/tactica/world.mjs');
+    const zone = (total) => ({ total });
+    const actor = { system: { characteristics: { toughness: { total: 40, bonus: 4 } }, armour: { head: zone(7), body: zone(8), leftArm: zone(4), rightArm: zone(4), leftLeg: zone(4), rightLeg: zone(3) }, wounds: { max: 10 } }, items: [], effects: [] };
+    // head, left arm, right arm, body, left leg, right leg: 7 / 4 / 4 / 8 / 4 / 3 minus 4
+    assert.deepEqual(snapshotOf(actor).armour, [3, 0, 0, 4, 0, 0]);
 });
 
 test('only whole numbers of 1 or more can be validated', () => {

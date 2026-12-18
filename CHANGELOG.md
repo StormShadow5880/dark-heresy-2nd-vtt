@@ -6,6 +6,7 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ## [1.9.0] – Unreleased
 
+- **Tactica Imperialis, logic fixes**: *Validate on NPC* records what backs the value (rulebook / estimate / by hand, a manual value needs a confirmation) and shows it in the header; the validated value is the single source (beats and removes the GM value); the role of a new NPC is empty instead of *troop*; the Toughness Bonus is no longer counted twice in the defence area of the estimate.
 - **Enemy compendium**: Actor compendium `world.enemies` in the world (folders Faction / Role), button *Store in enemy compendium* on the NPC sheet (copy or move), `game.dh.enemyPack.storeAll()`; read by the Tactica Imperialis.
 - **Threat level of NPCs validated**: shown read-only in the NPC header; set only by the new button *Validate on NPC* in the Tactica threat analysis (stamp on the actor); manual changes are blocked, older values show *not validated*.
 - **GM note on items**: every item has a new field `system.gmNote`; the item sheet shows it to the GM only, folded by default. The Macharius entries no longer carry the block *House rules and import notes* in the description: management and import notes (GM review, trade lock, handle manually, price hints, trait lists) moved to the GM note; rule lines and alternative profiles stay in the description without a heading. Script: `scripts/mrg/gm-note.py`. The note is hidden in the sheet only: a player with observer rights could still read it in the item data.
