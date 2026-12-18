@@ -120,6 +120,27 @@
         grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
         gap: 0 20px;
     }
+    .dossier-field--threat {
+        .threat-value {
+            font-size: 1.1rem;
+            color: var(--ds-parchment);
+        }
+        i {
+            font-size: 0.8rem;
+        }
+        small {
+            font-size: 0.7rem;
+        }
+        &.is-validated i {
+            color: #7fae7a;
+        }
+        &.is-unvalidated i,
+        &.is-unvalidated small,
+        &.is-none i,
+        &.is-none small {
+            color: #d08a4a;
+        }
+    }
     .dossier-field {
         display: flex;
         align-items: baseline;

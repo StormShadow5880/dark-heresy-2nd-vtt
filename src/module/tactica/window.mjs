@@ -9,6 +9,7 @@ import { ROLES, addEntry, addWave, changesSince, describeTotal, exportPlan, impo
 import { estimate, importTemplate, parseReferenceImport, validate, FEATURES, MIN_COVERAGE, MIN_PROFILES } from './threat.mjs';
 import { blankPlan, clearOverride, copyPlan, deleteGroup, deletePlan, getPlan, isGM, lastGroup, lastPlanId, listGroups, listPlans, overrideOf, rememberGroup, saveGroup, savePlan, saveReference, setOverride } from './store.mjs';
 import { connectedCharacters, enemyIndex, featuresOfActor, groupRow, playerCharacters, referenceList, resetEnemyIndex, spentXp, tvOfUuid, uuidExists } from './world.mjs';
+import { VALIDATION_FLAG, VALIDATION_OPTION, originOfValidation, validThreatValue } from './threat-validation.mjs';
 import { prepareScenePreview, addWaveToCombat } from './scene.mjs';
 
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
@@ -339,7 +340,7 @@ export class TacticaWindow extends ApplicationV2 {
             ${refsHtml}${missing}${uneval}
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><label>${esc(T('ManualCorrection'))} <input type="number" min="0" step="1" data-final value="${finalTv ?? ''}" style="width:5em"></label>
             <label>${esc(T('RoleLabel'))} <select data-final-role><option value="">–</option>${ROLES.map((x) => `<option value="${x}" ${(a.role ?? r.current.role) === x ? 'selected' : ''}>${esc(ROLE_LABEL(x))}</option>`).join('')}</select></label>
-            <button data-apply class="gold">${esc(T('ApplyToPlan'))}</button><button data-save-sl>${esc(T('SaveSl'))}</button><button data-reset-sl ${r.current.overridden ? '' : 'disabled'}>${esc(T('ResetOriginal'))}</button><button data-open-sheet>${esc(T('OpenSheet'))}</button></div>`;
+            <button data-apply class="gold">${esc(T('ApplyToPlan'))}</button><button data-save-sl>${esc(T('SaveSl'))}</button><button data-validate class="gold" title="${esc(T('ValidateTip'))}">${esc(T('Validate'))}</button><button data-reset-sl ${r.current.overridden ? '' : 'disabled'}>${esc(T('ResetOriginal'))}</button><button data-open-sheet>${esc(T('OpenSheet'))}</button></div>`;
     }
 
     /* ------------------------------ events -------------------------------- */
@@ -436,6 +437,7 @@ export class TacticaWindow extends ApplicationV2 {
         one('[data-final-role]')?.addEventListener('change', (e) => { this.#analysis.role = e.currentTarget.value || null; });
         one('[data-apply]')?.addEventListener('click', () => this.#applyAnalysis());
         one('[data-save-sl]')?.addEventListener('click', () => this.#saveSl());
+        one('[data-validate]')?.addEventListener('click', () => this.#validate());
         one('[data-reset-sl]')?.addEventListener('click', async () => { await clearOverride(this.#analysis.uuid); resetEnemyIndex(); this.#enemies = null; await this.#runAnalysis(); });
         one('[data-open-sheet]')?.addEventListener('click', async () => (await fromUuid(this.#analysis.uuid))?.sheet.render(true));
         one('[data-ref-template]')?.addEventListener('click', () => foundry.utils.saveDataToFile(JSON.stringify(importTemplate(), null, 2), 'application/json', 'tactica-reference-template.json'));
@@ -545,6 +547,27 @@ export class TacticaWindow extends ApplicationV2 {
         this.render();
     }
 
+    /** Writes the final value as the validated threat level of the NPC (the only way to set it) */
+    async #validate() {
+        const a = this.#analysis;
+        if (!validThreatValue(a?.final)) return ui.notifications.warn(T('PositiveOnly'));
+        const doc = await fromUuid(a.uuid).catch(() => null);
+        if (doc?.documentName !== 'Actor' || doc.type !== 'npc' || doc.pack && doc.collection?.locked) return ui.notifications.warn(T('ValidateFailed'));
+        // what backs the value: checked reference, estimate of the tool, or nothing (then the GM confirms it)
+        const origin = originOfValidation({ current: a.result?.current, est: a.result?.est, final: a.final });
+        if (origin === 'manual') {
+            const ok = await DialogV2.confirm({ window: { title: T('Validate') }, content: `<p>${esc(T('ValidateManualText', { tv: a.final }))}</p>`, rejectClose: false });
+            if (!ok) return;
+        }
+        await doc.update({ 'system.threatLevel': Number(a.final), [`flags.${SYSTEM_ID}.${VALIDATION_FLAG}`]: { tv: Number(a.final), origin, by: game.user.id, at: Date.now() } }, { [VALIDATION_OPTION]: true });
+        // one source: the separate SL value is replaced by the validated value
+        await clearOverride(a.uuid);
+        resetEnemyIndex();
+        this.#enemies = null;
+        ui.notifications.info(T('Validated', { tv: a.final }));
+        await this.#runAnalysis();
+    }
+
     async #saveSl() {
         const a = this.#analysis;
         if (a?.final === null || a?.final === undefined || !(a.final >= 0)) return ui.notifications.warn(T('PositiveOnly'));
@@ -552,7 +575,7 @@ export class TacticaWindow extends ApplicationV2 {
         await setOverride(a.uuid, { tv: a.final, role: a.role, source: origin, original: a.result.current.original, hash: a.result.hash, coverage: a.result.est.coverage });
         resetEnemyIndex();
         this.#enemies = null;
-        ui.notifications.info(T('SlSaved'));
+        ui.notifications.info(T(a.result?.current?.validated ? 'SlSavedValidatedWins' : 'SlSaved'));
         await this.#runAnalysis();
     }
 

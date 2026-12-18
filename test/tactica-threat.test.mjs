@@ -137,3 +137,18 @@ test('origin of a TV: SL value, campaign entry or nothing; the original value st
     assert.equal(ref.origin, 'rulebook');
     assert.equal(resolveTv({ systemTv: 6, reference: { tv: 5, source: 'x' } }).origin, 'campaign'); // a number that differs from the reference proves nothing
 });
+
+test('Master estimate follows a trend (values between and not only the reference TVs)', async () => {
+    const t = await import('../src/module/tactica/threat.mjs');
+    const mk = (i, k) => ({ id: `m${i}`, name: `Master ${i}`, role: 'master', tv: 10 + k * 10, source: 'x', features: {
+        offense: { expectedDamage: k, hitChance: 0.3 + k / 10, maxDamage: 10 + k * 3, penetration: k },
+        defense: { wounds: 10 + k * 5, armour: k, toughnessBonus: 3 + k, evasion: 20 + k * 5 },
+        economy: { attacksPerRound: 1 + k / 4, reactions: 0, extraActions: 0 },
+        special: { traitCount: k, activeEffects: 0, regeneration: 0, fear: 0, psyRating: k },
+        mobility: { movement: 4 + k, control: 0, flying: 0 } } });
+    const pool = [0, 1, 2, 3, 4, 5].map((k, i) => mk(i, k));
+    const strong = mk(99, 4.5);
+    const r = t.estimate(strong, pool);
+    assert.ok(r.ok && r.trend);
+    assert.ok(Math.abs(r.tv - 55) <= 2, `estimate ${r.tv} should be near 55`);
+});
