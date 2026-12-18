@@ -7,7 +7,7 @@
 import { normalizeRole } from './encounter.mjs';
 
 /** Starting weights of the five areas (percent): a proposal for the calibration */
-export const AREA_WEIGHTS = Object.freeze({ offense: 30, defense: 30, economy: 15, special: 15, mobility: 10 });
+export const AREA_WEIGHTS = Object.freeze({ offense: 30, defense: 30, economy: 15, special: 30, mobility: 10 });
 /** The features of every area (a feature that is missing on a profile is `null`, a real zero is 0) */
 export const FEATURES = Object.freeze({
     offense: ['expectedDamage', 'hitChance', 'maxDamage', 'penetration'],
@@ -19,6 +19,8 @@ export const FEATURES = Object.freeze({
 export const MIN_PROFILES = 3;
 export const MIN_COVERAGE = 0.6;
 export const MAX_REFERENCES = 5;
+/** From this many Master references the estimate is a linear trend over the power score (Master TVs span 17-50; neighbours alone cannot leave their own range). Troops and Elites stay with the neighbours. */
+export const MIN_TREND = 5;
 /** Target accuracy of the validation: Troops +-1 TV, Elites +-2 TV, Masters +-15 % */
 export const TOLERANCE = Object.freeze({ troop: { abs: 1 }, elite: { abs: 2 }, master: { rel: 0.15 } });
 
@@ -93,6 +95,36 @@ export function distance(candidate, profile, ranges) {
     return { distance: sum / weight, coverage: covered / total, deviations: deviations.sort((x, y) => y.diff - x.diff), missing };
 }
 
+/** Power score 0..1 of a profile: the weighted mean of the area means of the scaled features (only features the profile has) */
+export function powerScore(features, ranges) {
+    let sum = 0;
+    let weight = 0;
+    for (const [area, names] of Object.entries(FEATURES)) {
+        const vals = names.map((f) => {
+            const v = features?.[area]?.[f];
+            const r = ranges[area][f];
+            return isNum(v) && r && r.max !== r.min ? scale(v, r) : null;
+        }).filter((x) => x !== null);
+        if (!vals.length) continue;
+        sum += AREA_WEIGHTS[area] * (vals.reduce((s, x) => s + x, 0) / vals.length);
+        weight += AREA_WEIGHTS[area];
+    }
+    return weight ? sum / weight : null;
+}
+
+/** Least squares line y = a + b x; null with fewer than 2 points */
+export function linearFit(xs, ys) {
+    const n = xs.length;
+    if (n < 2) return null;
+    const mx = xs.reduce((s, x) => s + x, 0) / n;
+    const my = ys.reduce((s, y) => s + y, 0) / n;
+    const sxx = xs.reduce((s, x) => s + (x - mx) ** 2, 0);
+    if (sxx === 0) return { a: my, b: 0, residual: Math.sqrt(ys.reduce((s, y) => s + (y - my) ** 2, 0) / n) };
+    const b = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0) / sxx;
+    const a = my - b * mx;
+    return { a, b, residual: Math.sqrt(xs.reduce((s, x, i) => s + (ys[i] - (a + b * x)) ** 2, 0) / n) };
+}
+
 /** Median of the TVs weighted by similarity */
 export function weightedMedian(items) {
     const list = items.filter((i) => isNum(i.value) && i.weight > 0).sort((a, b) => a.value - b.value);
@@ -134,10 +166,22 @@ export function estimate(candidate, profiles, { exclude = () => false } = {}) {
     if (list.length < MIN_PROFILES) return { ok: false, reason: scored.length ? 'too-few-comparable' : 'low-coverage', coverage: own, used: list.length, available: pool.length };
     const coverage = list.reduce((s, x) => s + x.coverage, 0) / list.length;
     if (coverage < MIN_COVERAGE) return { ok: false, reason: 'low-coverage', coverage, used: list.length, available: pool.length };
-    const tv = weightedMedian(list.map((s) => ({ value: Number(s.p.tv), weight: Math.max(0.0001, 1 - s.distance) })));
-    const tvs = list.map((s) => Number(s.p.tv));
+    let tv = weightedMedian(list.map((s) => ({ value: Number(s.p.tv), weight: Math.max(0.0001, 1 - s.distance) })));
+    let tvs = list.map((s) => Number(s.p.tv));
+    // trend: with enough profiles of the same role the TV follows the power score (nearest neighbours alone can never leave their own range)
+    let trend = false;
+    const peers = role === 'master' ? [...byFamily.values()].filter((s) => normalizeRole(s.p.role) === role) : [];
+    if (peers.length >= MIN_TREND) {
+        const x = powerScore(candidate.features, ranges);
+        const fit = linearFit(peers.map((s) => powerScore(s.p.features, ranges)), peers.map((s) => Number(s.p.tv)));
+        if (x !== null && fit && fit.b > 0) {
+            tv = Math.max(0, Math.round(fit.a + fit.b * x));
+            tvs = [Math.max(0, Math.round(tv - fit.residual)), Math.round(tv + fit.residual)];
+            trend = true;
+        }
+    }
     const references = list.map((s) => ({ id: s.p.id, name: s.p.name, role: normalizeRole(s.p.role), tv: Number(s.p.tv), source: s.p.source, similarity: 1 - s.distance, coverage: s.coverage, deviations: s.deviations.slice(0, 3), missing: s.missing }));
-    return { ok: true, tv, low: Math.min(...tvs), high: Math.max(...tvs), spread: Math.max(...tvs) - Math.min(...tvs), references, coverage, used: list.length, available: pool.length, sameRole };
+    return { ok: true, tv, low: Math.min(...tvs), high: Math.max(...tvs), spread: Math.max(...tvs) - Math.min(...tvs), references, coverage, used: list.length, available: pool.length, sameRole, trend };
 }
 
 /** Does the estimate hit the tolerance of the role? */

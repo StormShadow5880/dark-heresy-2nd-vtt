@@ -918,7 +918,9 @@
         "Given": "{item} geht an {who}.",
         "RollFlavor": "Kuriositäten-Tabelle (W100)",
         "Incomplete": "Das Kuriositäten-Kompendium ist unvollständig (100 Einträge erwartet)."
-      }
+      },
+      "ItemCard": "Itemkarte öffnen",
+      "ItemCardFailed": "Die Itemkarte konnte nicht geöffnet werden."
     },
     "Creator": {
       "Guide": {
@@ -1449,6 +1451,35 @@
       }
     },
     "Tactica": {
+      "ThreatOrigin": {
+        "rulebook": "Regelbuch",
+        "estimate": "Schätzung",
+        "manual": "von Hand"
+      },
+      "ValidateManualText": "Der Wert {tv} stützt sich weder auf ein geprüftes Referenzprofil noch auf eine Schätzung des Tools. Trotzdem als von Hand gesetzt validieren?",
+      "SlSavedValidatedWins": "SL-Wert gespeichert. Hinweis: Der am NPC validierte Wert hat Vorrang; ändere ihn mit Am NPC validieren.",
+      "Validate": "Am NPC validieren",
+      "ValidateTip": "Trägt den Wert als Bedrohungswert in den NPC ein. Nur so lässt er sich setzen; am Bogen ist er nicht editierbar.",
+      "Validated": "Bedrohungswert {tv} am NPC validiert.",
+      "ValidateFailed": "Dieser Eintrag ist kein beschreibbarer NPC (gesperrtes Kompendium?).",
+      "ThreatValidated": "Mit dem Tactica Imperialis validiert",
+      "ThreatUnvalidated": "Nicht validiert: Wert im Tactica Imperialis prüfen und mit Am NPC validieren übernehmen",
+      "ThreatUnvalidatedShort": "nicht validiert",
+      "ThreatNone": "Kein Bedrohungswert: im Tactica Imperialis berechnen und validieren",
+      "ThreatManualBlocked": "Der Bedrohungswert lässt sich nur über das Tactica Imperialis setzen.",
+      "EnemyPackLabel": "Gegner",
+      "NoFaction": "(keine Fraktion)",
+      "StoreEnemy": "In Gegnerkompendium sichern",
+      "StoreEnemyTip": "Legt eine Kopie dieses NPCs im Kompendium Gegner ab (Ordner Fraktion / Rolle). Das Original bleibt, bis du es verschieben lässt.",
+      "StoreTitle": "Gegnerkompendium",
+      "StoreText": "{name} im Kompendium Gegner ablegen? Kopieren lässt den NPC in der Welt, Verschieben löscht ihn dort.",
+      "StoreCopy": "Kopieren",
+      "StoreMove": "Verschieben (Original löschen)",
+      "Cancel": "Abbrechen",
+      "Stored": "{name} liegt im Gegnerkompendium: {path}.",
+      "ReplaceText": "{name} gibt es in {path} schon. Ersetzen?",
+      "PackLocked": "Das Kompendium Gegner ist gesperrt. Entsperre es im Kompendienverzeichnis (Schloss).",
+      "StoreAllDone": "{n} Gegner gesichert, {skipped} übersprungen (schon vorhanden).",
       "Title": "Tactica Imperialis",
       "GmOnly": "Tactica Imperialis ist nur für die Spielleitung.",
       "GmOnlyBadge": "Nur SL",
@@ -1673,7 +1704,6 @@
       "PlaceCenter": "Szenenmitte",
       "HiddenPlacement": "Verdeckt platzieren",
       "Confirm": "Bestätigen",
-      "Cancel": "Abbrechen",
       "AlreadyPrepared": "bereits vorbereitet",
       "AlreadyRunning": "Diese Welle wird gerade vorbereitet oder wurde schon vorbereitet.",
       "NotPrepared": "Diese Welle ist noch nicht auf einer Szene vorbereitet.",

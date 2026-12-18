@@ -918,7 +918,9 @@
         "Given": "{item} goes to {who}.",
         "RollFlavor": "Curios table (D100)",
         "Incomplete": "The curios compendium is incomplete (100 entries expected)."
-      }
+      },
+      "ItemCard": "Open the item card",
+      "ItemCardFailed": "Item card could not be opened."
     },
     "Creator": {
       "Guide": {
@@ -1449,6 +1451,35 @@
       }
     },
     "Tactica": {
+      "ThreatOrigin": {
+        "rulebook": "rulebook",
+        "estimate": "estimate",
+        "manual": "by hand"
+      },
+      "ValidateManualText": "The value {tv} is backed neither by a checked reference profile nor by an estimate of the tool. Validate it anyway as set by hand?",
+      "SlSavedValidatedWins": "GM value saved. Note: the value validated on the NPC takes priority; change it with Validate on NPC.",
+      "Validate": "Validate on NPC",
+      "ValidateTip": "Writes the value as the threat level of the NPC. This is the only way to set it; it can not be edited on the sheet.",
+      "Validated": "Threat level {tv} validated on the NPC.",
+      "ValidateFailed": "This entry is not a writable NPC (locked compendium?).",
+      "ThreatValidated": "Validated with the Tactica Imperialis",
+      "ThreatUnvalidated": "Not validated: check the value in the Tactica Imperialis and apply it with Validate on NPC",
+      "ThreatUnvalidatedShort": "not validated",
+      "ThreatNone": "No threat level: calculate and validate it in the Tactica Imperialis",
+      "ThreatManualBlocked": "The threat level can only be set through the Tactica Imperialis.",
+      "EnemyPackLabel": "Enemies",
+      "NoFaction": "(no faction)",
+      "StoreEnemy": "Store in enemy compendium",
+      "StoreEnemyTip": "Puts a copy of this NPC into the compendium Enemies (folder faction / role). The original stays until you let it be moved.",
+      "StoreTitle": "Enemy compendium",
+      "StoreText": "Put {name} into the compendium Enemies? Copy keeps the NPC in the world, Move deletes it there.",
+      "StoreCopy": "Copy",
+      "StoreMove": "Move (delete original)",
+      "Cancel": "Cancel",
+      "Stored": "{name} is in the enemy compendium: {path}.",
+      "ReplaceText": "{name} already exists in {path}. Replace?",
+      "PackLocked": "The compendium Enemies is locked. Unlock it in the compendium directory (lock icon).",
+      "StoreAllDone": "{n} enemies stored, {skipped} skipped (already there).",
       "Title": "Tactica Imperialis",
       "GmOnly": "Tactica Imperialis is for the Game Master only.",
       "GmOnlyBadge": "GM only",
@@ -1673,7 +1704,6 @@
       "PlaceCenter": "Scene centre",
       "HiddenPlacement": "Place hidden",
       "Confirm": "Confirm",
-      "Cancel": "Cancel",
       "AlreadyPrepared": "already prepared",
       "AlreadyRunning": "This wave is being prepared or was already prepared.",
       "NotPrepared": "This wave is not prepared on a scene yet.",
