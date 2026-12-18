@@ -6,6 +6,7 @@ Rules that were **taken over from Imperium Maledictum** are marked with **[IM]**
 
 ## [1.9.0] – Unreleased
 
+- **Tactica Imperialis, points table per role**: a second, explainable estimate in the threat analysis: base value of the role plus points per criterion (damage per round, wounds, armour + Toughness Bonus, traits, psy rating, fear, extra actions + reactions), fitted to the imported reference profiles (at least 10; more of a criterion never lowers the TV). Shows the breakdown, a button takes the value as final TV, the calibration shows its held-out deviation. House rule.
 - **Guide for rating enemies**: `docs/tactica-enemy-guide.md` (role, complete profile, read estimate and range, judge, validate, store), marked as house rule.
 - **Tactica Imperialis: one method**: the goal is always group TT x the percentage of a fixed level (Trivial to Extreme). Removed: the second mode (DH2 table level), the free percentage and the circumstances correction. Older plans are mapped to the nearest fixed level when they are opened or imported. See the section *The method* in `docs/tactica-imperialis.md`.
 - **Tactica Imperialis, estimate for Masters**: with at least five Master references the estimate follows a linear trend over a power score instead of the median of the nearest profiles, so it can leave the range of its neighbours (before: capped near 30 although Master TVs span 17-50). The special-abilities area now weighs 30 (was 15). On 20 reference profiles the mean error of Masters dropped from 9.1 to 6.2 TV; Troops and Elites are unchanged.

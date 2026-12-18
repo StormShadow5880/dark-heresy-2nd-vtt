@@ -17,7 +17,7 @@
    - the estimated TV and the **range** (low to high),
    - the **reference profiles** used (up to five) and the three biggest deviations,
    - the coverage (below 60 % no estimate is given).
-5. **Judge the estimate** with the table below.
+5. **Judge the estimate** with the table below. Look at both values: the comparison estimate and the **points table** (base of the role plus points per criterion, shown with its breakdown). If they are close, the TV is solid; if they differ, check which criterion drives the points and decide.
 6. **Decide and validate**:
    - estimate fits: **Validate on NPC** (origin *estimate*);
    - estimate is off for a stated reason: change the value by hand and confirm the dialog (origin *by hand*); write the reason in the GM note of the NPC;
