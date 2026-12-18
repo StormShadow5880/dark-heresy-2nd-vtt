@@ -2170,6 +2170,11 @@
       "Training": {
         "Known": "Known"
       }
+    },
+    "Item": {
+      "GmNote": "GM Note",
+      "GmNoteHint": "Import and management notes, price hints …",
+      "GmNoteOnlyGm": "Only the GM sees this note."
     }
   }
 }

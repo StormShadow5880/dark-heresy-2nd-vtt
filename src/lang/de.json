@@ -2170,6 +2170,11 @@
       "Training": {
         "Known": "Bekannt"
       }
+    },
+    "Item": {
+      "GmNote": "SL-Notiz",
+      "GmNoteHint": "Import- und Verwaltungshinweise, Preishinweise …",
+      "GmNoteOnlyGm": "Nur die SL sieht diese Notiz."
     }
   }
 }

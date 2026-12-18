@@ -24,6 +24,7 @@ export class DarkHeresyItemSheet extends DHSheetMixin(foundry.applications.sheet
     async _prepareContext(options) {
         const context = await super._prepareContext(options);
         context.item = this.item;
+        context.isGM = game.user.isGM;
         return context;
     }
 
