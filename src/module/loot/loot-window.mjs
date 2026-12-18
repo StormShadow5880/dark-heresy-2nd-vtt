@@ -31,10 +31,9 @@ export class LootWindow extends ApplicationV2 {
     }
 
     /** Foundry data of a character for the people list */
-    static #info(actorId) {
+    static #info(actorId, userId) {
         const a = game.actors.get(actorId);
-        const u = game.users.find((x) => x.character?.id === actorId);
-        return { name: a?.name, img: a?.img, active: u ? u.active : true };
+        return { name: a?.name, img: a?.img, active: userId ? game.users.get(userId)?.active !== false : true };
     }
 
     async _renderHTML() {
@@ -52,8 +51,10 @@ export class LootWindow extends ApplicationV2 {
     }
 
     async _replaceHTML(result, content) {
-        if (!content.querySelector('.lb-main')) { content.innerHTML = H.SHELL; this.#cache = {}; this.#bind(content); }
+        let fresh = false;
+        if (!content.querySelector('.lb-main')) { content.innerHTML = H.SHELL; this.#cache = {}; this.#bind(content); fresh = true; }
         const root = content.querySelector('.lb-main');
+        if (fresh && result.vm) { root.classList.add('opening'); setTimeout(() => root.classList.remove('opening'), 1200); }
         const { regions, diff } = result;
         root.classList.toggle('is-done', result.vm?.phase === 'done');
         if (diff?.opened) { root.classList.add('opening'); setTimeout(() => root.classList.remove('opening'), 1200); }
@@ -222,7 +223,10 @@ export class LootWindow extends ApplicationV2 {
             delete data._id;
             data.ownership = { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER };
             const item = new Item.implementation(data);
-            await item.sheet.render({ force: true, editable: false });
+            // read only for everybody (a GM owns everything): the sheet is told so and cannot save
+            item.sheet.options.editable = false;
+            item.sheet._updateObject = async () => {};
+            await item.sheet.render(true, { editable: false });
         } catch (e) { console.warn('Dark Heresy 2e | loot sheet', e); }
     }
 
@@ -305,9 +309,13 @@ export class LootWindow extends ApplicationV2 {
         for (const h of ['createSetting', 'updateSetting']) this.#hooks.push([h, Hooks.on(h, (s) => s.key === `${SYSTEM_ID}.${LOOT_BOARD}` && again())]);
         this.#hooks.push(['updateActor', Hooks.on('updateActor', (a) => mine(a) && again())]);
         this.#hooks.push(['updateUser', Hooks.on('updateUser', again)]);
+        // connect / disconnect are no document updates: dims the seat of somebody who left
+        this.#hooks.push(['userConnected', Hooks.on('userConnected', again)]);
     }
 
     _onClose() {
+        this.#prev = null;
+        this.#cache = {};
         for (const [h, id] of this.#hooks) Hooks.off(h, id);
         this.#hooks = [];
         clearTimeout(this.#timer);

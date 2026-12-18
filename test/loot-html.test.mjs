@@ -27,7 +27,9 @@ test('player: own mark is teal, dispute is red, buttons by role, no character dr
     B.claimLine(b, id, 'A');
     let r = H.regions(vmOf(b, 'uA'), T);
     assert.match(r.list, /class="lb-row rar-violet mine"/);
-    assert.match(r.list, />Zurücknehmen</);
+    assert.match(r.list, />Zurückziehen</);
+    assert.match(H.regions(vmOf(b, 'uB'), T).list, />Vormerken</);
+    assert.match(r.header, /Verteilung läuft/);
     assert.doesNotMatch(r.list + r.header + r.aside + r.footer, /<select/);
     assert.match(r.aside, /Du<\/small>/);
     B.claimLine(b, id, 'B');

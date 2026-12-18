@@ -185,10 +185,9 @@ export function registerLoot() {
     // the very first save CREATES the setting document (createSetting), later saves update it (updateSetting)
     for (const h of ['createSetting', 'updateSetting']) Hooks.on(h, (s) => { if (s.key === `${SYSTEM_ID}.${LOOT_BOARD}`) ui.controls?.render?.(); });
     // somebody comes online later: the executor adds that seat (existing seats never change)
-    Hooks.on('updateUser', (u, change) => {
-        if (!isExecutor() || !('active' in change || 'character' in change)) return;
-        if (currentBoard()?.status === 'open') lootOp('syncPlayers');
-    });
+    const sync = () => { if (isExecutor() && currentBoard()?.status === 'open') lootOp('syncPlayers'); };
+    Hooks.on('userConnected', (u, connected) => connected && sync());
+    Hooks.on('updateUser', (u, change) => 'character' in change && sync());
     // joining later: a notice instead of forcing the window open
     const b = currentBoard();
     if (b?.status === 'open' && !game.user.isGM) ui.notifications.info(T('OpenNotice'));

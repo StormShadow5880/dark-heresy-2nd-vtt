@@ -57,7 +57,7 @@ $bad: #ff927e;
     .lb-main h2 { font: 23px Georgia, serif; color: #f0d7aa; }
     .bad { color: $bad !important; }
     .ok { color: $t !important; }
-    .live { color: $t; &::before { content: '●'; text-shadow: 0 0 11px #49ffd9; margin-right: 8px; animation: lb-pulse 2s infinite; } }
+    .lb-main small.live, .live { color: $t; &::before { content: '●'; text-shadow: 0 0 11px #49ffd9; margin-right: 8px; animation: lb-pulse 2s infinite; } }
 
     /* header */
     .lb-header {
@@ -159,7 +159,7 @@ $bad: #ff927e;
     .lb-cash { display: flex; gap: 6px; margin: 14px 0 8px; .lb-input { width: 85px; } .lb-btn { flex: 1; } }
     .lb-box { padding: 12px; border: 1px solid #65442e; background: #2c1e19; margin-top: 18px; p { margin-top: 6px; line-height: 1.45; color: #d0bbac; } }
     .lb-wax {
-        width: 124px; height: 124px; margin: 8px auto 0; border-radius: 50%; display: grid; place-items: center; transform: rotate(-8deg);
+        width: 124px; height: 124px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; transform: rotate(-8deg);
         background: radial-gradient(circle at 35% 30%, #c2342a, #7d1612 65%, #4d0c0a); box-shadow: 0 6px 18px #000, inset 0 0 0 5px #8e1d17, inset 0 0 0 7px #5e0f0c; color: #f3d9a4;
         span { font: bold 19px Georgia, serif; letter-spacing: 3px; text-shadow: 0 1px 0 #3a0705; border: 2px double #f3d9a4aa; padding: 8px 10px; border-radius: 4px; }
         &.stamp { animation: lb-stamp 0.55s; }
