@@ -10,6 +10,7 @@ for (const s of ['draft', 'open', 'closed', 'none']) keys.add(`Status.${s}`);
 // keys built from a value: all of them
 for (const k of ['ammo', 'melee', 'thrown', 'ranged', 'ammunition', 'armour', 'armourModification', 'backpack', 'consumable', 'drug', 'forceField', 'gear', 'tool', 'weapon', 'weaponModification']) keys.add(`Cat.${k}`);
 for (const k of ['damage', 'damageType', 'penetration', 'range', 'rof', 'class', 'clip', 'reload', 'apHead', 'apBody', 'apArms', 'apLegs', 'protection', 'weight', 'availability', 'craftsmanship']) keys.add(`Stat.${k}`);
+for (const k of ['Wear.On', 'Wear.OnHint', 'Wear.Hint', 'Wear.ArmourWorn', 'Wear.ArmourShot', 'Wear.WeaponWorn', 'Wear.WeaponShot', 'Wear.Overkill', 'Wear.Level.clean', 'Wear.Level.worn', 'Wear.Level.shot']) keys.add(k);
 for (const k of ['Sounds', 'SoundsHint', 'NoBoardNow']) keys.add(k);
 for (const k of ['MyLoot', 'Protocol', 'Received', 'MarkedCount', 'SolarGiven', 'SolarReserved', 'FooterGm', 'FooterDone', 'FooterPlayer', 'FooterWatcher', 'NotOpenTitle', 'NoBoardTitle']) keys.add(k);
 for (const r of ['closed', 'line', 'amount', 'taken', 'exceeds', 'not-open', 'actor', 'other', 'not-participant', 'gm-only', 'inactive', 'exists', 'no-board', 'unknown-op']) keys.add(`Rejected.${r}`);

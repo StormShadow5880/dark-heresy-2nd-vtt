@@ -10,7 +10,7 @@ import { tr } from '../i18n.mjs';
 import * as B from '../rules/loot/board.mjs';
 import { buildViewModel, diffBoards, tooltipOf } from '../rules/loot/view.mjs';
 import * as H from './loot-html.mjs';
-import { LOOT_BOARD, currentBoard, linesOfTokens, lootOp, rollRandomLoot } from './loot-service.mjs';
+import { LOOT_BOARD, currentBoard, linesOfTokens, lootOp, rollRandomLoot, suggestedWear, wearOn } from './loot-service.mjs';
 
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
 const T = (k, p) => tr(`DH2.Loot.${k}`, p);
@@ -248,7 +248,8 @@ export class LootWindow extends ApplicationV2 {
             else if (ev.target.closest('[data-split]')) {
                 const n = Number(root.querySelector('[name="qty"]')?.value);
                 if (Number.isInteger(n) && n >= 1 && n < line.qty) { lootOp('split', { lineId: line.id, qty: n }); dlg.close(); }
-            } else if (ev.target.closest('[data-remove]')) { lootOp('remove', { lineId: line.id }); dlg.close(); }
+            } else if (ev.target.closest('[data-unwear]')) { lootOp('unwear', { lineId: line.id }); dlg.close(); }
+            else if (ev.target.closest('[data-remove]')) { lootOp('remove', { lineId: line.id }); dlg.close(); }
         });
     }
 
@@ -272,10 +273,20 @@ export class LootWindow extends ApplicationV2 {
         await DialogV2.prompt({ window: { title: board.status === 'closed' ? T('Protocol') : `${me?.name ?? ''} · ${vm.money.mine} Solar`, icon: 'fa-solid fa-scroll' }, classes: ['dh-ui', 'dh-dialog', 'dh-loot-dialog'], content: H.summaryHtml(board, vm, T), ok: { label: T('Close') }, rejectClose: false, modal: false }).catch(() => null);
     }
 
+    /** House rule: the GM picks the wear per enemy (suggestion by the wounds at death). null = cancelled */
+    async #askWear(tokens) {
+        if (!wearOn()) return {};
+        const rows = tokens.filter((t) => t.actor && t.actor.type !== 'acolyte').map((t) => `<label class="lb-wearrow"><span>${foundry.utils.escapeHTML(t.name)}</span><select name="${t.id}">${['clean', 'worn', 'shot'].map((l) => `<option value="${l}" ${suggestedWear(t) === l ? 'selected' : ''}>${foundry.utils.escapeHTML(T(`Wear.Level.${l}`))}</option>`).join('')}</select></label>`).join('');
+        if (!rows) return {};
+        return DialogV2.prompt({ window: { title: T('Wear.Title'), icon: 'fa-solid fa-shield-halved' }, classes: ['dh-ui', 'dh-dialog', 'dh-loot-dialog'], content: `<div class="lb-dialog"><p>${foundry.utils.escapeHTML(T('Wear.Text'))}</p>${rows}</div>`, ok: { label: T('Wear.Ok'), callback: (e, b) => Object.fromEntries([...new FormData(b.form)].map(([k, v]) => [k, String(v)])) }, rejectClose: false, modal: false }).catch(() => null);
+    }
+
     async #addRandom() {
         const tokens = canvas?.tokens?.controlled ?? [];
         if (!tokens.length) return ui.notifications.warn(T('NoTokens'));
-        const r = await rollRandomLoot(tokens);
+        const levels = await this.#askWear(tokens);
+        if (!levels) return;
+        const r = await rollRandomLoot(tokens, levels);
         if (!r) return;
         if (!r.lines.length && !r.money) return ui.notifications.info(T('RandomNothing'));
         if (r.lines.length) lootOp('addLines', { lines: r.lines });
@@ -291,7 +302,9 @@ export class LootWindow extends ApplicationV2 {
             const ok = await DialogV2.confirm({ window: { title: T('AddFromTokens') }, classes: ['dh-ui', 'dh-dialog', 'dh-loot-dialog'], content: `<p>${foundry.utils.escapeHTML(T('AlreadyLooted', { names: looted.map((t) => t.name).join(', ') }))}</p>`, rejectClose: false, modal: false }).catch(() => false);
             if (!ok) return;
         }
-        const { lines, skipped } = linesOfTokens(tokens);
+        const levels = await this.#askWear(tokens);
+        if (!levels) return;
+        const { lines, skipped } = linesOfTokens(tokens, levels);
         if (!lines.length) return ui.notifications.info(T('NothingToLoot'));
         lootOp('addLines', { lines });
         const id = currentBoard()?.id;

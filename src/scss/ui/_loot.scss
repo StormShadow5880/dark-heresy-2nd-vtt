@@ -55,6 +55,7 @@ $bad: #ff927e;
     .lb-main small, .lb-grouphead { font: bold 11px 'Segoe UI', sans-serif; letter-spacing: 1.55px; text-transform: uppercase; color: $g; }
     .lb-main p { color: $m; font-size: 13px; }
     .lb-main h2 { font: 23px Georgia, serif; color: #f0d7aa; }
+    .lb-wear { color: #e0a85a; font-size: 11px; white-space: nowrap; }
     .bad { color: $bad !important; }
     .ok { color: $t !important; }
     .lb-main small.live, .live { color: $t; &::before { content: '●'; text-shadow: 0 0 11px #49ffd9; margin-right: 8px; animation: lb-pulse 2s infinite; } }
@@ -189,6 +190,7 @@ $bad: #ff927e;
     .lb-picks { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
     .lb-pick { display: flex; align-items: center; gap: 12px; background: #211e1a; border: 1px solid #705638; color: #ede3d0; padding: 6px 10px; cursor: pointer; text-align: left; height: auto; width: 100%; line-height: 1.2;
         &:hover, &.on { border-color: $g; background: #46341d; } em { margin-left: auto; font-style: normal; color: $t; font-size: 12px; } }
+    .lb-wearrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0; select { background: #211e1a; color: #ede3d0; border: 1px solid #705638; height: auto; padding: 6px 8px; } }
     .lb-review { display: flex; gap: 12px; align-items: center; margin: 10px 0; p { margin: 2px 0 0; } }
     .lb-cash { display: flex; gap: 6px; .lb-input { width: 85px; } }
     .lb-seal { width: 34px; height: 34px; display: inline-grid; place-items: center; overflow: hidden; border: 1px solid var(--ink); border-radius: 50%; color: var(--ink); background: #161515; font: bold 14px Georgia, serif; flex: none; img { width: 100%; height: 100%; object-fit: cover; border: 0; } }

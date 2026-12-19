@@ -2396,7 +2396,28 @@
       "AddMoneyText": "Amount for the shared funds",
       "Sounds": "Treasure board: sounds",
       "SoundsHint": "Plays quiet sounds for marks, new loot and the closing.",
-      "NoBoardNow": "There is no treasure board right now."
+      "NoBoardNow": "There is no treasure board right now.",
+      "Wear": {
+        "Level": {
+          "clean": "Clean",
+          "worn": "Worn",
+          "shot": "Shot to pieces"
+        },
+        "On": "Treasure board: wear of loot (house rule)",
+        "OnHint": "When an enemy is added the GM picks Clean, Worn or Shot to pieces. Armour and weapons may then lose one craftsmanship step (never below Poor).",
+        "Hint": "1d10 roll: at this value or lower the quality drops one step (10 = always, 0 = never).",
+        "ArmourWorn": "Wear: armour, worn",
+        "ArmourShot": "Wear: armour, shot to pieces",
+        "WeaponWorn": "Wear: weapons, worn",
+        "WeaponShot": "Wear: weapons, shot to pieces",
+        "Overkill": "Wear: suggest \"shot to pieces\" from wounds of",
+        "Title": "Condition of the loot",
+        "Text": "How battered is the gear of these enemies? The suggestion comes from the wounds at death. House rule.",
+        "Ok": "Apply",
+        "Mark": "worn: {from} → {to}",
+        "Tip": "Battle damage (house rule): the quality dropped.",
+        "Undo": "Reset condition ({from})"
+      }
     }
   }
 }
