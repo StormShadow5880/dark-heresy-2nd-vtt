@@ -32,3 +32,12 @@ Shared loot of a scene: all players and the GM see ONE board live; players only 
 ## Not yet (planned)
 
 Room loot per scene (one table per scene), damaged loot (markers; still to be decided).
+
+## Window (redesign)
+
+- One window for GM and players; the view comes from Foundry (GM / player with a fixed character / watcher). No demo switch.
+- **Fixed character**: a player acts only as `game.user.character` at the moment the board is opened (frozen in `board.players`). Late joiners are added by the executor; existing seats never change.
+- All changes go through `applyOp` (`rules/loot/board.mjs`, pure, tested): players may only `claim`, `unclaim`, `money` (for their own seat); everything else is GM-only; the executor GM writes.
+- The window is built once from five regions (`loot-html.mjs`, pure, tested); only changed groups / rows are replaced, so scroll, focus, folded groups and typed input stay. Animations come from `diffBoards` (never from a repaint) and are off with Reduced Motion.
+- A closed board keeps its lines (without the item data) and shows the seal *VERTEILT* until the GM starts a new board.
+- Not verified without Foundry: multi-client live play, GM handover, read-only item sheet for players, tooltip look. Fixture screenshots (rendered from the real HTML builder and CSS, not from Foundry) were compared with the supplied design.

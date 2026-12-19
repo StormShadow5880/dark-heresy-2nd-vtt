@@ -1,6 +1,6 @@
 /**
  * Treasure board: storage and the executor side (Foundry glue; the rules are in rules/loot/board.mjs).
- * The OPEN board is one world setting (only a GM writes it, every client reads it and repaints on `updateSetting`).
+ * The OPEN board is one world setting (only a GM writes it, every client reads it and repaints on `createSetting` / `updateSetting`).
  * Players and a second GM window send their wishes to the executor GM (actions/gm-executor.mjs), which checks WHO may do WHAT and writes.
  * A closed board goes to the GM-only journal "Dark Heresy: loot log (GM only)" and a summary card to the chat.
  */
@@ -16,74 +16,58 @@ import { rollLoot, typesOf } from '../rules/loot/tables.mjs';
 
 export const LOOT_BOARD = 'lootBoard';
 const SOCKET = `system.${SYSTEM_ID}`;
-const T = (k, d) => tr(`DH2.Loot.${k}`, d);
+const T = (k, p) => tr(`DH2.Loot.${k}`, p);
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
 
 export function registerLootSettings() {
     game.settings.register(SYSTEM_ID, LOOT_BOARD, { scope: 'world', config: false, type: Object, default: {} });
+    game.settings.register(SYSTEM_ID, 'lootSounds', { name: 'DH2.Loot.Sounds', hint: 'DH2.Loot.SoundsHint', scope: 'client', config: true, type: Boolean, default: true });
 }
 
 /** The current board (open or draft), or null */
 export const currentBoard = () => B.normalizeBoard(game.settings.get(SYSTEM_ID, LOOT_BOARD));
 const save = (board) => game.settings.set(SYSTEM_ID, LOOT_BOARD, board ?? {});
 
-/** The characters of ACTIVE players (not GMs): who can take part. For a player only the own ones. */
-export function claimants(user = game.user) {
-    return game.actors.filter((a) => {
-        if (a.type !== 'acolyte') return false;
-        if (user.isGM) return game.users.some((u) => u.active && !u.isGM && a.testUserPermission(u, 'OWNER'));
-        return a.testUserPermission(user, 'OWNER');
-    });
+/** The seats of the board: active users (not GMs) whose current character is an acolyte they own. Frozen when the board is opened. */
+export function seatsNow() {
+    const out = [];
+    for (const u of game.users) {
+        if (!u.active || u.isGM) continue;
+        const actor = u.character;
+        if (!actor || actor.type !== 'acolyte' || !actor.testUserPermission(u, 'OWNER')) continue;
+        out.push({ userId: u.id, actorId: actor.id, name: actor.name, img: actor.img, color: u.color?.css ?? String(u.color ?? '') });
+    }
+    return out;
 }
 
 /* --------------------------------- executor --------------------------------- */
 
-const PLAYER_OPS = new Set(['claim', 'unclaim', 'money']);
 let queue = Promise.resolve();
 const enqueue = (fn) => (queue = queue.then(fn).catch((e) => console.error('Dark Heresy 2e | loot', e)));
-const tell = (userId, text) => ChatMessage.create({ content: `<div class="dh-ui dh-card"><p class="dh-note">${esc(text)}</p></div>`, whisper: [userId] });
 
-/** May this user mark for this character? */
-function mayMark(user, actor) {
-    if (!user || actor?.type !== 'acolyte') return false;
-    if (user.isGM) return true;
-    return user.active && actor.testUserPermission(user, 'OWNER');
+/** Tells a user why something was refused (a notice on THAT client, in its language) */
+function notice(userId, key, params = {}) {
+    if (userId === game.user.id) return ui.notifications.warn(T(key, params));
+    game.socket.emit(SOCKET, { type: 'loot-notice', userId, key, params });
 }
+
+const REASONS = { 'gm-only': 'GmOnly', exists: 'BoardExists', 'no-board': 'NoBoardNow' };
 
 async function run(d) {
     const user = game.users.get(d.userId);
     if (!user) return;
-    const a = d.args ?? {};
-    if (!PLAYER_OPS.has(d.op) && !user.isGM) return tell(d.userId, T('GmOnly'));
-    let board = currentBoard();
-    if (d.op === 'new') {
-        if (board) return tell(d.userId, T('BoardExists'));
-        board = B.emptyBoard({ name: String(a.name ?? ''), now: game.time.worldTime });
-        return save(board);
+    if (d.op === 'discard') return user.isGM ? save(null) : notice(d.userId, 'GmOnly');
+    const board = currentBoard();
+    if (d.op === 'close') {
+        if (!user.isGM) return notice(d.userId, 'GmOnly');
+        if (!board || board.status === 'closed') return;
+        return closeBoard(board, d.userId);
     }
-    if (!board) return;
-    let r = { ok: true };
-    if (d.op === 'claim' || d.op === 'unclaim' || d.op === 'money') {
-        const actor = game.actors.get(a.actorId);
-        if (!mayMark(user, actor)) return tell(d.userId, T('NotYours'));
-        if (d.op === 'claim') r = B.claimLine(board, a.lineId, actor.id);
-        else if (d.op === 'unclaim') r = B.unclaimLine(board, a.lineId, actor.id);
-        else r = B.setMoneyClaim(board, actor.id, a.amount);
-    } else if (d.op === 'addLines') r = B.addLines(board, Array.isArray(a.lines) ? a.lines : []);
-    else if (d.op === 'addMoney') r = B.addMoney(board, a.amount);
-    else if (d.op === 'setMoneyTotal') r = B.setMoneyTotal(board, a.amount);
-    else if (d.op === 'remove') r = B.removeLine(board, a.lineId);
-    else if (d.op === 'split') r = B.splitLine(board, a.lineId, a.qty);
-    else if (d.op === 'assign') r = B.assignLine(board, a.lineId, a.actorId || null);
-    else if (d.op === 'rename') board.name = String(a.name ?? '');
-    else if (d.op === 'open') {
-        r = B.openBoard(board, game.time.worldTime);
-        if (r.ok) game.socket.emit(SOCKET, { type: 'loot-opened', boardId: board.id });
-    } else if (d.op === 'discard') return save(null);
-    else if (d.op === 'close') return closeBoard(board, d.userId);
-    else return;
-    if (!r.ok) return tell(d.userId, T(`Rejected.${r.reason}`, T('Rejected.other')));
-    return save(board);
+    const seats = d.op === 'open' || d.op === 'syncPlayers' ? seatsNow() : [];
+    const r = B.applyOp(board, { op: d.op, args: d.args ?? {} }, { userId: d.userId, isGM: user.isGM, active: user.active, players: seats, now: game.time.worldTime });
+    if (!r.ok) return notice(d.userId, REASONS[r.reason] ?? `Rejected.${r.reason}`, { available: r.available ?? '' });
+    await save(r.board);
+    if (r.opened) game.socket.emit(SOCKET, { type: 'loot-opened', boardId: r.board.id });
 }
 
 const shared = (d) => enqueue(() => runOnce({ id: d.opId, kind: 'loot', label: d.op }, () => run(d)));
@@ -106,7 +90,7 @@ async function deliverLine(board, line, actor) {
 /** Executor: delivers everything the plan says; every delivered part is saved at once, so a repeated close never gives twice */
 async function closeBoard(board, userId) {
     const check = B.canClose(board);
-    if (!check.ok) return tell(userId, T(check.reason === 'disputed' ? 'CloseDisputed' : 'Rejected.not-open'));
+    if (!check.ok) return notice(userId, check.reason === 'disputed' ? 'CloseDisputed' : 'Rejected.not-open');
     const plan = B.closePlan(board);
     const problems = [];
     for (const [actorId, part] of Object.entries(plan.perActor)) {
@@ -130,7 +114,8 @@ async function closeBoard(board, userId) {
     B.closeBoard(board, game.time.worldTime);
     await writeLog(board);
     await chatSummary(board);
-    await save(null);
+    // the closed board STAYS (seal, protocol for everybody) until the GM starts a new one
+    await save(board);
 }
 
 /* ----------------------------------- log ------------------------------------ */
@@ -195,8 +180,14 @@ export function registerLoot() {
     game.socket.on(SOCKET, (data) => {
         if (data?.type === 'loot-op' && isExecutor()) shared(data);
         if (data?.type === 'loot-opened' && !game.user.isGM) openForPlayer();
+        if (data?.type === 'loot-notice' && data.userId === game.user.id) ui.notifications.warn(T(data.key, data.params));
     });
-    Hooks.on('updateSetting', (s) => { if (s.key === `${SYSTEM_ID}.${LOOT_BOARD}`) ui.controls?.render?.(); });
+    // the very first save CREATES the setting document (createSetting), later saves update it (updateSetting)
+    for (const h of ['createSetting', 'updateSetting']) Hooks.on(h, (s) => { if (s.key === `${SYSTEM_ID}.${LOOT_BOARD}`) ui.controls?.render?.(); });
+    // somebody comes online later: the executor adds that seat (existing seats never change)
+    const sync = () => { if (isExecutor() && currentBoard()?.status === 'open') lootOp('syncPlayers'); };
+    Hooks.on('userConnected', (u, connected) => connected && sync());
+    Hooks.on('updateUser', (u, change) => 'character' in change && sync());
     // joining later: a notice instead of forcing the window open
     const b = currentBoard();
     if (b?.status === 'open' && !game.user.isGM) ui.notifications.info(T('OpenNotice'));
@@ -246,6 +237,7 @@ export async function rollRandomLoot(tokens) {
             if (!doc) continue;
             const data = doc.toObject();
             data.system = { ...data.system, quantity: it.qty };
+            data._stats = { ...(data._stats ?? {}), compendiumSource: doc.uuid };
             datas.push(data);
         }
         lines.push(...B.linesFromItems(T('RandomSource', { name: t.name || actor.name }), datas).lines);

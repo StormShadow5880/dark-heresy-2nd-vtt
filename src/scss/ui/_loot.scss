@@ -1,0 +1,202 @@
+// Treasure board (Schatztafel): window of the treasure board, its tooltip and its dialogs.
+// Every rule starts with .dh-loot-window / .dh-loot-dialog / #tooltip.lb-tooltip, so Foundry buttons and inputs cannot bleed in.
+$g: #d9b677;
+$m: #ada596;
+$t: #79cfb4;
+$bad: #ff927e;
+
+@keyframes lb-stamp { from { transform: scale(1.75); opacity: 0; } 70% { transform: scale(0.92); } }
+@keyframes lb-appear { from { opacity: 0; transform: translateY(10px); } }
+@keyframes lb-pulse { 50% { opacity: 0.5; } }
+@keyframes lb-sweep { 40%, 100% { transform: translateX(110%); } }
+@keyframes lb-alarm { 50% { box-shadow: 0 0 0 1px #ee7359, 0 0 14px #ee735966; } }
+@keyframes lb-shimmer { 0% { background-position: -120% 0; } 100% { background-position: 220% 0; } }
+@keyframes lb-opening { from { opacity: 0; transform: scale(0.985); } }
+
+.application.dh-loot-window {
+    background: #101113;
+    border: 1px solid #bc9456;
+    box-shadow: 0 25px 100px #000;
+    min-width: 640px;
+
+    > .window-header {
+        background: linear-gradient(90deg, #3a1316, #2a0e11);
+        border-bottom: 1px solid #95733f;
+        color: #ffe8b9;
+    }
+    .window-content.dh-loot-content { padding: 0; overflow: hidden; background: #101113; }
+
+    .lb-main {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        color: #ede3d0;
+        font: 15px 'Segoe UI', var(--ds-font, sans-serif);
+        background: linear-gradient(100deg, #191a1c, #101113 60%);
+        box-shadow: inset 0 0 0 4px #131110, inset 0 0 0 5px #64472b;
+        padding: 6px;
+        isolation: isolate;
+        text-align: left;
+        &.opening { animation: lb-opening 0.6s; }
+        &::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h200v200H0z'/%3E%3C/svg%3E") repeat;
+            background-size: 165px;
+            opacity: 0.055;
+        }
+    }
+    .lb-main h1, .lb-main h2, .lb-main h4, .lb-main p { margin: 0; padding: 0; border: 0; }
+    .lb-main small, .lb-grouphead { font: bold 11px 'Segoe UI', sans-serif; letter-spacing: 1.55px; text-transform: uppercase; color: $g; }
+    .lb-main p { color: $m; font-size: 13px; }
+    .lb-main h2 { font: 23px Georgia, serif; color: #f0d7aa; }
+    .bad { color: $bad !important; }
+    .ok { color: $t !important; }
+    .lb-main small.live, .live { color: $t; &::before { content: '●'; text-shadow: 0 0 11px #49ffd9; margin-right: 8px; animation: lb-pulse 2s infinite; } }
+
+    /* header */
+    .lb-header {
+        flex: none; display: flex; align-items: center; gap: 12px; height: 115px; padding: 0 28px; position: relative; overflow: hidden;
+        background: linear-gradient(90deg, #160f10b8, #3512167a, #130e0fed), url('../images/loot/header.webp') center/cover;
+        border-bottom: 1px solid #95733f;
+        &::after { content: ''; position: absolute; inset: 0; background: linear-gradient(112deg, transparent 35%, #ffda8622, transparent 60%); transform: translateX(-100%); animation: lb-sweep 6s infinite; pointer-events: none; }
+        .lb-eagle { width: 161px; max-height: 105px; object-fit: contain; filter: brightness(1.35) drop-shadow(0 3px 4px black); margin-right: 12px; border: 0; }
+        h1 { font: 36px Georgia, serif; letter-spacing: 4px; text-transform: uppercase; text-shadow: 0 3px 5px #000; color: #ffe8b9; margin: 4px 0; line-height: 1.15; }
+        .lb-right { margin-left: auto; text-align: right; position: relative; p { margin-top: 7px; } }
+        .lb-title { position: relative; p { margin-top: 2px; } }
+    }
+
+    /* buttons and fields (own look, not the grey Foundry controls) */
+    .lb-main .lb-btn, .lb-main .lb-input {
+        font: 600 13px 'Segoe UI', sans-serif; color: #ede3d0; background: #211e1a; border: 1px solid #705638; border-radius: 3px;
+        padding: 8px 13px; height: auto; width: auto; line-height: 1.2; margin: 0; box-shadow: none; flex: none;
+    }
+    .lb-main .lb-btn { cursor: pointer; transition: 0.18s; }
+    .lb-main .lb-btn:hover:not(:disabled), .lb-main .lb-btn.on { color: #ffdfa0; border-color: $g; background: #46341d; box-shadow: 0 0 14px #c4872820; }
+    .lb-main .lb-btn:active { transform: translateY(1px); }
+    .lb-main .lb-btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .lb-main .lb-btn.gold { color: #22170d; background: linear-gradient(#e9c990, #b38a4c); border-color: #f5d399; text-shadow: none; }
+    .lb-main .lb-btn:focus-visible, .lb-main .lb-input:focus, .lb-main .lb-art:focus-visible, .lb-grouphead:focus-visible { outline: 2px solid $g; outline-offset: 1px; }
+    .lb-main .lb-input { background: #101012; width: 100%; }
+
+    /* panels */
+    .lb-panel { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 325px; position: relative; z-index: 0; }
+    .lb-left { padding: 21px 23px; min-height: 0; display: flex; flex-direction: column; }
+    .lb-flex { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: none; }
+    .lb-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .lb-list { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding-right: 6px; scrollbar-width: thin; scrollbar-color: #775634 #0b0b0c; }
+    .lb-aside { border-left: 1px solid #58432d; background: linear-gradient(#211e1c, #111213); padding: 21px; overflow-y: auto; min-height: 0; scrollbar-width: thin; }
+
+    /* groups */
+    .lb-grouphead { display: flex; align-items: center; gap: 12px; width: 100%; margin: 17px 0 7px; padding: 0; background: none; border: 0; cursor: pointer; text-align: left; box-shadow: none; height: auto; line-height: 1.4;
+        &::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, #775634, transparent); order: 1; }
+        span { order: 0; }
+        em { order: 2; font-style: normal; color: $m; }
+        &::before { content: '▾'; margin-right: -4px; transition: transform 0.2s; }
+    }
+    .lb-group.is-shut > .lb-grouphead::before { transform: rotate(-90deg); }
+    .lb-group.is-shut > .lb-rows { display: none; }
+
+    /* rows */
+    .lb-row {
+        position: relative; display: flex; align-items: center; gap: 12px; min-height: 72px; margin: 6px 0; padding: 7px 12px 7px 7px;
+        background: linear-gradient(90deg, #272729, #1c1d20); border: 1px solid #3c3934; border-left: 3px solid #756450; transition: 0.2s;
+        &:hover { background: #302d28; border-color: #967951; }
+        &.enter { animation: lb-appear 0.38s backwards; }
+        &.is-ammo { margin-left: 26px; min-height: 60px; }
+        &.conflict { background: linear-gradient(90deg, #411e1c, #291a1b); border: 1px solid #904134; border-left: 3px solid #ee7359; animation: lb-alarm 2.2s infinite; }
+        &.mine { border-left-color: $t; background: linear-gradient(90deg, #19312f, #192020); }
+        &.assigned { border-left-color: $g; box-shadow: inset 0 0 0 1px #d9b67744; }
+    }
+    .lb-art {
+        width: 80px; height: 55px; display: grid; place-items: center; flex: none; padding: 0; margin: 0; cursor: pointer; overflow: hidden;
+        border: 1px solid #796044; background: radial-gradient(#53412c, #151516 80%); box-shadow: inset 0 0 12px #0006; border-radius: 0;
+        img { width: 100%; height: 100%; object-fit: contain; border: 0; filter: drop-shadow(1px 3px 2px #000); transition: 0.25s; }
+        i { color: #796044; font-size: 22px; }
+    }
+    span.lb-art { cursor: default; }
+    .lb-row:hover .lb-art img { transform: scale(1.09); }
+    .lb-name { font: 18px Georgia, serif; flex: 1; min-width: 0; cursor: help; small { font-size: 12px; } p { font: 12px 'Segoe UI', sans-serif; margin-top: 5px; } }
+    .lb-faces { display: flex; padding-right: 6px; }
+    .lb-faces .lb-seal { margin-right: -6px; }
+    .lb-row .lb-btn { min-width: 100px; }
+
+    /* rarity: neutral metal frame by default */
+    .lb-row.rar-neutral .lb-art { border-color: #796044; }
+    .lb-row.rar-scarce .lb-art { border-color: #5f8fcf; box-shadow: inset 0 0 12px #0006, 0 0 6px #4b78b866; }
+    .lb-row.rar-violet .lb-art { border-color: #9a7bd0; box-shadow: inset 0 0 12px #0006, 0 0 8px #8a62cf66; position: relative;
+        &::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 40%, #c9a8ff33 50%, transparent 60%) no-repeat; background-size: 220% 100%; animation: lb-shimmer 5s infinite linear; }
+    }
+    .lb-row.rar-gold .lb-art { border-color: $g; box-shadow: inset 0 0 12px #0006, 0 0 10px #d9b67788; position: relative;
+        &::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 40%, #ffe6a644 50%, transparent 60%) no-repeat; background-size: 220% 100%; animation: lb-shimmer 4s infinite linear; }
+    }
+    .lb-row.rar-imperial .lb-art { border: 2px double #f0cf85; box-shadow: inset 0 0 12px #0006, 0 0 0 1px #64472b, 0 0 14px #e6b85a99; position: relative;
+        &::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, #fff0c866 50%, transparent 62%) no-repeat; background-size: 220% 100%; animation: lb-shimmer 3.4s infinite linear; }
+    }
+    .lb-row.rar-imperial { border-color: #8a6c3c; }
+
+    /* portrait tokens */
+    .lb-seal {
+        width: 34px; height: 34px; display: inline-grid; place-items: center; overflow: hidden; border: 1px solid var(--ink); color: var(--ink);
+        background: radial-gradient(color-mix(in srgb, var(--ink) 23%, #131416), #161515); border-radius: 50%; font: bold 14px Georgia, serif;
+        box-shadow: 0 0 0 2px #151416, inset 0 0 0 3px #181613; flex: none;
+        img { width: 100%; height: 100%; object-fit: cover; border: 0; }
+        &.is-you { box-shadow: 0 0 0 2px #151416, 0 0 0 3px var(--ink), 0 0 8px var(--ink); }
+        &.is-assigned { box-shadow: 0 0 0 2px #151416, 0 0 0 3px $g; }
+        &.stamp { animation: lb-stamp 0.35s; }
+    }
+
+    /* aside */
+    .lb-person { display: flex; align-items: center; gap: 12px; margin: 12px 0; &.away { opacity: 0.55; } b { font-size: 14px; } p { font-size: 12px; } strong { margin-left: auto; font: 16px Georgia, serif; color: #dbc294; } }
+    .lb-line { height: 1px; background: linear-gradient(90deg, transparent, #856331, transparent); margin: 18px 0; }
+    .lb-money { font: 31px Georgia, serif; color: #efd093; margin: 12px 0 4px; span { font-size: 17px; } }
+    .lb-bar { height: 6px; background: #070809; display: flex; margin: 12px 0 8px; overflow: hidden; i { display: block; height: 100%; transition: width 0.5s; box-shadow: 0 0 8px currentColor; } }
+    .lb-cash { display: flex; gap: 6px; margin: 14px 0 8px; .lb-input { width: 85px; } .lb-btn { flex: 1; } }
+    .lb-box { padding: 12px; border: 1px solid #65442e; background: #2c1e19; margin-top: 18px; p { margin-top: 6px; line-height: 1.45; color: #d0bbac; } }
+    .lb-wax {
+        width: 124px; height: 124px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; transform: rotate(-8deg);
+        background: radial-gradient(circle at 35% 30%, #c2342a, #7d1612 65%, #4d0c0a); box-shadow: 0 6px 18px #000, inset 0 0 0 5px #8e1d17, inset 0 0 0 7px #5e0f0c; color: #f3d9a4;
+        span { font: bold 19px Georgia, serif; letter-spacing: 3px; text-shadow: 0 1px 0 #3a0705; border: 2px double #f3d9a4aa; padding: 8px 10px; border-radius: 4px; }
+        &.stamp { animation: lb-stamp 0.55s; }
+    }
+
+    .lb-empty { padding: 60px 10px; text-align: center; p { margin: 15px; } }
+
+    /* footer */
+    .lb-footer { flex: none; min-height: 65px; padding: 12px 22px; background: #100f10; border-top: 1px solid #73532d; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: relative; z-index: 0; .lb-btn { padding: 11px 20px; } }
+
+    @media (max-width: 900px) { .lb-panel { grid-template-columns: 1fr; overflow-y: auto; } .lb-aside { border-left: 0; border-top: 1px solid #73532d; } .lb-eagle { width: 100px; } .lb-header h1 { font-size: 25px; } }
+}
+
+// tooltip of an item
+#tooltip.lb-tooltip {
+    max-width: 340px; background: #12100d; border: 1px solid #d9b677; box-shadow: 0 4px 14px #000c; color: #ede3d0; padding: 8px 12px;
+    .lb-tip { h4 { font: 16px Georgia, serif; color: #ffe8b9; margin: 0; border: 0; } small { color: #d9b677; letter-spacing: 1.3px; text-transform: uppercase; font-size: 10px; }
+        table { width: 100%; margin: 6px 0; border-collapse: collapse; th { text-align: left; color: #ada596; font-weight: normal; padding: 1px 12px 1px 0; } td { text-align: right; } }
+        p { margin: 6px 0 0; color: #cfc6b4; font-size: 12px; line-height: 1.4; } .tags span { display: inline-block; border: 1px solid #705638; padding: 0 6px; margin: 0 4px 4px 0; font-size: 11px; color: #d9b677; }
+    }
+}
+
+// dialogs of the treasure board (decide, review, split, Solar)
+.application.dh-loot-dialog {
+    background: #19191b; border: 1px solid #b8945e; color: #f0ddbe;
+    .lb-dialog { padding: 4px 0; p { margin: 10px 0; line-height: 1.5; color: #cabda7; } small { color: $g; letter-spacing: 1.4px; text-transform: uppercase; font: bold 11px 'Segoe UI', sans-serif; } .bad { color: $bad; } }
+    .lb-picks { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+    .lb-pick { display: flex; align-items: center; gap: 12px; background: #211e1a; border: 1px solid #705638; color: #ede3d0; padding: 6px 10px; cursor: pointer; text-align: left; height: auto; width: 100%; line-height: 1.2;
+        &:hover, &.on { border-color: $g; background: #46341d; } em { margin-left: auto; font-style: normal; color: $t; font-size: 12px; } }
+    .lb-review { display: flex; gap: 12px; align-items: center; margin: 10px 0; p { margin: 2px 0 0; } }
+    .lb-cash { display: flex; gap: 6px; .lb-input { width: 85px; } }
+    .lb-seal { width: 34px; height: 34px; display: inline-grid; place-items: center; overflow: hidden; border: 1px solid var(--ink); border-radius: 50%; color: var(--ink); background: #161515; font: bold 14px Georgia, serif; flex: none; img { width: 100%; height: 100%; object-fit: cover; border: 0; } }
+    .lb-btn, .lb-input { font: 600 13px 'Segoe UI', sans-serif; color: #ede3d0; background: #211e1a; border: 1px solid #705638; border-radius: 3px; padding: 8px 13px; height: auto; width: auto; line-height: 1.2; margin: 0; box-shadow: none; }
+    .lb-btn { cursor: pointer; transition: 0.18s; &:hover:not(:disabled) { color: #ffdfa0; border-color: $g; background: #46341d; } &.gold { color: #22170d; background: linear-gradient(#e9c990, #b38a4c); border-color: #f5d399; } }
+    .lb-input { background: #101012; width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .application.dh-loot-window *, .application.dh-loot-window *::before, .application.dh-loot-window *::after { animation: none !important; transition: none !important; }
+}

@@ -316,7 +316,7 @@ Enable Debug with: game.dh.debug = true
         const tools = controls.tokens?.tools;
         if (!tools || !moduleOn('loot')) return;
         const board = currentLootBoard();
-        if (!game.user.isGM && board?.status !== 'open') return;
+        if (!game.user.isGM && board?.status !== 'open' && board?.status !== 'closed') return;
         tools.dhLoot = { name: 'dhLoot', title: 'Treasure board', icon: 'fa-solid fa-sack-dollar', order: Object.keys(tools).length, visible: true, button: true, onChange: async () => (await import('./loot/loot-window.mjs')).LootWindow.open() };
     }
 

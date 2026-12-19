@@ -1,153 +1,275 @@
 /**
- * Treasure board window: the same board for the GM and all players, live. Players mark (claim) what they want; the GM decides
- * disputes and closes the board, only then items and Solar are delivered (loot-service.mjs).
+ * Treasure board window (the design of the "Schatztafel"): the same board for the GM and all players, live.
+ * The window is built ONCE (shell with five regions); a change only repaints the region / group whose HTML changed, so scroll position,
+ * the focused input and collapsed groups survive. Animations come from the DIFF of two board states, never from a repaint.
+ * The character of a player is fixed (game.user.character, frozen when the board opens): there is no choice in the window.
+ * The HTML itself: loot-html.mjs (pure, tested); the rules: rules/loot/board.mjs + view.mjs.
  */
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import * as B from '../rules/loot/board.mjs';
-import { LOOT_BOARD, claimants, currentBoard, linesOfTokens, lootOp, readLog, rollRandomLoot } from './loot-service.mjs';
+import { buildViewModel, diffBoards, tooltipOf } from '../rules/loot/view.mjs';
+import * as H from './loot-html.mjs';
+import { LOOT_BOARD, currentBoard, linesOfTokens, lootOp, rollRandomLoot } from './loot-service.mjs';
 
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
-const T = (k, d) => tr(`DH2.Loot.${k}`, d);
-const esc = (s) => foundry.utils.escapeHTML(String(s ?? ''));
-
-const CSS = `<style>
-.dh-loot{display:grid;grid-template-rows:auto 1fr auto;height:100%;min-width:760px;min-height:480px;background:#1B1B1B;color:#E5E1D8;font-size:13px}
-.dh-loot header,.dh-loot footer{background:#242424;border:1px solid #625F59;padding:4px 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.dh-loot header b{color:#C4A962}.dh-loot small,.dh-loot .dim{color:#AAA69E}
-.dh-loot .body{display:grid;grid-template-columns:1fr 280px;min-height:0}
-.dh-loot .body>*{border:1px solid #625F59;background:#242424;margin:4px;padding:8px;overflow:auto;min-height:0}
-.dh-loot h4{color:#C4A962;margin:8px 0 4px;border:0;font-size:1em}.dh-loot h4:first-child{margin-top:0}
-.dh-loot .line{display:grid;grid-template-columns:34px 1fr auto;gap:2px 8px;align-items:center;padding:4px 0;border-bottom:1px solid #625F59}
-.dh-loot .line.ammo{margin-left:22px}
-.dh-loot img.thumb{width:30px;height:30px;object-fit:cover;border:1px solid #625F59;background:#1B1B1B}
-.dh-loot .chip{border:1px solid #625F59;padding:0 6px;border-radius:8px;font-size:.8em;color:#AAA69E;white-space:nowrap}
-.dh-loot .chip.good{border-color:#C4A962;color:#C4A962}.dh-loot .chip.bad{color:#b46a5a;border-color:#b46a5a}
-.dh-loot button{background:#242424;color:#E5E1D8;border:1px solid #625F59;cursor:pointer;width:auto;flex:none;height:auto;line-height:1.3;padding:2px 9px;margin:0}
-.dh-loot button.gold{border-color:#C4A962;color:#C4A962}.dh-loot button:disabled{opacity:.5;cursor:not-allowed}
-.dh-loot input,.dh-loot select{background:#1B1B1B;color:#E5E1D8;border:1px solid #625F59;height:auto;width:auto}
-.dh-loot .acts{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-</style>`;
+const T = (k, p) => tr(`DH2.Loot.${k}`, p);
+const REGIONS = ['header', 'listhead', 'list', 'aside', 'footer'];
+const SOUNDS = { claim: 'sounds/lock.wav', open: 'sounds/notify.wav', add: 'sounds/dice.wav', close: 'sounds/notify.wav' };
 
 export class LootWindow extends ApplicationV2 {
-    static DEFAULT_OPTIONS = { id: 'dh-loot', classes: ['dh-ui', 'dh-dialog'], position: { width: 960, height: 640 }, window: { title: 'DH2.Loot.Title', icon: 'fa-solid fa-sack-dollar', resizable: true } };
-    #actorId = null;
-    #hooked = false;
+    static DEFAULT_OPTIONS = { id: 'dh-loot', classes: ['dh-ui', 'dh-loot-window'], position: { width: 1120, height: 760 }, window: { title: 'DH2.Loot.Title', icon: 'fa-solid fa-sack-dollar', resizable: true, contentClasses: ['dh-loot-content'] } };
+    #prev = null;
+    #collapsed = new Set();
+    #cache = {};
+    #hooks = [];
+    #timer = null;
 
     static open() {
         const w = foundry.applications.instances.get(LootWindow.DEFAULT_OPTIONS.id) ?? new LootWindow();
         return w.render({ force: true });
     }
 
-    #actors() { return claimants(); }
-    #actor() {
-        const list = this.#actors();
-        return list.find((a) => a.id === this.#actorId) ?? list.find((a) => a.id === game.user.character?.id) ?? list[0] ?? null;
+    /** Foundry data of a character for the people list */
+    static #info(actorId, userId) {
+        const a = game.actors.get(actorId);
+        return { name: a?.name, img: a?.img, active: userId ? game.users.get(userId)?.active !== false : true };
     }
 
     async _renderHTML() {
-        const gm = game.user.isGM;
         const board = currentBoard();
-        const actor = this.#actor();
-        this.#actorId = actor?.id ?? null;
-        const header = this.#header(board, gm, actor);
-        if (!board || (board.status === 'draft' && !gm)) {
-            return `${CSS}<div class="dh-loot">${header}<div class="body" style="grid-template-columns:1fr"><div>${board ? esc(T('NotOpenYet')) : esc(T('NoBoard'))}${gm && !board ? `<p><input data-name placeholder="${esc(T('BoardName'))}" style="width:20em"> <button class="gold" data-new>${esc(T('NewBoard'))}</button></p>` : ''}</div></div><footer></footer></div>`;
+        if (!board) { this.#prev = null; return { regions: H.noBoardRegions(game.user.isGM, T), board: null, fx: {}, diff: null }; }
+        const me = { userId: game.user.id, isGM: game.user.isGM };
+        const vm = buildViewModel(board, me, LootWindow.#info);
+        const diff = diffBoards(this.#prev, board);
+        const fx = { added: new Set(diff.addedLines), claims: new Set(diff.newClaims.map((c) => `${c.lineId}:${c.actorId}`)), closed: diff.closed };
+        this.#prev = foundry.utils.deepClone(board);
+        const regions = vm.phase === 'draft' && vm.role !== 'gm'
+            ? { ...H.regions({ ...vm, groups: [], people: [], count: 0 }, T, fx), list: H.emptyHtml(vm, T), aside: '', footer: '', listhead: '' }
+            : H.regions(vm, T, fx, this.#collapsed);
+        return { regions, board, vm, fx, diff };
+    }
+
+    async _replaceHTML(result, content) {
+        let fresh = false;
+        if (!content.querySelector('.lb-main')) { content.innerHTML = H.SHELL; this.#cache = {}; this.#bind(content); fresh = true; }
+        const root = content.querySelector('.lb-main');
+        if (fresh && result.vm) { root.classList.add('opening'); setTimeout(() => root.classList.remove('opening'), 1200); }
+        const { regions, diff } = result;
+        root.classList.toggle('is-done', result.vm?.phase === 'done');
+        if (diff?.opened) { root.classList.add('opening'); setTimeout(() => root.classList.remove('opening'), 1200); }
+        for (const name of REGIONS) {
+            const el = root.querySelector(`[data-region="${name}"]`);
+            const html = regions[name] ?? '';
+            if (name === 'list') this.#patchList(el, html);
+            else if (name === 'aside') this.#patchAside(el, html, diff);
+            else if (this.#cache[name] !== html) { el.innerHTML = html; this.#cache[name] = html; }
         }
-        const names = new Map(game.actors.map((a) => [a.id, a.name]));
-        const open = board.status === 'open';
-        const lines = board.lines;
-        const groups = [...new Set(lines.filter((l) => l.kind === 'item').map((l) => l.source))];
-        const lineHtml = (l) => {
-            const st = B.lineState(l);
-            const claimed = l.claims.map((id) => `<span class="chip ${l.assignee === id ? 'good' : ''}">${esc(names.get(id) ?? '?')}</span>`).join(' ');
-            const stateChip = st === 'disputed' ? `<span class="chip bad">${esc(T('Disputed'))}</span>` : st === 'assigned' ? `<span class="chip good">${esc(T('AssignedTo', { name: names.get(l.assignee) ?? '?' }))}</span>` : '';
-            const mine = actor && l.claims.includes(actor.id);
-            const markBtn = open && actor && !l.assignee ? `<button data-mark="${l.id}" class="${mine ? 'gold' : ''}">${esc(T(mine ? 'Withdraw' : 'Mark'))}</button>` : '';
-            const gmBtns = gm ? `<select data-assign="${l.id}" title="${esc(T('Decide'))}"><option value="">${esc(T('NoDecision'))}</option>${this.#actors().map((a) => `<option value="${a.id}" ${l.assignee === a.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select>${l.qty > 1 ? `<button data-split="${l.id}" title="${esc(T('SplitTip'))}">${esc(T('Split'))}</button>` : ''}<button data-remove="${l.id}" title="${esc(T('Remove'))}">×</button>` : '';
-            const extra = l.kind === 'ammo' ? ` <small>${esc(l.loaded ? T('AmmoLoaded', { n: l.loaded }) : T('Ammo'))}</small>` : '';
-            return `<div class="line ${l.kind}">${l.img ? `<img class="thumb" src="${esc(l.img)}" alt="">` : '<span></span>'}<div><b>${l.qty > 1 ? `${l.qty}× ` : ''}${esc(l.name)}</b>${extra}<br>${stateChip} ${claimed}${l.delivered ? `<span class="chip good">${esc(T('DeliveredTo', { name: l.delivered.actorName }))}</span>` : ''}</div><div class="acts">${l.delivered ? '' : markBtn + gmBtns}</div></div>`;
+        if (diff && !diff.first) this.#sounds(diff, result.vm);
+    }
+
+    /** Group by group: an unchanged group is not touched (hover, scroll and focus stay) */
+    #patchList(el, html) {
+        const next = document.createElement('div');
+        next.innerHTML = html;
+        const wanted = [...next.children];
+        const have = new Map([...el.children].map((c) => [c.dataset.key ?? '#', c]));
+        if (!wanted.every((c) => c.dataset.key) || wanted.length === 0) { if (this.#cache.list !== html) { el.innerHTML = html; this.#cache.list = html; } return; }
+        el.querySelectorAll(':scope > :not([data-key])').forEach((c) => c.remove());
+        let anchor = null;
+        for (const w of wanted) {
+            const old = have.get(w.dataset.key);
+            if (old) {
+                if (old.outerHTML !== w.outerHTML) {
+                    // a collapsed group keeps its state; the rows are replaced one by one
+                    this.#patchRows(old, w);
+                }
+                have.delete(w.dataset.key);
+                if (anchor ? old.previousElementSibling !== anchor : el.firstElementChild !== old) (anchor ? anchor.after(old) : el.prepend(old));
+                anchor = old;
+            } else {
+                (anchor ? anchor.after(w) : el.prepend(w));
+                anchor = w;
+            }
+        }
+        for (const c of have.values()) c.remove();
+        this.#cache.list = html;
+    }
+
+    #patchRows(oldGroup, newGroup) {
+        const oldHead = oldGroup.querySelector(':scope > .lb-grouphead');
+        const newHead = newGroup.querySelector(':scope > .lb-grouphead');
+        if (oldHead.outerHTML !== newHead.outerHTML) oldHead.replaceWith(newHead);
+        oldGroup.className = newGroup.className;
+        const box = oldGroup.querySelector(':scope > .lb-rows');
+        const nextRows = [...newGroup.querySelectorAll(':scope > .lb-rows > .lb-row')];
+        const have = new Map([...box.children].map((c) => [c.dataset.key, c]));
+        let anchor = null;
+        for (const n of nextRows) {
+            const old = have.get(n.dataset.key);
+            let cur = n;
+            if (old) {
+                have.delete(n.dataset.key);
+                const strip = (e) => e.outerHTML.replace(/ enter(?=[" ])/g, '');
+                if (strip(old) !== strip(n)) old.replaceWith(n); else cur = old;
+            }
+            if (anchor ? cur.previousElementSibling !== anchor : box.firstElementChild !== cur) (anchor ? anchor.after(cur) : box.prepend(cur));
+            anchor = cur;
+        }
+        for (const c of have.values()) c.remove();
+    }
+
+    /** Aside: keeps a focused input (value, caret) and animates the Solar counter and bar */
+    #patchAside(el, html, diff) {
+        if (this.#cache.aside === html) return;
+        this.#cache.aside = html;
+        const focus = el.querySelector('input:focus');
+        const keep = focus ? { value: focus.value, a: focus.selectionStart, b: focus.selectionEnd } : null;
+        const oldCount = Number(el.querySelector('[data-count]')?.dataset.count);
+        const oldBar = [...el.querySelectorAll('.lb-bar i')].map((i) => i.style.width);
+        el.innerHTML = html;
+        if (keep) {
+            const input = el.querySelector('input[data-money]');
+            if (input) { input.value = keep.value; input.focus(); try { input.setSelectionRange(keep.a, keep.b); } catch { /* number input */ } }
+        }
+        if (!diff || diff.first) return;
+        const bars = [...el.querySelectorAll('.lb-bar i')];
+        bars.forEach((b, i) => { const to = b.style.width; if (oldBar[i] !== undefined) { b.style.width = oldBar[i]; void b.offsetWidth; requestAnimationFrame(() => { b.style.width = to; }); } });
+        const num = el.querySelector('[data-count]');
+        if (num && Number.isFinite(oldCount) && oldCount !== Number(num.dataset.count) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            const to = Number(num.dataset.count);
+            const t0 = performance.now();
+            const step = (t) => { const k = Math.min(1, (t - t0) / 450); num.textContent = String(Math.round(oldCount + (to - oldCount) * k)); if (k < 1 && num.isConnected) requestAnimationFrame(step); };
+            requestAnimationFrame(step);
+        }
+    }
+
+    #sounds(diff, vm) {
+        if (!game.settings.get(SYSTEM_ID, 'lootSounds')) return;
+        const play = (src) => { try { foundry.audio.AudioHelper.play({ src, volume: 0.35, autoplay: true, loop: false }, false); } catch { /* sound is optional */ } };
+        if (diff.closed) play(SOUNDS.close);
+        else if (diff.opened) play(SOUNDS.open);
+        else if (diff.newClaims.some((c) => c.actorId === vm.myActorId)) play(SOUNDS.claim);
+        else if (diff.addedLines.length) play(SOUNDS.add);
+    }
+
+    /* ---------------------------------- events ---------------------------------- */
+
+    #bind(content) {
+        content.addEventListener('click', (ev) => {
+            const el = ev.target.closest('[data-act]');
+            if (!el || el.disabled) return;
+            this.#act(el.dataset.act, el, content);
+        });
+        const tip = (el, on) => {
+            if (!on) return game.tooltip.deactivate();
+            const line = currentBoard()?.lines.find((l) => l.id === el.dataset.tip);
+            if (!line) return;
+            game.tooltip.activate(el, { html: H.tooltipHtml(tooltipOf(line), line, T), cssClass: 'dh-tooltip lb-tooltip', direction: 'RIGHT' });
         };
-        const sections = groups.map((g) => {
-            const own = lines.filter((l) => l.source === g && l.kind === 'item');
-            return `<h4>${esc(g)}</h4>${own.map((l) => lineHtml(l) + lines.filter((x) => x.linkedTo === l.id).map(lineHtml).join('')).join('')}`;
-        }).join('');
-        const orphan = lines.filter((l) => l.kind === 'ammo' && !lines.some((x) => x.id === l.linkedTo));
-        const itemsHtml = lines.length ? sections + orphan.map(lineHtml).join('') : `<p class="dim">${esc(T('NoLines'))}</p>`;
-        return `${CSS}<div class="dh-loot">${header}<div class="body"><div>${itemsHtml}</div><div>${this.#moneyHtml(board, gm, actor, names, open)}${gm ? this.#logHtml() : ''}</div></div>${this.#footer(board, gm)}</div>`;
+        content.addEventListener('mouseover', (ev) => { const el = ev.target.closest('[data-tip]'); if (el && !el.contains(ev.relatedTarget)) tip(el, true); });
+        content.addEventListener('mouseout', (ev) => { const el = ev.target.closest('[data-tip]'); if (el && !el.contains(ev.relatedTarget)) tip(el, false); });
+        content.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.matches('[data-money]')) { ev.preventDefault(); this.#act('money', ev.target, content); } });
     }
 
-    #header(board, gm, actor) {
-        const chip = board ? `<span class="chip ${board.status === 'open' ? 'good' : ''}">${esc(T(`Status.${board.status}`))}</span>` : '';
-        const who = board?.status === 'open' || gm ? `<label>${esc(T('Character'))} <select data-actor>${this.#actors().map((a) => `<option value="${a.id}" ${a.id === actor?.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label>` : '';
-        return `<header><b>${esc(board?.name || T('Title'))}</b>${chip}${who}</header>`;
+    #line(el) { return currentBoard()?.lines.find((l) => l.id === el.dataset.line); }
+
+    async #act(act, el, content) {
+        const board = currentBoard();
+        switch (act) {
+            case 'new': return lootOp('new', { name: content.querySelector('[data-name]')?.value ?? '' });
+            case 'fold': {
+                const g = el.dataset.group;
+                if (this.#collapsed.has(g)) this.#collapsed.delete(g); else this.#collapsed.add(g);
+                el.closest('.lb-group')?.classList.toggle('is-shut', this.#collapsed.has(g));
+                el.setAttribute('aria-expanded', String(!this.#collapsed.has(g)));
+                this.#cache.list = null;
+                return;
+            }
+            case 'claim': {
+                const l = this.#line(el);
+                const mine = board?.players?.[game.user.id]?.actorId;
+                if (!l || !mine) return;
+                return lootOp(l.claims.includes(mine) ? 'unclaim' : 'claim', { lineId: l.id });
+            }
+            case 'money': {
+                const mine = board?.players?.[game.user.id]?.actorId;
+                const input = content.querySelector('[data-money]');
+                const n = Number(input?.value);
+                if (!board || !mine) return;
+                const probe = B.setMoneyClaim(structuredClone(board), mine, n);
+                if (!probe.ok) return ui.notifications.warn(T(`Rejected.${probe.reason}`) + (probe.available !== undefined ? ` (${probe.available})` : ''));
+                return lootOp('money', { amount: n });
+            }
+            case 'sheet': return this.#sheet(this.#line(el));
+            case 'edit': return this.#edit(this.#line(el));
+            case 'tokens': return this.#addTokens();
+            case 'random': return this.#addRandom();
+            case 'fund': return this.#fund();
+            case 'open': return lootOp('open');
+            case 'review': return this.#review(board);
+            case 'discard': if (await this.#ask('Discard', 'DiscardConfirm')) lootOp('discard'); return;
+            case 'fresh': return lootOp('new', { name: '' });
+            case 'summary': return this.#summary(board);
+            default:
+        }
     }
 
-    #moneyHtml(board, gm, actor, names, open) {
-        const rest = B.moneyRest(board);
-        const mine = actor ? Number(board.money.claims[actor.id]) || 0 : 0;
-        const rows = Object.entries(board.money.claims).map(([id, n]) => `<tr><td>${esc(names.get(id) ?? '?')}</td><td style="text-align:right">${n}${board.money.delivered[id] ? ' ✓' : ''}</td></tr>`).join('');
-        const pool = gm && board.status !== 'closed' ? `<input type="number" min="0" step="1" data-total value="${board.money.total}" style="width:6em"> <button data-addmoney>${esc(T('AddMoney'))}</button>` : `<b>${board.money.total}</b>`;
-        const take = open && actor ? `<p><label>${esc(T('YouTake'))}</label> <input type="number" min="0" step="1" data-money value="${mine}" style="width:6em"> <button data-money-set class="gold">${esc(T('Set'))}</button></p>` : '';
-        return `<h4>${esc(T('Money'))} (Solar)</h4><p>${esc(T('Pool'))}: ${pool}</p><table style="width:100%"><tbody>${rows}</tbody></table><p><small>${esc(T('Rest'))}: ${rest}</small></p>${take}`;
+    /** Read-only look at the item: a temporary copy of the snapshot (nothing is created in the world) */
+    async #sheet(line) {
+        if (!line?.data) return;
+        try {
+            const data = foundry.utils.deepClone(line.data);
+            delete data._id;
+            data.ownership = { default: CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER };
+            const item = new Item.implementation(data);
+            // read only for everybody (a GM owns everything): the sheet is told so and cannot save
+            item.sheet.options.editable = false;
+            item.sheet._updateObject = async () => {};
+            await item.sheet.render(true, { editable: false });
+        } catch (e) { console.warn('Dark Heresy 2e | loot sheet', e); }
     }
 
-    #logHtml() {
-        const log = readLog().slice(0, 8);
-        if (!log.length) return '';
-        return `<h4>${esc(T('Protocol'))}</h4>${log.map((e) => `<details><summary>${esc(e.name || T('Title'))} <small>${esc(new Date(e.at).toLocaleString(game.i18n?.lang))}</small></summary><small>${e.lines.map((l) => `${esc(l.qty > 1 ? `${l.qty}× ` : '')}${esc(l.name)} → ${esc(l.to ?? T('NotTakenShort'))}`).join('<br>')}${e.money.taken.length ? `<br>Solar: ${e.money.taken.map((m) => `${esc(m.actor)} ${m.amount}`).join(', ')}` : ''}</small></details>`).join('')}`;
+    async #ask(title, text) {
+        return DialogV2.confirm({ window: { title: T(title) }, content: `<p>${foundry.utils.escapeHTML(T(text))}</p>`, classes: ['dh-ui', 'dh-dialog', 'dh-loot-dialog'], rejectClose: false, modal: false }).catch(() => false);
     }
 
-    #footer(board, gm) {
-        if (!gm) return '<footer></footer>';
-        const check = B.canClose(board);
-        const buttons = [];
-        if (board.status === 'draft') buttons.push(`<button data-tokens class="gold">${esc(T('AddFromTokens'))}</button>`, `<button data-random title="${esc(T('RandomLootTip'))}">${esc(T('RandomLoot'))}</button>`, `<button data-open class="gold">${esc(T('OpenBoard'))}</button>`);
-        if (board.status === 'open') buttons.push(`<button data-tokens>${esc(T('AddFromTokens'))}</button>`, `<button data-random title="${esc(T('RandomLootTip'))}">${esc(T('RandomLoot'))}</button>`, `<button data-close class="gold" ${check.ok ? '' : 'disabled'} title="${esc(check.ok ? '' : T('CloseDisputed'))}">${esc(T('CloseBoard'))}</button>`);
-        buttons.push(`<button data-discard>${esc(T('Discard'))}</button>`);
-        return `<footer>${buttons.join('')}${board.status === 'draft' ? `<small>${esc(T('DraftHint'))}</small>` : ''}</footer>`;
+    /** GM: decide (assign), split, remove */
+    async #edit(line) {
+        const board = currentBoard();
+        if (!line || !board) return;
+        const vm = buildViewModel(board, { userId: game.user.id, isGM: true }, LootWindow.#info);
+        const dlg = new DialogV2({ window: { title: line.name, icon: 'fa-solid fa-gavel' }, classes: ['dh-ui', 'dh-dialog', 'dh-loot-dialog'], content: H.decideHtml(line, vm, T), buttons: [{ action: 'close', label: T('Close'), default: true }], modal: false });
+        await dlg.render({ force: true });
+        const root = dlg.element;
+        root.addEventListener('click', (ev) => {
+            const pick = ev.target.closest('[data-pick]');
+            if (pick) { lootOp('assign', { lineId: line.id, actorId: pick.dataset.pick || null }); dlg.close(); }
+            else if (ev.target.closest('[data-split]')) {
+                const n = Number(root.querySelector('[name="qty"]')?.value);
+                if (Number.isInteger(n) && n >= 1 && n < line.qty) { lootOp('split', { lineId: line.id, qty: n }); dlg.close(); }
+            } else if (ev.target.closest('[data-remove]')) { lootOp('remove', { lineId: line.id }); dlg.close(); }
+        });
     }
 
-    async _replaceHTML(html, content) {
-        content.innerHTML = html;
-        const q = (s) => content.querySelectorAll(s);
-        const board = () => currentBoard();
-        q('[data-new]').forEach((el) => el.addEventListener('click', () => lootOp('new', { name: content.querySelector('[data-name]')?.value ?? '' })));
-        q('[data-actor]').forEach((el) => el.addEventListener('change', () => { this.#actorId = el.value; this.render(); }));
-        q('[data-mark]').forEach((el) => el.addEventListener('click', () => {
-            const l = board()?.lines.find((x) => x.id === el.dataset.mark);
-            lootOp(l?.claims.includes(this.#actorId) ? 'unclaim' : 'claim', { lineId: el.dataset.mark, actorId: this.#actorId });
-        }));
-        q('[data-assign]').forEach((el) => el.addEventListener('change', () => lootOp('assign', { lineId: el.dataset.assign, actorId: el.value || null })));
-        q('[data-remove]').forEach((el) => el.addEventListener('click', () => lootOp('remove', { lineId: el.dataset.remove })));
-        q('[data-split]').forEach((el) => el.addEventListener('click', async () => {
-            const l = board()?.lines.find((x) => x.id === el.dataset.split);
-            const qty = await DialogV2.prompt({ window: { title: T('Split') }, content: `<p>${esc(T('SplitText', { name: l?.name, n: l?.qty }))}</p><input type="number" name="n" min="1" max="${(l?.qty ?? 2) - 1}" value="1">`, ok: { label: T('Split'), callback: (e, b) => Number(b.form.elements.n.value) }, rejectClose: false, modal: false }).catch(() => null);
-            if (qty) lootOp('split', { lineId: el.dataset.split, qty });
-        }));
-        q('[data-money-set]').forEach((el) => el.addEventListener('click', () => {
-            const n = Number(content.querySelector('[data-money]')?.value);
-            const b = board();
-            const probe = b ? B.setMoneyClaim(structuredClone(b), this.#actorId, n) : null;
-            if (probe && !probe.ok) return ui.notifications.warn(T(`Rejected.${probe.reason}`, T('Rejected.other')) + (probe.available !== undefined ? ` (${probe.available})` : ''));
-            lootOp('money', { actorId: this.#actorId, amount: n });
-        }));
-        q('[data-total]').forEach((el) => el.addEventListener('change', () => lootOp('setMoneyTotal', { amount: Number(el.value) })));
-        q('[data-addmoney]').forEach((el) => el.addEventListener('click', async () => {
-            const n = await DialogV2.prompt({ window: { title: T('AddMoney') }, content: `<input type="number" name="n" min="1" step="1" value="100" style="width:100%"> Solar`, ok: { label: T('AddMoney'), callback: (e, b) => Number(b.form.elements.n.value) }, rejectClose: false, modal: false }).catch(() => null);
-            if (n) lootOp('addMoney', { amount: n });
-        }));
-        q('[data-tokens]').forEach((el) => el.addEventListener('click', () => this.#addTokens()));
-        q('[data-random]').forEach((el) => el.addEventListener('click', () => this.#addRandom()));
-        q('[data-open]').forEach((el) => el.addEventListener('click', () => lootOp('open')));
-        q('[data-close]').forEach((el) => el.addEventListener('click', async () => {
-            const ok = await DialogV2.confirm({ window: { title: T('CloseBoard') }, content: `<p>${esc(T('CloseConfirm'))}</p>`, rejectClose: false, modal: false }).catch(() => false);
-            if (ok) lootOp('close');
-        }));
-        q('[data-discard]').forEach((el) => el.addEventListener('click', async () => {
-            const ok = await DialogV2.confirm({ window: { title: T('Discard') }, content: `<p>${esc(T('DiscardConfirm'))}</p>`, rejectClose: false, modal: false }).catch(() => false);
-            if (ok) lootOp('discard');
-        }));
+    async #fund() {
+        const n = await DialogV2.prompt({ window: { title: T('AddMoney') }, classes: ['dh-ui', 'dh-dialog', 'dh-loot-dialog'], content: `<div class="lb-dialog"><p>${foundry.utils.escapeHTML(T('AddMoneyText'))}</p><input class="lb-input" type="number" name="n" min="1" step="1" value="100"></div>`, ok: { label: T('AddMoney'), callback: (e, b) => Number(b.form.elements.n.value) }, rejectClose: false, modal: false }).catch(() => null);
+        if (Number.isSafeInteger(n) && n > 0) lootOp('addMoney', { amount: n });
+    }
+
+    /** GM: the whole distribution before the final close */
+    async #review(board) {
+        if (!board) return;
+        const vm = buildViewModel(board, { userId: game.user.id, isGM: true }, LootWindow.#info);
+        const ok = await DialogV2.confirm({ window: { title: T('ReviewTitle'), icon: 'fa-solid fa-scroll' }, classes: ['dh-ui', 'dh-dialog', 'dh-loot-dialog'], content: H.reviewHtml(board, vm, T), yes: { label: T('Finalize') }, no: { label: T('Cancel') }, rejectClose: false, modal: false }).catch(() => false);
+        if (ok) lootOp('close');
+    }
+
+    async #summary(board) {
+        if (!board) return;
+        const vm = buildViewModel(board, { userId: game.user.id, isGM: false }, LootWindow.#info);
+        const me = vm.people.find((p) => p.you);
+        await DialogV2.prompt({ window: { title: board.status === 'closed' ? T('Protocol') : `${me?.name ?? ''} · ${vm.money.mine} Solar`, icon: 'fa-solid fa-scroll' }, classes: ['dh-ui', 'dh-dialog', 'dh-loot-dialog'], content: H.summaryHtml(board, vm, T), ok: { label: T('Close') }, rejectClose: false, modal: false }).catch(() => null);
     }
 
     async #addRandom() {
@@ -166,7 +288,7 @@ export class LootWindow extends ApplicationV2 {
         if (!tokens.length) return ui.notifications.warn(T('NoTokens'));
         const looted = tokens.filter((t) => t.document.getFlag(SYSTEM_ID, 'looted'));
         if (looted.length) {
-            const ok = await DialogV2.confirm({ window: { title: T('AddFromTokens') }, content: `<p>${esc(T('AlreadyLooted', { names: looted.map((t) => t.name).join(', ') }))}</p>`, rejectClose: false, modal: false }).catch(() => false);
+            const ok = await DialogV2.confirm({ window: { title: T('AddFromTokens') }, classes: ['dh-ui', 'dh-dialog', 'dh-loot-dialog'], content: `<p>${foundry.utils.escapeHTML(T('AlreadyLooted', { names: looted.map((t) => t.name).join(', ') }))}</p>`, rejectClose: false, modal: false }).catch(() => false);
             if (!ok) return;
         }
         const { lines, skipped } = linesOfTokens(tokens);
@@ -177,12 +299,26 @@ export class LootWindow extends ApplicationV2 {
         ui.notifications.info(T('Added', { n: lines.length, skipped }));
     }
 
+    /* ---------------------------------- live refresh ---------------------------------- */
+
     _onRender() {
-        if (this.#hooked) return;
-        this.#hooked = true;
-        let timer = null;
-        const again = () => { clearTimeout(timer); timer = setTimeout(() => this.rendered && this.render(), 120); };
-        Hooks.on('updateSetting', (s) => s.key === `${SYSTEM_ID}.${LOOT_BOARD}` && again());
-        for (const h of ['updateActor', 'createActor', 'deleteActor']) Hooks.on(h, again);
+        if (this.#hooks.length) return;
+        const again = () => { clearTimeout(this.#timer); this.#timer = setTimeout(() => this.rendered && this.render(), 60); };
+        const mine = (actor) => !!Object.values(currentBoard()?.players ?? {}).some((p) => p.actorId === actor.id);
+        // the very first save CREATES the setting document (createSetting), later saves update it (updateSetting)
+        for (const h of ['createSetting', 'updateSetting']) this.#hooks.push([h, Hooks.on(h, (s) => s.key === `${SYSTEM_ID}.${LOOT_BOARD}` && again())]);
+        this.#hooks.push(['updateActor', Hooks.on('updateActor', (a) => mine(a) && again())]);
+        this.#hooks.push(['updateUser', Hooks.on('updateUser', again)]);
+        // connect / disconnect are no document updates: dims the seat of somebody who left
+        this.#hooks.push(['userConnected', Hooks.on('userConnected', again)]);
+    }
+
+    _onClose() {
+        this.#prev = null;
+        this.#cache = {};
+        for (const [h, id] of this.#hooks) Hooks.off(h, id);
+        this.#hooks = [];
+        clearTimeout(this.#timer);
+        game.tooltip?.deactivate?.();
     }
 }
