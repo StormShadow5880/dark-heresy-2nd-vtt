@@ -46,6 +46,7 @@ export function rowHtml(line, vm, T, fx = {}) {
         const cat = T(`Cat.${categoryKey(line)}`);
         note = `<p>${esc(line.kind === 'ammo' && line.loaded ? T('AmmoLoaded', { n: line.loaded }) : cat)}</p>`;
     }
+    if (line.wear) note = note.replace('</p>', ` <span class="lb-wear" title="${esc(T('Wear.Tip'))}">⚠ ${esc(T('Wear.Mark', { from: line.wear.from, to: line.wear.to }))}</span></p>`);
     let act = '';
     if (!done) {
         if (vm.role === 'gm') act = `<button type="button" class="lb-btn ${st === 'disputed' ? 'gold' : ''}" data-act="edit" data-line="${esc(line.id)}">${esc(st === 'disputed' ? T('Decide') : line.qty > 1 ? T('SplitMore') : T('Edit'))}</button>`;
@@ -132,7 +133,7 @@ export function decideHtml(line, vm, T) {
     const faces = vm.people.map((p) => `<button type="button" class="lb-pick${line.assignee === p.actorId ? ' on' : ''}" data-pick="${esc(p.actorId)}">${seal(p)}<span>${esc(p.name)}</span>${line.claims.includes(p.actorId) ? `<em>${esc(T('Wants'))}</em>` : ''}</button>`).join('');
     const assign = vm.phase === 'live' ? `<small>${esc(T('Assign'))}</small><div class="lb-picks">${faces}</div>${line.assignee ? `<p><button type="button" class="lb-btn" data-pick="">${esc(T('NoDecision'))}</button></p>` : ''}` : '';
     const split = line.qty > 1 ? `<p>${esc(T('SplitText', { name: line.name, n: line.qty }))}</p><div class="lb-cash"><input class="lb-input" type="number" name="qty" min="1" max="${line.qty - 1}" value="1"><button type="button" class="lb-btn" data-split>${esc(T('Split'))}</button></div>` : '';
-    return `<div class="lb-dialog"><p>${esc(T(`Cat.${categoryKey(line)}`))} · ${line.qty} ${esc(T('Pieces'))}${st === 'disputed' ? ` · <span class="bad">${esc(T('Disputed'))}</span>` : ''}</p>${assign}${split}<p><button type="button" class="lb-btn" data-remove>${esc(T('Remove'))}</button></p></div>`;
+    return `<div class="lb-dialog"><p>${esc(T(`Cat.${categoryKey(line)}`))} · ${line.qty} ${esc(T('Pieces'))}${st === 'disputed' ? ` · <span class="bad">${esc(T('Disputed'))}</span>` : ''}</p>${assign}${split}${line.wear ? `<p><button type="button" class="lb-btn" data-unwear>${esc(T('Wear.Undo', { from: line.wear.from }))}</button></p>` : ''}<p><button type="button" class="lb-btn" data-remove>${esc(T('Remove'))}</button></p></div>`;
 }
 
 /** "Verteilung prüfen": who gets what */

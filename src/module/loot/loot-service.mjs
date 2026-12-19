@@ -13,6 +13,7 @@ import { cloneItemData } from '../rules/item-copy.mjs';
 import { itemsForLine } from '../rules/creator-equipment.mjs';
 import * as B from '../rules/loot/board.mjs';
 import { rollLoot, typesOf } from '../rules/loot/tables.mjs';
+import { DEFAULT_WEAR, suggestLevel, wearLines } from '../rules/loot/wear.mjs';
 
 export const LOOT_BOARD = 'lootBoard';
 const SOCKET = `system.${SYSTEM_ID}`;
@@ -21,6 +22,13 @@ const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
 
 export function registerLootSettings() {
     game.settings.register(SYSTEM_ID, LOOT_BOARD, { scope: 'world', config: false, type: Object, default: {} });
+    const num = (key, def, hint) => game.settings.register(SYSTEM_ID, key, { name: `DH2.Loot.Wear.${hint}`, hint: 'DH2.Loot.Wear.Hint', scope: 'world', config: true, type: Number, default: def, range: { min: 0, max: 10, step: 1 } });
+    game.settings.register(SYSTEM_ID, 'lootWear', { name: 'DH2.Loot.Wear.On', hint: 'DH2.Loot.Wear.OnHint', scope: 'world', config: true, type: Boolean, default: true });
+    num('lootWearArmourWorn', DEFAULT_WEAR.armourWorn, 'ArmourWorn');
+    num('lootWearArmourShot', DEFAULT_WEAR.armourShot, 'ArmourShot');
+    num('lootWearWeaponWorn', DEFAULT_WEAR.weaponWorn, 'WeaponWorn');
+    num('lootWearWeaponShot', DEFAULT_WEAR.weaponShot, 'WeaponShot');
+    num('lootWearOverkill', DEFAULT_WEAR.shotOverkill, 'Overkill');
     game.settings.register(SYSTEM_ID, 'lootSounds', { name: 'DH2.Loot.Sounds', hint: 'DH2.Loot.SoundsHint', scope: 'client', config: true, type: Boolean, default: true });
 }
 
@@ -162,14 +170,21 @@ export function lootOp(op, args = {}) {
     return sendRequest(d);
 }
 
-/** The lines of the tokens (snapshot now; the tokens may disappear later) */
-export function linesOfTokens(tokens) {
+/** Wear (house rule) from the settings */
+export const wearOn = () => game.settings.get(SYSTEM_ID, 'lootWear');
+const wearSettings = () => ({ armourWorn: game.settings.get(SYSTEM_ID, 'lootWearArmourWorn'), armourShot: game.settings.get(SYSTEM_ID, 'lootWearArmourShot'), weaponWorn: game.settings.get(SYSTEM_ID, 'lootWearWeaponWorn'), weaponShot: game.settings.get(SYSTEM_ID, 'lootWearWeaponShot'), shotOverkill: game.settings.get(SYSTEM_ID, 'lootWearOverkill') });
+/** Suggested wear level of a token (by the remaining wounds) */
+export const suggestedWear = (token) => suggestLevel(token.actor?.system?.wounds?.value, wearSettings().shotOverkill);
+
+/** The lines of the tokens (snapshot now; the tokens may disappear later). levels: { tokenId: 'clean'|'worn'|'shot' } */
+export function linesOfTokens(tokens, levels = {}) {
     const lines = [];
     let skipped = 0;
     for (const t of tokens) {
         const actor = t.actor;
         if (!actor) continue;
         const r = B.linesFromItems(t.name || actor.name, actor.items.map((i) => i.toObject()));
+        if (wearOn()) wearLines(r.lines, levels[t.id] ?? 'clean', wearSettings());
         lines.push(...r.lines);
         skipped += r.skipped;
     }
@@ -217,7 +232,7 @@ async function lootTables() {
 }
 
 /** Rolls the random loot of the selected tokens and puts it on the board (GM). Returns { lines, money, tokens } */
-export async function rollRandomLoot(tokens) {
+export async function rollRandomLoot(tokens, levels = {}) {
     const tables = await lootTables();
     if (!tables || !Object.keys(tables).length) { ui.notifications.warn(T('RandomNoTables')); return null; }
     const die = (n) => Math.floor(Math.random() * n) + 1;
@@ -240,7 +255,9 @@ export async function rollRandomLoot(tokens) {
             data._stats = { ...(data._stats ?? {}), compendiumSource: doc.uuid };
             datas.push(data);
         }
-        lines.push(...B.linesFromItems(T('RandomSource', { name: t.name || actor.name }), datas).lines);
+        const made = B.linesFromItems(T('RandomSource', { name: t.name || actor.name }), datas).lines;
+        if (wearOn()) wearLines(made, levels[t.id] ?? 'clean', wearSettings());
+        lines.push(...made);
     }
     return { lines, money };
 }

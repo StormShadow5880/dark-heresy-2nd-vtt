@@ -41,3 +41,7 @@ Room loot per scene (one table per scene), damaged loot (markers; still to be de
 - The window is built once from five regions (`loot-html.mjs`, pure, tested); only changed groups / rows are replaced, so scroll, focus, folded groups and typed input stay. Animations come from `diffBoards` (never from a repaint) and are off with Reduced Motion.
 - A closed board keeps its lines (without the item data) and shows the seal *VERTEILT* until the GM starts a new board.
 - Not verified without Foundry: multi-client live play, GM handover, read-only item sheet for players, tooltip look. Fixture screenshots (rendered from the real HTML builder and CSS, not from Foundry) were compared with the supplied design.
+
+## Wear of the loot (house rule)
+
+Per enemy the GM picks Clean / Worn / Shot (suggestion from the wounds at death). Armour and weapons may drop one craftsmanship step; thresholds are world settings (`rules/loot/wear.mjs`, tested). The marker stays on the line, the GM can reset it before the board opens or while it runs.

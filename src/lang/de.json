@@ -2396,7 +2396,28 @@
       "AddMoneyText": "Betrag für die gemeinsame Kasse",
       "Sounds": "Schatztafel: Töne",
       "SoundsHint": "Spielt leise Töne bei Vormerkungen, neuer Beute und beim Abschluss.",
-      "NoBoardNow": "Es gibt gerade keine Schatztafel."
+      "NoBoardNow": "Es gibt gerade keine Schatztafel.",
+      "Wear": {
+        "Level": {
+          "clean": "Sauber",
+          "worn": "Gezeichnet",
+          "shot": "Zerschossen"
+        },
+        "On": "Schatztafel: Abnutzung der Beute (Hausregel)",
+        "OnHint": "Beim Hinzufügen eines Gegners wählt die SL Sauber, Gezeichnet oder Zerschossen. Rüstung und Waffen können dann eine Qualitätsstufe verlieren (nie unter Poor).",
+        "Hint": "Wurf mit 1W10: bei diesem Wert oder weniger sinkt die Qualität um eine Stufe (10 = immer, 0 = nie).",
+        "ArmourWorn": "Abnutzung: Rüstung, gezeichnet",
+        "ArmourShot": "Abnutzung: Rüstung, zerschossen",
+        "WeaponWorn": "Abnutzung: Waffen, gezeichnet",
+        "WeaponShot": "Abnutzung: Waffen, zerschossen",
+        "Overkill": "Abnutzung: Vorschlag „zerschossen“ ab Wunden von",
+        "Title": "Zustand der Beute",
+        "Text": "Wie mitgenommen ist die Ausrüstung dieser Gegner? Der Vorschlag kommt aus den Wunden beim Tod. Hausregel.",
+        "Ok": "Übernehmen",
+        "Mark": "abgenutzt: {from} → {to}",
+        "Tip": "Kampfspuren (Hausregel): die Qualität ist gesunken.",
+        "Undo": "Zustand zurücksetzen ({from})"
+      }
     }
   }
 }

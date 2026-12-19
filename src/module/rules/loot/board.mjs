@@ -10,6 +10,7 @@
  * bound to that character, a later change of the user's character moves nothing. Users without a valid character only watch.
  * Money: free to share, everybody enters what they take; the sum of all entries never exceeds the pool.
  */
+import { unwearLine } from './wear.mjs';
 import { normalizeStage } from '../market/stages.mjs';
 
 const randomId = () => {
@@ -285,7 +286,12 @@ export function applyOp(board, { op, args = {} }, ctx = {}) {
     else if (op === 'remove') r = removeLine(board, args.lineId);
     else if (op === 'split') r = splitLine(board, args.lineId, args.qty);
     else if (op === 'assign') r = assignLine(board, args.lineId, args.actorId || null);
-    else if (op === 'rename') board.name = String(args.name ?? '');
+    else if (op === 'unwear') {
+        const l = board.lines.find((x) => x.id === args.lineId);
+        if (!l) r = { ok: false, reason: 'line' };
+        else if (board.status === 'closed' || l.delivered) r = { ok: false, reason: 'closed' };
+        else unwearLine(l);
+    } else if (op === 'rename') board.name = String(args.name ?? '');
     else if (op === 'syncPlayers') r = syncPlayers(board, players);
     else if (op === 'open') {
         r = openBoard(board, now, players);
