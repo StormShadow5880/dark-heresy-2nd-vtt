@@ -1448,7 +1448,9 @@
       },
       "StartSolar": {
         "Granted": "Starting Solar of the role: {amount} Solar (house rule, once)."
-      }
+      },
+      "NoGm": "No GM connected: the character cannot be created right now.",
+      "GmTimeout": "The GM did not create the character in time. Please try again."
     },
     "Tactica": {
       "ThreatOrigin": {
