@@ -19,15 +19,15 @@ The calculation is `rules/npc-critical.mjs` (pure, tested), used by the damage a
 
 **True Grit** (official, p. 132): new critical damage is reduced by the effective Toughness Bonus (including unnatural), minimum 1, once per damage event. It never reduces critical damage the target already had. Righteous Fury effects that bring no real critical damage are not reduced.
 
-Examples (wounds left before / damage that would be critical / Toughness Bonus):
+Examples (wounds left / reduced damage / Toughness Bonus → new critical damage):
 
-| Case | Result |
-| --- | --- |
-| 5 / 5 / TB 4, with True Grit | 5 wounds gone, 0 critical damage: alive with 0 wounds |
-| 5 / 6 / TB 4, with True Grit | 1 critical damage dealt, reduced by 4 → minimum 1 → **1** |
-| 3 / 9 / TB 5, with True Grit | 6 critical damage, reduced by 5 → **1** |
-| 3 / 13 / TB 5, with True Grit | 10 critical damage, reduced by 5 → **5** |
-| 0 / 3 / TB 4, with True Grit | 3 critical damage → minimum 1 → **1** |
+| Wounds / damage / TB | Troop | Elite (no talent) | Master (True Grit) |
+| --- | --- | --- | --- |
+| 5 / 5 / 4 | alive, 0 wounds, no critical damage | same | same |
+| 5 / 6 / 4 | dies (1 critical) | 1 | 1 |
+| 3 / 9 / 5 | dies (6 critical) | 6 | 1 |
+| 3 / 13 / 5 | dies (10 critical) | 10 | 5 |
+| 0 / 3 / 4 | dies (3 critical) | 3 | 1 |
 
 ## 2. Death record (house rule)
 
