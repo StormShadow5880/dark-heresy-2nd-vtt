@@ -2639,6 +2639,22 @@
       "Success": "{name} ist repariert und funktioniert wieder.",
       "Failed": "Die Reparatur von {name} ist um {dof} Grade gescheitert. Der Gegenstand bleibt beschädigt.",
       "Ruined": "Die Reparatur von {name} ist gründlich misslungen ({dof} Grade): er ist zerstört."
+    },
+    "Maintenance": {
+      "Title": "Todesprotokolle und Beutedaten",
+      "Open": "Wartung öffnen",
+      "Hint": "Zählung der gespeicherten Todesprotokolle und Beute-Würfe. Nur Einträge gelöschter Tokens mit abgeschlossener Beute können entfernt werden; gültige Protokolle und offene Tafeln bleiben.",
+      "GmOnly": "Das kann nur die SL.",
+      "Close": "Schließen",
+      "Records": "Todesprotokolle",
+      "Processed": "Verarbeitete Gegner",
+      "Logs": "Gespeicherte Tafel-Protokolle",
+      "Orphans": "Verwaiste Verweise",
+      "SceneTokens": "Protokolle auf Tokens dieser Szene",
+      "Size": "Geschätzte Größe",
+      "Removable": "Entfernbar",
+      "Confirm": "{n} verwaiste Einträge entfernen?",
+      "Done": "{n} Einträge entfernt."
     }
   }
 }

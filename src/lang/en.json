@@ -2639,6 +2639,22 @@
       "Success": "{name} is repaired and works again.",
       "Failed": "The repair of {name} failed by {dof} degrees. It stays damaged.",
       "Ruined": "The repair of {name} failed badly ({dof} degrees): it is destroyed."
+    },
+    "Maintenance": {
+      "Title": "Death records and loot data",
+      "Open": "Open maintenance",
+      "Hint": "Counts of the stored death records and loot rolls. Only entries of deleted tokens whose loot is settled can be removed; valid records and open boards stay.",
+      "GmOnly": "Only the GM can do this.",
+      "Close": "Close",
+      "Records": "Death records",
+      "Processed": "Processed enemies",
+      "Logs": "Stored board logs",
+      "Orphans": "Orphaned references",
+      "SceneTokens": "Records on tokens of this scene",
+      "Size": "Estimated size",
+      "Removable": "Can be removed",
+      "Confirm": "Remove {n} orphaned entries?",
+      "Done": "{n} entries removed."
     }
   }
 }
