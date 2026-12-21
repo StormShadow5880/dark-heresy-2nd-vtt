@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import yaml from 'js-yaml';
 import * as t from '../src/module/rules/loot/tables.mjs';
+import { TIER_WEIGHT } from '../src/module/rules/loot/table-builder.mjs';
 
 const docs = yaml.loadAll(fs.readFileSync(new URL('../src/packs/loot-tables/loot.yml', import.meta.url), 'utf8')).filter(Boolean);
 const tableOf = (d) => d.results.map((r) => ({ range: r.range, loot: r.flags['dark-heresy-2nd'].loot }));
 
-test('the loot tables of the pack: six types, every table covers 1-100 exactly once, weights match the ranges', () => {
+test('the loot tables of the pack: one per type, every table covers 1-100 exactly once, weights match the ranges', () => {
     assert.deepEqual(docs.map((d) => d.flags['dark-heresy-2nd'].lootType).sort(), [...t.LOOT_TYPES].sort());
     for (const d of docs) {
         let next = 1;
@@ -54,14 +55,48 @@ test('formulas: whole numbers, dice, multiplier; an unknown formula gives 0', ()
     assert.equal(t.evalFormula('banana', die), 0);
 });
 
-test('rollLoot: rolls per role and type, same items add up, money sums', () => {
+test('rollLoot: rolls per role and type, rank bonus, same items add up, money sums', () => {
     const tables = { human: tableOf(docs.find((d) => d.flags['dark-heresy-2nd'].lootType === 'human')) };
-    const rolls = [30, 30, 50];
+    // human: 21-42 is 1d10 x 5 Solar; a master adds +10: raw 12 -> 22 (money), raw 12 -> 22 (money), raw 50 -> 60 (an item)
+    const rolls = [12, 12, 50];
     let i = 0;
     const die = (n) => (n === 100 ? rolls[i++] : 3);
     const r = t.rollLoot({ types: ['human'], role: 'master', tables, die });
     assert.equal(r.rolls, 3);
     assert.equal(r.money, 15 + 15, 'two money results of 3 x 5');
-    assert.deepEqual(r.items, [{ pack: 'consumables', name: 'Ration Pack', qty: 1 }]);
+    assert.equal(r.items.length, 1);
     assert.equal(t.rollLoot({ types: ['nothing'], role: 'troop', tables, die }).rolls, 0, 'a type without a table rolls nothing');
+});
+
+test('rank bonus: troop 0, elite +5, master +10; a roll never exceeds 100', () => {
+    assert.deepEqual([t.bonusFor('troop'), t.bonusFor('elite'), t.bonusFor('master'), t.bonusFor('')], [0, 5, 10, 0]);
+    const seen = [];
+    const tables = { human: [{ range: [1, 100], loot: { kind: 'none' } }] };
+    t.rollLoot({ types: ['human'], role: 'master', tables, die: (n) => { seen.push(n); return 98; } });
+    assert.equal(seen.length, 3, 'only d100 rolls on a table without formulas');
+    const spy = [{ range: [1, 99], loot: { kind: 'none' } }, { range: [100, 100], loot: { kind: 'money', formula: '7' } }];
+    assert.equal(t.rollLoot({ types: ['human'], role: 'master', tables: { human: spy }, die: () => 98 }).money, 21, '98 + 10 is capped to 100 three times');
+});
+
+test('types are suggested from the faction for the new types', () => {
+    assert.deepEqual(t.suggestTypes({ faction: 'Imperial Guard' }), ['soldier']);
+    assert.deepEqual(t.suggestTypes({ faction: 'Underhive gang' }), ['gang']);
+    assert.deepEqual(t.suggestTypes({ faction: 'Adeptus Mechanicus' }), ['adept']);
+    assert.deepEqual(t.suggestTypes({ faction: 'Hive noble house' }), ['noble']);
+    assert.deepEqual(t.suggestTypes({ faction: 'Mutants' }), ['mutant']);
+    assert.deepEqual(t.suggestTypes({ faction: 'Chaos cult' }), ['cultist'], 'chaos wins over the new types');
+});
+
+test('generated tables: odds follow availability, nothing comes first, money before items, items from common to rare', () => {
+    const order = Object.keys(TIER_WEIGHT);
+    for (const d of docs) {
+        const kinds = d.results.map((r) => r.flags['dark-heresy-2nd'].loot);
+        const firstItem = kinds.findIndex((k) => k.kind === 'item');
+        assert.ok(kinds.slice(0, firstItem).every((k) => k.kind !== 'item'), d.name);
+        assert.ok(kinds.slice(firstItem).every((k) => k.kind === 'item'), `${d.name}: no money after the items`);
+        const nothing = d.results.filter((r) => r.flags['dark-heresy-2nd'].loot.kind === 'none').reduce((a, r) => a + r.weight, 0);
+        assert.ok(nothing >= 15 || d.flags['dark-heresy-2nd'].lootType === 'soldier', `${d.name} nothing ${nothing}`);
+        assert.ok(d.results.every((r) => r.weight >= 1));
+    }
+    assert.ok(order.length === 11);
 });

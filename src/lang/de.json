@@ -2299,10 +2299,15 @@
         "daemon": "Dämon",
         "machine": "Maschine",
         "xenos": "Xenos",
-        "beast": "Bestie"
+        "beast": "Bestie",
+        "soldier": "Soldat (Garde, Arbites)",
+        "gang": "Bande / Krimineller",
+        "noble": "Adliger / Beamter",
+        "adept": "Adept (Administratum, Mechanicus)",
+        "mutant": "Mutant / Ausgestoßener"
       },
       "RandomLoot": "Zufallsbeute würfeln",
-      "RandomLootTip": "Würfelt für die gewählten Tokens auf die Beutetabellen ihres Typs (Troop 1, Elite 2, Master 3 Würfe) und legt das Ergebnis auf die Tafel.",
+      "RandomLootTip": "Würfelt für die gewählten Tokens auf den Beutetabellen ihres Typs (Truppe 1, Elite 2, Meister 3 Würfe; Elite +5 und Meister +10 auf jeden W100) und legt das Ergebnis auf die Tafel.",
       "RandomDone": "Zufallsbeute: {n} Zeilen und {money} Solar für {tokens} Tokens.",
       "RandomNothing": "Die Würfe ergaben keine Beute.",
       "RandomNoTables": "Das Kompendium Beutetabellen fehlt oder ist leer.",

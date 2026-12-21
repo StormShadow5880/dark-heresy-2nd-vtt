@@ -1,232 +1,9 @@
 ---
 name: 'Loot: Human'
 img: icons/svg/chest.svg
-description: Personal belongings of humans (citizens, mercenaries, guards, bandits). House rule, proposal of the project.
-results:
-  - type: 0
-    weight: 25
-    range:
-      - 1
-      - 25
-    drawn: false
-    documentCollection: ''
-    text: Nothing
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: none
-  - type: 0
-    weight: 20
-    range:
-      - 26
-      - 45
-    drawn: false
-    documentCollection: ''
-    text: 'Money: 1d10 x 5 Solar'
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: money
-          formula: 1d10*5
-  - type: 0
-    weight: 10
-    range:
-      - 46
-      - 55
-    drawn: false
-    documentCollection: ''
-    text: Ration Pack x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: consumables
-          name: Ration Pack
-          qty: '1'
-  - type: 0
-    weight: 7
-    range:
-      - 56
-      - 62
-    drawn: false
-    documentCollection: ''
-    text: Recaf x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: consumables
-          name: Recaf
-          qty: '1'
-  - type: 0
-    weight: 7
-    range:
-      - 63
-      - 69
-    drawn: false
-    documentCollection: ''
-    text: Lho-Sticks x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: consumables
-          name: Lho-Sticks
-          qty: '1'
-  - type: 0
-    weight: 6
-    range:
-      - 70
-      - 75
-    drawn: false
-    documentCollection: ''
-    text: Stimm x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: consumables
-          name: Stimm
-          qty: '1'
-  - type: 0
-    weight: 5
-    range:
-      - 76
-      - 80
-    drawn: false
-    documentCollection: ''
-    text: Medi-kit x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: tools
-          name: Medi-kit
-          qty: '1'
-  - type: 0
-    weight: 5
-    range:
-      - 81
-      - 85
-    drawn: false
-    documentCollection: ''
-    text: Glow-globe/stab light x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: tools
-          name: Glow-globe/stab light
-          qty: '1'
-  - type: 0
-    weight: 4
-    range:
-      - 86
-      - 89
-    drawn: false
-    documentCollection: ''
-    text: Knife x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: weapons
-          name: Knife
-          qty: '1'
-  - type: 0
-    weight: 4
-    range:
-      - 90
-      - 93
-    drawn: false
-    documentCollection: ''
-    text: Frag Grenade x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: weapons
-          name: Frag Grenade
-          qty: '1'
-  - type: 0
-    weight: 3
-    range:
-      - 94
-      - 96
-    drawn: false
-    documentCollection: ''
-    text: Dataslate x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: tools
-          name: Dataslate
-          qty: '1'
-  - type: 0
-    weight: 2
-    range:
-      - 97
-      - 98
-    drawn: false
-    documentCollection: ''
-    text: Multikey x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: tools
-          name: Multikey
-          qty: '1'
-  - type: 0
-    weight: 2
-    range:
-      - 99
-      - 100
-    drawn: false
-    documentCollection: ''
-    text: 'Money: 2d10 x 10 Solar'
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: money
-          formula: 2d10*10
-formula: 1d100
-replacement: true
-displayRoll: false
-flags:
-  dark-heresy-2nd:
-    lootType: human
----
-name: 'Loot: Chaos cultist'
-img: icons/svg/chest.svg
-description: Belongings of chaos cultists. House rule, proposal of the project.
+description: >-
+  Personal belongings of ordinary humans: citizens, workers, mercenaries, guards, bandits. House rule: the rulebook has
+  no loot tables.
 results:
   - type: 0
     weight: 20
@@ -243,28 +20,60 @@ results:
         loot:
           kind: none
   - type: 0
-    weight: 15
+    weight: 22
     range:
       - 21
-      - 35
+      - 42
     drawn: false
     documentCollection: ''
-    text: 'Money: 1d10 x 3 Solar'
+    text: 'Money: 1d10 x 5 Solar'
     img: icons/svg/d20-black.svg
     documentId: null
     flags:
       dark-heresy-2nd:
         loot:
           kind: money
-          formula: 1d10*3
+          formula: 1d10*5
   - type: 0
-    weight: 10
+    weight: 3
     range:
-      - 36
+      - 43
       - 45
     drawn: false
     documentCollection: ''
-    text: Obscura x 1
+    text: 'Money: 2d10 x 10 Solar'
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: money
+          formula: 2d10*10
+  - type: 0
+    weight: 5
+    range:
+      - 46
+      - 50
+    drawn: false
+    documentCollection: ''
+    text: Glow-globe/stab light x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Glow-globe/stab light
+          qty: '1'
+  - type: 0
+    weight: 5
+    range:
+      - 51
+      - 55
+    drawn: false
+    documentCollection: ''
+    text: Recaf x 1
     img: icons/svg/d20-black.svg
     documentId: null
     flags:
@@ -272,16 +81,466 @@ results:
         loot:
           kind: item
           pack: consumables
-          name: Obscura
+          name: Recaf
           qty: '1'
   - type: 0
-    weight: 9
+    weight: 3
     range:
+      - 56
+      - 58
+    drawn: false
+    documentCollection: ''
+    text: Tranq x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Tranq
+          qty: '1'
+  - type: 0
+    weight: 4
+    range:
+      - 59
+      - 62
+    drawn: false
+    documentCollection: ''
+    text: Knife x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Knife
+          qty: '1'
+  - type: 0
+    weight: 4
+    range:
+      - 63
+      - 66
+    drawn: false
+    documentCollection: ''
+    text: Ration Pack x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Ration Pack
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 67
+      - 69
+    drawn: false
+    documentCollection: ''
+    text: Chrono x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Chrono
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 70
+      - 72
+    drawn: false
+    documentCollection: ''
+    text: Stub Revolver x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Stub Revolver
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 73
+      - 74
+    drawn: false
+    documentCollection: ''
+    text: Writing Kit x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Writing Kit
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 75
+      - 77
+    drawn: false
+    documentCollection: ''
+    text: Lho-Sticks x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Lho-Sticks
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 78
+      - 80
+    drawn: false
+    documentCollection: ''
+    text: Medi-kit x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Medi-kit
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 81
+      - 83
+    drawn: false
+    documentCollection: ''
+    text: Dataslate x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Dataslate
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 84
+      - 86
+    drawn: false
+    documentCollection: ''
+    text: Frag Grenade x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Frag Grenade
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 87
+      - 88
+    drawn: false
+    documentCollection: ''
+    text: Heavy Leathers x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Heavy Leathers
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 89
+      - 90
+    drawn: false
+    documentCollection: ''
+    text: Smoke Grenade x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Smoke Grenade
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 91
+      - 92
+    drawn: false
+    documentCollection: ''
+    text: Stimm x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Stimm
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 93
+      - 94
+    drawn: false
+    documentCollection: ''
+    text: Amasec x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Amasec
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 95
+      - 96
+    drawn: false
+    documentCollection: ''
+    text: Autopistol x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Autopistol
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 97
+      - 98
+    drawn: false
+    documentCollection: ''
+    text: Flak Vest x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Flak Vest
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 99
+      - 100
+    drawn: false
+    documentCollection: ''
+    text: Multikey x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Multikey
+          qty: '1'
+formula: 1d100
+replacement: true
+displayRoll: false
+flags:
+  dark-heresy-2nd:
+    lootType: human
+---
+name: 'Loot: Soldier'
+img: icons/svg/chest.svg
+description: >-
+  Imperial Guard, planetary defence forces, Arbites, enforcers: issued field kit and personal effects. House rule: the
+  rulebook has no loot tables.
+results:
+  - type: 0
+    weight: 15
+    range:
+      - 1
+      - 15
+    drawn: false
+    documentCollection: ''
+    text: Nothing
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: none
+  - type: 0
+    weight: 15
+    range:
+      - 16
+      - 30
+    drawn: false
+    documentCollection: ''
+    text: 'Money: 1d10 x 5 Solar'
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: money
+          formula: 1d10*5
+  - type: 0
+    weight: 6
+    range:
+      - 31
+      - 36
+    drawn: false
+    documentCollection: ''
+    text: Recaf x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Recaf
+          qty: '1'
+  - type: 0
+    weight: 5
+    range:
+      - 37
+      - 41
+    drawn: false
+    documentCollection: ''
+    text: Glow-globe/stab light x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Glow-globe/stab light
+          qty: '1'
+  - type: 0
+    weight: 5
+    range:
+      - 42
       - 46
+    drawn: false
+    documentCollection: ''
+    text: Ration Pack x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Ration Pack
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 47
+      - 48
+    drawn: false
+    documentCollection: ''
+    text: Truncheon x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Truncheon
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 49
+      - 50
+    drawn: false
+    documentCollection: ''
+    text: Manacles x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Manacles
+          qty: '1'
+  - type: 0
+    weight: 4
+    range:
+      - 51
       - 54
     drawn: false
     documentCollection: ''
-    text: Frenzon x 1
+    text: Frag Grenade x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Frag Grenade
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 55
+      - 57
+    drawn: false
+    documentCollection: ''
+    text: Standard Ammunition (Lasgun) x 2
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: ammo
+          name: Standard Ammunition (Lasgun)
+          qty: '2'
+  - type: 0
+    weight: 3
+    range:
+      - 58
+      - 60
+    drawn: false
+    documentCollection: ''
+    text: Lho-Sticks x 1
     img: icons/svg/d20-black.svg
     documentId: null
     flags:
@@ -289,13 +548,750 @@ results:
         loot:
           kind: item
           pack: consumables
-          name: Frenzon
+          name: Lho-Sticks
           qty: '1'
   - type: 0
-    weight: 8
+    weight: 3
     range:
+      - 61
+      - 63
+    drawn: false
+    documentCollection: ''
+    text: Medi-kit x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Medi-kit
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 64
+      - 66
+    drawn: false
+    documentCollection: ''
+    text: Lasgun x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Lasgun
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 67
+      - 69
+    drawn: false
+    documentCollection: ''
+    text: Laspistol x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Laspistol
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 70
+      - 72
+    drawn: false
+    documentCollection: ''
+    text: Smoke Grenade x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Smoke Grenade
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 73
+      - 75
+    drawn: false
+    documentCollection: ''
+    text: Standard Ammunition (Laspistol) x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: ammo
+          name: Standard Ammunition (Laspistol)
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 76
+      - 78
+    drawn: false
+    documentCollection: ''
+    text: Weapon Maintenance Kit x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Weapon Maintenance Kit
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 79
+      - 80
+    drawn: false
+    documentCollection: ''
+    text: Stun Grenade x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Stun Grenade
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 81
+      - 82
+    drawn: false
+    documentCollection: ''
+    text: Flak Helmet x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Flak Helmet
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 83
+      - 84
+    drawn: false
+    documentCollection: ''
+    text: Flak Vest x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Flak Vest
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 85
+      - 86
+    drawn: false
+    documentCollection: ''
+    text: Flak Gauntlets x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Flak Gauntlets
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 87
+      - 88
+    drawn: false
+    documentCollection: ''
+    text: Field Suture x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Field Suture
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 89
+      - 90
+    drawn: false
+    documentCollection: ''
+    text: Magnoculars x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Magnoculars
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 91
+      - 92
+    drawn: false
+    documentCollection: ''
+    text: Stimm x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Stimm
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 93
+      - 94
+    drawn: false
+    documentCollection: ''
+    text: Chainsword x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Chainsword
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 95
+      - 96
+    drawn: false
+    documentCollection: ''
+    text: Imperial Guard Flak Armour x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Imperial Guard Flak Armour
+          qty: '1'
+  - type: 0
+    weight: 1
+    range:
+      - 97
+      - 97
+    drawn: false
+    documentCollection: ''
+    text: Auspex/Scanner x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Auspex/Scanner
+          qty: '1'
+  - type: 0
+    weight: 1
+    range:
+      - 98
+      - 98
+    drawn: false
+    documentCollection: ''
+    text: Shock Maul x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Shock Maul
+          qty: '1'
+  - type: 0
+    weight: 1
+    range:
+      - 99
+      - 99
+    drawn: false
+    documentCollection: ''
+    text: Vox-caster x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Vox-caster
+          qty: '1'
+  - type: 0
+    weight: 1
+    range:
+      - 100
+      - 100
+    drawn: false
+    documentCollection: ''
+    text: Krak Grenade x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Krak Grenade
+          qty: '1'
+formula: 1d100
+replacement: true
+displayRoll: false
+flags:
+  dark-heresy-2nd:
+    lootType: soldier
+---
+name: 'Loot: Gang / criminal'
+img: icons/svg/chest.svg
+description: >-
+  Hive gangers, smugglers, outlaws, scum: cheap weapons, stimulants and cash. House rule: the rulebook has no loot
+  tables.
+results:
+  - type: 0
+    weight: 18
+    range:
+      - 1
+      - 18
+    drawn: false
+    documentCollection: ''
+    text: Nothing
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: none
+  - type: 0
+    weight: 24
+    range:
+      - 19
+      - 42
+    drawn: false
+    documentCollection: ''
+    text: 'Money: 1d10 x 5 Solar'
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: money
+          formula: 1d10*5
+  - type: 0
+    weight: 5
+    range:
+      - 43
+      - 47
+    drawn: false
+    documentCollection: ''
+    text: 'Money: 2d10 x 10 Solar'
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: money
+          formula: 2d10*10
+  - type: 0
+    weight: 2
+    range:
+      - 48
+      - 49
+    drawn: false
+    documentCollection: ''
+    text: Glow-globe/stab light x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Glow-globe/stab light
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 50
+      - 51
+    drawn: false
+    documentCollection: ''
+    text: Tranq x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Tranq
+          qty: '1'
+  - type: 0
+    weight: 4
+    range:
+      - 52
       - 55
+    drawn: false
+    documentCollection: ''
+    text: Knife x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Knife
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 56
+      - 58
+    drawn: false
+    documentCollection: ''
+    text: Stub Revolver x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Stub Revolver
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 59
+      - 61
+    drawn: false
+    documentCollection: ''
+    text: Standard Ammunition (Stub Revolver) x 2
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: ammo
+          name: Standard Ammunition (Stub Revolver)
+          qty: '2'
+  - type: 0
+    weight: 2
+    range:
       - 62
+      - 63
+    drawn: false
+    documentCollection: ''
+    text: Truncheon x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Truncheon
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 64
+      - 66
+    drawn: false
+    documentCollection: ''
+    text: Heavy Leathers x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Heavy Leathers
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 67
+      - 69
+    drawn: false
+    documentCollection: ''
+    text: Lho-Sticks x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Lho-Sticks
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 70
+      - 71
+    drawn: false
+    documentCollection: ''
+    text: Frag Grenade x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Frag Grenade
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 72
+      - 73
+    drawn: false
+    documentCollection: ''
+    text: Chainmail Suit x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Chainmail Suit
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 74
+      - 75
+    drawn: false
+    documentCollection: ''
+    text: Sword x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Sword
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 76
+      - 77
+    drawn: false
+    documentCollection: ''
+    text: Stun Grenade x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Stun Grenade
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 78
+      - 79
+    drawn: false
+    documentCollection: ''
+    text: Stimm x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Stimm
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 80
+      - 81
+    drawn: false
+    documentCollection: ''
+    text: Autopistol x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Autopistol
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 82
+      - 83
+    drawn: false
+    documentCollection: ''
+    text: Stub Automatic x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Stub Automatic
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 84
+      - 85
+    drawn: false
+    documentCollection: ''
+    text: Standard Ammunition (Autopistol) x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: ammo
+          name: Standard Ammunition (Autopistol)
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 86
+      - 87
+    drawn: false
+    documentCollection: ''
+    text: Amasec x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Amasec
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 88
+      - 89
+    drawn: false
+    documentCollection: ''
+    text: Shotgun x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Shotgun
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 90
+      - 91
+    drawn: false
+    documentCollection: ''
+    text: Flak Vest x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Flak Vest
+          qty: '1'
+  - type: 0
+    weight: 1
+    range:
+      - 92
+      - 92
+    drawn: false
+    documentCollection: ''
+    text: Whip x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Whip
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 93
+      - 94
+    drawn: false
+    documentCollection: ''
+    text: Multikey x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Multikey
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 95
+      - 96
     drawn: false
     documentCollection: ''
     text: Slaught x 1
@@ -309,10 +1305,27 @@ results:
           name: Slaught
           qty: '1'
   - type: 0
-    weight: 8
+    weight: 1
     range:
-      - 63
-      - 70
+      - 97
+      - 97
+    drawn: false
+    documentCollection: ''
+    text: Hand Cannon x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Hand Cannon
+          qty: '1'
+  - type: 0
+    weight: 1
+    range:
+      - 98
+      - 98
     drawn: false
     documentCollection: ''
     text: Spook x 1
@@ -326,10 +1339,1058 @@ results:
           name: Spook
           qty: '1'
   - type: 0
+    weight: 1
+    range:
+      - 99
+      - 99
+    drawn: false
+    documentCollection: ''
+    text: Obscura x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Obscura
+          qty: '1'
+  - type: 0
+    weight: 1
+    range:
+      - 100
+      - 100
+    drawn: false
+    documentCollection: ''
+    text: Mesh Vest x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Mesh Vest
+          qty: '1'
+formula: 1d100
+replacement: true
+displayRoll: false
+flags:
+  dark-heresy-2nd:
+    lootType: gang
+---
+name: 'Loot: Noble / official'
+img: icons/svg/chest.svg
+description: >-
+  Nobles, officials, wealthy merchants and their retinue: fine goods, light arms and a full purse. House rule: the
+  rulebook has no loot tables.
+results:
+  - type: 0
+    weight: 22
+    range:
+      - 1
+      - 22
+    drawn: false
+    documentCollection: ''
+    text: Nothing
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: none
+  - type: 0
+    weight: 28
+    range:
+      - 23
+      - 50
+    drawn: false
+    documentCollection: ''
+    text: 'Money: 2d10 x 10 Solar'
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: money
+          formula: 2d10*10
+  - type: 0
+    weight: 6
+    range:
+      - 51
+      - 56
+    drawn: false
+    documentCollection: ''
+    text: 'Money: 3d10 x 20 Solar'
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: money
+          formula: 3d10*20
+  - type: 0
+    weight: 2
+    range:
+      - 57
+      - 58
+    drawn: false
+    documentCollection: ''
+    text: Recaf x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Recaf
+          qty: '1'
+  - type: 0
+    weight: 4
+    range:
+      - 59
+      - 62
+    drawn: false
+    documentCollection: ''
+    text: Chrono x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Chrono
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 63
+      - 65
+    drawn: false
+    documentCollection: ''
+    text: Writing Kit x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Writing Kit
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 66
+      - 68
+    drawn: false
+    documentCollection: ''
+    text: Laspistol x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Laspistol
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 69
+      - 71
+    drawn: false
+    documentCollection: ''
+    text: Sword x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Sword
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 72
+      - 74
+    drawn: false
+    documentCollection: ''
+    text: Dataslate x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Dataslate
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 75
+      - 77
+    drawn: false
+    documentCollection: ''
+    text: Flintlock Pistol x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Flintlock Pistol
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 78
+      - 79
+    drawn: false
+    documentCollection: ''
+    text: Standard Ammunition (Laspistol) x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: ammo
+          name: Standard Ammunition (Laspistol)
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 80
+      - 82
+    drawn: false
+    documentCollection: ''
+    text: Amasec x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Amasec
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 83
+      - 85
+    drawn: false
+    documentCollection: ''
+    text: Imperial Robes x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Imperial Robes
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 86
+      - 87
+    drawn: false
+    documentCollection: ''
+    text: Stub Automatic x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Stub Automatic
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 88
+      - 90
+    drawn: false
+    documentCollection: ''
+    text: Adeptus Administratum Sigil of Office x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Adeptus Administratum Sigil of Office
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 91
+      - 92
+    drawn: false
+    documentCollection: ''
+    text: Flak-weave Greatcoat x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Flak-weave Greatcoat
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 93
+      - 94
+    drawn: false
+    documentCollection: ''
+    text: Auto Quill x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Auto Quill
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 95
+      - 96
+    drawn: false
+    documentCollection: ''
+    text: Officer’s Tack x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Officer’s Tack
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 97
+      - 98
+    drawn: false
+    documentCollection: ''
+    text: Mesh Vest x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Mesh Vest
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 99
+      - 100
+    drawn: false
+    documentCollection: ''
+    text: Personal Cogitator x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Personal Cogitator
+          qty: '1'
+formula: 1d100
+replacement: true
+displayRoll: false
+flags:
+  dark-heresy-2nd:
+    lootType: noble
+---
+name: 'Loot: Adept'
+img: icons/svg/chest.svg
+description: >-
+  Administratum clerks, Mechanicus adepts, Ecclesiarchy servants: tools of their office. House rule: the rulebook has no
+  loot tables.
+results:
+  - type: 0
+    weight: 25
+    range:
+      - 1
+      - 25
+    drawn: false
+    documentCollection: ''
+    text: Nothing
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: none
+  - type: 0
+    weight: 18
+    range:
+      - 26
+      - 43
+    drawn: false
+    documentCollection: ''
+    text: 'Money: 1d10 x 5 Solar'
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: money
+          formula: 1d10*5
+  - type: 0
+    weight: 6
+    range:
+      - 44
+      - 49
+    drawn: false
+    documentCollection: ''
+    text: Recaf x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Recaf
+          qty: '1'
+  - type: 0
+    weight: 5
+    range:
+      - 50
+      - 54
+    drawn: false
+    documentCollection: ''
+    text: Writing Kit x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Writing Kit
+          qty: '1'
+  - type: 0
+    weight: 5
+    range:
+      - 55
+      - 59
+    drawn: false
+    documentCollection: ''
+    text: Chrono x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Chrono
+          qty: '1'
+  - type: 0
+    weight: 5
+    range:
+      - 60
+      - 64
+    drawn: false
+    documentCollection: ''
+    text: Adeptus Administratum Forms x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Adeptus Administratum Forms
+          qty: '1'
+  - type: 0
+    weight: 5
+    range:
+      - 65
+      - 69
+    drawn: false
+    documentCollection: ''
+    text: Dataslate x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Dataslate
+          qty: '1'
+  - type: 0
+    weight: 4
+    range:
+      - 70
+      - 73
+    drawn: false
+    documentCollection: ''
+    text: Weapon Maintenance Kit x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Weapon Maintenance Kit
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 74
+      - 76
+    drawn: false
+    documentCollection: ''
+    text: Medi-kit x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Medi-kit
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 77
+      - 79
+    drawn: false
+    documentCollection: ''
+    text: Imperial Robes x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Imperial Robes
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 80
+      - 81
+    drawn: false
+    documentCollection: ''
+    text: Lascutter x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Lascutter
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 82
+      - 83
+    drawn: false
+    documentCollection: ''
+    text: Micro-bead x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Micro-bead
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 84
+      - 86
+    drawn: false
+    documentCollection: ''
+    text: Adeptus Administratum Sigil of Office x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Adeptus Administratum Sigil of Office
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 87
+      - 88
+    drawn: false
+    documentCollection: ''
+    text: Auspex/Scanner x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Auspex/Scanner
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 89
+      - 90
+    drawn: false
+    documentCollection: ''
+    text: Auto Quill x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Auto Quill
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 91
+      - 92
+    drawn: false
+    documentCollection: ''
+    text: Multikey x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Multikey
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 93
+      - 94
+    drawn: false
+    documentCollection: ''
+    text: Combi-tool x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Combi-tool
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 95
+      - 96
+    drawn: false
+    documentCollection: ''
+    text: Diagnostor x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Diagnostor
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 97
+      - 98
+    drawn: false
+    documentCollection: ''
+    text: Monotask Servo-Skull x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Monotask Servo-Skull
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 99
+      - 100
+    drawn: false
+    documentCollection: ''
+    text: Sacred Unguents x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Sacred Unguents
+          qty: '1'
+formula: 1d100
+replacement: true
+displayRoll: false
+flags:
+  dark-heresy-2nd:
+    lootType: adept
+---
+name: 'Loot: Mutant / outcast'
+img: icons/svg/chest.svg
+description: >-
+  Mutants, abhumans and the outcasts of the lower levels: scraps, crude weapons and little else. House rule: the
+  rulebook has no loot tables.
+results:
+  - type: 0
+    weight: 45
+    range:
+      - 1
+      - 45
+    drawn: false
+    documentCollection: ''
+    text: Nothing
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: none
+  - type: 0
+    weight: 17
+    range:
+      - 46
+      - 62
+    drawn: false
+    documentCollection: ''
+    text: 'Money: 1d10 x 2 Solar'
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: money
+          formula: 1d10*2
+  - type: 0
+    weight: 4
+    range:
+      - 63
+      - 66
+    drawn: false
+    documentCollection: ''
+    text: Glow-globe/stab light x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Glow-globe/stab light
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 67
+      - 69
+    drawn: false
+    documentCollection: ''
+    text: Tranq x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Tranq
+          qty: '1'
+  - type: 0
+    weight: 4
+    range:
+      - 70
+      - 73
+    drawn: false
+    documentCollection: ''
+    text: Knife x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Knife
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 74
+      - 76
+    drawn: false
+    documentCollection: ''
+    text: Staff x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Staff
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 77
+      - 79
+    drawn: false
+    documentCollection: ''
+    text: Ration Pack x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Ration Pack
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 80
+      - 82
+    drawn: false
+    documentCollection: ''
+    text: Stub Revolver x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Stub Revolver
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 83
+      - 85
+    drawn: false
+    documentCollection: ''
+    text: Truncheon x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Truncheon
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 86
+      - 87
+    drawn: false
+    documentCollection: ''
+    text: Fire Bomb x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Fire Bomb
+          qty: '1'
+  - type: 0
+    weight: 4
+    range:
+      - 88
+      - 91
+    drawn: false
+    documentCollection: ''
+    text: Algae Pack x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Algae Pack
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 92
+      - 94
+    drawn: false
+    documentCollection: ''
+    text: Heavy Leathers x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Heavy Leathers
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 95
+      - 96
+    drawn: false
+    documentCollection: ''
+    text: Lho-Sticks x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Lho-Sticks
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 97
+      - 98
+    drawn: false
+    documentCollection: ''
+    text: Bolas x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Bolas
+          qty: '1'
+  - type: 0
+    weight: 1
+    range:
+      - 99
+      - 99
+    drawn: false
+    documentCollection: ''
+    text: Slaught x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Slaught
+          qty: '1'
+  - type: 0
+    weight: 1
+    range:
+      - 100
+      - 100
+    drawn: false
+    documentCollection: ''
+    text: Spook x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Spook
+          qty: '1'
+formula: 1d100
+replacement: true
+displayRoll: false
+flags:
+  dark-heresy-2nd:
+    lootType: mutant
+---
+name: 'Loot: Chaos cultist'
+img: icons/svg/chest.svg
+description: 'Chaos cultists: forbidden drugs, profane trinkets, crude arms. House rule: the rulebook has no loot tables.'
+results:
+  - type: 0
+    weight: 18
+    range:
+      - 1
+      - 18
+    drawn: false
+    documentCollection: ''
+    text: Nothing
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: none
+  - type: 0
+    weight: 20
+    range:
+      - 19
+      - 38
+    drawn: false
+    documentCollection: ''
+    text: 'Money: 1d10 x 3 Solar'
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: money
+          formula: 1d10*3
+  - type: 0
     weight: 8
     range:
-      - 71
-      - 78
+      - 39
+      - 46
     drawn: false
     documentCollection: ''
     text: Knife x 1
@@ -345,8 +2406,8 @@ results:
   - type: 0
     weight: 7
     range:
-      - 79
-      - 85
+      - 47
+      - 53
     drawn: false
     documentCollection: ''
     text: Stub Revolver x 1
@@ -360,10 +2421,146 @@ results:
           name: Stub Revolver
           qty: '1'
   - type: 0
-    weight: 6
+    weight: 5
     range:
-      - 86
-      - 91
+      - 54
+      - 58
+    drawn: false
+    documentCollection: ''
+    text: Fire Bomb x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Fire Bomb
+          qty: '1'
+  - type: 0
+    weight: 4
+    range:
+      - 59
+      - 62
+    drawn: false
+    documentCollection: ''
+    text: Lho-Sticks x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Lho-Sticks
+          qty: '1'
+  - type: 0
+    weight: 4
+    range:
+      - 63
+      - 66
+    drawn: false
+    documentCollection: ''
+    text: Sword x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Sword
+          qty: '1'
+  - type: 0
+    weight: 4
+    range:
+      - 67
+      - 70
+    drawn: false
+    documentCollection: ''
+    text: Heavy Leathers x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Heavy Leathers
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 71
+      - 73
+    drawn: false
+    documentCollection: ''
+    text: Frag Grenade x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Frag Grenade
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 74
+      - 76
+    drawn: false
+    documentCollection: ''
+    text: Chainmail Suit x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Chainmail Suit
+          qty: '1'
+  - type: 0
+    weight: 5
+    range:
+      - 77
+      - 81
+    drawn: false
+    documentCollection: ''
+    text: Imperial Robes x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Imperial Robes
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 82
+      - 84
+    drawn: false
+    documentCollection: ''
+    text: Autopistol x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Autopistol
+          qty: '1'
+  - type: 0
+    weight: 4
+    range:
+      - 85
+      - 88
     drawn: false
     documentCollection: ''
     text: Hallucinogen Grenade x 1
@@ -377,10 +2574,171 @@ results:
           name: Hallucinogen Grenade
           qty: '1'
   - type: 0
-    weight: 5
+    weight: 3
+    range:
+      - 89
+      - 91
+    drawn: false
+    documentCollection: ''
+    text: Slaught x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Slaught
+          qty: '1'
+  - type: 0
+    weight: 3
     range:
       - 92
+      - 94
+    drawn: false
+    documentCollection: ''
+    text: Desoleum Fungus x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Desoleum Fungus
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 95
       - 96
+    drawn: false
+    documentCollection: ''
+    text: Obscura x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Obscura
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 97
+      - 98
+    drawn: false
+    documentCollection: ''
+    text: Spook x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Spook
+          qty: '1'
+  - type: 0
+    weight: 2
+    range:
+      - 99
+      - 100
+    drawn: false
+    documentCollection: ''
+    text: Frenzon x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Frenzon
+          qty: '1'
+formula: 1d100
+replacement: true
+displayRoll: false
+flags:
+  dark-heresy-2nd:
+    lootType: cultist
+---
+name: 'Loot: Daemon'
+img: icons/svg/chest.svg
+description: >-
+  Daemons carry nothing of their own; only the possessions of a host (daemonhost, possessed) can drop. House rule: the
+  rulebook has no loot tables.
+results:
+  - type: 0
+    weight: 82
+    range:
+      - 1
+      - 82
+    drawn: false
+    documentCollection: ''
+    text: Nothing
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: none
+  - type: 0
+    weight: 4
+    range:
+      - 83
+      - 86
+    drawn: false
+    documentCollection: ''
+    text: 'Money: 1d10 x 10 Solar'
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: money
+          formula: 1d10*10
+  - type: 0
+    weight: 4
+    range:
+      - 87
+      - 90
+    drawn: false
+    documentCollection: ''
+    text: Heavy Leathers x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Heavy Leathers
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 91
+      - 93
+    drawn: false
+    documentCollection: ''
+    text: Lho-Sticks x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: consumables
+          name: Lho-Sticks
+          qty: '1'
+  - type: 0
+    weight: 5
+    range:
+      - 94
+      - 98
     drawn: false
     documentCollection: ''
     text: Imperial Robes x 1
@@ -394,54 +2752,10 @@ results:
           name: Imperial Robes
           qty: '1'
   - type: 0
-    weight: 4
+    weight: 2
     range:
-      - 97
+      - 99
       - 100
-    drawn: false
-    documentCollection: ''
-    text: Sword x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: weapons
-          name: Sword
-          qty: '1'
-formula: 1d100
-replacement: true
-displayRoll: false
-flags:
-  dark-heresy-2nd:
-    lootType: cultist
----
-name: 'Loot: Daemon'
-img: icons/svg/chest.svg
-description: >-
-  Daemons carry nothing of their own; loot only comes from the possessions of a host. House rule, proposal of the
-  project.
-results:
-  - type: 0
-    weight: 80
-    range:
-      - 1
-      - 80
-    drawn: false
-    documentCollection: ''
-    text: Nothing
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: none
-  - type: 0
-    weight: 10
-    range:
-      - 81
-      - 90
     drawn: false
     documentCollection: ''
     text: Sacred Unguents x 1
@@ -454,38 +2768,6 @@ results:
           pack: consumables
           name: Sacred Unguents
           qty: '1'
-  - type: 0
-    weight: 5
-    range:
-      - 91
-      - 95
-    drawn: false
-    documentCollection: ''
-    text: Imperial Robes x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: armour
-          name: Imperial Robes
-          qty: '1'
-  - type: 0
-    weight: 5
-    range:
-      - 96
-      - 100
-    drawn: false
-    documentCollection: ''
-    text: 'Money: 1d10 x 10 Solar'
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: money
-          formula: 1d10*10
 formula: 1d100
 replacement: true
 displayRoll: false
@@ -496,8 +2778,8 @@ flags:
 name: 'Loot: Machine'
 img: icons/svg/chest.svg
 description: >-
-  Parts and technology of servitors, combat machines and constructs. Built-in weapons and implants are not lootable.
-  House rule, proposal of the project.
+  Servitors, combat machines, constructs. Built-in weapons and implants are not lootable. House rule: the rulebook has
+  no loot tables.
 results:
   - type: 0
     weight: 30
@@ -514,78 +2796,10 @@ results:
         loot:
           kind: none
   - type: 0
-    weight: 15
+    weight: 11
     range:
       - 31
-      - 45
-    drawn: false
-    documentCollection: ''
-    text: Combi-tool x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: tools
-          name: Combi-tool
-          qty: '1'
-  - type: 0
-    weight: 10
-    range:
-      - 46
-      - 55
-    drawn: false
-    documentCollection: ''
-    text: Multikey x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: tools
-          name: Multikey
-          qty: '1'
-  - type: 0
-    weight: 10
-    range:
-      - 56
-      - 65
-    drawn: false
-    documentCollection: ''
-    text: Lascutter x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: tools
-          name: Lascutter
-          qty: '1'
-  - type: 0
-    weight: 10
-    range:
-      - 66
-      - 75
-    drawn: false
-    documentCollection: ''
-    text: Auspex/Scanner x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: tools
-          name: Auspex/Scanner
-          qty: '1'
-  - type: 0
-    weight: 10
-    range:
-      - 76
-      - 85
+      - 41
     drawn: false
     documentCollection: ''
     text: Dataslate x 1
@@ -599,13 +2813,13 @@ results:
           name: Dataslate
           qty: '1'
   - type: 0
-    weight: 7
+    weight: 8
     range:
-      - 86
-      - 92
+      - 42
+      - 49
     drawn: false
     documentCollection: ''
-    text: Comm Leech x 1
+    text: Weapon Maintenance Kit x 1
     img: icons/svg/d20-black.svg
     documentId: null
     flags:
@@ -613,13 +2827,149 @@ results:
         loot:
           kind: item
           pack: tools
-          name: Comm Leech
+          name: Weapon Maintenance Kit
+          qty: '1'
+  - type: 0
+    weight: 8
+    range:
+      - 50
+      - 57
+    drawn: false
+    documentCollection: ''
+    text: Lascutter x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Lascutter
+          qty: '1'
+  - type: 0
+    weight: 6
+    range:
+      - 58
+      - 63
+    drawn: false
+    documentCollection: ''
+    text: Micro-bead x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Micro-bead
+          qty: '1'
+  - type: 0
+    weight: 6
+    range:
+      - 64
+      - 69
+    drawn: false
+    documentCollection: ''
+    text: Multikey x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Multikey
           qty: '1'
   - type: 0
     weight: 5
     range:
-      - 93
-      - 97
+      - 70
+      - 74
+    drawn: false
+    documentCollection: ''
+    text: Vox-caster x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Vox-caster
+          qty: '1'
+  - type: 0
+    weight: 5
+    range:
+      - 75
+      - 79
+    drawn: false
+    documentCollection: ''
+    text: Auspex/Scanner x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Auspex/Scanner
+          qty: '1'
+  - type: 0
+    weight: 4
+    range:
+      - 80
+      - 83
+    drawn: false
+    documentCollection: ''
+    text: Combi-tool x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Combi-tool
+          qty: '1'
+  - type: 0
+    weight: 4
+    range:
+      - 84
+      - 87
+    drawn: false
+    documentCollection: ''
+    text: Diagnostor x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Diagnostor
+          qty: '1'
+  - type: 0
+    weight: 4
+    range:
+      - 88
+      - 91
+    drawn: false
+    documentCollection: ''
+    text: Monotask Servo-Skull x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Monotask Servo-Skull
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 92
+      - 94
     drawn: false
     documentCollection: ''
     text: Signal Jammer x 1
@@ -635,11 +2985,11 @@ results:
   - type: 0
     weight: 3
     range:
-      - 98
-      - 100
+      - 95
+      - 97
     drawn: false
     documentCollection: ''
-    text: Vox-caster x 1
+    text: Comm Leech x 1
     img: icons/svg/d20-black.svg
     documentId: null
     flags:
@@ -647,7 +2997,24 @@ results:
         loot:
           kind: item
           pack: tools
-          name: Vox-caster
+          name: Comm Leech
+          qty: '1'
+  - type: 0
+    weight: 3
+    range:
+      - 98
+      - 100
+    drawn: false
+    documentCollection: ''
+    text: Static Generator x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: tools
+          name: Static Generator
           qty: '1'
 formula: 1d100
 replacement: true
@@ -658,7 +3025,7 @@ flags:
 ---
 name: 'Loot: Xenos'
 img: icons/svg/chest.svg
-description: Belongings of xenos. House rule, proposal of the project.
+description: 'Xenos: alien arms, hide armour, trade goods. House rule: the rulebook has no loot tables.'
 results:
   - type: 0
     weight: 35
@@ -675,95 +3042,25 @@ results:
         loot:
           kind: none
   - type: 0
-    weight: 15
+    weight: 4
     range:
       - 36
+      - 39
+    drawn: false
+    documentCollection: ''
+    text: 'Money: 1d10 x 20 Solar'
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: money
+          formula: 1d10*20
+  - type: 0
+    weight: 11
+    range:
+      - 40
       - 50
-    drawn: false
-    documentCollection: ''
-    text: Xenos Hide Vest x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: armour
-          name: Xenos Hide Vest
-          qty: '1'
-  - type: 0
-    weight: 12
-    range:
-      - 51
-      - 62
-    drawn: false
-    documentCollection: ''
-    text: Needle Pistol x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: weapons
-          name: Needle Pistol
-          qty: '1'
-  - type: 0
-    weight: 10
-    range:
-      - 63
-      - 72
-    drawn: false
-    documentCollection: ''
-    text: Quillgun x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: weapons
-          name: Quillgun
-          qty: '1'
-  - type: 0
-    weight: 10
-    range:
-      - 73
-      - 82
-    drawn: false
-    documentCollection: ''
-    text: Needle Rifle x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: weapons
-          name: Needle Rifle
-          qty: '1'
-  - type: 0
-    weight: 8
-    range:
-      - 83
-      - 90
-    drawn: false
-    documentCollection: ''
-    text: Ghost Blade x 1
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: item
-          pack: weapons
-          name: Ghost Blade
-          qty: '1'
-  - type: 0
-    weight: 6
-    range:
-      - 91
-      - 96
     drawn: false
     documentCollection: ''
     text: Auspex/Scanner x 1
@@ -777,50 +3074,27 @@ results:
           name: Auspex/Scanner
           qty: '1'
   - type: 0
-    weight: 4
+    weight: 7
     range:
-      - 97
-      - 100
+      - 51
+      - 57
     drawn: false
     documentCollection: ''
-    text: 'Money: 1d10 x 20 Solar'
+    text: Multikey x 1
     img: icons/svg/d20-black.svg
     documentId: null
     flags:
       dark-heresy-2nd:
         loot:
-          kind: money
-          formula: 1d10*20
-formula: 1d100
-replacement: true
-displayRoll: false
-flags:
-  dark-heresy-2nd:
-    lootType: xenos
----
-name: 'Loot: Beast'
-img: icons/svg/chest.svg
-description: 'Animals and creatures: almost never anything. House rule, proposal of the project.'
-results:
+          kind: item
+          pack: tools
+          name: Multikey
+          qty: '1'
   - type: 0
-    weight: 85
+    weight: 7
     range:
-      - 1
-      - 85
-    drawn: false
-    documentCollection: ''
-    text: Nothing
-    img: icons/svg/d20-black.svg
-    documentId: null
-    flags:
-      dark-heresy-2nd:
-        loot:
-          kind: none
-  - type: 0
-    weight: 10
-    range:
-      - 86
-      - 95
+      - 58
+      - 64
     drawn: false
     documentCollection: ''
     text: Xenos Hide Vest x 1
@@ -834,10 +3108,154 @@ results:
           name: Xenos Hide Vest
           qty: '1'
   - type: 0
+    weight: 6
+    range:
+      - 65
+      - 70
+    drawn: false
+    documentCollection: ''
+    text: Needle Pistol x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Needle Pistol
+          qty: '1'
+  - type: 0
+    weight: 6
+    range:
+      - 71
+      - 76
+    drawn: false
+    documentCollection: ''
+    text: Needle Rifle x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Needle Rifle
+          qty: '1'
+  - type: 0
+    weight: 5
+    range:
+      - 77
+      - 81
+    drawn: false
+    documentCollection: ''
+    text: Quillgun x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Quillgun
+          qty: '1'
+  - type: 0
+    weight: 5
+    range:
+      - 82
+      - 86
+    drawn: false
+    documentCollection: ''
+    text: Standard Ammunition (Needle Pistol) x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: ammo
+          name: Standard Ammunition (Needle Pistol)
+          qty: '1'
+  - type: 0
+    weight: 5
+    range:
+      - 87
+      - 91
+    drawn: false
+    documentCollection: ''
+    text: Standard Ammunition (Needle Rifle) x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: ammo
+          name: Standard Ammunition (Needle Rifle)
+          qty: '1'
+  - type: 0
+    weight: 4
+    range:
+      - 92
+      - 95
+    drawn: false
+    documentCollection: ''
+    text: Standard Ammunition (Quillgun) x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: ammo
+          name: Standard Ammunition (Quillgun)
+          qty: '1'
+  - type: 0
     weight: 5
     range:
       - 96
       - 100
+    drawn: false
+    documentCollection: ''
+    text: Ghost Blade x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: weapons
+          name: Ghost Blade
+          qty: '1'
+formula: 1d100
+replacement: true
+displayRoll: false
+flags:
+  dark-heresy-2nd:
+    lootType: xenos
+---
+name: 'Loot: Beast'
+img: icons/svg/chest.svg
+description: 'Animals and creatures: almost never anything (meat, hide). House rule: the rulebook has no loot tables.'
+results:
+  - type: 0
+    weight: 88
+    range:
+      - 1
+      - 88
+    drawn: false
+    documentCollection: ''
+    text: Nothing
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: none
+  - type: 0
+    weight: 10
+    range:
+      - 89
+      - 98
     drawn: false
     documentCollection: ''
     text: Ration Pack x 1d5
@@ -850,6 +3268,23 @@ results:
           pack: consumables
           name: Ration Pack
           qty: 1d5
+  - type: 0
+    weight: 2
+    range:
+      - 99
+      - 100
+    drawn: false
+    documentCollection: ''
+    text: Xenos Hide Vest x 1
+    img: icons/svg/d20-black.svg
+    documentId: null
+    flags:
+      dark-heresy-2nd:
+        loot:
+          kind: item
+          pack: armour
+          name: Xenos Hide Vest
+          qty: '1'
 formula: 1d100
 replacement: true
 displayRoll: false

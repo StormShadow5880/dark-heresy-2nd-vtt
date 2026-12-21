@@ -191,7 +191,7 @@
                 <h2 class="panel__title">{{localize 'DH2.Sheet.Overview.NpcNotes'}}</h2>
                 <textarea class="npc-notes" name="system.notes" rows="9" placeholder="{{localize 'DH2.Sheet.Overview.NpcNotesHint'}}">{{actor.system.notes}}</textarea>
                 <h3 class="npc-loot__title">{{localize 'DH2.Loot.TypeTitle'}}</h3>
-                <select class="npc-loot" name="system.lootTypes" multiple size="6" title="{{localize 'DH2.Loot.TypeTip'}}">{{#each dossier.npcFields.loot.options}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
+                <select class="npc-loot" name="system.lootTypes" multiple size="8" title="{{localize 'DH2.Loot.TypeTip'}}">{{#each dossier.npcFields.loot.options}}<option value="{{key}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select>
                 <p class="hint npc-loot__hint">{{#if dossier.npcFields.loot.chosen}}{{localize 'DH2.Loot.TypeChosen' types=dossier.npcFields.loot.effective}}{{else}}{{localize 'DH2.Loot.TypeSuggested' types=dossier.npcFields.loot.suggested}}{{/if}}</p>
             </article>
             {{/if}}{{/if}}
