@@ -5,6 +5,7 @@
  */
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
+import { heroHtml } from '../ui/imperial.mjs';
 import { marketOn, currentLocation, marketState, onMarketChanged } from './location-store.mjs';
 import { AVAILABILITY, requestCheck, requestPreroll, storedAvailability } from './availability-service.mjs';
 import { catalog } from './catalog-service.mjs';
@@ -81,7 +82,7 @@ const CSS = `<style>
 </style>`;
 
 export class ManufactoriumWindow extends ApplicationV2 {
-    static DEFAULT_OPTIONS = { id: 'dh-manufactorum', classes: ['dh-ui', 'dh-dialog'], position: { width: 1100, height: 680 }, window: { title: 'DH2.Market.Title', icon: 'fa-solid fa-store', resizable: true } };
+    static DEFAULT_OPTIONS = { id: 'dh-manufactorum', classes: ['dh-ui', 'dh-dialog', 'dh-imperial'], position: { width: 1100, height: 680 }, window: { title: 'DH2.Market.Title', icon: 'fa-solid fa-store', resizable: true } };
     #filter = { text: '', category: '', availableOnly: false };
     #model = null;
     #refocus = null;
@@ -145,7 +146,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
         const chipClass = (s) => (['found', 'always'].includes(s) ? 'good' : ['unavailable', 'outOfStock', 'missingData'].includes(s) ? 'bad' : '');
 
         const nCart = cartCount(this.#cart);
-        const header = `<header><div><b>${esc(loc ? [loc.worldName, loc.name !== loc.worldName ? loc.name : ''].filter(Boolean).join(', ') : T('None'))}</b> <small>${esc(loc ? typeLabel(loc.worldType) : '')}</small></div>
+        const header = `${heroHtml({ title: T('Title'), subtitle: loc ? [loc.worldName, loc.name !== loc.worldName ? loc.name : ''].filter(Boolean).join(', ') : T('None') })}<header><div><b>${esc(loc ? [loc.worldName, loc.name !== loc.worldName ? loc.name : ''].filter(Boolean).join(', ') : T('None'))}</b> <small>${esc(loc ? typeLabel(loc.worldType) : '')}</small></div>
             <div>${trade.ok ? `<span class="chip good">${esc(T('TradeOn'))}${gm ? ` · ${esc(profileLabel(trade.profile))}` : ''}</span>` : `<span class="chip bad">${esc(T(`Reason.${trade.reason}`))}</span>`}</div>
             <div><label>${esc(T('Character'))}</label> <select data-actor>${this.#actors().map((a) => `<option value="${a.id}" ${a.id === actor?.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
             <div class="nav"><button data-mode="buy" class="${this.#mode === 'buy' ? 'gold' : ''}">${esc(T('ModeBuy'))}</button><button data-mode="sell" class="${this.#mode === 'sell' ? 'gold' : ''}">${esc(T('ModeSell'))}</button><button data-mode="history" class="${this.#mode === 'history' ? 'gold' : ''}">${esc(T('ModeHistory'))}</button><button data-mode="services" class="${this.#mode === 'services' ? 'gold' : ''}">${esc(T('ModeServices'))}</button>${gm ? `<button data-mode="curios" class="${this.#mode === 'curios' ? 'gold' : ''}">${esc(T('ModeCurios'))}</button>` : ''}<button data-mode="requests" class="${this.#mode === 'requests' ? 'gold' : ''}">${esc(T('ModeRequests'))}${gm && pendingCount(storedRequests()) ? ` (${pendingCount(storedRequests())})` : ''}</button><button data-cart class="${nCart ? 'gold' : ''}" title="${esc(T('Cart'))}"><i class="fa-solid fa-cart-shopping"></i> ${nCart}</button>${gm ? `<button data-roll title="${esc(T('RollMarketTip'))}">${esc(T('RollMarket'))}</button><button data-auth title="${esc(T('AuthorizationsTip'))}">${esc(T('Authorizations'))}</button>` : ''}</div></header>`;

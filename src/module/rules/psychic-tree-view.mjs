@@ -6,6 +6,7 @@
  */
 import { DISCIPLINE_LIST, layoutOf, nodeOf, TREE_STATUS } from './psychic-tree.mjs';
 import { normalizeName } from './prerequisites.mjs';
+import { placeFigure, chartGrid, dustBand, skyStars, shootingStars } from './psychic-sky.mjs';
 
 export const ROW_HEIGHT = 120;
 /** the picture (SVG units): the width of the drawing, the radius of a node, the room around */
@@ -100,6 +101,17 @@ export function previewPaths(nodes) {
     return result;
 }
 
+/** The star chart behind the tree: zodiac figure, astrolabe grid, dust band, bright stars, shooting stars */
+export function skyOf(disciplineId, width, height) {
+    return {
+        figure: placeFigure(disciplineId, width, height),
+        grid: chartGrid(width, height),
+        dust: dustBand(disciplineId, width, height),
+        stars: skyStars(disciplineId, width, height),
+        shooting: shootingStars(disciplineId, width, height),
+    };
+}
+
 /** the line of a connection (pure): straight from star to star like in a constellation, it starts and ends just outside the stars */
 export function curve(a, b) {
     const gap = 30;
@@ -191,6 +203,7 @@ export function buildTreeView(rows, disciplineId, { selected = null, available =
         map: { width: MAP.width, height: MAP.marginTop + (layout.rows - 1) * ROW_HEIGHT + MAP.marginBottom },
         accent: ACCENTS[disciplineId] ?? '#7b6aa8',
         stars: starfield(disciplineId, MAP.width, MAP.marginTop + (layout.rows - 1) * ROW_HEIGHT + MAP.marginBottom),
+        sky: skyOf(disciplineId, MAP.width, MAP.marginTop + (layout.rows - 1) * ROW_HEIGHT + MAP.marginBottom),
         activeCount: nodes.filter((n) => n.active).length,
         nodes,
         list,

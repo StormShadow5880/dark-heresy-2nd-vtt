@@ -88,7 +88,7 @@ test('the window shows the acceptance example: 5 PCs, 22,500 XP, TT 50, 7 enemie
     enc.addEntry(plan, { uuid: 'Actor.t', name: 'Techpriester', role: 'elite', tv: 12, origin: 'campaign' });
     await store.savePlan(plan);
     const html = await w._renderHTML();
-    for (const needle of ['TACTICA IMPERIALIS', 'DH2.Tactica.Tab.planner', '>5</span>', 'value="Maschinenkathedrale"', '50 / 50', '7 DH2.Tactica.EnemyCount', '100 %']) assert.ok(html.includes(needle), needle);
+    for (const needle of ['Tactica Imperialis', 'imp-hero', 'DH2.Tactica.Tab.planner', '>5</span>', 'value="Maschinenkathedrale"', '50 / 50', '7 DH2.Tactica.EnemyCount', '100 %']) assert.ok(html.includes(needle), needle);
     assert.ok(html.includes('22,500') || html.includes('22500'), 'total XP');
     assert.ok(/Avg|AvgXp/.test(html) && html.includes('× 10'));
     assert.ok(!html.includes('NaN') && !html.includes('undefined'));

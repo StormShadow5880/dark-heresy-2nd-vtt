@@ -1,11 +1,12 @@
 // The imperial clock (ui/world-clock.mjs): a slim dark red capsule with gold lines. Date, time and mission day, then (GM) start/pause with a
 // status dot, speed menu, fast forward menu, rest menu and settings, then reduce and close. Small labelled menus keep it narrow. The player
 // drags it where it covers nothing; the collapsed form shows only the time. No images: everything is CSS and Font Awesome icons.
-$gold: #c9a15b;
-$gold-soft: #e0c88f;
-$cream: #f1e4c4;
-$field: #24100f;
-$field-2: #2c1514;
+// the palette of the treasure board (ui/_imperial.scss): bordeaux field, gold lines, warm cream text
+$gold: #d9b677;
+$gold-soft: #f0d7aa;
+$cream: #ffe8b9;
+$field: #2a0e11;
+$field-2: #3a1316;
 
 // the window: the bar and its menu move together; left/top are set by ui/world-clock.mjs
 .dh-clock-dock {
@@ -36,10 +37,24 @@ $field-2: #2c1514;
     color: $cream;
     font-family: var(--ds-font-title, Georgia, serif);
     background: linear-gradient(180deg, $field-2, $field);
-    border: 1px solid rgba($gold, 0.7);
-    border-radius: 18px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(0, 0, 0, 0.5);
+    border: 1px solid #bc9456;
+    border-radius: 6px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.5);
     pointer-events: auto;
+
+    // the slow gold sweep of the treasure board header
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(112deg, transparent 35%, rgba(255, 218, 134, 0.14), transparent 60%);
+        transform: translateX(-100%);
+        animation: dh-clock-sweep 8s infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        &::after { animation: none; }
+    }
 
     &__row {
         display: flex;
@@ -191,6 +206,8 @@ $field-2: #2c1514;
     }
 }
 
+@keyframes dh-clock-sweep { 40%, 100% { transform: translateX(110%); } }
+
 @keyframes dh-clock-alert {
     50% {
         box-shadow: 0 0 8px 2px rgba(255, 207, 138, 0.8);
@@ -206,10 +223,10 @@ $field-2: #2c1514;
     cursor: default;
     color: $cream;
     font-family: var(--ds-font-title, Georgia, serif);
-    background: $field;
-    border: 1px solid rgba($gold, 0.55);
-    border-radius: 8px;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+    background: linear-gradient(#211e1c, #101113);
+    border: 1px solid #bc9456;
+    border-radius: 4px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.7);
 
     &__head {
         padding: 4px 10px 6px;
@@ -218,7 +235,10 @@ $field-2: #2c1514;
         letter-spacing: 0.14em;
         text-transform: uppercase;
         color: $gold;
-        border-bottom: 1px solid rgba($gold, 0.3);
+        font: bold 10px 'Segoe UI', sans-serif;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        border-bottom: 1px solid #705638;
     }
 
     &__text {
@@ -252,7 +272,7 @@ $field-2: #2c1514;
 
         &:hover,
         &:focus-visible {
-            background: rgba($gold, 0.16);
+            background: #46341d;
         }
 
         &:focus-visible {
@@ -276,6 +296,7 @@ $field-2: #2c1514;
 .dh-clock-dock.is-mini .dh-clock {
     padding: 0 0.4rem 0 0.65rem;
     border-radius: 999px;
+    &::after { display: none; }
 
     .dh-clock__row {
         gap: 0.4rem;

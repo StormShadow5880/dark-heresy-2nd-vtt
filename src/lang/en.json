@@ -2299,10 +2299,15 @@
         "daemon": "Daemon",
         "machine": "Machine",
         "xenos": "Xenos",
-        "beast": "Beast"
+        "beast": "Beast",
+        "soldier": "Soldier (Guard, Arbites)",
+        "gang": "Gang / criminal",
+        "noble": "Noble / official",
+        "adept": "Adept (Administratum, Mechanicus)",
+        "mutant": "Mutant / outcast"
       },
       "RandomLoot": "Roll random loot",
-      "RandomLootTip": "Rolls for the selected tokens on the loot tables of their type (Troop 1, Elite 2, Master 3 rolls) and puts the result on the board.",
+      "RandomLootTip": "Rolls for the selected tokens on the loot tables of their type (Troop 1, Elite 2, Master 3 rolls; Elite +5 and Master +10 on every d100) and puts the result on the board.",
       "RandomDone": "Random loot: {n} lines and {money} Solar for {tokens} tokens.",
       "RandomNothing": "The rolls gave no loot.",
       "RandomNoTables": "The compendium Loot tables is missing or empty.",

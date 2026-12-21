@@ -1,0 +1,208 @@
+// Imperial window skin: the look of the treasure board (bordeaux header with eagle and gold sweep, dark panels with gold hairlines, serif headings)
+// for the other big windows: Manufactorum, Manufactorum locations, Tactica Imperialis. A window opts in with the class `dh-imperial`.
+// The windows keep their own inline stylesheets (market/manufactorum-window.mjs, tactica/window.mjs); every rule here is scoped to
+// `.application.dh-imperial` and therefore wins over them without touching their markup or behaviour.
+$ig: #d9b677; // gold
+$im: #ada596; // muted text
+$it: #79cfb4; // teal (own / ok)
+$ibad: #ff927e;
+$iline: #3c3934;
+$igold-line: #705638;
+
+@keyframes imp-sweep { 40%, 100% { transform: translateX(110%); } }
+@keyframes imp-open { from { opacity: 0; transform: scale(0.985); } }
+
+@mixin imp-btn {
+    font: 600 13px 'Segoe UI', var(--ds-font, sans-serif);
+    color: #ede3d0;
+    background: #211e1a;
+    border: 1px solid $igold-line;
+    border-radius: 3px;
+    padding: 6px 12px;
+    height: auto;
+    width: auto;
+    line-height: 1.2;
+    margin: 0;
+    box-shadow: none;
+    cursor: pointer;
+    transition: 0.18s;
+    &:hover:not(:disabled), &.on { color: #ffdfa0; border-color: $ig; background: #46341d; box-shadow: 0 0 14px #c4872820; }
+    &:active { transform: translateY(1px); }
+    &:disabled { opacity: 0.52; cursor: not-allowed; }
+    &.gold { color: #22170d; background: linear-gradient(#e9c990, #b38a4c); border-color: #f5d399; text-shadow: none; }
+    &.fill { color: #22170d; background: linear-gradient(#e9c990, #b38a4c); border-color: #f5d399; }
+    &:focus-visible { outline: 2px solid $ig; outline-offset: 1px; }
+}
+@mixin imp-field {
+    font: 13px 'Segoe UI', var(--ds-font, sans-serif);
+    color: #ede3d0;
+    background: #101012;
+    border: 1px solid $igold-line;
+    border-radius: 3px;
+    padding: 5px 8px;
+    height: auto;
+    box-shadow: none;
+    &:focus, &:focus-visible { outline: 2px solid $ig; outline-offset: 1px; }
+}
+@mixin imp-row {
+    background: linear-gradient(90deg, #272729, #1c1d20);
+    border: 1px solid $iline;
+    border-left: 3px solid #756450;
+    transition: 0.2s;
+    &:hover { background: #302d28; border-color: #967951; }
+    &.is-sel { background: #3a2c1b; border-color: $ig; border-left-color: $ig; }
+}
+@mixin imp-panel { background: linear-gradient(#211e1c, #111213); border: 1px solid #58432d; }
+@mixin imp-scroll { scrollbar-width: thin; scrollbar-color: #775634 #0b0b0c; }
+@mixin imp-h { font: bold 11px 'Segoe UI', sans-serif; letter-spacing: 1.55px; text-transform: uppercase; color: $ig; }
+
+.application.dh-imperial {
+    background: #101113;
+    border: 1px solid #bc9456;
+    box-shadow: 0 25px 100px #000;
+
+    > .window-header {
+        background: linear-gradient(90deg, #3a1316, #2a0e11);
+        border-bottom: 1px solid #95733f;
+        color: #ffe8b9;
+        .window-title { font: 15px Georgia, serif; letter-spacing: 2px; text-transform: uppercase; font-variant: normal; }
+    }
+    > .window-content { padding: 0; overflow: hidden; background: #101113; gap: 0; }
+
+    // ---- hero band (market and tactica: shorter than the treasure board's)
+    .imp-hero {
+        position: relative;
+        flex: none;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 84px;
+        padding: 0 24px;
+        overflow: hidden;
+        background: linear-gradient(90deg, #160f10b8, #3512167a, #130e0fed), url('../images/loot/header.webp') center/cover;
+        border-bottom: 1px solid #95733f;
+        text-align: left;
+        &::after { content: ''; position: absolute; inset: 0; background: linear-gradient(112deg, transparent 35%, #ffda8622, transparent 60%); transform: translateX(-100%); animation: imp-sweep 6s infinite; pointer-events: none; }
+        .imp-eagle { width: 104px; max-height: 70px; object-fit: contain; filter: brightness(1.35) drop-shadow(0 3px 4px black); border: 0; margin-right: 6px; flex: none; }
+        .imp-title { position: relative; min-width: 0; }
+        small { @include imp-h; display: block; }
+        h1 { font: 28px Georgia, serif; letter-spacing: 3px; text-transform: uppercase; text-shadow: 0 3px 5px #000; color: #ffe8b9; margin: 2px 0; padding: 0; border: 0; line-height: 1.15; }
+        p { margin: 0; color: $im; font-size: 12px; }
+        .imp-right { position: relative; margin-left: auto; text-align: right; }
+    }
+    @media (prefers-reduced-motion: reduce) { .imp-hero::after { animation: none; } }
+
+    // ---------------------------------------------------------------- Manufactorum
+    .dh-mf {
+        grid-template-rows: auto auto 1fr auto;
+        min-width: 0;
+        background: linear-gradient(100deg, #191a1c, #101113 60%);
+        color: #ede3d0;
+        font: 14px 'Segoe UI', var(--ds-font, sans-serif);
+        header, footer { background: linear-gradient(#211e1c, #151516); border: 0; border-bottom: 1px solid #58432d; padding: 8px 18px; }
+        footer { border-bottom: 0; border-top: 1px solid #58432d; }
+        header b { color: #f0d7aa; font-family: Georgia, serif; font-size: 15px; }
+        small, label { color: $im; }
+        label { @include imp-h; font-size: 10px; }
+        h3 { @include imp-h; font-size: 11px; margin: 0 0 8px; }
+        .cols { gap: 0; padding: 4px 10px; }
+        .cols > * { @include imp-panel; margin: 6px; padding: 12px; @include imp-scroll; }
+        input, select, textarea { @include imp-field; width: 100%; }
+        input[type='checkbox'], input[type='radio'] { width: auto; }
+        header select { width: auto; }
+        button { @include imp-btn; flex: none; }
+        button.info { background: none; border: 0; color: $ig; padding: 0 3px; box-shadow: none; &:hover { color: #fff; background: none; } }
+        .item { @include imp-row; padding: 7px 9px; margin: 4px 0; }
+        .chip { border: 1px solid $igold-line; border-radius: 9px; padding: 0 8px; color: $im; background: #17161a; }
+        .chip.good { border-color: $ig; color: $ig; }
+        .chip.bad { border-color: #904134; color: $ibad; }
+        img.thumb { border: 1px solid $igold-line; background: #0b0b0c; box-shadow: inset 0 0 8px #000; }
+        .desc { border-top: 1px solid #58432d; color: #cfc6b3; @include imp-scroll; }
+        .calc td { border-bottom-color: #3a352e; }
+        .pager { gap: 10px; }
+    }
+
+    // ---------------------------------------------------------------- Manufactorum locations
+    .imp-wrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+    .dh-market-loc {
+        flex: 1;
+        min-height: 0;
+        height: auto;
+        gap: 0;
+        padding: 6px 10px;
+        background: linear-gradient(100deg, #191a1c, #101113 60%);
+        color: #ede3d0;
+        font: 14px 'Segoe UI', var(--ds-font, sans-serif);
+        aside, form { @include imp-panel; margin: 6px; padding: 12px; @include imp-scroll; }
+        h3 { @include imp-h; font-size: 11px; }
+        .row { @include imp-row; padding: 6px 8px; margin: 4px 0; }
+        label { @include imp-h; font-size: 10px; }
+        input, select, textarea { @include imp-field; width: 100%; }
+        input[type='checkbox'], input[type='radio'] { width: auto; }
+        button { @include imp-btn; }
+        .warn { color: #e0a85a; }
+    }
+
+    // ---------------------------------------------------------------- Tactica Imperialis
+    .dh-tx {
+        min-width: 0;
+        background: linear-gradient(100deg, #191a1c, #101113 60%);
+        color: #ede3d0;
+        font: 14px 'Segoe UI', var(--ds-font, sans-serif);
+        .top { background: linear-gradient(#211e1c, #151516); border-bottom: 1px solid #58432d; padding: 8px 18px; .brand { color: $ig; font-family: Georgia, serif; } }
+        .tabs { padding: 0 18px; border-bottom: 1px solid #58432d; background: #131314; gap: 22px; }
+        .tabs button { @include imp-h; font-size: 12px; padding: 11px 4px; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; box-shadow: none; &.on { color: #ffe8b9; border-bottom-color: $ig; } &:hover:not(.on) { color: #ffdfa0; background: none; } }
+        .bar { padding: 8px 18px; border-bottom: 1px solid #3c3934; background: #141415; }
+        .bar input.name { font: 21px Georgia, serif; color: #f0d7aa; background: transparent; border: 0; border-bottom: 1px solid transparent; padding: 0; &:hover, &:focus { border-bottom-color: $ig; } }
+        button, select, input[type=text], input[type=number], input[type=search], textarea { @include imp-btn; }
+        select, input[type=text], input[type=number], input[type=search], textarea { @include imp-field; }
+        .cols { gap: 0; }
+        .col { background: transparent; border-right: 1px solid #58432d; @include imp-scroll; }
+        .col > h3 { font: 21px Georgia, serif; color: #f0d7aa; padding: 12px 18px 8px; .n { color: $ig; font: bold 12px 'Segoe UI', sans-serif; letter-spacing: 1px; } }
+        .scroll { padding: 0 18px; @include imp-scroll; }
+        .foot { background: linear-gradient(#211e1c, #151516); border-top: 1px solid #58432d; padding: 10px 18px; }
+        th { @include imp-h; font-size: 10px; border-bottom: 1px solid $igold-line; }
+        td { border-bottom: 1px solid #2f2c27; }
+        .row-link:hover { color: #ffdfa0; }
+        h4 { @include imp-h; font-size: 11px; margin: 14px 0 6px; }
+        .stat { color: $ig; }
+        .chip { border: 1px solid $igold-line; border-radius: 9px; padding: 0 8px; background: #17161a; }
+        .chip.gold { border-color: $ig; color: $ig; }
+        .chip.bad { border-color: #904134; color: $ibad; }
+        .meter { height: 8px; background: #0b0b0c; border: 1px solid #3c3934; border-radius: 4px; i { background: linear-gradient(90deg, #8a6a37, $ig); } &.over i { background: linear-gradient(90deg, #8a3a2c, #ee7359); } }
+        .step { border: 1px solid $igold-line; border-radius: 3px; button { border: 0; border-radius: 0; } input { border: 0; border-left: 1px solid $igold-line; border-right: 1px solid $igold-line; border-radius: 0; } }
+        .filters { background: #141415; border-bottom: 1px solid #3c3934; padding: 8px 18px; label { @include imp-h; font-size: 10px; } }
+        .waves { padding: 6px 18px; }
+        .waves button.on { color: #ffdfa0; border-color: $ig; background: #46341d; }
+        .menu .pop { background: #17161a; border: 1px solid $igold-line; box-shadow: 0 8px 24px #000a; button { border: 0; border-bottom: 1px solid #2f2c27; border-radius: 0; text-align: left; } }
+        .page { padding: 14px 18px; @include imp-scroll; }
+        .warn { color: #e0a85a; }
+        .err { color: $ibad; }
+    }
+
+    // ---------------------------------------------------------------- Party overview (GM)
+    &.dh-party {
+        > .window-content { overflow: auto; }
+        .dh-party__body { padding: 0 0 12px; gap: 12px; color: #ede3d0; font: 14px 'Segoe UI', var(--ds-font, sans-serif); background: linear-gradient(100deg, #191a1c, #101113 60%); }
+        .dh-party__body > :not(.imp-hero) { margin: 0 14px; }
+        .dh-party__bar { display: flex; gap: 8px; }
+        button { @include imp-btn; display: inline-flex; align-items: center; gap: 6px; }
+        .dh-party__rows { @include imp-panel; padding: 4px 8px; @include imp-scroll; }
+        .dtable { width: 100%; border-collapse: collapse; }
+        .dtable th { @include imp-h; font-size: 10px; text-align: left; padding: 8px 8px; border-bottom: 1px solid $igold-line; }
+        .dtable th.num, .dtable td.num { text-align: right; }
+        .dtable td { padding: 7px 8px; border-bottom: 1px solid #2f2c27; vertical-align: middle; }
+        .dtable tbody tr:hover td { background: #302d28; }
+        .dtable a { color: #f0d7aa; font-family: Georgia, serif; cursor: pointer; &:hover { color: #ffdfa0; } }
+        small { color: $im; }
+        .bar { height: 5px; margin-top: 3px; background: #0b0b0c; border: 1px solid #3c3934; border-radius: 3px; i { display: block; height: 100%; background: linear-gradient(90deg, #8a6a37, $ig); } }
+        .is-over { color: $ibad; }
+        .pill { display: inline-block; padding: 0 8px; border: 1px solid $igold-line; border-radius: 9px; background: #17161a; color: $im; font-size: 12px; }
+        .dh-party__unclear { @include imp-panel; border-color: #904134; padding: 10px 12px; h3 { @include imp-h; color: $ibad; margin: 0 0 4px; } }
+        .dh-party__test { @include imp-panel; padding: 12px; display: flex; flex-direction: column; gap: 8px; > button { align-self: flex-start; } h3 { @include imp-h; margin: 0; } label { @include imp-h; font-size: 10px; min-width: 110px; } }
+        input, select { @include imp-field; }
+        input[type='checkbox'] { width: auto; }
+        .empty { color: $im; text-align: center; }
+        .hint, .hint small { color: $im; }
+    }
+}

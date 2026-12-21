@@ -1,15 +1,19 @@
 /**
  * Random loot per enemy type (pure). The tables themselves are RollTables of the compendium "Loot tables" (scripts/loot/gen.mjs);
  * every result carries `flags.dark-heresy-2nd.loot`: { kind: 'none' } | { kind: 'money', formula } | { kind: 'item', pack, name, qty }.
- * HOUSE RULE: the rulebook has no loot tables. Number of rolls per role and the type of an NPC are proposals the GM can override.
+ * HOUSE RULE: the rulebook has no loot tables. Number of rolls and rank bonus per role and the type of an NPC are proposals the GM can override.
  */
 import { normalizeRole } from '../../tactica/encounter.mjs';
 
-export const LOOT_TYPES = Object.freeze(['human', 'cultist', 'daemon', 'machine', 'xenos', 'beast']);
+export const LOOT_TYPES = Object.freeze(['human', 'soldier', 'gang', 'noble', 'adept', 'mutant', 'cultist', 'daemon', 'machine', 'xenos', 'beast']);
 /** Rolls per enemy by role (proposal); an NPC without role rolls once */
 export const ROLLS_BY_ROLE = Object.freeze({ troop: 1, elite: 2, master: 3 });
 
 export const rollsFor = (role) => ROLLS_BY_ROLE[normalizeRole(role)] ?? 1;
+
+/** Added to every d100 of the role (at most 100): the tables run from "nothing" to the rarest item, so higher ranks find more and better things */
+export const RANK_BONUS = Object.freeze({ troop: 0, elite: 5, master: 10 });
+export const bonusFor = (role) => RANK_BONUS[normalizeRole(role)] ?? 0;
 
 /** Trait names without their value: "Daemonic (3)" is "daemonic" */
 const plain = (x) => String(x?.name ?? x).toLowerCase().replace(/\s*\(.*\)\s*$/, '').trim();
@@ -24,6 +28,13 @@ export function suggestTypes({ traits = [], faction = '', subfaction = '' } = {}
     if (has(traits, 'machine')) out.push('machine');
     if (/\b(xenos|eldar|aeldari|ork|orks|tau|t'au|tyranid|necron|kroot)\b/.test(f)) out.push('xenos');
     if (/cult|chaos|heretic|traitor|renegade/.test(f)) out.push('cultist');
+    if (!out.length) {
+        if (/mutant|abhuman|outcast|beastman/.test(f)) out.push('mutant');
+        else if (/guard|militarum|arbites|enforcer|\bpdf\b|\barmy\b|soldier|trooper|sentinel/.test(f)) out.push('soldier');
+        else if (/gang|ganger|criminal|scum|smuggler|outlaw|underhive|bandit|pirate/.test(f)) out.push('gang');
+        else if (/noble|aristocrat|governor|official|merchant|rogue trader|magistrate/.test(f)) out.push('noble');
+        else if (/mechanicus|administratum|adept|ecclesiarchy|priest|scribe|clerk/.test(f)) out.push('adept');
+    }
     if (!out.length && (has(traits, 'bestial') || has(traits, 'quadruped') || hasPart(traits, 'natural weapons'))) out.push('beast');
     return out.length ? out : ['human'];
 }
@@ -63,7 +74,7 @@ export function rollLoot({ types, role, tables, die }) {
         if (!entries) continue;
         for (let i = 0; i < rollsFor(role); i++) {
             rolls += 1;
-            const loot = pick(entries, die(100));
+            const loot = pick(entries, Math.min(100, die(100) + bonusFor(role)));
             if (loot.kind === 'money') money += evalFormula(loot.formula, die);
             else if (loot.kind === 'item') {
                 const qty = Math.max(1, evalFormula(loot.qty, die));
