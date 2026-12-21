@@ -2644,7 +2644,12 @@
       "NoGm": "No GM is connected to confirm the repair.",
       "Success": "{name} is repaired and works again.",
       "Failed": "The repair of {name} failed by {dof} degrees. It stays damaged.",
-      "Ruined": "The repair of {name} failed badly ({dof} degrees): it is destroyed."
+      "Ruined": "The repair of {name} failed badly ({dof} degrees): it is destroyed.",
+      "Myself": "{name} repairs it",
+      "WhoTitle": "Who repairs?",
+      "Who": "Repair it yourself or ask another character (e.g. a tech-priest).",
+      "Offered": "The repair was offered; the other player has to accept.",
+      "Invite": "{holder} asks {helper} to repair \"{item}\". Roll the Tech-Use test now?"
     },
     "Maintenance": {
       "Title": "Death records and loot data",

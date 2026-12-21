@@ -2644,7 +2644,12 @@
       "NoGm": "Kein SL verbunden, der die Reparatur bestätigen kann.",
       "Success": "{name} ist repariert und funktioniert wieder.",
       "Failed": "Die Reparatur von {name} ist um {dof} Grade gescheitert. Der Gegenstand bleibt beschädigt.",
-      "Ruined": "Die Reparatur von {name} ist gründlich misslungen ({dof} Grade): er ist zerstört."
+      "Ruined": "Die Reparatur von {name} ist gründlich misslungen ({dof} Grade): er ist zerstört.",
+      "Myself": "{name} repariert selbst",
+      "WhoTitle": "Wer repariert?",
+      "Who": "Selbst reparieren oder einen anderen Charakter (z. B. Techpriester) bitten.",
+      "Offered": "Die Reparatur wurde angeboten; der andere Spieler muss zustimmen.",
+      "Invite": "{holder} bittet {helper}, „{item}“ zu reparieren. Jetzt den Tech-Use-Wurf machen?"
     },
     "Maintenance": {
       "Title": "Todesprotokolle und Beutedaten",

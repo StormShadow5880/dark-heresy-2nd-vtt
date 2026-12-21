@@ -84,7 +84,7 @@ Modes: automatic (default), manual, take over without damage. One compact overvi
 
 Tech-Use test (the native roll dialog, craftsmanship modifier shown): Poor +10, Common 0, Good −20, Best −30.
 Success → intact. Failure by 1–3 degrees → stays damaged. Failure by 4 or more → destroyed. Destroyed items cannot be repaired. No extra material or time cost.
-The result is recomputed by the GM client from the dice total and the target on the card; a card counts once. Start: wrench icon or context menu *Repair* in the inventory of the owner (a GM may repair any item). Repair by another character (tech-priest) is not supported yet.
+The result is recomputed by the GM client from the dice total and the target on the card; a card counts once. Start: wrench icon or context menu *Repair* in the inventory of the owner (a GM may repair any item). Repair by another character (tech-priest): the owner picks a helper character in the repair dialog; the helper's player must accept and then rolls Tech-Use with their own character. The executor GM keeps a grant (30 min, one use, in memory) and applies the result only with a valid grant; a GM restart drops open offers.
 
 ## 7. Trade
 
