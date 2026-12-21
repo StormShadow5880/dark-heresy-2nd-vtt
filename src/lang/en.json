@@ -2418,6 +2418,116 @@
         "Tip": "Battle damage (house rule): the quality dropped.",
         "Undo": "Reset condition ({from})"
       }
+    },
+    "Tickets": {
+      "Title": "Tickets",
+      "Counts": "{open} open · {all} total",
+      "New": "New ticket",
+      "NewTitle": "New ticket",
+      "EditTitle": "Edit ticket",
+      "Scope": {
+        "mine": "Mine",
+        "all": "All",
+        "unread": "Unread"
+      },
+      "Search": "Search (title, text, #number)",
+      "Filter": {
+        "open": "Open",
+        "closed": "Closed",
+        "any": "Any status",
+        "allTypes": "All types",
+        "allLabels": "All labels"
+      },
+      "Archive": "Archive",
+      "EmptyMine": "No tickets by you, for you or that you watch.",
+      "EmptyList": "No tickets for this filter.",
+      "NoSelectionTitle": "No ticket selected",
+      "NoSelection": "Pick a ticket on the left or create a new one.",
+      "Status": {
+        "open": "Open",
+        "progress": "In progress",
+        "done": "Done",
+        "wontfix": "Dropped"
+      },
+      "Type": {
+        "bug": "Bug",
+        "question": "Rules question",
+        "wish": "Wish",
+        "task": "Task"
+      },
+      "Prio": {
+        "low": "Low",
+        "normal": "Normal",
+        "high": "High"
+      },
+      "Field": {
+        "title": "Title",
+        "type": "Type",
+        "priority": "Priority",
+        "assignee": "Assigned to",
+        "labels": "Labels",
+        "body": "Description"
+      },
+      "LabelsHint": "comma separated, e.g. hud, combat",
+      "BodyHint": "What happened, what did you expect? #12 links to another ticket.",
+      "ContextHint": "Version, scene, character and active modules are attached automatically.",
+      "Nobody": "nobody",
+      "Author": "Author",
+      "Created": "Created",
+      "Context": "Technical context",
+      "NoBody": "No description.",
+      "History": "History",
+      "Comment": "Comment",
+      "CommentHint": "Write a comment …",
+      "CtrlEnter": "Ctrl+Enter sends",
+      "Edit": "Edit",
+      "Edited": "edited",
+      "Delete": "Delete",
+      "DeleteConfirm": "Delete the comment?",
+      "Save": "Save",
+      "Cancel": "Cancel",
+      "Watch": "Watch",
+      "Watching": "Watching",
+      "WatchTip": "Watched tickets tell you about new comments and status changes.",
+      "MarkDone": "Mark as done",
+      "Reopen": "Reopen",
+      "ArchiveIt": "Archive",
+      "ArchiveConfirm": "Archive the ticket? It leaves the list but is kept.",
+      "Restore": "Restore",
+      "Archived": "archived",
+      "Restored": "restored",
+      "Event": {
+        "created": "created the ticket",
+        "title": "changed the title",
+        "body": "changed the description",
+        "status": "Status",
+        "type": "Type",
+        "priority": "Priority",
+        "assignee": "Assigned to",
+        "labels": "Labels",
+        "archived": "Archive"
+      },
+      "CtxScene": "Scene",
+      "CtxCharacter": "Character",
+      "CtxModules": "Modules",
+      "NoGm": "No GM connected.",
+      "NoticeNew": "New ticket #{id}: {title}",
+      "NoticeComment": "New comment on #{id}: {title}",
+      "NoticeStatus": "New status on #{id}: {title}",
+      "NoticeAssigned": "Assigned to you: #{id} {title}",
+      "NoticeChange": "Changed: #{id} {title}",
+      "Rejected": {
+        "title": "Please enter a title.",
+        "text": "Please enter a text.",
+        "forbidden": "You may not do that on this ticket.",
+        "gm-only": "Only the GM may do that.",
+        "no-ticket": "The ticket no longer exists.",
+        "no-comment": "The comment no longer exists.",
+        "status": "Invalid status.",
+        "user": "That person does not exist.",
+        "full": "Too many tickets: archive or delete old ones first.",
+        "unknown-op": "Unknown action."
+      }
     }
   }
 }

@@ -2418,6 +2418,116 @@
         "Tip": "Kampfspuren (Hausregel): die Qualität ist gesunken.",
         "Undo": "Zustand zurücksetzen ({from})"
       }
+    },
+    "Tickets": {
+      "Title": "Tickets",
+      "Counts": "{open} offen · {all} gesamt",
+      "New": "Neues Ticket",
+      "NewTitle": "Neues Ticket",
+      "EditTitle": "Ticket bearbeiten",
+      "Scope": {
+        "mine": "Meine",
+        "all": "Alle",
+        "unread": "Ungelesen"
+      },
+      "Search": "Suchen (Titel, Text, #Nummer)",
+      "Filter": {
+        "open": "Offen",
+        "closed": "Geschlossen",
+        "any": "Alle Stati",
+        "allTypes": "Alle Typen",
+        "allLabels": "Alle Labels"
+      },
+      "Archive": "Archiv",
+      "EmptyMine": "Keine Tickets von dir, an dich oder die du beobachtest.",
+      "EmptyList": "Keine Tickets für diesen Filter.",
+      "NoSelectionTitle": "Kein Ticket gewählt",
+      "NoSelection": "Wähle links ein Ticket oder lege ein neues an.",
+      "Status": {
+        "open": "Offen",
+        "progress": "In Arbeit",
+        "done": "Erledigt",
+        "wontfix": "Verworfen"
+      },
+      "Type": {
+        "bug": "Fehler",
+        "question": "Regelfrage",
+        "wish": "Wunsch",
+        "task": "Aufgabe"
+      },
+      "Prio": {
+        "low": "Niedrig",
+        "normal": "Normal",
+        "high": "Hoch"
+      },
+      "Field": {
+        "title": "Titel",
+        "type": "Typ",
+        "priority": "Priorität",
+        "assignee": "Zuständig",
+        "labels": "Labels",
+        "body": "Beschreibung"
+      },
+      "LabelsHint": "mit Komma getrennt, z. B. hud, kampf",
+      "BodyHint": "Was ist passiert, was hast du erwartet? Mit #12 verweist du auf ein anderes Ticket.",
+      "ContextHint": "Version, Szene, Charakter und aktive Module werden automatisch angehängt.",
+      "Nobody": "niemand",
+      "Author": "Ersteller",
+      "Created": "Erstellt",
+      "Context": "Technischer Kontext",
+      "NoBody": "Keine Beschreibung.",
+      "History": "Verlauf",
+      "Comment": "Kommentieren",
+      "CommentHint": "Kommentar schreiben …",
+      "CtrlEnter": "Strg+Enter sendet",
+      "Edit": "Bearbeiten",
+      "Edited": "bearbeitet",
+      "Delete": "Löschen",
+      "DeleteConfirm": "Den Kommentar löschen?",
+      "Save": "Speichern",
+      "Cancel": "Abbrechen",
+      "Watch": "Beobachten",
+      "Watching": "Beobachtet",
+      "WatchTip": "Beobachtete Tickets melden neue Kommentare und Statuswechsel.",
+      "MarkDone": "Als erledigt melden",
+      "Reopen": "Wieder öffnen",
+      "ArchiveIt": "Archivieren",
+      "ArchiveConfirm": "Das Ticket archivieren? Es verschwindet aus der Liste, bleibt aber erhalten.",
+      "Restore": "Wiederherstellen",
+      "Archived": "archiviert",
+      "Restored": "wiederhergestellt",
+      "Event": {
+        "created": "hat das Ticket erstellt",
+        "title": "hat den Titel geändert",
+        "body": "hat die Beschreibung geändert",
+        "status": "Status",
+        "type": "Typ",
+        "priority": "Priorität",
+        "assignee": "Zuständig",
+        "labels": "Labels",
+        "archived": "Archiv"
+      },
+      "CtxScene": "Szene",
+      "CtxCharacter": "Charakter",
+      "CtxModules": "Module",
+      "NoGm": "Keine Spielleitung verbunden.",
+      "NoticeNew": "Neues Ticket #{id}: {title}",
+      "NoticeComment": "Neuer Kommentar bei #{id}: {title}",
+      "NoticeStatus": "Neuer Status bei #{id}: {title}",
+      "NoticeAssigned": "Dir zugewiesen: #{id} {title}",
+      "NoticeChange": "Geändert: #{id} {title}",
+      "Rejected": {
+        "title": "Bitte einen Titel eingeben.",
+        "text": "Bitte einen Text eingeben.",
+        "forbidden": "Das darfst du bei diesem Ticket nicht.",
+        "gm-only": "Das darf nur die Spielleitung.",
+        "no-ticket": "Das Ticket gibt es nicht mehr.",
+        "no-comment": "Den Kommentar gibt es nicht mehr.",
+        "status": "Ungültiger Status.",
+        "user": "Diese Person gibt es nicht.",
+        "full": "Zu viele Tickets: bitte erst alte archivieren oder löschen.",
+        "unknown-op": "Unbekannte Aktion."
+      }
     }
   }
 }
