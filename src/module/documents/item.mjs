@@ -1,3 +1,4 @@
+import { conditionOf } from '../rules/loot/condition.mjs';
 import { DarkHeresyItemContainer } from './item-container.mjs';
 import { capitalize } from '../handlebars/handlebars-helpers.mjs';
 
@@ -14,6 +15,16 @@ export class DarkHeresyItem extends DarkHeresyItemContainer {
 
     get equipped() {
         return !!this.system.equipped;
+    }
+
+    /** House rule: intact / damaged / destroyed (flag `condition`, independent of the craftsmanship) */
+    get conditionState() {
+        return conditionOf(this).state;
+    }
+
+    /** A damaged or destroyed item cannot be used */
+    get isUsable() {
+        return this.conditionState === 'intact';
     }
 
     get isMentalDisorder() {

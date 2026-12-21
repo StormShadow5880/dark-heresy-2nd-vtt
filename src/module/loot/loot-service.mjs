@@ -4,6 +4,7 @@
  * Players and a second GM window send their wishes to the executor GM (actions/gm-executor.mjs), which checks WHO may do WHAT and writes.
  * A closed board goes to the GM-only journal "Dark Heresy: loot log (GM only)" and a summary card to the chat.
  */
+import { migrateBoard } from '../rules/loot/migrate.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { hasGM, isExecutor, runOnce, sendRequest } from '../actions/gm-executor.mjs';
@@ -13,7 +14,15 @@ import { cloneItemData } from '../rules/item-copy.mjs';
 import { itemsForLine } from '../rules/creator-equipment.mjs';
 import * as B from '../rules/loot/board.mjs';
 import { rollLoot, typesOf } from '../rules/loot/tables.mjs';
-import { DEFAULT_WEAR, suggestLevel, wearLines } from '../rules/loot/wear.mjs';
+import { planLootDamage, mergeResults, applyPlan } from '../rules/loot/loot-damage.mjs';
+import { writeCondition, conditionOf } from '../rules/loot/condition.mjs';
+import { withoutTaken, overviewRow } from '../rules/loot/salvage.mjs';
+import { handsOfActor, handOfWeapon } from '../rules/hands.mjs';
+import { describeWeapon } from '../rules/hands.mjs';
+import { isOneHanded } from '../rules/combat-talents.mjs';
+import { correctCause, publicPart, DEATH_FLAG, isLive } from '../rules/death-record.mjs';
+import { recordOf, recordDeath } from '../combat/death-service.mjs';
+import * as store from './death-store.mjs';
 
 export const LOOT_BOARD = 'lootBoard';
 const SOCKET = `system.${SYSTEM_ID}`;
@@ -22,14 +31,13 @@ const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
 
 export function registerLootSettings() {
     game.settings.register(SYSTEM_ID, LOOT_BOARD, { scope: 'world', config: false, type: Object, default: {} });
-    const num = (key, def, hint) => game.settings.register(SYSTEM_ID, key, { name: `DH2.Loot.Wear.${hint}`, hint: 'DH2.Loot.Wear.Hint', scope: 'world', config: true, type: Number, default: def, range: { min: 0, max: 10, step: 1 } });
-    game.settings.register(SYSTEM_ID, 'lootWear', { name: 'DH2.Loot.Wear.On', hint: 'DH2.Loot.Wear.OnHint', scope: 'world', config: true, type: Boolean, default: true });
-    num('lootWearArmourWorn', DEFAULT_WEAR.armourWorn, 'ArmourWorn');
-    num('lootWearArmourShot', DEFAULT_WEAR.armourShot, 'ArmourShot');
-    num('lootWearWeaponWorn', DEFAULT_WEAR.weaponWorn, 'WeaponWorn');
-    num('lootWearWeaponShot', DEFAULT_WEAR.weaponShot, 'WeaponShot');
-    num('lootWearOverkill', DEFAULT_WEAR.shotOverkill, 'Overkill');
+    // the key `lootWear` of the older craftsmanship wear is reused: same meaning (damage of the loot on or off), the thresholds of the old rule are gone
+    game.settings.register(SYSTEM_ID, 'lootWear', { name: 'DH2.Loot.Damage.On', hint: 'DH2.Loot.Damage.OnHint', scope: 'world', config: true, type: Boolean, default: true });
+    game.settings.register(SYSTEM_ID, 'lootAnimations', { name: 'DH2.Loot.Damage.Animations', hint: 'DH2.Loot.Damage.AnimationsHint', scope: 'world', config: true, type: Boolean, default: true });
     game.settings.register(SYSTEM_ID, 'lootSounds', { name: 'DH2.Loot.Sounds', hint: 'DH2.Loot.SoundsHint', scope: 'client', config: true, type: Boolean, default: true });
+    game.settings.register(SYSTEM_ID, 'lootCompact', { name: 'DH2.Loot.Compact', hint: 'DH2.Loot.CompactHint', scope: 'client', config: true, type: Boolean, default: true });
+    game.settings.register(SYSTEM_ID, 'lootHideDestroyed', { name: 'DH2.Loot.HideDestroyed', hint: 'DH2.Loot.HideDestroyedHint', scope: 'client', config: true, type: Boolean, default: false });
+    game.settings.register(SYSTEM_ID, 'lootReduceMotion', { name: 'DH2.Loot.ReduceMotion', hint: 'DH2.Loot.ReduceMotionHint', scope: 'client', config: true, type: Boolean, default: false });
 }
 
 /** The current board (open or draft), or null */
@@ -71,6 +79,10 @@ async function run(d) {
         if (!board || board.status === 'closed') return;
         return closeBoard(board, d.userId);
     }
+    if (d.op === 'reassess') {
+        if (!user.isGM) return notice(d.userId, 'GmOnly');
+        return reassess(board, d.args ?? {});
+    }
     const seats = d.op === 'open' || d.op === 'syncPlayers' ? seatsNow() : [];
     const r = B.applyOp(board, { op: d.op, args: d.args ?? {} }, { userId: d.userId, isGM: user.isGM, active: user.active, players: seats, now: game.time.worldTime });
     if (!r.ok) return notice(d.userId, REASONS[r.reason] ?? `Rejected.${r.reason}`, { available: r.available ?? '' });
@@ -79,6 +91,27 @@ async function run(d) {
 }
 
 const shared = (d) => enqueue(() => runOnce({ id: d.opId, kind: 'loot', label: d.op }, () => run(d)));
+
+/**
+ * The GM corrects the cause (zone, area) of a death whose loot is already on the board: the SAME rolls are read on the new table; lines the GM set by hand
+ * keep their state; only lines never rolled before get a new roll.
+ */
+async function reassess(board, { deathId, cause = null, zone = null, area = false }) {
+    if (!board || board.status === 'closed' || !deathId) return;
+    const lines = board.lines.filter((l) => !l.delivered && l.originKey?.startsWith(`${deathId}:`) && l.data);
+    if (!lines.length) return;
+    const entry = await store.entryOf(deathId);
+    const overrides = Object.fromEntries(lines.filter((l) => l.damage?.manual && l.originKey).map((l) => [l.originKey, conditionOf(l.data).state]));
+    const plan = planLootDamage(lines, { cause, zone, area: !!area }, entry?.results ?? {}, { overrides });
+    applyPlan(lines, plan.entries, writeCondition);
+    await store.mutate((all) => (all[deathId] ? { ...all, [deathId]: { ...all[deathId], results: mergeResults(all[deathId].results, plan.results), record: correctCause(all[deathId].record, { cause, hitLocation: zone, areaOfEffect: !!area }) } } : all));
+    try {
+        const tokenDoc = entry?.tokenUuid ? await fromUuid(entry.tokenUuid) : null;
+        const rec = tokenDoc ? recordOf(tokenDoc) : null;
+        if (rec) await tokenDoc.setFlag(SYSTEM_ID, DEATH_FLAG, publicPart(correctCause(rec, { cause, hitLocation: zone, areaOfEffect: !!area })));
+    } catch { /* the token is gone: the board keeps everything it needs */ }
+    await save(board);
+}
 
 /** Delivers one line to a character (once: an item carries the id of its line) */
 async function deliverLine(board, line, actor) {
@@ -120,6 +153,7 @@ async function closeBoard(board, userId) {
     }
     if (problems.length) { ui.notifications.warn(T('CloseProblems', { list: problems.join(', ') })); return; }
     B.closeBoard(board, game.time.worldTime);
+    await rememberDistributed(board).catch((e) => console.warn('Dark Heresy 2e | loot memory', e));
     await writeLog(board);
     await chatSummary(board);
     // the closed board STAYS (seal, protocol for everybody) until the GM starts a new one
@@ -144,7 +178,7 @@ async function writeLog(board) {
     const names = (id) => game.actors.get(id)?.name ?? id;
     const entry = {
         id: board.id, name: board.name, openedAt: board.openedAt, closedAt: board.closedAt, at: Date.now(),
-        lines: board.lines.map((l) => ({ name: l.name, qty: l.qty, source: l.source, kind: l.kind, claims: l.claims.map(names), to: l.delivered?.actorName ?? null })),
+        lines: board.lines.map((l) => ({ name: l.name, qty: l.qty, source: l.source, kind: l.kind, claims: l.claims.map(names), to: l.delivered?.actorName ?? null, state: l.condition ?? 'intact', cause: l.damage?.cause ?? null, manual: l.damage?.manual ? 1 : undefined })),
         money: { total: board.money.total, taken: Object.entries(board.money.delivered).map(([id, n]) => ({ actor: names(id), amount: n })), rest: B.moneyRest(board) },
     };
     const doc = await logDoc();
@@ -153,7 +187,7 @@ async function writeLog(board) {
 
 async function chatSummary(board) {
     const byActor = new Map();
-    for (const l of board.lines) if (l.delivered) (byActor.get(l.delivered.actorName) ?? byActor.set(l.delivered.actorName, []).get(l.delivered.actorName)).push(`${l.qty > 1 ? `${l.qty}× ` : ''}${l.name}`);
+    for (const l of board.lines) if (l.delivered) (byActor.get(l.delivered.actorName) ?? byActor.set(l.delivered.actorName, []).get(l.delivered.actorName)).push(`${l.qty > 1 ? `${l.qty}× ` : ''}${l.name}${l.condition && l.condition !== 'intact' ? ` (${T(`Condition.${l.condition}`)})` : ''}`);
     for (const [id, n] of Object.entries(board.money.delivered)) { const nm = game.actors.get(id)?.name ?? id; (byActor.get(nm) ?? byActor.set(nm, []).get(nm)).push(`${n} Solar`); }
     const left = board.lines.filter((l) => !l.delivered).map((l) => l.name);
     const rows = [...byActor].map(([n, ls]) => `<p class="dh-note"><b>${esc(n)}</b>: ${esc(ls.join(', '))}</p>`).join('');
@@ -170,25 +204,98 @@ export function lootOp(op, args = {}) {
     return sendRequest(d);
 }
 
-/** Wear (house rule) from the settings */
+/** Loot damage (house rule) on or off */
 export const wearOn = () => game.settings.get(SYSTEM_ID, 'lootWear');
-const wearSettings = () => ({ armourWorn: game.settings.get(SYSTEM_ID, 'lootWearArmourWorn'), armourShot: game.settings.get(SYSTEM_ID, 'lootWearArmourShot'), weaponWorn: game.settings.get(SYSTEM_ID, 'lootWearWeaponWorn'), weaponShot: game.settings.get(SYSTEM_ID, 'lootWearWeaponShot'), shotOverkill: game.settings.get(SYSTEM_ID, 'lootWearOverkill') });
-/** Suggested wear level of a token (by the remaining wounds) */
-export const suggestedWear = (token) => suggestLevel(token.actor?.system?.wounds?.value, wearSettings().shotOverkill);
 
-/** The lines of the tokens (snapshot now; the tokens may disappear later). levels: { tokenId: 'clean'|'worn'|'shot' } */
-export function linesOfTokens(tokens, levels = {}) {
+/** The hand of every equipped weapon of an actor: { itemId: 'primary' | 'off' | 'both' } (nothing known: no entry) */
+function handsOf(actor) {
+    try {
+        const resolved = handsOfActor(actor, SYSTEM_ID);
+        const out = {};
+        for (const w of actor.items.filter((i) => i.type === 'weapon' && i.system.equipped)) {
+            const hand = handOfWeapon(resolved, { id: w.id, oneHanded: isOneHanded(describeWeapon(w)) });
+            if (hand) out[w.id] = hand;
+        }
+        return out;
+    } catch { return {}; }
+}
+
+/** The enemy tokens of a selection with what is known about their death (for the overview of the salvage dialog) */
+export async function salvageRows(tokens) {
+    const all = await store.readAll();
+    const done = (rec) => !!rec?.lootProcessed;
+    return tokens.filter((t) => t.actor && t.actor.type !== 'acolyte').map((t) => {
+        const rec = recordOf(t.document ?? t);
+        const live = isLive(rec) ? rec : null;
+        return { id: t.id, token: t, ...overviewRow({ tokenName: t.name || t.actor.name, record: live, processed: done(live) }), deathId: live?.deathId ?? null, entry: live ? all[live.deathId] ?? null : null };
+    });
+}
+
+/**
+ * Salvage: builds the lines of the chosen enemies with the loot damage (house rule). Nothing of the source token changes except the death record
+ * (public part on the token, rolls in the GM store). Rolls that exist are never rolled again; items already on the board or distributed are skipped.
+ * @param rows rows of the overview after the GM's edits (cause, zone, area, skip)
+ * @param mode 'auto' | 'manual' | 'none'
+ * @returns {{ lines, skipped, summary: object[] }}
+ */
+export async function salvageTokens(rows, mode = 'auto') {
+    const board = currentBoard();
+    const boardKeys = new Set((board?.lines ?? []).map((l) => l.originKey).filter(Boolean));
     const lines = [];
+    const summary = [];
     let skipped = 0;
-    for (const t of tokens) {
-        const actor = t.actor;
+    for (const row of rows) {
+        const tokenDoc = row.token.document ?? row.token;
+        const actor = row.token.actor;
         if (!actor) continue;
-        const r = B.linesFromItems(t.name || actor.name, actor.items.map((i) => i.toObject()));
-        if (wearOn()) wearLines(r.lines, levels[t.id] ?? 'clean', wearSettings());
-        lines.push(...r.lines);
-        skipped += r.skipped;
+        // the death record of this token (a defeated enemy from before the system gets one now, marked as manual)
+        let rec = recordOf(tokenDoc);
+        if (!isLive(rec)) {
+            const made = await recordDeath({ tokenUuid: tokenDoc.uuid, eventId: `salvage:${board?.id ?? 'none'}:${tokenDoc.id}`, lootCause: row.cause, hitLocation: row.zone, areaOfEffect: row.area, deathTrigger: 'manual', resolution: 'manual', silent: true, force: true, role: actor.system?.type ?? null });
+            rec = made ? recordOf(tokenDoc) : null;
+        } else if (row.cause !== rec.lootCause || (row.zone ?? null) !== (rec.hitLocation ?? null) || !!row.area !== !!rec.areaOfEffect) {
+            const fixed = correctCause(rec, { cause: row.cause, hitLocation: row.zone ?? rec.hitLocation, areaOfEffect: row.area });
+            await tokenDoc.setFlag(SYSTEM_ID, DEATH_FLAG, publicPart(fixed));
+            await store.mutate((all) => (all[fixed.deathId] ? { ...all, [fixed.deathId]: { ...all[fixed.deathId], record: { ...all[fixed.deathId].record, ...correctCause(all[fixed.deathId].record, { cause: row.cause, hitLocation: row.zone ?? rec.hitLocation, areaOfEffect: row.area }) } } } : all));
+            rec = fixed;
+        }
+        const deathId = rec?.deathId ?? null;
+        const entry = deathId ? await store.entryOf(deathId) : null;
+        const made = B.linesFromItems(row.token.name || actor.name, actor.items.map((i) => i.toObject()), { deathId, hands: handsOf(actor), tokenUuid: tokenDoc.uuid });
+        const fresh = withoutTaken(made.lines, boardKeys, new Set(Object.keys(entry?.done ?? {})));
+        skipped += made.skipped;
+        const info = { name: row.token.name || actor.name, cause: row.cause, items: fresh.length, damaged: 0, destroyed: 0, rolled: 0, review: 0 };
+        if (wearOn() && mode === 'auto' && !row.skip && deathId) {
+            const plan = planLootDamage(fresh, { cause: row.cause, zone: row.zone, area: !!row.area }, entry?.results ?? {});
+            applyPlan(fresh, plan.entries, writeCondition);
+            await store.mutate((all) => (all[deathId] ? { ...all, [deathId]: { ...all[deathId], results: mergeResults(all[deathId].results, plan.results) } } : all));
+            info.rolled = plan.rolled;
+            info.review = plan.needsReview;
+            info.damaged = plan.entries.filter((e) => e.final === 'damaged' && e.previous !== 'damaged').length;
+            info.destroyed = plan.entries.filter((e) => e.final === 'destroyed' && e.previous !== 'destroyed').length;
+        }
+        if (deathId) {
+            await tokenDoc.setFlag(SYSTEM_ID, DEATH_FLAG, { ...publicPart(rec), lootProcessed: true, lootBoardId: board?.id ?? null });
+            await store.mutate((all) => (all[deathId] ? { ...all, [deathId]: { ...all[deathId], boardId: board?.id ?? null } } : all));
+        }
+        lines.push(...fresh);
+        summary.push(info);
     }
-    return { lines, skipped };
+    return { lines, skipped, summary };
+}
+
+/** The distributed lines are remembered per death: they are never salvaged again (executor, at the close of the board) */
+async function rememberDistributed(board) {
+    const keys = board.lines.filter((l) => l.delivered && l.originKey).map((l) => l.originKey);
+    if (!keys.length) return;
+    await store.mutate((all) => {
+        const next = { ...all };
+        for (const k of keys) {
+            const deathId = k.split(':')[0];
+            if (next[deathId]) next[deathId] = { ...next[deathId], done: { ...(next[deathId].done ?? {}), [k]: 1 } };
+        }
+        return next;
+    });
 }
 
 export function registerLoot() {
@@ -203,6 +310,12 @@ export function registerLoot() {
     const sync = () => { if (isExecutor() && currentBoard()?.status === 'open') lootOp('syncPlayers'); };
     Hooks.on('userConnected', (u, connected) => connected && sync());
     Hooks.on('updateUser', (u, change) => 'character' in change && sync());
+    // an older stored board gets its stable origin keys once (rules/loot/migrate.mjs); nothing is rolled, nothing is reopened
+    if (isExecutor()) {
+        const stored = currentBoard();
+        const m = stored?.id ? migrateBoard(stored) : { changed: false };
+        if (m.changed) save(m.board).catch((e) => console.warn('Dark Heresy 2e | loot board migration', e));
+    }
     // joining later: a notice instead of forcing the window open
     const b = currentBoard();
     if (b?.status === 'open' && !game.user.isGM) ui.notifications.info(T('OpenNotice'));
@@ -232,7 +345,7 @@ async function lootTables() {
 }
 
 /** Rolls the random loot of the selected tokens and puts it on the board (GM). Returns { lines, money, tokens } */
-export async function rollRandomLoot(tokens, levels = {}) {
+export async function rollRandomLoot(tokens) {
     const tables = await lootTables();
     if (!tables || !Object.keys(tables).length) { ui.notifications.warn(T('RandomNoTables')); return null; }
     const die = (n) => Math.floor(Math.random() * n) + 1;
@@ -255,9 +368,7 @@ export async function rollRandomLoot(tokens, levels = {}) {
             data._stats = { ...(data._stats ?? {}), compendiumSource: doc.uuid };
             datas.push(data);
         }
-        const made = B.linesFromItems(T('RandomSource', { name: t.name || actor.name }), datas).lines;
-        if (wearOn()) wearLines(made, levels[t.id] ?? 'clean', wearSettings());
-        lines.push(...made);
+        lines.push(...B.linesFromItems(T('RandomSource', { name: t.name || actor.name }), datas).lines);
     }
     return { lines, money };
 }

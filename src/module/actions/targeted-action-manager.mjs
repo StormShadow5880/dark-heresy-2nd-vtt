@@ -1,3 +1,4 @@
+import { isUsable } from '../rules/loot/condition.mjs';
 import { prepareWeaponRoll } from '../prompts/weapon-prompt.mjs';
 import { preparePsychicPowerRoll } from '../prompts/psychic-power-prompt.mjs';
 import { PsychicActionData, WeaponActionData } from '../rolls/action-data.mjs';
@@ -140,6 +141,7 @@ export class TargetedActionManager {
         return {
             actor: sourceActorData,
             target: targetActorData,
+            targetTokenUuid: targetToken?.document?.uuid ?? null,
             distance: targetDistance,
         };
     }
@@ -165,7 +167,8 @@ export class TargetedActionManager {
         } else if (weapon) {
             weapons = withButt([weapon]);
         } else {
-            weapons = [...withButt(rollData.actor.items.filter((item) => item.type === 'weapon').filter((item) => item.system.equipped)), ...(rollData.actor.unarmedWeapon ? [rollData.actor.unarmedWeapon] : [])];
+            // a damaged or destroyed weapon is not offered (house rule); unarmed stays
+            weapons = [...withButt(rollData.actor.items.filter((item) => item.type === 'weapon').filter((item) => item.system.equipped && isUsable(item))), ...(rollData.actor.unarmedWeapon ? [rollData.actor.unarmedWeapon] : [])];
         }
         if (!weapons || weapons.length === 0) {
             ui.notifications.warn('Draw a weapon first.');
@@ -177,6 +180,7 @@ export class TargetedActionManager {
         weaponRollData.weapons = weapons;
         weaponRollData.sourceActor = rollData.actor;
         weaponRollData.targetActor = rollData.target;
+        weaponRollData.targetTokenUuid = rollData.targetTokenUuid;
         weaponRollData.distance = rollData.distance;
         // the second attack of a Two-Weapon Attack: its weapon, action and penalty are fixed, no action is charged
         weaponRollData.secondAttack = secondAttack;

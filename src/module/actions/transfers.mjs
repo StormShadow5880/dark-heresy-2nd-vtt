@@ -3,6 +3,7 @@
  * Own bookings (earn, spend) are written by the owner directly into one document (balance and log together). A transfer touches two characters
  * and always runs on the active GM client: players ask through the socket, the GM checks who may do it and runs the flow.
  */
+import { conditionOf } from '../rules/loot/condition.mjs';
 import { hasGM, isExecutor, runOnce, sendRequest } from './gm-executor.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { book } from '../rules/solar.mjs';
@@ -74,7 +75,7 @@ export function requestSolarTransfer({ from, to, amount, txId }) {
 
 /* ------------------------------ items between characters ------------------------------ */
 
-const flatItem = (item) => (item ? { id: item.id, type: item.type, name: item.name, equipped: !!item.system?.equipped, price: item.system?.price ?? 0, nestedCount: item.items?.size ?? 0, quantity: quantityOf(item) } : null);
+const flatItem = (item) => (item ? { id: item.id, type: item.type, name: item.name, equipped: !!item.system?.equipped, price: item.system?.price ?? 0, nestedCount: item.items?.size ?? 0, quantity: quantityOf(item), condition: conditionOf(item).state } : null);
 
 async function runItemTransfer({ fromUuid, itemId, toUuid, qty, txId, userId, copy = false }) {
     const from = await resolveActor(fromUuid);

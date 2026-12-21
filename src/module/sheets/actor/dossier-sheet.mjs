@@ -58,6 +58,9 @@ import { confirmDialog } from '../../prompts/dialog-helpers.mjs';
 import { attemptRows, timerRows } from '../../rules/healing.mjs';
 import { restEpoch } from '../../actions/healing-manager.mjs';
 import { isFreeAreaClick } from '../../rules/item-description.mjs';
+import { tr } from '../../i18n.mjs';
+import { criticalProfile, roleOfActor } from '../../rules/npc-critical.mjs';
+import { critSettings } from '../../combat/death-service.mjs';
 import { levelToModifier } from '../../rules/relations.mjs';
 import { addContact, addFaction, buildNetworkView, removeFaction, setContactField, setFactionField } from '../../relations/sheet-actions.mjs';
 import { actorPatronDoc, assignPatron, patronDocs, publicPatron } from '../../relations/store.mjs';
@@ -89,6 +92,16 @@ const DEFAULT_SKILL_UI = { query: '', mode: 'all', sort: 'name' };
  * The "dossier" character sheet for agents (ApplicationV2).
  * Rules live in the actor document / rules modules; this class only prepares view data and handles interaction.
  */
+/** One line for the NPC sheet: what the role does with critical damage (no talent is copied onto the actor) */
+function critNoteOf(actor) {
+    const role = roleOfActor(actor);
+    if (!role) return '';
+    const profile = criticalProfile({ role, hasTalent: actor.hasTalent?.('True Grit') ?? false, settings: critSettings() });
+    if (profile.trueGritSource === 'master') return tr('DH2.Death.Note.Master');
+    if (profile.trueGritSource === 'talent') return tr('DH2.Death.Note.Talent');
+    return role === 'troop' && profile.instantDeath ? tr('DH2.Death.Note.Troop') : '';
+}
+
 export class AcolyteDossierSheet extends AcolyteSheet {
     static DEFAULT_OPTIONS = {
         classes: ['dossier'],
@@ -104,6 +117,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             solarBook: AcolyteDossierSheet.#onSolarBook,
             solarGive: AcolyteDossierSheet.#onSolarGive,
             giveItem: AcolyteDossierSheet.#onGiveItem,
+            repairItem: AcolyteDossierSheet.#onRepairItem,
             copyItem: AcolyteDossierSheet.#onCopyItem,
             buyItem: AcolyteDossierSheet.#onBuyItem,
             sellItem: AcolyteDossierSheet.#onSellItem,
@@ -220,7 +234,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             relations: buildRelations(actor),
             favorites: getFavoriteSkills(actor),
             bioFields: npc ? [] : ['homeWorld', 'background', 'role', 'elite', 'divination'].map((key) => bioField(actor, key)),
-            npcFields: npc ? { faction: actor.system.faction ?? '', subfaction: actor.system.subfaction ?? '', type: actor.system.type ?? '', threat: threatView(actor.system, actor.getFlag(SYSTEM_ID, VALIDATION_FLAG)), loot: lootView(actor) } : null,
+            npcFields: npc ? { faction: actor.system.faction ?? '', subfaction: actor.system.subfaction ?? '', type: actor.system.type ?? '', critNote: critNoteOf(actor), threat: threatView(actor.system, actor.getFlag(SYSTEM_ID, VALIDATION_FLAG)), loot: lootView(actor) } : null,
             characteristicAdvanceLevels: CHARACTERISTIC_ADVANCE_LEVELS,
             trainingLevels: TRAINING_LEVELS,
             skillUi: this._skillUi,
@@ -266,9 +280,28 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         return context;
     }
 
+    /** Context menu "Repair" on a damaged gear row (same action as the wrench icon) */
+    _activateRepairMenu() {
+        try {
+            const Menu = foundry.applications.ux.ContextMenu.implementation ?? foundry.applications.ux.ContextMenu;
+            new Menu(this.element, '.gear-row.cond-damaged', [{
+                name: tr('DH2.Repair.Action'),
+                icon: '<i class="fa-solid fa-screwdriver-wrench"></i>',
+                condition: () => !!this.actor.isOwner,
+                callback: async (li) => {
+                    const item = this.actor.items.get((li instanceof HTMLElement ? li : li[0])?.dataset.itemId);
+                    if (item) (await import('../../combat/repair-service.mjs')).startRepair(item);
+                },
+            }], { jQuery: false });
+        } catch (error) {
+            console.warn('Dark Heresy 2e | repair context menu unavailable', error);
+        }
+    }
+
     _activateListeners(html) {
         super._activateListeners(html);
         this._activateSkillFilters(this.element);
+        this._activateRepairMenu();
         this._activateGearFilters(this.element);
         // the damage field is derived (max - remaining wounds) and therefore not part of the form
         this.element.querySelectorAll('input.damage-input').forEach((input) =>
@@ -622,6 +655,11 @@ export class AcolyteDossierSheet extends AcolyteSheet {
 
     static async #onSolarGive() {
         (await import('../../ui/transfer-dialogs.mjs')).openSolarGive(this.actor);
+    }
+
+    static async #onRepairItem(event, target) {
+        const item = this.actor.items.get(target.dataset.itemId);
+        if (item) (await import('../../combat/repair-service.mjs')).startRepair(item);
     }
 
     static async #onGiveItem(event, target) {

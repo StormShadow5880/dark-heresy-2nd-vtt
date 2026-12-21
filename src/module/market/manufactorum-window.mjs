@@ -26,6 +26,7 @@ import { TRADABLE_TYPES } from '../rules/market/catalog.mjs';
 import { pushAllowed } from '../rules/market/sale.mjs';
 import { sellOffer } from '../rules/market/pricing.mjs';
 import { quantityOf } from '../rules/item-transfer.mjs';
+import { conditionOf, SALE_PERCENT } from '../rules/loot/condition.mjs';
 import { blockItem, releaseItem, revokeRelease, unblockItem } from './location-store.mjs';
 import { authorizationsOf } from './availability-service.mjs';
 import { findRelease, normalizeReleases } from '../rules/market/release.mjs';
@@ -38,6 +39,16 @@ import { STAGES, STAGE_COLOURS, normalizeStage } from '../rules/market/stages.mj
 
 const { ApplicationV2 } = foundry.applications.api;
 const T = (k, d) => tr(`DH2.Market.${k}`, d);
+
+/** Condition of an item in the sale list: damaged = reduced price, destroyed = scrap (factor shown separately, never an extra malus) */
+const conditionChip = (item) => {
+    const st = conditionOf(item).state;
+    return st === 'intact' ? '' : ` <span class="chip bad">${esc(T(st === 'destroyed' ? 'ConditionScrap' : 'ConditionDamaged'))}</span>`;
+};
+const conditionLine = (item) => {
+    const st = conditionOf(item).state;
+    return st === 'intact' ? '' : `<br>${esc(T('ConditionFactor'))}: ×${(SALE_PERCENT[st] / 100).toFixed(2)}`;
+};
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ''));
 const colourOf = (tier) => STAGE_COLOURS[tier] ?? '#AAA69E';
 const STATUS_TEXT = (s) => T(`RowStatus.${s}`);
@@ -186,13 +197,13 @@ export class ManufactoriumWindow extends ApplicationV2 {
             const text = String(this.#filter.text ?? '').toLowerCase();
             const owned = (actor?.items ?? []).filter((i) => TRADABLE_TYPES.includes(i.type) && Number(i.system?.price) > 0 && (!text || i.name.toLowerCase().includes(text)));
             const recordOf = (i) => Object.values(sales.records).find((r) => r.actorId === actor?.id && r.itemId === i.id) ?? null;
-            const sellList = `<main>${owned.length ? owned.map((i) => { const r = recordOf(i); return `<div class="item ${i.id === this.#sellSel ? 'is-sel' : ''}" data-sellitem="${i.id}"><span>${esc(i.name)} <small>×${quantityOf(i)}${i.system?.equipped ? ` · ${esc(T('Equipped'))}` : ''}</small></span><span>${r?.status === 'found' ? `<span class="chip good">${num(r.unit)} ${esc(T('Solar'))}</span>` : r ? `<span class="chip bad">${esc(T('NoBuyer'))}</span>` : ''}</span></div>`; }).join('') : `<small>${esc(T('NothingToSell'))}</small>`}</main>`;
+            const sellList = `<main>${owned.length ? owned.map((i) => { const r = recordOf(i); return `<div class="item ${i.id === this.#sellSel ? 'is-sel' : ''}" data-sellitem="${i.id}"><span>${esc(i.name)} <small>×${quantityOf(i)}${i.system?.equipped ? ` · ${esc(T('Equipped'))}` : ''}</small>${conditionChip(i)}</span><span>${r?.status === 'found' ? `<span class="chip good">${num(r.unit)} ${esc(T('Solar'))}</span>` : r ? `<span class="chip bad">${esc(T('NoBuyer'))}</span>` : ''}</span></div>`; }).join('') : `<small>${esc(T('NothingToSell'))}</small>`}</main>`;
             const si = owned.find((i) => i.id === this.#sellSel);
             let sellDetail = `<section><small>${esc(T('ChooseItem'))}</small></section>`;
             if (si) {
                 const r = recordOf(si);
                 const canSearch = trade.ok && loc?.sellEnabled !== false && !si.system?.equipped;
-                sellDetail = `<section><h3>${esc(si.name)}</h3><p>${esc(T('ListPrice'))}: ${num(si.system.price)} ${esc(T('Solar'))}<br>${esc(T('Owned'))}: ${quantityOf(si)}</p>
+                sellDetail = `<section><h3>${esc(si.name)}</h3><p>${esc(T('ListPrice'))}: ${num(si.system.price)} ${esc(T('Solar'))}<br>${esc(T('Owned'))}: ${quantityOf(si)}${conditionLine(si)}</p>
                   ${r ? `<p>${esc(T('Offer'))}: <b>${r.status === 'found' ? num(r.unit * r.qty) : '–'}</b> ${esc(T('Solar'))} <small>(×${r.qty}${gm && r.chance != null ? ` · ${r.chance}%` : ''}${r.pushes ? ` · push ${r.pushes}` : ''})</small><br><span class="chip ${r.status === 'found' ? 'good' : 'bad'}">${esc(r.status === 'found' ? T('BuyerFound', { unit: r.unit, qty: r.qty }) : T('NoBuyer'))}</span></p>` : ''}
                   <div style="display:flex;gap:6px;flex-wrap:wrap"><input type="number" min="1" max="${quantityOf(si)}" value="${r?.qty ?? 1}" data-sellqty style="width:60px" aria-label="${esc(T('Quantity'))}">
                   <button class="gold" data-sale="search" ${canSearch ? '' : 'disabled'}>${esc(T('SearchBuyer'))}</button>
@@ -272,7 +283,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
             const what = el.dataset.sale;
             if (what === 'push' && rec) {
                 // every further halving needs an explicit confirmation: it costs half the price again
-                const next = sellOffer({ listPrice: rec.listPrice, craftsmanship: rec.craftsmanship, factorPercent: this.#model?.loc?.sellFactor ?? 100, pushes: rec.pushes + 1, itemTier: rec.tier });
+                const next = sellOffer({ listPrice: rec.listPrice, craftsmanship: rec.craftsmanship, condition: rec.condition, factorPercent: this.#model?.loc?.sellFactor ?? 100, pushes: rec.pushes + 1, itemTier: rec.tier });
                 const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: T('Push') }, content: `<p>${esc(T('PushConfirm', { price: num(next.unit * rec.qty), stage: rarityLabel(next.buyerTier) }))}</p>`, rejectClose: false });
                 if (!ok) return (el.disabled = false);
                 return requestSale('sale-push', actor, { saleId: rec.id, expectPushes: Number(el.dataset.pushes) });

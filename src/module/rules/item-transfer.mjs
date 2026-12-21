@@ -15,7 +15,7 @@ export const quantityOf = (item) => {
 /** Can a stack of the receiver take the pieces (same kind of thing, nothing equipped, nothing nested)? */
 export function canMerge(a, b) {
     const flat = (i) => !i.equipped && !(i.nestedCount > 0);
-    return a.type === b.type && a.name === b.name && Number(a.price ?? 0) === Number(b.price ?? 0) && flat(a) && flat(b);
+    return a.type === b.type && a.name === b.name && Number(a.price ?? 0) === Number(b.price ?? 0) && (a.condition ?? 'intact') === (b.condition ?? 'intact') && flat(a) && flat(b);
 }
 
 /**

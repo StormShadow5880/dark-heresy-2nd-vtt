@@ -2,6 +2,8 @@ import { SYSTEM_ID } from './hooks-manager.mjs';
 import { registerClockSettings } from './ui/world-clock.mjs';
 import { registerMarketSettings } from './market/location-store.mjs';
 import { registerLootSettings } from './loot/loot-service.mjs';
+import { registerDeathSettings } from './combat/death-service.mjs';
+import { registerMaintenanceMenu } from './loot/maintenance.mjs';
 import { registerTicketSettings } from './tickets/ticket-service.mjs';
 import { registerAvailabilitySettings } from './market/availability-service.mjs';
 import { registerSaleSettings } from './market/sale-service.mjs';
@@ -164,6 +166,8 @@ export class DarkHeresySettings {
         });
         registerTicketSettings();
         registerLootSettings();
+        registerDeathSettings();
+        registerMaintenanceMenu();
         registerMarketSettings();
         registerAvailabilitySettings();
         registerSaleSettings();

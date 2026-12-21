@@ -3,6 +3,7 @@
  * The open offers are kept in the world setting `market-sales` (nothing secret in it). The booking itself is the existing sell flow
  * (actions/trade.mjs sellItem -> trade-flow.mjs): Solar first, then the removal, taken back when that fails; the sale id is the transaction id.
  */
+import { conditionOf } from '../rules/loot/condition.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { readFresh, writeFresh } from './fresh.mjs';
@@ -49,7 +50,7 @@ async function searchStep({ actor, item, qty, pushes, userId, id, previousId = n
     if (!check.ok) return card([`${item.name}: ${T(`SaleRefused.${check.reason}`)}`]);
     const roll = await d100();
     const state = marketState();
-    const base = { id, actorId: actor.id, itemId: item.id, key: ctx.key, name: item.name, qty, listPrice: Number(item.system.price), craftsmanship: item.system.craftsmanship ?? 'Common', tier: ctx.evaluation.tier };
+    const base = { id, actorId: actor.id, itemId: item.id, key: ctx.key, name: item.name, qty, listPrice: Number(item.system.price), craftsmanship: item.system.craftsmanship ?? 'Common', condition: conditionOf(item).state, tier: ctx.evaluation.tier };
     const record = searchResult({ base, evaluation: ctx.evaluation, profile: ctx.trade.profile, pushes, factorPercent: loc?.sellFactor ?? 100, roll: roll.total, now: game.time.worldTime, visitId: state.visit.visitId, by: userId });
     let sales = storedSales();
     if (previousId) sales = dropRecord(sales, previousId);

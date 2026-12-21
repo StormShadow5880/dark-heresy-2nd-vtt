@@ -1,3 +1,4 @@
+import { blockMessage } from '../combat/item-condition.mjs';
 import { runTwoWeaponSequence } from '../rules/combat-talents.mjs';
 import { checkPending, claimPending, storePending } from '../combat/two-weapon.mjs';
 import { guardAction, guardCombatAction } from '../combat/action-account.mjs';
@@ -67,6 +68,9 @@ export class WeaponAttackDialog extends DHPromptApplication {
             return;
         }
         const actor = this.data.sourceActor;
+        // a damaged or destroyed weapon cannot attack (house rule): checked here, where every attack ends
+        const damaged = blockMessage(this.data.weapon);
+        if (damaged) return ui.notifications.warn(damaged);
         // a jammed or overheated ranged weapon does not fire (melee profiles of the same weapon, e.g. Weapon Butt, are no shots)
         if (this.data.weapon?.isRanged && !this.data.weapon.isWeaponButt) {
             const block = blockOf(this.data.weapon);

@@ -42,6 +42,6 @@ Room loot per scene (one table per scene), damaged loot (markers; still to be de
 - A closed board keeps its lines (without the item data) and shows the seal *VERTEILT* until the GM starts a new board.
 - Not verified without Foundry: multi-client live play, GM handover, read-only item sheet for players, tooltip look. Fixture screenshots (rendered from the real HTML builder and CSS, not from Foundry) were compared with the supplied design.
 
-## Wear of the loot (house rule)
+## Damage of the loot (house rule)
 
-Per enemy the GM picks Clean / Worn / Shot (suggestion from the wounds at death). Armour and weapons may drop one craftsmanship step; thresholds are world settings (`rules/loot/wear.mjs`, tested). The marker stays on the line, the GM can reset it before the board opens or while it runs.
+When enemies are salvaged, every item gets one stored D100 roll by the cause of death (intact / damaged / destroyed). The old *wear* system (craftsmanship steps) is replaced; markers of old boards stay readable and can still be taken back by the GM. See [`rules/loot-damage-and-critical-npcs.md`](rules/loot-damage-and-critical-npcs.md).

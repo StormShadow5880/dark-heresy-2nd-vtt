@@ -3,6 +3,8 @@
  * A magazine is an ammunition item of the character. Loading moves it INTO the weapon (as the nested ammunition item that already
  * carries the effects) and moves the loaded magazine back with its remaining rounds: every magazine exists exactly once.
  */
+import { isUsable, stateOf } from '../rules/loot/condition.mjs';
+import { tr } from '../i18n.mjs';
 import { compatibility, planLoad, planUnload, reserveFor, roundsOf } from '../rules/ammo-model.mjs';
 
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
@@ -92,7 +94,8 @@ export async function loadMagazine(actor, weaponItem, magId) {
 export async function reloadWeapon(actor, weaponItem) {
     const w = weaponOf(weaponItem);
     const mags = inventoryMagazines(actor);
-    const rows = mags.map((m) => ({ m, fit: compatibility(w, magOf(m)) }));
+    // damaged or destroyed ammunition cannot be loaded (house rule)
+    const rows = mags.map((m) => ({ m, fit: isUsable(m) ? compatibility(w, magOf(m)) : { ok: false, reason: tr('DH2.ItemCondition.Block.' + stateOf(m), { name: m.name }) } }));
     const usable = rows.filter((r) => r.fit.ok);
     // old characters track no magazines: the former reload (refill the clip) stays possible, also for the GM
     const legacy = !mags.length || game.user.isGM;

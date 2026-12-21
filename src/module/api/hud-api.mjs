@@ -3,6 +3,8 @@
  * The module only calls these functions and never reaches into the system files. Nothing here changes a rule: taking an action goes
  * through the same check as "Take an action" on the sheet (guardAction).
  */
+import { warnIfBlocked } from '../combat/item-condition.mjs';
+import { conditionOf } from '../rules/loot/condition.mjs';
 import { actionChoices, activeCombatantFor, guardAction, viewFor } from '../combat/action-account.mjs';
 import { startFirstAid } from '../actions/healing-manager.mjs';
 import { reloadWeapon } from '../actions/ammo-manager.mjs';
@@ -70,6 +72,8 @@ export const hudApi = {
             id: w.id,
             name: w.name,
             equipped: !!w.system?.equipped,
+            // damaged / destroyed: the HUD shows it but offers no attack (house rule)
+            condition: conditionOf(w).state,
             usesAmmo: !!w.usesAmmo,
             canReload: !!w.usesAmmo && (w.system?.clip?.max ?? 0) > 0,
             jammed: troubleView(w)?.canClear === true,
@@ -79,7 +83,7 @@ export const hudApi = {
     /** Reload: the usual reload dialog; the cost comes from the reload time of the weapon (nothing is booked when it names none) */
     async reload(actor, weaponId) {
         const weapon = actor?.items.get(weaponId);
-        if (!weapon?.usesAmmo) return false;
+        if (!weapon?.usesAmmo || warnIfBlocked(weapon)) return false;
         const cost = costFromActionText(weapon.system?.reload);
         if (cost !== null && !(await guardAction(actor, { name: `Reload ${weapon.name}`, cost }))) return false;
         await reloadWeapon(actor, weapon);
@@ -98,6 +102,7 @@ export const hudApi = {
         const weapon = actor?.items.get(weaponId);
         if (!weapon || weapon.type !== 'weapon') return false;
         const equip = !weapon.system.equipped;
+        if (equip && warnIfBlocked(weapon)) return false;
         const described = describeWeapon(weapon);
         const quickDraw = hasTalent(talentsOf(actor.items), 'Quick Draw');
         const cost = handlingCost({ draw: equip, quickDraw, weapon: described });

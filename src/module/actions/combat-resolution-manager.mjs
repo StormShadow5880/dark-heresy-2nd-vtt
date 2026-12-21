@@ -48,6 +48,9 @@ import {
     serializeHit,
 } from '../rules/combat-resolution.mjs';
 import { showsImpact } from '../vfx/vfx-config.mjs';
+import { causeOfWeapon } from '../rules/loot/damage-table.mjs';
+import { causeOfPsychic } from '../rules/death-record.mjs';
+import { deathAutoOn, recordDeath, revokeDeath, tokenOf } from '../combat/death-service.mjs';
 
 const ATTACK = 'attack';
 const SPREAD = 'spread';
@@ -94,8 +97,10 @@ async function renderCard(attack) {
  * Creates the attack card.
  * @param extraFlags flags of the card, e.g. { spreadResolves: <id of the request card> }
  */
-async function createAttackCard({ attacker, weaponName, label, template = null, targets, extraFlags = {}, vfx = null, degrees = null }) {
+async function createAttackCard({ attacker, weaponName, label, template = null, targets, extraFlags = {}, vfx = null, degrees = null, death = null }) {
     const attack = {
+        // what killed, if a hit kills (house rule loot damage): the cause comes from the structured weapon data, never from the name
+        death,
         // the degrees of success of the attack test (shown in the result line of the card)
         degrees,
         attackerUuid: attacker.uuid,
@@ -124,6 +129,23 @@ async function createAttackCard({ attacker, weaponName, label, template = null, 
 /* -------------------------------------------------------------------------- */
 /*  Answering: buttons -> GM -> result                                        */
 /* -------------------------------------------------------------------------- */
+
+/** What a hit of this attack would kill with (structured weapon data, house rule loot damage) */
+function deathInfoOf(rd, item = null) {
+    try {
+        if (rd?.weapon) return { ...causeOfWeapon(rd.weapon), group: rd.weapon.system?.type ?? null, damageType: rd.weapon.system?.damageType ?? null, weaponName: rd.name ?? null };
+        const power = item ?? rd?.power;
+        return { ...causeOfPsychic({ attackType: power?.system?.attackType, damageType: power?.system?.damageType }), group: 'psychic', damageType: power?.system?.damageType ?? null, weaponName: rd?.name ?? null };
+    } catch {
+        return null;
+    }
+}
+
+/** The fields of a death record that come from the attack card */
+function deathFromAttack(attack) {
+    const d = attack?.death ?? {};
+    return { lootCause: d.cause ?? null, areaOfEffect: d.area ?? null, weaponGroup: d.group ?? null, damageType: d.damageType ?? null, weaponName: d.weaponName ?? attack?.weaponName ?? null };
+}
 
 /** the id of a row of the attack card (older cards: the actor uuid) */
 const rowOf = (entry) => entry.rowId ?? entry.uuid;
@@ -178,6 +200,8 @@ async function undoTarget(messageId, targetUuid, userId) {
     await message.update({ content: await renderCard(attack), [`flags.${SYSTEM_ID}.${ATTACK}`]: attack });
     try {
         await target.update(undoPatch(target.system, delta));
+        // the lethal hit is taken back: its death record is void (the GM is told if its loot is already on a board)
+        await revokeDeath({ tokenUuid: entry.tokenUuid ?? tokenOf(target)?.uuid ?? null, eventId: `${messageId}:${rowOf(entry)}` });
     } catch (error) {
         // the character could not be changed: the row is open for a new try
         delete entry.undone;
@@ -258,6 +282,7 @@ export async function resolveRequest({ kind, messageId, userId, payload }) {
                 weaponName: flags.powerName,
                 label: flags.attackType,
                 targets: groups.map((g) => ({ target: actors.get(g.targetId), hits: g.hits, melee: false, storm })),
+                death: flags.death ?? null,
                 extraFlags: { [SPREAD_RESOLVES]: messageId, ...origin },
             });
         } else {
@@ -271,7 +296,7 @@ export async function resolveRequest({ kind, messageId, userId, payload }) {
                 targets.push({ target: actor, hits: [flags.hit], melee: false, area });
             }
             if (!targets.length) throw new Error('Nobody is hit.');
-            await createAttackCard({ attacker, weaponName: flags.powerName, label: flags.label, template: payload?.template ?? flags.template ?? null, targets, extraFlags: { [BLAST_RESOLVES]: messageId, ...origin } });
+            await createAttackCard({ attacker, weaponName: flags.powerName, label: flags.label, template: payload?.template ?? flags.template ?? null, targets, death: flags.death ?? null, extraFlags: { [BLAST_RESOLVES]: messageId, ...origin } });
         }
     } catch (error) {
         // nothing was created: the request is open again
@@ -347,7 +372,10 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
         if (resolved.compare) entry.compare = resolved.compare;
         evasion = { label: choice === 'dodge' ? 'Dodge' : current.weaponName && entry.choices.filter((c) => c.id === 'parry').length > 1 ? `Parry (${current.weaponName})` : 'Parry', roll: check.roll.total, target: targetNumber, success: check.success, degrees: check.ruleDos, failedBy: check.ruleDof ?? 0 };
     }
-    const result = outcome.missed || entry.stun ? null : await applyHits(target, outcome.remaining);
+    const result = outcome.missed || entry.stun ? null : await applyHits(target, outcome.remaining, {
+        // the first hit that kills writes the death record of THIS token (once per attack row and event)
+        onDeath: (info) => deathAutoOn() && recordDeath({ ...info, ...deathFromAttack(attack), tokenUuid: entry.tokenUuid ?? tokenOf(target)?.uuid ?? null, eventId: `${messageId}:${rowOf(entry)}`, attackerUuid: attack.attackerUuid, combatId: game.combat?.id ?? null, round: game.combat?.round ?? null }),
+    });
     // Stun Attack: a blow that was not turned away is followed by the stun roll against the head armour
     if (entry.stun && !outcome.missed) {
         const stunRoll = new Roll(`1d10+${entry.stun.bonus}`, {});
@@ -532,9 +560,11 @@ export async function requestDefence(actionData) {
         weaponName: rd.name,
         label: rd.weapon ? 'Attack' : attackItem.system?.attackType || 'Psychic attack',
         degrees: rd.success ? rd.ruleDos : null,
+        death: deathInfoOf(rd, attackItem),
         targets: [
             {
                 target: rd.targetActor,
+                tokenUuid: rd.targetTokenUuid ?? null,
                 hits,
                 melee: kind.melee,
                 storm,
@@ -659,6 +689,7 @@ async function requestBlast({ rd, hits, radius, label }) {
         label,
         radius,
         hit: serializeHit(hits[0]),
+        death: deathInfoOf(rd),
         origin: rd.targetingPlan ? originSnapshot({ plan: rd.targetingPlan, pr: rd.pr, roll: rd.roll?.total, success: rd.success, radius }) : null,
     };
     const content = await foundry.applications.handlebars.renderTemplate('systems/dark-heresy-2nd/templates/chat/blast-request-chat.hbs', {
@@ -795,6 +826,7 @@ async function requestSpread({ rd, hits, attackItem }) {
     const flags = {
         attackerUuid: rd.sourceActor.uuid,
         targetUuid: rd.targetActor.uuid,
+        death: deathInfoOf(rd, attackItem),
         powerName: rd.name,
         attackType: attackItem.system.attackType,
         maxRange: Number(rd.maxRange) || 0,

@@ -45,7 +45,7 @@ export async function roll1d100() {
     return roll;
 }
 
-export async function sendActionDataToChat(actionData) {
+export async function sendActionDataToChat(actionData, flags = undefined) {
     const html = await foundry.applications.handlebars.renderTemplate(actionData.template, actionData);
     let chatData = {
         author: game.user.id,
@@ -62,7 +62,8 @@ export async function sendActionDataToChat(actionData) {
     } else if (chatData.rollMode === 'selfroll') {
         chatData.whisper = [game.user];
     }
-    ChatMessage.create(chatData);
+    if (flags) chatData.flags = flags;
+    return ChatMessage.create(chatData);
 }
 
 export function recursiveUpdate(targetObject, updateObject) {

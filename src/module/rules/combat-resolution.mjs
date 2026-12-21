@@ -8,6 +8,7 @@
  *      the rest becomes critical damage (AssignDamageData) -> one summary of the damage
  */
 import { AssignDamageData } from '../rolls/assign-damage-data.mjs';
+import { MAX_CRITICAL } from './wounds.mjs';
 import { fighterOf, parryMalus } from './unarmed.mjs';
 import { unwieldyBlocksParry } from './combat-talents.mjs';
 import { canUndoRow } from './damage-undo.mjs';
@@ -99,8 +100,10 @@ export function serializeHit(hit) {
  * @param hits {object[]} serialized hits
  * @returns {Promise<{hits: object[], damage: number, critical: number, fatigue: number, wounds: number, criticalTotal: number}>}
  */
-export async function applyHits(actor, hits) {
+export async function applyHits(actor, hits, ctx = {}) {
     const results = [];
+    // the first hit that kills (a Troop: any real critical damage; others: ten critical damage) makes the death record, once
+    let lethal = null;
     let damage = 0;
     let critical = 0;
     let fatigue = 0;
@@ -108,7 +111,10 @@ export async function applyHits(actor, hits) {
         const data = new AssignDamageData(actor, { ...hit });
         await data.update();
         await data.finalize();
+        const criticalBefore = Number(actor.system.wounds.critical) || 0;
         await data.apply();
+        const dies = data.troopDeath || (data.criticalDamageTaken > 0 && criticalBefore < MAX_CRITICAL && data.criticalTotalAfter >= MAX_CRITICAL);
+        if (dies && !lethal) lethal = { hit, data, criticalBefore, trigger: data.troopDeath ? 'troopCritical' : 'criticalTotal' };
         damage += data.damageTaken;
         critical += data.criticalDamageTaken;
         fatigue += data.fatigueTaken;
@@ -123,7 +129,11 @@ export async function applyHits(actor, hits) {
             penetrationModifiers: hit.penetrationModifiers ?? [],
             reducedDamage: data.reducedDamage,
             criticalBeforeGrit: data.criticalBeforeGrit,
-            trueGrit: data.criticalBeforeGrit > data.criticalDamageTaken,
+            trueGrit: !!data.trueGrit?.applied,
+            trueGritMaster: !!data.trueGrit?.applied && data.trueGrit.source === 'master',
+            trueGritSource: data.trueGrit?.source ?? null,
+            troopDeath: !!data.troopDeath,
+            criticalBeforeGritRaw: data.criticalBeforeGrit,
             woundsBefore: data.woundsBefore,
             woundsAfter: data.woundsBefore - data.damageTaken,
             rawDamage: hit.totalDamage,
@@ -142,6 +152,10 @@ export async function applyHits(actor, hits) {
             shocking: (hit.specials ?? []).includes('shocking'),
             weaponName: hit.weaponName ?? '',
         });
+    }
+    if (lethal && actor.type === 'npc' && typeof ctx.onDeath === 'function') {
+        const { hit, data, criticalBefore, trigger } = lethal;
+        await ctx.onDeath({ role: data.role, hitLocation: hit.location, damageRaw: hit.totalDamage, damageAfterReduction: data.reducedDamage, woundsBefore: data.woundsBefore, criticalDamageBefore: criticalBefore, criticalDamageRaw: data.criticalBeforeGrit, criticalDamageApplied: data.criticalDamageTaken, criticalDamageTotal: data.criticalTotalAfter, trueGritApplied: !!data.trueGrit?.applied, deathTrigger: trigger, weaponName: hit.weaponName ?? null, damageType: hit.damageType ?? null });
     }
     return {
         hits: results,
@@ -341,7 +355,7 @@ export function targetNotes({ name, hits, storm = false, area = null }) {
  * One row of the attack card.
  * @param target {{uuid: string, name: string, skills?: object}} the target actor
  */
-export function newTargetEntry({ stun = null, target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false, meleeMode = 'dh2', attackerSpecials = [], attackRoll = null, blockedReason = '', feint = false, stance = false, evasionPenalty = 0, unavoidable = false }) {
+export function newTargetEntry({ tokenUuid = null, stun = null, target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false, meleeMode = 'dh2', attackerSpecials = [], attackRoll = null, blockedReason = '', feint = false, stance = false, evasionPenalty = 0, unavoidable = false }) {
     const parry = melee ? parryMalus(fighterOf(target), attackerArmed) : { malus: 0, note: '' };
     // the mode of THIS row is fixed when the card is made (a later change of the setting does not touch a running card)
     const mode = rowMode({ mode: meleeMode, melee });
@@ -363,6 +377,8 @@ export function newTargetEntry({ stun = null, target, hits, melee = false, storm
         : [];
     return {
         uuid: target.uuid,
+        // the token that was aimed at (linked tokens share their actor's uuid): the death record belongs to this one
+        tokenUuid: tokenUuid ?? area?.tokenUuid ?? null,
         name: target.name,
         hits: hits.map(serializeHit),
         melee,

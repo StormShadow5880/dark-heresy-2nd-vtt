@@ -3,6 +3,7 @@
  * Sell: half of the list price rounded up (core book), each push halves again and makes a buyer one tier easier; the location sell factor is applied last.
  * Solar are whole numbers. Missing, invalid or negative prices cannot be traded; a price of 0 only with an explicit free issue.
  */
+import { conditionPrice } from '../loot/condition.mjs';
 import { clampIndex, indexOfStage, normalizeStage, stageAt } from './stages.mjs';
 import { craftOf } from './availability.mjs';
 
@@ -56,11 +57,11 @@ export function buyerTierAfterPushes(tier, pushes) {
 
 /**
  * Selling, in this order: list price -> craftsmanship -> half (rounded up) -> [buyer search] -> pushes (each halves again, rounded up) ->
- * location sell factor (once) -> haggling bonus (only when the GM configured one) -> piece price. The quantity is multiplied by the caller.
+ * location sell factor (once) -> condition factor (once) -> haggling bonus (only when the GM configured one) -> piece price. The quantity is multiplied by the caller.
  * @param itemTier the tier of the buyer search before any push (the effective tier of the item)
  * @returns {{ ok, unit?, regular?, buyerTier?, pushes? }}  regular = the offer without pushes
  */
-export function sellOffer({ listPrice, craftsmanship = 'Common', factorPercent = 100, pushes = 0, itemTier = 'scarce' }) {
+export function sellOffer({ listPrice, craftsmanship = 'Common', factorPercent = 100, pushes = 0, itemTier = 'scarce', condition = 'intact' }) {
     const list = Number(listPrice);
     if (!validPrice(list)) return { ok: false, reason: 'price' };
     if (!validFactor(factorPercent)) return { ok: false, reason: 'factor' };
@@ -68,8 +69,9 @@ export function sellOffer({ listPrice, craftsmanship = 'Common', factorPercent =
     const regularBase = ceilDiv(listAfterCraft(list, craftsmanship), 2);
     let base = regularBase;
     for (let i = 0; i < n; i++) base = ceilDiv(base, 2);
-    let unit = ceilDiv(base * factorPercent, 100);
-    return { ok: unit >= 1, unit, regular: ceilDiv(regularBase * factorPercent, 100), buyerTier: buyerTierAfterPushes(itemTier, n), pushes: n };
+    // the condition factor (intact 1.00 / damaged 0.30 / destroyed 0.05) is applied ONCE to the regular price, then rounded up to whole Solars
+    const unit = conditionPrice(ceilDiv(base * factorPercent, 100), condition);
+    return { ok: unit >= 1, unit, regular: conditionPrice(ceilDiv(regularBase * factorPercent, 100), condition), condition, buyerTier: buyerTierAfterPushes(itemTier, n), pushes: n };
 }
 
 /**
