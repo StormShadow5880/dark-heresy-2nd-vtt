@@ -2621,6 +2621,12 @@
       "Conflict": {
         "on-board": "The hit that killed {name} was taken back, but its loot is already on the treasure board. Nothing was removed: check those lines.",
         "distributed": "The hit that killed {name} was taken back, but its loot was already distributed. Nothing was changed."
+      },
+      "Note": {
+        "Master": "Master: True Grit applies automatically (house rule)",
+        "Talent": "True Grit (talent)",
+        "Troop": "Troop: dies at the first real critical damage",
+        "Tip": "Effective critical rule of this role; no talent is stored on the actor."
       }
     },
     "ItemCondition": {
