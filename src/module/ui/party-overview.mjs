@@ -14,7 +14,7 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 export class PartyOverview extends HandlebarsApplicationMixin(ApplicationV2) {
     static DEFAULT_OPTIONS = {
         id: 'dh-party-overview',
-        classes: ['dh-ui', 'dh-dialog', 'dh-party'],
+        classes: ['dh-ui', 'dh-dialog', 'dh-imperial', 'dh-party'],
         position: { width: 860, height: 'auto' },
         window: { title: 'DH2.Party.Title', icon: 'fa-solid fa-people-group', resizable: true },
         actions: {

@@ -1,5 +1,6 @@
 // Dark Heresy 2E - the window of the psychic disciplines (graph, list, detail). Tokens: ui/_tokens.scss.
 .dh-psytree-window .window-content { padding: 0; }
+// the look of the treasure board (ui/_imperial.scss): hero band on top, dark panels, gold hairlines. The night sky of the discipline stays as it is.
 
 .dh-psytree {
     container-type: inline-size;
@@ -8,38 +9,31 @@
     gap: 10px;
     padding: 12px 14px 16px;
     color: var(--ds-parchment);
-    background: var(--ds-bg) url('../images/codex/arkanes-pergament.webp') center / cover;
-    background-blend-mode: multiply;
+    background: linear-gradient(100deg, #191a1c, #101113 60%);
     font-family: var(--ds-font);
+    .imp-hero { margin: -12px -14px 0; }
 
-    &__head {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-end;
-        gap: 12px;
-        padding: 6px 4px 30px;
-        border-bottom: 1px solid var(--ds-line);
-        background: url('../images/codex/auge-trennlinie.webp') bottom center / contain no-repeat;
-        h2 { margin: 0; font-family: var(--ds-font-title); font-size: 1.35rem; color: var(--ds-ink); border: 0; }
-        p { margin: 2px 0 0; color: var(--ds-muted); font-size: var(--ds-fs-s); font-style: italic; }
-    }
     &__ep {
         text-align: right;
-        span { display: block; font-size: var(--ds-fs-s); color: var(--ds-muted); }
-        strong { color: var(--ds-gold-soft); font-size: 1.1rem; }
+        span { display: block; font: bold 10px 'Segoe UI', sans-serif; letter-spacing: 1.5px; text-transform: uppercase; color: #d9b677; }
+        strong { color: #ffe8b9; font: 22px Georgia, serif; }
     }
 
     &__tabs { display: flex; flex-wrap: wrap; gap: 6px; }
     &__tab {
-        padding: 5px 12px;
-        border-bottom: 2px solid var(--tab-accent, var(--ds-line));
-        background: var(--ds-bg-2);
-        color: var(--ds-parchment);
-        border: 1px solid var(--ds-line);
+        padding: 7px 14px;
+        font: 600 12px 'Segoe UI', sans-serif;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        background: #1d1b19;
+        color: #ada596;
+        border: 1px solid #4a3a28;
+        border-bottom: 2px solid var(--tab-accent, #4a3a28);
+        border-radius: 3px;
         cursor: pointer;
-        small { color: var(--ds-muted); margin-left: 4px; }
-        &.is-active { background: var(--ds-burgundy); border-color: var(--ds-gold); color: var(--ds-ink); box-shadow: inset 0 -2px 0 var(--ds-gold); }
-        &:hover, &:focus-visible { border-color: var(--ds-gold-soft); outline: none; }
+        small { color: #d9b677; margin-left: 4px; }
+        &.is-active { background: #46341d; border-color: #d9b677; color: #ffdfa0; box-shadow: inset 0 -2px 0 #d9b677; }
+        &:hover, &:focus-visible { border-color: #d9b677; color: #ffdfa0; outline: none; }
     }
 
     &__draft { margin: 0; padding: 5px 8px; font-size: var(--ds-fs-s); color: var(--ds-warn); border-left: 3px solid var(--ds-warn); background: rgba(0, 0, 0, 0.25); }
@@ -47,7 +41,8 @@
     // the night sky of the discipline: a nebula in its colour, the stars are drawn in the picture
     &__stage {
         position: relative;
-        border: 1px solid var(--ds-line);
+        border: 1px solid #58432d;
+        box-shadow: inset 0 0 0 1px #131110;
         background:
             radial-gradient(ellipse 60% 45% at 50% 12%, color-mix(in srgb, var(--accent, #7b6aa8) 30%, transparent), transparent 70%),
             radial-gradient(ellipse 50% 40% at 15% 85%, color-mix(in srgb, var(--accent, #7b6aa8) 14%, transparent), transparent 70%),
@@ -169,12 +164,15 @@
         gap: 8px;
         text-align: left;
         padding: 6px 8px;
-        background: var(--ds-bg-2);
-        color: var(--ds-parchment);
-        border: 1px solid var(--ds-line);
+        background: linear-gradient(90deg, #272729, #1c1d20);
+        color: #ede3d0;
+        border: 1px solid #3c3934;
+        border-left: 3px solid #756450;
         cursor: pointer;
-        small { color: var(--ds-muted); }
-        &.is-owned { border-color: var(--ds-psy); }
+        transition: 0.2s;
+        &:hover { background: #302d28; border-color: #967951; }
+        small { color: #ada596; }
+        &.is-owned { border-left-color: var(--ds-psy); }
         &.is-confirm { border-style: dashed; }
         &.is-locked { opacity: 0.75; }
     }
@@ -192,6 +190,7 @@
     &__note { margin: 0 0 6px; color: var(--ds-warn); font-size: var(--ds-fs-s); }
     &__hint { margin: 0; padding: 4px 10px; color: var(--ds-muted); font-style: italic; }
     &__buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+    &__buttons button, &__zoom button { font: 600 13px 'Segoe UI', sans-serif; color: #ede3d0; background: #211e1a; border: 1px solid #705638; border-radius: 3px; cursor: pointer; transition: 0.18s; &:hover:not(:disabled) { color: #ffdfa0; border-color: #d9b677; background: #46341d; } &.gold, &.is-primary { color: #22170d; background: linear-gradient(#e9c990, #b38a4c); border-color: #f5d399; } &:disabled { opacity: 0.52; cursor: not-allowed; } }
 }
 
 @keyframes dh-psy-pulse { 0%, 100% { stroke-opacity: 0.2; } 50% { stroke-opacity: 0.9; } }

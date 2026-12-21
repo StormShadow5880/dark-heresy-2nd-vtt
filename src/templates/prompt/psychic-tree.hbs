@@ -1,11 +1,9 @@
 <div class="dh-psytree" data-sky="{{tree.disciplineId}}" style="--accent: {{tree.accent}}">
-    <header class="dh-psytree__head">
-        <div class="dh-psytree__title">
-            <h2>Psychic Disciplines</h2>
-            <p>Five paths into the Warp. Walk a path from its first power downwards, one power at a time.</p>
-        </div>
-        <div class="dh-psytree__ep" data-tooltip="Experience points you can spend"><span>Available</span><strong>{{tree.available}} EP</strong></div>
-    </header>
+    <div class="imp-hero">
+        <img class="imp-eagle" src="systems/dark-heresy-2nd/images/dossier/card-aquila.webp" alt="" />
+        <div class="imp-title"><small>Dark Maledictum</small><h1>Psychic Disciplines</h1><p>Five paths into the Warp. Walk a path from its first power downwards, one power at a time.</p></div>
+        <div class="imp-right dh-psytree__ep" data-tooltip="Experience points you can spend"><span>Available</span><strong>{{tree.available}} EP</strong></div>
+    </div>
 
     <nav class="dh-psytree__tabs" role="tablist" aria-label="Disciplines">
         {{#each tabs}}

@@ -179,4 +179,30 @@ $igold-line: #705638;
         .warn { color: #e0a85a; }
         .err { color: $ibad; }
     }
+
+    // ---------------------------------------------------------------- Party overview (GM)
+    &.dh-party {
+        > .window-content { overflow: auto; }
+        .dh-party__body { padding: 0 0 12px; gap: 12px; color: #ede3d0; font: 14px 'Segoe UI', var(--ds-font, sans-serif); background: linear-gradient(100deg, #191a1c, #101113 60%); }
+        .dh-party__body > :not(.imp-hero) { margin: 0 14px; }
+        .dh-party__bar { display: flex; gap: 8px; }
+        button { @include imp-btn; display: inline-flex; align-items: center; gap: 6px; }
+        .dh-party__rows { @include imp-panel; padding: 4px 8px; @include imp-scroll; }
+        .dtable { width: 100%; border-collapse: collapse; }
+        .dtable th { @include imp-h; font-size: 10px; text-align: left; padding: 8px 8px; border-bottom: 1px solid $igold-line; }
+        .dtable th.num, .dtable td.num { text-align: right; }
+        .dtable td { padding: 7px 8px; border-bottom: 1px solid #2f2c27; vertical-align: middle; }
+        .dtable tbody tr:hover td { background: #302d28; }
+        .dtable a { color: #f0d7aa; font-family: Georgia, serif; cursor: pointer; &:hover { color: #ffdfa0; } }
+        small { color: $im; }
+        .bar { height: 5px; margin-top: 3px; background: #0b0b0c; border: 1px solid #3c3934; border-radius: 3px; i { display: block; height: 100%; background: linear-gradient(90deg, #8a6a37, $ig); } }
+        .is-over { color: $ibad; }
+        .pill { display: inline-block; padding: 0 8px; border: 1px solid $igold-line; border-radius: 9px; background: #17161a; color: $im; font-size: 12px; }
+        .dh-party__unclear { @include imp-panel; border-color: #904134; padding: 10px 12px; h3 { @include imp-h; color: $ibad; margin: 0 0 4px; } }
+        .dh-party__test { @include imp-panel; padding: 12px; display: flex; flex-direction: column; gap: 8px; > button { align-self: flex-start; } h3 { @include imp-h; margin: 0; } label { @include imp-h; font-size: 10px; min-width: 110px; } }
+        input, select { @include imp-field; }
+        input[type='checkbox'] { width: auto; }
+        .empty { color: $im; text-align: center; }
+        .hint, .hint small { color: $im; }
+    }
 }

@@ -13,7 +13,7 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 export class PsychicTreeApp extends HandlebarsApplicationMixin(ApplicationV2) {
     static DEFAULT_OPTIONS = {
-        classes: ['dh-ui', 'dh-dialog', 'dh-psytree-window'],
+        classes: ['dh-ui', 'dh-dialog', 'dh-imperial', 'dh-psytree-window'],
         position: { width: 900, height: 780 },
         window: { title: 'Psychic Disciplines', icon: 'fa-solid fa-eye', resizable: true },
     };
