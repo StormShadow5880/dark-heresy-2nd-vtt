@@ -18,3 +18,17 @@ The art style of the treasure board — bordeaux header band with eagle and gold
 **Reduced motion:** the gold sweep of the hero stops with `prefers-reduced-motion`.
 
 The previews in `img/ui-skin-preview-*.png` (market, locations, tactica, party, psytree, clock) are rendered from the real compiled CSS and the inline stylesheets of the windows with small fixture markup in an isolated browser page — **not from a running Foundry** (no live data). Not restyled: the relationship windows, the character sheet, the creator and the chat cards (own design, only the dialog frame and primary button follow the new look).
+
+## Star chart behind the psychic disciplines
+
+Each discipline tree sits on a drawn star chart (all generated from code, no image assets; `rules/psychic-sky.mjs`):
+
+- a **zodiac figure** per discipline as constellation: Biomancy the serpent and staff (*Anguis Medicus*), Divination the eye (*Oculus Fati*), Pyromancy the flame (*Flamma Ardens*), Telekinesis the scales (*Libra Vis*), Telepathy the twins (*Gemini Mentis*). Stars joined by fine lines, a dotted ghost outline, a Latin cartouche.
+- an **astrolabe grid**: dashed rings, twelve spokes, a degree ring with ticks every 5 degrees.
+- a **milky way** band of dust, background stars in magnitude classes with tints; the bright ones have four-point spikes that glint; some twinkle; two shooting stars cross rarely.
+- **parallax**: the sky follows panning at 0.35 and zoom at a quarter of the tree.
+- every animation is off under `prefers-reduced-motion`.
+
+Previews (isolated render with the compiled CSS, not the real Foundry; the theme colours of Foundry are missing, so some text is dark): `docs/img/psy-sky-divination.png`, `docs/img/psy-sky-telepathy.png`.
+
+Optional with graphic assets (not needed): illustrated zodiac figures per discipline as faint backdrops, a nebula texture per discipline.

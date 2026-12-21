@@ -193,7 +193,13 @@ export class PsychicTreeApp extends HandlebarsApplicationMixin(ApplicationV2) {
         if (!svg || !vp) return;
         this._views ??= {};
         const view = (this._views[this.discipline] ??= { x: 0, y: 0, k: 1 });
-        const apply = () => vp.setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.k})`);
+        const sky = el.querySelector('.dh-psytree__sky');
+        // the sky is far away: it follows the pan at 0.35 and the zoom at a fraction (parallax)
+        const apply = () => {
+            vp.setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.k})`);
+            const sk = 1 + (view.k - 1) * 0.25;
+            sky?.setAttribute('transform', `translate(${view.x * 0.35} ${view.y * 0.35}) scale(${sk})`);
+        };
         const zoomAt = (factor, cx, cy) => {
             const k = Math.min(2.5, Math.max(0.5, view.k * factor));
             const f = k / view.k;

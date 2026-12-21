@@ -50,6 +50,26 @@
             #07070d;
         overflow: hidden;
     }
+    // the star chart behind the tree
+    &__sky { pointer-events: none; transform-origin: 0 0; }
+    &__dust circle { fill: #cdd6f0; }
+    &__grid {
+        circle, path { fill: none; stroke: var(--accent, #7b6aa8); stroke-width: 0.8; opacity: 0.22; }
+        circle { stroke-dasharray: 3 7; &:nth-of-type(2n) { stroke-dasharray: 10 6 2 6; opacity: 0.3; } }
+        .dh-psytree__ticks { stroke-width: 1; opacity: 0.35; }
+        text { fill: var(--accent, #7b6aa8); opacity: 0.45; font: 9px var(--font-primary, serif); letter-spacing: 0.1em; stroke: none; }
+    }
+    &__starfield > g.is-twinkle { animation: dh-psy-twinkle 4.5s ease-in-out infinite; }
+    &__spike { opacity: 0.85; transform-box: fill-box; transform-origin: center; animation: dh-psy-glint 5s ease-in-out infinite; }
+    &__ghost { fill: color-mix(in srgb, var(--accent, #7b6aa8) 8%, transparent); stroke: var(--accent, #7b6aa8); stroke-width: 1.2; stroke-dasharray: 2 6; opacity: 0.28; }
+    &__figline { fill: none; stroke: #f4ecd8; stroke-width: 1; opacity: 0.32; }
+    &__figstar { fill: #fff8e6; opacity: 0.85; }
+    &__figglow { fill: var(--accent, #7b6aa8); opacity: 0.35; transform: scale(3.2); animation: dh-psy-breathe 6s ease-in-out infinite; }
+    &__latin {
+        fill: #d9b677; opacity: 0.55; font: 700 15px var(--font-primary, serif); letter-spacing: 0.4em; text-transform: uppercase;
+        &.is-sub { font-size: 11px; letter-spacing: 0.25em; font-weight: 400; fill: #ada596; opacity: 0.6; }
+    }
+    &__shoot { fill: none; stroke: #fff8e6; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 0 100; opacity: 0; animation: dh-psy-shoot 14s linear infinite; }
     &__stars circle { fill: #f4ecd8; &.is-twinkle { animation: dh-psy-twinkle 4.5s ease-in-out infinite; } }
     &__preview {
         position: absolute;
@@ -151,7 +171,7 @@
         &__edge.is-reached,
         &__edge.is-new,
         &__edge.is-preview,
-        &__stars circle.is-twinkle { animation: none; }
+        &__stars circle.is-twinkle, &__starfield > g.is-twinkle, &__spike, &__figglow, &__shoot { animation: none; }
     }
 
     &__listbox { summary { cursor: pointer; color: var(--ds-muted); font-size: var(--ds-fs-s); } }
@@ -213,3 +233,6 @@
     .dh-psytree__reasons { list-style: none; margin: 0; padding: 0; li { padding: 1px 0; } li b { display: inline-block; width: 1.3em; text-align: center; } li.is-met b { color: var(--ds-ok); } li.is-unmet b { color: var(--ds-fail); } li.is-manual b { color: var(--ds-warn); } small { color: var(--ds-muted); } }
     .dh-psytree__note { margin: 0; color: var(--ds-warn); font-size: var(--ds-fs-s); }
 }
+
+@keyframes dh-psy-glint { 0%, 100% { transform: scale(0.6) rotate(0); opacity: 0.4; } 50% { transform: scale(1.15) rotate(8deg); opacity: 1; } }
+@keyframes dh-psy-shoot { 0% { opacity: 0; stroke-dasharray: 0 100; stroke-dashoffset: 0; } 2% { opacity: 1; } 6% { opacity: 0; stroke-dasharray: 60 100; stroke-dashoffset: -50; } 100% { opacity: 0; } }

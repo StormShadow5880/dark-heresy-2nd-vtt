@@ -25,6 +25,31 @@
                 <filter id="dh-psy-glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
                 <filter id="dh-psy-soft" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="9" /></filter>
             </defs>
+            <g class="dh-psytree__sky" aria-hidden="true">
+                <g class="dh-psytree__dust">{{#each tree.sky.dust}}<circle cx="{{x}}" cy="{{y}}" r="{{r}}" opacity="{{o}}" />{{/each}}</g>
+                <g class="dh-psytree__grid">
+                    {{#each tree.sky.grid.rings}}<circle cx="{{../tree.sky.grid.cx}}" cy="{{../tree.sky.grid.cy}}" r="{{this}}" />{{/each}}
+                    {{#each tree.sky.grid.spokes}}<path d="{{this}}" />{{/each}}
+                    <path class="dh-psytree__ticks" d="{{tree.sky.grid.ticks}}" />
+                    {{#each tree.sky.grid.labels}}<text x="{{x}}" y="{{y}}" text-anchor="middle">{{text}}°</text>{{/each}}
+                </g>
+                <g class="dh-psytree__starfield">
+                    {{#each tree.sky.stars}}<g transform="translate({{x}} {{y}})" opacity="{{o}}" class="{{#if twinkle}}is-twinkle{{/if}}" style="animation-delay: {{delay}}s">
+                        {{#if spike}}<path class="dh-psytree__spike" d="{{spikePath}}" fill="{{tint}}" />{{/if}}
+                        <circle r="{{r}}" fill="{{tint}}" />
+                    </g>{{/each}}
+                </g>
+                {{#if tree.sky.figure}}
+                <g class="dh-psytree__figure">
+                    <path class="dh-psytree__ghost" d="{{tree.sky.figure.outline}}" />
+                    {{#each tree.sky.figure.lines}}<path class="dh-psytree__figline" d="{{this}}" />{{/each}}
+                    {{#each tree.sky.figure.stars}}<g transform="translate({{x}} {{y}})">{{#if big}}<circle class="dh-psytree__figglow" r="{{r}}" />{{/if}}<circle class="dh-psytree__figstar" r="{{r}}" /></g>{{/each}}
+                    <text class="dh-psytree__latin" x="{{tree.sky.figure.label.x}}" y="{{tree.sky.figure.label.y}}">{{tree.sky.figure.latin}}</text>
+                    <text class="dh-psytree__latin is-sub" x="{{tree.sky.figure.label.x}}" y="{{tree.sky.figure.label.y}}" dy="20">{{tree.sky.figure.title}}</text>
+                </g>
+                {{/if}}
+                {{#each tree.sky.shooting}}<path class="dh-psytree__shoot" d="M {{x}} {{y}} l 70 28" style="animation-delay: {{delay}}s" />{{/each}}
+            </g>
             <g class="dh-psytree__viewport">
                 <g class="dh-psytree__stars" aria-hidden="true">
                     {{#each tree.stars}}<circle class="{{#if twinkle}}is-twinkle{{/if}}" cx="{{x}}" cy="{{y}}" r="{{r}}" opacity="{{o}}" style="animation-delay: {{delay}}s" />{{/each}}
