@@ -140,6 +140,7 @@ export class TargetedActionManager {
         return {
             actor: sourceActorData,
             target: targetActorData,
+            targetTokenUuid: targetToken?.document?.uuid ?? null,
             distance: targetDistance,
         };
     }
@@ -177,6 +178,7 @@ export class TargetedActionManager {
         weaponRollData.weapons = weapons;
         weaponRollData.sourceActor = rollData.actor;
         weaponRollData.targetActor = rollData.target;
+        weaponRollData.targetTokenUuid = rollData.targetTokenUuid;
         weaponRollData.distance = rollData.distance;
         // the second attack of a Two-Weapon Attack: its weapon, action and penalty are fixed, no action is charged
         weaponRollData.secondAttack = secondAttack;

@@ -5,6 +5,35 @@
  */
 import { lineState, moneyRest, moneyTaken, canClose } from './board.mjs';
 import { normalizeStage } from '../market/stages.mjs';
+import { conditionOf, repairModifier, SALE_PERCENT } from './condition.mjs';
+
+/** The condition of a line: from its item data, or (closed board, data dropped) from the kept state */
+export const lineCondition = (line) => (line?.data ? conditionOf(line.data).state : line?.condition ?? 'intact');
+
+/** Filters of the list (per user, never stored on the shared board) */
+export const FILTERS = Object.freeze(['all', 'intact', 'damaged', 'destroyed', 'disputed', 'mine']);
+
+/** Does a line pass the filter / search / hide-destroyed of THIS user */
+export function passes(line, { filter = 'all', search = '', hideDestroyed = false, myActorId = null } = {}) {
+    const cond = lineCondition(line);
+    if (hideDestroyed && cond === 'destroyed') return false;
+    if (filter === 'intact' || filter === 'damaged' || filter === 'destroyed') { if (cond !== filter) return false; }
+    else if (filter === 'disputed') { if (lineState(line) !== 'disputed') return false; }
+    else if (filter === 'mine') { if (!myActorId || !line.claims.includes(myActorId)) return false; }
+    const q = String(search ?? '').trim().toLowerCase();
+    return !q || String(line.name ?? '').toLowerCase().includes(q);
+}
+
+/** Live counters of the filter bar (over the whole board, whatever filter is on) */
+export function filterCounts(lines, myActorId = null) {
+    const c = { all: lines.length, intact: 0, damaged: 0, destroyed: 0, disputed: 0, mine: 0 };
+    for (const l of lines) {
+        c[lineCondition(l)] += 1;
+        if (lineState(l) === 'disputed') c.disputed += 1;
+        if (myActorId && l.claims.includes(myActorId)) c.mine += 1;
+    }
+    return c;
+}
 
 /** Frame of an item by availability stage: neutral (Ubiquitous..Average), scarce (blue), violet (Rare, Very Rare), gold (Extremely Rare), imperial (Near Unique, Unique) */
 export function rarityClass(stage) {
@@ -65,19 +94,21 @@ export function tooltipOf(line) {
     add('weight', s.weight);
     add('availability', s.availability);
     add('craftsmanship', s.craftsmanship);
+    const cond = lineCondition({ data: d });
     const nested = (d.flags?.['dark-heresy-2nd']?.nested ?? []).filter((n) => ['attackSpecial', 'weaponModification'].includes(n?.type)).map((n) => n.name);
-    return { stats, tags: [...new Set(nested)], text: plainText(s.description) };
+    const repair = cond === 'damaged' ? { modifier: repairModifier(s.craftsmanship) } : null;
+    return { stats, tags: [...new Set(nested)], text: plainText(s.description), condition: cond, repair, salePercent: SALE_PERCENT[cond] };
 }
 
 /** Compact signature of a line: the row is only touched when it changes */
-export const lineSignature = (l) => JSON.stringify([l.id, l.qty, l.claims, l.assignee, l.delivered?.actorId ?? null, l.loaded ?? null, l.name, l.img, l.stage]);
+export const lineSignature = (l) => JSON.stringify([l.id, l.qty, l.claims, l.assignee, l.delivered?.actorId ?? null, l.loaded ?? null, l.name, l.img, l.stage, lineCondition(l)]);
 
 /**
  * View model of the board for one viewer.
  * me: { userId, isGM }, players: board.players, info(actorId) -> { name, img, active } (Foundry data of the character).
  * @returns {{ role: 'gm'|'player'|'watcher', phase: 'draft'|'live'|'done', myActorId, groups: [{ source, lines }], people: [...], money: {...}, conflicts, canClose }}
  */
-export function buildViewModel(board, me, info = () => ({})) {
+export function buildViewModel(board, me, info = () => ({}), secrets = null) {
     const phase = board.status === 'open' ? 'live' : board.status === 'closed' ? 'done' : 'draft';
     const myActorId = board.players?.[me.userId]?.actorId ?? null;
     const role = me.isGM ? 'gm' : myActorId ? 'player' : 'watcher';
@@ -100,7 +131,8 @@ export function buildViewModel(board, me, info = () => ({})) {
             rows.push(l, ...board.lines.filter((x) => x.kind === 'ammo' && x.linkedTo === l.id));
         }
         for (const l of board.lines.filter((x) => x.kind === 'ammo' && !board.lines.some((p) => p.id === x.linkedTo) && x.source === source)) rows.push(l);
-        return { source, lines: rows };
+        const deathId = rows.map((l) => l.originKey?.split(':')[0]).find(Boolean) ?? null;
+        return { source, lines: rows, deathId, meta: me.isGM && deathId ? secrets?.[deathId] ?? null : null };
     });
     const people = Object.entries(board.players ?? {}).map(([userId, p]) => {
         const i = info(p.actorId, userId) ?? {};
@@ -117,6 +149,7 @@ export function buildViewModel(board, me, info = () => ({})) {
         role, phase, myActorId, name: board.name, groups, people,
         money: { total, taken, rest: moneyRest(board), mine, max: moneyRest(board) + mine, shares: people.map((p) => ({ actorId: p.actorId, color: p.color, solar: phase === 'done' ? p.paid : p.solar })) },
         conflicts, canClose: check.ok, count: board.lines.filter((l) => l.kind === 'item').length,
+        counts: filterCounts(board.lines, myActorId),
     };
 }
 
@@ -125,7 +158,7 @@ export function buildViewModel(board, me, info = () => ({})) {
  * prev = null means "first time seen": nothing counts as new (no animation when a window is opened).
  */
 export function diffBoards(prev, next) {
-    const out = { first: !prev, addedLines: [], newClaims: [], moneyChanged: false, closed: false, opened: false, reset: false };
+    const out = { first: !prev, addedLines: [], revealed: [], newClaims: [], moneyChanged: false, closed: false, opened: false, reset: false };
     if (!prev || !next) return out;
     if (prev.id !== next.id) { out.reset = true; return out; }
     const had = new Set(prev.lines.map((l) => l.id));
@@ -135,6 +168,7 @@ export function diffBoards(prev, next) {
         if (!before) continue;
         for (const a of l.claims) if (!before.claims.includes(a)) out.newClaims.push({ lineId: l.id, actorId: a });
     }
+    out.revealed = out.addedLines.filter((id) => lineCondition(next.lines.find((l) => l.id === id)) !== 'intact');
     out.moneyChanged = prev.money.total !== next.money.total || JSON.stringify(prev.money.claims) !== JSON.stringify(next.money.claims);
     out.closed = prev.status !== 'closed' && next.status === 'closed';
     out.opened = prev.status === 'draft' && next.status === 'open';

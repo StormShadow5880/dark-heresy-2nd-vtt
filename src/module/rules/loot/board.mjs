@@ -10,8 +10,13 @@
  * bound to that character, a later change of the user's character moves nothing. Users without a valid character only watch.
  * Money: free to share, everybody enters what they take; the sum of all entries never exceeds the pool.
  */
-import { unwearLine } from './wear.mjs';
 import { normalizeStage } from '../market/stages.mjs';
+import { LOOTABLE_TYPES, isLootable } from './lootable.mjs';
+import { zonesOfItem } from './zones.mjs';
+import { lineKey } from './loot-damage.mjs';
+import { conditionOf, isState, writeCondition } from './condition.mjs';
+
+export { LOOTABLE_TYPES, isLootable };
 
 const randomId = () => {
     const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -21,15 +26,6 @@ const randomId = () => {
 };
 const deep = (v) => JSON.parse(JSON.stringify(v));
 const isInt = (n) => Number.isSafeInteger(n) && n >= 0;
-
-/** Item types that can be looted (everything physical; traits, talents, powers, injuries, implants and the like never) */
-export const LOOTABLE_TYPES = Object.freeze(['ammunition', 'armour', 'armourModification', 'backpack', 'consumable', 'drug', 'forceField', 'gear', 'tool', 'weapon', 'weaponModification']);
-
-/** Lootable: a physical type, and not a system entry that is no goods (market flag `tradable: false`, e.g. Improvised, Unarmed) */
-export function isLootable(data) {
-    if (!data || !LOOTABLE_TYPES.includes(data.type)) return false;
-    return data.flags?.['dark-heresy-2nd']?.market?.tradable !== false;
-}
 
 export function emptyBoard({ id = randomId(), name = '', now = null } = {}) {
     return { v: 1, id, name, status: 'draft', openedAt: null, closedAt: null, createdAt: now, players: {}, lines: [], money: { total: 0, claims: {}, delivered: {} } };
@@ -53,14 +49,16 @@ const quantityOf = (data) => (isInt(Number(data?.system?.quantity)) && Number(da
  * ammunition and with an empty clip, so nothing is counted twice) and an own ammunition line that remembers the weapon.
  * Items that are not lootable are skipped and counted in `skipped`.
  */
-export function linesFromItems(source, items, { newId = randomId } = {}) {
+export function linesFromItems(source, items, { newId = randomId, deathId = null, hands = {}, tokenUuid = null } = {}) {
     const lines = [];
     let skipped = 0;
     for (const raw of items ?? []) {
         if (!isLootable(raw)) { skipped += 1; continue; }
         const data = deep(raw);
         const id = newId();
-        const line = { id, kind: 'item', source, name: data.name, img: data.img ?? '', type: data.type, qty: quantityOf(data), stage: normalizeStage(data.system?.availability), sourceUuid: data._stats?.compendiumSource ?? null, data, claims: [], assignee: null, delivered: null };
+        const where = zonesOfItem(data, { hand: hands });
+        // originKey: stable, never changes when a stack is split or the line is added again (the loot damage is stored under it)
+        const line = { id, kind: 'item', source, name: data.name, img: data.img ?? '', type: data.type, qty: quantityOf(data), stage: normalizeStage(data.system?.availability), sourceUuid: data._stats?.compendiumSource ?? null, data, claims: [], assignee: null, delivered: null, originKey: deathId ? lineKey(deathId, raw._id ?? data._id) : null, origin: tokenUuid, where };
         lines.push(line);
         if (data.type === 'weapon') {
             const nested = data.flags?.['dark-heresy-2nd']?.nested ?? [];
@@ -69,7 +67,7 @@ export function linesFromItems(source, items, { newId = randomId } = {}) {
                 data.flags['dark-heresy-2nd'].nested = nested.filter((n) => n?.type !== 'ammunition');
                 const loaded = Number(data.system?.clip?.value) || 0;
                 if (data.system?.clip) data.system.clip.value = 0;
-                ammo.forEach((a, i) => lines.push({ id: newId(), kind: 'ammo', source, name: a.name, img: a.img ?? '', type: 'ammunition', qty: quantityOf(a), stage: normalizeStage(a.system?.availability), sourceUuid: a._stats?.compendiumSource ?? null, data: deep(a), loaded: i === 0 ? loaded : 0, linkedTo: id, claims: [], assignee: null, delivered: null }));
+                ammo.forEach((a, i) => lines.push({ id: newId(), kind: 'ammo', source, name: a.name, img: a.img ?? '', type: 'ammunition', qty: quantityOf(a), stage: normalizeStage(a.system?.availability), sourceUuid: a._stats?.compendiumSource ?? null, data: deep(a), loaded: i === 0 ? loaded : 0, linkedTo: id, claims: [], assignee: null, delivered: null, originKey: deathId ? lineKey(deathId, raw._id ?? data._id, a._id ?? `ammo${i}`) : null, origin: tokenUuid, where }));
             }
         }
     }
@@ -252,7 +250,10 @@ export function newBoard(existing, { name = '', now = null, id } = {}) {
 export function closeBoard(board, now = null) {
     board.status = 'closed';
     board.closedAt = now;
-    for (const l of board.lines) l.data = null;
+    for (const l of board.lines) {
+        if (l.data) l.condition = conditionOf(l.data).state; // the protocol keeps the state, not the item
+        l.data = null;
+    }
 }
 
 /** Operations that every participant may send; the others are GM only */
@@ -286,11 +287,22 @@ export function applyOp(board, { op, args = {} }, ctx = {}) {
     else if (op === 'remove') r = removeLine(board, args.lineId);
     else if (op === 'split') r = splitLine(board, args.lineId, args.qty);
     else if (op === 'assign') r = assignLine(board, args.lineId, args.actorId || null);
-    else if (op === 'unwear') {
+    else if (op === 'unwear') { // legacy: a line that carries an old craftsmanship wear marker (no new ones are made)
         const l = board.lines.find((x) => x.id === args.lineId);
         if (!l) r = { ok: false, reason: 'line' };
         else if (board.status === 'closed' || l.delivered) r = { ok: false, reason: 'closed' };
-        else unwearLine(l);
+        else if (l.wear) { l.data.system = { ...l.data.system, craftsmanship: l.wear.from }; l.wear = null; }
+    } else if (op === 'setCondition') { // GM: the final state of an item is the GM's word (keeps the cause, marks the line as set by hand)
+        const l = board.lines.find((x) => x.id === args.lineId);
+        if (!l?.data) r = { ok: false, reason: 'line' };
+        else if (board.status === 'closed' || l.delivered) r = { ok: false, reason: 'closed' };
+        else if (!isState(args.state)) r = { ok: false, reason: 'amount' };
+        else {
+            const before = conditionOf(l.data).state;
+            writeCondition(l.data, args.state, l.damage?.cause ?? 'manual');
+            l.baseCondition ??= before;
+            l.damage = { cause: l.damage?.cause ?? null, previous: l.damage?.previous ?? before, manual: true };
+        }
     } else if (op === 'rename') board.name = String(args.name ?? '');
     else if (op === 'syncPlayers') r = syncPlayers(board, players);
     else if (op === 'open') {

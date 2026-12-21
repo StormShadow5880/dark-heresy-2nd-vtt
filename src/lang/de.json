@@ -2398,25 +2398,102 @@
       "SoundsHint": "Spielt leise Töne bei Vormerkungen, neuer Beute und beim Abschluss.",
       "NoBoardNow": "Es gibt gerade keine Schatztafel.",
       "Wear": {
-        "Level": {
-          "clean": "Sauber",
-          "worn": "Gezeichnet",
-          "shot": "Zerschossen"
-        },
-        "On": "Schatztafel: Abnutzung der Beute (Hausregel)",
-        "OnHint": "Beim Hinzufügen eines Gegners wählt die SL Sauber, Gezeichnet oder Zerschossen. Rüstung und Waffen können dann eine Qualitätsstufe verlieren (nie unter Poor).",
-        "Hint": "Wurf mit 1W10: bei diesem Wert oder weniger sinkt die Qualität um eine Stufe (10 = immer, 0 = nie).",
-        "ArmourWorn": "Abnutzung: Rüstung, gezeichnet",
-        "ArmourShot": "Abnutzung: Rüstung, zerschossen",
-        "WeaponWorn": "Abnutzung: Waffen, gezeichnet",
-        "WeaponShot": "Abnutzung: Waffen, zerschossen",
-        "Overkill": "Abnutzung: Vorschlag „zerschossen“ ab Wunden von",
-        "Title": "Zustand der Beute",
-        "Text": "Wie mitgenommen ist die Ausrüstung dieser Gegner? Der Vorschlag kommt aus den Wunden beim Tod. Hausregel.",
-        "Ok": "Übernehmen",
         "Mark": "abgenutzt: {from} → {to}",
         "Tip": "Kampfspuren (Hausregel): die Qualität ist gesunken.",
         "Undo": "Zustand zurücksetzen ({from})"
+      },
+      "Damage": {
+        "On": "Schatztafel: Beschädigung der Beute (Hausregel)",
+        "OnHint": "Beim Bergen wird die Ausrüstung besiegter Gegner nach der Todesursache beschädigt (ein W100 pro Gegenstand; ersetzt den älteren Qualitätsverschleiß). Intakt, beschädigt (30 % des Preises, reparierbar) oder zerstört (5 %). Die Herstellungsqualität bleibt unverändert.",
+        "Animations": "Schatztafel: Beschädigungsanimationen",
+        "AnimationsHint": "Kurze Enthüllung, wenn beschädigte oder zerstörte Beute erscheint. Jeder Spieler kann Bewegung für sich reduzieren."
+      },
+      "Compact": "Schatztafel: kompakte zweispaltige Ansicht",
+      "CompactHint": "Deine eigene Ansicht: zwei Spalten mit dichten Zeilen. Aus: die früheren einspaltigen Zeilen.",
+      "HideDestroyed": "Schatztafel: zerstörte Gegenstände ausblenden",
+      "HideDestroyedHint": "Deine eigene Ansicht: zerstörte Beute wird nicht angezeigt (sie bleibt auf der Tafel).",
+      "ReduceMotion": "Schatztafel: reduzierte Animationen",
+      "ReduceMotionHint": "Deine eigene Ansicht: keine Animationen auf der Schatztafel.",
+      "Condition": {
+        "Label": "Zustand",
+        "Intact": "Intakt",
+        "damaged": "Beschädigt",
+        "destroyed": "Zerstört",
+        "Repair": "Reparatur",
+        "RepairMod": "Tech-Use {mod}",
+        "NoRepair": "nicht reparierbar (Schrott)",
+        "SaleFactor": "Verkaufswert",
+        "Cause": "Todesursache",
+        "Zone": "Trefferzone",
+        "Roll": "Beschädigungswurf",
+        "ByGm": "Von der SL festgelegt",
+        "Set": "Zustand dieses Gegenstands"
+      },
+      "Cause": {
+        "poison": "Gift",
+        "mental": "Rein mentaler Angriff",
+        "melee": "Sonstiger Nahkampf",
+        "projectile": "Projektilwaffe",
+        "laser": "Laserwaffe",
+        "chain": "Kettenwaffe",
+        "bolt": "Bolter",
+        "flame": "Flammenwerfer",
+        "explosion": "Explosion",
+        "plasma": "Plasma",
+        "melter": "Melter",
+        "unknown": "Unbekannt"
+      },
+      "Zone": {
+        "head": "Kopf",
+        "rightArm": "Rechter Arm",
+        "leftArm": "Linker Arm",
+        "body": "Körper",
+        "rightLeg": "Rechtes Bein",
+        "leftLeg": "Linkes Bein",
+        "area": "Gesamtkörper (Fläche)",
+        "unknown": "Unbekannt"
+      },
+      "AreaShort": "Fläche",
+      "ChangeCause": "Ursache ändern",
+      "AssignedByGm": "Von der SL zugewiesen",
+      "Filter": {
+        "all": "Alle",
+        "intact": "Intakt",
+        "damaged": "Beschädigt",
+        "destroyed": "Zerstört",
+        "disputed": "Umstritten",
+        "mine": "Meine Auswahl",
+        "Search": "Nach Namen suchen",
+        "Unfold": "Alle Gruppen aufklappen",
+        "Fold": "Alle Gruppen zuklappen",
+        "HideDestroyed": "Zerstörte Gegenstände ausblenden",
+        "None": "Kein Gegenstand passt zu diesem Filter."
+      },
+      "Salvage": {
+        "Title": "Besiegte Gegner bergen",
+        "Ok": "Auf die Tafel legen",
+        "Apply": "Übernehmen",
+        "Enemy": "Gegner",
+        "Processing": "Verarbeitung",
+        "Processed": "(schon geborgen)",
+        "Skip": "ohne Schaden",
+        "SkipTip": "Diesen Gegner ohne zusätzliche Beschädigung übernehmen",
+        "Hint": "Hausregel: ein W100 pro Gegenstand (oder Stapel) nach der Todesursache. Bereits gewürfelte Ausrüstung behält ihren Wurf; gefährdet ist nur die getroffene Zone, ein Flächenangriff gefährdet alles. Ein beschädigter Gegenstand wird beim erneuten Übernehmen nie repariert.",
+        "Status": {
+          "auto": "automatisch",
+          "review": "Prüfung nötig",
+          "harmless": "keine Schäden",
+          "skip": "ohne Schaden"
+        },
+        "Mode": {
+          "auto": "Automatische Beschädigung",
+          "manual": "Manuelle Beschädigung (Gegenstand für Gegenstand)",
+          "none": "Ohne zusätzliche Beschädigung übernehmen"
+        },
+        "CauseText": "Eine andere Ursache liest dieselben Würfe auf der anderen Tabelle; nur nie gefährdete Ausrüstung erhält einen neuen Wurf. Von Hand gesetzte Gegenstände bleiben, wie sie sind.",
+        "RerollNote": "Es wird nichts neu gewürfelt.",
+        "Hurt": "{n} Gegenstand/Gegenstände beschädigt oder zerstört.",
+        "NeedsReview": "Ursache oder Zone prüfen bei: {names}"
       }
     },
     "Tickets": {
@@ -2527,6 +2604,20 @@
         "user": "Diese Person gibt es nicht.",
         "full": "Zu viele Tickets: bitte erst alte archivieren oder löschen.",
         "unknown-op": "Unbekannte Aktion."
+      }
+    },
+    "Death": {
+      "Settings": {
+        "Troop": "Troops sterben an kritischem Schaden (Hausregel)",
+        "TroopHint": "Ein Troop stirbt sofort, wenn er mindestens einen Punkt echten kritischen Schaden erleidet: keine kritische Tabelle, keine Verletzung. Genau 0 Wunden übrig ist kein kritischer Schaden. Aus: Troops folgen den normalen kritischen Regeln.",
+        "Master": "Masters haben immer True Grit (Hausregel)",
+        "MasterHint": "Jeder Master senkt neuen kritischen Schaden um seinen Widerstandsbonus (mindestens 1), als hätte er das Talent True Grit. Wird zusammen mit dem Talent nie doppelt angewendet.",
+        "Auto": "Todesursache automatisch erfassen",
+        "AutoHint": "Stirbt ein Gegner, werden Waffe, Trefferzone und Ursache am Token gespeichert (Todesprotokoll) für die Beutebeschädigung. Aus: die SL legt die Ursache beim Bergen fest."
+      },
+      "Conflict": {
+        "on-board": "Der tödliche Treffer auf {name} wurde zurückgenommen, die Beute liegt aber schon auf der Schatztafel. Es wurde nichts entfernt: bitte diese Zeilen prüfen.",
+        "distributed": "Der tödliche Treffer auf {name} wurde zurückgenommen, die Beute ist aber schon verteilt. Es wurde nichts geändert."
       }
     }
   }

@@ -2398,25 +2398,102 @@
       "SoundsHint": "Plays quiet sounds for marks, new loot and the closing.",
       "NoBoardNow": "There is no treasure board right now.",
       "Wear": {
-        "Level": {
-          "clean": "Clean",
-          "worn": "Worn",
-          "shot": "Shot to pieces"
-        },
-        "On": "Treasure board: wear of loot (house rule)",
-        "OnHint": "When an enemy is added the GM picks Clean, Worn or Shot to pieces. Armour and weapons may then lose one craftsmanship step (never below Poor).",
-        "Hint": "1d10 roll: at this value or lower the quality drops one step (10 = always, 0 = never).",
-        "ArmourWorn": "Wear: armour, worn",
-        "ArmourShot": "Wear: armour, shot to pieces",
-        "WeaponWorn": "Wear: weapons, worn",
-        "WeaponShot": "Wear: weapons, shot to pieces",
-        "Overkill": "Wear: suggest \"shot to pieces\" from wounds of",
-        "Title": "Condition of the loot",
-        "Text": "How battered is the gear of these enemies? The suggestion comes from the wounds at death. House rule.",
-        "Ok": "Apply",
         "Mark": "worn: {from} → {to}",
         "Tip": "Battle damage (house rule): the quality dropped.",
         "Undo": "Reset condition ({from})"
+      },
+      "Damage": {
+        "On": "Treasure board: damage of the loot (house rule)",
+        "OnHint": "When enemies are salvaged, their gear is damaged by a D100 per item after the cause of death (replaces the older craftsmanship wear). Intact, damaged (30 % of the price, repairable) or destroyed (5 %). Craftsmanship stays as it is.",
+        "Animations": "Treasure board: damage animations",
+        "AnimationsHint": "A short reveal when damaged or destroyed loot appears. Each player can reduce motion for themself."
+      },
+      "Compact": "Treasure board: compact two-column view",
+      "CompactHint": "Your own view: two columns of dense rows. Off: the earlier single-column rows.",
+      "HideDestroyed": "Treasure board: hide destroyed items",
+      "HideDestroyedHint": "Your own view: destroyed loot is not shown (it stays on the board).",
+      "ReduceMotion": "Treasure board: reduced animations",
+      "ReduceMotionHint": "Your own view: no animations on the treasure board.",
+      "Condition": {
+        "Label": "Condition",
+        "Intact": "Intact",
+        "damaged": "Damaged",
+        "destroyed": "Destroyed",
+        "Repair": "Repair",
+        "RepairMod": "Tech-Use {mod}",
+        "NoRepair": "not repairable (scrap)",
+        "SaleFactor": "Sale value",
+        "Cause": "Cause of death",
+        "Zone": "Hit zone",
+        "Roll": "Damage roll",
+        "ByGm": "Set by the GM",
+        "Set": "Condition of this item"
+      },
+      "Cause": {
+        "poison": "Poison",
+        "mental": "Purely mental attack",
+        "melee": "Other melee weapon",
+        "projectile": "Projectile weapon",
+        "laser": "Laser weapon",
+        "chain": "Chain weapon",
+        "bolt": "Bolter",
+        "flame": "Flamer",
+        "explosion": "Explosion",
+        "plasma": "Plasma",
+        "melter": "Melter",
+        "unknown": "Unknown"
+      },
+      "Zone": {
+        "head": "Head",
+        "rightArm": "Right arm",
+        "leftArm": "Left arm",
+        "body": "Body",
+        "rightLeg": "Right leg",
+        "leftLeg": "Left leg",
+        "area": "Whole body (area)",
+        "unknown": "Unknown"
+      },
+      "AreaShort": "area",
+      "ChangeCause": "Change cause",
+      "AssignedByGm": "Assigned by the GM",
+      "Filter": {
+        "all": "All",
+        "intact": "Intact",
+        "damaged": "Damaged",
+        "destroyed": "Destroyed",
+        "disputed": "Disputed",
+        "mine": "My choice",
+        "Search": "Search by name",
+        "Unfold": "Unfold all groups",
+        "Fold": "Fold all groups",
+        "HideDestroyed": "Hide destroyed items",
+        "None": "No item matches this filter."
+      },
+      "Salvage": {
+        "Title": "Salvage defeated enemies",
+        "Ok": "Add to the board",
+        "Apply": "Apply",
+        "Enemy": "Enemy",
+        "Processing": "Processing",
+        "Processed": "(salvaged before)",
+        "Skip": "no damage",
+        "SkipTip": "Take over this enemy without additional damage",
+        "Hint": "House rule: one D100 per item (or stack) after the cause of death. Gear that already was rolled keeps its roll; only the zone that was hit is endangered, an area attack endangers everything. A damaged item that is added again is never repaired.",
+        "Status": {
+          "auto": "automatic",
+          "review": "check needed",
+          "harmless": "no damage",
+          "skip": "without damage"
+        },
+        "Mode": {
+          "auto": "Automatic damage",
+          "manual": "Manual damage (set item by item)",
+          "none": "Take over without additional damage"
+        },
+        "CauseText": "Another cause reads the SAME rolls on the other table; only gear that was never at risk gets a new roll. Items you set by hand stay as they are.",
+        "RerollNote": "Nothing is rolled again.",
+        "Hurt": "{n} item(s) damaged or destroyed.",
+        "NeedsReview": "Check the cause or zone of: {names}"
       }
     },
     "Tickets": {
@@ -2527,6 +2604,20 @@
         "user": "That person does not exist.",
         "full": "Too many tickets: archive or delete old ones first.",
         "unknown-op": "Unknown action."
+      }
+    },
+    "Death": {
+      "Settings": {
+        "Troop": "Troops die from critical damage (house rule)",
+        "TroopHint": "A Troop dies at once when it takes at least one point of real critical damage: no critical table, no injury. Exactly 0 wounds left is no critical damage. Off: Troops follow the normal critical rules.",
+        "Master": "Masters always have True Grit (house rule)",
+        "MasterHint": "Every Master reduces new critical damage by its Toughness Bonus (minimum 1) as if it had the True Grit talent. Never applied twice together with the talent.",
+        "Auto": "Record the cause of death automatically",
+        "AutoHint": "When an enemy dies, the weapon, hit zone and cause are stored on its token (death record) for the loot damage. Off: the GM sets the cause when salvaging."
+      },
+      "Conflict": {
+        "on-board": "The hit that killed {name} was taken back, but its loot is already on the treasure board. Nothing was removed: check those lines.",
+        "distributed": "The hit that killed {name} was taken back, but its loot was already distributed. Nothing was changed."
       }
     }
   }

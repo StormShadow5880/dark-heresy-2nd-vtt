@@ -3,6 +3,12 @@ import { hitDropdown } from '../rules/hit-locations.mjs';
 import { criticalEntryId, getCriticalDamage } from '../rules/critical-damage.mjs';
 import { unarmedFatigue } from '../rules/unarmed.mjs';
 import { damageTypeDropdown } from '../rules/damage-type.mjs';
+import { resolveCritical, roleOfActor, DEFAULT_SETTINGS } from '../rules/npc-critical.mjs';
+
+/** Settings of the critical house rules: read lazily (the data object also runs without Foundry in tests) */
+async function critSettings() {
+    try { return (await import('../combat/death-service.mjs')).critSettings(); } catch { return DEFAULT_SETTINGS; }
+}
 
 export class AssignDamageData {
     locations = hitDropdown();
@@ -17,6 +23,10 @@ export class AssignDamageData {
     reduction = 0;
     reducedDamage = 0;
     criticalBeforeGrit = 0;
+    role = null;
+    trueGrit = { applied: false, source: null, reduction: 0 };
+    troopDeath = false;
+    criticalTotalAfter = 0;
     woundsBefore = 0;
 
     hasFatigueDamage = false;
@@ -72,39 +82,29 @@ export class AssignDamageData {
         const reducedDamage = this.directDamage > 0 ? Math.max(0, totalDamage - reduction) + this.directDamage : totalDamage - reduction;
         this.reducedDamage = Math.max(0, reducedDamage);
         this.woundsBefore = this.actor.system.wounds.value;
-        // We have damage to process
-        if(reducedDamage > 0) {
-            // No Wounds Available
-            if(this.actor.system.wounds.value <= 0) {
-                // All applied as critical
-                this.hasCriticalDamage = true;
-                this.criticalDamageTaken = reducedDamage;
-            } else {
-                //Reduce Wounds First
-                if(this.actor.system.wounds.value >= reducedDamage) {
-                    // Only Wound Damage
-                    this.damageTaken = reducedDamage;
-                } else {
-                    // Wound and Critical
-                    this.damageTaken = this.actor.system.wounds.value;
-                    this.hasCriticalDamage = true;
-                    this.criticalDamageTaken = reducedDamage - this.damageTaken;
-                }
-            }
-        }
-
-        this.criticalBeforeGrit = this.criticalDamageTaken;
-        if(this.criticalDamageTaken > 0) {
-
-            // Handle True Grit Talent
-            if(this.actor.hasTalent?.('True Grit')) {
-                // Reduces by Toughness Bonus to minimum of 1
-                this.criticalDamageTaken = this.criticalDamageTaken - this.tb < 1 ? 1 : this.criticalDamageTaken - this.tb;
-            }
-
-            const level = this.actor.system.wounds.critical + this.criticalDamageTaken;
-            this.criticalEffect = getCriticalDamage(this.hit.damageType, this.hit.location, level);
-            this.criticalId = criticalEntryId(this.hit.damageType, this.hit.location, level);
+        // The critical step (rules/npc-critical.mjs, ONE rule for the damage, the sheet and the Tactica): wounds first, the rest is critical damage;
+        // True Grit (talent, or the Master house rule) reduces only the NEW critical damage, once; a Troop dies from any real critical damage
+        this.role = roleOfActor(this.actor);
+        const step = resolveCritical({
+            role: this.role,
+            hasTalent: !!this.actor.hasTalent?.('True Grit'),
+            settings: await critSettings(),
+            toughnessBonus: this.tb,
+            woundsBefore: this.actor.system.wounds.value,
+            reducedDamage: this.reducedDamage,
+            criticalBefore: this.actor.system.wounds.critical,
+        });
+        this.damageTaken = step.woundsTaken;
+        this.criticalBeforeGrit = step.criticalRaw;
+        this.criticalDamageTaken = step.criticalApplied;
+        this.hasCriticalDamage = step.criticalRaw > 0;
+        this.trueGrit = step.trueGrit;
+        this.troopDeath = step.troopDeath;
+        this.criticalTotalAfter = step.criticalTotal;
+        // a Troop dies at once: no critical table, no injury
+        if (step.criticalRaw > 0 && !step.troopDeath) {
+            this.criticalEffect = getCriticalDamage(this.hit.damageType, this.hit.location, step.criticalTotal);
+            this.criticalId = criticalEntryId(this.hit.damageType, this.hit.location, step.criticalTotal);
         }
 
         if(this.hit.totalFatigue > 0) {
@@ -147,6 +147,8 @@ export class AssignDamageData {
 
     async performActionAndSendToChat() {
         // Assign Damage
+        const criticalBefore = Number(this.actor.system.wounds.critical) || 0;
+        const dies = this.actor.type === 'npc' && (this.troopDeath || (this.criticalDamageTaken > 0 && criticalBefore < 10 && this.criticalTotalAfter >= 10));
         this.actor = await this.actor.update({
             system: {
                 wounds: {
@@ -159,6 +161,15 @@ export class AssignDamageData {
             }
         });
         game.dh.log('performActionAndSendToChat', this)
+        // a hit of the damage tool that kills an enemy writes the death record of its token (the event id lets the card's Undo take it back)
+        if (dies) {
+            try {
+                const death = await import('../combat/death-service.mjs');
+                const tok = death.tokenOf(this.actor);
+                this.deathEvent = { tokenUuid: tok?.uuid ?? null, eventId: `assign:${foundry.utils.randomID(12)}` };
+                if (death.deathAutoOn() && tok) await death.recordDeath({ ...this.deathEvent, role: this.role, hitLocation: this.hit?.location ?? null, damageRaw: this.hit?.totalDamage ?? null, damageAfterReduction: this.reducedDamage, woundsBefore: this.woundsBefore, criticalDamageBefore: criticalBefore, criticalDamageRaw: this.criticalBeforeGrit, criticalDamageApplied: this.criticalDamageTaken, criticalDamageTotal: this.criticalTotalAfter, trueGritApplied: this.trueGrit.applied, deathTrigger: this.troopDeath ? 'troopCritical' : 'criticalTotal', damageType: this.hit?.damageType ?? null, weaponName: this.hit?.weaponName ?? null, resolution: 'automatic' });
+            } catch (e) { console.warn('Dark Heresy 2e | death record', e); }
+        }
 
         const html = await foundry.applications.handlebars.renderTemplate('systems/dark-heresy-2nd/templates/chat/assign-damage-chat.hbs', this);
         let chatData = {

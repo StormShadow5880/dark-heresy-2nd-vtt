@@ -6,7 +6,8 @@
         <div><dt>Toughness bonus</dt><dd><b>{{toughnessBonus}}</b></dd></div>
         <div><dt>Absorbed</dt><dd>{{usableArmour}} + {{toughnessBonus}} = <b>{{reduction}}</b></dd></div>
         <div class="dh-calc__sum"><dt>Damage taken</dt><dd>{{rawDamage}} − {{reduction}} = <b>{{reducedDamage}}</b>{{#if critical}} → {{wounds}} wounds + <span class="warn">{{critical}} critical</span>{{else}} → <b>{{wounds}} wounds</b>{{/if}}</dd></div>
-        {{#if trueGrit}}<div><dt>True Grit</dt><dd>critical damage {{criticalBeforeGrit}} reduced by the toughness bonus (not below 1) = {{critical}}</dd></div>{{/if}}
+        {{#if troopDeath}}<div><dt>Troop</dt><dd class="warn">Dark Maledictum house rule: a Troop dies from any critical damage ({{criticalBeforeGrit}}). No critical table, no injury.</dd></div>{{/if}}
+        {{#if trueGrit}}<div><dt>True Grit</dt><dd>critical damage {{criticalBeforeGrit}} reduced by the toughness bonus (not below 1) = {{critical}}{{#if trueGritMaster}} <small>(Master: always has True Grit, house rule)</small>{{/if}}</dd></div>{{/if}}
         <div><dt>Wounds</dt><dd>{{woundsBefore}} → <b>{{woundsAfter}}</b></dd></div>
         {{#if fatigue}}<div><dt>Fatigue</dt><dd>+{{fatigue}}</dd></div>{{/if}}
         {{#if fatigueNote}}<div><dt>Unarmed</dt><dd>{{fatigueNote}}</dd></div>{{/if}}

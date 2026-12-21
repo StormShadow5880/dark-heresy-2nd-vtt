@@ -10,20 +10,28 @@ import { tr } from '../i18n.mjs';
 import * as B from '../rules/loot/board.mjs';
 import { buildViewModel, diffBoards, tooltipOf } from '../rules/loot/view.mjs';
 import * as H from './loot-html.mjs';
-import { LOOT_BOARD, currentBoard, linesOfTokens, lootOp, rollRandomLoot, suggestedWear, wearOn } from './loot-service.mjs';
+import { LOOT_BOARD, currentBoard, lootOp, rollRandomLoot, salvageRows, salvageTokens, wearOn } from './loot-service.mjs';
+import { editRow, oneClick, DEFAULT_MODE } from '../rules/loot/salvage.mjs';
+import * as secretStore from './death-store.mjs';
+import { zoneOfLocation } from '../rules/loot/zones.mjs';
 
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
 const T = (k, p) => tr(`DH2.Loot.${k}`, p);
-const REGIONS = ['header', 'listhead', 'list', 'aside', 'footer'];
+const REGIONS = ['header', 'listhead', 'filters', 'list', 'aside', 'footer'];
 const SOUNDS = { claim: 'sounds/lock.wav', open: 'sounds/notify.wav', add: 'sounds/dice.wav', close: 'sounds/notify.wav' };
 
 export class LootWindow extends ApplicationV2 {
-    static DEFAULT_OPTIONS = { id: 'dh-loot', classes: ['dh-ui', 'dh-loot-window'], position: { width: 1120, height: 760 }, window: { title: 'DH2.Loot.Title', icon: 'fa-solid fa-sack-dollar', resizable: true, contentClasses: ['dh-loot-content'] } };
+    static DEFAULT_OPTIONS = { id: 'dh-loot', classes: ['dh-ui', 'dh-loot-window'], position: { width: 1200, height: 760 }, window: { title: 'DH2.Loot.Title', icon: 'fa-solid fa-sack-dollar', resizable: true, contentClasses: ['dh-loot-content'] } };
     #prev = null;
     #collapsed = new Set();
     #cache = {};
     #hooks = [];
     #timer = null;
+    #searchTimer = null;
+    /** the filters belong to THIS user and window: never stored on the shared board */
+    #view = { filter: 'all', search: '', hideDestroyed: false };
+    /** GM only: cause / zone of every death on the board (from the GM store), for the group line and the tooltip */
+    #secrets = null;
 
     static open() {
         const w = foundry.applications.instances.get(LootWindow.DEFAULT_OPTIONS.id) ?? new LootWindow();
@@ -40,14 +48,31 @@ export class LootWindow extends ApplicationV2 {
         const board = currentBoard();
         if (!board) { this.#prev = null; return { regions: H.noBoardRegions(game.user.isGM, T), board: null, fx: {}, diff: null }; }
         const me = { userId: game.user.id, isGM: game.user.isGM };
-        const vm = buildViewModel(board, me, LootWindow.#info);
+        if (me.isGM) this.#secrets = await LootWindow.#loadSecrets(board);
+        const vm = buildViewModel(board, me, LootWindow.#info, this.#secrets);
         const diff = diffBoards(this.#prev, board);
-        const fx = { added: new Set(diff.addedLines), claims: new Set(diff.newClaims.map((c) => `${c.lineId}:${c.actorId}`)), closed: diff.closed };
+        const calm = !game.settings.get(SYSTEM_ID, 'lootAnimations') || game.settings.get(SYSTEM_ID, 'lootReduceMotion');
+        const fx = { added: new Set(diff.addedLines), revealed: calm ? new Set() : new Set(diff.revealed), order: new Map(diff.addedLines.map((id, i) => [id, i])), claims: new Set(diff.newClaims.map((c) => `${c.lineId}:${c.actorId}`)), closed: diff.closed };
         this.#prev = foundry.utils.deepClone(board);
         const regions = vm.phase === 'draft' && vm.role !== 'gm'
             ? { ...H.regions({ ...vm, groups: [], people: [], count: 0 }, T, fx), list: H.emptyHtml(vm, T), aside: '', footer: '', listhead: '' }
-            : H.regions(vm, T, fx, this.#collapsed);
+            : H.regions(vm, T, fx, this.#collapsed, this.#view);
         return { regions, board, vm, fx, diff };
+    }
+
+    /** { [deathId]: { cause, zone, area, results } } for the deaths whose lines are on the board (GM only) */
+    static async #loadSecrets(board) {
+        const ids = new Set(board.lines.map((l) => l.originKey?.split(':')[0]).filter(Boolean));
+        if (!ids.size) return {};
+        const all = await secretStore.readAll();
+        const out = {};
+        for (const id of ids) {
+            const e = all[id];
+            if (!e) continue;
+            const rec = e.record ?? {};
+            out[id] = { cause: rec.lootCause ?? null, zone: zoneOfLocation(rec.hitLocation), area: !!rec.areaOfEffect, results: e.results ?? {} };
+        }
+        return out;
     }
 
     async _replaceHTML(result, content) {
@@ -57,15 +82,29 @@ export class LootWindow extends ApplicationV2 {
         if (fresh && result.vm) { root.classList.add('opening'); setTimeout(() => root.classList.remove('opening'), 1200); }
         const { regions, diff } = result;
         root.classList.toggle('is-done', result.vm?.phase === 'done');
+        root.classList.toggle('is-compact', !!game.settings.get(SYSTEM_ID, 'lootCompact'));
+        root.classList.toggle('no-fx', !!game.settings.get(SYSTEM_ID, 'lootReduceMotion') || !game.settings.get(SYSTEM_ID, 'lootAnimations'));
         if (diff?.opened) { root.classList.add('opening'); setTimeout(() => root.classList.remove('opening'), 1200); }
         for (const name of REGIONS) {
             const el = root.querySelector(`[data-region="${name}"]`);
             const html = regions[name] ?? '';
-            if (name === 'list') this.#patchList(el, html);
+            if (name === 'filters') this.#patchFilters(el, html);
+            else if (name === 'list') this.#patchList(el, html);
             else if (name === 'aside') this.#patchAside(el, html, diff);
             else if (this.#cache[name] !== html) { el.innerHTML = html; this.#cache[name] = html; }
         }
         if (diff && !diff.first) this.#sounds(diff, result.vm);
+    }
+
+    /** The filter bar keeps the typed search text and its focus while the counters change */
+    #patchFilters(el, html) {
+        if (this.#cache.filters === html) return;
+        this.#cache.filters = html;
+        const input = el.querySelector('[data-search]');
+        const keep = input && document.activeElement === input ? { a: input.selectionStart, b: input.selectionEnd } : null;
+        el.innerHTML = html;
+        const again = el.querySelector('[data-search]');
+        if (keep && again) { again.focus(); try { again.setSelectionRange(keep.a, keep.b); } catch { /* search input */ } }
     }
 
     /** Group by group: an unchanged group is not touched (hover, scroll and focus stay) */
@@ -165,11 +204,28 @@ export class LootWindow extends ApplicationV2 {
             if (!on) return game.tooltip.deactivate();
             const line = currentBoard()?.lines.find((l) => l.id === el.dataset.tip);
             if (!line) return;
-            game.tooltip.activate(el, { html: H.tooltipHtml(tooltipOf(line), line, T), cssClass: 'dh-tooltip lb-tooltip', direction: 'RIGHT' });
+            const secret = game.user.isGM && line.originKey ? this.#secretOf(line) : null;
+            game.tooltip.activate(el, { html: H.tooltipHtml(tooltipOf(line), line, T, secret), cssClass: 'dh-tooltip lb-tooltip', direction: 'RIGHT' });
         };
         content.addEventListener('mouseover', (ev) => { const el = ev.target.closest('[data-tip]'); if (el && !el.contains(ev.relatedTarget)) tip(el, true); });
         content.addEventListener('mouseout', (ev) => { const el = ev.target.closest('[data-tip]'); if (el && !el.contains(ev.relatedTarget)) tip(el, false); });
-        content.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && ev.target.matches('[data-money]')) { ev.preventDefault(); this.#act('money', ev.target, content); } });
+        content.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter' && ev.target.matches('[data-money]')) { ev.preventDefault(); this.#act('money', ev.target, content); }
+            if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('.lb-row[data-act]')) { ev.preventDefault(); this.#act(ev.target.dataset.act, ev.target, content); }
+        });
+        content.addEventListener('input', (ev) => {
+            if (!ev.target.matches('[data-search]')) return;
+            this.#view.search = ev.target.value;
+            clearTimeout(this.#searchTimer);
+            this.#searchTimer = setTimeout(() => this.render(), 120);
+        });
+    }
+
+    /** GM tooltip: cause, zone and the stored roll of the line (never sent to players) */
+    #secretOf(line) {
+        const id = line.originKey?.split(':')[0];
+        const e = this.#secrets?.[id];
+        return e ? { cause: line.damage?.cause ?? e.cause, zone: e.zone, roll: e.results?.[line.originKey]?.roll ?? null } : null;
     }
 
     #line(el) { return currentBoard()?.lines.find((l) => l.id === el.dataset.line); }
@@ -201,6 +257,11 @@ export class LootWindow extends ApplicationV2 {
                 if (!probe.ok) return ui.notifications.warn(T(`Rejected.${probe.reason}`) + (probe.available !== undefined ? ` (${probe.available})` : ''));
                 return lootOp('money', { amount: n });
             }
+            case 'filter': this.#view.filter = el.dataset.filter; return this.render();
+            case 'hidebroken': this.#view.hideDestroyed = !this.#view.hideDestroyed; return this.render();
+            case 'foldall': for (const g of board?.lines ?? []) this.#collapsed.add(g.source); this.#cache.list = null; return this.render();
+            case 'unfold': this.#collapsed.clear(); this.#cache.list = null; return this.render();
+            case 'cause': return this.#cause(el.dataset.death);
             case 'sheet': return this.#sheet(this.#line(el));
             case 'edit': return this.#edit(this.#line(el));
             case 'tokens': return this.#addTokens();
@@ -248,7 +309,8 @@ export class LootWindow extends ApplicationV2 {
             else if (ev.target.closest('[data-split]')) {
                 const n = Number(root.querySelector('[name="qty"]')?.value);
                 if (Number.isInteger(n) && n >= 1 && n < line.qty) { lootOp('split', { lineId: line.id, qty: n }); dlg.close(); }
-            } else if (ev.target.closest('[data-unwear]')) { lootOp('unwear', { lineId: line.id }); dlg.close(); }
+            } else if (ev.target.closest('[data-cond]')) { lootOp('setCondition', { lineId: line.id, state: ev.target.closest('[data-cond]').dataset.cond }); dlg.close(); }
+            else if (ev.target.closest('[data-unwear]')) { lootOp('unwear', { lineId: line.id }); dlg.close(); }
             else if (ev.target.closest('[data-remove]')) { lootOp('remove', { lineId: line.id }); dlg.close(); }
         });
     }
@@ -273,20 +335,10 @@ export class LootWindow extends ApplicationV2 {
         await DialogV2.prompt({ window: { title: board.status === 'closed' ? T('Protocol') : `${me?.name ?? ''} · ${vm.money.mine} Solar`, icon: 'fa-solid fa-scroll' }, classes: ['dh-ui', 'dh-dialog', 'dh-loot-dialog'], content: H.summaryHtml(board, vm, T), ok: { label: T('Close') }, rejectClose: false, modal: false }).catch(() => null);
     }
 
-    /** House rule: the GM picks the wear per enemy (suggestion by the wounds at death). null = cancelled */
-    async #askWear(tokens) {
-        if (!wearOn()) return {};
-        const rows = tokens.filter((t) => t.actor && t.actor.type !== 'acolyte').map((t) => `<label class="lb-wearrow"><span>${foundry.utils.escapeHTML(t.name)}</span><select name="${t.id}">${['clean', 'worn', 'shot'].map((l) => `<option value="${l}" ${suggestedWear(t) === l ? 'selected' : ''}>${foundry.utils.escapeHTML(T(`Wear.Level.${l}`))}</option>`).join('')}</select></label>`).join('');
-        if (!rows) return {};
-        return DialogV2.prompt({ window: { title: T('Wear.Title'), icon: 'fa-solid fa-shield-halved' }, classes: ['dh-ui', 'dh-dialog', 'dh-loot-dialog'], content: `<div class="lb-dialog"><p>${foundry.utils.escapeHTML(T('Wear.Text'))}</p>${rows}</div>`, ok: { label: T('Wear.Ok'), callback: (e, b) => Object.fromEntries([...new FormData(b.form)].map(([k, v]) => [k, String(v)])) }, rejectClose: false, modal: false }).catch(() => null);
-    }
-
     async #addRandom() {
         const tokens = canvas?.tokens?.controlled ?? [];
         if (!tokens.length) return ui.notifications.warn(T('NoTokens'));
-        const levels = await this.#askWear(tokens);
-        if (!levels) return;
-        const r = await rollRandomLoot(tokens, levels);
+        const r = await rollRandomLoot(tokens);
         if (!r) return;
         if (!r.lines.length && !r.money) return ui.notifications.info(T('RandomNothing'));
         if (r.lines.length) lootOp('addLines', { lines: r.lines });
@@ -294,22 +346,60 @@ export class LootWindow extends ApplicationV2 {
         ui.notifications.info(T('RandomDone', { n: r.lines.length, money: r.money, tokens: tokens.length }));
     }
 
+    /** The salvage overview: ONE dialog for all selected enemies (cause, zone, processing); one click when nothing needs a review */
     async #addTokens() {
         const tokens = canvas?.tokens?.controlled ?? [];
         if (!tokens.length) return ui.notifications.warn(T('NoTokens'));
-        const looted = tokens.filter((t) => t.document.getFlag(SYSTEM_ID, 'looted'));
+        let rows = await salvageRows(tokens);
+        if (!rows.length) return ui.notifications.warn(T('NoTokens'));
+        const looted = rows.filter((r) => r.processed || r.token.document.getFlag(SYSTEM_ID, 'looted'));
         if (looted.length) {
-            const ok = await DialogV2.confirm({ window: { title: T('AddFromTokens') }, classes: ['dh-ui', 'dh-dialog', 'dh-loot-dialog'], content: `<p>${foundry.utils.escapeHTML(T('AlreadyLooted', { names: looted.map((t) => t.name).join(', ') }))}</p>`, rejectClose: false, modal: false }).catch(() => false);
+            const ok = await DialogV2.confirm({ window: { title: T('AddFromTokens') }, classes: ['dh-ui', 'dh-dialog', 'dh-loot-dialog'], content: `<p>${foundry.utils.escapeHTML(T('AlreadyLooted', { names: looted.map((r) => r.tokenName).join(', ') }))}</p>`, rejectClose: false, modal: false }).catch(() => false);
             if (!ok) return;
         }
-        const levels = await this.#askWear(tokens);
-        if (!levels) return;
-        const { lines, skipped } = linesOfTokens(tokens, levels);
+        let mode = wearOn() ? DEFAULT_MODE : 'none';
+        const paint = (root) => { root.querySelector('.lb-salvage').outerHTML = H.salvageHtml(rows, mode, T); };
+        const bind = (event, dlg) => {
+            const root = dlg.element;
+            root.addEventListener('change', (ev) => {
+                if (ev.target.name === 'mode') { mode = ev.target.value; return; }
+                const tr = ev.target.closest('[data-row]');
+                if (!tr) return;
+                const row = rows.find((r) => r.id === tr.dataset.row);
+                const f = ev.target.dataset.field;
+                const v = f === 'skip' ? ev.target.checked : ev.target.value;
+                const patch = f === 'cause' ? { cause: v || null } : f === 'zone' ? { area: v === 'area', zone: v && v !== 'area' ? v : null } : { skip: v };
+                rows = rows.map((r) => (r === row ? editRow(r, patch) : r));
+                paint(root);
+            });
+        };
+        const picked = await DialogV2.wait({
+            window: { title: T('Salvage.Title'), icon: 'fa-solid fa-skull' }, position: { width: 780 }, classes: ['dh-ui', 'dh-dialog', 'dh-loot-dialog'], modal: false, rejectClose: false,
+            content: H.salvageHtml(rows, mode, T),
+            render: bind,
+            buttons: [
+                { action: 'ok', label: T('Salvage.Ok'), default: true, callback: () => true },
+                { action: 'cancel', label: T('Cancel'), callback: () => false },
+            ],
+        }).catch(() => false);
+        if (!picked) return;
+        const { lines, skipped, summary } = await salvageTokens(rows, mode);
         if (!lines.length) return ui.notifications.info(T('NothingToLoot'));
         lootOp('addLines', { lines });
         const id = currentBoard()?.id;
-        for (const t of tokens) await t.document.setFlag(SYSTEM_ID, 'looted', id).catch(() => {});
-        ui.notifications.info(T('Added', { n: lines.length, skipped }));
+        for (const r of rows) await r.token.document.setFlag(SYSTEM_ID, 'looted', id).catch(() => {});
+        const hurt = summary.reduce((n, x) => n + x.damaged + x.destroyed, 0);
+        ui.notifications.info(T('Added', { n: lines.length, skipped }) + (hurt ? ` ${T('Salvage.Hurt', { n: hurt })}` : ''));
+        const open = summary.filter((x) => x.review);
+        if (open.length) ui.notifications.warn(T('Salvage.NeedsReview', { names: open.map((x) => x.name).join(', ') }));
+    }
+
+    /** GM: corrects the cause / zone of a death whose loot is on the board (the same rolls are read on the new table) */
+    async #cause(deathId) {
+        const meta = this.#secrets?.[deathId] ?? {};
+        const result = await DialogV2.prompt({ window: { title: T('ChangeCause'), icon: 'fa-solid fa-skull' }, classes: ['dh-ui', 'dh-dialog', 'dh-loot-dialog'], content: H.causeHtml(meta, T), ok: { label: T('Salvage.Apply'), callback: (e, b) => ({ cause: b.form.elements.cause.value || null, zone: b.form.elements.zone.value }) }, rejectClose: false, modal: false }).catch(() => null);
+        if (!result) return;
+        lootOp('reassess', { deathId, cause: result.cause, zone: result.zone && result.zone !== 'area' ? result.zone : null, area: result.zone === 'area' });
     }
 
     /* ---------------------------------- live refresh ---------------------------------- */

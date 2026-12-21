@@ -26,7 +26,7 @@ test('player: own mark is teal, dispute is red, buttons by role, no character dr
     const id = b.lines[0].id;
     B.claimLine(b, id, 'A');
     let r = H.regions(vmOf(b, 'uA'), T);
-    assert.match(r.list, /class="lb-row rar-violet mine"/);
+    assert.match(r.list, /class="lb-row rar-violet cond-intact mine can-claim"/);
     assert.match(r.list, />Zurückziehen</);
     assert.match(H.regions(vmOf(b, 'uB'), T).list, />Vormerken</);
     assert.match(r.header, /Verteilung läuft/);
@@ -47,7 +47,7 @@ test('GM: tools, decide button gold on dispute, close disabled while disputed', 
     const r = H.regions(vmOf(b, 'gm', true), T);
     assert.match(r.listhead, /data-act="tokens"/);
     assert.match(r.listhead, /data-act="fund"/);
-    assert.match(r.list, /lb-btn gold" data-act="edit"/);
+    assert.match(r.list, /lb-btn lb-small gold" data-act="edit"/);
     assert.match(r.footer, /data-act="review" disabled/);
     B.assignLine(b, id, 'A');
     assert.doesNotMatch(H.regions(vmOf(b, 'gm', true), T).footer, /review" disabled/);

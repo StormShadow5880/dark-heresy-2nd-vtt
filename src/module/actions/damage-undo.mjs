@@ -15,6 +15,8 @@ export const assignFlag = (actor, data) => ({
     [SYSTEM_ID]: {
         [ASSIGN]: {
             uuid: actor.uuid, name: actor.name, wounds: data.damageTaken, critical: data.criticalDamageTaken, fatigue: data.fatigueTaken, criticalId: data.criticalId ?? null,
+            // a killing hit: the death record of this token is void when the hit is taken back
+            death: data.deathEvent ?? null,
             // a Shocking hit that did damage offers the Shocking test on the card (actions/shocking.mjs)
             shocking: shockingOffer({ specials: data.hit?.specials ?? [], wounds: data.damageTaken, critical: data.criticalDamageTaken }) ? { weapon: data.hit?.weaponName ?? '' } : null,
         },
@@ -38,6 +40,7 @@ export async function undoAssigned(messageId, userId) {
     await message.setFlag(SYSTEM_ID, ASSIGN, { ...flag, undone: { by: userId, at: Date.now() } });
     try {
         await actor.update(undoPatch(actor.system, delta));
+        if (flag.death?.eventId) (await import('../combat/death-service.mjs')).revokeDeath(flag.death);
     } catch (error) {
         await message.setFlag(SYSTEM_ID, ASSIGN, flag);
         throw error;
