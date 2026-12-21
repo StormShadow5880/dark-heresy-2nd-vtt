@@ -287,6 +287,7 @@ Enable Debug with: game.dh.debug = true
             root.querySelectorAll('[data-action="createEntry"], [data-action="createFolder"], .create-entry, .create-folder').forEach((el) => el.remove());
         }
         if (root.querySelector('.dh-create-row')) return;
+        // the button needs the Foundry permission "create actors" (a GM window is not involved)
         if (!game.user.hasPermission('ACTOR_CREATE')) return;
         const row = document.createElement('div');
         row.className = 'dh-create-row';
