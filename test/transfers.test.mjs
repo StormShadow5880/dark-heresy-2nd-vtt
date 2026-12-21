@@ -233,3 +233,10 @@ test('an item that is gone, equipped or asked for too many: refused, nothing cha
         assert.ok(log.warned.length);
     }
 });
+
+test('items in different condition never stack (no silent repair when giving)', () => {
+    const base = { type: 'gear', name: 'Lamp', price: 5, equipped: false, nestedCount: 0 };
+    assert.equal(canMerge({ ...base, condition: 'damaged' }, { ...base, condition: 'intact' }), false);
+    assert.equal(canMerge({ ...base, condition: 'damaged' }, { ...base, condition: 'damaged' }), true);
+    assert.equal(canMerge(base, { ...base, condition: 'intact' }), true);
+});

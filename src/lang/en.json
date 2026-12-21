@@ -920,7 +920,10 @@
         "Incomplete": "The curios compendium is incomplete (100 entries expected)."
       },
       "ItemCard": "Open the item card",
-      "ItemCardFailed": "Item card could not be opened."
+      "ItemCardFailed": "Item card could not be opened.",
+      "ConditionScrap": "Scrap",
+      "ConditionDamaged": "Damaged",
+      "ConditionFactor": "Condition factor"
     },
     "Creator": {
       "Guide": {

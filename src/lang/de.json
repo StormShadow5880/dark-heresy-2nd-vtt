@@ -920,7 +920,10 @@
         "Incomplete": "Das Kuriositäten-Kompendium ist unvollständig (100 Einträge erwartet)."
       },
       "ItemCard": "Itemkarte öffnen",
-      "ItemCardFailed": "Die Itemkarte konnte nicht geöffnet werden."
+      "ItemCardFailed": "Die Itemkarte konnte nicht geöffnet werden.",
+      "ConditionScrap": "Schrott",
+      "ConditionDamaged": "Beschädigt",
+      "ConditionFactor": "Zustandsfaktor"
     },
     "Creator": {
       "Guide": {

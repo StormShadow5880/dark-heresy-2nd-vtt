@@ -45,7 +45,7 @@ export function planSearch({ previous, now, visitId, routesOpen }) {
 export function searchResult({ base, evaluation, profile, pushes, factorPercent, roll, now, visitId, by }) {
     const chance = buyerChance({ evaluation, profile, pushes });
     const found = chance != null && rollSucceeds(roll, chance);
-    const offer = sellOffer({ listPrice: base.listPrice, craftsmanship: base.craftsmanship, factorPercent, pushes, itemTier: evaluation.tier });
+    const offer = sellOffer({ listPrice: base.listPrice, craftsmanship: base.craftsmanship, condition: base.condition, factorPercent, pushes, itemTier: evaluation.tier });
     return { ...base, pushes, chance, roll, status: found ? 'found' : 'failed', unit: found && offer.ok ? offer.unit : null, regular: offer.regular ?? null, buyerTier: offer.buyerTier ?? null, visitId, attemptedAt: now, by };
 }
 
