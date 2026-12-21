@@ -2,6 +2,7 @@ import { SYSTEM_ID } from './hooks-manager.mjs';
 import { registerClockSettings } from './ui/world-clock.mjs';
 import { registerMarketSettings } from './market/location-store.mjs';
 import { registerLootSettings } from './loot/loot-service.mjs';
+import { registerTicketSettings } from './tickets/ticket-service.mjs';
 import { registerAvailabilitySettings } from './market/availability-service.mjs';
 import { registerSaleSettings } from './market/sale-service.mjs';
 import { registerHistorySettings } from './market/history-service.mjs';
@@ -152,6 +153,16 @@ export class DarkHeresySettings {
             type: Boolean,
             requiresReload: true,
         });
+        game.settings.register(SYSTEM_ID, 'module-tickets', {
+            name: 'Module: Tickets',
+            hint: 'Switch off to hide the ticket window. Stored tickets stay.',
+            scope: 'world',
+            config: true,
+            default: true,
+            type: Boolean,
+            requiresReload: true,
+        });
+        registerTicketSettings();
         registerLootSettings();
         registerMarketSettings();
         registerAvailabilitySettings();

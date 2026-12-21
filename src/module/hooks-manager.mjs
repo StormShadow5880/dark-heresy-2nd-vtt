@@ -1,6 +1,7 @@
 import { stripManualThreat } from './tactica/threat-validation.mjs';
 import { registerAcquisition, requestAcquisition } from './market/acquisition-service.mjs';
 import { registerLoot, currentBoard as currentLootBoard } from './loot/loot-service.mjs';
+import { registerTickets, unreadCount as ticketUnread } from './tickets/ticket-service.mjs';
 import { registerHistory, requestUndo } from './market/history-service.mjs';
 import { registerSales, requestSale } from './market/sale-service.mjs';
 import { registerOrders, requestOrder } from './market/order-service.mjs';
@@ -104,6 +105,7 @@ export class HooksManager {
         Hooks.on('getSceneControlButtons', HooksManager.clockTool);
         Hooks.on('getSceneControlButtons', HooksManager.marketTool);
         Hooks.on('getSceneControlButtons', HooksManager.lootTool);
+        Hooks.on('getSceneControlButtons', HooksManager.ticketTool);
         Hooks.on('preUpdateActor', HooksManager.preUpdateActor);
         // the unconscious time of fatigue runs on the world clock
         Hooks.on('updateWorldTime', () => processTimers().catch((e) => console.error('Dark Heresy | fatigue timers', e)));
@@ -134,6 +136,8 @@ Enable Debug with: game.dh.debug = true
             market: { requestAcquisition, requestUndo, requestPreroll, requestSale, requestOrder, open: async () => (await import('./market/manufactorum-window.mjs')).ManufactoriumWindow.open(), requestCheck, resetAvailability, searchItems, catalogReport },
             /** Treasure board: game.dh.loot.open() */
             loot: { open: async () => (await import('./loot/loot-window.mjs')).LootWindow.open() },
+            /** Tickets: game.dh.tickets.open(id?) */
+            tickets: { open: async (id) => (await import('./tickets/ticket-window.mjs')).TicketWindow.open(id) },
             debug: false,
             log: (s, o) => (!!game.dh.debug ? console.log(`${consolePrefix}${s}`, o) : undefined),
             warn: (s, o) => console.warn(`${consolePrefix}${s}`, o),
@@ -243,6 +247,7 @@ Enable Debug with: game.dh.debug = true
             game.dh2Market = { migration: migrationApi };
         }
         if (moduleOn('loot')) registerLoot();
+        if (moduleOn('tickets')) registerTickets();
         registerShocking();
         registerCriticalEffects();
         stampConditionIds().catch((e) => console.warn('Dark Heresy 2e | condition ids', e));
@@ -318,6 +323,14 @@ Enable Debug with: game.dh.debug = true
         const board = currentLootBoard();
         if (!game.user.isGM && board?.status !== 'open' && board?.status !== 'closed') return;
         tools.dhLoot = { name: 'dhLoot', title: 'Treasure board', icon: 'fa-solid fa-sack-dollar', order: Object.keys(tools).length, visible: true, button: true, onChange: async () => (await import('./loot/loot-window.mjs')).LootWindow.open() };
+    }
+
+    /** Tickets: button in the token tools for everybody (the title shows the unread count) */
+    static ticketTool(controls) {
+        const tools = controls.tokens?.tools;
+        if (!tools || !moduleOn('tickets')) return;
+        const n = ticketUnread();
+        tools.dhTickets = { name: 'dhTickets', title: n ? `Tickets (${n})` : 'Tickets', icon: 'fa-solid fa-ticket', order: Object.keys(tools).length, visible: true, button: true, onChange: async () => (await import('./tickets/ticket-window.mjs')).TicketWindow.open() };
     }
 
     /** The Manufactorum button in the scene controls (token tools, everybody) */

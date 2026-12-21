@@ -10,6 +10,7 @@ export const MODULES = {
     relations: { setting: 'module-relations', label: 'Patrons, contacts and relationships' },
     market: { setting: 'module-market', label: 'Manufactorum: shop and imperial locations' },
     loot: { setting: 'module-loot', label: 'Treasure board: shared loot with live claims' },
+    tickets: { setting: 'module-tickets', label: 'Tickets: bugs, questions and wishes of the table' },
     combat: { setting: 'action-account', label: 'Combat: action account and reactions' },
     sustain: { setting: 'sustain-prompt', label: 'Combat: sustained powers at the start of the turn' },
     vfx: { setting: 'vfx', label: 'Visual effects and sounds (Sequencer + JB2A)' },
