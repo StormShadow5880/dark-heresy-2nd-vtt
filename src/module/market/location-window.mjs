@@ -1,5 +1,6 @@
 /** Manufactorum: the GM window for places (list on the left, form on the right). Players cannot open it. */
 import { tr } from '../i18n.mjs';
+import { heroHtml } from '../ui/imperial.mjs';
 import { LOCATION_KINDS, WORLD_TYPES } from '../rules/market/worlds.mjs';
 import { PROFILE_KEYS } from '../rules/market/profiles.mjs';
 import { UNIT_STAGE, normalizeModifier } from '../rules/market/modifiers.mjs';
@@ -42,7 +43,7 @@ function parseModifiers(text) {
 }
 
 export class LocationWindow extends ApplicationV2 {
-    static DEFAULT_OPTIONS = { id: 'dh-market-locations', classes: ['dh-ui', 'dh-dialog'], position: { width: 860, height: 620 }, window: { title: 'DH2.Market.LocationsTitle', icon: 'fa-solid fa-location-dot', resizable: true } };
+    static DEFAULT_OPTIONS = { id: 'dh-market-locations', classes: ['dh-ui', 'dh-dialog', 'dh-imperial'], position: { width: 860, height: 620 }, window: { title: 'DH2.Market.LocationsTitle', icon: 'fa-solid fa-location-dot', resizable: true } };
     #sel = null;
     #unhook = null;
 
@@ -65,7 +66,7 @@ export class LocationWindow extends ApplicationV2 {
         const ref = all.filter((l) => l.id !== loc.id);
         const sug = suggestedProfile(loc.worldType);
         const info = loc.id ? (status.ok ? `${T('TradeOn')}: ${esc(profileLabel(status.profile))}` : `<span class="warn">${esc(T(`Reason.${status.reason}`))}</span>`) : '';
-        const html = `${CSS}<div class="dh-market-loc">
+        const html = `${CSS}<div class="imp-wrap">${heroHtml({ title: T('LocationsTitle') })}<div class="dh-market-loc">
           <aside><h3>${esc(T('Places'))}</h3>${list || `<small>${esc(T('NoLocations'))}</small>`}
             <div class="btns"><button type="button" data-act="new">${esc(T('New'))}</button>
               <select data-sample><option value="">${esc(T('ImportSample'))}</option>${Object.entries(SAMPLE_TEMPLATES).map(([k, t]) => `<option value="${k}">${esc(t.worldName)}</option>`).join('')}</select></div>
@@ -93,7 +94,7 @@ export class LocationWindow extends ApplicationV2 {
               <button type="button" class="gold" data-act="save">${esc(T('Save'))}</button>
               ${loc.id ? `<button type="button" data-act="activate">${esc(T('Activate'))}</button><button type="button" data-act="copy">${esc(T('Duplicate'))}</button><button type="button" data-act="spec" title="${esc(T('AdoptTip'))}">${esc(T('Adopt'))}</button><button type="button" data-act="delete">${esc(T('Delete'))}</button>` : ''}
             </div>
-          </form></div>`;
+          </form></div></div>`;
         return html;
     }
 

@@ -5,7 +5,7 @@
 
 .application.dh-dialog {
     background: var(--ds-bg);
-    border: var(--ds-border);
+    border: 1px solid #bc9456; // same frame as the treasure board (ui/_imperial.scss)
     box-shadow: 0 0 0 1px #000, 0 6px 24px rgba(0, 0, 0, 0.65);
     color: var(--ds-ink);
     font-family: var(--ds-font);
@@ -16,14 +16,14 @@
 
     > .window-header {
         min-height: 30px;
-        background: linear-gradient(90deg, var(--ds-oxblood), var(--ds-burgundy) 60%, #3d1519);
-        border-bottom: 1px solid var(--ds-gold);
-        color: #f0e6cf;
+        background: linear-gradient(90deg, #3a1316, #2a0e11);
+        border-bottom: 1px solid #95733f;
+        color: #ffe8b9;
         .window-title {
-            font-family: var(--ds-font-title);
-            font-variant: small-caps;
-            font-size: 1.05rem;
-            letter-spacing: 0.08em;
+            font-family: Georgia, var(--ds-font-title);
+            text-transform: uppercase;
+            font-size: 0.95rem;
+            letter-spacing: 0.14em;
             text-shadow: 0 1px 0 #000;
         }
         button,
@@ -223,6 +223,17 @@
     .form-footer button[data-action='confirm'],
     .form-footer button.default {
         @include dh-button-primary;
+        // gold primary action like the treasure board
+        background: linear-gradient(#e9c990, #b38a4c);
+        border-color: #f5d399;
+        color: #22170d;
+        text-shadow: none;
+        font-weight: 600;
+        &:hover,
+        &:focus-visible {
+            background: linear-gradient(#f3d9a4, #c4994f);
+            color: #22170d;
+        }
     }
     .dialog-button i,
     .form-footer button i {

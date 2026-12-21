@@ -3,6 +3,7 @@
  * Rules and numbers come from the pure modules (tt.mjs, encounter.mjs, threat.mjs); this file only shows them and asks the GM.
  */
 import { tr } from '../i18n.mjs';
+import { heroHtml } from '../ui/imperial.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { DM_TARGETS, DM_TARGET_KEYS, budgetOf, summarizeGroup } from './tt.mjs';
 import { ROLES, addEntry, addWave, changesSince, describeTotal, exportPlan, importPlan, positiveInt, refreshEntries, removeEntry, removeWave, setCount, totalsOf, waveTotals, warningsOf, DEFAULT_WAVE } from './encounter.mjs';
@@ -83,7 +84,7 @@ const CSS = `<style>
 </style>`;
 
 export class TacticaWindow extends ApplicationV2 {
-    static DEFAULT_OPTIONS = { id: 'dh-tactica', classes: ['dh-ui', 'dh-dialog'], position: { width: 1200, height: 760 }, window: { title: 'DH2.Tactica.Title', icon: 'fa-solid fa-compass', resizable: true } };
+    static DEFAULT_OPTIONS = { id: 'dh-tactica', classes: ['dh-ui', 'dh-dialog', 'dh-imperial'], position: { width: 1200, height: 760 }, window: { title: 'DH2.Tactica.Title', icon: 'fa-solid fa-compass', resizable: true } };
 
     #tab = 'planner';
     #plan = null;
@@ -170,7 +171,7 @@ export class TacticaWindow extends ApplicationV2 {
             <div class="menu"><button data-menu aria-haspopup="true" aria-label="${esc(T('MenuLabel'))}"><i class="fa-solid fa-ellipsis-vertical"></i></button><div class="pop">${['new', 'open', 'duplicate', 'import', 'export', 'delete'].map((k) => `<button data-do="${k}">${esc(T(`Menu.${k}`))}</button>`).join('')}</div></div>
             <button class="gold" data-do="save">${esc(T('Save'))}${this.#dirty ? ' •' : ''}</button></div>`;
         return `${CSS}<div class="dh-tx">
-            <div class="top"><i class="fa-solid fa-compass" style="color:#C4A962;font-size:1.6em" aria-hidden="true"></i><span class="brand">TACTICA IMPERIALIS</span><span class="chip gold">${esc(T('GmOnlyBadge'))}</span></div>
+            ${heroHtml({ title: 'Tactica Imperialis', right: `<span class="chip gold">${esc(T('GmOnlyBadge'))}</span>` })}
             <div class="tabs" role="tablist">${tabs}</div>${bar}${body}</div>`;
     }
 
