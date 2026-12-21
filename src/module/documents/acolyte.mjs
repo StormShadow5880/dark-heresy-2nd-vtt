@@ -1,3 +1,5 @@
+import { warnIfBlocked } from '../combat/item-condition.mjs';
+import { isUsable } from '../rules/loot/condition.mjs';
 import { showDice } from '../rolls/dice-animation.mjs';
 import { isDlc, sourceLabel } from '../rules/sources.mjs';
 import { applyFatigue, effectiveFatigue, fatigueMax, fatigueOrigin } from '../rules/fatigue.mjs';
@@ -243,6 +245,8 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         game.dh.log('RollItem', itemId);
         const item = this.resolveItem(itemId);
         if (!item) return ui.notifications.warn('That blow is not possible: the weapon cannot be used for it, or it is gone.');
+        // house rule: a damaged or destroyed item cannot be used (attack, force field, abilities, chat cards)
+        if (warnIfBlocked(item)) return;
         if (item.isWeaponButt && !this.items.get(item.getFlag(SYSTEM_ID, BUTT_FLAG).sourceId)?.system.equipped) return ui.notifications.warn('Draw a weapon first.');
         switch (item.type) {
             case 'weapon':
@@ -527,6 +531,8 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         this.items
             .filter((item) => item.type === 'armour' )
             .filter((item) => item.system.equipped)
+            // a damaged or destroyed armour gives no protection (house rule, rules/loot/condition.mjs)
+            .filter((item) => isUsable(item))
             .reduce((acc, armour) => {
                 locations.forEach((location) => {
                     let armourVal = armour.system.armourPoints[location] || 0;

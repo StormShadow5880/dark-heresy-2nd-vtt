@@ -11,6 +11,7 @@ import { initCatalog, searchItems, catalogReport } from './market/catalog-servic
 import { migrationApi } from './market/migration-service.mjs';
 import { registerAvailability, requestPreroll, requestCheck, resetAvailability } from './market/availability-service.mjs';
 import { DarkHeresyItem } from './documents/item.mjs';
+import { DarkHeresyActiveEffect } from './documents/effect.mjs';
 import { DarkHeresy } from './rules/config.mjs';
 import { AcolyteDossierSheet } from './sheets/actor/dossier-sheet.mjs';
 import { DarkHeresyItemSheet } from './sheets/item/item-sheet.mjs';
@@ -182,6 +183,7 @@ Enable Debug with: game.dh.debug = true
         };
         CONFIG.Actor.typeLabels = { ...(CONFIG.Actor.typeLabels ?? {}), acolyte: 'Agent', npc: 'NPC', patron: 'Patron', vehicle: 'Vehicle' };
         CONFIG.Item.documentClass = DarkHeresyItem;
+        CONFIG.ActiveEffect.documentClass = DarkHeresyActiveEffect;
 
         // Register sheet application classes
         const { Actors, Items } = foundry.documents.collections;

@@ -2619,6 +2619,12 @@
         "on-board": "The hit that killed {name} was taken back, but its loot is already on the treasure board. Nothing was removed: check those lines.",
         "distributed": "The hit that killed {name} was taken back, but its loot was already distributed. Nothing was changed."
       }
+    },
+    "ItemCondition": {
+      "Block": {
+        "damaged": "{name} is damaged and cannot be used until it is repaired.",
+        "destroyed": "{name} is destroyed and cannot be used."
+      }
     }
   }
 }

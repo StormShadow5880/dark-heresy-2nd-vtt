@@ -2619,6 +2619,12 @@
         "on-board": "Der tödliche Treffer auf {name} wurde zurückgenommen, die Beute liegt aber schon auf der Schatztafel. Es wurde nichts entfernt: bitte diese Zeilen prüfen.",
         "distributed": "Der tödliche Treffer auf {name} wurde zurückgenommen, die Beute ist aber schon verteilt. Es wurde nichts geändert."
       }
+    },
+    "ItemCondition": {
+      "Block": {
+        "damaged": "{name} ist beschädigt und kann erst nach einer Reparatur benutzt werden.",
+        "destroyed": "{name} ist zerstört und kann nicht benutzt werden."
+      }
     }
   }
 }
