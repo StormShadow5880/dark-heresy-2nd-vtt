@@ -78,7 +78,6 @@ import { loadAmmoDefaults } from './rules/ammo.mjs';
 import { registerOriginSocket, applyInfluenceLoss, requestInsanityRemoval } from './actions/origin-actions.mjs';
 import { registerHealingSocket, registerHealingLockSocket } from './actions/healing-manager.mjs';
 import { CharacterCreator } from './creator/wizard.mjs';
-import { registerRemoteCreate } from './creator/finalize.mjs';
 import { preloadDossierImages } from './ui/preload-images.mjs';
 import { registerWoundsSyncHooks, syncAllWounds } from './actions/wounds-sync.mjs';
 import { registerMovement } from './combat/movement.mjs';
@@ -247,7 +246,6 @@ Enable Debug with: game.dh.debug = true
             initCatalog();
             game.dh2Market = { migration: migrationApi };
         }
-        registerRemoteCreate();
         if (moduleOn('loot')) registerLoot();
         if (moduleOn('tickets')) registerTickets();
         registerShocking();
@@ -289,7 +287,8 @@ Enable Debug with: game.dh.debug = true
             root.querySelectorAll('[data-action="createEntry"], [data-action="createFolder"], .create-entry, .create-folder').forEach((el) => el.remove());
         }
         if (root.querySelector('.dh-create-row')) return;
-        // everybody may create a character: a player without the permission "create actors" lets the GM window create it (creator/finalize.mjs)
+        // the button needs the Foundry permission "create actors" (a GM window is not involved)
+        if (!game.user.hasPermission('ACTOR_CREATE')) return;
         const row = document.createElement('div');
         row.className = 'dh-create-row';
         const button = document.createElement('button');

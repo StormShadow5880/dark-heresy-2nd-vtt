@@ -9,7 +9,6 @@ import { MAX_SKILL_RANK, applyKulLoreRanks, characteristicBonus } from '../rules
 import { syncWounds } from '../actions/wounds-sync.mjs';
 import { itemsForLine, mergeEquipment } from '../rules/creator-equipment.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
-import { hasGM, isExecutor, runOnce, sendRequest } from '../actions/gm-executor.mjs';
 import { START_SOLAR_ID, startSolarFor } from '../rules/start-solar.mjs';
 import { book } from '../rules/solar.mjs';
 import { STEPS, computeCharacter, replayAdvances, stepStatus, talentName } from './character.mjs';
@@ -220,33 +219,6 @@ export function createCompendiumResolver() {
 
 const finalizing = new WeakMap();
 
-/** A player without the permission "create actors" asks the GM window to create the character (owned by the player), then waits for it */
-async function createViaGm(data) {
-    const token = foundry.utils.randomID(16);
-    const send = { ...data, ownership: { default: 0, [game.user.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER }, flags: { ...(data.flags ?? {}), [SYSTEM_ID]: { ...(data.flags?.[SYSTEM_ID] ?? {}), creatorToken: token } } };
-    if (!hasGM()) throw new Error(game.i18n.localize('DH2.Creator.NoGm'));
-    await sendRequest({ type: 'creator-actor', opId: token, userId: game.user.id, data: send });
-    for (let i = 0; i < 60; i++) {
-        const a = game.actors.find((x) => x.getFlag(SYSTEM_ID, 'creatorToken') === token);
-        if (a && a.items.size >= (data.items?.length ?? 0)) return a;
-        await new Promise((r) => setTimeout(r, 250));
-    }
-    throw new Error(game.i18n.localize('DH2.Creator.GmTimeout'));
-}
-
-/** At ready: the executor GM creates the characters players ask for (only for the asking user, owned by them) */
-export function registerRemoteCreate() {
-    game.socket.on(`system.${SYSTEM_ID}`, (msg) => {
-        if (msg?.type !== 'creator-actor' || !isExecutor()) return;
-        const user = game.users.get(msg.userId);
-        if (!user || user.isGM || msg.data?.type !== 'acolyte') return;
-        runOnce({ id: msg.opId, kind: 'creator', label: 'create character' }, async () => {
-            const data = { ...msg.data, ownership: { default: 0, [user.id]: CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER } };
-            await Actor.create(data);
-        }).catch((e) => console.error('Dark Heresy 2e | remote character creation', e));
-    });
-}
-
 /**
  * Creates the actor. Returns the new actor; throws (and leaves nothing behind) if anything is inconsistent.
  * The same draft is created once: a second call (double click, repeated finish) gets the result of the first.
@@ -265,7 +237,7 @@ async function createCharacter(draft, env, resolve) {
     const built = await buildCharacterData(draft, env, resolve);
     let actor;
     try {
-        actor = game.user.isGM || (game.user.hasPermission?.('ACTOR_CREATE') ?? true) ? await Actor.create(built.data) : await createViaGm(built.data);
+        actor = await Actor.create(built.data);
         if (!actor || actor.items.size !== built.data.items.length) throw new Error('The created character is missing items.');
         const check = CHARACTERISTIC_KEYS.every((k) => Number.isFinite(actor.system.characteristics[k].base));
         if (!check) throw new Error('The created character has invalid characteristics.');

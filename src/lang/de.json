@@ -1448,9 +1448,7 @@
       },
       "StartSolar": {
         "Granted": "Start-Solar der Rolle: {amount} Solar (Hausregel, einmalig)."
-      },
-      "NoGm": "Keine Spielleitung verbunden: Der Charakter kann gerade nicht angelegt werden.",
-      "GmTimeout": "Die Spielleitung hat den Charakter nicht rechtzeitig angelegt. Bitte erneut versuchen."
+      }
     },
     "Tactica": {
       "ThreatOrigin": {
