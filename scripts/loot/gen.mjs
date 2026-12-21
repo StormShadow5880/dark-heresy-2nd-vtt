@@ -91,6 +91,7 @@ The RollTables of the compendium **Loot tables** are written from the same data.
 - **How the odds are made:** each item of a theme pool is weighted by its availability (${Object.entries(TIER_WEIGHT).map(([k, v]) => `${k} ${v}`).join(', ')}) times a theme factor of the author; the pool share is split in whole percents, every item at least 1 %.
 - Money is in Solar; the rolled sum goes to the common pool of the board. Quantities are formulas (\`1d5\`).
 - The real gear of the token comes in addition from its inventory (and is rolled for damage when salvaged); these tables are **extra** random loot (personal effects, finds).
+- Expected yield per type and role: [loot-tables-simulation.md](loot-tables-simulation.md) (one-off simulation, not regenerated).
 - The type of an NPC is suggested from traits and faction (\`rules/loot/tables.mjs\`) and can be set on the NPC sheet.
 
 `;
