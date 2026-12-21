@@ -4,6 +4,7 @@
  * Players and a second GM window send their wishes to the executor GM (actions/gm-executor.mjs), which checks WHO may do WHAT and writes.
  * A closed board goes to the GM-only journal "Dark Heresy: loot log (GM only)" and a summary card to the chat.
  */
+import { migrateBoard } from '../rules/loot/migrate.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { hasGM, isExecutor, runOnce, sendRequest } from '../actions/gm-executor.mjs';
@@ -310,6 +311,12 @@ export function registerLoot() {
     const sync = () => { if (isExecutor() && currentBoard()?.status === 'open') lootOp('syncPlayers'); };
     Hooks.on('userConnected', (u, connected) => connected && sync());
     Hooks.on('updateUser', (u, change) => 'character' in change && sync());
+    // an older stored board gets its stable origin keys once (rules/loot/migrate.mjs); nothing is rolled, nothing is reopened
+    if (isExecutor()) {
+        const stored = currentBoard();
+        const m = stored?.id ? migrateBoard(stored) : { changed: false };
+        if (m.changed) save(m.board).catch((e) => console.warn('Dark Heresy 2e | loot board migration', e));
+    }
     // joining later: a notice instead of forcing the window open
     const b = currentBoard();
     if (b?.status === 'open' && !game.user.isGM) ui.notifications.info(T('OpenNotice'));
