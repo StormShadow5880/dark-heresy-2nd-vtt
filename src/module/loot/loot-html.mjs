@@ -32,6 +32,7 @@ export function tooltipHtml(tip, line, T, secret = null) {
     const stats = tip.stats.map((s) => `<tr><th>${esc(T(`Stat.${s.key}`))}</th><td>${esc(s.value)}</td></tr>`).join('');
     const cond = tip.condition ?? 'intact';
     let state = '';
+    const estimate = tip.estimate != null ? `<tr><th>${esc(T('Condition.Estimate'))}</th><td>≈ ${tip.estimate} ${esc(T('Condition.Solar'))}</td></tr>` : '';
     if (cond !== 'intact') {
         const rows = [`<tr><th>${esc(T('Condition.Label'))}</th><td class="c-${cond}">${esc(T(`Condition.${cond}`))}</td></tr>`];
         if (cond === 'damaged') rows.push(`<tr><th>${esc(T('Condition.Repair'))}</th><td>${esc(T('Condition.RepairMod', { mod: `${tip.repair.modifier >= 0 ? '+' : '−'}${Math.abs(tip.repair.modifier)}` }))}</td></tr>`);
@@ -50,7 +51,7 @@ export function tooltipHtml(tip, line, T, secret = null) {
         }
         state = `<table class="lb-cond-table">${rows.join('')}</table>`;
     }
-    return `<div class="lb-tip"><h4>${esc(line.name)}</h4><small>${esc(T(`Cat.${categoryKey(line)}`))}</small>${stats ? `<table>${stats}</table>` : ''}${state}${tip.tags.length ? `<p class="tags">${tip.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</p>` : ''}${tip.text ? `<p>${esc(tip.text)}</p>` : ''}</div>`;
+    return `<div class="lb-tip"><h4>${esc(line.name)}</h4><small>${esc(T(`Cat.${categoryKey(line)}`))}</small>${stats ? `<table>${stats}</table>` : ''}${state}${estimate ? `<table class="lb-cond-table">${estimate}</table>` : ''}${tip.tags.length ? `<p class="tags">${tip.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</p>` : ''}${tip.text ? `<p>${esc(tip.text)}</p>` : ''}</div>`;
 }
 
 const COND_ICON = { damaged: 'fa-wrench', destroyed: 'fa-link-slash' };

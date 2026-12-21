@@ -5,6 +5,7 @@
  */
 import { lineState, moneyRest, moneyTaken, canClose } from './board.mjs';
 import { normalizeStage } from '../market/stages.mjs';
+import { sellOffer } from '../market/pricing.mjs';
 import { conditionOf, repairModifier, SALE_PERCENT } from './condition.mjs';
 
 /** The condition of a line: from its item data, or (closed board, data dropped) from the kept state */
@@ -97,7 +98,9 @@ export function tooltipOf(line) {
     const cond = lineCondition({ data: d });
     const nested = (d.flags?.['dark-heresy-2nd']?.nested ?? []).filter((n) => ['attackSpecial', 'weaponModification'].includes(n?.type)).map((n) => n.name);
     const repair = cond === 'damaged' ? { modifier: repairModifier(s.craftsmanship) } : null;
-    return { stats, tags: [...new Set(nested)], text: plainText(s.description), condition: cond, repair, salePercent: SALE_PERCENT[cond] };
+    // estimate per piece: the regular sale price at a neutral location (factor 100 %), condition included; only when the item has a valid list price
+    const offer = d.type === 'currency' ? null : sellOffer({ listPrice: Number(s.price), craftsmanship: s.craftsmanship, factorPercent: 100, condition: cond });
+    return { stats, tags: [...new Set(nested)], text: plainText(s.description), condition: cond, repair, salePercent: SALE_PERCENT[cond], estimate: offer?.ok ? offer.unit : null };
 }
 
 /** Compact signature of a line: the row is only touched when it changes */

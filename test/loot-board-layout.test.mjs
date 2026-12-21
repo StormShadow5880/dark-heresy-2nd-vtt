@@ -66,3 +66,14 @@ test('stylesheet: two columns, one column fallback by container width, reduced m
     assert.match(css, /@container/);
     assert.match(css, /prefers-reduced-motion|no-fx|reduce-motion/);
 });
+
+import { tooltipOf } from '../src/module/rules/loot/view.mjs';
+test('tooltip estimates the sale price per piece with the condition factor', () => {
+    const d = (state) => ({ type: 'gear', system: { price: 100, craftsmanship: 'Common' }, flags: state ? { 'dark-heresy-2nd': { condition: { version: 1, state } } } : {} });
+    assert.equal(tooltipOf({ data: d() }).estimate, 50);
+    assert.equal(tooltipOf({ data: d('damaged') }).estimate, 15);
+    assert.equal(tooltipOf({ data: d('destroyed') }).estimate, 3);
+    assert.equal(tooltipOf({ data: { type: 'gear', system: {} } }).estimate, null);
+    const html = H.tooltipHtml(tooltipOf({ data: d('damaged') }), { name: 'X' }, T);
+    assert.match(html, /≈ 15/);
+});

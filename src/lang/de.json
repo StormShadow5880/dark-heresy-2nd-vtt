@@ -2430,7 +2430,9 @@
         "Zone": "Trefferzone",
         "Roll": "Beschädigungswurf",
         "ByGm": "Von der SL festgelegt",
-        "Set": "Zustand dieses Gegenstands"
+        "Set": "Zustand dieses Gegenstands",
+        "Estimate": "Gesch. Verkaufspreis (pro Stück)",
+        "Solar": "Solar"
       },
       "Cause": {
         "poison": "Gift",

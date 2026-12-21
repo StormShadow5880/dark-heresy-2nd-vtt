@@ -2430,7 +2430,9 @@
         "Zone": "Hit zone",
         "Roll": "Damage roll",
         "ByGm": "Set by the GM",
-        "Set": "Condition of this item"
+        "Set": "Condition of this item",
+        "Estimate": "Est. sale price (per piece)",
+        "Solar": "Solar"
       },
       "Cause": {
         "poison": "Poison",

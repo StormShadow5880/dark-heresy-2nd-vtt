@@ -88,7 +88,7 @@ The result is recomputed by the GM client from the dice total and the target on 
 
 ## 7. Trade
 
-The Manufactorum keeps its price logic. The condition factor (1.00 / 0.30 / 0.05) is applied **once** to the regular sale price (after the location factor), then rounded up to whole Solar. No extra malus; the sale list shows the factor separately, a destroyed item is labelled *scrap*. Nothing is repaired automatically when buying, selling or giving; stacks of different condition never merge.
+The Manufactorum keeps its price logic. The condition factor (1.00 / 0.30 / 0.05) is applied **once** to the regular sale price (after the location factor), then rounded up to whole Solar. No extra malus; the sale list shows the factor separately, a destroyed item is labelled *scrap*. The treasure board tooltip shows an estimated price per piece (regular offer at a neutral location, condition included; the real offer depends on location and buyer search). Nothing is repaired automatically when buying, selling or giving; stacks of different condition never merge.
 
 ## 8. Data hygiene
 
