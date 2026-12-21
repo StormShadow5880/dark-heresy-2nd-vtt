@@ -58,6 +58,7 @@ import { confirmDialog } from '../../prompts/dialog-helpers.mjs';
 import { attemptRows, timerRows } from '../../rules/healing.mjs';
 import { restEpoch } from '../../actions/healing-manager.mjs';
 import { isFreeAreaClick } from '../../rules/item-description.mjs';
+import { tr } from '../../i18n.mjs';
 import { levelToModifier } from '../../rules/relations.mjs';
 import { addContact, addFaction, buildNetworkView, removeFaction, setContactField, setFactionField } from '../../relations/sheet-actions.mjs';
 import { actorPatronDoc, assignPatron, patronDocs, publicPatron } from '../../relations/store.mjs';
@@ -104,6 +105,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             solarBook: AcolyteDossierSheet.#onSolarBook,
             solarGive: AcolyteDossierSheet.#onSolarGive,
             giveItem: AcolyteDossierSheet.#onGiveItem,
+            repairItem: AcolyteDossierSheet.#onRepairItem,
             copyItem: AcolyteDossierSheet.#onCopyItem,
             buyItem: AcolyteDossierSheet.#onBuyItem,
             sellItem: AcolyteDossierSheet.#onSellItem,
@@ -266,9 +268,28 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         return context;
     }
 
+    /** Context menu "Repair" on a damaged gear row (same action as the wrench icon) */
+    _activateRepairMenu() {
+        try {
+            const Menu = foundry.applications.ux.ContextMenu.implementation ?? foundry.applications.ux.ContextMenu;
+            new Menu(this.element, '.gear-row.cond-damaged', [{
+                name: tr('DH2.Repair.Action'),
+                icon: '<i class="fa-solid fa-screwdriver-wrench"></i>',
+                condition: () => !!this.actor.isOwner,
+                callback: async (li) => {
+                    const item = this.actor.items.get((li instanceof HTMLElement ? li : li[0])?.dataset.itemId);
+                    if (item) (await import('../../combat/repair-service.mjs')).startRepair(item);
+                },
+            }], { jQuery: false });
+        } catch (error) {
+            console.warn('Dark Heresy 2e | repair context menu unavailable', error);
+        }
+    }
+
     _activateListeners(html) {
         super._activateListeners(html);
         this._activateSkillFilters(this.element);
+        this._activateRepairMenu();
         this._activateGearFilters(this.element);
         // the damage field is derived (max - remaining wounds) and therefore not part of the form
         this.element.querySelectorAll('input.damage-input').forEach((input) =>
@@ -622,6 +643,11 @@ export class AcolyteDossierSheet extends AcolyteSheet {
 
     static async #onSolarGive() {
         (await import('../../ui/transfer-dialogs.mjs')).openSolarGive(this.actor);
+    }
+
+    static async #onRepairItem(event, target) {
+        const item = this.actor.items.get(target.dataset.itemId);
+        if (item) (await import('../../combat/repair-service.mjs')).startRepair(item);
     }
 
     static async #onGiveItem(event, target) {

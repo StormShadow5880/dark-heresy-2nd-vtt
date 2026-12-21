@@ -1,3 +1,4 @@
+import { SYSTEM_ID } from '../system-id.mjs';
 import { moduleOn } from '../modules.mjs';
 import { sendActionDataToChat } from '../rolls/roll-helpers.mjs';
 import { actionDialog } from './dialog-helpers.mjs';
@@ -46,6 +47,12 @@ export async function prepareSimpleRoll(simpleSkillData) {
     const avail = bio ? applicableOriginBonuses(bio, skillKey, speciality) : { modifiers: [], fate: [] };
     const fatePoints = Number(actor?.system?.fate?.value ?? 0);
     if (avail.modifiers.length || avail.fate.length) content = content.replace(/<\/div>\s*$/, `${originSectionHtml(avail, fatePoints)}</div>`);
+    if (simpleSkillData.repair) {
+        const r = simpleSkillData.repair;
+        const sign = r.modifier > 0 ? `+${r.modifier}` : `${r.modifier}`;
+        const note = `<p class="dh-note">${foundry.utils.escapeHTML(`${r.itemName} · ${r.craftsmanship}: ${sign}`)}</p>`;
+        content = content.replace(/<\/div>\s*$/, `${note}</div>`);
+    }
     let section = null;
     const dialog = await actionDialog({
         title: 'Roll Modifier',
@@ -111,7 +118,8 @@ export async function prepareSimpleRoll(simpleSkillData) {
                         rollData.originNotes = [...result.notes, describeSpend(spent)].filter(Boolean);
                     }
                 }
-                await sendActionDataToChat(simpleSkillData);
+                const message = await sendActionDataToChat(simpleSkillData, simpleSkillData.repair ? { [SYSTEM_ID]: { repair: { itemUuid: simpleSkillData.repair.itemUuid, target: rollData.modifiedTarget, modifier: simpleSkillData.repair.modifier, applied: false } } } : undefined);
+                if (simpleSkillData.repair) (await import('../combat/repair-service.mjs')).submitRepair(message);
             },
         },
     });

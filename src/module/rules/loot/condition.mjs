@@ -89,3 +89,20 @@ export function repairOutcome({ success, degreesOfFailure = 0 }) {
     if (success) return 'intact';
     return Math.max(0, Math.trunc(Number(degreesOfFailure) || 0)) >= 4 ? 'destroyed' : 'damaged';
 }
+
+/**
+ * The GM side of a repair request: everything is recomputed from the dice total and the target number printed on the roll card, never taken
+ * from a "success" flag. A natural result of 01-05 is not special here: success = total <= target (the system's own rule is used for the
+ * degrees, passed in as `degrees` so this file stays free of imports).
+ * @returns {{ok, outcome?, reason?}} outcome: intact | damaged | destroyed
+ */
+export function evaluateRepair({ item, total, target, degreesOfFailure }) {
+    const check = repairCheck(item);
+    if (!check.ok) return { ok: false, reason: check.reason };
+    const t = Number(total);
+    const tg = Number(target);
+    if (!Number.isFinite(t) || !Number.isFinite(tg) || t < 1 || t > 100) return { ok: false, reason: 'roll' };
+    const success = t <= tg;
+    const dof = success ? 0 : degreesOfFailure(t, tg);
+    return { ok: true, outcome: repairOutcome({ success, degreesOfFailure: dof }), success, dof };
+}

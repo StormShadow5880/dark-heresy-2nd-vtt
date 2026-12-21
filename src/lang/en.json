@@ -2628,6 +2628,17 @@
         "damaged": "{name} is damaged and cannot be used until it is repaired.",
         "destroyed": "{name} is destroyed and cannot be used."
       }
+    },
+    "Repair": {
+      "Action": "Repair",
+      "Title": "Repair",
+      "NotDamaged": "Only a damaged item can be repaired.",
+      "Destroyed": "Destroyed items cannot be repaired.",
+      "NotAllowed": "You may not repair this item.",
+      "NoGm": "No GM is connected to confirm the repair.",
+      "Success": "{name} is repaired and works again.",
+      "Failed": "The repair of {name} failed by {dof} degrees. It stays damaged.",
+      "Ruined": "The repair of {name} failed badly ({dof} degrees): it is destroyed."
     }
   }
 }

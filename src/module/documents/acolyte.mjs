@@ -154,12 +154,14 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         simpleSkillData.skillKey = skillName;
         simpleSkillData.specKey = specialityName; // the relationship section of the dialog needs to know which skill this is
         simpleSkillData.relationPreset = options.relationPreset;
+        simpleSkillData.repair = options.repair ?? null; // Tech-Use test to repair an item (combat/repair-service.mjs)
         const rollData = simpleSkillData.rollData;
         rollData.actor = this;
         rollData.nameOverride = label;
         rollData.type = 'Skill';
         rollData.baseTarget = skill.current;
         rollData.modifiers.modifier = 0;
+        if (options.repair) rollData.modifiers.repair = options.repair.modifier; // craftsmanship of the item, shown in the dialog and on the card
         await prepareSimpleRoll(simpleSkillData);
     }
 

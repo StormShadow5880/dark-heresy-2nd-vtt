@@ -414,6 +414,7 @@ export function buildEquippedArmour(actor) {
 
 import { solarView } from '../../actions/transfers-view.mjs';
 import { tr } from '../../i18n.mjs';
+import { conditionOf } from '../../rules/loot/condition.mjs';
 import { TRANSFERABLE, quantityOf } from '../../rules/item-transfer.mjs';
 
 export function buildGear(actor) {
@@ -431,6 +432,9 @@ export function buildGear(actor) {
                 quantity: quantityOf(item),
                 stack: quantityOf(item) > 1,
                 quantityText: tr('DH2.Transfer.Qty', { n: quantityOf(item) }),
+                condition: conditionOf(item).state,
+                conditionLabel: conditionOf(item).state === 'intact' ? '' : tr(`DH2.Loot.Condition.${conditionOf(item).state}`),
+                canRepair: conditionOf(item).state === 'damaged' && !!actor.isOwner,
                 canGive: TRANSFERABLE.includes(item.type) && !item.equipped && !!actor.isOwner,
                 equipped: item.equipped,
                 canEquip: ['weapon', 'armour', 'forceField', 'cybernetic'].includes(item.type) || 'equipped' in item.system,

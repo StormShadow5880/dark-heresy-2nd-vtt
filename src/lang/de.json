@@ -2628,6 +2628,17 @@
         "damaged": "{name} ist beschädigt und kann erst nach einer Reparatur benutzt werden.",
         "destroyed": "{name} ist zerstört und kann nicht benutzt werden."
       }
+    },
+    "Repair": {
+      "Action": "Reparieren",
+      "Title": "Reparatur",
+      "NotDamaged": "Nur beschädigte Gegenstände können repariert werden.",
+      "Destroyed": "Zerstörte Gegenstände können nicht repariert werden.",
+      "NotAllowed": "Du darfst diesen Gegenstand nicht reparieren.",
+      "NoGm": "Kein SL verbunden, der die Reparatur bestätigen kann.",
+      "Success": "{name} ist repariert und funktioniert wieder.",
+      "Failed": "Die Reparatur von {name} ist um {dof} Grade gescheitert. Der Gegenstand bleibt beschädigt.",
+      "Ruined": "Die Reparatur von {name} ist gründlich misslungen ({dof} Grade): er ist zerstört."
     }
   }
 }

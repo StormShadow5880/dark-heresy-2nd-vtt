@@ -3618,3 +3618,10 @@ $boost-colour: #5fc47a;
     table { width: 100%; }
     .is-success td:last-child { font-weight: bold; }
 }
+
+// Condition of gear (house rule: damaged = unusable until repaired, destroyed = scrap)
+.gear-row.cond-damaged .gear-name { color: #d9a441; }
+.gear-row.cond-destroyed { opacity: 0.6; filter: saturate(0.4); }
+.gear-row.cond-destroyed .gear-name { text-decoration: line-through; }
+.gear-cond { padding: 0 4px; border-radius: 3px; font-size: 0.75em; background: rgba(217, 164, 65, 0.18); color: #d9a441; }
+.gear-cond--destroyed { background: rgba(190, 50, 50, 0.2); color: #d86060; }

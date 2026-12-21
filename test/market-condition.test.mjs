@@ -20,3 +20,24 @@ test('unknown condition counts as intact; a tiny item stays sellable', () => {
     assert.equal(sellOffer({ ...base, condition: 'weird' }).unit, 50);
     assert.equal(sellOffer({ ...base, listPrice: 2, condition: 'destroyed' }).unit, 1);
 });
+
+import { evaluateRepair } from '../src/module/rules/loot/condition.mjs';
+import { degreesOfFailure } from '../src/module/rules/degrees.mjs';
+
+const dmg = (craftsmanship = 'Common') => ({ system: { craftsmanship }, flags: { 'dark-heresy-2nd': { condition: { version: 1, state: 'damaged' } } } });
+const ev = (item, total, target) => evaluateRepair({ item, total, target, degreesOfFailure });
+
+test('repair: success makes the item intact', () => {
+    assert.equal(ev(dmg(), 40, 50).outcome, 'intact');
+});
+test('repair: failure by 1-3 degrees stays damaged, 4 or more destroys', () => {
+    assert.equal(ev(dmg(), 62, 50).outcome, 'damaged');
+    assert.equal(ev(dmg(), 80, 50).outcome, 'damaged'); // 3 degrees
+    assert.equal(ev(dmg(), 91, 50).outcome, 'destroyed'); // 4 degrees
+});
+test('repair: destroyed and intact items are refused, forged rolls are rejected', () => {
+    const gone = { system: {}, flags: { 'dark-heresy-2nd': { condition: { version: 1, state: 'destroyed' } } } };
+    assert.equal(ev(gone, 10, 90).ok, false);
+    assert.equal(ev({ system: {} }, 10, 90).ok, false);
+    assert.equal(ev(dmg(), 250, 90).ok, false);
+});
