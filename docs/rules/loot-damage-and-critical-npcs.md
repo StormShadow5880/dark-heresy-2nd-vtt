@@ -104,3 +104,7 @@ The maintenance (system settings → *Death records and loot data*, GM only) cou
 ## 9. Tactica Imperialis
 
 `criticalProfile({ role, hasTalent, settings })` returns `{ role, instantDeath, trueGrit, trueGritSource }` from the same function the damage uses. No new threat formula was added. Possible extensions: weight *Troop dies at first critical* as lower durability, or *Master True Grit* as extra toughness in the points table.
+
+## 10. Preview
+
+`img/treasure-board-preview.png` was rendered from the real HTML builder and compiled CSS in an isolated browser page — **not from a running Foundry** (no icons font, no item images). It shows the two-column board, the filter bar with live counts, the condition badges (amber = damaged, red = destroyed), a claim and a dispute.
