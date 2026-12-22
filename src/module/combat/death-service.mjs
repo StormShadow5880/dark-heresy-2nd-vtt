@@ -8,7 +8,7 @@
  */
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
-import { DEFAULT_SETTINGS } from '../rules/npc-critical.mjs';
+import { DEFAULT_SETTINGS, isDeadByCritical, roleOfActor } from '../rules/npc-critical.mjs';
 import { DEATH_FLAG, buildDeathRecord, publicPart, shouldRecord, revokeByEvent, reviveRecord, isLive } from '../rules/death-record.mjs';
 import { isExecutor } from '../actions/gm-executor.mjs';
 import * as store from '../loot/death-store.mjs';
@@ -123,6 +123,22 @@ export function registerDeath() {
         if (!isExecutor()) return;
         if (data?.type === 'death-record') recordDeath(data.data);
         if (data?.type === 'death-revoke') revokeDeath(data.data);
+    });
+    // an NPC that reaches the dead state by ANY way (sheet buttons, Tactica, the damage tool) gets the death record and the defeated overlay;
+    // the damage tool writes its own record first (with the weapon and the zone), so this waits a moment and only fills the gap
+    Hooks.on('updateActor', (actor, change) => {
+        if (actor.type !== 'npc' || !isExecutor() || !autoOn()) return;
+        if (foundry.utils.getProperty(change, 'system.wounds.critical') === undefined) return;
+        const crit = Number(actor.system?.wounds?.critical) || 0;
+        const role = roleOfActor(actor);
+        if (!isDeadByCritical({ role, critical: crit, settings: critSettings() })) return;
+        setTimeout(async () => {
+            try {
+                const tok = tokenOf(actor);
+                if (!tok || isLive(recordOf(tok))) return;
+                await recordDeath({ tokenUuid: tok.uuid, eventId: `sheet:${actor.id}:${crit}:${Date.now()}`, role, deathTrigger: crit >= 10 ? 'criticalTotal' : 'troopCritical', criticalDamageTotal: crit, resolution: 'manual', combatId: game.combat?.id ?? null, round: game.combat?.round ?? null });
+            } catch (e) { console.warn('Dark Heresy 2e | death of the sheet', e); }
+        }, 1500);
     });
     // the defeated status of a token is taken away: a revival
     Hooks.on('deleteCombatant', () => {});

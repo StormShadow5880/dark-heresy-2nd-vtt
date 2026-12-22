@@ -18,6 +18,14 @@ import { pendingView } from '../../combat/two-weapon.mjs';
 import { SKILL_DESCRIPTIONS } from '../../rules/skill-descriptions.mjs';
 import { buildQuotes, describeQuote, skillQuote } from '../../rules/advancement.mjs';
 import { woundBar } from '../../rules/wounds.mjs';
+import { isDeadByCritical, roleOfActor } from '../../rules/npc-critical.mjs';
+import { critSettings } from '../../combat/death-service.mjs';
+
+/** A Troop with any real critical damage is dead too (house rule): the bar shows it like 10 critical damage */
+function deadByRole(bar, actor) {
+    if (bar.dead || actor?.type !== 'npc') return bar;
+    return isDeadByCritical({ role: roleOfActor(actor), critical: bar.critical, settings: critSettings() }) ? { ...bar, dead: true, state: 'dead' } : bar;
+}
 import { canSustain, describeEffects, effectLine, hasEffect } from '../../rules/psychic-effects.mjs';
 
 export const CHARACTERISTIC_ORDER = [
@@ -149,7 +157,7 @@ export function buildResources(actor) {
             breakdown: s.wounds.breakdown ?? '',
             modifier: Number(s.wounds.modifier) || 0,
             pct: percent(s.wounds.value, s.wounds.max),
-            bar: woundBar(s.wounds.value, s.wounds.max, s.wounds.critical, actor.characteristics.toughness?.woundBonus ?? actor.characteristics.toughness?.bonus),
+            bar: deadByRole(woundBar(s.wounds.value, s.wounds.max, s.wounds.critical, actor.characteristics.toughness?.woundBonus ?? actor.characteristics.toughness?.bonus), actor),
             tone: 'wounds',
             note: s.wounds.critical ? `Critical: ${s.wounds.critical}` : '',
         },

@@ -64,3 +64,12 @@ export function criticalProfile({ role = null, hasTalent = false, settings = DEF
     const grit = trueGritOf({ role, hasTalent, settings });
     return { role, instantDeath: isInstantDeathRole(role, settings), trueGrit: grit.active, trueGritSource: grit.source };
 }
+
+/**
+ * Is an NPC dead by its critical damage? 10 critical damage kill everybody; a Troop dies from any real critical damage (house rule, setting).
+ * Used by the sheet and by the token (one rule, whatever way the damage came: damage tool, sheet buttons, Tactica).
+ */
+export function isDeadByCritical({ role = null, critical = 0, settings = DEFAULT_SETTINGS } = {}) {
+    const c = Math.max(0, Math.trunc(Number(critical)) || 0);
+    return c >= 10 || (c > 0 && isInstantDeathRole(role, settings));
+}
