@@ -153,9 +153,11 @@ export class BasicActionManager {
         const targetUuid = div.data('targetUuid');
 
         let targetActor;
+        let tokenUuid = null;
         if (targetUuid) {
             targetActor = await fromUuid(targetUuid);
             if (targetActor.actor != undefined) {
+                tokenUuid = targetActor.documentName === 'Token' ? targetActor.uuid : null;
                 targetActor = targetActor.actor;
             }
         } else {
@@ -163,6 +165,7 @@ export class BasicActionManager {
             if (targetedObjects && targetedObjects.size > 0) {
                 const target = targetedObjects.values().next().value;
                 targetActor = target.actor;
+                tokenUuid = target.document?.uuid ?? null;
             }
         }
         if (!targetActor) {
@@ -171,6 +174,7 @@ export class BasicActionManager {
         }
 
         const assignData = new AssignDamageData(targetActor, hitData);
+        assignData.tokenUuid = tokenUuid;
         await prepareAssignDamageRoll(assignData);
     }
 
@@ -186,7 +190,8 @@ export class BasicActionManager {
         const penetration = div.data('penetration');
         const fatigue = div.data('fatigue');
 
-        const actor = (await fromUuid(uuid)).actor;
+        const struck = await fromUuid(uuid);
+        const actor = struck?.actor;
         if (!actor) {
             ui.notifications.warn(`The hit finds no one to strike.`);
             return;
@@ -200,6 +205,7 @@ export class BasicActionManager {
 
         const assignDamageData = new AssignDamageData();
         assignDamageData.actor = actor;
+        assignDamageData.tokenUuid = struck.documentName === 'Token' ? struck.uuid : null;
         if(ignoreArmour || "true" === ignoreArmour || "TRUE" === ignoreArmour) {
             assignDamageData.ignoreArmour = true;
         }
@@ -235,6 +241,7 @@ export class BasicActionManager {
 
         const hitData = new Hit();
         const assignData = new AssignDamageData(sourceActorData, hitData);
+        assignData.tokenUuid = sourceToken?.document?.uuid ?? null;
         await prepareAssignDamageRoll(assignData);
     }
 

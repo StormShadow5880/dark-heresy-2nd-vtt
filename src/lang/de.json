@@ -2618,10 +2618,6 @@
     },
     "Death": {
       "Settings": {
-        "Troop": "Troops sterben an kritischem Schaden (Hausregel)",
-        "TroopHint": "Ein Troop stirbt sofort, wenn er mindestens einen Punkt echten kritischen Schaden erleidet: keine kritische Tabelle, keine Verletzung. Genau 0 Wunden übrig ist kein kritischer Schaden. Aus: Troops folgen den normalen kritischen Regeln.",
-        "Master": "Masters haben immer True Grit (Hausregel)",
-        "MasterHint": "Jeder Master senkt neuen kritischen Schaden um seinen Widerstandsbonus (mindestens 1), als hätte er das Talent True Grit. Wird zusammen mit dem Talent nie doppelt angewendet.",
         "Auto": "Todesursache automatisch erfassen",
         "AutoHint": "Stirbt ein Gegner, werden Waffe, Trefferzone und Ursache am Token gespeichert (Todesprotokoll) für die Beutebeschädigung. Aus: die SL legt die Ursache beim Bergen fest."
       },

@@ -17,19 +17,11 @@ const SOCKET = `system.${SYSTEM_ID}`;
 
 export function registerDeathSettings() {
     const reg = (key, name, hint, def = true) => game.settings.register(SYSTEM_ID, key, { name, hint, scope: 'world', config: true, type: Boolean, default: def });
-    reg('troopInstantDeath', 'DH2.Death.Settings.Troop', 'DH2.Death.Settings.TroopHint');
-    reg('masterTrueGrit', 'DH2.Death.Settings.Master', 'DH2.Death.Settings.MasterHint');
     reg('deathRecordAuto', 'DH2.Death.Settings.Auto', 'DH2.Death.Settings.AutoHint');
 }
 
-/** Settings of the critical rules (falls back to the defaults without Foundry) */
-export function critSettings() {
-    try {
-        return { troopInstantDeath: !!game.settings.get(SYSTEM_ID, 'troopInstantDeath'), masterTrueGrit: !!game.settings.get(SYSTEM_ID, 'masterTrueGrit') };
-    } catch {
-        return DEFAULT_SETTINGS;
-    }
-}
+/** The critical rules by role are fixed parts of the system (Troop dies at the first real critical damage, Master has True Grit, Elite like a player): no settings */
+export const critSettings = () => DEFAULT_SETTINGS;
 const autoOn = () => { try { return !!game.settings.get(SYSTEM_ID, 'deathRecordAuto'); } catch { return false; } };
 
 /** The record on a token (public part) or null */
