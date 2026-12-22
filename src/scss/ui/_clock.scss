@@ -42,19 +42,6 @@ $field-2: #3a1316;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(0, 0, 0, 0.5);
     pointer-events: auto;
 
-    // the slow gold sweep of the treasure board header
-    &::after {
-        content: '';
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background: linear-gradient(112deg, transparent 35%, rgba(255, 218, 134, 0.14), transparent 60%);
-        transform: translateX(-100%);
-        animation: dh-clock-sweep 8s infinite;
-    }
-    @media (prefers-reduced-motion: reduce) {
-        &::after { animation: none; }
-    }
 
     &__row {
         display: flex;
@@ -206,7 +193,6 @@ $field-2: #3a1316;
     }
 }
 
-@keyframes dh-clock-sweep { 40%, 100% { transform: translateX(110%); } }
 
 @keyframes dh-clock-alert {
     50% {

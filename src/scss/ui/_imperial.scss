@@ -1,4 +1,4 @@
-// Imperial window skin: the look of the treasure board (bordeaux header with eagle and gold sweep, dark panels with gold hairlines, serif headings)
+// Imperial window skin: the look of the treasure board (bordeaux header with eagle, dark panels with gold hairlines, serif headings)
 // for the other big windows: Manufactorum, Manufactorum locations, Tactica Imperialis. A window opts in with the class `dh-imperial`.
 // The windows keep their own inline stylesheets (market/manufactorum-window.mjs, tactica/window.mjs); every rule here is scoped to
 // `.application.dh-imperial` and therefore wins over them without touching their markup or behaviour.
@@ -9,7 +9,6 @@ $ibad: #ff927e;
 $iline: #3c3934;
 $igold-line: #705638;
 
-@keyframes imp-sweep { 40%, 100% { transform: translateX(110%); } }
 @keyframes imp-open { from { opacity: 0; transform: scale(0.985); } }
 
 @mixin imp-btn {
@@ -82,7 +81,6 @@ $igold-line: #705638;
         background: linear-gradient(90deg, #160f10b8, #3512167a, #130e0fed), url('../images/loot/header.webp') center/cover;
         border-bottom: 1px solid #95733f;
         text-align: left;
-        &::after { content: ''; position: absolute; inset: 0; background: linear-gradient(112deg, transparent 35%, #ffda8622, transparent 60%); transform: translateX(-100%); animation: imp-sweep 6s infinite; pointer-events: none; }
         .imp-eagle { width: 104px; max-height: 70px; object-fit: contain; filter: brightness(1.35) drop-shadow(0 3px 4px black); border: 0; margin-right: 6px; flex: none; }
         .imp-title { position: relative; min-width: 0; }
         small { @include imp-h; display: block; }
@@ -90,7 +88,6 @@ $igold-line: #705638;
         p { margin: 0; color: $im; font-size: 12px; }
         .imp-right { position: relative; margin-left: auto; text-align: right; }
     }
-    @media (prefers-reduced-motion: reduce) { .imp-hero::after { animation: none; } }
 
     // ---------------------------------------------------------------- Manufactorum
     .dh-mf {
