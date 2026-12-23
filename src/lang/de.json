@@ -2048,7 +2048,8 @@
         "CritShort": "krit.",
         "ZoneTip": "{label}: Rüstung {armour} + Zähigkeitsbonus {tb}",
         "ZoneTrait": "+ Trait {value}",
-        "Ready": "bereit"
+        "Ready": "bereit",
+        "Modifications": "Waffen-Modifikationen: einbauen oder ausbauen"
       },
       "Development": {
         "Experience": "Erfahrung",

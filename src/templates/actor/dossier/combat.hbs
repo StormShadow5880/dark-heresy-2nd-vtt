@@ -44,6 +44,7 @@
                                 {{#if w.trouble.canCool}}<button type="button" class="icon-btn icon-btn--act" data-action="coolWeapon" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.WeaponTrouble.Row.CoolTooltip'}}"><i class="fa-solid fa-snowflake"></i></button>{{/if}}
                                 {{#unless w.innate}}
                                 {{#if w.usesAmmo}}<button type="button" class="icon-btn" data-action="reloadWeapon" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.Sheet.Combat.Reload'}}"><i class="fa-solid fa-rotate"></i></button>{{/if}}
+                                <button type="button" class="icon-btn" data-action="weaponMods" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.Sheet.Combat.Modifications'}}"><i class="fa-solid fa-screwdriver-wrench"></i></button>
                                 <button type="button" class="icon-btn on" data-action="toggleEquipped" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.Sheet.Combat.Unequip'}}" aria-pressed="true"><i class="fa-solid fa-hand-fist"></i></button>
                                 <button type="button" class="icon-btn item-edit" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Edit'}}"><i class="fa-solid fa-pen"></i></button>
                                 {{/unless}}
@@ -150,6 +151,7 @@
                             <td>{{#if w.usesAmmo}}{{w.reload}}{{else}}—{{/if}}</td>
                             <td class="wtable__sp">{{#each w.specials as |sp|}}{{sp}}{{#unless @last}}, {{/unless}}{{else}}—{{/each}}</td>
                             <td class="wtable__act">
+                                <button type="button" class="icon-btn" data-action="weaponMods" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.Sheet.Combat.Modifications'}}"><i class="fa-solid fa-screwdriver-wrench"></i></button>
                                 <button type="button" class="icon-btn" data-action="toggleEquipped" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.Sheet.Combat.Equip'}}"><i class="fa-solid fa-hand-fist"></i></button>
                                 <button type="button" class="icon-btn item-edit" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Edit'}}"><i class="fa-solid fa-pen"></i></button>
                                 <button type="button" class="icon-btn item-delete" data-item-id="{{w.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Delete'}}"><i class="fa-solid fa-trash"></i></button>

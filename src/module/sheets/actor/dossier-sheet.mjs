@@ -113,6 +113,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             startSecondAttack: AcolyteDossierSheet.#onStartSecondAttack,
             discardSecondAttack: AcolyteDossierSheet.#onDiscardSecondAttack,
             reloadWeapon: AcolyteDossierSheet.#onReloadWeapon,
+            weaponMods: AcolyteDossierSheet.#onWeaponMods,
             clearJam: AcolyteDossierSheet.#onClearJam,
             solarAccount: AcolyteDossierSheet.#onSolarAccount,
             solarBook: AcolyteDossierSheet.#onSolarBook,
@@ -730,6 +731,11 @@ export class AcolyteDossierSheet extends AcolyteSheet {
      * Simple reload: refills the magazine. The system does not track spare ammunition,
      * so no ammo is consumed from the inventory.
      */
+    static async #onWeaponMods(event, target) {
+        const item = this.actor.items.get(target.dataset.itemId);
+        if (item) (await import('../../actions/weapon-mods-manager.mjs')).manageMods(this.actor, item);
+    }
+
     static async #onReloadWeapon(event, target) {
         const item = this.actor.items.get(target.dataset.itemId);
         if (!item?.usesAmmo) return;
