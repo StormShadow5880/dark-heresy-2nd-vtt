@@ -1,3 +1,4 @@
+import { isUnconfirmed } from './source-status.mjs';
 /**
  * Targets of a psychic power (pure rules). The starting target or point is fixed BEFORE the Focus Power Test; the test is rolled once, then
  * the defences and effects follow. This file describes WHAT a power targets and checks what can be checked before the roll.
@@ -23,6 +24,8 @@ const filled = (v) => v !== undefined && v !== null && v !== '';
 
 /** @returns {{kind:string, source:'data'|'derived'|'none', known:boolean, count:any, range:any, shape:string, radius:any, open:string[]}} */
 export function targetingOf(power) {
+    // unconfirmed content: no targeting rules, the GM checks (see rules/source-status.mjs)
+    if (isUnconfirmed(power)) return { kind: 'unspecified', source: 'none', known: false, count: null, range: undefined, shape: undefined, radius: undefined, open: [] };
     const system = power?.system ?? {};
     const data = system.targeting ?? {};
     let kind = KINDS.includes(data.kind) ? data.kind : null;

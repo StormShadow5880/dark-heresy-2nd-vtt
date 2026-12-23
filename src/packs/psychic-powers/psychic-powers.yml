@@ -2879,7 +2879,7 @@ system:
     penetration: 0
     prerequisite: WP 40
     range: 5*@pr
-    source: ''
+    source: 'UNCONFIRMED: no official rulebook and page found'
     special: {}
     action: Half Action
     subtype: Concentration
@@ -2903,7 +2903,7 @@ system:
     penetration: 0
     prerequisite: Slow Time
     range: 3*@pr
-    source: ''
+    source: 'UNCONFIRMED: no official rulebook and page found'
     special: {}
     action: Full Action
     subtype: Concentration
@@ -2929,7 +2929,7 @@ system:
     penetration: 0
     prerequisite: Temporal Crush
     range: 3*@pr
-    source: ''
+    source: 'UNCONFIRMED: no official rulebook and page found'
     special: {}
     action: Full Action
     subtype: 'Attack, Concentration'
@@ -2953,7 +2953,7 @@ system:
     penetration: 0
     prerequisite: WP 55, Slow Time
     range: 0
-    source: ''
+    source: 'UNCONFIRMED: no official rulebook and page found'
     special: {}
     action:  Free Action
     subtype: Concentration
@@ -2976,7 +2976,7 @@ system:
     penetration: 0
     prerequisite: WP 50, Time Shift
     range: 5*@pr
-    source: ''
+    source: 'UNCONFIRMED: no official rulebook and page found'
     special: {}
     action: Half Action
     subtype: Concentration
@@ -3002,7 +3002,7 @@ system:
     penetration: 0
     prerequisite: WP 45, Chrono Shift
     range: 5*@pr
-    source: ''
+    source: 'UNCONFIRMED: no official rulebook and page found'
     special: {}
     action: Half Action
     subtype: Concentration
@@ -3029,7 +3029,7 @@ system:
     penetration: 0
     prerequisite: Time Shift
     range: 5*@pr
-    source: ''
+    source: 'UNCONFIRMED: no official rulebook and page found'
     special: {}
     action: Half Action
     subtype: Concentration
@@ -3055,7 +3055,7 @@ system:
     penetration: 0
     prerequisite: Chrono Shift
     range: 5*@pr
-    source: ''
+    source: 'UNCONFIRMED: no official rulebook and page found'
     special: {}
     action: Half Action
     subtype: Concentration
@@ -3078,7 +3078,7 @@ system:
     penetration: 0
     prerequisite: Chrono Shift
     range: 10*@pr
-    source: ''
+    source: 'UNCONFIRMED: no official rulebook and page found'
     special:
         haywire: 0
     action: Half Action
@@ -3102,7 +3102,7 @@ system:
     penetration: 0
     prerequisite: WP 60, Chronological Removal
     range: 10*@pr
-    source: ''
+    source: 'UNCONFIRMED: no official rulebook and page found'
     special:
         blast: '@pr'
     action: Half Action

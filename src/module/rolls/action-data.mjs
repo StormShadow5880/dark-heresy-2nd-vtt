@@ -4,6 +4,7 @@ import { playPowerEffect, playShot } from '../vfx/vfx.mjs';
 import { prettifyDescription } from '../rules/psy-text.mjs';
 import { applyConfirm, applyRoll, createExchange, evaluate, rollRecord, statusOf, validRoll } from '../rules/opposed-exchange.mjs';
 import { checkOfRecord, markApplied, shouldAsk, startExchange } from '../actions/opposed-exchange.mjs';
+import { UNCONFIRMED_NOTE, isUnconfirmed } from '../rules/source-status.mjs';
 import { PHENOMENA_BONUS, phenomenaModifier } from '../rules/warp-conduit.mjs';
 import { phenomenaTriggered, targetingNotes } from '../rules/psychic-targeting.mjs';
 import { requestHealingPower } from '../actions/healing-manager.mjs';
@@ -43,6 +44,7 @@ export class ActionData {
     }
 
     async checkForPerils() {
+        if (this.rollData.power && isUnconfirmed(this.rollData.power)) this.addEffect('Unconfirmed source', UNCONFIRMED_NOTE);
         const rd0 = this.rollData;
         if (rd0.power && rd0.conduitRoll) this.addEffect('Warp Conduit', `Psy Rating +1d5 (${rd0.conduitRoll}): the rating used is ${rd0.pr}. The d5 adds no difficulty to the test. The Psychic Phenomena roll gets +${PHENOMENA_BONUS}.`);
         // Psychic Phenomena do not depend on the success of the test (rules/psychic-targeting.mjs)
