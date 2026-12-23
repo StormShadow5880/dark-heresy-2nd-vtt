@@ -49,7 +49,7 @@ export class ActionData {
         if (rd0.power && rd0.conduitRoll) this.addEffect('Warp Conduit', `Psy Rating +1d5 (${rd0.conduitRoll}): the rating used is ${rd0.pr}. The d5 adds no difficulty to the test. The Psychic Phenomena roll gets +${PHENOMENA_BONUS}.`);
         // Psychic Phenomena do not depend on the success of the test (rules/psychic-targeting.mjs)
         if (this.rollData.power && phenomenaTriggered({ available: this.rollData.availableRating(), pr: this.rollData.pr, rollTotal: this.rollData.roll.total })) {
-            this.addEffect('Psychic Phenomena', 'The Warp convulses!', null, 'phenomena', phenomenaModifier(!!this.rollData.conduitRoll));
+            this.addEffect('Psychic Phenomena', 'The Warp convulses!', null, 'phenomena', phenomenaModifier(!!this.rollData.conduitRoll), this.rollData.sourceActor?.uuid ?? null);
         }
     }
 
@@ -340,13 +340,14 @@ export class ActionData {
         }
     }
 
-    addEffect(name, effect, detail = null, action = null, modifier = 0) {
+    addEffect(name, effect, detail = null, action = null, modifier = 0, actorUuid = null) {
         this.effectOutput.push({
             name: name,
             effect: effect,
             detail: detail,
             action: action,
-            modifier: modifier
+            modifier: modifier,
+            actorUuid: actorUuid
         })
     }
 
