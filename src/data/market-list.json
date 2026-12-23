@@ -1,7 +1,7 @@
 {
  "schema": "dark-maledictum-market-list/1",
  "source": "Manufactorum_377.xlsx, sheet Marktliste",
- "count": 377,
+ "count": 384,
  "items": {
   "ammo": {
    "0mjfEcVNJ9iPDyFo": {
@@ -920,6 +920,24 @@
     "stage": "scarce",
     "access": "regular",
     "tags": []
+   },
+   "xBJEDx09Ssn9EtQK": {
+    "name": "Synskin",
+    "stage": "extremelyRare",
+    "access": "regular",
+    "tags": [
+     "protectiveClothing"
+    ],
+    "hint": "Imperium Maledictum S. 145, 141"
+   },
+   "DBYmyCEJZEbSxdrt": {
+    "name": "Void Suit",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "protectiveClothing"
+    ],
+    "hint": "Imperium Maledictum S. 145"
    }
   },
   "consumables": {
@@ -1671,6 +1689,57 @@
     "tags": [
      "tools"
     ]
+   },
+   "LH7167IKeRV1ur1I": {
+    "name": "Rebreather",
+    "stage": "scarce",
+    "access": "regular",
+    "tags": [
+     "respiratoryProtection",
+     "tools"
+    ],
+    "hint": "Imperium Maledictum S. 144"
+   },
+   "tLM96lKpKKH7OBDU": {
+    "name": "Entrenching Tool",
+    "stage": "common",
+    "access": "regular",
+    "tags": [
+     "simpleTools",
+     "tools"
+    ],
+    "hint": "Imperium Maledictum S. 148"
+   },
+   "G0oWBA85gymB5bVv": {
+    "name": "Chirurgeon’s Kit",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "medicine",
+     "tools"
+    ],
+    "hint": "Imperium Maledictum S. 145"
+   },
+   "jMoSVur6VOEZjnY3": {
+    "name": "Climbing Harness",
+    "stage": "common",
+    "access": "regular",
+    "tags": [
+     "survival",
+     "tools"
+    ],
+    "hint": "Imperium Maledictum S. 146"
+   },
+   "YTvcIGC8hHuZwRr7": {
+    "name": "Grapnel Launcher",
+    "stage": "common",
+    "access": "regular",
+    "tags": [
+     "simpleTools",
+     "survival",
+     "tools"
+    ],
+    "hint": "Imperium Maledictum S. 148"
    }
   },
   "weapon-mods": {

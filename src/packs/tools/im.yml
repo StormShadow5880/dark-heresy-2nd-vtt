@@ -1,0 +1,59 @@
+# New items of Imperium Maledictum, pp. 143-151 (src/data/im-equipment.yml holds prices texts and ENC; the build adds them)
+_id: LH7167IKeRV1ur1I
+name: Rebreather
+type: tool
+img: systems/dark-heresy-2nd/icons/talents/red/gr_08.png
+system:
+  availability: Scarce
+  craftsmanship: Common
+  price: 200
+  weight: 0
+  description: ''
+
+---
+_id: tLM96lKpKKH7OBDU
+name: Entrenching Tool
+type: tool
+img: systems/dark-heresy-2nd/icons/talents/red/gr_08.png
+system:
+  availability: Common
+  craftsmanship: Common
+  price: 20
+  weight: 0
+  description: ''
+
+---
+_id: G0oWBA85gymB5bVv
+name: Chirurgeon’s Kit
+type: tool
+img: systems/dark-heresy-2nd/icons/talents/red/gr_08.png
+system:
+  availability: Rare
+  craftsmanship: Common
+  price: 500
+  weight: 0
+  description: ''
+
+---
+_id: jMoSVur6VOEZjnY3
+name: Climbing Harness
+type: tool
+img: systems/dark-heresy-2nd/icons/talents/red/gr_08.png
+system:
+  availability: Common
+  craftsmanship: Common
+  price: 100
+  weight: 0
+  description: ''
+
+---
+_id: YTvcIGC8hHuZwRr7
+name: Grapnel Launcher
+type: tool
+img: systems/dark-heresy-2nd/icons/talents/red/gr_08.png
+system:
+  availability: Common
+  craftsmanship: Common
+  price: 550
+  weight: 0
+  description: ''

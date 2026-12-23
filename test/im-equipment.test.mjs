@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import yaml from 'js-yaml';
+import * as IM from '../src/module/rules/im-equipment.mjs';
+import { normalizeName, EQUIPMENT_PACKS } from '../src/module/creator/finalize.mjs';
+
+const entries = yaml.load(fs.readFileSync('src/data/im-equipment.yml', 'utf8'));
+const docs = (pack) => yaml.loadAll(fs.readFileSync(`src/packs/${pack}/im.yml`, 'utf8')).filter(Boolean);
+const prices = yaml.load(fs.readFileSync('src/data/item-prices.yml', 'utf8'));
+const existing = (pack) => fs.readdirSync(`src/packs/${pack}`).filter((f) => f.endsWith('.yml')).flatMap((f) => yaml.loadAll(fs.readFileSync(`src/packs/${pack}/${f}`, 'utf8')).filter(Boolean));
+
+test('48 positions, numbered 1-48, each once; 18 are new and 30 refer to existing items', () => {
+    assert.deepEqual(entries.map((e) => e.n), Array.from({ length: 48 }, (_, i) => i + 1));
+    assert.equal(entries.filter((e) => e.new).length, 18);
+    assert.equal(entries.filter((e) => !e.new && e.targets?.length).length, 30);
+});
+
+test('every new item exists once in its pack source with a stable explicit _id; no id is shared', () => {
+    const ids = new Set();
+    for (const e of entries.filter((x) => x.new)) {
+        const hit = docs(e.new.pack).filter((d) => d.name === e.name);
+        assert.equal(hit.length, 1, e.name);
+        assert.equal(hit[0]._id, e.new.id);
+        assert.equal(hit[0].type, e.new.type);
+        assert.ok(!ids.has(hit[0]._id), `duplicate id ${e.name}`);
+        ids.add(hit[0]._id);
+    }
+});
+
+test('new items take the IM price and the table availability (Exotic is written as Extremely Rare like the MRG goods); no invented weight', () => {
+    for (const e of entries.filter((x) => x.new)) {
+        const d = docs(e.new.pack).find((x) => x.name === e.name);
+        assert.equal(d.system.price, e.price ?? 0, e.name);
+        assert.equal(d.system.availability, e.availability === 'Exotic' ? 'Extremely Rare' : e.availability, e.name);
+        assert.equal(d.system.weight, 0);
+    }
+});
+
+test('existing items: every target exists, and its price in the project already equals the IM table price (nothing changes silently)', () => {
+    for (const e of entries.filter((x) => !x.new)) {
+        for (const t of e.targets) {
+            const it = existing(t.pack).find((d) => d.name === t.name);
+            assert.ok(it, `${t.pack}/${t.name} missing`);
+            const price = prices[t.pack]?.[t.name]?.price ?? (it.system ?? it.data)?.price;
+            assert.equal(price, e.price, `${t.name} price`);
+        }
+    }
+});
+
+test('the remote detonator is no shop item and the collar names it as its accessory', () => {
+    const det = docs('gear').find((d) => d.name === 'Remote Detonator');
+    assert.equal(det.flags['dark-heresy-2nd'].market.tradable, false);
+    assert.equal(entries.find((e) => e.name === 'Explosive Collar').accessory, 'Remote Detonator');
+});
+
+test('applyIm: a new item gets fluff + rule and the IM source; an existing item keeps DH2 text, price and source and gets a labelled alternative once', () => {
+    const e = entries.find((x) => x.name === 'Filtration Plugs');
+    const n = IM.applyIm({ name: 'Filtration Plugs', system: {} }, e, true);
+    assert.match(n.system.description, /Regel \(Imperium Maledictum, S\. 144\)/);
+    assert.equal(n.system.source, 'Imperium Maledictum, p. 144');
+    assert.equal(n.flags['dark-heresy-2nd'].im.profile, 'IM');
+    const old = entries.find((x) => x.name === 'Chrono');
+    const doc = { name: 'Chrono', system: { description: 'DH2 text', price: 20, source: 'DH2' } };
+    IM.applyIm(doc, old, false);
+    IM.applyIm(doc, old, false);
+    assert.match(doc.system.description, /^DH2 text\n\nImperium Maledictum, S\. 146/);
+    assert.equal(doc.system.description.split('Imperium Maledictum, S.').length, 2, 'only once');
+    assert.deepEqual([doc.system.price, doc.system.source], [20, 'DH2']);
+    assert.equal(doc.flags['dark-heresy-2nd'].im.profile, 'DH2');
+    assert.match(doc.system.description, /Alternativprofil/);
+});
+
+test('creator: the spellings of the rulebook find ONE item each; slash names stay one position', () => {
+    const wanted = { Backpack: 'backpack/slings', Slings: 'backpack/slings', Auspex: 'auspex/scanner', Autoquill: 'auto quill', 'Photo-Contacts': 'photo-visors/contacts', 'Gas Mask': 'respirator/gas mask', 'Vox Bead': 'micro-bead', 'Filtration Plugs': 'filtration plugs', Rebreather: 'rebreather' };
+    for (const [from, to] of Object.entries(wanted)) assert.equal(normalizeName(from), to, from);
+    assert.ok(EQUIPMENT_PACKS.includes('gear'));
+    const names = new Set(entries.filter((e) => e.new).map((e) => e.name.toLowerCase()));
+    for (const to of ['backpack/slings', 'photo-visors/contacts', 'respirator/gas mask', 'filtration plugs', 'rebreather']) assert.ok(names.has(to), to);
+});
+
+test('every entry has a status, a German name, fluff and a rule', () => {
+    for (const e of entries) for (const k of ['status', 'nameDe', 'fluff', 'rule', 'page']) assert.ok(e[k], `${e.n} ${k}`);
+});

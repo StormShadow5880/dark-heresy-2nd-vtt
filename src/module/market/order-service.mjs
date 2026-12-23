@@ -130,6 +130,14 @@ async function runOrder({ actorId, userId, orderId, lines }) {
                     continue;
                 }
                 for (const x of itemsForLine({ name: l.name, quantity: l.qty }, base, base)) data.push(cloneItemData({ ...x, _id: undefined }, { quantity: x.system.quantity }).data);
+                // accessory that belongs to the goods (Explosive Collar: exactly one Remote Detonator per collar, no price of its own)
+                const accessory = base.flags?.[SYSTEM_ID]?.im?.accessory;
+                if (accessory) {
+                    const pack = game.packs.get(`${SYSTEM_ID}.gear`);
+                    const row = pack?.index.find((i) => i.name === accessory);
+                    const acc = row ? (await pack.getDocument(row._id))?.toObject() : null;
+                    if (acc) data.push(cloneItemData({ ...acc, _id: undefined }, { quantity: l.qty }).data);
+                }
             }
             const created = data.length ? await actor.createEmbeddedDocuments('Item', data) : [];
             // the stocks grow only after everything else was created (all or none)

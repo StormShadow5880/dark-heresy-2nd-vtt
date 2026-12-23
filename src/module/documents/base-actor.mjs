@@ -59,6 +59,7 @@ export class DarkHeresyBaseActor extends Actor {
         const rollData = simpleSkillData.rollData;
         rollData.actor = this;
         rollData.nameOverride = characteristic.label;
+        simpleSkillData.charKey = characteristicName;
         rollData.type = override ? override : 'Characteristic';
         rollData.baseTarget = characteristic.total;
         rollData.modifiers.modifier = 0;

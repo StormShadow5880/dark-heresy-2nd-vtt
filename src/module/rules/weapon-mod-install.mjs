@@ -1,0 +1,33 @@
+/**
+ * Installing weapon modifications (pure): a modification of the inventory moves INTO the weapon (as a nested item that is switched on), and back out again.
+ * Every modification exists once: moving it never copies it (tested). The weapon's `containerTypes` say what it accepts.
+ */
+export const MOD_TYPE = 'weaponModification';
+
+/** Can this item be installed in this weapon? */
+export function canInstall({ weapon, mod, installedNames = [] } = {}) {
+    if (!weapon || !mod) return { ok: false, reason: 'Nothing to install.' };
+    if (mod.type !== MOD_TYPE) return { ok: false, reason: `${mod.name} is not a weapon modification.` };
+    if (!(weapon.containerTypes ?? []).includes(MOD_TYPE)) return { ok: false, reason: `The ${weapon.name} takes no modifications.` };
+    if (installedNames.some((n) => String(n).toLowerCase() === String(mod.name).toLowerCase())) return { ok: false, reason: `${mod.name} is already installed in the ${weapon.name}.` };
+    return { ok: true, reason: '' };
+}
+
+/** The data of the nested copy: one piece, switched on */
+export function nestedData(data) {
+    const d = JSON.parse(JSON.stringify(data));
+    delete d._id;
+    d.system = { ...(d.system ?? {}), quantity: 1, equipped: true, inBackpack: false };
+    return d;
+}
+
+/** The data of the item that goes back to the inventory: one piece, switched off */
+export function returnedData(data) {
+    const d = JSON.parse(JSON.stringify(data));
+    delete d._id;
+    d.system = { ...(d.system ?? {}), quantity: 1, equipped: false };
+    return d;
+}
+
+/** Of a stack of N pieces one is used: the quantity left (0 = the item goes away) */
+export const quantityAfter = (quantity) => Math.max(0, (Math.trunc(Number(quantity)) || 1) - 1);

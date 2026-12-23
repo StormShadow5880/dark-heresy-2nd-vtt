@@ -177,6 +177,8 @@ armour:
   "Heavy Power Armour": { price: 1000000, status: "Vorschlag – prüfen" }
   "Light Power Armour": { price: 500000, status: "IM-Tabellenpreis" }
   "Praetor Armour": { price: 1500000, status: "Hausregel – abgeleitet" }
+  "Synskin": { price: 3000, status: "IM-Tabellenpreis" }
+  "Void Suit": { price: 2000, status: "IM-Tabellenpreis" }
 ammo:
   "Amputator Shells": { price: 60, status: "Hausregel – abgeleitet" }
   "Ataractic Quill": { price: 300, status: "Hausregel – abgeleitet" }
@@ -382,3 +384,8 @@ tools:
   "Combat Vest": { price: 100, status: "Hausregel – abgeleitet" }
   "Glow-Globe": { price: 30, status: "IM-Tabellenpreis" }
   "Stablight": { price: 30, status: "IM-Tabellenpreis" }
+  "Rebreather": { price: 200, status: "IM-Tabellenpreis" }
+  "Entrenching Tool": { price: 20, status: "IM-Tabellenpreis" }
+  "Chirurgeon’s Kit": { price: 500, status: "IM-Tabellenpreis" }
+  "Climbing Harness": { price: 100, status: "IM-Tabellenpreis" }
+  "Grapnel Launcher": { price: 550, status: "IM-Tabellenpreis" }

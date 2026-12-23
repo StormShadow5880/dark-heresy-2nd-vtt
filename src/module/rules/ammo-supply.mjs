@@ -68,3 +68,28 @@ export function supplyView({ weapon, stack }) {
     const fit = stackFits(weapon, stack);
     return { name: stack.name, stock: whole(stack.system?.stock), fits: fit.ok, reason: fit.reason };
 }
+
+/**
+ * The choices of the ammunition dropdown of a weapon row. The first, selected entry is what is loaded now ("keep"); then the supplies that fit
+ * (assigned and loaded at once), the magazines of the inventory that fit, and unloading.
+ * @param p { weapon: {name,type,clipMax,clipValue}, loadedName, supply (assigned stack item or null), stacks: items, mags: [{id,name,rounds,capacity,compat}] }
+ * @returns {{ value: string, label: string, selected: boolean }[]}
+ */
+export function ammoOptions({ weapon, loadedName = null, supply = null, stacks = [], mags = [] } = {}) {
+    const clip = whole(weapon?.clipValue);
+    const max = whole(weapon?.clipMax);
+    const current = `${loadedName ?? 'Standard'} (${clip}/${max})`;
+    const out = [{ value: 'keep', label: current, selected: true }];
+    for (const s of stacks) {
+        if (!stackFits(weapon, s).ok) continue;
+        const same = supply?.id === s.id;
+        out.push({ value: `stack:${s.id}`, label: `${same ? 'Refill from' : 'Supply'}: ${s.name} (${whole(s.system?.stock)} rounds)`, selected: false });
+    }
+    for (const m of mags) {
+        if (!compatibility(weapon, { name: m.name, compat: m.compat, capacity: m.capacity }).ok) continue;
+        const rounds = Number(m.rounds) === -1 || m.rounds === undefined || m.rounds === null ? max : whole(m.rounds);
+        out.push({ value: `mag:${m.id}`, label: `Magazine: ${m.name} (${rounds} rounds)`, selected: false });
+    }
+    if (clip > 0 || loadedName) out.push({ value: 'unload', label: 'Unload', selected: false });
+    return out;
+}

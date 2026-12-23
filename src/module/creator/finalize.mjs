@@ -14,7 +14,7 @@ import { book } from '../rules/solar.mjs';
 import { STEPS, computeCharacter, replayAdvances, stepStatus, talentName } from './character.mjs';
 import { CHARACTERISTIC_KEYS } from './data.mjs';
 
-export const EQUIPMENT_PACKS = ['weapons', 'armour', 'tools', 'consumables', 'cybernetics', 'ammo', 'weapon-mods'];
+export const EQUIPMENT_PACKS = ['weapons', 'armour', 'tools', 'gear', 'consumables', 'cybernetics', 'ammo', 'weapon-mods'];
 
 /** Names of the rulebook that the compendium spells differently */
 export const NAME_SYNONYMS = {
@@ -29,6 +29,24 @@ export const NAME_SYNONYMS = {
     injector: 'inhaler/injector',
     'monotask servo-skull (utility)': 'monotask servo-skull',
     'sacred unguents': 'sacred unguents',
+    // Imperium Maledictum spellings (pp. 143-151); a slash name is ONE item
+    backpack: 'backpack/slings',
+    slings: 'backpack/slings',
+    'backpack/slings': 'backpack/slings',
+    auspex: 'auspex/scanner',
+    scanner: 'auspex/scanner',
+    autoquill: 'auto quill',
+    'auto-quill': 'auto quill',
+    'filtration plug': 'filtration plugs',
+    'photo-visors': 'photo-visors/contacts',
+    'photo-contacts': 'photo-visors/contacts',
+    'photo-visors/contacts': 'photo-visors/contacts',
+    respirator: 'respirator/gas mask',
+    'gas mask': 'respirator/gas mask',
+    'respirator/gas mask': 'respirator/gas mask',
+    'vox bead': 'micro-bead',
+    'micro-bead/vox bead': 'micro-bead',
+    'micro bead': 'micro-bead',
 };
 
 export const normalizeName = (name) => {

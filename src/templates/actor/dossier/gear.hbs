@@ -18,6 +18,11 @@
         <section class="solar" aria-label="{{localize 'DH2.Solar.Panel'}}">
             <h3 class="subtitle">{{localize 'DH2.Solar.Panel'}}: <strong>{{dossier.gear.solar.balance}}</strong>
                 <button type="button" class="icon-btn" data-action="solarAccount" data-tooltip="{{localize 'DH2.Solar.Account'}}" aria-label="{{localize 'DH2.Solar.Account'}}"><i class="fa-solid fa-book-open"></i></button>
+                {{#if dossier.gear.solar.canEdit}}
+                <button type="button" class="icon-btn" data-action="solarBook" data-kind="earn" data-tooltip="{{localize 'DH2.Solar.Earn'}}" aria-label="{{localize 'DH2.Solar.Earn'}}"><i class="fa-solid fa-circle-plus"></i></button>
+                <button type="button" class="icon-btn" data-action="solarBook" data-kind="spend" data-tooltip="{{localize 'DH2.Solar.Spend'}}" aria-label="{{localize 'DH2.Solar.Spend'}}"><i class="fa-solid fa-circle-minus"></i></button>
+                <button type="button" class="icon-btn" data-action="solarGive" data-tooltip="{{localize 'DH2.Solar.Give'}}" aria-label="{{localize 'DH2.Solar.Give'}}"><i class="fa-solid fa-hand-holding-dollar"></i></button>
+                {{/if}}
             </h3>
         </section>
         {{/if}}

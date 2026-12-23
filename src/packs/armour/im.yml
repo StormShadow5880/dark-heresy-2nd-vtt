@@ -1,0 +1,41 @@
+# New items of Imperium Maledictum, pp. 143-151 (src/data/im-equipment.yml holds prices texts and ENC; the build adds them)
+_id: xBJEDx09Ssn9EtQK
+name: Synskin
+type: armour
+img: systems/dark-heresy-2nd/icons/items/armor/armor_s09.png
+system:
+  availability: Extremely Rare
+  craftsmanship: Common
+  price: 3000
+  weight: 0
+  description: ''
+  type: Basic
+  maxAgility: 0
+  armourPoints:
+    head: 0
+    body: 2
+    leftArm: 2
+    rightArm: 2
+    leftLeg: 2
+    rightLeg: 2
+
+---
+_id: DBYmyCEJZEbSxdrt
+name: Void Suit
+type: armour
+img: systems/dark-heresy-2nd/icons/items/armor/armor_s09.png
+system:
+  availability: Scarce
+  craftsmanship: Common
+  price: 2000
+  weight: 0
+  description: ''
+  type: Basic
+  maxAgility: 0
+  armourPoints:
+    head: 3
+    body: 3
+    leftArm: 3
+    rightArm: 3
+    leftLeg: 3
+    rightLeg: 3

@@ -34,14 +34,14 @@ const DAY = 86400;
 
 /* ------------------------------------------------------------ the approved list and the compendia ------------------------------------------------------------ */
 
-test('the approved list: 377 entries, 359 regular, 16 GM exclusive, 2 not tradable, the table of stages', () => {
+test('the approved list: 384 entries, 366 regular, 16 GM exclusive, 2 not tradable, the table of stages', () => {
     const all = Object.entries(list.items).flatMap(([pack, items]) => Object.entries(items).map(([id, e]) => ({ pack, id, ...e })));
-    assert.equal(list.count, 377);
-    assert.equal(all.length, 377);
-    assert.equal(all.filter((e) => e.access === 'regular').length, 359);
+    assert.equal(list.count, 384);
+    assert.equal(all.length, 384);
+    assert.equal(all.filter((e) => e.access === 'regular').length, 366);
     assert.equal(all.filter((e) => e.access === 'gm').length, 16);
     assert.equal(all.filter((e) => e.access === 'none').length, 2);
-    const expected = { ubiquitous: [0, 0], abundant: [5, 0], plentiful: [16, 0], common: [29, 0], average: [30, 0], scarce: [59, 0], rare: [74, 0], veryRare: [92, 0], extremelyRare: [36, 5], nearUnique: [18, 11], unique: [0, 0] };
+    const expected = { ubiquitous: [0, 0], abundant: [5, 0], plentiful: [16, 0], common: [32, 0], average: [30, 0], scarce: [61, 0], rare: [75, 0], veryRare: [92, 0], extremelyRare: [37, 5], nearUnique: [18, 11], unique: [0, 0] };
     for (const [stage, [regular, gm]] of Object.entries(expected)) {
         assert.equal(all.filter((e) => e.stage === stage && e.access === 'regular').length, regular, `${stage} regular`);
         assert.equal(all.filter((e) => e.stage === stage && e.access === 'gm').length, gm, `${stage} gm`);
@@ -52,8 +52,8 @@ test('the approved list: 377 entries, 359 regular, 16 GM exclusive, 2 not tradab
 
 test('every list entry is assigned by its stable id to exactly one item of the pack sources; names and DH2 stages agree; nothing is left over', () => {
     const byUuid = new Map(sources.map((s) => [s.uuid, s]));
-    assert.equal(sources.length, 377, 'the seven trade compendia hold exactly 377 items');
-    assert.equal(byUuid.size, 377, 'all ids are unique');
+    assert.equal(sources.length, 384, 'the seven trade compendia hold exactly 384 items');
+    assert.equal(byUuid.size, 384, 'all ids are unique');
     const seen = new Set();
     for (const [pack, items] of Object.entries(list.items)) {
         for (const [id, e] of Object.entries(items)) {
@@ -124,20 +124,20 @@ test('the build keeps manual assignments: a manual tag list, access or stage in 
 
 const entries = () => injected().map(({ s, doc }) => buildEntry({ uuid: s.uuid, name: s.name, type: doc.type, system: doc.system, flags: doc.flags }));
 
-test('the catalogue: 359 regular, 16 GM exclusive, 2 not tradable; the two system entries are never listed and never buyable', () => {
+test('the catalogue: 366 regular, 16 GM exclusive, 2 not tradable; the two system entries are never listed and never buyable', () => {
     const all = entries();
-    assert.equal(all.filter((e) => e.access === 'regular').length, 359);
+    assert.equal(all.filter((e) => e.access === 'regular').length, 366);
     assert.equal(all.filter((e) => e.access === 'gm').length, 16);
     const none = all.filter((e) => e.access === 'none');
     assert.deepEqual(none.map((e) => e.name).sort(), ['Improvised', 'Unarmed']);
     assert.ok(none.every((e) => !isBuyable(e) && !e.tradable));
     const shown = searchCatalog(all, {}, { perPage: 1000 });
-    assert.equal(shown.total, 375);
+    assert.equal(shown.total, 382);
     assert.ok(!shown.rows.some((e) => ['Improvised', 'Unarmed'].includes(e.name)));
     assert.equal(searchCatalog(all, { text: 'unarmed' }).total, 0);
     // the distribution of the eleven stages as the order lists it
     const count = (stage, access) => all.filter((e) => e.baseTier === stage && e.access === access).length;
-    assert.deepEqual(STAGES.map((st) => count(st, 'regular') + count(st, 'gm')), [0, 5, 16, 29, 30, 59, 74, 92, 41, 29, 0]);
+    assert.deepEqual(STAGES.map((st) => count(st, 'regular') + count(st, 'gm')), [0, 5, 16, 32, 30, 61, 75, 92, 42, 29, 0]);
     assert.ok(all.filter((e) => e.access !== 'none').every((e) => e.baseTier && isBuyable(e)));
     assert.equal(accessOf({ tradable: false }), 'none');
     assert.equal(accessOf({ access: 'gm' }), 'gm');

@@ -53,3 +53,14 @@ test('supply view for the sheet', () => {
     assert.deepEqual(A.supplyView({ weapon, stack: stack() }), { name: 'Standard Ammunition (Bolt Pistol)', stock: 24, fits: true, reason: '' });
     assert.equal(A.supplyView({ weapon, stack: null }), null);
 });
+
+test('ammunition dropdown: what is loaded first, then fitting supplies and magazines, then unload', () => {
+    const mags = [{ id: 'm1', name: 'Standard Ammunition (Bolt Pistol)', rounds: -1, capacity: 8, compat: { names: ['Bolt Pistol'] } }, { id: 'm2', name: 'Lasgun Pack', rounds: 30, capacity: 60, compat: { names: ['Lasgun'] } }];
+    const o = A.ammoOptions({ weapon, loadedName: 'Man-Stopper', supply: stack(), stacks: [stack(), { id: 's2', name: 'Lasgun cells', system: { stack: true, stock: 5, compat: { names: ['Lasgun'] } } }], mags });
+    assert.deepEqual(o.map((x) => x.value), ['keep', 'stack:s1', 'mag:m1', 'unload']);
+    assert.equal(o[0].label, 'Man-Stopper (3/8)');
+    assert.equal(o[0].selected, true);
+    assert.match(o[1].label, /Refill from: .*24 rounds/);
+    assert.match(o[2].label, /8 rounds/, 'a full magazine of the weapon');
+    assert.deepEqual(A.ammoOptions({ weapon: { ...weapon, clipValue: 0 } }).map((x) => x.value), ['keep'], 'nothing loaded, nothing to choose');
+});

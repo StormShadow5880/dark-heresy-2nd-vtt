@@ -1,0 +1,79 @@
+# Imperium Maledictum: Tools and Equipment (S. 143-151)
+
+Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im-equipment.yml`. Der Build schreibt sie an die Items
+(`flags.dark-heresy-2nd.im`: Seite, IM-Verfügbarkeit, ENC, deutscher Name, Suchbegriffe) und in die Beschreibung.
+
+## Was gilt
+
+- **Neue Einträge (18)**: IM-Werte (Preis, Verfügbarkeit; ENC separat, nicht als kg). Fluff und Regel stehen als Beschreibung (Fluff, dann „Regel (Imperium Maledictum, S. n)“).
+  Neue IDs sind fest (explizit in `src/packs/<pack>/im.yml`), ein erneuter Build erzeugt keine neuen IDs. Alle 377 bisherigen Markt-IDs bleiben (der Build prüft das).
+- **Vorhandene Einträge (30)**: bleiben unverändert (Preis, Verfügbarkeit, Gewicht, Quelle, DH2-Profil bleibt Standard). Die IM-Regel steht als eigener, benannter Abschnitt
+  „Alternativprofil“ in der Beschreibung und wird **nicht zusätzlich** angewendet. Alle 30 Preise der Tabelle waren schon im Bestand identisch.
+- **Verfügbarkeit**: Originalverfügbarkeit bleibt (DH2). Neue IM-Einträge nutzen die IM-Verfügbarkeit nach der MRG-Konvention (Exotic = Extremely Rare). Die IM-Werte stehen in der Spalte „Abweichung“.
+- **Fernzünder** (Nr. 11): kein Shopartikel (nicht handelbar, kein Preis). Beim Kauf eines Sprenghalsbands legt der Markt genau einen Fernzünder dazu (`im.accessory`).
+- **Markt**: Rucksack (Typ `backpack`) ist jetzt handelbar. Die sieben neuen Werkzeuge/Rüstungen stehen in der freigegebenen Marktliste (384 statt 377 Einträge).
+  Die Suche findet auch den deutschen Namen und die Schreibweisen des Regelbuchs.
+- **Charaktererschaffung**: das Kompendium `gear` wird jetzt durchsucht; Backpack, Slings, Auspex, Autoquill, Filtration Plugs, Rebreather, Photo-Contacts, Gas Mask, Vox Bead lösen auf genau einen Eintrag auf.
+
+## Status je Eintrag
+
+- **erzählerisch**: der Gegenstand braucht keine Automatik; Beschreibung und Daten reichen.
+- **offen**: die im Auftrag beschriebene Umsetzung (passive Boni im Wurf, Restzeit, Zustand an der Instanz, Dialog) ist **noch nicht gebaut**; bis dahin gilt der Text als Hilfe für die SL und die Spieler.
+- **Passive Würfelboni (gebaut)**: Im Probendialog erscheint „Equipment bonuses“, wenn der Charakter den Gegenstand besitzt und die Probe passt. Die Boni werden von Hand gewählt (die Bedingungen brauchen ein Urteil), stehen mit Herkunft auf der Karte und wirken nur als **Erfolgsgrade bei einer gelungenen Probe**, nie auf den Zielwert (`rules/item-bonuses.mjs`):
+  Filtration Plugs +2 EG auf Zähigkeit (IM Fortitude, nur gegen Gase), Cameleoline Cloak +2 EG auf Stealth (nur bei Stillstand), Holy Icon +1 EG auf Willenskraft (IM Discipline/Fear, nur mit Freigabe der SL).
+  Der DH2-Bogen hat kein Fortitude und kein Discipline: sie sind auf die Eigenschaftsprobe abgebildet, die DH2 dafür nutzt. Bei Misserfolg bleibt der Bonus ohne Wirkung.
+- Nicht gebaut (brauchen Vorteil/Nachteil, Automatikerfolg oder Profilwahl): Psy Focus (IM +1 EG Psychic Mastery oder DH2 +10 Focus Power, nur eines), Gasmaske, Photo-Visor.
+- Es gibt sonst noch keine automatische Wirkung in Würfen, keine Tank-/Zeit-Zähler, keine Fessel- oder Halsband-Zustände.
+
+| Nr. | Item | Pack | ID | Status | Abweichung zum Bestand |
+|---|---|---|---|---|---|
+| 1 | Backpack/Slings | gear | `I6mliQsLUYFlLja6` | offen | neu (IM-Werte) |
+| 2 | Cameleoline Cloak | gear | `kU59zUPLcedhmRip` | offen | neu (IM-Werte) |
+| 3 | Explosive Collar | gear | `FKvcLYGrkJQ8L3FO` | offen | neu (IM-Werte) |
+| 4 | Filtration Plugs | gear | `XS9VMTJwMnPormWZ` | offen | neu (IM-Werte) |
+| 5 | Photo-Visors/Contacts | gear | `SO0R8gRKUyYNHytr` | offen | neu (IM-Werte) |
+| 6 | Rebreather | tools | `LH7167IKeRV1ur1I` | offen | neu (IM-Werte) |
+| 7 | Respirator/Gas Mask | gear | `wQrn266mIGGUZs4n` | offen | neu (IM-Werte) |
+| 8 | Survival Gear | gear | `ucrCtNxynY5f5cy2` | erzählerisch | neu (IM-Werte) |
+| 9 | Synskin | armour | `xBJEDx09Ssn9EtQK` | offen | neu (IM-Werte) |
+| 10 | Void Suit | armour | `DBYmyCEJZEbSxdrt` | offen | neu (IM-Werte) |
+| 11 | Remote Detonator | gear | `Y8AXNtM38q3QF1uG` | mit dem Halsband geliefert; Auslösung offen | neu (IM-Werte) |
+| 12 | Emperor’s Tarot | gear | `wcPB0DJavskPKgQi` | offen | neu (IM-Werte) |
+| 13 | Entrenching Tool | tools | `tLM96lKpKKH7OBDU` | offen | neu (IM-Werte) |
+| 14 | Holy Icon | gear | `6kGtyDXZPM27HBD1` | offen | neu (IM-Werte) |
+| 15 | Instruments of Divination | gear | `f9PtafcLgbnR6FO7` | erzählerisch | neu (IM-Werte) |
+| 16 | Chirurgeon’s Kit | tools | `G0oWBA85gymB5bVv` | offen | neu (IM-Werte) |
+| 17 | Climbing Harness | tools | `jMoSVur6VOEZjnY3` | offen | neu (IM-Werte) |
+| 18 | Grapnel Launcher | tools | `YTvcIGC8hHuZwRr7` | offen | neu (IM-Werte) |
+| 19 | Auspex/Scanner | tools | `5a20yVi8jkrhGbzD` | offen | Gewicht DH2 0 kg / IM ENC 1 |
+| 20 | Auto-Quill | tools | `jmbfxCqELRVqlsJU` | erzählerisch | Gewicht DH2 0 kg / IM ENC 2 |
+| 21 | Chrono | tools | `2F4kfekEVN41NiyL` | erzählerisch | Verfügbarkeit DH2 Plentiful / IM Common; Gewicht DH2 None kg / IM ENC 0 |
+| 22 | Combi-Tool | tools | `iaI2aUp4P7iL8VJc` | erzählerisch | Gewicht DH2 1 kg / IM ENC 0 |
+| 23 | Comm Leech | tools | `MxrkYV7W9FiphmDW` | offen | Verfügbarkeit DH2 Very Rare / IM Rare; Gewicht DH2 1 kg / IM ENC 1 |
+| 24 | Dataslate | tools | `wY71YUY5do0JbhDs` | erzählerisch | Gewicht DH2 0 kg / IM ENC 0 |
+| 25 | Diagnostor | tools | `Q2nh5AjrvxnIZXYf` | offen | Gewicht DH2 4 kg / IM ENC 1 |
+| 26 | Disguise Kit | tools | `NFOPlhkq9oz1YLEu` | erzählerisch | Gewicht DH2 2 kg / IM ENC 1 |
+| 27 | Excruciator Kit | tools | `YMBY5ZrFI8nG3OGJ` | offen | Verfügbarkeit DH2 Very Rare / IM Exotic; Gewicht DH2 2 kg / IM ENC 1 |
+| 28 | Glow-Globe/Stablight | tools | `Rmj2c7E91nhPYVSi` | offen | Verfügbarkeit DH2 Abundant / IM Common; Gewicht DH2 0 kg / IM ENC 0 |
+| 28 | Glow-Globe/Stablight | tools | `Xh5XBvQIdKUGFfAb` | offen | Verfügbarkeit DH2 Abundant / IM Common; Gewicht DH2 0.5 kg / IM ENC 0 |
+| 28 | Glow-Globe/Stablight | tools | `Zf15aG6jDoYJN0rB` | offen | Verfügbarkeit DH2 Abundant / IM Common; Gewicht DH2 0.5 kg / IM ENC 0 |
+| 29 | Grav Chute | tools | `kKeqn2UAILqpsOx8` | offen | Gewicht DH2 15 kg / IM ENC 2 |
+| 30 | Inhaler/Injector | tools | `atHDbAE5Vw55sloH` | DH2-Funktion vorhanden | Gewicht DH2 0 kg / IM ENC 0 |
+| 31 | Lascutter | tools | `QhLInkPtLBKLe9cI` | erzählerisch | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 4 kg / IM ENC 2 |
+| 32 | Laud Hailer | tools | `21s4T2W4MMI3F1nu` | erzählerisch | Gewicht DH2 4 kg / IM ENC 1 |
+| 33 | Mag Boots | tools | `3zqZxUFvXN8CPjLL` | offen | Gewicht DH2 2 kg / IM ENC 0 |
+| 34 | Magnoculars | tools | `hj99jfPKofq8k0St` | erzählerisch | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 0 kg / IM ENC 0 |
+| 35 | Manacles | tools | `y1YsF0wHoNOf7jnm` | offen | Verfügbarkeit DH2 Plentiful / IM Common; Gewicht DH2 1 kg / IM ENC 0 |
+| 36 | Micro-Bead/Vox Bead | tools | `LURjkQjzYdD2sGQO` | erzählerisch | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 0 kg / IM ENC 0 |
+| 37 | Monotask Servo-Skull | tools | `uJROe885SoPCmtEa` | offen | Gewicht DH2 2 kg / IM ENC 0 |
+| 38 | Multicompass | tools | `ViPWmWCjhNxVZsdC` | erzählerisch | Verfügbarkeit DH2 Near Unique / IM Exotic; Gewicht DH2 4 kg / IM ENC 0 |
+| 39 | Multikey | tools | `3Ws0ypE4ETQ6o3vz` | offen | Gewicht DH2 0 kg / IM ENC 0 |
+| 40 | Pict Recorder | tools | `TH4j1NrNZDCSrniV` | erzählerisch | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 1 kg / IM ENC 0 |
+| 41 | Psy Focus | tools | `5WMAVe5LI6teGXHB` | offen | Verfügbarkeit DH2 Average / IM Exotic; Gewicht DH2 0 kg / IM ENC 0 |
+| 42 | Regicide Set | tools | `7ov6gOnysAeE8CIe` | erzählerisch | Verfügbarkeit DH2 Plentiful / IM Common; Gewicht DH2 1 kg / IM ENC 0 |
+| 43 | Sacred Unguents | consumables | `wNctvFDK7nA8xtDO` | offen | Verfügbarkeit DH2 Very Rare / IM Rare; Gewicht DH2 0 kg / IM ENC 0 |
+| 44 | Screamer | tools | `nQGz6DYswa0zhJmr` | offen | Gewicht DH2 2 kg / IM ENC 1 |
+| 45 | Signal Jammer | tools | `e4i1prhWwkeWKKSa` | erzählerisch | Gewicht DH2 2 kg / IM ENC 1 |
+| 46 | Stummer | tools | `AYTIPCE4sUlVmw9u` | offen | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 2 kg / IM ENC 1 |
+| 47 | Vox-Caster | tools | `7YMwpuRVnWWUhXxN` | erzählerisch | Gewicht DH2 4 kg / IM ENC 0 |
+| 48 | Writing Kit | tools | `jOeX5kuKVmGkpTD2` | erzählerisch | Verfügbarkeit DH2 Plentiful / IM Common; Gewicht DH2 2 kg / IM ENC 1 |
