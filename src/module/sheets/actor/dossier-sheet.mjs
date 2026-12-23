@@ -754,6 +754,10 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         const C = await import('../../actions/collar-manager.mjs');
         const ops = { bind: R.bindManacles, open: R.openManacles, escape: R.escapeManacles, damage: R.damageManaclesDialog, fit: C.fitCollar, remove: C.removeCollar, trigger: C.triggerDetonator };
         if (target.dataset.op === 'takeBack') return C.takeBackDetonation(item);
+        const U = await import('../../actions/use-items-manager.mjs');
+        const uses = { kitUse: U.useKit, kitRefill: U.refillItem, oilAnoint: U.anointObject, oilRepeat: U.repeatAnointed, tarotRead: U.readTarot };
+        if (target.dataset.op === 'tarotReset') return U.resetTarot(this.actor);
+        if (uses[target.dataset.op]) return uses[target.dataset.op](this.actor, item);
         return ops[target.dataset.op]?.(this.actor, item);
     }
 

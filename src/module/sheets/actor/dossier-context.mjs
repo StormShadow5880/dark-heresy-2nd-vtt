@@ -1,3 +1,5 @@
+import { ANOINT_FLAG, USES_FLAG, anointActive, useSpec, usesLeft } from '../../rules/item-uses.mjs';
+import { sessionKey } from '../../rules/tarot.mjs';
 import { BOND_FLAG, isManacles } from '../../rules/restraints.mjs';
 import { COLLAR_FLAG, DETONATOR_FLAG, isCollar, isDetonator } from '../../rules/explosive-collar.mjs';
 import { DEVICE_FLAG, deviceSpec, viewAt } from '../../rules/powered-device.mjs';
@@ -432,7 +434,22 @@ import { TRANSFERABLE, quantityOf } from '../../rules/item-transfer.mjs';
 function specialView(item) {
     const own = !!item.parent?.isOwner;
     if (!own) return null;
-    const op = (id, icon, key) => ({ op: id, icon, tip: tr(key) });
+    const op = (id, icon, key) => ({ op: id, icon, tip: key.startsWith('DH2.') ? tr(key) : key });
+    const plain = String(item.name).toLowerCase().replace(/[’]/g, "'");
+    const uses = useSpec(item.name);
+    if (uses) {
+        const left = usesLeft(uses, item.getFlag(SYSTEM_ID, USES_FLAG));
+        const text = tr('DH2.Sheet.Gear.SpecialUses', { n: left, max: uses.uses });
+        return plain.includes('unguent')
+            ? { text, ops: [op('oilAnoint', 'fa-oil-can', 'DH2.Sheet.Gear.SpecialAnoint')] }
+            : { text, ops: [op('kitUse', 'fa-kit-medical', 'DH2.Sheet.Gear.SpecialKit'), op('kitRefill', 'fa-rotate', tr('DH2.Sheet.Gear.SpecialRefill', { price: uses.refill }))] };
+    }
+    if (plain === "emperor's tarot") {
+        const used = item.parent?.getFlag?.(SYSTEM_ID, 'tarot')?.session === sessionKey(null);
+        return { text: used ? tr('DH2.Sheet.Gear.SpecialTarotUsed') : '', ops: [op('tarotRead', 'fa-layer-group', 'DH2.Sheet.Gear.SpecialTarot'), ...(game.user.isGM ? [op('tarotReset', 'fa-rotate-left', 'DH2.Sheet.Gear.SpecialTarotReset')] : [])] };
+    }
+    const anointed = item.getFlag(SYSTEM_ID, ANOINT_FLAG);
+    if (anointed && anointActive(anointed, Number(game.time?.worldTime) || 0)) return { text: tr('DH2.Sheet.Gear.SpecialAnointed'), ops: [op('oilRepeat', 'fa-dice', 'DH2.Sheet.Gear.SpecialRepeat')] };
     if (isManacles(item.name)) {
         const bond = item.getFlag(SYSTEM_ID, BOND_FLAG);
         if (!bond?.limb) return { text: '', ops: [op('bind', 'fa-link', 'DH2.Sheet.Gear.SpecialBind')] };

@@ -254,7 +254,7 @@
   targets:
   - pack: gear
     name: Emperor’s Tarot
-  status: offen
+  status: Lesung, Würfe, Schicksal, SL-Bestätigung automatisch
 - n: 13
   name: Entrenching Tool
   nameDe: Feldspaten
@@ -331,7 +331,7 @@
   targets:
   - pack: tools
     name: Chirurgeon’s Kit
-  status: offen
+  status: Anwendungen, Probe, Auffüllen automatisch; Behandlungsvoraussetzungen offen
 - n: 17
   name: Climbing Harness
   nameDe: Klettergeschirr
@@ -763,7 +763,7 @@
   targets:
   - pack: consumables
     name: Sacred Unguents
-  status: offen
+  status: Anwendungen, Salbung, Wiederholung automatisch; Neuwurf von Hand
 - n: 44
   name: Screamer
   nameDe: Alarmgeber

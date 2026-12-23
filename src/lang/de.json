@@ -2136,7 +2136,16 @@
         "SpecialUsed": "verbraucht",
         "SpecialFree": "nicht verknüpft",
         "HeldBound": "Deine {limb} sind gefesselt",
-        "HeldCollar": "Dir ist ein Sprenghalsband angelegt"
+        "HeldCollar": "Dir ist ein Sprenghalsband angelegt",
+        "SpecialUses": "{n}/{max} Anwendungen",
+        "SpecialAnoint": "Gegenstand salben (Tech +0, eine Aktion)",
+        "SpecialKit": "Besteck benutzen (Medicae-Probe)",
+        "SpecialRefill": "Besteck auffüllen ({price} Solar)",
+        "SpecialTarot": "Karten legen (Disziplin −10)",
+        "SpecialTarotUsed": "diese Sitzung benutzt",
+        "SpecialTarotReset": "Weitere Lesung erlauben (SL)",
+        "SpecialAnointed": "gesalbt",
+        "SpecialRepeat": "Wiederholung einer misslungenen Probe nutzen"
       },
       "Psychic": {
         "SanctumPsykana": "Sanctum Psykana",

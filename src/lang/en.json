@@ -2136,7 +2136,16 @@
         "SpecialUsed": "used",
         "SpecialFree": "not linked",
         "HeldBound": "Your {limb} are bound",
-        "HeldCollar": "An explosive collar is fitted to you"
+        "HeldCollar": "An explosive collar is fitted to you",
+        "SpecialUses": "{n}/{max} uses",
+        "SpecialAnoint": "Anoint an object (Tech +0, one action)",
+        "SpecialKit": "Use the kit (Medicae test)",
+        "SpecialRefill": "Refill the kit ({price} Solar)",
+        "SpecialTarot": "Read the cards (Discipline -10)",
+        "SpecialTarotUsed": "used this session",
+        "SpecialTarotReset": "Allow another reading (GM)",
+        "SpecialAnointed": "anointed",
+        "SpecialRepeat": "Use the repeat of a failed test"
       },
       "Psychic": {
         "SanctumPsykana": "Sanctum Psykana",
