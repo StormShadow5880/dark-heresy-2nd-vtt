@@ -13,7 +13,7 @@
 
 **Wounds and Unnatural** (`documents/acolyte.mjs`): the wound bonus is the tens digit plus the unnatural bonus (only fatigue is left out). The earlier exclusion was removed.
 
-**Powers with Unnatural traits** (`rules/psychic-effects.mjs`): Iron Arm, Warp Speed, Time Warp (self) and Possession (Unnatural Strength PR/2) switch on a real Active Effect while sustained. Not automated: Hammerhand and the target option of Time Warp (other characters), Unnatural Senses (no characteristic), the Daemonic trait.
+**Powers with Unnatural traits** (`rules/psychic-effects.mjs`): Iron Arm, Warp Speed (house rule: PR / 2 rounded up like Iron Arm, the book says PR; the compendium text is rewritten), Time Warp (self, at PR as in the book) and Possession (Unnatural Strength PR/2) switch on a real Active Effect while sustained. Not automated: Hammerhand and the target option of Time Warp (other characters), Unnatural Senses (no characteristic), the Daemonic trait.
 
 ## Experience requests (`rules/xp-request.mjs`, `actions/xp-request.mjs`)
 On the development tab the GM's button stays "Award EP". For a player it reads "Request EP": amount and a mandatory reason go as a chat card (whispered to the GMs and the requester). The GM approves (optionally with another amount) or rejects on the card; only the first decision counts. An approval awards the EP through the normal award function, so the experience log shows the entry with "Requested by <player>: <reason>".
