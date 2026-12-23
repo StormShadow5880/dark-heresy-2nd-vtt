@@ -2145,7 +2145,12 @@
         "SpecialTarotUsed": "diese Sitzung benutzt",
         "SpecialTarotReset": "Weitere Lesung erlauben (SL)",
         "SpecialAnointed": "gesalbt",
-        "SpecialRepeat": "Wiederholung einer misslungenen Probe nutzen"
+        "SpecialRepeat": "Wiederholung einer misslungenen Probe nutzen",
+        "SpecialScan": "Scan-Anfrage an die SL senden",
+        "SpecialEngaged": "haftet",
+        "SpecialBoots": "Haften oder lösen (eine Aktion)",
+        "SpecialNoFunction": "keine Funktion gewählt",
+        "SpecialSkull": "Funktion wählen (genau eine)"
       },
       "Psychic": {
         "SanctumPsykana": "Sanctum Psykana",
@@ -2562,8 +2567,8 @@
       },
       "Search": "Suchen (Titel, Text, #Nummer)",
       "Filter": {
-        "open": "Offen",
-        "closed": "Geschlossen",
+        "active": "Aktiv (offen oder in Arbeit)",
+        "closed": "Geschlossen (erledigt oder verworfen)",
         "any": "Alle Stati",
         "allTypes": "Alle Typen",
         "allLabels": "Alle Labels"

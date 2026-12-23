@@ -14,6 +14,9 @@ export const ITEM_BONUSES = Object.freeze([
     { id: 'filtration-plugs', item: 'Filtration Plugs', degrees: 2, test: { char: 'toughness' }, condition: 'Nur gegen schädliche Gase, die Filter wirken beim Atmen durch die Nase. Kein Schutz vor Sauerstoffmangel.', page: 144 },
     { id: 'cameleoline-cloak', item: 'Cameleoline Cloak', degrees: 2, test: { skill: 'stealth' }, condition: 'Nur wenn du dich in deinem Zug nicht bewegt hast. Bewegung oder ein lautes Geräusch beendet den Effekt.', page: 143 },
     { id: 'holy-icon', item: 'Holy Icon', degrees: 1, test: { char: 'willpower' }, condition: 'Nur Furchtproben und nur mit Freigabe der SL (ausreichender Glaube).', page: 148 },
+    // kind 'auto': no modifier, the test succeeds without degrees; kind 'note': only a line for the GM (the system has no disadvantage)
+    { id: 'gas-mask', item: 'Respirator/Gas Mask', kind: 'auto', degrees: 0, test: { char: 'toughness' }, condition: 'Nur Widerstandsproben gegen luftgetragene Krankheitserreger. Keine pauschale Immunität gegen Gifte.', page: 144, note: 'automatic success against airborne pathogens (no degrees)' },
+    { id: 'gas-mask-sight', item: 'Respirator/Gas Mask', kind: 'note', degrees: 0, test: { skill: 'awareness' }, condition: 'Getragen: Nachteil auf Awareness (Sight). Die SL wendet ihn an.', page: 144, note: 'disadvantage on Awareness (Sight), the GM applies it' },
 ]);
 
 const norm = (s) => String(s ?? '').trim().toLowerCase();
@@ -29,7 +32,16 @@ export function itemBonusModifiers(chosen = [], available = ITEM_BONUSES) {
     const out = {};
     for (const id of new Set(chosen)) {
         const b = available.find((x) => x.id === id);
-        if (b) out[`${b.item} (IM +${b.degrees} EG)`] = b.degrees * DEGREE_MODIFIER;
+        if (b && !b.kind) out[`${b.item} (IM +${b.degrees} EG)`] = b.degrees * DEGREE_MODIFIER;
     }
     return out;
 }
+
+/** The gas mask: a chosen automatic success (no degrees invented) */
+export function autoSuccess(chosen = [], available = ITEM_BONUSES) {
+    const b = available.find((x) => x.kind === 'auto' && chosen.includes(x.id));
+    return b ? { applies: true, note: `${b.item}: ${b.note}` } : { applies: false, note: '' };
+}
+
+/** Notes for the card from chosen 'note' entries */
+export const itemNotes = (chosen = [], available = ITEM_BONUSES) => available.filter((x) => x.kind === 'note' && chosen.includes(x.id)).map((x) => `${x.item}: ${x.note}`);

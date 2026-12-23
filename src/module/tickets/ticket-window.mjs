@@ -14,7 +14,7 @@ const REGIONS = ['header', 'bar', 'list', 'detail'];
 
 export class TicketWindow extends ApplicationV2 {
     static DEFAULT_OPTIONS = { id: 'dh-tickets', classes: ['dh-ui', 'dh-tickets-window'], position: { width: 1100, height: 740 }, window: { title: 'DH2.Tickets.Title', icon: 'fa-solid fa-ticket', resizable: true, contentClasses: ['dh-tickets-content'] } };
-    #filter = { scope: game.user.isGM ? 'all' : 'mine', status: 'open', type: '', label: '', q: '' };
+    #filter = { scope: game.user.isGM ? 'all' : 'mine', status: 'active', type: '', label: '', q: '' };
     #selected = null;
     #mode = 'view';
     #editComment = null;

@@ -1,3 +1,4 @@
+import { skullFunction, testSpec } from '../../rules/equipment-tests.mjs';
 import { ANOINT_FLAG, USES_FLAG, anointActive, useSpec, usesLeft } from '../../rules/item-uses.mjs';
 import { sessionKey } from '../../rules/tarot.mjs';
 import { BOND_FLAG, isManacles } from '../../rules/restraints.mjs';
@@ -448,6 +449,11 @@ function specialView(item) {
         const used = item.parent?.getFlag?.(SYSTEM_ID, 'tarot')?.session === sessionKey(null);
         return { text: used ? tr('DH2.Sheet.Gear.SpecialTarotUsed') : '', ops: [op('tarotRead', 'fa-layer-group', 'DH2.Sheet.Gear.SpecialTarot'), ...(game.user.isGM ? [op('tarotReset', 'fa-rotate-left', 'DH2.Sheet.Gear.SpecialTarotReset')] : [])] };
     }
+    if (plain === 'auspex/scanner') return { text: '', ops: [op('scan', 'fa-satellite-dish', 'DH2.Sheet.Gear.SpecialScan')] };
+    if (plain === 'magboots') { const on = !!item.getFlag(SYSTEM_ID, 'engaged'); return { text: on ? tr('DH2.Sheet.Gear.SpecialEngaged') : '', ops: [op('boots', 'fa-magnet', 'DH2.Sheet.Gear.SpecialBoots')] }; }
+    if (plain === 'monotask servo-skull') { const f = skullFunction(item.getFlag(SYSTEM_ID, 'function')); return { text: f ? f.label : tr('DH2.Sheet.Gear.SpecialNoFunction'), ops: [op('skull', 'fa-skull', 'DH2.Sheet.Gear.SpecialSkull')] }; }
+    const test = testSpec(item.name);
+    if (test) return { text: '', ops: [op('test', 'fa-dice-d20', test.label)] };
     const anointed = item.getFlag(SYSTEM_ID, ANOINT_FLAG);
     if (anointed && anointActive(anointed, Number(game.time?.worldTime) || 0)) return { text: tr('DH2.Sheet.Gear.SpecialAnointed'), ops: [op('oilRepeat', 'fa-dice', 'DH2.Sheet.Gear.SpecialRepeat')] };
     if (isManacles(item.name)) {
