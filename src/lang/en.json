@@ -2121,7 +2121,22 @@
         "DeviceToggle": "Switch on or off",
         "DeviceCharge": "Charge (mains or fresh battery)",
         "DeviceTank": "Change the tank (one action, uses a reserve tank)",
-        "DeviceBuyTank": "Buy a reserve tank ({price} Solar)"
+        "DeviceBuyTank": "Buy a reserve tank ({price} Solar)",
+        "SpecialBind": "Bind a target (hands or feet)",
+        "SpecialOpen": "Open with key or code",
+        "SpecialEscape": "Break free (test at -30)",
+        "SpecialDamage": "Damage the manacles",
+        "SpecialBound": "{limb} of {name} bound ({damage}/10 damage)",
+        "SpecialFit": "Fit to a target",
+        "SpecialRemove": "Try to remove (Tech -30)",
+        "SpecialWorn": "worn by {name}",
+        "SpecialTrigger": "Trigger the collar (the GM confirms)",
+        "SpecialTakeBack": "Take the trigger back (GM)",
+        "SpecialLinked": "linked to a collar",
+        "SpecialUsed": "used",
+        "SpecialFree": "not linked",
+        "HeldBound": "Your {limb} are bound",
+        "HeldCollar": "An explosive collar is fitted to you"
       },
       "Psychic": {
         "SanctumPsykana": "Sanctum Psykana",

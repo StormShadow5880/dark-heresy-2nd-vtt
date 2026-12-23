@@ -160,7 +160,8 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         rollData.nameOverride = label;
         rollData.type = 'Skill';
         rollData.baseTarget = skill.current;
-        rollData.modifiers.modifier = 0;
+        rollData.modifiers.modifier = options.presetModifier ?? 0; // e.g. -30 of an escape test (shown in the dialog, the player may still change it)
+        simpleSkillData.onResult = options.onResult ?? null; // called with { success } after the roll (actions of the equipment: manacles, collar)
         if (options.repair) rollData.modifiers.repair = options.repair.modifier; // craftsmanship of the item, shown in the dialog and on the card
         await prepareSimpleRoll(simpleSkillData);
     }

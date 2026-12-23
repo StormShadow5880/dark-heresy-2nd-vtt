@@ -1,6 +1,7 @@
 <section class="tab dossier-tab" data-tab="gear" data-group="primary">
     <article class="panel">
         <h2 class="panel__title">{{localize 'DH2.Sheet.Gear.Gear'}}</h2>
+        {{#if dossier.gear.holds.length}}<p class="gear-holds" role="status">{{#each dossier.gear.holds as |h|}}<span class="gear-device gear-device--empty"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> {{h}}</span> {{/each}}</p>{{/if}}
         <div class="toolbar">
             <div class="chips" role="group" aria-label="{{localize 'DH2.Sheet.Gear.FilterGear'}}">
                 <button type="button" class="chip gear-filter" data-filter="all">{{localize 'DH2.Sheet.Common.All'}}</button>
@@ -43,6 +44,10 @@
                                 {{#if item.specials.length}}<span class="gear-specials grow">{{#each item.specials as |sp|}}<span class="gear-special" data-tooltip="{{sp.tip}}" tabindex="0">{{sp.text}}</span>{{/each}}</span>{{/if}}
                                 {{#if item.stack}}<span class="qty" data-tooltip="{{localize 'DH2.Sheet.Gear.Quantity'}}">{{item.quantityText}}</span>{{/if}}
                                 <span class="weight" data-tooltip="{{localize 'DH2.Sheet.Gear.Weight'}}">{{item.weight}} kg</span>
+                                {{#if item.special}}
+                                    {{#if item.special.text}}<span class="gear-device gear-device--on">{{item.special.text}}</span>{{/if}}
+                                    {{#each item.special.ops as |o|}}<button type="button" class="icon-btn" data-action="itemSpecial" data-op="{{o.op}}" data-item-id="{{item.id}}" data-tooltip="{{o.tip}}" aria-label="{{o.tip}}"><i class="fa-solid {{o.icon}}"></i></button>{{/each}}
+                                {{/if}}
                                 {{#if item.device}}
                                     <span class="gear-device gear-device--{{item.device.status}}" data-tooltip="{{localize 'DH2.Sheet.Gear.DeviceTip'}}">{{item.device.statusLabel}} · {{item.device.remainingText}}{{#if item.device.hasTank}} · {{localize 'DH2.Sheet.Gear.DeviceTanks' n=item.device.tanks}}{{/if}}</span>
                                     {{#if item.device.canEdit}}

@@ -1,3 +1,5 @@
+import { BOND_FLAG, isManacles } from '../../rules/restraints.mjs';
+import { COLLAR_FLAG, DETONATOR_FLAG, isCollar, isDetonator } from '../../rules/explosive-collar.mjs';
 import { DEVICE_FLAG, deviceSpec, viewAt } from '../../rules/powered-device.mjs';
 import { damageText } from '../../rules/unarmed.mjs';
 import { ammoView } from '../../actions/ammo-manager.mjs';
@@ -426,6 +428,44 @@ import { tr } from '../../i18n.mjs';
 import { conditionOf } from '../../rules/loot/condition.mjs';
 import { TRANSFERABLE, quantityOf } from '../../rules/item-transfer.mjs';
 
+/** Manacles, Explosive Collar and Remote Detonator: state text and the buttons that fit the state */
+function specialView(item) {
+    const own = !!item.parent?.isOwner;
+    if (!own) return null;
+    const op = (id, icon, key) => ({ op: id, icon, tip: tr(key) });
+    if (isManacles(item.name)) {
+        const bond = item.getFlag(SYSTEM_ID, BOND_FLAG);
+        if (!bond?.limb) return { text: '', ops: [op('bind', 'fa-link', 'DH2.Sheet.Gear.SpecialBind')] };
+        return { text: tr('DH2.Sheet.Gear.SpecialBound', { limb: bond.limb, name: bond.targetName, damage: Number(bond.damage) || 0 }), ops: [op('open', 'fa-unlock', 'DH2.Sheet.Gear.SpecialOpen'), op('escape', 'fa-person-running', 'DH2.Sheet.Gear.SpecialEscape'), op('damage', 'fa-hammer', 'DH2.Sheet.Gear.SpecialDamage')] };
+    }
+    if (isCollar(item.name)) {
+        const st = item.getFlag(SYSTEM_ID, COLLAR_FLAG);
+        if (!st?.wornByUuid) return { text: '', ops: [op('fit', 'fa-circle-notch', 'DH2.Sheet.Gear.SpecialFit')] };
+        return { text: tr('DH2.Sheet.Gear.SpecialWorn', { name: st.wornByName }), ops: [op('remove', 'fa-screwdriver-wrench', 'DH2.Sheet.Gear.SpecialRemove')] };
+    }
+    if (isDetonator(item.name)) {
+        const st = item.getFlag(SYSTEM_ID, DETONATOR_FLAG) ?? {};
+        if (st.used) return { text: tr('DH2.Sheet.Gear.SpecialUsed'), ops: game.user.isGM ? [op('takeBack', 'fa-rotate-left', 'DH2.Sheet.Gear.SpecialTakeBack')] : [] };
+        if (st.collarUuid) return { text: tr('DH2.Sheet.Gear.SpecialLinked'), ops: [op('trigger', 'fa-bomb', 'DH2.Sheet.Gear.SpecialTrigger')] };
+        return { text: tr('DH2.Sheet.Gear.SpecialFree'), ops: [] };
+    }
+    return null;
+}
+
+/** Lines at the top of the gear tab: what holds THIS character (bonds of manacles, a collar), derived from the items that name them */
+function holdsOn(actor) {
+    const lines = [];
+    try {
+        for (const a of [...(game.actors ?? []), ...(canvas?.scene?.tokens ?? []).map((t) => t.actor).filter(Boolean)]) {
+            for (const i of a.items) {
+                if (isManacles(i.name)) { const b = i.getFlag(SYSTEM_ID, BOND_FLAG); if (b?.targetUuid === actor.uuid && b.limb) lines.push(tr('DH2.Sheet.Gear.HeldBound', { limb: b.limb })); }
+                if (isCollar(i.name)) { const c = i.getFlag(SYSTEM_ID, COLLAR_FLAG); if (c?.wornByUuid === actor.uuid) lines.push(tr('DH2.Sheet.Gear.HeldCollar')); }
+            }
+        }
+    } catch { /* no scene: nothing to show */ }
+    return [...new Set(lines)];
+}
+
 /** Operating time of powered equipment (rules/powered-device.mjs), derived from the world time of the clock */
 function deviceView(item) {
     const spec = deviceSpec(item.name);
@@ -459,6 +499,7 @@ export function buildGear(actor) {
                 canEquip: ['weapon', 'armour', 'forceField', 'cybernetic'].includes(item.type) || 'equipped' in item.system,
                 inBackpack: item.isInBackpack,
                 device: deviceView(item),
+                special: specialView(item),
                 craftsmanship: item.system.craftsmanship,
                 hasDescription: hasDescription(item.system?.description),
                 // active weapon qualities (nested attackSpecial items) with a line of flavour
@@ -479,6 +520,7 @@ export function buildGear(actor) {
     const enc = actor.encumbrance;
     return {
         solar: solarView(actor),
+        holds: holdsOn(actor),
         groups: groups.filter((g) => g.items.length),
         allGroups: GEAR_GROUPS.map((g) => ({ id: g.id, label: st(`Groups.${g.id}`, g.label) })),
         encumbrance: {

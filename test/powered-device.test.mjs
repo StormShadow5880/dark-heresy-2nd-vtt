@@ -73,3 +73,15 @@ test('two instances never share state; broken stored state is repaired; text of 
     assert.deepEqual(D.normalize({ used: -5, tanks: 'x', on: 1 }), { on: true, since: 0, used: 0, idleSince: null, tanks: 0 });
     assert.deepEqual([D.durationText(0), D.durationText(30), D.durationText(35 * 60), D.durationText(4 * H + 12 * 60), D.durationText(2 * H)], ['0', '< 1 min', '35 min', '4 h 12 min', '2 h']);
 });
+
+test('void suit: 10 h of air, 3 h of rest in a normal atmosphere refill it, a canister costs 30 Solar and one reserve', () => {
+    const suit = D.deviceSpec('Void Suit');
+    assert.deepEqual([suit.capacity, suit.idleCharge, suit.tank.price], [10 * H, 3 * H, 30]);
+    const on = D.switchOn(suit, D.blank(), 0).state;
+    assert.equal(D.statusAt(suit, on, 10 * H - 1), 'on');
+    assert.equal(D.statusAt(suit, on, 10 * H), 'empty');
+    const off = D.switchOff(suit, on, 6 * H).state;
+    assert.equal(D.remainingAt(suit, D.settle(suit, off, 6 * H + 3 * H), 6 * H + 3 * H), 10 * H);
+    assert.equal(D.swapTank(suit, off, 6 * H).reason, 'reserve');
+    assert.equal(D.viewAt(suit, off, 6 * H).canCharge, false);
+});
