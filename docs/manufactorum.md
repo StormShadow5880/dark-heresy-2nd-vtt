@@ -198,8 +198,8 @@ Ablauf: Ein Spieler beantragt für eine **nicht gefundene** Ware („Nicht gefun
 Für einen Tisch mit einer SL wurden entfernt: Haggling (`haggle.mjs`, Preisparameter, `haggleEnabled`, `dealerLevel`), die Ratenbegrenzung (`throttle`), die Revisionsprüfung der Standorte (`revConflict`), die interne `busy`-Sperre der Kauf- und Dienstablaufs (die gemeinsame Warteschlange und die Prüfung der Operations-ID im Solar-Log verhindern Doppelbuchungen) sowie die Filter Tag, Marktstufe und Höchstpreis im Kauf-Fenster. Bestand, Verkauf mit Käufersuche und Beschaffung blieben bestehen.
 
 ## Orders while no GM is online
-A player's order is kept on the own character (flag `marketQueue`, at most 5, `rules/market/order-queue.mjs`) instead of failing. Nothing is booked while it waits.
-As soon as a GM client is there (start of a GM window, or a GM logs in) the executor takes the waiting orders out of the queue and runs each with the usual
-checks of that moment (price, availability, stock, Solar, release). If the market has changed since the order was made (another location or visit) it is refused
+A player's order is kept on the own character (flag `marketQueue`, at most 15 items (order lines) in all orders together, `rules/market/order-queue.mjs`) instead of failing. Nothing is booked while it waits.
+As soon as a GM client is there (start of a GM window, or a GM logs in) the executor shows the waiting orders to the GM in a popup (per character, one tick per order, all ticked at first). The ticked orders run with the usual
+checks of that moment; the others are rejected and the player gets a whisper. Closing the popup leaves everything waiting. The checks (price, availability, stock, Solar, release) are those of that moment. If the market has changed since the order was made (another location or visit) it is refused
 with the usual message. An order never runs twice (it leaves the queue first, and its id is run once). Withdrawing: `queuedOrders(actor)` / `withdrawQueued(actor, orderId)`
 in `market/order-service.mjs` (no button in the window yet). Tickets are not queued: they stay with the GM client.

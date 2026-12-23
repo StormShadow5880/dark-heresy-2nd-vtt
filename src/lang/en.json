@@ -925,8 +925,13 @@
       "ConditionDamaged": "Damaged",
       "ConditionFactor": "Condition factor",
       "OrderQueued": "No GM is here: the order waits. It is run with the usual checks as soon as a GM arrives. Nothing is booked until then.",
-      "OrderQueueFull": "Five orders are already waiting for the GM. Wait for them or withdraw one.",
-      "QueuedRun": "Your waiting order was run."
+      "OrderQueueFull": "15 items are already waiting for the GM. Wait for them or withdraw an order.",
+      "QueuedRun": "Your waiting order was run.",
+      "QueueTitle": "Waiting orders",
+      "QueueIntro": "These orders were made while no GM was here. Tick what may go through; the usual checks (price, availability, stock, Solar) still apply. Unticked orders are rejected.",
+      "QueueApprove": "Run the ticked orders",
+      "QueueRejected": "The GM did not approve your waiting order: {items}.",
+      "QueueOf": "{name}"
     },
     "Creator": {
       "Guide": {

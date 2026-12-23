@@ -19,7 +19,7 @@ import { byIdOf } from '../rules/market/location-model.mjs';
 import { newEntry } from '../rules/market/history.mjs';
 import { quantityOf } from '../rules/item-transfer.mjs';
 import { roundsOfPurchase, stackToMerge } from '../rules/ammo-supply.mjs';
-import { QUEUE_FLAG, enqueueOrder, readQueue, takeAll, withdrawOrder } from '../rules/market/order-queue.mjs';
+import { QUEUE_FLAG, enqueueOrder, readQueue, summaryOf, takeAll, withdrawOrder } from '../rules/market/order-queue.mjs';
 import { locationLabel, recordHistory } from './history-service.mjs';
 import { MAX_LINES } from '../rules/market/cart.mjs';
 import { marketOn, marketState, currentLocation } from './location-store.mjs';
@@ -178,16 +178,38 @@ export async function withdrawQueued(actor, orderId) {
 }
 
 let draining = false;
-/** Executor: runs the waiting orders of all characters (each is taken out of the queue first: an order never runs twice) */
+
+/** The GM looks at the waiting orders and ticks what may go through (closing the window leaves everything waiting) */
+async function askGM(groups) {
+    const esc = foundry.utils.escapeHTML;
+    const rows = groups.map((g) => `<fieldset><legend>${esc(g.actor.name)}</legend>${g.run.map((e) => `<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="${esc(e.orderId)}" checked /><span>${esc(summaryOf(e))}</span></label>`).join('')}</fieldset>`).join('');
+    return foundry.applications.api.DialogV2.prompt({
+        classes: ['dh-ui', 'dh-dialog'],
+        window: { title: T('QueueTitle') },
+        content: `<p>${esc(T('QueueIntro'))}</p>${rows}`,
+        ok: { label: T('QueueApprove'), callback: (ev, button) => new Set([...new FormData(button.form).keys()]) },
+        rejectClose: false,
+        modal: false,
+    });
+}
+
+/** Executor: shows the waiting orders to the GM, runs the approved ones (each is taken out of the queue first: an order never runs twice) */
 export async function runQueuedOrders() {
     if (draining || !isExecutor() || !marketOn()) return;
     draining = true;
     try {
-        for (const actor of game.actors.filter((a) => a.type === 'acolyte')) {
-            const { run } = takeAll(actor.getFlag(SYSTEM_ID, QUEUE_FLAG));
-            if (!run.length) continue;
-            await actor.unsetFlag(SYSTEM_ID, QUEUE_FLAG);
-            for (const e of run) await shared({ type: 'market-order', actorId: actor.id, userId: e.userId, orderId: e.orderId, opId: e.orderId, stamp: e.stamp, lines: e.lines });
+        const groups = game.actors.filter((a) => a.type === 'acolyte').map((actor) => ({ actor, ...takeAll(actor.getFlag(SYSTEM_ID, QUEUE_FLAG)) })).filter((g) => g.run.length);
+        if (!groups.length) return;
+        const approved = await askGM(groups);
+        if (!approved) return; // closed: everything keeps waiting
+        for (const { actor, run } of groups) {
+            // the answered orders leave the waiting list; what was not shown (made meanwhile) stays
+            const answered = new Set(run.map((e) => e.orderId));
+            await actor.setFlag(SYSTEM_ID, QUEUE_FLAG, readQueue(actor.getFlag(SYSTEM_ID, QUEUE_FLAG)).filter((e) => !answered.has(e.orderId)));
+            for (const e of run) {
+                if (approved.has(e.orderId)) await shared({ type: 'market-order', actorId: actor.id, userId: e.userId, orderId: e.orderId, opId: e.orderId, stamp: e.stamp, lines: e.lines });
+                else ChatMessage.create({ content: `<div class="dh-ui dh-card"><p class="dh-note">${foundry.utils.escapeHTML(T('QueueRejected', { items: summaryOf(e) }))}</p></div>`, whisper: [e.userId] });
+            }
         }
     } catch (e) {
         console.warn('Dark Heresy 2e | waiting orders', e);

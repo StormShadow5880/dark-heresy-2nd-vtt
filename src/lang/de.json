@@ -925,8 +925,13 @@
       "ConditionDamaged": "Beschädigt",
       "ConditionFactor": "Zustandsfaktor",
       "OrderQueued": "Kein GM anwesend: Die Bestellung wird vorgemerkt. Sobald ein GM da ist, wird sie mit den üblichen Prüfungen ausgeführt. Bis dahin wird nichts gebucht.",
-      "OrderQueueFull": "Fünf Bestellungen warten schon auf den GM. Warte ab oder ziehe eine zurück.",
-      "QueuedRun": "Deine vorgemerkte Bestellung wurde ausgeführt."
+      "OrderQueueFull": "Es warten schon 15 Gegenstände auf den GM. Warte ab oder ziehe eine Bestellung zurück.",
+      "QueuedRun": "Deine vorgemerkte Bestellung wurde ausgeführt.",
+      "QueueTitle": "Wartende Bestellungen",
+      "QueueIntro": "Diese Bestellungen wurden aufgegeben, als kein GM da war. Setze den Haken bei dem, was durchgehen darf; die üblichen Prüfungen (Preis, Verfügbarkeit, Bestand, Solar) gelten weiterhin. Bestellungen ohne Haken werden abgelehnt.",
+      "QueueApprove": "Markierte Bestellungen ausführen",
+      "QueueRejected": "Der GM hat deine wartende Bestellung nicht genehmigt: {items}.",
+      "QueueOf": "{name}"
     },
     "Creator": {
       "Guide": {
