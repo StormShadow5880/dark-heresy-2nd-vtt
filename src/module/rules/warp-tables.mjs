@@ -50,7 +50,7 @@ export const withInlineRolls = (escaped) => String(escaped ?? '').replace(/\b(\d
 export const tableTotal = (rolled, modifier = 0) => Math.trunc(Number(rolled) || 0) + Math.trunc(Number(modifier) || 0);
 
 /** Favored by the Warp (DH2 core p. 127): "Roll twice for Psychic Phenomena and choose result." Both spellings of the name. */
-export const hasFavoredByTheWarp = (itemNames = []) => itemNames.some((n) => /^favou?red by the warp$/i.test(String(n ?? '').trim()));
+export const hasFavoredByTheWarp = (itemNames = []) => itemNames.some((n) => /favou?redbythewarp/.test(String(n ?? '').toLowerCase().replace(/[^a-z]/g, '')));
 
 /** The two rolls of the talent: both are kept, the player takes one of them (index 0 or 1); anything else is refused */
 export function chooseOne(options, index) {

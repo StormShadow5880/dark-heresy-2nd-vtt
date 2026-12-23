@@ -44,6 +44,7 @@ test('detectTests reads the number of the book; inline dice; table total', () =>
 test('Favored by the Warp: both spellings; exactly one of the two results is taken', () => {
     assert.equal(W.hasFavoredByTheWarp(['Strong Minded', 'Favored by the Warp']), true);
     assert.equal(W.hasFavoredByTheWarp(['favoured by the warp']), true);
+    assert.equal(W.hasFavoredByTheWarp(['Favored By The Warp (1)', ' FAVOURED  by the  Warp ', 'Favored-by-the-Warp']), true, 'spacing, case and suffixes do not matter');
     assert.equal(W.hasFavoredByTheWarp(['Warp Conduit']), false);
     const o = [{ roll: 10 }, { roll: 80 }];
     assert.equal(W.chooseOne(o, 1).roll, 80);
