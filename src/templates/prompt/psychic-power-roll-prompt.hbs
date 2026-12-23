@@ -94,6 +94,14 @@
                             <span class="dh-field__span">{{signed modifiers.bonus}}</span>
                         </div>
                     {{/if}}
+                    {{#if hasConduit}}
+                        <div class="dh-field__wrapper" data-tooltip="Spend a Fate Point: the system rolls 1d5 and adds it to the Psy Rating that is used. +30 on the Psychic Phenomena roll.">
+                            <span class="dh-field__span">Warp Conduit (Fate Point)</span>
+                            <span class="dh-field__input check">
+                                <input type="checkbox" data-dtype="Boolean" {{checked useConduit}} name="useConduit" />
+                            </span>
+                        </div>
+                    {{/if}}
                     <div class="dh-field__wrapper">
                         <span class="dh-field__span">Has Focus</span>
                         <span class="dh-field__input check">

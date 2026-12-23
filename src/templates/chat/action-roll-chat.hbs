@@ -42,7 +42,7 @@
 
         {{#each @root.effectOutput as |effect|}}
             <p class="dh-note"><b>{{effect.name}}</b> – {{effect.effect}}</p>
-            {{#if effect.action}}<p class="dh-note"><button type="button" class="dh-btn dh-btn--primary" data-warp-{{effect.action}}><i class="fa-solid fa-hurricane"></i><span>Roll Psychic Phenomena</span></button></p>{{/if}}
+            {{#if effect.action}}<p class="dh-note"><button type="button" class="dh-btn dh-btn--primary" data-warp-{{effect.action}} data-warp-modifier="{{effect.modifier}}"><i class="fa-solid fa-hurricane"></i><span>Roll Psychic Phenomena</span></button></p>{{/if}}
             {{#if effect.detail}}<details class="dh-target__details"><summary>The numbers</summary><p class="dh-detail-line">{{effect.detail}}</p></details>{{/if}}
         {{/each}}
 

@@ -4,6 +4,7 @@ import { playPowerEffect, playShot } from '../vfx/vfx.mjs';
 import { prettifyDescription } from '../rules/psy-text.mjs';
 import { applyConfirm, applyRoll, createExchange, evaluate, rollRecord, statusOf, validRoll } from '../rules/opposed-exchange.mjs';
 import { checkOfRecord, markApplied, shouldAsk, startExchange } from '../actions/opposed-exchange.mjs';
+import { PHENOMENA_BONUS, phenomenaModifier } from '../rules/warp-conduit.mjs';
 import { phenomenaTriggered, targetingNotes } from '../rules/psychic-targeting.mjs';
 import { requestHealingPower } from '../actions/healing-manager.mjs';
 import { attackTrigger, overheatText, sprayDice, sprayTrigger } from '../rules/weapon-trouble.mjs';
@@ -42,9 +43,11 @@ export class ActionData {
     }
 
     async checkForPerils() {
+        const rd0 = this.rollData;
+        if (rd0.power && rd0.conduitRoll) this.addEffect('Warp Conduit', `Psy Rating +1d5 (${rd0.conduitRoll}): the rating used is ${rd0.pr}. The Psychic Phenomena roll gets +${PHENOMENA_BONUS}.`);
         // Psychic Phenomena do not depend on the success of the test (rules/psychic-targeting.mjs)
         if (this.rollData.power && phenomenaTriggered({ available: this.rollData.availableRating(), pr: this.rollData.pr, rollTotal: this.rollData.roll.total })) {
-            this.addEffect('Psychic Phenomena', 'The Warp convulses!', null, 'phenomena');
+            this.addEffect('Psychic Phenomena', 'The Warp convulses!', null, 'phenomena', phenomenaModifier(!!this.rollData.conduitRoll));
         }
     }
 
@@ -335,12 +338,13 @@ export class ActionData {
         }
     }
 
-    addEffect(name, effect, detail = null, action = null) {
+    addEffect(name, effect, detail = null, action = null, modifier = 0) {
         this.effectOutput.push({
             name: name,
             effect: effect,
             detail: detail,
-            action: action
+            action: action,
+            modifier: modifier
         })
     }
 

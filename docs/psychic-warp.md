@@ -6,7 +6,7 @@
 - A Phenomena result "Perils of the Warp" rolls the Perils table at once (second card). The sheet buttons for both tables use the same cards.
 - Tests that the text demands ("Hard (-20) Willpower Test") are buttons; they roll for the selected token, else the character of the card, with the modifier of the book.
 - The consequence (damage, stun, possession, destruction) stays with the GM; nothing is applied automatically.
-- Not built: Warp Conduit (+1d5 Psy Rating for a Fate Point, +30 on the Phenomena roll). `tableTotal(roll, modifier)` is ready for the +30.
+- **Warp Conduit** (`rules/warp-conduit.mjs`): with the talent the psychic dialog has a box "Warp Conduit (Fate Point)". The player chooses the Psy Rating as usual (the dialog shows the push and the limit of the kind of psyker, e.g. Bound +2). On "Roll" the system rolls the 1d5, adds it to the rating that is really used (the effective rating) and only then determines the result: push, Phenomena trigger, range and damage use the effective rating. The limit is checked for the chosen rating, the d5 is what the talent grants (decision). The Fate Point is spent only when the power is really manifested (cancelled targets or a refused guard cost nothing, the rating is reset). The card shows a Warp Conduit line and the Phenomena button rolls with +30.
 
 **Wounds and Unnatural** (`documents/acolyte.mjs`): the wound bonus is the tens digit plus the unnatural bonus (only fatigue is left out). The earlier exclusion was removed.
 

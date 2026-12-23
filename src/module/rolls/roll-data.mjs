@@ -1,3 +1,4 @@
+import { hasTalent as hasConduitTalent } from '../rules/warp-conduit.mjs';
 import { ownsPsyFocus } from '../rules/item-bonuses.mjs';
 import { pushStatus } from '../rules/psychic-push.mjs';
 import { rollDifficulties } from '../rules/difficulties.mjs';
@@ -495,6 +496,10 @@ export class PsychicRollData extends RollData {
 
     maxPr = 0;
     pr = 0;
+    /** Warp Conduit (rules/warp-conduit.mjs): the talent is there, the player wants it, the d5 that was rolled */
+    hasConduit = false;
+    useConduit = false;
+    conduitRoll = null;
     /** Pushing information for the dialog (rules/psychic-push.mjs) */
     push = null;
 
@@ -509,6 +514,7 @@ export class PsychicRollData extends RollData {
         this.modifiers['difficulty'] = 0;
         this.modifiers['modifier'] = 0;
         this.pr = this.availableRating();
+        this.hasConduit = hasConduitTalent((this.sourceActor.items ?? []).map((i) => i.name));
         this.hasFocus = !!this.sourceActor.psy.hasFocus || ownsPsyFocus((this.sourceActor.items ?? []).map((i) => i.name));
 
         this.powerSelect = this.psychicPowers.length > 1;
