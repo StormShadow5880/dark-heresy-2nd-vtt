@@ -36,6 +36,13 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
 - **Sprenghalsband und Fernzünder (gebaut)**, `rules/explosive-collar.mjs`, `actions/collar-manager.mjs`: Anlegen (genau ein freier Zünder, Ziel mindestens eine Minute handlungsunfähig, vom Anlegenden bestätigt), Entfernen mit Tech-Use −30
   (Erfolg nimmt es ab; ein Fehlwurf tötet nie von allein, er fragt nur die SL). Auslösen: der Träger des Zünders bestätigt, die **SL bestätigt**, dann entsteht ein Todesprotokoll (rücknehmbar) und der Zünder ist verbraucht (ein zweiter Klick tut nichts).
   Die SL kann die Auslösung zurücknehmen (Todesprotokoll widerrufen, Besiegt-Markierung weg, Zünder wieder frei). Kein Flächenschaden. Rettungsregeln (z. B. Schicksal) entscheidet die SL.
+- **Chirurgenbesteck (gebaut)**, `rules/item-uses.mjs`, `actions/use-items-manager.mjs`: fünf Anwendungen am einzelnen Item; die Medicae-Probe (+0) verbraucht eine Anwendung bei Erfolg **und** Fehlschlag, wer den Würfeldialog schließt, zahlt nichts. Auffüllen für 250 Solar (halber Setpreis), einmal gebucht.
+  Nicht geprüft: die Voraussetzungen für kritische Wunden und das Talent Chirurgeon (die Behandlung läuft weiter über die Heilungsregeln des Systems, das Besteck ist nicht mit ihnen verknüpft).
+- **Geweihte Salböle (gebaut)**: fünf Anwendungen, kein Nachfüllen. Eine Aktion, Tech-Use +0 auf einen Gegenstand aus dem Inventar. Der Erfolg salbt genau diesen Gegenstand für einen Tag (Weltzeit); ein Fehlschlag verbraucht die Anwendung ohne Wirkung.
+  Am gesalbten Gegenstand steht „gesalbt“ mit einem Knopf für die Wiederholung: er löscht die Salbung (nur einmal) und sagt im Chat, dass die misslungene Probe neu zu würfeln ist. Der Neuwurf selbst geschieht von Hand (das System kann keine beliebige Probe zurückspulen). Das DH2-Profil gegen Ladehemmungen bleibt in der Beschreibung unverändert.
+- **Tarot des Imperators (gebaut)**, `rules/tarot.mjs`: Der Leser würfelt Willenskraft (IM Discipline) −10 für ein williges Ziel (sich selbst oder ein Token der Szene); die Vorgabe lässt keinen Schicksalspunkt zur Änderung der Probe zu. +2 Erfolgsgrade: Ziel regeneriert 1 Schicksal (bis zum Maximum); −2 oder schlechter: verliert 1 (bei 0 passiert nichts); Patzer: **statt dessen** 1 Schicksal dauerhaft verbrannt (Maximum −1), das die **SL bestätigt**; alles wird im Chat protokolliert.
+  Hat das Ziel kein Schicksalsmaximum mehr, wirkt der Tarot nicht (0 aktuell bei vorhandenem Maximum ist ein anderer Fall und kann regenerieren). Einmal je Sitzung und Leser am Leser gespeichert (Kartenwechsel und Neuladen ändern nichts); die Sitzung ist das Kalenderdatum, die SL kann mit dem Knopf „Weitere Lesung erlauben“ zurücksetzen.
+  **Annahme:** Patzer = unmodifizierter Wurf 100 (die Quelle nennt keine Zahl). Ein Ziel, das der Leser nicht ändern darf, wird über die SL geschrieben, das braucht eine aktive SL.
 - Es gibt sonst noch keine automatische Wirkung in Würfen, keine Tank-/Zeit-Zähler, keine Fessel- oder Halsband-Zustände.
 
 | Nr. | Item | Pack | ID | Status | Abweichung zum Bestand |
@@ -51,11 +58,11 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
 | 9 | Synskin | armour | `xBJEDx09Ssn9EtQK` | offen | neu (IM-Werte) |
 | 10 | Void Suit | armour | `DBYmyCEJZEbSxdrt` | Betriebszeit und Kanister automatisch; Schutzwirkung offen | neu (IM-Werte) |
 | 11 | Remote Detonator | gear | `Y8AXNtM38q3QF1uG` | mit dem Halsband verknüpft, einmal benutzbar, Auslösung SL-bestätigt | neu (IM-Werte) |
-| 12 | Emperor’s Tarot | gear | `wcPB0DJavskPKgQi` | offen | neu (IM-Werte) |
+| 12 | Emperor’s Tarot | gear | `wcPB0DJavskPKgQi` | Lesung, Würfe, Schicksal, SL-Bestätigung automatisch | neu (IM-Werte) |
 | 13 | Entrenching Tool | tools | `tLM96lKpKKH7OBDU` | offen | neu (IM-Werte) |
 | 14 | Holy Icon | gear | `6kGtyDXZPM27HBD1` | offen | neu (IM-Werte) |
 | 15 | Instruments of Divination | gear | `f9PtafcLgbnR6FO7` | erzählerisch | neu (IM-Werte) |
-| 16 | Chirurgeon’s Kit | tools | `G0oWBA85gymB5bVv` | offen | neu (IM-Werte) |
+| 16 | Chirurgeon’s Kit | tools | `G0oWBA85gymB5bVv` | Anwendungen, Probe, Auffüllen automatisch; Behandlungsvoraussetzungen offen | neu (IM-Werte) |
 | 17 | Climbing Harness | tools | `jMoSVur6VOEZjnY3` | offen | neu (IM-Werte) |
 | 18 | Grapnel Launcher | tools | `YTvcIGC8hHuZwRr7` | offen | neu (IM-Werte) |
 | 19 | Auspex/Scanner | tools | `5a20yVi8jkrhGbzD` | offen | Gewicht DH2 0 kg / IM ENC 1 |
@@ -84,7 +91,7 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
 | 40 | Pict Recorder | tools | `TH4j1NrNZDCSrniV` | erzählerisch | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 1 kg / IM ENC 0 |
 | 41 | Psy Focus | tools | `5WMAVe5LI6teGXHB` | offen | Verfügbarkeit DH2 Average / IM Exotic; Gewicht DH2 0 kg / IM ENC 0 |
 | 42 | Regicide Set | tools | `7ov6gOnysAeE8CIe` | erzählerisch | Verfügbarkeit DH2 Plentiful / IM Common; Gewicht DH2 1 kg / IM ENC 0 |
-| 43 | Sacred Unguents | consumables | `wNctvFDK7nA8xtDO` | offen | Verfügbarkeit DH2 Very Rare / IM Rare; Gewicht DH2 0 kg / IM ENC 0 |
+| 43 | Sacred Unguents | consumables | `wNctvFDK7nA8xtDO` | Anwendungen, Salbung, Wiederholung automatisch; Neuwurf von Hand | Verfügbarkeit DH2 Very Rare / IM Rare; Gewicht DH2 0 kg / IM ENC 0 |
 | 44 | Screamer | tools | `nQGz6DYswa0zhJmr` | offen | Gewicht DH2 2 kg / IM ENC 1 |
 | 45 | Signal Jammer | tools | `e4i1prhWwkeWKKSa` | Betriebszeit automatisch; Störwirkung erzählerisch | Gewicht DH2 2 kg / IM ENC 1 |
 | 46 | Stummer | tools | `AYTIPCE4sUlVmw9u` | Betriebszeit automatisch; Wirkung (3 Stufen schwerer) offen | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 2 kg / IM ENC 1 |

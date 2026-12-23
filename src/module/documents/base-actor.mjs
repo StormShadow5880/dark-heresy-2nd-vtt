@@ -52,7 +52,8 @@ export class DarkHeresyBaseActor extends Actor {
         this._computeMovement();
     }
 
-    async rollCharacteristic(characteristicName, override) {
+    /** @param options.presetModifier a modifier that the dialog starts with; options.onResult({ success, dos, dof, roll }) runs after the roll (not when the dialog is closed) */
+    async rollCharacteristic(characteristicName, override, options = {}) {
         const characteristic = this.characteristics[characteristicName];
 
         const simpleSkillData = new SimpleSkillData();
@@ -62,7 +63,8 @@ export class DarkHeresyBaseActor extends Actor {
         simpleSkillData.charKey = characteristicName;
         rollData.type = override ? override : 'Characteristic';
         rollData.baseTarget = characteristic.total;
-        rollData.modifiers.modifier = 0;
+        rollData.modifiers.modifier = options.presetModifier ?? 0;
+        simpleSkillData.onResult = options.onResult ?? null;
         await prepareSimpleRoll(simpleSkillData);
     }
 

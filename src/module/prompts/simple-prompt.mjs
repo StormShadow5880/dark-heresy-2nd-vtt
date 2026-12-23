@@ -125,7 +125,7 @@ export async function prepareSimpleRoll(simpleSkillData) {
                 }
                 const message = await sendActionDataToChat(simpleSkillData, simpleSkillData.repair ? { [SYSTEM_ID]: { repair: { itemUuid: simpleSkillData.repair.itemUuid, target: rollData.modifiedTarget, modifier: simpleSkillData.repair.modifier, helperActorId: simpleSkillData.repair.helperActorId ?? null, applied: false } } } : undefined);
                 if (simpleSkillData.repair) (await import('../combat/repair-service.mjs')).submitRepair(message);
-                try { await simpleSkillData.onResult?.({ success: !!rollData.success }); } catch (error) { console.warn('Dark Heresy 2e | result handler failed', error); }
+                try { await simpleSkillData.onResult?.({ success: !!rollData.success, dos: Number(rollData.dos) || 0, dof: Number(rollData.dof) || 0, roll: Number(rollData.roll?.total) || 0 }); } catch (error) { console.warn('Dark Heresy 2e | result handler failed', error); }
             },
         },
     });
