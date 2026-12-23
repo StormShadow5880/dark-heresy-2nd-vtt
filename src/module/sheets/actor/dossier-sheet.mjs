@@ -759,6 +759,9 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         const Q = await import('../../actions/equipment-manager.mjs');
         const gear = { test: Q.runTest, scan: Q.requestScan, boots: Q.toggleBoots, skull: Q.chooseSkull };
         if (gear[target.dataset.op]) return gear[target.dataset.op](this.actor, item);
+        const Z = await import('../../actions/screamer-rope-manager.mjs');
+        const rope = { screamArm: Z.armScreamer, screamIntrude: Z.intrudeScreamer, screamOff: Z.disarmScreamer, ropeRig: Z.rigHarness, ropeUnrig: Z.unrigHarness, ropeFall: Z.fallIntoLine, ropeShoot: Z.shootGrapnel, ropeLift: Z.liftWithGrapnel, ropeStop: Z.endGrapnelLift, ropeCut: Z.cutGrapnel };
+        if (rope[target.dataset.op]) return rope[target.dataset.op](this.actor, item);
         if (target.dataset.op === 'tarotReset') return U.resetTarot(this.actor);
         if (uses[target.dataset.op]) return uses[target.dataset.op](this.actor, item);
         return ops[target.dataset.op]?.(this.actor, item);

@@ -350,7 +350,7 @@
   targets:
   - pack: tools
     name: Climbing Harness
-  status: offen
+  status: Geschirr einrichten, Sturz abfangen automatisch
 - n: 18
   name: Grapnel Launcher
   nameDe: Enterhakenwerfer
@@ -369,7 +369,7 @@
   targets:
   - pack: tools
     name: Grapnel Launcher
-  status: offen
+  status: Schuss, Anker, Heben (5 m/Runde, Weltzeit) automatisch
 - n: 19
   name: Auspex/Scanner
   nameDe: Auspex / Scanner
@@ -779,7 +779,7 @@
   targets:
   - pack: tools
     name: Screamer
-  status: offen
+  status: Aufbau-Probe, Zone, Auslöser, Abzug der Aufbau-Grade, verdeckte Probe, Alarm automatisch
 - n: 45
   name: Signal Jammer
   nameDe: Signalstörer

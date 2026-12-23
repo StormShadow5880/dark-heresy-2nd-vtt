@@ -2150,7 +2150,22 @@
         "SpecialEngaged": "haftet",
         "SpecialBoots": "Haften oder lösen (eine Aktion)",
         "SpecialNoFunction": "keine Funktion gewählt",
-        "SpecialSkull": "Funktion wählen (genau eine)"
+        "SpecialSkull": "Funktion wählen (genau eine)",
+        "SpecialArmed": "scharf: {zone} ({n} Erfolgsgrade)",
+        "SpecialSpent": "Alarm ausgelöst",
+        "SpecialIntrude": "Jemand betritt die Zone (verdeckte Heimlichkeitsprobe)",
+        "SpecialDisarm": "Ausschalten",
+        "SpecialArm": "Aufbauen (Tech Security +20)",
+        "SpecialRigged": "gesichert: {load}",
+        "SpecialLifting": "hebt: {h} von {max} m",
+        "SpecialAnchored": "verankert, {max} m",
+        "SpecialFall": "Sturz abfangen",
+        "SpecialUnrig": "Geschirr abbauen",
+        "SpecialRig": "Geschirr einrichten (eine Aktion)",
+        "SpecialShoot": "Enterhaken schießen (Ballistic Skill +20)",
+        "SpecialStop": "Winde stoppen",
+        "SpecialLift": "Bis zu zwei Lasten heben (5 m pro Runde)",
+        "SpecialCut": "Enterhaken loslassen"
       },
       "Psychic": {
         "SanctumPsykana": "Sanctum Psykana",

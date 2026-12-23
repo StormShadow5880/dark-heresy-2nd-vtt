@@ -2150,7 +2150,22 @@
         "SpecialEngaged": "engaged",
         "SpecialBoots": "Engage or release (one action)",
         "SpecialNoFunction": "no function chosen",
-        "SpecialSkull": "Choose the function (exactly one)"
+        "SpecialSkull": "Choose the function (exactly one)",
+        "SpecialArmed": "armed: {zone} ({n} degrees)",
+        "SpecialSpent": "alarm sounded",
+        "SpecialIntrude": "Somebody enters the zone (secret Stealth test)",
+        "SpecialDisarm": "Switch off",
+        "SpecialArm": "Set up (Tech Security +20)",
+        "SpecialRigged": "rigged: {load}",
+        "SpecialLifting": "lifting: {h} of {max} m",
+        "SpecialAnchored": "anchored, {max} m",
+        "SpecialFall": "Catch a fall",
+        "SpecialUnrig": "Take the harness down",
+        "SpecialRig": "Rig the harness (one action)",
+        "SpecialShoot": "Shoot the grapnel (Ballistic Skill +20)",
+        "SpecialStop": "Stop the winch",
+        "SpecialLift": "Lift up to two loads (5 m per round)",
+        "SpecialCut": "Let the grapnel go"
       },
       "Psychic": {
         "SanctumPsykana": "Sanctum Psykana",
