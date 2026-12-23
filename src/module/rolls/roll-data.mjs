@@ -1,3 +1,4 @@
+import { ownsPsyFocus } from '../rules/item-bonuses.mjs';
 import { pushStatus } from '../rules/psychic-push.mjs';
 import { rollDifficulties } from '../rules/difficulties.mjs';
 import { aimModifiers } from '../rules/aim.mjs';
@@ -508,7 +509,7 @@ export class PsychicRollData extends RollData {
         this.modifiers['difficulty'] = 0;
         this.modifiers['modifier'] = 0;
         this.pr = this.availableRating();
-        this.hasFocus = !!this.sourceActor.psy.hasFocus;
+        this.hasFocus = !!this.sourceActor.psy.hasFocus || ownsPsyFocus((this.sourceActor.items ?? []).map((i) => i.name));
 
         this.powerSelect = this.psychicPowers.length > 1;
         this.power = this.psychicPowers[0];

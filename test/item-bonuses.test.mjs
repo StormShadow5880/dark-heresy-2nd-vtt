@@ -21,3 +21,9 @@ test('1 EG is +10 on the target number, each bonus once, unknown ids ignored', (
 test('every bonus names an item of the IM table with its page and a condition', () => {
     for (const b of ITEM_BONUSES) assert.ok(b.item && b.condition && b.page && (b.degrees > 0 || b.kind), b.id);
 });
+
+test('psy focus: owning the item pre-ticks the focus box, nothing else', async () => {
+    const { ownsPsyFocus } = await import('../src/module/rules/item-bonuses.mjs');
+    assert.equal(ownsPsyFocus(['Lasgun', ' Psy Focus ']), true);
+    assert.equal(ownsPsyFocus(['Regicide Set']), false);
+});
