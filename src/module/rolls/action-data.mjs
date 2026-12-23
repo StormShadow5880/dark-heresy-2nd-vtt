@@ -44,7 +44,7 @@ export class ActionData {
     async checkForPerils() {
         // Psychic Phenomena do not depend on the success of the test (rules/psychic-targeting.mjs)
         if (this.rollData.power && phenomenaTriggered({ available: this.rollData.availableRating(), pr: this.rollData.pr, rollTotal: this.rollData.roll.total })) {
-            this.addEffect('Psychic Phenomena', 'The Warp convulses!');
+            this.addEffect('Psychic Phenomena', 'The Warp convulses!', null, 'phenomena');
         }
     }
 
@@ -335,11 +335,12 @@ export class ActionData {
         }
     }
 
-    addEffect(name, effect, detail = null) {
+    addEffect(name, effect, detail = null, action = null) {
         this.effectOutput.push({
             name: name,
             effect: effect,
-            detail: detail
+            detail: detail,
+            action: action
         })
     }
 

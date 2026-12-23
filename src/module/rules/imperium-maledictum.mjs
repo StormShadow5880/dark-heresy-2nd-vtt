@@ -25,8 +25,8 @@ export const IM_IMPORTS = {
  * IM-001: Maximum wounds.
  *   Max Wounds = Strength Bonus + (2 × Toughness Bonus) + Willpower Bonus
  *
- * The bonuses are the tens digits of the characteristics ("wound bonus"). The unnatural bonus and the fatigue
- * penalty are NOT included: wounds are strictly separated from them. A modifier can be added for special cases.
+ * The bonuses are the characteristic bonuses ("wound bonus"): the tens digit PLUS the unnatural bonus. The fatigue
+ * penalty is NOT included (fatigue changes the test, not the body). A modifier can be added for special cases.
  *
  * @param bonuses {{strength: number, toughness: number, willpower: number}}
  * @param modifier {number} flat bonus or malus
@@ -65,14 +65,14 @@ export function reconcileWounds({ persistedMax, computedMax, value }) {
 
 /**
  * The maximum wounds from the stored characteristics of a character (base, advances, modifier) before the sheet exists, e.g. in the
- * character creation: the tens digit of each total, Strength + 2 x Toughness + Willpower. Unnatural bonus and fatigue are not part of it.
+ * character creation: the tens digit of each total plus the unnatural bonus, Strength + 2 x Toughness + Willpower. Fatigue is not part of it.
  * @param characteristics {Record<string, {base?: number, advance?: number, modifier?: number}>}
  */
 export function maxWoundsFromCharacteristics(characteristics, modifier = 0) {
     const bonus = (key) => {
         const c = characteristics?.[key] ?? {};
         const total = (Number(c.base) || 0) + (Number(c.advance) || 0) * 5 + (Number(c.modifier) || 0);
-        return Math.floor(total / 10);
+        return Math.floor(total / 10) + (Number(c.unnatural) || 0);
     };
     return maxWounds({ strength: bonus('strength'), toughness: bonus('toughness'), willpower: bonus('willpower') }, modifier);
 }

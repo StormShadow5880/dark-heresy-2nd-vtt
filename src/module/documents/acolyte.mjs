@@ -369,9 +369,8 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         for (const [name, characteristic] of Object.entries(this.characteristics)) {
             characteristic.total = characteristic.base + characteristic.advance * 5 + characteristic.modifier;
             characteristic.bonus = Math.floor(characteristic.total / 10) + characteristic.unnatural;
-            // Bonus for the wounds: tens digit only. Unnatural bonus and the fatigue penalty are NOT part of it
-            // (wounds are strictly separated from them, see docs/imperium-maledictum-imports.md)
-            characteristic.woundBonus = Math.floor(characteristic.total / 10);
+            // Bonus for the wounds: tens digit PLUS the unnatural bonus (the real characteristic bonus). Only the fatigue penalty is not part of it
+            characteristic.woundBonus = Math.floor(characteristic.total / 10) + (Number(characteristic.unnatural) || 0);
 
             // Homeworld Bonus or Negative
             if (this.backgroundEffects.homeworld) {

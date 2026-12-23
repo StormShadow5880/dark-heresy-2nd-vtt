@@ -21,6 +21,22 @@ export const PSYCHIC_EFFECTS = {
         { path: 'system.characteristics.strength.unnatural', label: 'Unnatural Strength', pr: { divide: 2, round: 'up' } },
         { path: 'system.characteristics.agility.modifier', label: 'Agility', value: -10 },
     ],
+    // "Unnatural Weapon Skill, Unnatural Ballistic Skill and Unnatural Agility, all at [[@pr]]" (DH2 202)
+    'Warp Speed': [
+        { path: 'system.characteristics.weaponSkill.unnatural', label: 'Unnatural Weapon Skill', pr: { multiply: 1 } },
+        { path: 'system.characteristics.ballisticSkill.unnatural', label: 'Unnatural Ballistic Skill', pr: { multiply: 1 } },
+        { path: 'system.characteristics.agility.unnatural', label: 'Unnatural Agility', pr: { multiply: 1 } },
+    ],
+    // the psyker himself (the second option of the power, a target at PR / 2, is not automated)
+    'Time Warp': [
+        { path: 'system.characteristics.weaponSkill.unnatural', label: 'Unnatural Weapon Skill', pr: { multiply: 1 } },
+        { path: 'system.characteristics.ballisticSkill.unnatural', label: 'Unnatural Ballistic Skill', pr: { multiply: 1 } },
+        { path: 'system.characteristics.agility.unnatural', label: 'Unnatural Agility', pr: { multiply: 1 } },
+    ],
+    // "Unnatural Strength ([[@pr/2]])"; the Daemonic trait, the natural weapons and the Frenzy test are not automated
+    Possession: [
+        { path: 'system.characteristics.strength.unnatural', label: 'Unnatural Strength', pr: { divide: 2, round: 'up' } },
+    ],
 };
 
 export const CHARACTERISTIC_LABELS = {

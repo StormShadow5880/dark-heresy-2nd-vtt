@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { IM_IMPORTS, maxWounds, maxWoundsBreakdown, reconcileWounds } from '../src/module/rules/imperium-maledictum.mjs';
+import { IM_IMPORTS, maxWounds, maxWoundsFromCharacteristics, maxWoundsBreakdown, reconcileWounds } from '../src/module/rules/imperium-maledictum.mjs';
 
 test('IM-001: Max Wounds = Strength Bonus + 2 x Toughness Bonus + Willpower Bonus', () => {
     assert.equal(maxWounds({ strength: 4, toughness: 3, willpower: 4 }), 14); // 4 + 6 + 4
@@ -53,8 +53,9 @@ test('the import is registered with source and setting', () => {
     assert.match(IM_IMPORTS['IM-001'].formula, /Strength Bonus \+ \(2 × Toughness Bonus\) \+ Willpower Bonus/);
 });
 
-test('IM-001: wound bonus is the tens digit only, unnatural bonus does not count', () => {
-    // Strength 35 with Unnatural Strength +2: sheet bonus 5, wound bonus 3
-    const woundBonus = (total) => Math.floor(total / 10);
-    assert.equal(maxWounds({ strength: woundBonus(35), toughness: woundBonus(40), willpower: woundBonus(30) }), 3 + 8 + 3);
+test('IM-001: wound bonus is the tens digit plus the unnatural bonus (fatigue does not count)', () => {
+    // Strength 35 with Unnatural Strength +2: bonus 3 + 2 = 5
+    const ch = { strength: { base: 35, unnatural: 2 }, toughness: { base: 40, unnatural: 1 }, willpower: { base: 30 } };
+    assert.equal(maxWoundsFromCharacteristics(ch), 5 + 2 * 5 + 3);
+    assert.equal(maxWoundsFromCharacteristics({ strength: { base: 35 }, toughness: { base: 40 }, willpower: { base: 30 } }), 3 + 8 + 3);
 });

@@ -1,0 +1,13 @@
+# Psychic Phenomena, Perils of the Warp, Unnatural traits of powers
+
+**Phenomena and Perils** (`rules/warp-tables.mjs`, `actions/warp-manager.mjs`)
+- A push (or a double) puts the button "Roll Psychic Phenomena" on the power card. One click per cast (the flag `phenomenaDone` disables it).
+- The result comes as a card in the style of the other chat cards: title, d100, text with the dice as inline rolls. The tables are read from the compendium and not changed.
+- A Phenomena result "Perils of the Warp" rolls the Perils table at once (second card). The sheet buttons for both tables use the same cards.
+- Tests that the text demands ("Hard (-20) Willpower Test") are buttons; they roll for the selected token, else the character of the card, with the modifier of the book.
+- The consequence (damage, stun, possession, destruction) stays with the GM; nothing is applied automatically.
+- Not built: Warp Conduit (+1d5 Psy Rating for a Fate Point, +30 on the Phenomena roll). `tableTotal(roll, modifier)` is ready for the +30.
+
+**Wounds and Unnatural** (`documents/acolyte.mjs`): the wound bonus is the tens digit plus the unnatural bonus (only fatigue is left out). The earlier exclusion was removed.
+
+**Powers with Unnatural traits** (`rules/psychic-effects.mjs`): Iron Arm, Warp Speed, Time Warp (self) and Possession (Unnatural Strength PR/2) switch on a real Active Effect while sustained. Not automated: Hammerhand and the target option of Time Warp (other characters), Unnatural Senses (no characteristic), the Daemonic trait.

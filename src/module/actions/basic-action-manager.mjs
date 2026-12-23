@@ -17,6 +17,24 @@ import { SYSTEM_ID } from '../hooks-manager.mjs';
 import { confirmDialog } from '../prompts/dialog-helpers.mjs';
 import { markTooltips } from '../ui/tooltips.mjs';
 
+import { bindWarpMessage, rollWarpTable } from './warp-manager.mjs';
+
+/** The button of the psychic power card: rolls the Phenomena of this cast once (the roll of the power card is not repeated) */
+function bindPhenomenaButton(message, html) {
+    html.querySelectorAll('[data-warp-phenomena]').forEach((button) => {
+        if (message.getFlag(SYSTEM_ID, 'phenomenaDone')) { button.disabled = true; return; }
+        button.addEventListener('click', async (ev) => {
+            ev.preventDefault();
+            if (message.getFlag(SYSTEM_ID, 'phenomenaDone')) return;
+            const actor = ChatMessage.getSpeakerActor(message.speaker);
+            if (actor && !actor.isOwner && !game.user.isGM) return ui.notifications.warn('The Administratum denies your request: no permission.');
+            button.disabled = true;
+            await message.setFlag(SYSTEM_ID, 'phenomenaDone', true);
+            await rollWarpTable('phenomena', { actor });
+        });
+    });
+}
+
 export class BasicActionManager {
     // This is stored rolls for allowing re-rolls, ammo refund, etc.
     storedRolls = {};
@@ -37,6 +55,8 @@ export class BasicActionManager {
             bindExchangeMessage(message, html);
             bindHealingMessage(message, html);
             bindRestMessage(message, html);
+            bindWarpMessage(message, html);
+            bindPhenomenaButton(message, html);
             bind('.roll-control__hide-control', (ev) => this._toggleExpandChatMessage(ev));
             bind('.roll-control__refund', (ev) => this._refundResources(ev));
             bind('.roll-control__fate-reroll', (ev) => this._fateReroll(ev));

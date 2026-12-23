@@ -942,6 +942,8 @@ export class AcolyteDossierSheet extends AcolyteSheet {
     /** Draws from a rollable table of the system compendium (e.g. Psychic Phenomena) */
     static async #onRollTable(event, target) {
         const name = target.dataset.table;
+        const warp = { 'Psychic Phenomena': 'phenomena', 'Perils of the Warp': 'perils' }[name];
+        if (warp) return (await import('../../actions/warp-manager.mjs')).rollWarpTable(warp, { actor: this.actor });
         const pack = game.packs.get(`${SYSTEM_ID}.tables`);
         const entry = pack?.index.find((e) => e.name === name) ?? (await pack?.getIndex())?.find((e) => e.name === name);
         if (!entry) return ui.notifications.warn(`Table "${name}" could not be found.`);
