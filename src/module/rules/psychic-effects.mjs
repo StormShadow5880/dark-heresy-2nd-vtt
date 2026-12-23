@@ -12,6 +12,8 @@
  * `mode` is the Foundry change mode, ADD (2) by default.
  */
 
+import { isUnconfirmed } from './source-status.mjs';
+
 export const MODE_ADD = 2;
 
 /** Only effects that are written down in the power text are listed here. */
@@ -26,12 +28,6 @@ export const PSYCHIC_EFFECTS = {
         { path: 'system.characteristics.weaponSkill.unnatural', label: 'Unnatural Weapon Skill', pr: { divide: 2, round: 'up' } },
         { path: 'system.characteristics.ballisticSkill.unnatural', label: 'Unnatural Ballistic Skill', pr: { divide: 2, round: 'up' } },
         { path: 'system.characteristics.agility.unnatural', label: 'Unnatural Agility', pr: { divide: 2, round: 'up' } },
-    ],
-    // the psyker himself (the second option of the power, a target at PR / 2, is not automated)
-    'Time Warp': [
-        { path: 'system.characteristics.weaponSkill.unnatural', label: 'Unnatural Weapon Skill', pr: { multiply: 1 } },
-        { path: 'system.characteristics.ballisticSkill.unnatural', label: 'Unnatural Ballistic Skill', pr: { multiply: 1 } },
-        { path: 'system.characteristics.agility.unnatural', label: 'Unnatural Agility', pr: { multiply: 1 } },
     ],
     // "Unnatural Strength ([[@pr/2]])"; the Daemonic trait, the natural weapons and the Frenzy test are not automated
     Possession: [
@@ -78,6 +74,7 @@ function asList(value) {
 
 /** @returns {object[]} the effect definitions of a power (empty when it has none) */
 export function getEffectDefinitions(power) {
+    if (isUnconfirmed(power)) return [];
     const own = asList(power?.system?.autoEffects).filter((d) => d && (d.path || (d.characteristic && d.field)));
     const defs = own.length ? own : (PSYCHIC_EFFECTS[power?.name] ?? []);
     return defs.map(normalizeDefinition);
@@ -93,6 +90,7 @@ export function effectRows(power) {
  * Sustaining needs no effect definitions: the power counts against the psy rating and is marked as active.
  */
 export function canSustain(power) {
+    if (isUnconfirmed(power)) return false;
     const value = String(power?.system?.sustained ?? 'No').trim();
     return value !== '' && value.toLowerCase() !== 'no';
 }

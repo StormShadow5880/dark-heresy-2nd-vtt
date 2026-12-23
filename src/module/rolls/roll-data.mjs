@@ -1,4 +1,5 @@
 import { hasTalent as hasConduitTalent, ratingBonus } from '../rules/warp-conduit.mjs';
+import { isUnconfirmed } from '../rules/source-status.mjs';
 import { ownsPsyFocus } from '../rules/item-bonuses.mjs';
 import { pushStatus } from '../rules/psychic-push.mjs';
 import { rollDifficulties } from '../rules/difficulties.mjs';
@@ -520,7 +521,7 @@ export class PsychicRollData extends RollData {
         this.powerSelect = this.psychicPowers.length > 1;
         this.power = this.psychicPowers[0];
         this.power.isSelected = true;
-        this.hasDamage = this.power.system.subtype.includes('Attack');
+        this.hasDamage = this.power.system.subtype.includes('Attack') && !isUnconfirmed(this.power);
     }
 
     /** Psy rating that is still free: the rating minus the powers that are sustained */
@@ -542,7 +543,7 @@ export class PsychicRollData extends RollData {
         this.modifiers['bonus'] = ratingBonus({ available: this.availableRating(), used: this.pr, d5: this.conduitRoll });
         this.modifiers['focus'] = this.hasFocus ? 10 : 0;
         this.modifiers['power'] = this.power.system.target.bonus ?? 0;
-        this.hasDamage = this.power.system.subtype.includes('Attack');
+        this.hasDamage = this.power.system.subtype.includes('Attack') && !isUnconfirmed(this.power);
         await updateAttackSpecials(this);
         this.updateBaseTarget();
         await calculatePsychicPowerRange(this);
