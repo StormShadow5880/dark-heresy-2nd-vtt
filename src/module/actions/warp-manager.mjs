@@ -122,7 +122,7 @@ const dieCard = (o, i) => { const { title, body } = parseResult(o.text); return 
 export async function rollWarpTable(kind, { actor = null, modifier = 0 } = {}) {
     const results = await tableResults(TABLES[kind]);
     if (!results) return ui.notifications.warn(`Table "${TABLES[kind]}" could not be found.`);
-    const favored = kind === 'phenomena' && actor && hasFavoredByTheWarp(actor.items.map((i) => i.name));
+    const favored = kind === 'phenomena' && actor && hasFavoredByTheWarp([...actor.items.map((i) => i.name), ...(actor.baseActor?.items?.map((i) => i.name) ?? [])]);
     const rolls = [await new Roll('1d100').evaluate()];
     if (favored) rolls.push(await new Roll('1d100').evaluate());
     const options = rolls.map((r) => {

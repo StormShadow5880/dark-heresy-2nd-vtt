@@ -27,7 +27,8 @@ function bindPhenomenaButton(message, html) {
         button.addEventListener('click', async (ev) => {
             ev.preventDefault();
             if (message.getFlag(SYSTEM_ID, 'phenomenaDone')) return;
-            const actor = ChatMessage.getSpeakerActor(message.speaker);
+            // the character that CAST the power (the sheet it was rolled from), not the speaker of the card: the speaker is the token name and may be another actor
+            const actor = (button.dataset.warpActor ? await fromUuid(button.dataset.warpActor) : null) ?? ChatMessage.getSpeakerActor(message.speaker);
             if (actor && !actor.isOwner && !game.user.isGM) return ui.notifications.warn('The Administratum denies your request: no permission.');
             button.disabled = true;
             await message.setFlag(SYSTEM_ID, 'phenomenaDone', true);
