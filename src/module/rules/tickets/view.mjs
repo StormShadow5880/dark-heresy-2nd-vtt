@@ -14,7 +14,7 @@ export function isUnread(t, seen, userId) {
 }
 
 /**
- * filter: { scope: 'mine' | 'all' | 'unread', status: 'open' | 'closed' | 'any' | one status, type, label, assignee, archived, q }
+ * filter: { scope: 'mine' | 'all' | 'unread', status: 'active' (open or in progress) | 'closed' (done or dropped) | 'any' | exactly one status ('open', 'progress', 'done', 'wontfix'), type, label, assignee, archived, q }
  * Newest change first.
  */
 export function listTickets(state, filter = {}, me = {}, seen = null) {
@@ -25,9 +25,9 @@ export function listTickets(state, filter = {}, me = {}, seen = null) {
         if (!!t.archived !== !!f.archived) return false;
         if (f.scope === 'mine' && !isMine(t, me.userId)) return false;
         if (f.scope === 'unread' && !isUnread(t, seen, me.userId)) return false;
-        if (f.status === 'open' && isClosed(t)) return false;
+        if (f.status === 'active' && isClosed(t)) return false;
         if (f.status === 'closed' && !isClosed(t)) return false;
-        if (!['any', 'open', 'closed'].includes(f.status) && t.status !== f.status) return false;
+        if (!['any', 'active', 'closed'].includes(f.status) && t.status !== f.status) return false;
         if (f.type && t.type !== f.type) return false;
         if (f.label && !t.labels.includes(f.label)) return false;
         if (f.assignee && t.assignee !== f.assignee) return false;

@@ -79,7 +79,9 @@ test('list: scopes, status groups, type, label, search by words and number, newe
     const me = { userId: 'p1' };
     assert.equal(listTickets(s, {}, me)[0].id, 1);
     assert.deepEqual(listTickets(s, { scope: 'mine' }, me).map((t) => t.id), [1]);
-    assert.deepEqual(listTickets(s, { status: 'open' }, me).map((t) => t.id), [1]);
+    assert.deepEqual(listTickets(s, { status: 'active' }, me).map((t) => t.id), [1]);
+    assert.deepEqual(listTickets(s, { status: 'open' }, me).map((t) => t.id), [1], 'exactly the status open');
+    assert.deepEqual(listTickets(s, { status: 'progress' }, me).map((t) => t.id), [], 'a single status filters exactly');
     assert.deepEqual(listTickets(s, { status: 'closed' }, me).map((t) => t.id), [2]);
     assert.deepEqual(listTickets(s, { type: 'wish' }, me).map((t) => t.id), [2]);
     assert.deepEqual(listTickets(s, { label: 'hud' }, me).map((t) => t.id), [1]);

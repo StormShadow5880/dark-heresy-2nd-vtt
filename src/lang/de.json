@@ -2562,8 +2562,8 @@
       },
       "Search": "Suchen (Titel, Text, #Nummer)",
       "Filter": {
-        "open": "Offen",
-        "closed": "Geschlossen",
+        "active": "Aktiv (offen oder in Arbeit)",
+        "closed": "Geschlossen (erledigt oder verworfen)",
         "any": "Alle Stati",
         "allTypes": "Alle Typen",
         "allLabels": "Alle Labels"

@@ -2562,8 +2562,8 @@
       },
       "Search": "Search (title, text, #number)",
       "Filter": {
-        "open": "Open",
-        "closed": "Closed",
+        "active": "Active (open or in progress)",
+        "closed": "Closed (done or dropped)",
         "any": "Any status",
         "allTypes": "All types",
         "allLabels": "All labels"
