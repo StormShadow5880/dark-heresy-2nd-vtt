@@ -18,6 +18,7 @@ import { marketAreaOf, tradeStatus } from '../rules/market/location.mjs';
 import { byIdOf } from '../rules/market/location-model.mjs';
 import { newEntry } from '../rules/market/history.mjs';
 import { quantityOf } from '../rules/item-transfer.mjs';
+import { roundsOfPurchase, stackToMerge } from '../rules/ammo-supply.mjs';
 import { locationLabel, recordHistory } from './history-service.mjs';
 import { MAX_LINES } from '../rules/market/cart.mjs';
 import { marketOn, marketState, currentLocation } from './location-store.mjs';
@@ -112,13 +113,27 @@ async function runOrder({ actorId, userId, orderId, lines }) {
         tell: (title, ls) => chat(title, ls),
         addItems: async (planned) => {
             const data = [];
+            const merges = [];
             for (const l of planned) {
                 const source = sources.get(l.key);
                 const raw = source.toObject();
                 const base = profileOf.get(`${l.key}|${l.profile ?? ''}`) ? applyProfile(raw, source, l.profile) ?? raw : raw;
+                // ammunition is a stock of rounds: one purchase unit is a pack; a second purchase of the same type adds to the stock
+                if (base.type === 'ammunition') {
+                    const rounds = roundsOfPurchase(base, l.qty);
+                    const owned = stackToMerge(actor.items.filter((i) => i.type === 'ammunition').map((i) => ({ id: i.id, name: i.name, system: i.system, nested: !!i.isNestedItem?.(), doc: i })), base.name);
+                    if (owned) { merges.push({ doc: owned.doc, rounds }); continue; }
+                    const stack = cloneItemData({ ...base, _id: undefined }, { quantity: 1 }).data;
+                    stack.system = { ...stack.system, stack: true, stock: rounds, quantity: 1, rounds: -1 };
+                    data.push(stack);
+                    continue;
+                }
                 for (const x of itemsForLine({ name: l.name, quantity: l.qty }, base, base)) data.push(cloneItemData({ ...x, _id: undefined }, { quantity: x.system.quantity }).data);
             }
-            return actor.createEmbeddedDocuments('Item', data);
+            const created = data.length ? await actor.createEmbeddedDocuments('Item', data) : [];
+            // the stocks grow only after everything else was created (all or none)
+            for (const m of merges) await m.doc.update({ 'system.stock': (Number(m.doc.system.stock) || 0) + m.rounds });
+            return [...created, ...merges.map((m) => m.doc)];
         },
     });
     // a release for "once" is used up by the purchase
