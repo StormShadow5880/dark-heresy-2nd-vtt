@@ -13,6 +13,8 @@ async function critSettings() {
 export class AssignDamageData {
     locations = hitDropdown();
     actor;
+    /** uuid of the token that was struck (when known): several tokens of one linked actor are told apart by it */
+    tokenUuid = null;
     hit;
     damageType = damageTypeDropdown();
     ignoreArmour = false;
@@ -165,7 +167,8 @@ export class AssignDamageData {
         if (dies) {
             try {
                 const death = await import('../combat/death-service.mjs');
-                const tok = death.tokenOf(this.actor);
+                const tok = death.tokenOf(this.actor, this.tokenUuid);
+                if (!tok && death.deathAutoOn()) ui.notifications?.warn(`${this.actor.name} is dead, but the token could not be told apart (several tokens of one actor): mark the death by hand (token HUD).`);
                 this.deathEvent = { tokenUuid: tok?.uuid ?? null, eventId: `assign:${foundry.utils.randomID(12)}` };
                 if (death.deathAutoOn() && tok) await death.recordDeath({ ...this.deathEvent, role: this.role, hitLocation: this.hit?.location ?? null, damageRaw: this.hit?.totalDamage ?? null, damageAfterReduction: this.reducedDamage, woundsBefore: this.woundsBefore, criticalDamageBefore: criticalBefore, criticalDamageRaw: this.criticalBeforeGrit, criticalDamageApplied: this.criticalDamageTaken, criticalDamageTotal: this.criticalTotalAfter, trueGritApplied: this.trueGrit.applied, deathTrigger: this.troopDeath ? 'troopCritical' : 'criticalTotal', damageType: this.hit?.damageType ?? null, weaponName: this.hit?.weaponName ?? null, resolution: 'automatic' });
             } catch (e) { console.warn('Dark Heresy 2e | death record', e); }

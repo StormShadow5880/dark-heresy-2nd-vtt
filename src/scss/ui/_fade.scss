@@ -1,0 +1,21 @@
+// One fade for all windows and menus (the opening of the treasure board): in on open, out on close (ui/fade.mjs adds `is-closing`).
+@keyframes dh-fade-in { from { opacity: 0; transform: scale(0.985); } }
+
+.application.dh-ui,
+.application.dh-guide-modal,
+.dh-clock-menu {
+    animation: dh-fade-in 0.35s ease-out;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+
+    &.is-closing {
+        opacity: 0;
+        transform: scale(0.985);
+        pointer-events: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .application.dh-ui,
+    .application.dh-guide-modal,
+    .dh-clock-menu { animation: none; transition: none; }
+}

@@ -2,7 +2,7 @@
 
 Which rule is **official** and which is a **house rule** is marked on every section.
 Official sources: Core Rulebook (DH2) p. 132 (True Grit), p. 141–142 (repair, Tech-Use), p. 227, 232 (critical damage), p. 380 (enemy roles).
-Everything else here is a house rule of this system and can be switched off (world settings, GM).
+Everything else here is a house rule of this system and a fixed part of it (no settings, for Troop, Elite and Master alike).
 
 ## 1. Critical damage of NPC roles
 
@@ -11,9 +11,9 @@ The calculation is `rules/npc-critical.mjs` (pure, tested), used by the damage a
 
 | Role | Rule | Source |
 | --- | --- | --- |
-| Troop | dies at the first point of **real critical damage** (setting *Troop instant death*, on by default). No critical table, no injury; the excess damage is still calculated and logged. A non-lethal knock-out stays possible. | house rule |
+| Troop | dies at the first point of **real critical damage**. No critical table, no injury; the excess damage is still calculated and logged. A non-lethal knock-out stays possible. | house rule |
 | Elite | like a player character. True Grit only with the talent. | official |
-| Master | like an Elite **plus automatic True Grit** (setting *Master always has True Grit*, on by default). Never counted twice together with the talent; shown on the NPC sheet and in the damage breakdown; no talent is copied onto the actor. | house rule |
+| Master | like an Elite **plus automatic True Grit**. Never counted twice together with the talent; shown on the NPC sheet and in the damage breakdown; no talent is copied onto the actor. | house rule |
 
 **0 wounds is not critical damage.** An enemy with exactly 0 wounds left is still alive (a Troop too). Only damage *beyond* 0 wounds is critical damage.
 

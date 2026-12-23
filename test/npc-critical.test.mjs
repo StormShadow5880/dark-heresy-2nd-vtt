@@ -72,3 +72,13 @@ test('Tactica profile reads the same rule', () => {
     assert.deepEqual(criticalProfile({ role: 'master' }), { role: 'master', instantDeath: false, trueGrit: true, trueGritSource: 'master' });
     assert.deepEqual(criticalProfile({ role: 'troop' }), { role: 'troop', instantDeath: true, trueGrit: false, trueGritSource: null });
 });
+
+test('isDeadByCritical: 10 kills everybody, a Troop dies from any critical damage (setting), others not', async () => {
+    const { isDeadByCritical } = await import('../src/module/rules/npc-critical.mjs');
+    assert.equal(isDeadByCritical({ role: 'troop', critical: 1 }), true);
+    assert.equal(isDeadByCritical({ role: 'troop', critical: 0 }), false);
+    assert.equal(isDeadByCritical({ role: 'troop', critical: 1, settings: { troopInstantDeath: false, masterTrueGrit: true } }), false);
+    assert.equal(isDeadByCritical({ role: 'elite', critical: 9 }), false);
+    assert.equal(isDeadByCritical({ role: 'elite', critical: 10 }), true);
+    assert.equal(isDeadByCritical({ role: null, critical: 3 }), false);
+});

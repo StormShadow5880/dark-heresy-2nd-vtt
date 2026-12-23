@@ -8,7 +8,7 @@
  */
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
-import { DEFAULT_SETTINGS } from '../rules/npc-critical.mjs';
+import { DEFAULT_SETTINGS, isDeadByCritical, roleOfActor } from '../rules/npc-critical.mjs';
 import { DEATH_FLAG, buildDeathRecord, publicPart, shouldRecord, revokeByEvent, reviveRecord, isLive } from '../rules/death-record.mjs';
 import { isExecutor } from '../actions/gm-executor.mjs';
 import * as store from '../loot/death-store.mjs';
@@ -17,19 +17,11 @@ const SOCKET = `system.${SYSTEM_ID}`;
 
 export function registerDeathSettings() {
     const reg = (key, name, hint, def = true) => game.settings.register(SYSTEM_ID, key, { name, hint, scope: 'world', config: true, type: Boolean, default: def });
-    reg('troopInstantDeath', 'DH2.Death.Settings.Troop', 'DH2.Death.Settings.TroopHint');
-    reg('masterTrueGrit', 'DH2.Death.Settings.Master', 'DH2.Death.Settings.MasterHint');
     reg('deathRecordAuto', 'DH2.Death.Settings.Auto', 'DH2.Death.Settings.AutoHint');
 }
 
-/** Settings of the critical rules (falls back to the defaults without Foundry) */
-export function critSettings() {
-    try {
-        return { troopInstantDeath: !!game.settings.get(SYSTEM_ID, 'troopInstantDeath'), masterTrueGrit: !!game.settings.get(SYSTEM_ID, 'masterTrueGrit') };
-    } catch {
-        return DEFAULT_SETTINGS;
-    }
-}
+/** The critical rules by role are fixed parts of the system (Troop dies at the first real critical damage, Master has True Grit, Elite like a player): no settings */
+export const critSettings = () => DEFAULT_SETTINGS;
 const autoOn = () => { try { return !!game.settings.get(SYSTEM_ID, 'deathRecordAuto'); } catch { return false; } };
 
 /** The record on a token (public part) or null */
@@ -123,6 +115,22 @@ export function registerDeath() {
         if (!isExecutor()) return;
         if (data?.type === 'death-record') recordDeath(data.data);
         if (data?.type === 'death-revoke') revokeDeath(data.data);
+    });
+    // an NPC that reaches the dead state by ANY way (sheet buttons, Tactica, the damage tool) gets the death record and the defeated overlay;
+    // the damage tool writes its own record first (with the weapon and the zone), so this waits a moment and only fills the gap
+    Hooks.on('updateActor', (actor, change) => {
+        if (actor.type !== 'npc' || !isExecutor() || !autoOn()) return;
+        if (foundry.utils.getProperty(change, 'system.wounds.critical') === undefined) return;
+        const crit = Number(actor.system?.wounds?.critical) || 0;
+        const role = roleOfActor(actor);
+        if (!isDeadByCritical({ role, critical: crit, settings: critSettings() })) return;
+        setTimeout(async () => {
+            try {
+                const tok = tokenOf(actor);
+                if (!tok || isLive(recordOf(tok))) return;
+                await recordDeath({ tokenUuid: tok.uuid, eventId: `sheet:${actor.id}:${crit}:${Date.now()}`, role, deathTrigger: crit >= 10 ? 'criticalTotal' : 'troopCritical', criticalDamageTotal: crit, resolution: 'manual', combatId: game.combat?.id ?? null, round: game.combat?.round ?? null });
+            } catch (e) { console.warn('Dark Heresy 2e | death of the sheet', e); }
+        }, 1500);
     });
     // the defeated status of a token is taken away: a revival
     Hooks.on('deleteCombatant', () => {});

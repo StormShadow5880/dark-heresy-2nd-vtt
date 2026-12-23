@@ -2618,10 +2618,6 @@
     },
     "Death": {
       "Settings": {
-        "Troop": "Troops die from critical damage (house rule)",
-        "TroopHint": "A Troop dies at once when it takes at least one point of real critical damage: no critical table, no injury. Exactly 0 wounds left is no critical damage. Off: Troops follow the normal critical rules.",
-        "Master": "Masters always have True Grit (house rule)",
-        "MasterHint": "Every Master reduces new critical damage by its Toughness Bonus (minimum 1) as if it had the True Grit talent. Never applied twice together with the talent.",
         "Auto": "Record the cause of death automatically",
         "AutoHint": "When an enemy dies, the weapon, hit zone and cause are stored on its token (death record) for the loot damage. Off: the GM sets the cause when salvaging."
       },

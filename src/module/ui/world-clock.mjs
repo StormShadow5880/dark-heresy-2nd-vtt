@@ -14,6 +14,7 @@ import { clockLine, publicView, byIdOf } from '../rules/market/location-model.mj
 import { currentLocation, marketState, onMarketChanged } from '../market/location-store.mjs';
 import { ROLEPLAY_FACTOR, clockStatus, command, currentRest, decide, lastRunningMode, publicRest, roleplayFactor, setClockMode } from '../actions/time-runner.mjs';
 import { DEFAULT_CLOCK, JUMPS, clockParts, normalizeClock, parseTime, timersInFuture } from '../rules/world-clock.mjs';
+import { FADE_MS, prefersReducedMotion } from './fade.mjs';
 
 const ID = 'dh-clock';
 const DOCK = 'dh-clock-dock';
@@ -313,7 +314,7 @@ export function renderClock() {
             ${btn(`data-close="1" title="${esc(L('Close'))}" aria-label="${esc(L('Close'))}"`, '<i class="fa-solid fa-xmark" aria-hidden="true"></i>', 'dh-clock__btn dh-clock__btn--icon')}
         </div>${sub}${where}
         ${rest ? `<span class="dh-clock__progress" aria-hidden="true"><i style="width:${progressPct(rest)}%"></i></span>` : ''}`;
-    closeMenu();
+    closeMenu({ instant: true });
     applyDockLayout();
 }
 
@@ -341,8 +342,14 @@ function progressPct(rest) {
 /* ------------------------------ menus ------------------------------ */
 
 const MENU = `${ID}-menu`;
-const closeMenu = () => {
-    document.getElementById(MENU)?.remove();
+const closeMenu = ({ instant = false } = {}) => {
+    const m = document.getElementById(MENU);
+    if (m && !instant && !prefersReducedMotion()) {
+        // fade out under the old id so that a new menu can open at once
+        m.removeAttribute('id');
+        m.classList.add('is-closing');
+        setTimeout(() => m.remove(), FADE_MS);
+    } else m?.remove();
     document.querySelectorAll('.dh-clock [aria-expanded="true"]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
 };
 const item = (attrs, label, value = '', checked = null) => `<button type="button" role="${checked === null ? 'menuitem' : 'menuitemradio'}" ${checked === null ? '' : `aria-checked="${checked}"`} class="dh-clock-menu__item ${checked ? 'is-checked' : ''}" ${attrs}><span>${label}</span>${value ? `<small>${esc(value)}</small>` : ''}</button>`;
