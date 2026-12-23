@@ -19,6 +19,7 @@ import { byIdOf } from '../rules/market/location-model.mjs';
 import { newEntry } from '../rules/market/history.mjs';
 import { quantityOf } from '../rules/item-transfer.mjs';
 import { roundsOfPurchase, stackToMerge } from '../rules/ammo-supply.mjs';
+import { QUEUE_FLAG, enqueueOrder, readQueue, takeAll, withdrawOrder } from '../rules/market/order-queue.mjs';
 import { locationLabel, recordHistory } from './history-service.mjs';
 import { MAX_LINES } from '../rules/market/cart.mjs';
 import { marketOn, marketState, currentLocation } from './location-store.mjs';
@@ -154,8 +155,45 @@ export function requestOrder({ actor, lines, orderId = foundry.utils.randomID(16
     if (!marketOn()) return;
     const data = { type: 'market-order', actorId: actor.id, userId: game.user.id, orderId, opId: orderId, stamp: marketStamp(), lines: lines.map((l) => ({ key: l.key, name: l.name, qty: l.qty, ...(l.profile ? { profile: l.profile } : {}) })) };
     if (isExecutor()) return shared(data);
-    if (!hasGM()) return ui.notifications.warn(T('NoGm'));
+    if (!hasGM()) return queueOrder(actor, data);
     return sendRequest(data);
+}
+
+/* ---- orders that wait for a GM: kept on the own character, run by the executor as soon as a GM is there ---- */
+
+async function queueOrder(actor, data) {
+    if (!(actor.isOwner || game.user.isGM)) return ui.notifications.warn(T('NoGm'));
+    const r = enqueueOrder(actor.getFlag(SYSTEM_ID, QUEUE_FLAG), { orderId: data.orderId, userId: data.userId, stamp: data.stamp, at: Date.now(), lines: data.lines });
+    if (!r.ok) return ui.notifications.warn(r.reason === 'full' ? T('OrderQueueFull') : T('NoGm'));
+    if (!r.repeated) await actor.setFlag(SYSTEM_ID, QUEUE_FLAG, r.queue);
+    ui.notifications.info(T('OrderQueued'));
+}
+
+/** The waiting orders of a character (for the window) */
+export const queuedOrders = (actor) => readQueue(actor?.getFlag?.(SYSTEM_ID, QUEUE_FLAG));
+
+/** The owner takes a waiting order back */
+export async function withdrawQueued(actor, orderId) {
+    await actor.setFlag(SYSTEM_ID, QUEUE_FLAG, withdrawOrder(actor.getFlag(SYSTEM_ID, QUEUE_FLAG), orderId));
+}
+
+let draining = false;
+/** Executor: runs the waiting orders of all characters (each is taken out of the queue first: an order never runs twice) */
+export async function runQueuedOrders() {
+    if (draining || !isExecutor() || !marketOn()) return;
+    draining = true;
+    try {
+        for (const actor of game.actors.filter((a) => a.type === 'acolyte')) {
+            const { run } = takeAll(actor.getFlag(SYSTEM_ID, QUEUE_FLAG));
+            if (!run.length) continue;
+            await actor.unsetFlag(SYSTEM_ID, QUEUE_FLAG);
+            for (const e of run) await shared({ type: 'market-order', actorId: actor.id, userId: e.userId, orderId: e.orderId, opId: e.orderId, stamp: e.stamp, lines: e.lines });
+        }
+    } catch (e) {
+        console.warn('Dark Heresy 2e | waiting orders', e);
+    } finally {
+        draining = false;
+    }
 }
 
 export function registerOrders() {
@@ -163,4 +201,8 @@ export function registerOrders() {
         if (data?.type !== 'market-order' || !isExecutor()) return;
         shared(data);
     });
+    // a GM arrives (or this window starts as the GM): the waiting orders run
+    const later = () => setTimeout(runQueuedOrders, 4000);
+    if (game.user.isGM) later();
+    Hooks.on('updateUser', (user, change) => { if (change.active === true && user.isGM) later(); });
 }

@@ -923,7 +923,10 @@
       "ItemCardFailed": "Die Itemkarte konnte nicht geöffnet werden.",
       "ConditionScrap": "Schrott",
       "ConditionDamaged": "Beschädigt",
-      "ConditionFactor": "Zustandsfaktor"
+      "ConditionFactor": "Zustandsfaktor",
+      "OrderQueued": "Kein GM anwesend: Die Bestellung wird vorgemerkt. Sobald ein GM da ist, wird sie mit den üblichen Prüfungen ausgeführt. Bis dahin wird nichts gebucht.",
+      "OrderQueueFull": "Fünf Bestellungen warten schon auf den GM. Warte ab oder ziehe eine zurück.",
+      "QueuedRun": "Deine vorgemerkte Bestellung wurde ausgeführt."
     },
     "Creator": {
       "Guide": {
