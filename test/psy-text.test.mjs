@@ -35,11 +35,11 @@ test('PR / 2 is rounded up for psy rating 1 to 5 (general rule), an exception ta
     assert.match(prettifyDescription('[[@pr/2]]', 3), /rounded up/);
 });
 
-test('no power of the data names a rounding rule of its own (all 14 use the general rule)', async () => {
+test('no power of the data names a rounding rule of its own (all 15 use the general rule)', async () => {
     const fs = await import('node:fs');
     const yaml = (await import('js-yaml')).default;
     const docs = yaml.loadAll(fs.readFileSync(new URL('../src/packs/psychic-powers/psychic-powers.yml', import.meta.url), 'utf8')).filter(Boolean);
     const withDivision = docs.filter((d) => /@pr\s*\/\s*\d/.test(JSON.stringify(d)));
-    assert.equal(withDivision.length, 14);
+    assert.equal(withDivision.length, 15);
     for (const d of withDivision) assert.equal(/round(ed|ing)? (up|down)|rounded/i.test(JSON.stringify(d)), false, d.name);
 });

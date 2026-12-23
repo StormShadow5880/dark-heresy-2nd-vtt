@@ -658,7 +658,7 @@ system:
     damageType: 'Energy'
     discipline: Biomancy
     description: The psyker gains the Unnatural Weapon Skill, Unnatural Ballistic Skill,
-        and Unnatural Agility traits, all at [[@pr]].
+        and Unnatural Agility traits, all at [[@pr/2]].
     penetration: 0
     prerequisite: Psy rating 5, Iron Arm OR Endurance
     range: 0

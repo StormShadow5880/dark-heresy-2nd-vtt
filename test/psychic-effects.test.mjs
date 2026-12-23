@@ -185,7 +185,8 @@ test('effect summary and line for Iron Arm and for a power without effects', () 
 test('Warp Speed, Time Warp and Possession grant their Unnatural traits from the psy rating', async () => {
     const { buildChanges } = await import('../src/module/rules/psychic-effects.mjs');
     const ch = (name, pr) => Object.fromEntries(buildChanges({ name }, pr).map((c) => [c.key.split('.')[2], c.value]));
-    assert.deepEqual(ch('Warp Speed', 4), { weaponSkill: '4', ballisticSkill: '4', agility: '4' });
+    assert.deepEqual(ch('Warp Speed', 4), { weaponSkill: '2', ballisticSkill: '2', agility: '2' }, 'house rule: PR / 2');
+    assert.deepEqual(ch('Warp Speed', 5), { weaponSkill: '3', ballisticSkill: '3', agility: '3' }, 'rounded up like Iron Arm');
     assert.deepEqual(ch('Time Warp', 3), { weaponSkill: '3', ballisticSkill: '3', agility: '3' });
     assert.deepEqual(ch('Possession', 5), { strength: '3' });
 });
