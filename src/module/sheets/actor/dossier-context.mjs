@@ -1,3 +1,5 @@
+import { SCREAMER_FLAG, normalize as screamState } from '../../rules/screamer.mjs';
+import { ROPE_FLAG, isHarness, isLauncher, liftedAt, normalize as ropeNormalize } from '../../rules/rope-gear.mjs';
 import { skullFunction, testSpec } from '../../rules/equipment-tests.mjs';
 import { ANOINT_FLAG, USES_FLAG, anointActive, useSpec, usesLeft } from '../../rules/item-uses.mjs';
 import { sessionKey } from '../../rules/tarot.mjs';
@@ -452,6 +454,23 @@ function specialView(item) {
     if (plain === 'auspex/scanner') return { text: '', ops: [op('scan', 'fa-satellite-dish', 'DH2.Sheet.Gear.SpecialScan')] };
     if (plain === 'magboots') { const on = !!item.getFlag(SYSTEM_ID, 'engaged'); return { text: on ? tr('DH2.Sheet.Gear.SpecialEngaged') : '', ops: [op('boots', 'fa-magnet', 'DH2.Sheet.Gear.SpecialBoots')] }; }
     if (plain === 'monotask servo-skull') { const f = skullFunction(item.getFlag(SYSTEM_ID, 'function')); return { text: f ? f.label : tr('DH2.Sheet.Gear.SpecialNoFunction'), ops: [op('skull', 'fa-skull', 'DH2.Sheet.Gear.SpecialSkull')] }; }
+    if (plain === 'screamer') {
+        const st = screamState(item.getFlag(SYSTEM_ID, SCREAMER_FLAG));
+        if (st.status === 'armed') return { text: tr('DH2.Sheet.Gear.SpecialArmed', { zone: st.zone || '—', n: st.degrees }), ops: [op('screamIntrude', 'fa-person-walking', 'DH2.Sheet.Gear.SpecialIntrude'), op('screamOff', 'fa-power-off', 'DH2.Sheet.Gear.SpecialDisarm')] };
+        return { text: st.status === 'triggered' ? tr('DH2.Sheet.Gear.SpecialSpent') : '', ops: [op('screamArm', 'fa-bell', 'DH2.Sheet.Gear.SpecialArm')] };
+    }
+    if (isHarness(item.name)) {
+        const st = ropeNormalize(item.getFlag(SYSTEM_ID, ROPE_FLAG));
+        const parts = [];
+        if (st.rig) parts.push(tr('DH2.Sheet.Gear.SpecialRigged', { load: st.rig.load }));
+        if (st.anchor) parts.push(st.lift ? tr('DH2.Sheet.Gear.SpecialLifting', { h: liftedAt(st, Number(game.time?.worldTime) || 0, CONFIG.time?.roundTime ?? 6), max: st.anchor.height }) : tr('DH2.Sheet.Gear.SpecialAnchored', { max: st.anchor.height }));
+        const ops = st.rig ? [op('ropeFall', 'fa-person-falling', 'DH2.Sheet.Gear.SpecialFall'), op('ropeUnrig', 'fa-link-slash', 'DH2.Sheet.Gear.SpecialUnrig')] : [op('ropeRig', 'fa-link', 'DH2.Sheet.Gear.SpecialRig')];
+        if (isLauncher(item.name)) {
+            if (!st.anchor) ops.push(op('ropeShoot', 'fa-bullseye', 'DH2.Sheet.Gear.SpecialShoot'));
+            else ops.push(...(st.lift ? [op('ropeStop', 'fa-stop', 'DH2.Sheet.Gear.SpecialStop')] : [op('ropeLift', 'fa-arrow-up', 'DH2.Sheet.Gear.SpecialLift')]), op('ropeCut', 'fa-scissors', 'DH2.Sheet.Gear.SpecialCut'));
+        }
+        return { text: parts.join(' · '), ops };
+    }
     const test = testSpec(item.name);
     if (test) return { text: '', ops: [op('test', 'fa-dice-d20', test.label)] };
     const anointed = item.getFlag(SYSTEM_ID, ANOINT_FLAG);

@@ -47,6 +47,10 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
   Lascutter (Tech-Use), Magnoculars (Awareness), Multikey (Security), Multi Compass (Navigate). Die Probe läuft über den normalen Würfeldialog, **ohne eigenen Bonus**, das Ergebnis wird nur berichtet (keine automatisch geöffnete Tür, keine automatische Diagnose).
   Auspex: Scan-Anfrage als Flüsternachricht an die SL (verdeckte Token werden nie aufgedeckt). Magboots: Haften/Lösen als Zustand mit Chatzeile (die Tempo-Änderung ist offen). Servoschädel: genau eine von fünf Funktionen je Item, ihre Wirkung ist offen.
   Pict Recorder: Aufnahmezeit 10 h wie die anderen Geräte. Gasmaske: im Probendialog der Zähigkeitsprobe die Wahl „automatischer Erfolg“ gegen luftgetragene Erreger (ohne erfundene Erfolgsgrade); der Sicht-Nachteil erscheint als Hinweis bei Awareness für die SL.
+- **Alarmgeber / Screamer (gebaut)**, `rules/screamer.mjs`, `actions/screamer-rope-manager.mjs`: Aufbau mit Tech (Security) +20 und Zone als Text (kein Zonenmodell), Auslöser Geräusch/Bewegung/Druck. Fehlschlag: Alarm sofort. Erfolg: scharf, die Erfolgsgrade des Aufbaus werden gespeichert.
+  Betritt jemand die Zone, würfelt er verdeckt Heimlichkeit +0 (Wurf nur für die SL sichtbar); die Aufbau-Grade werden von **seinen Erfolgsgraden abgezogen**, der Zielwert bleibt unverändert. Entdeckt = Probe misslungen oder Netto unter 0 (genau 0 bleibt unbemerkt). Ein Auslöser, den der Alarmgeber nicht überwacht, wird ignoriert. Nach dem Alarm ist er verbraucht und muss neu aufgebaut werden.
+- **Kletter- und Seilausrüstung (gebaut)**, `rules/rope-gear.mjs`: Klettergeschirr (eine Aktion, Anker und Last, 50 m Leine, bremst einen Sturz bis 50 m; darüber wird nur gemeldet, die SL entscheidet). Enterhakenwerfer enthält das Geschirr (ein Item). Schuss: Ballistic Skill +20, Zielhöhe bis 50 m, der Haken hält **nur nach Erfolg**.
+  Heben: bis zu zwei Lasten, 5 m pro volle Runde, abgeleitet aus der Weltzeit (`CONFIG.time.roundTime`, sonst 6 s), nie über die Zielhöhe; Stopp lässt den Anker stehen, „Loslassen“ beendet alles. Annahme: IM nennt Pistolen-Fertigkeit, das DH2-Blatt hat nur Ballistic Skill.
 - Es gibt sonst noch keine automatische Wirkung in Würfen, keine Tank-/Zeit-Zähler, keine Fessel- oder Halsband-Zustände.
 
 | Nr. | Item | Pack | ID | Status | Abweichung zum Bestand |
@@ -67,8 +71,8 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
 | 14 | Holy Icon | gear | `6kGtyDXZPM27HBD1` | offen | neu (IM-Werte) |
 | 15 | Instruments of Divination | gear | `f9PtafcLgbnR6FO7` | erzählerisch | neu (IM-Werte) |
 | 16 | Chirurgeon’s Kit | tools | `G0oWBA85gymB5bVv` | Anwendungen, Probe, Auffüllen automatisch; Behandlungsvoraussetzungen offen | neu (IM-Werte) |
-| 17 | Climbing Harness | tools | `jMoSVur6VOEZjnY3` | offen | neu (IM-Werte) |
-| 18 | Grapnel Launcher | tools | `YTvcIGC8hHuZwRr7` | offen | neu (IM-Werte) |
+| 17 | Climbing Harness | tools | `jMoSVur6VOEZjnY3` | Geschirr einrichten, Sturz abfangen automatisch | neu (IM-Werte) |
+| 18 | Grapnel Launcher | tools | `YTvcIGC8hHuZwRr7` | Schuss, Anker, Heben (5 m/Runde, Weltzeit) automatisch | neu (IM-Werte) |
 | 19 | Auspex/Scanner | tools | `5a20yVi8jkrhGbzD` | Scan-Anfrage an die SL per Knopf | Gewicht DH2 0 kg / IM ENC 1 |
 | 20 | Auto-Quill | tools | `jmbfxCqELRVqlsJU` | erzählerisch | Gewicht DH2 0 kg / IM ENC 2 |
 | 21 | Chrono | tools | `2F4kfekEVN41NiyL` | erzählerisch | Verfügbarkeit DH2 Plentiful / IM Common; Gewicht DH2 None kg / IM ENC 0 |
@@ -96,7 +100,7 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
 | 41 | Psy Focus | tools | `5WMAVe5LI6teGXHB` | offen | Verfügbarkeit DH2 Average / IM Exotic; Gewicht DH2 0 kg / IM ENC 0 |
 | 42 | Regicide Set | tools | `7ov6gOnysAeE8CIe` | erzählerisch | Verfügbarkeit DH2 Plentiful / IM Common; Gewicht DH2 1 kg / IM ENC 0 |
 | 43 | Sacred Unguents | consumables | `wNctvFDK7nA8xtDO` | Anwendungen, Salbung, Wiederholung automatisch; Neuwurf von Hand | Verfügbarkeit DH2 Very Rare / IM Rare; Gewicht DH2 0 kg / IM ENC 0 |
-| 44 | Screamer | tools | `nQGz6DYswa0zhJmr` | offen | Gewicht DH2 2 kg / IM ENC 1 |
+| 44 | Screamer | tools | `nQGz6DYswa0zhJmr` | Aufbau-Probe, Zone, Auslöser, Abzug der Aufbau-Grade, verdeckte Probe, Alarm automatisch | Gewicht DH2 2 kg / IM ENC 1 |
 | 45 | Signal Jammer | tools | `e4i1prhWwkeWKKSa` | Betriebszeit automatisch; Störwirkung erzählerisch | Gewicht DH2 2 kg / IM ENC 1 |
 | 46 | Stummer | tools | `AYTIPCE4sUlVmw9u` | Betriebszeit automatisch; Wirkung (3 Stufen schwerer) offen | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 2 kg / IM ENC 1 |
 | 47 | Vox-Caster | tools | `7YMwpuRVnWWUhXxN` | erzählerisch | Gewicht DH2 4 kg / IM ENC 0 |

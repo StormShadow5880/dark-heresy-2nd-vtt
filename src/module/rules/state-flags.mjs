@@ -36,6 +36,8 @@ export const STATE_FLAGS = [
     { key: 'tarot', on: 'actor', label: 'Tarot reading', resettable: true, note: 'The session in which this reader used the Emperor\'s Tarot. Reset allows another reading.' },
     { key: 'engaged', on: 'item', label: 'Mag boots engaged', resettable: true, note: 'The mag boots hold on a surface.' },
     { key: 'function', on: 'item', label: 'Servo-skull function', resettable: true, note: 'The one function chosen for a Monotask Servo-Skull.' },
+    { key: 'screamer', on: 'item', label: 'Screamer', resettable: true, note: 'Armed or spent, the zone, the triggers and the degrees of the set-up. Reset disarms it.' },
+    { key: 'rope', on: 'item', label: 'Rope equipment', resettable: true, note: 'The rigged harness (anchor and load) and the grapnel (anchor height, lifted loads, start time). Reset lets everything go.' },
     // psychic powers
     { key: 'sustainedActive', on: 'item', label: 'Sustained (power)', resettable: true, note: 'The power counts as sustained. Reset together with the sustained count of the psyker.' },
     { key: 'market', on: 'actor', label: 'Manufactorum authorisations', resettable: false, note: 'The authorisation keys a GM gave this character for the Manufactorum (market.authorizations). Without them goods that need an authorisation cannot be bought.' },
