@@ -2094,7 +2094,8 @@
         "MaxReached": "Maximum reached",
         "SpendOnAdvance": "Spend EP on this advance",
         "RequestedBy": "Requested by {user}",
-        "NothingSpent": "Nothing is spent until the GM approves."
+        "NothingSpent": "Nothing is spent until the GM approves.",
+        "RequestEP": "Request EP"
       },
       "Gear": {
         "Gear": "Gear",

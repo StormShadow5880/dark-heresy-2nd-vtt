@@ -20,7 +20,7 @@
             <div class="btn-row">
                 <button type="button" class="btn btn--primary" data-action="spendExperience"><i class="fa-solid fa-coins"></i> {{localize 'DH2.Sheet.Development.SpendEP'}}</button>
                 <button type="button" class="btn" data-action="openPsychicTrees" data-tooltip="{{localize 'DH2.Sheet.Development.TheFivePsychicDisciplineTrees'}}"><i class="fa-solid fa-diagram-project"></i> {{localize 'DH2.Sheet.Development.DisciplineTrees'}}</button>
-                <button type="button" class="btn" data-action="awardExperience"><i class="fa-solid fa-plus"></i> {{localize 'DH2.Sheet.Development.AwardEP'}}</button>
+                <button type="button" class="btn" data-action="awardExperience"><i class="fa-solid fa-plus"></i> {{#if dossier.isGM}}{{localize 'DH2.Sheet.Development.AwardEP'}}{{else}}{{localize 'DH2.Sheet.Development.RequestEP'}}{{/if}}</button>
             </div>
             <p class="hint">{{localize 'DH2.Sheet.Development.TheMoreYourAptitudesFit'}}</p>
         </article>

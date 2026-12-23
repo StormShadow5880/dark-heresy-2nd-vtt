@@ -2094,7 +2094,8 @@
         "MaxReached": "Maximum erreicht",
         "SpendOnAdvance": "EP für diese Steigerung ausgeben",
         "RequestedBy": "Angefragt von {user}",
-        "NothingSpent": "Nichts wird ausgegeben, bis die SL genehmigt."
+        "NothingSpent": "Nichts wird ausgegeben, bis die SL genehmigt.",
+        "RequestEP": "EP beantragen"
       },
       "Gear": {
         "Gear": "Ausrüstung",

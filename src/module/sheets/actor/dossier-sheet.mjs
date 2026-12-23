@@ -909,6 +909,8 @@ export class AcolyteDossierSheet extends AcolyteSheet {
     }
 
     static async #onAwardExperience() {
+        // a player cannot give himself EP: the request goes to the GM (actions/xp-request.mjs)
+        if (!game.user.isGM) return (await import('../../actions/xp-request.mjs')).requestExperience(this.actor);
         await prepareAwardExperience(this.actor);
     }
 

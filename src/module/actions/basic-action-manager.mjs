@@ -17,6 +17,7 @@ import { SYSTEM_ID } from '../hooks-manager.mjs';
 import { confirmDialog } from '../prompts/dialog-helpers.mjs';
 import { markTooltips } from '../ui/tooltips.mjs';
 
+import { bindXpRequestMessage } from './xp-request.mjs';
 import { bindWarpChoice, bindWarpMessage, rollWarpTable } from './warp-manager.mjs';
 
 /** The button of the psychic power card: rolls the Phenomena of this cast once (the roll of the power card is not repeated) */
@@ -57,6 +58,7 @@ export class BasicActionManager {
             bindRestMessage(message, html);
             bindWarpMessage(message, html);
             bindWarpChoice(message, html);
+            bindXpRequestMessage(message, html);
             bindPhenomenaButton(message, html);
             bind('.roll-control__hide-control', (ev) => this._toggleExpandChatMessage(ev));
             bind('.roll-control__refund', (ev) => this._refundResources(ev));
