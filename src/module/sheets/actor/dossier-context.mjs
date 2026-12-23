@@ -539,6 +539,7 @@ export function buildGear(actor) {
                 canGive: TRANSFERABLE.includes(item.type) && !item.equipped && !!actor.isOwner,
                 equipped: item.equipped,
                 canEquip: ['weapon', 'armour', 'forceField', 'cybernetic'].includes(item.type) || 'equipped' in item.system,
+                isWeapon: item.type === 'weapon',
                 inBackpack: item.isInBackpack,
                 device: deviceView(item),
                 special: specialView(item),
