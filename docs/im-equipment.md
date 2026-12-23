@@ -23,7 +23,7 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
   DH2 kennt auf normalen Proben keine Ausrüstungseffekte auf Erfolgsgrade (nur einzelne Talente und Merkmale). Deshalb gilt die Umrechnung **1 EG = +10 auf den Zielwert** (wie die +10 der DH2-Ausrüstung), `rules/item-bonuses.mjs`:
   Filtration Plugs +20 (IM +2 EG, Zähigkeit, nur gegen Gase), Cameleoline Cloak +20 (Stealth, nur bei Stillstand), Holy Icon +10 (Willenskraft, nur Furchtproben, nur mit Freigabe der SL).
   Der DH2-Bogen hat kein Fortitude und kein Discipline: sie sind auf die Eigenschaftsprobe abgebildet, die DH2 dafür nutzt.
-- Nicht gebaut (brauchen Vorteil/Nachteil, Automatikerfolg oder Profilwahl): Psy Focus (IM +1 EG Psychic Mastery oder DH2 +10 Focus Power, nur eines), Gasmaske, Photo-Visor.
+- Nicht gebaut: Psy Focus (IM +1 EG Psychic Mastery = +10, DH2 +10 Focus Power: beide ergeben nach der Umrechnung +10; es fehlt der Anschluss an die Psikraft-Probe und die Wahl genau eines Profils), Photo-Visor (kein Beleuchtungsmodell).
 - **Betriebszeit (gebaut)**: Glow-Globe/Stablight (5 h, nach 2 h Nichtbenutzung wieder voll, Laden-Knopf = Stromnetz), Rebreather (1 h je Tank, Reservetanks, Tankwechsel verbraucht einen, Reservetank kaufen 20 Solar),
   Signalstörer (2 h) und Stummer (20 min) haben im Ausrüstungs-Tab Ein/Aus, Restzeit und Laden. Die Restzeit wird aus der Weltzeit der imperialen Uhr **abgeleitet** (`rules/powered-device.mjs`, Zustand am einzelnen Item):
   Pause, Zeitsprung, Neuladen und zwei Clients zeigen denselben Wert, nichts tickt in Echtzeit, ein Doppelklick bucht nichts doppelt, ein Tankwechsel ohne Reserve kostet nichts. Leere Geräte lassen sich nicht einschalten.
@@ -43,6 +43,10 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
 - **Tarot des Imperators (gebaut)**, `rules/tarot.mjs`: Der Leser würfelt Willenskraft (IM Discipline) −10 für ein williges Ziel (sich selbst oder ein Token der Szene); die Vorgabe lässt keinen Schicksalspunkt zur Änderung der Probe zu. +2 Erfolgsgrade: Ziel regeneriert 1 Schicksal (bis zum Maximum); −2 oder schlechter: verliert 1 (bei 0 passiert nichts); Patzer: **statt dessen** 1 Schicksal dauerhaft verbrannt (Maximum −1), das die **SL bestätigt**; alles wird im Chat protokolliert.
   Hat das Ziel kein Schicksalsmaximum mehr, wirkt der Tarot nicht (0 aktuell bei vorhandenem Maximum ist ein anderer Fall und kann regenerieren). Einmal je Sitzung und Leser am Leser gespeichert (Kartenwechsel und Neuladen ändern nichts); die Sitzung ist das Kalenderdatum, die SL kann mit dem Knopf „Weitere Lesung erlauben“ zurücksetzen.
   **Annahme:** Patzer = unmodifizierter Wurf 100 (die Quelle nennt keine Zahl). Ein Ziel, das der Leser nicht ändern darf, wird über die SL geschrieben, das braucht eine aktive SL.
+- **Proben per Knopf (gebaut)**, `rules/equipment-tests.mjs`, `actions/equipment-manager.mjs`: Comm Leech (Tech +0; die Dauer in Minuten = Erfolgsgrade geht nur an die SL, bei Fehlschlag merkt die Gegenseite es, keine erfundene Mindestdauer), Diagnostor (Medicae), Excruciator Kit (Interrogation),
+  Lascutter (Tech-Use), Magnoculars (Awareness), Multikey (Security), Multi Compass (Navigate). Die Probe läuft über den normalen Würfeldialog, **ohne eigenen Bonus**, das Ergebnis wird nur berichtet (keine automatisch geöffnete Tür, keine automatische Diagnose).
+  Auspex: Scan-Anfrage als Flüsternachricht an die SL (verdeckte Token werden nie aufgedeckt). Magboots: Haften/Lösen als Zustand mit Chatzeile (die Tempo-Änderung ist offen). Servoschädel: genau eine von fünf Funktionen je Item, ihre Wirkung ist offen.
+  Pict Recorder: Aufnahmezeit 10 h wie die anderen Geräte. Gasmaske: im Probendialog der Zähigkeitsprobe die Wahl „automatischer Erfolg“ gegen luftgetragene Erreger (ohne erfundene Erfolgsgrade); der Sicht-Nachteil erscheint als Hinweis bei Awareness für die SL.
 - Es gibt sonst noch keine automatische Wirkung in Würfen, keine Tank-/Zeit-Zähler, keine Fessel- oder Halsband-Zustände.
 
 | Nr. | Item | Pack | ID | Status | Abweichung zum Bestand |
@@ -53,7 +57,7 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
 | 4 | Filtration Plugs | gear | `XS9VMTJwMnPormWZ` | offen | neu (IM-Werte) |
 | 5 | Photo-Visors/Contacts | gear | `SO0R8gRKUyYNHytr` | offen | neu (IM-Werte) |
 | 6 | Rebreather | tools | `LH7167IKeRV1ur1I` | Betriebszeit und Tanks automatisch; Schutzwirkung offen | neu (IM-Werte) |
-| 7 | Respirator/Gas Mask | gear | `wQrn266mIGGUZs4n` | offen | neu (IM-Werte) |
+| 7 | Respirator/Gas Mask | gear | `wQrn266mIGGUZs4n` | Automatikerfolg gegen Erreger und Sicht-Hinweis im Wurf | neu (IM-Werte) |
 | 8 | Survival Gear | gear | `ucrCtNxynY5f5cy2` | erzählerisch | neu (IM-Werte) |
 | 9 | Synskin | armour | `xBJEDx09Ssn9EtQK` | offen | neu (IM-Werte) |
 | 10 | Void Suit | armour | `DBYmyCEJZEbSxdrt` | Betriebszeit und Kanister automatisch; Schutzwirkung offen | neu (IM-Werte) |
@@ -65,30 +69,30 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
 | 16 | Chirurgeon’s Kit | tools | `G0oWBA85gymB5bVv` | Anwendungen, Probe, Auffüllen automatisch; Behandlungsvoraussetzungen offen | neu (IM-Werte) |
 | 17 | Climbing Harness | tools | `jMoSVur6VOEZjnY3` | offen | neu (IM-Werte) |
 | 18 | Grapnel Launcher | tools | `YTvcIGC8hHuZwRr7` | offen | neu (IM-Werte) |
-| 19 | Auspex/Scanner | tools | `5a20yVi8jkrhGbzD` | offen | Gewicht DH2 0 kg / IM ENC 1 |
+| 19 | Auspex/Scanner | tools | `5a20yVi8jkrhGbzD` | Scan-Anfrage an die SL per Knopf | Gewicht DH2 0 kg / IM ENC 1 |
 | 20 | Auto-Quill | tools | `jmbfxCqELRVqlsJU` | erzählerisch | Gewicht DH2 0 kg / IM ENC 2 |
 | 21 | Chrono | tools | `2F4kfekEVN41NiyL` | erzählerisch | Verfügbarkeit DH2 Plentiful / IM Common; Gewicht DH2 None kg / IM ENC 0 |
 | 22 | Combi-Tool | tools | `iaI2aUp4P7iL8VJc` | erzählerisch | Gewicht DH2 1 kg / IM ENC 0 |
-| 23 | Comm Leech | tools | `MxrkYV7W9FiphmDW` | offen | Verfügbarkeit DH2 Very Rare / IM Rare; Gewicht DH2 1 kg / IM ENC 1 |
+| 23 | Comm Leech | tools | `MxrkYV7W9FiphmDW` | Probe per Knopf, Dauer nur an die SL | Verfügbarkeit DH2 Very Rare / IM Rare; Gewicht DH2 1 kg / IM ENC 1 |
 | 24 | Dataslate | tools | `wY71YUY5do0JbhDs` | erzählerisch | Gewicht DH2 0 kg / IM ENC 0 |
-| 25 | Diagnostor | tools | `Q2nh5AjrvxnIZXYf` | offen | Gewicht DH2 4 kg / IM ENC 1 |
+| 25 | Diagnostor | tools | `Q2nh5AjrvxnIZXYf` | Probe per Knopf (DH2-Fertigkeit, ohne eigenen Bonus) | Gewicht DH2 4 kg / IM ENC 1 |
 | 26 | Disguise Kit | tools | `NFOPlhkq9oz1YLEu` | erzählerisch | Gewicht DH2 2 kg / IM ENC 1 |
-| 27 | Excruciator Kit | tools | `YMBY5ZrFI8nG3OGJ` | offen | Verfügbarkeit DH2 Very Rare / IM Exotic; Gewicht DH2 2 kg / IM ENC 1 |
+| 27 | Excruciator Kit | tools | `YMBY5ZrFI8nG3OGJ` | Probe per Knopf (DH2-Fertigkeit, ohne eigenen Bonus) | Verfügbarkeit DH2 Very Rare / IM Exotic; Gewicht DH2 2 kg / IM ENC 1 |
 | 28 | Glow-Globe/Stablight | tools | `Rmj2c7E91nhPYVSi` | Betriebszeit automatisch; Lichtwirkung offen (kein Beleuchtungsmodell) | Verfügbarkeit DH2 Abundant / IM Common; Gewicht DH2 0 kg / IM ENC 0 |
 | 28 | Glow-Globe/Stablight | tools | `Xh5XBvQIdKUGFfAb` | Betriebszeit automatisch; Lichtwirkung offen (kein Beleuchtungsmodell) | Verfügbarkeit DH2 Abundant / IM Common; Gewicht DH2 0.5 kg / IM ENC 0 |
 | 28 | Glow-Globe/Stablight | tools | `Zf15aG6jDoYJN0rB` | Betriebszeit automatisch; Lichtwirkung offen (kein Beleuchtungsmodell) | Verfügbarkeit DH2 Abundant / IM Common; Gewicht DH2 0.5 kg / IM ENC 0 |
 | 29 | Grav Chute | tools | `kKeqn2UAILqpsOx8` | offen | Gewicht DH2 15 kg / IM ENC 2 |
 | 30 | Inhaler/Injector | tools | `atHDbAE5Vw55sloH` | DH2-Funktion vorhanden | Gewicht DH2 0 kg / IM ENC 0 |
-| 31 | Lascutter | tools | `QhLInkPtLBKLe9cI` | erzählerisch | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 4 kg / IM ENC 2 |
+| 31 | Lascutter | tools | `QhLInkPtLBKLe9cI` | Probe per Knopf (DH2-Fertigkeit, ohne eigenen Bonus) | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 4 kg / IM ENC 2 |
 | 32 | Laud Hailer | tools | `21s4T2W4MMI3F1nu` | erzählerisch | Gewicht DH2 4 kg / IM ENC 1 |
-| 33 | Mag Boots | tools | `3zqZxUFvXN8CPjLL` | offen | Gewicht DH2 2 kg / IM ENC 0 |
-| 34 | Magnoculars | tools | `hj99jfPKofq8k0St` | erzählerisch | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 0 kg / IM ENC 0 |
+| 33 | Mag Boots | tools | `3zqZxUFvXN8CPjLL` | Haften per Knopf (Zustand); Tempo offen | Gewicht DH2 2 kg / IM ENC 0 |
+| 34 | Magnoculars | tools | `hj99jfPKofq8k0St` | Probe per Knopf (DH2-Fertigkeit, ohne eigenen Bonus) | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 0 kg / IM ENC 0 |
 | 35 | Manacles | tools | `y1YsF0wHoNOf7jnm` | Fesseln, Befreiung, Schaden automatisch; Sperre der Glieder offen | Verfügbarkeit DH2 Plentiful / IM Common; Gewicht DH2 1 kg / IM ENC 0 |
 | 36 | Micro-Bead/Vox Bead | tools | `LURjkQjzYdD2sGQO` | erzählerisch | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 0 kg / IM ENC 0 |
-| 37 | Monotask Servo-Skull | tools | `uJROe885SoPCmtEa` | offen | Gewicht DH2 2 kg / IM ENC 0 |
-| 38 | Multicompass | tools | `ViPWmWCjhNxVZsdC` | erzählerisch | Verfügbarkeit DH2 Near Unique / IM Exotic; Gewicht DH2 4 kg / IM ENC 0 |
-| 39 | Multikey | tools | `3Ws0ypE4ETQ6o3vz` | offen | Gewicht DH2 0 kg / IM ENC 0 |
-| 40 | Pict Recorder | tools | `TH4j1NrNZDCSrniV` | erzählerisch | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 1 kg / IM ENC 0 |
+| 37 | Monotask Servo-Skull | tools | `uJROe885SoPCmtEa` | genau eine Funktion je Item wählbar; Wirkung offen | Gewicht DH2 2 kg / IM ENC 0 |
+| 38 | Multicompass | tools | `ViPWmWCjhNxVZsdC` | Probe per Knopf (DH2-Fertigkeit, ohne eigenen Bonus) | Verfügbarkeit DH2 Near Unique / IM Exotic; Gewicht DH2 4 kg / IM ENC 0 |
+| 39 | Multikey | tools | `3Ws0ypE4ETQ6o3vz` | Probe per Knopf (DH2-Fertigkeit, ohne eigenen Bonus) | Gewicht DH2 0 kg / IM ENC 0 |
+| 40 | Pict Recorder | tools | `TH4j1NrNZDCSrniV` | Aufnahmezeit (10 h) automatisch | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 1 kg / IM ENC 0 |
 | 41 | Psy Focus | tools | `5WMAVe5LI6teGXHB` | offen | Verfügbarkeit DH2 Average / IM Exotic; Gewicht DH2 0 kg / IM ENC 0 |
 | 42 | Regicide Set | tools | `7ov6gOnysAeE8CIe` | erzählerisch | Verfügbarkeit DH2 Plentiful / IM Common; Gewicht DH2 1 kg / IM ENC 0 |
 | 43 | Sacred Unguents | consumables | `wNctvFDK7nA8xtDO` | Anwendungen, Salbung, Wiederholung automatisch; Neuwurf von Hand | Verfügbarkeit DH2 Very Rare / IM Rare; Gewicht DH2 0 kg / IM ENC 0 |

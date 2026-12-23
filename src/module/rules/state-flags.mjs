@@ -26,6 +26,16 @@ export const STATE_FLAGS = [
     { key: 'defensiveStance', on: 'combatant', label: 'Defensive Stance', resettable: true, note: 'The round in which Defensive Stance was taken (optional melee rules: shown on attack cards).' },
     { key: 'sustainTurn', on: 'combatant', label: 'Sustained powers answered', resettable: true, note: 'The question about sustained powers was answered in this turn.' },
     { key: 'weaponState', on: 'item', get label() { return tr('DH2.WeaponTrouble.Flag.Label'); }, resettable: true, get note() { return tr('DH2.WeaponTrouble.Flag.Note'); } },
+    // equipment (Imperium Maledictum, pp. 143-151)
+    { key: 'device', on: 'item', label: 'Operating time', resettable: true, note: 'On/off, time used and reserve tanks of a lamp, rebreather, void suit, jammer, stummer or pict recorder (world time). Reset it to a full, switched-off device.' },
+    { key: 'bond', on: 'item', label: 'Manacles bond', resettable: true, note: 'Whom the manacles hold (hands or feet), since when and the damage done to them. Reset frees the target.' },
+    { key: 'collar', on: 'item', label: 'Explosive collar', resettable: true, note: 'Who wears the collar and which detonator belongs to it. Reset takes the collar off in the system.' },
+    { key: 'detonator', on: 'item', label: 'Remote detonator', resettable: true, note: 'The collar the detonator belongs to and whether it was used (with the id of the death record).' },
+    { key: 'uses', on: 'item', label: 'Uses left', resettable: true, note: 'Uses left of a Chirurgeon\'s Kit or Sacred Unguents. Reset gives all uses back.' },
+    { key: 'unguent', on: 'item', label: 'Anointing', resettable: true, note: 'An object that carries the anointing (a repeat of its next failed test, until a day has passed).' },
+    { key: 'tarot', on: 'actor', label: 'Tarot reading', resettable: true, note: 'The session in which this reader used the Emperor\'s Tarot. Reset allows another reading.' },
+    { key: 'engaged', on: 'item', label: 'Mag boots engaged', resettable: true, note: 'The mag boots hold on a surface.' },
+    { key: 'function', on: 'item', label: 'Servo-skull function', resettable: true, note: 'The one function chosen for a Monotask Servo-Skull.' },
     // psychic powers
     { key: 'sustainedActive', on: 'item', label: 'Sustained (power)', resettable: true, note: 'The power counts as sustained. Reset together with the sustained count of the psyker.' },
     { key: 'market', on: 'actor', label: 'Manufactorum authorisations', resettable: false, note: 'The authorisation keys a GM gave this character for the Manufactorum (market.authorizations). Without them goods that need an authorisation cannot be bought.' },

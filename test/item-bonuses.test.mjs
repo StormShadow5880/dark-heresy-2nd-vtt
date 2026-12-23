@@ -19,5 +19,5 @@ test('1 EG is +10 on the target number, each bonus once, unknown ids ignored', (
 });
 
 test('every bonus names an item of the IM table with its page and a condition', () => {
-    for (const b of ITEM_BONUSES) assert.ok(b.item && b.condition && b.page && b.degrees > 0, b.id);
+    for (const b of ITEM_BONUSES) assert.ok(b.item && b.condition && b.page && (b.degrees > 0 || b.kind), b.id);
 });

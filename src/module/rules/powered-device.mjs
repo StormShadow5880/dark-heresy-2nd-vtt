@@ -17,6 +17,8 @@ export const DEVICES = Object.freeze({
     rebreather: { kind: 'breath', label: 'Air', capacity: 1 * H, tank: { price: 20 } },
     // void suit (IM p. 145): 10 h of air; in a normal atmosphere it recharges in 3 h (= a rest), or a canister is changed in one action (30 Solar)
     'void suit': { kind: 'vacuum', label: 'Air', capacity: 10 * H, idleCharge: 3 * H, tank: { price: 30 } },
+    // pict recorder (IM p. 150): about ten hours of video; the stored pictures are not modelled
+    'pict recorder': { kind: 'record', label: 'Recording', capacity: 10 * H },
     'signal jammer': { kind: 'jammer', label: 'Battery', capacity: 2 * H },
     stummer: { kind: 'silence', label: 'Battery', capacity: 20 * 60 },
 });

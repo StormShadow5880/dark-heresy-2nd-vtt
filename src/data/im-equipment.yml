@@ -156,7 +156,7 @@
   targets:
   - pack: gear
     name: Respirator/Gas Mask
-  status: offen
+  status: Automatikerfolg gegen Erreger und Sicht-Hinweis im Wurf
 - n: 8
   name: Survival Gear
   nameDe: Überlebensausrüstung
@@ -387,7 +387,7 @@
   targets:
   - pack: tools
     name: Auspex/Scanner
-  status: offen
+  status: Scan-Anfrage an die SL per Knopf
 - n: 20
   name: Auto-Quill
   nameDe: Automatische Schreibfeder
@@ -451,7 +451,7 @@
   targets:
   - pack: tools
     name: Comm Leech
-  status: offen
+  status: Probe per Knopf, Dauer nur an die SL
 - n: 24
   name: Dataslate
   nameDe: Datentafel
@@ -481,7 +481,7 @@
   targets:
   - pack: tools
     name: Diagnostor
-  status: offen
+  status: Probe per Knopf (DH2-Fertigkeit, ohne eigenen Bonus)
 - n: 26
   name: Disguise Kit
   nameDe: Verkleidungsset
@@ -511,7 +511,7 @@
   targets:
   - pack: tools
     name: Excruciator Kit
-  status: offen
+  status: Probe per Knopf (DH2-Fertigkeit, ohne eigenen Bonus)
 - n: 28
   name: Glow-Globe/Stablight
   nameDe: Leuchtkugel / Stablampe
@@ -575,7 +575,7 @@
   targets:
   - pack: tools
     name: Lascutter
-  status: erzählerisch
+  status: Probe per Knopf (DH2-Fertigkeit, ohne eigenen Bonus)
 - n: 32
   name: Laud Hailer
   nameDe: Lautsprecher
@@ -606,7 +606,7 @@
   targets:
   - pack: tools
     name: Magboots
-  status: offen
+  status: Haften per Knopf (Zustand); Tempo offen
 - n: 34
   name: Magnoculars
   nameDe: Magnokular
@@ -621,7 +621,7 @@
   targets:
   - pack: tools
     name: Magnoculars
-  status: erzählerisch
+  status: Probe per Knopf (DH2-Fertigkeit, ohne eigenen Bonus)
 - n: 35
   name: Manacles
   nameDe: Fesseln
@@ -672,7 +672,7 @@
   targets:
   - pack: tools
     name: Monotask Servo-Skull
-  status: offen
+  status: genau eine Funktion je Item wählbar; Wirkung offen
 - n: 38
   name: Multicompass
   nameDe: Multikompass
@@ -687,7 +687,7 @@
   targets:
   - pack: tools
     name: Multi Compass
-  status: erzählerisch
+  status: Probe per Knopf (DH2-Fertigkeit, ohne eigenen Bonus)
 - n: 39
   name: Multikey
   nameDe: Universalschlüssel
@@ -702,7 +702,7 @@
   targets:
   - pack: tools
     name: Multikey
-  status: offen
+  status: Probe per Knopf (DH2-Fertigkeit, ohne eigenen Bonus)
 - n: 40
   name: Pict Recorder
   nameDe: Bildrekorder
@@ -717,7 +717,7 @@
   targets:
   - pack: tools
     name: Pict Recorder
-  status: erzählerisch
+  status: Aufnahmezeit (10 h) automatisch
 - n: 41
   name: Psy Focus
   nameDe: Psifokus

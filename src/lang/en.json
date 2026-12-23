@@ -2145,7 +2145,12 @@
         "SpecialTarotUsed": "used this session",
         "SpecialTarotReset": "Allow another reading (GM)",
         "SpecialAnointed": "anointed",
-        "SpecialRepeat": "Use the repeat of a failed test"
+        "SpecialRepeat": "Use the repeat of a failed test",
+        "SpecialScan": "Send a scan request to the GM",
+        "SpecialEngaged": "engaged",
+        "SpecialBoots": "Engage or release (one action)",
+        "SpecialNoFunction": "no function chosen",
+        "SpecialSkull": "Choose the function (exactly one)"
       },
       "Psychic": {
         "SanctumPsykana": "Sanctum Psykana",
