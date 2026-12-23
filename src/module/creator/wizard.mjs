@@ -290,7 +290,7 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
                 otherText: other ? (other > 0 ? `+${other}` : `${other}`) : '',
                 calcText: row ? `${row.base} + ${row.dice.join(' + ')}${row.modifier ? ` ${row.modifier > 0 ? '+' : '−'} ${Math.abs(row.modifier)}` : ''}${other ? ` ${other > 0 ? '+' : '−'} ${Math.abs(other)}` : ''} = ${value}` : '',
                 rolled: !!roll,
-                canSwap: rule === 'two-d10' && !!roll && c.key !== 'influence',
+                canSwap: rule === 'two-d10' && !!roll,
                 swapFrom: this.swapFrom === c.key,
                 previous: roll?.previous?.join(', '),
                 value,

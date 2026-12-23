@@ -101,7 +101,6 @@ export function currentResultId(draft, key) {
  */
 export function swapCharacteristics(draft, a, b) {
     if (characteristicsRule(draft) !== RULE_TWO_D10 || a === b || !CHARACTERISTIC_KEYS.includes(a) || !CHARACTERISTIC_KEYS.includes(b)) return false;
-    if (a === 'influence' || b === 'influence') return false;
     const c = draft.characteristics;
     const { map, problems } = resolveAssignment(c.rolls, c.assign);
     if (problems.length || !map[a] || !map[b]) return false;

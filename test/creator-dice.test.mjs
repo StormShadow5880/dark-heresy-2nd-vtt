@@ -89,14 +89,16 @@ test('unlimited swaps: every result stays exactly once, the sum of all totals ne
     assert.equal(d.characteristics.rerollUsed, null, 'swapping uses no re-roll');
 });
 
-test('swap limits: not for Influence, not for a characteristic without a result, not in a legacy draft', () => {
+test('swap limits: not for a characteristic without a result, not in a legacy draft', () => {
     const d = ch.newDraft();
     dr.setHomeWorld(d, hwOf('Feral World').id);
     dr.setCharacteristicRoll(d, 'strength', [3, 4]);
     assert.equal(dr.swapCharacteristics(d, 'strength', 'agility'), false, 'agility is not rolled yet');
     dr.setCharacteristicRoll(d, 'agility', [5, 6]);
     dr.setCharacteristicRoll(d, 'influence', [5, 6]);
-    assert.equal(dr.swapCharacteristics(d, 'strength', 'influence'), false);
+    // Influence is a characteristic like the others: its dice move too, the home world modifiers stay where they are
+    assert.equal(dr.swapCharacteristics(d, 'strength', 'influence'), true);
+    assert.equal(dr.swapCharacteristics(d, 'strength', 'influence'), true, 'and back');
     assert.equal(dr.swapCharacteristics(d, 'strength', 'strength'), false);
     assert.equal(dr.swapCharacteristics(d, 'strength', 'nonsense'), false);
     d.characteristics.rule = 'legacy';
