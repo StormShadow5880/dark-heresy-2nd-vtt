@@ -2617,7 +2617,10 @@
         "user": "That person does not exist.",
         "full": "Too many tickets: archive or delete old ones first.",
         "unknown-op": "Unknown action."
-      }
+      },
+      "Queued": "No GM is here: your entry waits on your character and reaches the tickets when a GM arrives.",
+      "QueueFull": "Twenty entries are already waiting for the GM.",
+      "NoCharacter": "No GM is here and you have no character to keep the entry on."
     },
     "Death": {
       "Settings": {

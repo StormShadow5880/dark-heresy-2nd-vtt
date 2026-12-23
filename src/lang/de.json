@@ -2617,7 +2617,10 @@
         "user": "Diese Person gibt es nicht.",
         "full": "Zu viele Tickets: bitte erst alte archivieren oder löschen.",
         "unknown-op": "Unbekannte Aktion."
-      }
+      },
+      "Queued": "Kein GM anwesend: Dein Eintrag wartet an deinem Charakter und landet bei den Tickets, sobald ein GM da ist.",
+      "QueueFull": "Zwanzig Einträge warten schon auf den GM.",
+      "NoCharacter": "Kein GM anwesend und du hast keinen Charakter, an dem der Eintrag warten kann."
     },
     "Death": {
       "Settings": {

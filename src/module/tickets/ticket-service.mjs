@@ -9,6 +9,7 @@ import { tr } from '../i18n.mjs';
 import { hasGM, isExecutor, runOnce, sendRequest } from '../actions/gm-executor.mjs';
 import { applyOp, normalizeState } from '../rules/tickets/store.mjs';
 import { counts, diffForUser } from '../rules/tickets/view.mjs';
+import { OUTBOX_FLAG, addWish, inOrder } from '../rules/tickets/outbox.mjs';
 
 export const TICKETS = 'tickets';
 const SEEN = 'ticketSeen';
@@ -54,7 +55,9 @@ function notice(userId, key, params = {}) {
 async function run(d) {
     const user = game.users.get(d.userId);
     if (!user) return;
-    const r = applyOp(currentState(), { op: d.op, args: d.args ?? {} }, { userId: user.id, userName: user.name, isGM: user.isGM, now: Date.now(), users: new Set(game.users.map((u) => u.id)) });
+    // a wish that waited for the GM counts with the time it was made
+    const at = Number(d.at) > 0 && Number(d.at) <= Date.now() ? Number(d.at) : Date.now();
+    const r = applyOp(currentState(), { op: d.op, args: d.args ?? {} }, { userId: user.id, userName: user.name, isGM: user.isGM, now: at, users: new Set(game.users.map((u) => u.id)) });
     if (!r.ok) return notice(d.userId, `Rejected.${r.reason}`);
     await save(r.state);
 }
@@ -65,8 +68,37 @@ const shared = (d) => enqueue(() => runOnce({ id: d.opId, kind: 'tickets', label
 export function ticketOp(op, args = {}) {
     const d = { type: 'ticket-op', op, args, userId: game.user.id, opId: foundry.utils.randomID(16) };
     if (isExecutor()) return shared(d);
-    if (!hasGM()) return ui.notifications.warn(T('NoGm'));
+    if (!hasGM()) return keepForGM(d);
     return sendRequest(d);
+}
+
+/** No GM: the wish waits on the own character (flag), the executor takes it in as soon as a GM is there */
+async function keepForGM(d) {
+    const actor = game.user.character ?? game.actors.find((a) => a.type === 'acolyte' && a.isOwner);
+    if (!actor) return ui.notifications.warn(T('NoCharacter'));
+    const r = addWish(actor.getFlag(SYSTEM_ID, OUTBOX_FLAG), { op: d.op, opId: d.opId, userId: d.userId, at: Date.now(), args: d.args });
+    if (!r.ok) return ui.notifications.warn(T(r.reason === 'full' ? 'QueueFull' : 'NoGm'));
+    await actor.setFlag(SYSTEM_ID, OUTBOX_FLAG, r.queue);
+    ui.notifications.info(T('Queued'));
+}
+
+let draining = false;
+/** Executor: takes the waiting wishes of all characters into the tickets (each leaves the outbox first: it never runs twice) */
+export async function drainOutboxes() {
+    if (draining || !isExecutor()) return;
+    draining = true;
+    try {
+        for (const actor of game.actors.filter((a) => a.type === 'acolyte')) {
+            const wishes = inOrder(actor.getFlag(SYSTEM_ID, OUTBOX_FLAG));
+            if (!wishes.length) continue;
+            await actor.unsetFlag(SYSTEM_ID, OUTBOX_FLAG);
+            for (const w of wishes) await shared({ type: 'ticket-op', op: w.op, args: w.args, userId: w.userId, opId: w.opId, at: w.at });
+        }
+    } catch (e) {
+        console.warn('Dark Heresy 2e | waiting tickets', e);
+    } finally {
+        draining = false;
+    }
 }
 
 /** What a report should carry along (so a bug is findable): versions, modules, scene, character */
@@ -86,6 +118,10 @@ export function registerTickets() {
         if (data?.type === 'ticket-notice' && data.userId === game.user.id) ui.notifications.warn(T(data.key, data.params));
     });
     ensureBaseline();
+    // a GM arrives (or this window is the GM): the waiting wishes of the players are taken in
+    const later = () => setTimeout(drainOutboxes, 4500);
+    if (game.user.isGM) later();
+    Hooks.on('updateUser', (user, change) => { if (change.active === true && user.isGM) later(); });
     const note = { new: 'NoticeNew', comment: 'NoticeComment', status: 'NoticeStatus', assigned: 'NoticeAssigned', change: 'NoticeChange' };
     // the very first save CREATES the setting document (createSetting), later saves update it (updateSetting)
     for (const h of ['createSetting', 'updateSetting']) {
