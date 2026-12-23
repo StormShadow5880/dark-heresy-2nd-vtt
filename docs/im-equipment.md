@@ -19,7 +19,11 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
 
 - **erzählerisch**: der Gegenstand braucht keine Automatik; Beschreibung und Daten reichen.
 - **offen**: die im Auftrag beschriebene Umsetzung (passive Boni im Wurf, Restzeit, Zustand an der Instanz, Dialog) ist **noch nicht gebaut**; bis dahin gilt der Text als Hilfe für die SL und die Spieler.
-- Es gibt noch keine automatische Wirkung in Würfen, keine Tank-/Zeit-Zähler, keine Fessel- oder Halsband-Zustände.
+- **Passive Würfelboni (gebaut)**: Im Probendialog erscheint „Equipment bonuses“, wenn der Charakter den Gegenstand besitzt und die Probe passt. Die Boni werden von Hand gewählt (die Bedingungen brauchen ein Urteil), stehen mit Herkunft auf der Karte und wirken nur als **Erfolgsgrade bei einer gelungenen Probe**, nie auf den Zielwert (`rules/item-bonuses.mjs`):
+  Filtration Plugs +2 EG auf Zähigkeit (IM Fortitude, nur gegen Gase), Cameleoline Cloak +2 EG auf Stealth (nur bei Stillstand), Holy Icon +1 EG auf Willenskraft (IM Discipline/Fear, nur mit Freigabe der SL).
+  Der DH2-Bogen hat kein Fortitude und kein Discipline: sie sind auf die Eigenschaftsprobe abgebildet, die DH2 dafür nutzt. Bei Misserfolg bleibt der Bonus ohne Wirkung.
+- Nicht gebaut (brauchen Vorteil/Nachteil, Automatikerfolg oder Profilwahl): Psy Focus (IM +1 EG Psychic Mastery oder DH2 +10 Focus Power, nur eines), Gasmaske, Photo-Visor.
+- Es gibt sonst noch keine automatische Wirkung in Würfen, keine Tank-/Zeit-Zähler, keine Fessel- oder Halsband-Zustände.
 
 | Nr. | Item | Pack | ID | Status | Abweichung zum Bestand |
 |---|---|---|---|---|---|
