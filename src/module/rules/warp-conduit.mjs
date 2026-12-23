@@ -29,3 +29,6 @@ export function effectiveRating(chosen, d5) {
 export const phenomenaModifier = (used) => (used ? PHENOMENA_BONUS : 0);
 
 export const describe = ({ chosen, d5 }) => `Warp Conduit: Psy Rating ${chosen} + 1d5 (${d5}) = ${effectiveRating(chosen, d5)}; +${PHENOMENA_BONUS} on the Psychic Phenomena roll.`;
+
+/** The modifier of the test from the Psy Rating: 10 per point the chosen rating is below (+) or above (-) the free rating. The d5 is not part of the chosen rating. */
+export const ratingBonus = ({ available, used, d5 = 0 }) => 10 * Math.floor(Number(available) - (Number(used) - (Number(d5) || 0)));

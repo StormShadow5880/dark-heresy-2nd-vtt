@@ -1,4 +1,4 @@
-import { hasTalent as hasConduitTalent } from '../rules/warp-conduit.mjs';
+import { hasTalent as hasConduitTalent, ratingBonus } from '../rules/warp-conduit.mjs';
 import { ownsPsyFocus } from '../rules/item-bonuses.mjs';
 import { pushStatus } from '../rules/psychic-push.mjs';
 import { rollDifficulties } from '../rules/difficulties.mjs';
@@ -538,7 +538,8 @@ export class PsychicRollData extends RollData {
     async update() {
         const psy = this.sourceActor.psy;
         this.push = pushStatus({ pr: this.pr, available: this.availableRating(), baseRating: psy.rating, psyClass: psy.class });
-        this.modifiers['bonus'] = 10 * Math.floor(this.availableRating() - this.pr);
+        // Warp Conduit: the d5 raises the rating that is USED (effect, push level, Phenomena) but is no extra difficulty: the penalty comes from the CHOSEN rating only
+        this.modifiers['bonus'] = ratingBonus({ available: this.availableRating(), used: this.pr, d5: this.conduitRoll });
         this.modifiers['focus'] = this.hasFocus ? 10 : 0;
         this.modifiers['power'] = this.power.system.target.bonus ?? 0;
         this.hasDamage = this.power.system.subtype.includes('Attack');
