@@ -45,3 +45,6 @@ export function autoSuccess(chosen = [], available = ITEM_BONUSES) {
 
 /** Notes for the card from chosen 'note' entries */
 export const itemNotes = (chosen = [], available = ITEM_BONUSES) => available.filter((x) => x.kind === 'note' && chosen.includes(x.id)).map((x) => `${x.item}: ${x.note}`);
+
+/** Psy Focus (IM +1 EG Psychic Mastery = +10 after the house conversion, DH2 +10 Focus Power): both are the same +10, the DH2 "Has Focus" box carries it and one box means at most one focus */
+export const ownsPsyFocus = (itemNames = []) => itemNames.some((n) => norm(n) === 'psy focus');

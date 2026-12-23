@@ -19,6 +19,8 @@ export const DEVICES = Object.freeze({
     'void suit': { kind: 'vacuum', label: 'Air', capacity: 10 * H, idleCharge: 3 * H, tank: { price: 30 } },
     // pict recorder (IM p. 150): about ten hours of video; the stored pictures are not modelled
     'pict recorder': { kind: 'record', label: 'Recording', capacity: 10 * H },
+    // grav chute (IM p. 147): ten minutes active; ten hours at the imperial mains (a charge button). The fall damage itself is not modelled.
+    'grav chute': { kind: 'chute', label: 'Chute', capacity: 10 * 60 },
     'signal jammer': { kind: 'jammer', label: 'Battery', capacity: 2 * H },
     stummer: { kind: 'silence', label: 'Battery', capacity: 20 * 60 },
 });

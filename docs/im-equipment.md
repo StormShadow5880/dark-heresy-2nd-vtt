@@ -51,6 +51,9 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
   Betritt jemand die Zone, würfelt er verdeckt Heimlichkeit +0 (Wurf nur für die SL sichtbar); die Aufbau-Grade werden von **seinen Erfolgsgraden abgezogen**, der Zielwert bleibt unverändert. Entdeckt = Probe misslungen oder Netto unter 0 (genau 0 bleibt unbemerkt). Ein Auslöser, den der Alarmgeber nicht überwacht, wird ignoriert. Nach dem Alarm ist er verbraucht und muss neu aufgebaut werden.
 - **Kletter- und Seilausrüstung (gebaut)**, `rules/rope-gear.mjs`: Klettergeschirr (eine Aktion, Anker und Last, 50 m Leine, bremst einen Sturz bis 50 m; darüber wird nur gemeldet, die SL entscheidet). Enterhakenwerfer enthält das Geschirr (ein Item). Schuss: Ballistic Skill +20, Zielhöhe bis 50 m, der Haken hält **nur nach Erfolg**.
   Heben: bis zu zwei Lasten, 5 m pro volle Runde, abgeleitet aus der Weltzeit (`CONFIG.time.roundTime`, sonst 6 s), nie über die Zielhöhe; Stopp lässt den Anker stehen, „Loslassen“ beendet alles. Annahme: IM nennt Pistolen-Fertigkeit, das DH2-Blatt hat nur Ballistic Skill.
+- **Psy Focus (gebaut)**: IM +1 EG auf Psychic Mastery wird nach der Hausregel (1 EG = +10) zu +10, genau der DH2-Wert „Focus Power“. Der Psikraft-Wurf hat dafür schon das Kästchen „Has Focus“ (ein Kästchen = höchstens ein Fokus); es ist jetzt vorgewählt, wenn der Charakter ein Psy Focus besitzt. Kein zweiter Bonus.
+- **Grav Chute (gebaut)**: zehn Minuten Betrieb über die Gerätezeit der Weltzeit, Aufladen per Knopf (zehn Stunden am Stromnetz, keine Dauer erfunden). Der Wegfall des Fallschadens bleibt Sache der SL.
+- **Bewusst nicht gebaut**: Rucksack (+4 ENC: das System rechnet die Traglast in kg, die Quelle verbietet eine Umrechnung), Cameleoline Cloak (die Bedingung „nicht bewegt“ lässt sich ohne Bewegungsprotokoll nicht prüfen, bleibt gewählter Bonus), Entrenching Tool (Profilwechsel Axt braucht eine Waffenwahl pro Instanz, die Quelle nennt keine Werte), Photo-Visor, Licht, Stummer (kein Licht-/Schallmodell), Datentafel-Sperre.
 - Es gibt sonst noch keine automatische Wirkung in Würfen, keine Tank-/Zeit-Zähler, keine Fessel- oder Halsband-Zustände.
 
 | Nr. | Item | Pack | ID | Status | Abweichung zum Bestand |
@@ -85,7 +88,7 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
 | 28 | Glow-Globe/Stablight | tools | `Rmj2c7E91nhPYVSi` | Betriebszeit automatisch; Lichtwirkung offen (kein Beleuchtungsmodell) | Verfügbarkeit DH2 Abundant / IM Common; Gewicht DH2 0 kg / IM ENC 0 |
 | 28 | Glow-Globe/Stablight | tools | `Xh5XBvQIdKUGFfAb` | Betriebszeit automatisch; Lichtwirkung offen (kein Beleuchtungsmodell) | Verfügbarkeit DH2 Abundant / IM Common; Gewicht DH2 0.5 kg / IM ENC 0 |
 | 28 | Glow-Globe/Stablight | tools | `Zf15aG6jDoYJN0rB` | Betriebszeit automatisch; Lichtwirkung offen (kein Beleuchtungsmodell) | Verfügbarkeit DH2 Abundant / IM Common; Gewicht DH2 0.5 kg / IM ENC 0 |
-| 29 | Grav Chute | tools | `kKeqn2UAILqpsOx8` | offen | Gewicht DH2 15 kg / IM ENC 2 |
+| 29 | Grav Chute | tools | `kKeqn2UAILqpsOx8` | Betriebszeit (10 min) und Aufladen automatisch; Fallschaden-Wirkung offen | Gewicht DH2 15 kg / IM ENC 2 |
 | 30 | Inhaler/Injector | tools | `atHDbAE5Vw55sloH` | DH2-Funktion vorhanden | Gewicht DH2 0 kg / IM ENC 0 |
 | 31 | Lascutter | tools | `QhLInkPtLBKLe9cI` | Probe per Knopf (DH2-Fertigkeit, ohne eigenen Bonus) | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 4 kg / IM ENC 2 |
 | 32 | Laud Hailer | tools | `21s4T2W4MMI3F1nu` | erzählerisch | Gewicht DH2 4 kg / IM ENC 1 |
@@ -97,7 +100,7 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
 | 38 | Multicompass | tools | `ViPWmWCjhNxVZsdC` | Probe per Knopf (DH2-Fertigkeit, ohne eigenen Bonus) | Verfügbarkeit DH2 Near Unique / IM Exotic; Gewicht DH2 4 kg / IM ENC 0 |
 | 39 | Multikey | tools | `3Ws0ypE4ETQ6o3vz` | Probe per Knopf (DH2-Fertigkeit, ohne eigenen Bonus) | Gewicht DH2 0 kg / IM ENC 0 |
 | 40 | Pict Recorder | tools | `TH4j1NrNZDCSrniV` | Aufnahmezeit (10 h) automatisch | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 1 kg / IM ENC 0 |
-| 41 | Psy Focus | tools | `5WMAVe5LI6teGXHB` | offen | Verfügbarkeit DH2 Average / IM Exotic; Gewicht DH2 0 kg / IM ENC 0 |
+| 41 | Psy Focus | tools | `5WMAVe5LI6teGXHB` | Fokus-Kästchen im Psikraft-Wurf vorgewählt (+10 wie DH2, genau ein Fokus) | Verfügbarkeit DH2 Average / IM Exotic; Gewicht DH2 0 kg / IM ENC 0 |
 | 42 | Regicide Set | tools | `7ov6gOnysAeE8CIe` | erzählerisch | Verfügbarkeit DH2 Plentiful / IM Common; Gewicht DH2 1 kg / IM ENC 0 |
 | 43 | Sacred Unguents | consumables | `wNctvFDK7nA8xtDO` | Anwendungen, Salbung, Wiederholung automatisch; Neuwurf von Hand | Verfügbarkeit DH2 Very Rare / IM Rare; Gewicht DH2 0 kg / IM ENC 0 |
 | 44 | Screamer | tools | `nQGz6DYswa0zhJmr` | Aufbau-Probe, Zone, Auslöser, Abzug der Aufbau-Grade, verdeckte Probe, Alarm automatisch | Gewicht DH2 2 kg / IM ENC 1 |

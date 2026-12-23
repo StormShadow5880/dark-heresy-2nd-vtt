@@ -85,3 +85,8 @@ test('void suit: 10 h of air, 3 h of rest in a normal atmosphere refill it, a ca
     assert.equal(D.swapTank(suit, off, 6 * H).reason, 'reserve');
     assert.equal(D.viewAt(suit, off, 6 * H).canCharge, false);
 });
+
+test('grav chute: ten minutes of operation like the other devices', async () => {
+    const { deviceSpec } = await import('../src/module/rules/powered-device.mjs');
+    assert.equal(deviceSpec('Grav Chute').capacity, 600);
+});

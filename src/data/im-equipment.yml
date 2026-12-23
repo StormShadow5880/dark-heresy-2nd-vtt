@@ -545,7 +545,7 @@
   targets:
   - pack: tools
     name: Grav Chute
-  status: offen
+  status: Betriebszeit (10 min) und Aufladen automatisch; Fallschaden-Wirkung offen
 - n: 30
   name: Inhaler/Injector
   nameDe: Inhalator / Injektor
@@ -732,7 +732,7 @@
   targets:
   - pack: tools
     name: Psy Focus
-  status: offen
+  status: Fokus-Kästchen im Psikraft-Wurf vorgewählt (+10 wie DH2, genau ein Fokus)
 - n: 42
   name: Regicide Set
   nameDe: Regicide-Spiel
