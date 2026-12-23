@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ITEM_BONUSES, applicableItemBonuses, applyItemBonuses } from '../src/module/rules/item-bonuses.mjs';
+import { ITEM_BONUSES, applicableItemBonuses, itemBonusModifiers } from '../src/module/rules/item-bonuses.mjs';
 
 test('a bonus is offered only for the owned item and the matching test', () => {
     const ids = (names, t) => applicableItemBonuses(names, t).map((b) => b.id);
@@ -13,14 +13,9 @@ test('a bonus is offered only for the owned item and the matching test', () => {
     assert.deepEqual(ids(['Holy Icon'], { skillKey: 'stealth', charKey: 'willpower' }), [], 'a skill test is no characteristic test');
 });
 
-test('degrees are added on a success only, once each; the target number is never touched', () => {
-    const win = applyItemBonuses({ success: true, dos: 1, dof: 0 }, ['filtration-plugs', 'filtration-plugs']);
-    assert.deepEqual([win.dos, win.ruleDos, win.notes.length], [3, 4, 1]);
-    assert.match(win.notes[0], /Filtration Plugs: \+2 Erfolgsgrade/);
-    const lose = applyItemBonuses({ success: false, dos: 0, dof: 2 }, ['holy-icon']);
-    assert.deepEqual([lose.dos, lose.dof, lose.ruleDos], [0, 2, 0]);
-    assert.match(lose.notes[0], /ohne Wirkung/);
-    assert.deepEqual(applyItemBonuses({ success: true, dos: 0, dof: 0 }, ['unknown']).notes, []);
+test('1 EG is +10 on the target number, each bonus once, unknown ids ignored', () => {
+    assert.deepEqual(itemBonusModifiers(['filtration-plugs', 'filtration-plugs', 'holy-icon', 'nope']), { 'Filtration Plugs (IM +2 EG)': 20, 'Holy Icon (IM +1 EG)': 10 });
+    assert.deepEqual(itemBonusModifiers([]), {});
 });
 
 test('every bonus names an item of the IM table with its page and a condition', () => {
