@@ -133,7 +133,7 @@
   targets:
   - pack: tools
     name: Rebreather
-  status: offen
+  status: Betriebszeit und Tanks automatisch; Schutzwirkung offen
 - n: 7
   name: Respirator/Gas Mask
   nameDe: Gasmaske
@@ -530,7 +530,7 @@
     name: Glow-Globe
   - pack: tools
     name: Stablight
-  status: offen
+  status: Betriebszeit automatisch; Lichtwirkung offen (kein Beleuchtungsmodell)
 - n: 29
   name: Grav Chute
   nameDe: Gravschirm
@@ -794,7 +794,7 @@
   targets:
   - pack: tools
     name: Signal Jammer
-  status: erzählerisch
+  status: Betriebszeit automatisch; Störwirkung erzählerisch
 - n: 46
   name: Stummer
   nameDe: Schalldämpfungsfeld
@@ -810,7 +810,7 @@
   targets:
   - pack: tools
     name: Stummer
-  status: offen
+  status: Betriebszeit automatisch; Wirkung (3 Stufen schwerer) offen
 - n: 47
   name: Vox-Caster
   nameDe: Vox-Funkgerät

@@ -24,6 +24,11 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
   Filtration Plugs +20 (IM +2 EG, Zähigkeit, nur gegen Gase), Cameleoline Cloak +20 (Stealth, nur bei Stillstand), Holy Icon +10 (Willenskraft, nur Furchtproben, nur mit Freigabe der SL).
   Der DH2-Bogen hat kein Fortitude und kein Discipline: sie sind auf die Eigenschaftsprobe abgebildet, die DH2 dafür nutzt.
 - Nicht gebaut (brauchen Vorteil/Nachteil, Automatikerfolg oder Profilwahl): Psy Focus (IM +1 EG Psychic Mastery oder DH2 +10 Focus Power, nur eines), Gasmaske, Photo-Visor.
+- **Betriebszeit (gebaut)**: Glow-Globe/Stablight (5 h, nach 2 h Nichtbenutzung wieder voll, Laden-Knopf = Stromnetz), Rebreather (1 h je Tank, Reservetanks, Tankwechsel verbraucht einen, Reservetank kaufen 20 Solar),
+  Signalstörer (2 h) und Stummer (20 min) haben im Ausrüstungs-Tab Ein/Aus, Restzeit und Laden. Die Restzeit wird aus der Weltzeit der imperialen Uhr **abgeleitet** (`rules/powered-device.mjs`, Zustand am einzelnen Item):
+  Pause, Zeitsprung, Neuladen und zwei Clients zeigen denselben Wert, nichts tickt in Echtzeit, ein Doppelklick bucht nichts doppelt, ein Tankwechsel ohne Reserve kostet nichts. Leere Geräte lassen sich nicht einschalten.
+  Die **Wirkung** (Licht, Atemschutz, Störung, Dämpfung) gibt es im System nicht (kein Beleuchtungs-, Gas- oder Schallmodell): sie bleibt Sache der SL. Das Laden am Netz hat laut Quelle keine feste Dauer und ist daher ein Knopf.
+  Raumanzug (10 h, Kanisterwechsel 30 Solar) ist noch nicht angeschlossen.
 - Es gibt sonst noch keine automatische Wirkung in Würfen, keine Tank-/Zeit-Zähler, keine Fessel- oder Halsband-Zustände.
 
 | Nr. | Item | Pack | ID | Status | Abweichung zum Bestand |
@@ -33,7 +38,7 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
 | 3 | Explosive Collar | gear | `FKvcLYGrkJQ8L3FO` | offen | neu (IM-Werte) |
 | 4 | Filtration Plugs | gear | `XS9VMTJwMnPormWZ` | offen | neu (IM-Werte) |
 | 5 | Photo-Visors/Contacts | gear | `SO0R8gRKUyYNHytr` | offen | neu (IM-Werte) |
-| 6 | Rebreather | tools | `LH7167IKeRV1ur1I` | offen | neu (IM-Werte) |
+| 6 | Rebreather | tools | `LH7167IKeRV1ur1I` | Betriebszeit und Tanks automatisch; Schutzwirkung offen | neu (IM-Werte) |
 | 7 | Respirator/Gas Mask | gear | `wQrn266mIGGUZs4n` | offen | neu (IM-Werte) |
 | 8 | Survival Gear | gear | `ucrCtNxynY5f5cy2` | erzählerisch | neu (IM-Werte) |
 | 9 | Synskin | armour | `xBJEDx09Ssn9EtQK` | offen | neu (IM-Werte) |
@@ -55,9 +60,9 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
 | 25 | Diagnostor | tools | `Q2nh5AjrvxnIZXYf` | offen | Gewicht DH2 4 kg / IM ENC 1 |
 | 26 | Disguise Kit | tools | `NFOPlhkq9oz1YLEu` | erzählerisch | Gewicht DH2 2 kg / IM ENC 1 |
 | 27 | Excruciator Kit | tools | `YMBY5ZrFI8nG3OGJ` | offen | Verfügbarkeit DH2 Very Rare / IM Exotic; Gewicht DH2 2 kg / IM ENC 1 |
-| 28 | Glow-Globe/Stablight | tools | `Rmj2c7E91nhPYVSi` | offen | Verfügbarkeit DH2 Abundant / IM Common; Gewicht DH2 0 kg / IM ENC 0 |
-| 28 | Glow-Globe/Stablight | tools | `Xh5XBvQIdKUGFfAb` | offen | Verfügbarkeit DH2 Abundant / IM Common; Gewicht DH2 0.5 kg / IM ENC 0 |
-| 28 | Glow-Globe/Stablight | tools | `Zf15aG6jDoYJN0rB` | offen | Verfügbarkeit DH2 Abundant / IM Common; Gewicht DH2 0.5 kg / IM ENC 0 |
+| 28 | Glow-Globe/Stablight | tools | `Rmj2c7E91nhPYVSi` | Betriebszeit automatisch; Lichtwirkung offen (kein Beleuchtungsmodell) | Verfügbarkeit DH2 Abundant / IM Common; Gewicht DH2 0 kg / IM ENC 0 |
+| 28 | Glow-Globe/Stablight | tools | `Xh5XBvQIdKUGFfAb` | Betriebszeit automatisch; Lichtwirkung offen (kein Beleuchtungsmodell) | Verfügbarkeit DH2 Abundant / IM Common; Gewicht DH2 0.5 kg / IM ENC 0 |
+| 28 | Glow-Globe/Stablight | tools | `Zf15aG6jDoYJN0rB` | Betriebszeit automatisch; Lichtwirkung offen (kein Beleuchtungsmodell) | Verfügbarkeit DH2 Abundant / IM Common; Gewicht DH2 0.5 kg / IM ENC 0 |
 | 29 | Grav Chute | tools | `kKeqn2UAILqpsOx8` | offen | Gewicht DH2 15 kg / IM ENC 2 |
 | 30 | Inhaler/Injector | tools | `atHDbAE5Vw55sloH` | DH2-Funktion vorhanden | Gewicht DH2 0 kg / IM ENC 0 |
 | 31 | Lascutter | tools | `QhLInkPtLBKLe9cI` | erzählerisch | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 4 kg / IM ENC 2 |
@@ -74,7 +79,7 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
 | 42 | Regicide Set | tools | `7ov6gOnysAeE8CIe` | erzählerisch | Verfügbarkeit DH2 Plentiful / IM Common; Gewicht DH2 1 kg / IM ENC 0 |
 | 43 | Sacred Unguents | consumables | `wNctvFDK7nA8xtDO` | offen | Verfügbarkeit DH2 Very Rare / IM Rare; Gewicht DH2 0 kg / IM ENC 0 |
 | 44 | Screamer | tools | `nQGz6DYswa0zhJmr` | offen | Gewicht DH2 2 kg / IM ENC 1 |
-| 45 | Signal Jammer | tools | `e4i1prhWwkeWKKSa` | erzählerisch | Gewicht DH2 2 kg / IM ENC 1 |
-| 46 | Stummer | tools | `AYTIPCE4sUlVmw9u` | offen | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 2 kg / IM ENC 1 |
+| 45 | Signal Jammer | tools | `e4i1prhWwkeWKKSa` | Betriebszeit automatisch; Störwirkung erzählerisch | Gewicht DH2 2 kg / IM ENC 1 |
+| 46 | Stummer | tools | `AYTIPCE4sUlVmw9u` | Betriebszeit automatisch; Wirkung (3 Stufen schwerer) offen | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 2 kg / IM ENC 1 |
 | 47 | Vox-Caster | tools | `7YMwpuRVnWWUhXxN` | erzählerisch | Gewicht DH2 4 kg / IM ENC 0 |
 | 48 | Writing Kit | tools | `jOeX5kuKVmGkpTD2` | erzählerisch | Verfügbarkeit DH2 Plentiful / IM Common; Gewicht DH2 2 kg / IM ENC 1 |

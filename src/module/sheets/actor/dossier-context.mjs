@@ -1,3 +1,4 @@
+import { DEVICE_FLAG, deviceSpec, viewAt } from '../../rules/powered-device.mjs';
 import { damageText } from '../../rules/unarmed.mjs';
 import { ammoView } from '../../actions/ammo-manager.mjs';
 import { defaultShort, overrideShort, standardShort } from '../../rules/skill-characteristic.mjs';
@@ -425,6 +426,15 @@ import { tr } from '../../i18n.mjs';
 import { conditionOf } from '../../rules/loot/condition.mjs';
 import { TRANSFERABLE, quantityOf } from '../../rules/item-transfer.mjs';
 
+/** Operating time of powered equipment (rules/powered-device.mjs), derived from the world time of the clock */
+function deviceView(item) {
+    const spec = deviceSpec(item.name);
+    if (!spec) return null;
+    const v = viewAt(spec, item.getFlag(SYSTEM_ID, DEVICE_FLAG), Number(game.time?.worldTime) || 0);
+    const statusLabel = { on: tr('DH2.Sheet.Gear.DeviceOn'), off: tr('DH2.Sheet.Gear.DeviceOff'), empty: tr('DH2.Sheet.Gear.DeviceEmpty') }[v.status];
+    return { ...v, statusLabel, canEdit: !!item.parent?.isOwner };
+}
+
 export function buildGear(actor) {
     const groups = GEAR_GROUPS.map((group) => ({
         ...group,
@@ -448,6 +458,7 @@ export function buildGear(actor) {
                 equipped: item.equipped,
                 canEquip: ['weapon', 'armour', 'forceField', 'cybernetic'].includes(item.type) || 'equipped' in item.system,
                 inBackpack: item.isInBackpack,
+                device: deviceView(item),
                 craftsmanship: item.system.craftsmanship,
                 hasDescription: hasDescription(item.system?.description),
                 // active weapon qualities (nested attackSpecial items) with a line of flavour
