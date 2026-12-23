@@ -30,7 +30,7 @@ function bindPhenomenaButton(message, html) {
             if (actor && !actor.isOwner && !game.user.isGM) return ui.notifications.warn('The Administratum denies your request: no permission.');
             button.disabled = true;
             await message.setFlag(SYSTEM_ID, 'phenomenaDone', true);
-            await rollWarpTable('phenomena', { actor });
+            await rollWarpTable('phenomena', { actor, modifier: Number(button.dataset.warpModifier) || 0 });
         });
     });
 }
