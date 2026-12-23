@@ -19,11 +19,11 @@ export async function openSolarAccount(actor) {
     const content = `<p class="dh-solar-balance">${esc(tr('DH2.Solar.Panel'))}: <strong>${view.balance}</strong></p>
         <h4>${esc(tr('DH2.Solar.Log'))}</h4>
         <ul class="rows dh-solar-log">${rows || `<li class="empty">${esc(tr('DH2.Solar.Empty'))}</li>`}</ul>`;
-    const act = (action, icon, label) => ({ action, label: `<i class="fa-solid ${icon}"></i> ${esc(label)}`, callback: () => action });
+    const act = (action, icon, label) => ({ action, icon: `fa-solid ${icon}`, label, callback: () => action });
     const buttons = view.canEdit
         ? [act('earn', 'fa-circle-plus', tr('DH2.Solar.Earn')), act('spend', 'fa-circle-minus', tr('DH2.Solar.Spend')), act('buy', 'fa-cart-shopping', tr('DH2.Trade.Buy')), act('give', 'fa-hand-holding-dollar', tr('DH2.Solar.Give'))]
         : [];
-    buttons.push({ action: 'close', label: esc(tr('DH2.Solar.Close')), default: true, callback: () => 'close' });
+    buttons.push({ action: 'close', label: tr('DH2.Solar.Close'), default: true, callback: () => 'close' });
     const choice = await DialogV2.wait({ classes: ['dh-ui', 'dh-dialog'], window: { title: `${tr('DH2.Solar.Account')}: ${actor.name}` }, content, buttons, rejectClose: false });
     if (choice === 'earn' || choice === 'spend') return openSolarBooking(actor, choice);
     if (choice === 'give') return openSolarGive(actor);
