@@ -6,7 +6,7 @@ import { isSocialSkill } from '../rules/relations.mjs';
 import { baseFor, choiceNote, optionText, rollLabel } from '../rules/skill-characteristic.mjs';
 import { applicableOriginBonuses, applyOriginResult, planOriginRoll } from '../rules/origin-bonuses.mjs';
 import { describeSpend } from '../rules/fate.mjs';
-import { applicableItemBonuses, applyItemBonuses } from '../rules/item-bonuses.mjs';
+import { applicableItemBonuses, itemBonusModifiers } from '../rules/item-bonuses.mjs';
 import { toRuleDegrees } from '../rules/degrees.mjs';
 import { bindSection, handleSelection, relationContext, sectionHtml } from '../relations/roll.mjs';
 
@@ -108,6 +108,7 @@ export async function prepareSimpleRoll(simpleSkillData) {
                     }
                 }
                 Object.assign(rollData.modifiers, plan.modifiers);
+                Object.assign(rollData.modifiers, itemBonusModifiers([...element.querySelectorAll('input[data-item-bonus]:checked')].map((e) => e.dataset.itemBonus), itemBonuses));
                 await rollData.calculateTotalModifiers();
                 await simpleSkillData.calculateSuccessOrFailure();
                 if (plan.fate || plan.degrees.length) {
@@ -121,13 +122,6 @@ export async function prepareSimpleRoll(simpleSkillData) {
                         const spent = await actor.spendFate({ label: `${plan.fate.name} (${rollData.nameOverride})`, requestId: simpleSkillData.id ?? foundry.utils.randomID() });
                         rollData.originNotes = [...result.notes, describeSpend(spent)].filter(Boolean);
                     }
-                }
-                const chosenItems = [...element.querySelectorAll('input[data-item-bonus]:checked')].map((e) => e.dataset.itemBonus);
-                if (chosenItems.length) {
-                    const ib = applyItemBonuses({ success: rollData.success, dos: rollData.dos, dof: rollData.dof }, chosenItems, itemBonuses);
-                    rollData.dos = ib.dos;
-                    if (rollData.success) rollData.ruleDos = ib.ruleDos;
-                    rollData.originNotes = [...(rollData.originNotes ?? []), ...ib.notes];
                 }
                 const message = await sendActionDataToChat(simpleSkillData, simpleSkillData.repair ? { [SYSTEM_ID]: { repair: { itemUuid: simpleSkillData.repair.itemUuid, target: rollData.modifiedTarget, modifier: simpleSkillData.repair.modifier, helperActorId: simpleSkillData.repair.helperActorId ?? null, applied: false } } } : undefined);
                 if (simpleSkillData.repair) (await import('../combat/repair-service.mjs')).submitRepair(message);
@@ -162,7 +156,7 @@ export async function prepareCreateSpecialistSkillPrompt(simpleSkillData) {
 /** The origin section of the dialog: named bonuses as tick boxes, Fate options as one radio group */
 function itemBonusHtml(bonuses) {
     const esc = (t) => foundry.utils.escapeHTML?.(String(t)) ?? String(t);
-    const rows = bonuses.map((b) => `<label class="dh-origin-row"><input type="checkbox" data-item-bonus="${b.id}" /> <b>${esc(b.item)}</b> +${b.degrees} EG <i>${esc(b.condition)}</i></label>`);
+    const rows = bonuses.map((b) => `<label class="dh-origin-row"><input type="checkbox" data-item-bonus="${b.id}" /> <b>${esc(b.item)}</b> +${b.degrees * 10} (${b.degrees} EG) <i>${esc(b.condition)}</i></label>`);
     return `<div class="dh-panel spacer dh-origin"><h1 class="dh-panel__header">Equipment bonuses</h1>${rows.join('')}</div>`;
 }
 
