@@ -9,7 +9,7 @@ test('tradable types', () => {
     assert.ok(isTradable('weapon') && isTradable('forceField'));
     assert.ok(!isTradable('talent') && !isTradable('trait') && !isTradable('psychicPower'));
     assert.ok(isTradable('armourModification'));
-    assert.equal(TRADABLE_TYPES.length, 11);
+    assert.equal(TRADABLE_TYPES.length, 12);
 });
 
 test('classification: item tags win; only known tags; automatic by type and name', () => {

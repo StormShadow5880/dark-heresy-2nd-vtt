@@ -1,0 +1,843 @@
+# Imperium Maledictum, core rulebook, pp. 143-151 "Tools and Equipment": the 48 table positions (+ the Remote Detonator, no table row of its own).
+# One position per entry (a slash name is ONE position). Entries with `new` are created by src/packs/<pack>/im.yml (explicit stable _id), the others
+# refer to existing items by `targets`. The build writes flags.dark-heresy-2nd.im into every target and adds the German texts to its description
+# (new items: fluff + rule; existing items: an IM section that is labelled as the alternative, the DH2 profile stays the standard).
+# Prices, availability, ENC and the German texts come from the order of the project (Implementierungsauftrag). `status` says what the system does with it.
+- n: 1
+  name: Backpack/Slings
+  nameDe: Rucksack / Tragegeschirr
+  page: '143'
+  price: 20
+  availability: Common
+  enc: 1
+  fluff: Die Namen früherer Träger stehen in verblasster Tinte auf der Innenseite. Unter dem letzten ist noch Platz für deinen.
+  ruleKind: Regel
+  rule: Getragen erhöht die Ausrüstung die maximale Belastung um 4 ENC.
+  impl: Vorhandenen Typ backpack nutzen. Eigenlast einmal zählen. Bei kg-Traglast keine direkte Umrechnung. Ablegen entfernt nur diesen Bonus.
+  search:
+  - Backpack
+  - Slings
+  - Rucksack
+  - Tragegeschirr
+  new:
+    pack: gear
+    type: backpack
+    id: I6mliQsLUYFlLja6
+  targets:
+  - pack: gear
+    name: Backpack/Slings
+  status: offen
+- n: 2
+  name: Cameleoline Cloak
+  nameDe: Chamäolinmantel
+  page: '143'
+  price: 500
+  availability: Rare
+  enc: 0
+  fluff: Ein Saum streift die Schottwand und nimmt für einen Augenblick sogar die Farbe des abgeplatzten Lacks an.
+  ruleKind: Regel
+  rule: Wer sich im eigenen Zug nicht bewegt, erhält +2 EG auf Heimlichkeit, bis Bewegung oder ein lautes Geräusch den Effekt beendet.
+  impl: Am Zugende Stillstand prüfen. Bei Bewegung sofort löschen. Für Lärm eine manuelle Option anbieten. Keine Unsichtbarkeit.
+  new:
+    pack: gear
+    type: gear
+    id: kU59zUPLcedhmRip
+  targets:
+  - pack: gear
+    name: Cameleoline Cloak
+  status: offen
+- n: 3
+  name: Explosive Collar
+  nameDe: Sprenghalsband
+  page: 143–144
+  price: 150
+  availability: Scarce
+  enc: 0
+  fluff: Auf der Innenseite des Stahlrings ist ein einziges Wort eingeschlagen. Gehorsam.
+  ruleKind: Regel
+  rule: Anlegen setzt mindestens eine Minute Bewusstlosigkeit oder Handlungsunfähigkeit voraus. Entfernen mit Tech (Engineering) −30, bei Selbstbefreiung zusätzlich Nachteil. Der mitgelieferte Fernzünder
+    tötet den Träger bei Auslösung unmittelbar. Unsachgemäßes Entfernen kann auslösen.
+  impl: Ziel und Zünder eindeutig verknüpfen. Fehlwurf allein ist kein garantierter Tod. Auslösung mit Zielname und SL-Bestätigung über Todesprotokoll und bestehende Rettungsregeln abwickeln. Kein zusätzlicher
+    Flächenschaden.
+  accessory: Remote Detonator
+  new:
+    pack: gear
+    type: gear
+    id: FKvcLYGrkJQ8L3FO
+  targets:
+  - pack: gear
+    name: Explosive Collar
+  status: offen
+- n: 4
+  name: Filtration Plugs
+  nameDe: Nasenfilter
+  page: '144'
+  price: 20
+  availability: Common
+  enc: 0
+  fluff: In den Raffinerien von Macharia erkennt man erfahrene Arbeiter daran, dass sie schweigend durch den gelben Dunst gehen.
+  ruleKind: Regel
+  rule: Bei Benutzung +2 EG auf Fortitude gegen schädliche Gase. Die Filter wirken beim Atmen durch die Nase.
+  impl: Nur passende Gasproben. Kein Schutz vor Sauerstoffmangel. Paar als ein Item.
+  search:
+  - Nasenfilter
+  new:
+    pack: gear
+    type: gear
+    id: XS9VMTJwMnPormWZ
+  targets:
+  - pack: gear
+    name: Filtration Plugs
+  status: offen
+- n: 5
+  name: Photo-Visors/Contacts
+  nameDe: Restlichtvisier / Fotokontaktlinsen
+  page: '144'
+  price: 300
+  availability: Scarce
+  enc: 0
+  fluff: Die Pupillen hinter dem Visier schimmern grün. In der Dunkelheit treten Nieten, Kabel und schließlich ein Gesicht hervor.
+  ruleKind: Regel
+  rule: Getragen entfallen persönliche Abzüge aus Poorly Lit und Dark. Vorteil auf Widerstandsproben gegen Effekte, die Blindheit verursachen.
+  impl: Nur Lichtabzüge des Trägers filtern. Bereits bestehende Blindheit bleibt. Keine Wirkung gegen Rauch oder Deckung.
+  search:
+  - Photo-Visors
+  - Photo-Contacts
+  - Restlichtvisier
+  - Fotokontaktlinsen
+  new:
+    pack: gear
+    type: gear
+    id: SO0R8gRKUyYNHytr
+  targets:
+  - pack: gear
+    name: Photo-Visors/Contacts
+  status: offen
+- n: 6
+  name: Rebreather
+  nameDe: Kreislaufatemgerät
+  page: '144'
+  price: 200
+  availability: Scarce
+  enc: 1
+  fluff: Nach wenigen Minuten hörst du nur noch deinen Atem und das leise Klicken des Rücklaufventils.
+  ruleKind: Regel
+  rule: Bei Betrieb keine Abzüge durch giftige, tödliche oder ungesunde Luft. Atmen unter Wasser möglich. Eine Stunde pro Tank. Wechsel kostet eine Aktion, Ersatztank 20 Solar.
+  impl: Restzeit speichern. Bei leerem Tank Schutz beenden. Kein Vakuumschutz. Tankwechsel verbraucht eine Reserve.
+  search:
+  - Kreislaufatemgerät
+  new:
+    pack: tools
+    type: tool
+    id: LH7167IKeRV1ur1I
+  targets:
+  - pack: tools
+    name: Rebreather
+  status: offen
+- n: 7
+  name: Respirator/Gas Mask
+  nameDe: Gasmaske
+  page: '144'
+  price: 50
+  availability: Common
+  enc: 0
+  fluff: Der Gummirand drückt schmerzhaft auf die Wangen. Am unteren Rand der Sichtgläser sammelt sich Kondenswasser.
+  ruleKind: Regel
+  rule: Getragen gelingen Widerstandsproben gegen luftgetragene Krankheitserreger automatisch. Nachteil auf Awareness (Sight).
+  impl: Automatischen Erfolg ohne erfundene EG melden. Keine pauschale Immunität gegen Gifte. Sichtnachteil beim Absetzen entfernen.
+  search:
+  - Respirator
+  - Gas Mask
+  - Gasmaske
+  new:
+    pack: gear
+    type: gear
+    id: wQrn266mIGGUZs4n
+  targets:
+  - pack: gear
+    name: Respirator/Gas Mask
+  status: offen
+- n: 8
+  name: Survival Gear
+  nameDe: Überlebensausrüstung
+  page: 144, 218
+  price: 50
+  availability: Common
+  enc: 3
+  fluff: Die Zeltbahn trägt noch den Stempel einer längst aufgelösten Kompanie. Ihre Nähte halten selbst im Ascheregen dicht.
+  ruleKind: Regel
+  rule: Hilfsmittel für Fortitude (Endurance) gegen Witterung. Üblicherweise +0 alle vier Stunden, unter extremen Bedingungen stündlich oder häufiger. Schutzwirkung nach SL. Enthält weder Nahrung noch Wasser.
+  impl: Bei Exposition als verfügbare Ausrüstung anzeigen. Kein fester Bonus. Keine automatische Versorgung.
+  new:
+    pack: gear
+    type: gear
+    id: ucrCtNxynY5f5cy2
+  targets:
+  - pack: gear
+    name: Survival Gear
+  status: erzählerisch
+- n: 9
+  name: Synskin
+  nameDe: Synhaut
+  page: 145, 141
+  price: 3000
+  availability: Exotic
+  enc: 0
+  fluff: Das schwarze Gewebe schluckt das Licht der Lumenstäbe. Selbst die Wärme des Trägers verliert sich in den Fasern.
+  ruleKind: Regel
+  rule: Gilt als Armoured Bodyglove mit 2 RP auf Armen, Rumpf und Beinen, Kopf 0, Subtle. Nur ohne weitere Kleidung oder Rüstung +1 EG auf Stealth (Hide).
+  impl: Eigenes Rüstungsitem. Keine zweite Bodyglove erzeugen. Bei zusätzlicher Kleidung nur den Tarnbonus entfernen. Unklare Schichten per Schalter klären.
+  new:
+    pack: armour
+    type: armour
+    id: xBJEDx09Ssn9EtQK
+  targets:
+  - pack: armour
+    name: Synskin
+  status: offen
+- n: 10
+  name: Void Suit
+  nameDe: Raumanzug
+  page: '145'
+  price: 2000
+  availability: Scarce
+  enc: 2
+  fluff: Eine Reihe kleiner Gebetsstreifen versiegelt die Kupplungen. Neben der Luftanzeige hat jemand die letzten Worte seiner Schicht eingeritzt.
+  ruleKind: Regel
+  rule: 3 RP an allen Trefferzonen. Zehn Stunden Schutz vor Vakuum und luftgetragenen Erregern. In normaler Atmosphäre drei Stunden nachladen oder eine Aktion für Kanisterwechsel, 30 Solar. Mikrodüsen und
+    Magnetstiefel erleichtern Bewegung in Schwerelosigkeit.
+  impl: Standardmodell neben den MRG-Varianten anlegen. Atemvorrat getrennt von Panzerung führen. Magnetstiefel aus Eintrag 33 mitbenutzen. Keine freien Zusatzitems.
+  new:
+    pack: armour
+    type: armour
+    id: DBYmyCEJZEbSxdrt
+  targets:
+  - pack: armour
+    name: Void Suit
+  status: offen
+- n: 11
+  name: Remote Detonator
+  nameDe: Fernzünder
+  page: 144, 134
+  price: null
+  availability: null
+  enc: null
+  fluff: Ein abgewetztes Siegel verdeckt die Kontrolllampe. Nur der Träger weiß, welches der kleinen Lichter er im Auge behalten muss.
+  ruleKind: Regel
+  rule: Erlaubt Fernauslösung eines zugeordneten Sprengkörpers. Bei separater Zeitverzögerung Tech (Engineering) −10. Bei Fehlschlag bestimmt die SL verdeckt, ob die Explosion um den EG-Fehlbetrag zu früh
+    oder zu spät eintritt.
+  impl: Als Zubehör im Halsband enthalten. Kein Einzelpreis im Abschnitt, daher kein kostenloser Shopartikel. Zeitprobe nur für Zeitsteuerung. Fernauslösung verbraucht das verknüpfte Ereignis einmal.
+  new:
+    pack: gear
+    type: gear
+    id: Y8AXNtM38q3QF1uG
+  targets:
+  - pack: gear
+    name: Remote Detonator
+  status: mit dem Halsband geliefert; Auslösung offen
+- n: 12
+  name: Emperor’s Tarot
+  nameDe: Tarot des Imperators
+  page: '147'
+  price: 10000
+  availability: Rare
+  enc: 0
+  fluff: Auf dem Kristallplättchen kniet ein Soldat vor dem Goldenen Thron. Als du die Karte ablegst, trägt der Soldat dein Gesicht.
+  ruleKind: Regel
+  rule: Eine Stunde, einmal je Sitzung pro Leser. Discipline −10, keine Schicksalsausgabe zur Änderung der Probe. Ab +2 EG 1 Schicksal regenerieren, bei −2 EG oder schlechter 1 verlieren. Patzer verbrennt
+    stattdessen 1 dauerhaft. Für ein williges Ziel würfelt der Leser, das Ziel trägt die Folgen. Bei vollständig verbranntem Schicksal wirkungslos.
+  impl: Patzer zuerst auswerten. Aktuellen Vorrat und dauerhaftes Maximum trennen. Sitzungsschlüssel am Leser speichern, auch bei Kartenwechsel. Dauerhafte Änderung durch SL bestätigen und protokollieren.
+  new:
+    pack: gear
+    type: gear
+    id: wcPB0DJavskPKgQi
+  targets:
+  - pack: gear
+    name: Emperor’s Tarot
+  status: offen
+- n: 13
+  name: Entrenching Tool
+  nameDe: Feldspaten
+  page: '148'
+  price: 20
+  availability: Common
+  enc: 1
+  fluff: Im Gelenk sitzt noch die rote Erde einer fernen Welt. Das Blatt ist an einer Seite blank geschliffen.
+  ruleKind: Regel
+  rule: Zum Graben und als improvisierte einhändige Nahkampfwaffe verwendbar. Fachgerecht geschärft gilt er als Axt.
+  impl: Umschaltbares Angriffsprofil am gleichen Item. Vorhandene Waffenprofile referenzieren. Kein doppeltes Gewicht oder zweiter Verkauf.
+  new:
+    pack: tools
+    type: tool
+    id: tLM96lKpKKH7OBDU
+  targets:
+  - pack: tools
+    name: Entrenching Tool
+  status: offen
+- n: 14
+  name: Holy Icon
+  nameDe: Heilige Ikone
+  page: '148'
+  price: 10
+  availability: Common
+  enc: 0
+  fluff: In der winzigen Kapsel ruht ein Splitter Pflasterstein. Der Pilger, der ihn dir gab, schwor, Macharius selbst sei darübergeschritten.
+  ruleKind: Regel
+  rule: Wer die Ikone bei sich trägt und ausreichenden Glauben bewiesen hat, darf +1 EG auf Discipline (Fear) erhalten.
+  impl: Freigabe der SL am Träger. Nur Furchtproben, keine pauschale Willenskraft-Erhöhung.
+  new:
+    pack: gear
+    type: gear
+    id: 6kGtyDXZPM27HBD1
+  targets:
+  - pack: gear
+    name: Holy Icon
+  status: offen
+- n: 15
+  name: Instruments of Divination
+  nameDe: Instrumente der Weissagung
+  page: 147, 151
+  price: 200
+  availability: Rare
+  enc: 0
+  fluff: Die Runenwürfel sind aus verschiedenfarbigem Knochen geschnitzt. Manchmal fallen sie schon, bevor die Frage ausgesprochen ist.
+  ruleKind: Regel
+  rule: Persönliches Hilfsmittel für Weissagung. Gestalt, Herkunft und Wirksamkeit mit der SL festlegen. Kein allgemeiner Zahlenbonus.
+  impl: Freies Feld für Form und Herkunft. Bei passender Psikraft anzeigen. Keine automatischen Tarot- oder Fokusboni.
+  new:
+    pack: gear
+    type: gear
+    id: f9PtafcLgbnR6FO7
+  targets:
+  - pack: gear
+    name: Instruments of Divination
+  status: erzählerisch
+- n: 16
+  name: Chirurgeon’s Kit
+  nameDe: Chirurgenbesteck
+  page: '145'
+  price: 500
+  availability: Rare
+  enc: 1
+  fluff: Jedes Instrument liegt in einer nummerierten Schlaufe. Die letzte ist für die kleine Säge reserviert, über die der Feldscher nie spricht.
+  ruleKind: Regel
+  rule: Fünf Anwendungen. Medicae üblicherweise +0. Auch ein Fehlschlag kostet eine Anwendung. Für viele kritische Wunden, bestimmte Verletzungen und das Talent Chirurgeon erforderlich. Auffüllen zum halben
+    maßgeblichen Setpreis, regulär 250 Solar.
+  impl: Neben Medi-kit führen. Voraussetzungen nur bei passenden Behandlungen. Bestehende Grenzen für Erste Hilfe und Heilung beibehalten. Kein automatischer +10-Bonus.
+  new:
+    pack: tools
+    type: tool
+    id: G0oWBA85gymB5bVv
+  targets:
+  - pack: tools
+    name: Chirurgeon’s Kit
+  status: offen
+- n: 17
+  name: Climbing Harness
+  nameDe: Klettergeschirr
+  page: '146'
+  price: 100
+  availability: Common
+  enc: 0
+  fluff: Der Fangmechanismus trägt die Prüfmarken dreier Generationen von Schachtarbeitern. Die jüngste ist kaum lesbar.
+  ruleKind: Regel
+  rule: Eine Aktion zum Einrichten. 50 m Leine für ein mittelgroßes Wesen oder Objekt. Bremst einen zu schnellen Fall automatisch.
+  impl: Neben Clip/Drop Harness führen. Verankerung und gesicherte Last speichern. Kein pauschales +30.
+  new:
+    pack: tools
+    type: tool
+    id: jMoSVur6VOEZjnY3
+  targets:
+  - pack: tools
+    name: Climbing Harness
+  status: offen
+- n: 18
+  name: Grapnel Launcher
+  nameDe: Enterhakenwerfer
+  page: '148'
+  price: 550
+  availability: Common
+  enc: 0
+  fluff: Die Seilwinde brummt tief, sobald der Magnetkopf Halt findet. Dann beginnt der lange Weg hinauf ins Dunkel.
+  ruleKind: Regel
+  rule: Eine Aktion, Ranged (Pistols) +20, 50 m. Nach Verankerung bis zu zwei mittelgroße Wesen oder Objekte mit 5 m pro Runde anheben. Klettergeschirr enthalten.
+  impl: Neben Grapnel and Line führen. Verankerung erst nach Erfolg. Fortschritt an Zielhöhe begrenzen. Keine zweite Inventarposition.
+  new:
+    pack: tools
+    type: tool
+    id: YTvcIGC8hHuZwRr7
+  targets:
+  - pack: tools
+    name: Grapnel Launcher
+  status: offen
+- n: 19
+  name: Auspex/Scanner
+  nameDe: Auspex / Scanner
+  page: '145'
+  price: 1000
+  availability: Scarce
+  enc: 1
+  fluff: Die grüne Linie auf dem Schirm teilt sich. Hinter dem Schott schlägt mehr als ein Herz.
+  ruleKind: Regel
+  rule: Erfasst bis mittlere Reichweite unter anderem Lebenszeichen, Bewegung und Energie. Bei Störungen oder speziellen Phänomenen kann die SL eine Tech-Probe nach Distanz und Signalstärke verlangen.
+  impl: Scan-Anfrage an SL. Keine verdeckten Token automatisch offenlegen.
+  search:
+  - Auspex
+  - Scanner
+  targets:
+  - pack: tools
+    name: Auspex/Scanner
+  status: offen
+- n: 20
+  name: Auto-Quill
+  nameDe: Automatische Schreibfeder
+  page: '145'
+  price: 150
+  availability: Scarce
+  enc: 2
+  fluff: Unter der Messinghaube schlagen winzige Zahnräder den Takt jedes gesprochenen Wortes.
+  ruleKind: Regel
+  rule: Diktierten Text auf Pergament schreiben oder Schrift und Diagramme kopieren.
+  impl: Bestand Auto Quill. Erzählerische Aktion ohne Probe. Keine reale Sprachaufnahme.
+  search:
+  - Autoquill
+  - Auto-Quill
+  - Automatische Schreibfeder
+  targets:
+  - pack: tools
+    name: Auto Quill
+  status: erzählerisch
+- n: 21
+  name: Chrono
+  nameDe: Chronometer
+  page: '146'
+  price: 20
+  availability: Common
+  enc: 0
+  fluff: Ein einziger kurzer Glockenschlag meldet den Schichtwechsel auf einer Welt, die du längst verlassen hast.
+  ruleKind: Regel
+  rule: Zeigt die Zeit. Bei verfügbarer lokaler Zeitübermittlung nach wenigen Sekunden automatische Anpassung.
+  impl: Imperiale Uhr auslesen. Keine globale Uhrzeit ändern.
+  targets:
+  - pack: tools
+    name: Chrono
+  status: erzählerisch
+- n: 22
+  name: Combi-Tool
+  nameDe: Kombiwerkzeug
+  page: '146'
+  price: 300
+  availability: Rare
+  enc: 0
+  fluff: Ein Dreh am gerändelten Griff lässt eine feine Sonde zwischen den öligen Werkzeugspitzen hervorschnellen.
+  ruleKind: Regel
+  rule: Werkzeugsatz für technische Arbeiten. Der IM-Eintrag nennt keinen festen Bonus.
+  impl: Bestand Combi-tool. Vorhandenes DH2 +10 auf Tech-Use als DH2 kennzeichnen.
+  targets:
+  - pack: tools
+    name: Combi-tool
+  status: erzählerisch
+- n: 23
+  name: Comm Leech
+  nameDe: Vox-Lauscher
+  page: '146'
+  price: 1000
+  availability: Rare
+  enc: 1
+  fluff: Aus dem Rauschen löst sich für einen Augenblick die Stimme eines fremden Offiziers.
+  ruleKind: Regel
+  rule: Tech +0, gewöhnlich bis 3 km. SL kann Entfernung und Schwierigkeit anpassen. Abhördauer in Minuten entspricht den erzielten EG. Bei Fehlschlag bemerkt die sendende Seite den Versuch.
+  impl: SL erhält Ergebnis und Dauer. Keine erfundene Mindestdauer bei 0 EG.
+  targets:
+  - pack: tools
+    name: Comm Leech
+  status: offen
+- n: 24
+  name: Dataslate
+  nameDe: Datentafel
+  page: '146'
+  price: 100
+  availability: Common
+  enc: 0
+  fluff: Unter den Kratzern des Displays leuchtet noch das Wappen der Behörde, die diese Tafel einst ausgegeben hat.
+  ruleKind: Regel
+  rule: Speichert und zeigt Texte, Bilder und Videos. Eine optionale biometrische Sperre erfordert zum Überwinden Tech −20.
+  impl: Spielinterne Sperre und SL-Freigabe. Keine Änderung an Foundry-Berechtigungen.
+  targets:
+  - pack: tools
+    name: Dataslate
+  status: erzählerisch
+- n: 25
+  name: Diagnostor
+  nameDe: Diagnostor
+  page: '146'
+  price: 2000
+  availability: Rare
+  enc: 1
+  fluff: Die Sonde fährt summend über die Haut. Auf dem Display blinkt das Siegel des Officio Medicae.
+  ruleKind: Regel
+  rule: Hilft mit Medicae und Wahrnehmung beim Erkennen menschlicher Erkrankungen. Schwierigkeit nach Seltenheit durch SL.
+  impl: Passende Probe anbieten. Keine automatische Diagnose oder Heilung.
+  targets:
+  - pack: tools
+    name: Diagnostor
+  status: offen
+- n: 26
+  name: Disguise Kit
+  nameDe: Verkleidungsset
+  page: '147'
+  price: 100
+  availability: Very Rare
+  enc: 1
+  fluff: Zwischen gefärbten Haarsträhnen und Hautkleber liegt eine Nase, die einem bekannten Präfekten gehören könnte.
+  ruleKind: Regel
+  rule: Zehn Minuten für eine einfache Veränderung ohne Probe. Bei konkreter Fraktion oder Person kann die SL Dexterity +0 oder schwerer verlangen.
+  impl: Zielidentität optional erfassen. Keine automatische Täuschung aller Beobachter.
+  targets:
+  - pack: tools
+    name: Disguise Kit
+  status: erzählerisch
+- n: 27
+  name: Excruciator Kit
+  nameDe: Verhörbesteck
+  page: '148'
+  price: 500
+  availability: Exotic
+  enc: 1
+  fluff: Das Inquisitionssiegel auf dem schwarzen Etui genügt oft, um das Schweigen im Raum zu brechen.
+  ruleKind: Regel
+  rule: Hilfsmittel für Presence (Interrogation) bei unwilligen Gefangenen.
+  impl: Verhörprobe anbieten. Kein fester Bonus oder garantierter Wahrheitsgehalt.
+  targets:
+  - pack: tools
+    name: Excruciator Kit
+  status: offen
+- n: 28
+  name: Glow-Globe/Stablight
+  nameDe: Leuchtkugel / Stablampe
+  page: '148'
+  price: 30
+  availability: Common
+  enc: 0
+  fluff: Im milchigen Glas flackert ein letzter Funke, dann füllt kaltes Licht den Gang.
+  ruleKind: Regel
+  rule: Unterdrückt Poorly Lit und Dark in der eigenen Zone. Fünf Stunden Betrieb. Nach zwei Stunden Nichtbenutzung oder fast sofort an imperialer Stromquelle geladen.
+  impl: Bestand Glow-globe/stab light, Glow-Globe und Stablight gemeinsam abdecken. Lichtquellen getrennt zählen. Grundbeleuchtung wiederherstellen, wenn die letzte erlischt.
+  targets:
+  - pack: tools
+    name: Glow-globe/stab light
+  - pack: tools
+    name: Glow-Globe
+  - pack: tools
+    name: Stablight
+  status: offen
+- n: 29
+  name: Grav Chute
+  nameDe: Gravschirm
+  page: '148'
+  price: 2000
+  availability: Rare
+  enc: 2
+  fluff: Ein tiefer Ton fährt durch das Brustgeschirr. Der Boden kommt noch immer näher, jetzt aber langsam genug.
+  ruleKind: Regel
+  rule: Aktiv zehn Minuten kein Fallschaden für ein mittelgroßes Wesen. Kein Schweben oder Aufstieg. Zehn Stunden Laden am imperialen Stromnetz.
+  impl: Nur Fallschaden abfangen. MRG-Version getrennt belassen.
+  targets:
+  - pack: tools
+    name: Grav Chute
+  status: offen
+- n: 30
+  name: Inhaler/Injector
+  nameDe: Inhalator / Injektor
+  page: '151'
+  price: 65
+  availability: Common
+  enc: 0
+  fluff: Die kleinen Ampullen im Magazin tragen Farbringe, deren Bedeutung jedem Feldsanitäter eingebläut wird.
+  ruleKind: Quellenlage
+  rule: IM nennt hier nur Tabellenwerte. Bestehende DH2-Funktion erlaubt die Verabreichung einer enthaltenen Droge als Halbaktion.
+  impl: Substanz verknüpfen, genau eine Dosis abbuchen. Effekte aus der Substanz beziehen. Keine eigene IM-Aktionsregel erfinden.
+  targets:
+  - pack: tools
+    name: Inhaler/Injector
+  status: DH2-Funktion vorhanden
+- n: 31
+  name: Lascutter
+  nameDe: Laserschneider
+  page: '148'
+  price: 170
+  availability: Common
+  enc: 2
+  fluff: Das Gehäuse ist von Brandspuren übersät. Auf dem Griff prangt die Warnung, den Strahl vom Schiffsrumpf fernzuhalten.
+  ruleKind: Regel
+  rule: Hilfsmittel für Tech (Engineering) zum Durchtrennen massiver Objekte wie Schotten und Türen.
+  impl: Zielobjekt und SL-Schwierigkeit wählen. Keine automatische Waffenfunktion.
+  targets:
+  - pack: tools
+    name: Lascutter
+  status: erzählerisch
+- n: 32
+  name: Laud Hailer
+  nameDe: Lautsprecher
+  page: '148'
+  price: 100
+  availability: Scarce
+  enc: 1
+  fluff: Die Stimme eines einzelnen Predigers rollt wie Donner über die Köpfe der Pilger hinweg.
+  ruleKind: Regel
+  rule: Stimme oder abgespielte Töne bis 100 m deutlich hörbar.
+  impl: Reichweite anzeigen. Bei tatsächlichem Lärm Tarnung prüfen. Kein pauschaler Sozialbonus.
+  targets:
+  - pack: tools
+    name: Laud Hailer
+  status: erzählerisch
+- n: 33
+  name: Mag Boots
+  nameDe: Magnetstiefel
+  page: 148–149
+  price: 400
+  availability: Rare
+  enc: 0
+  fluff: Mit jedem Schritt schlägt Stahl auf Stahl. Unter deinen Sohlen liegt die Außenhaut des Schiffs, über dir die Leere.
+  ruleKind: Regel
+  rule: Eine Aktion zur Haftung auf ferromagnetischer Fläche. Geringe oder fehlende Schwerkraft ignorieren, Tempo langsam. Bei normaler Schwerkraft an Metallwänden oder Decken Athletics (Climbing) oder
+    Reflexes (Acrobatics) +0, ebenfalls langsam.
+  impl: Bestand Magboots. Nur bei Haftung verlangsamen. Geschwindigkeit beim Lösen neu berechnen. Raumanzug mit demselben Verhalten.
+  targets:
+  - pack: tools
+    name: Magboots
+  status: offen
+- n: 34
+  name: Magnoculars
+  nameDe: Magnokular
+  page: '149'
+  price: 30
+  availability: Common
+  enc: 0
+  fluff: Durch die geschliffenen Linsen wird aus einem Fleck am Horizont ein Banner mit zerschossenem Adler.
+  ruleKind: Regel
+  rule: Hilfsmittel für Awareness (Sight) auf lange oder größere Entfernung.
+  impl: Sichtprobe anbieten. Kein automatischer Trefferbonus.
+  targets:
+  - pack: tools
+    name: Magnoculars
+  status: erzählerisch
+- n: 35
+  name: Manacles
+  nameDe: Fesseln
+  page: '149'
+  price: 50
+  availability: Common
+  enc: 0
+  fluff: Eine Zahlenfolge ist in den Bügel geritzt. Der letzte Besitzer hat die entscheidende Ziffer weggefeilt.
+  ruleKind: Regel
+  rule: Eine Aktion an Hand- oder Fußgelenken eines widerstandslosen, auch betäubten, handlungsunfähigen oder bewusstlosen Ziels. Gebundene Gliedmaßen unbenutzbar. Schlüssel oder Code öffnet. Sonst Dexterity
+    (Lock Picking), Athletics (Might) oder Tech (Security) −30. Selbstbefreiung mit Nachteil. 10 Schaden zerstören die Fesseln.
+  impl: Gebundene Gliedmaßen und Zustand am Ziel speichern. Schaden an den Fesseln getrennt führen. Bei Öffnung oder Zerstörung nur diese Bindung entfernen.
+  targets:
+  - pack: tools
+    name: Manacles
+  status: offen
+- n: 36
+  name: Micro-Bead/Vox Bead
+  nameDe: Mikrovox
+  page: '149'
+  price: 150
+  availability: Common
+  enc: 0
+  fluff: Ein Knacken im Ohr, dann die geflüsterte Stimme des Truppführers aus dem Nachbarschacht.
+  ruleKind: Regel
+  rule: Gleicher Kanal, bis eine Meile, rund 1,61 km. Dichtes Metall oder Unwetter können die Verbindung stören.
+  impl: Bestand Micro-bead. Im DH2-Text steht 1 km. Reichweiten nach Profil trennen.
+  search:
+  - Vox Bead
+  - Micro-Bead
+  - Mikrovox
+  targets:
+  - pack: tools
+    name: Micro-bead
+  status: erzählerisch
+- n: 37
+  name: Monotask Servo-Skull
+  nameDe: Servoschädel mit Einzelfunktion
+  page: '149'
+  price: 2000
+  availability: Rare
+  enc: 0
+  fluff: Auf dem Stirnbein steht die Dienstnummer eines Schreibers. Sein Tod hat ihn von der Pflicht zum Dienst nie entbunden.
+  ruleKind: Regel
+  rule: Schwebt gewöhnlich auf Augenhöhe nahe dem Besitzer. Genau eine Funktion wählen. Licht wie Stablampe, Lautsprecher für Aufnahmen oder Stimmen in unmittelbarer Nähe, Medicae +10 in unmittelbarer Nähe,
+    Auspex für Nutzer in kurzer Reichweite oder Kombiwerkzeug in unmittelbarer Nähe.
+  impl: Eine Auswahl je Instanz. Reichweiten vom Schädel aus messen. Qualität kann Funktionen nach SL verändern. Keine fünf gleichzeitigen Boni.
+  targets:
+  - pack: tools
+    name: Monotask Servo-Skull
+  status: offen
+- n: 38
+  name: Multicompass
+  nameDe: Multikompass
+  page: '149'
+  price: 400
+  availability: Exotic
+  enc: 0
+  fluff: Drei Nadeln zittern im Ölbad. Zwei zeigen nach Norden, die dritte weist auf die magnetische Anomalie unter euren Füßen.
+  ruleKind: Regel
+  rule: Hilfsmittel für Navigation (Surface) und Orientierung in unbekanntem Gelände. Zeigt geografischen und magnetischen Norden.
+  impl: Bestand Multi Compass. Kein automatisches Aufdecken der Karte.
+  targets:
+  - pack: tools
+    name: Multi Compass
+  status: erzählerisch
+- n: 39
+  name: Multikey
+  nameDe: Universalschlüssel
+  page: '150'
+  price: 200
+  availability: Scarce
+  enc: 0
+  fluff: Die unscheinbare Hülse verschwindet mühelos im Ärmel. Schon ihr Besitz weckt das Interesse der örtlichen Enforcer.
+  ruleKind: Regel
+  rule: Hilfsmittel für Dexterity (Lock Picking) an imperialen Schlössern.
+  impl: Probe anbieten. Keine automatische Öffnung oder Umgehung gesonderter Autorisierung.
+  targets:
+  - pack: tools
+    name: Multikey
+  status: offen
+- n: 40
+  name: Pict Recorder
+  nameDe: Bildrekorder
+  page: '150'
+  price: 200
+  availability: Common
+  enc: 0
+  fluff: Eine winzige rote Rune verrät, dass das gläserne Auge jede deiner Bewegungen festhält.
+  ruleKind: Regel
+  rule: Speichert Hunderte Bilder oder ungefähr zehn Stunden Video. Handbetrieb kostet jede Runde eine Aktion, ohne Probe.
+  impl: Aufnahmestatus und Laufzeit im Spiel. Keine echte Bildschirmaufnahme.
+  targets:
+  - pack: tools
+    name: Pict Recorder
+  status: erzählerisch
+- n: 41
+  name: Psy Focus
+  nameDe: Psifokus
+  page: '150'
+  price: 100
+  availability: Exotic
+  enc: 0
+  fluff: Für andere ist es ein gesprungener Stein. In deiner Hand wird das Flüstern hinter der Welt für einen Moment leiser.
+  ruleKind: Regel
+  rule: Bei Benutzung +1 EG auf Psychic Mastery. Höchstens ein Fokus wirkt gleichzeitig.
+  impl: DH2 gewährt im Bestand +10 auf Focus Power. Genau ein Profil anwenden. Keine Änderung von Psiwert oder Warp-Risiko ableiten.
+  targets:
+  - pack: tools
+    name: Psy Focus
+  status: offen
+- n: 42
+  name: Regicide Set
+  nameDe: Regicide-Spiel
+  page: '151'
+  price: 40
+  availability: Common
+  enc: 0
+  fluff: Die Figur des Herrschers ist aus Elfenbein. Seine Soldaten sind aus billigem Zinn und tragen die Gesichter längst vergessener Freunde.
+  ruleKind: Quellenlage
+  rule: IM nennt hier nur Tabellenwerte. Der DH2-Bestand nennt 1W5 Stunden und mögliche +10 auf Fellowship gegenüber dem Gegner am Folgetag.
+  impl: DH2-Bonus nur nach Freigabe und ausschließlich für dieses Gegenüber am Folgetag.
+  targets:
+  - pack: tools
+    name: Regicide Set
+  status: erzählerisch
+- n: 43
+  name: Sacred Unguents
+  nameDe: Geweihte Salböle
+  page: '150'
+  price: 100
+  availability: Rare
+  enc: 0
+  fluff: Der Duft von Weihrauch und heißem Öl hängt noch in der Luft, als der Maschinengeist wieder ruhig zu summen beginnt.
+  ruleKind: Regel
+  rule: Fünf Anwendungen. Eine Aktion, Tech (Engineering) +0 auf imperialen technischen Gegenstand, Fahrzeug oder Waffe. Bei Erfolg nächste misslungene Probe mit diesem Objekt wiederholen. Ende nach Wiederholung
+    oder einem Tag. Fehlschlag verbraucht ebenfalls eine Anwendung.
+  impl: Bestehendes Verbrauchsitem. IM-Effekt am Zielobjekt speichern. DH2-Profil gegen Ladehemmungen erhalten. Keine Kombination oder Wiederholungsschleife.
+  targets:
+  - pack: consumables
+    name: Sacred Unguents
+  status: offen
+- n: 44
+  name: Screamer
+  nameDe: Alarmgeber
+  page: '150'
+  price: 170
+  availability: Scarce
+  enc: 1
+  fluff: Die Kontrollrune erlischt. Von nun an lauscht der kleine Kasten auf das erste Geräusch im verlassenen Gang.
+  ruleKind: Regel
+  rule: Tech (Security) +20. Fehlschlag löst sofort Alarm bis lange Reichweite aus. Erfolg überwacht eigene oder benachbarte Zone auf Schall, Bewegung oder Druck. Beim Betreten Stealth +0, erreichte EG
+    der Einrichtung als EG-Abzug. Erkannter Auslöser alarmiert bis lange Reichweite.
+  impl: Zone, Auslöser und EG speichern. Heimlichkeit verdeckt anbieten. Beispiel mit 3 EG beim Aufbau ergibt −3 EG beim Eindringen.
+  targets:
+  - pack: tools
+    name: Screamer
+  status: offen
+- n: 45
+  name: Signal Jammer
+  nameDe: Signalstörer
+  page: '150'
+  price: 250
+  availability: Rare
+  enc: 1
+  fluff: Alle Stimmen im Vox zerfallen zugleich in ein gleichmäßiges, unverkennbares Heulen.
+  ruleKind: Regel
+  rule: Freie Aktion. Stört Vox- und Datenübertragungen im Umkreis von 1 km, auch eigene. Zwei Stunden Batteriebetrieb ohne externe Versorgung.
+  impl: Störbereich und Stromquelle anzeigen. Nur fiktionale Kommunikation betreffen.
+  targets:
+  - pack: tools
+    name: Signal Jammer
+  status: erzählerisch
+- n: 46
+  name: Stummer
+  nameDe: Schalldämpfungsfeld
+  page: 150–151
+  price: 1000
+  availability: Common
+  enc: 1
+  fluff: Du siehst die Lippen deines Kameraden ein Wort formen. Selbst das Klirren seiner Kette ist verschwunden.
+  ruleKind: Regel
+  rule: Freie Aktion. In derselben Zone sind akustische Awareness-Proben auf unerwartete Geräusche um drei Stufen schwerer. Sprachverständigung entfällt im Feld. 20 Minuten Betrieb, Laden am Netz dauert
+    einige Minuten. Nicht kumulativ.
+  impl: Schwierigkeit um drei Stufen verschieben, keine EG abziehen. Keine feste Ladezeit erfinden. Mehrere Quellen getrennt verwalten.
+  targets:
+  - pack: tools
+    name: Stummer
+  status: offen
+- n: 47
+  name: Vox-Caster
+  nameDe: Vox-Funkgerät
+  page: '151'
+  price: 1000
+  availability: Scarce
+  enc: 0
+  fluff: Ein abgenutzter Messingadler hält das Sprechkabel. Aus dem Hörer dringt die Kennung eines fernen Landungstrupps.
+  ruleKind: Regel
+  rule: Sprachübertragung bis 100 km an Vox-Caster und kleine Empfänger wie Vox Beads.
+  impl: Bestand Vox-caster. Empfangsreichweite erhöht die Sendeleistung des Mikrovox nicht.
+  targets:
+  - pack: tools
+    name: Vox-caster
+  status: erzählerisch
+- n: 48
+  name: Writing Kit
+  nameDe: Schreibzeug
+  page: '151'
+  price: 20
+  availability: Common
+  enc: 1
+  fluff: Ein Fläschchen Rußtinte, eine Feder und ein Bündel Pergament überstehen manchen Stromausfall besser als das Archiv des Gouverneurs.
+  ruleKind: Regel
+  rule: Material für mehrere Dutzend Seiten, von Hand oder mit Auto-Quill.
+  impl: Als Zubehör bei Abschriften anbieten. Keine exakte Seitenzahl oder Fertigkeitsboni ergänzen.
+  targets:
+  - pack: tools
+    name: Writing Kit
+  status: erzählerisch

@@ -1,0 +1,175 @@
+# New items of Imperium Maledictum, pp. 143-151 (src/data/im-equipment.yml holds prices texts and ENC; the build adds them)
+_id: I6mliQsLUYFlLja6
+name: Backpack/Slings
+type: backpack
+img: systems/dark-heresy-2nd/icons/compendium/gear.png
+system:
+  availability: Common
+  craftsmanship: Common
+  price: 20
+  weight: 0
+  description: ''
+flags:
+  dark-heresy-2nd:
+    market:
+      tradable: true
+
+---
+_id: kU59zUPLcedhmRip
+name: Cameleoline Cloak
+type: gear
+img: systems/dark-heresy-2nd/icons/compendium/gear.png
+system:
+  availability: Rare
+  craftsmanship: Common
+  price: 500
+  weight: 0
+  description: ''
+flags:
+  dark-heresy-2nd:
+    market:
+      tradable: true
+
+---
+_id: FKvcLYGrkJQ8L3FO
+name: Explosive Collar
+type: gear
+img: systems/dark-heresy-2nd/icons/compendium/gear.png
+system:
+  availability: Scarce
+  craftsmanship: Common
+  price: 150
+  weight: 0
+  description: ''
+flags:
+  dark-heresy-2nd:
+    market:
+      tradable: true
+
+---
+_id: XS9VMTJwMnPormWZ
+name: Filtration Plugs
+type: gear
+img: systems/dark-heresy-2nd/icons/compendium/gear.png
+system:
+  availability: Common
+  craftsmanship: Common
+  price: 20
+  weight: 0
+  description: ''
+flags:
+  dark-heresy-2nd:
+    market:
+      tradable: true
+
+---
+_id: SO0R8gRKUyYNHytr
+name: Photo-Visors/Contacts
+type: gear
+img: systems/dark-heresy-2nd/icons/compendium/gear.png
+system:
+  availability: Scarce
+  craftsmanship: Common
+  price: 300
+  weight: 0
+  description: ''
+flags:
+  dark-heresy-2nd:
+    market:
+      tradable: true
+
+---
+_id: wQrn266mIGGUZs4n
+name: Respirator/Gas Mask
+type: gear
+img: systems/dark-heresy-2nd/icons/compendium/gear.png
+system:
+  availability: Common
+  craftsmanship: Common
+  price: 50
+  weight: 0
+  description: ''
+flags:
+  dark-heresy-2nd:
+    market:
+      tradable: true
+
+---
+_id: ucrCtNxynY5f5cy2
+name: Survival Gear
+type: gear
+img: systems/dark-heresy-2nd/icons/compendium/gear.png
+system:
+  availability: Common
+  craftsmanship: Common
+  price: 50
+  weight: 0
+  description: ''
+flags:
+  dark-heresy-2nd:
+    market:
+      tradable: true
+
+---
+_id: Y8AXNtM38q3QF1uG
+name: Remote Detonator
+type: gear
+img: systems/dark-heresy-2nd/icons/compendium/gear.png
+system:
+  availability: null
+  craftsmanship: Common
+  price: 0
+  weight: 0
+  description: ''
+flags:
+  dark-heresy-2nd:
+    market:
+      tradable: false
+
+---
+_id: wcPB0DJavskPKgQi
+name: Emperor’s Tarot
+type: gear
+img: systems/dark-heresy-2nd/icons/compendium/gear.png
+system:
+  availability: Rare
+  craftsmanship: Common
+  price: 10000
+  weight: 0
+  description: ''
+flags:
+  dark-heresy-2nd:
+    market:
+      tradable: true
+
+---
+_id: 6kGtyDXZPM27HBD1
+name: Holy Icon
+type: gear
+img: systems/dark-heresy-2nd/icons/compendium/gear.png
+system:
+  availability: Common
+  craftsmanship: Common
+  price: 10
+  weight: 0
+  description: ''
+flags:
+  dark-heresy-2nd:
+    market:
+      tradable: true
+
+---
+_id: f9PtafcLgbnR6FO7
+name: Instruments of Divination
+type: gear
+img: systems/dark-heresy-2nd/icons/compendium/gear.png
+system:
+  availability: Rare
+  craftsmanship: Common
+  price: 200
+  weight: 0
+  description: ''
+flags:
+  dark-heresy-2nd:
+    market:
+      tradable: true

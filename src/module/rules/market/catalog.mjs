@@ -9,7 +9,7 @@ import { baseTierOf, variantKey } from './availability.mjs';
 import { indexOfStage } from './stages.mjs';
 import { TRADE_TAGS } from './worlds.mjs';
 
-export const TRADABLE_TYPES = Object.freeze(['weapon', 'armour', 'ammunition', 'consumable', 'drug', 'tool', 'cybernetic', 'weaponModification', 'armourModification', 'gear', 'forceField']);
+export const TRADABLE_TYPES = Object.freeze(['weapon', 'armour', 'ammunition', 'consumable', 'drug', 'tool', 'cybernetic', 'weaponModification', 'armourModification', 'gear', 'forceField', 'backpack']);
 export const isTradable = (type) => TRADABLE_TYPES.includes(type);
 
 /**
@@ -60,7 +60,7 @@ export function classify({ type, name = '', itemTags = null }) {
         if (type === 'cybernetic' && tag === 'industrialEquipment') continue;
         tags.add(tag);
     }
-    if (type === 'tool' || type === 'gear') tags.add('tools');
+    if (type === 'tool' || type === 'gear' || type === 'backpack') tags.add('tools');
     if (type === 'consumable') tags.add('consumables');
     if (type === 'drug') {
         tags.add('consumables');
@@ -121,6 +121,7 @@ export function buildEntry(raw, { explicitTier = null, itemTags = null, market =
         craftsmanship: sys.craftsmanship ?? 'Common',
         variant: variantKey(sys.craftsmanship),
         weight: Number(sys.weight) || 0,
+        search: [...(raw.flags?.['dark-heresy-2nd']?.im?.search ?? [])].join(' '),
         tags: tags.map((t) => t.tag),
         tagSource: tags[0]?.source ?? null,
         issues,
@@ -147,7 +148,7 @@ export function searchCatalog(entries, filter = {}, { sort = 'name', page = 1, p
         if (filter.minPrice != null && e.price < filter.minPrice) return false;
         if (filter.maxPrice != null && e.price > filter.maxPrice) return false;
         if (filter.ids && !filter.ids.has(e.key)) return false;
-        if (text && !`${e.name} ${e.tags.join(' ')} ${e.subcategory ?? ''}`.toLowerCase().includes(text)) return false;
+        if (text && !`${e.name} ${e.search ?? ''} ${e.tags.join(' ')} ${e.subcategory ?? ''}`.toLowerCase().includes(text)) return false;
         return true;
     });
     const by = { name: (a, b) => a.name.localeCompare(b.name), price: (a, b) => a.price - b.price, priceDesc: (a, b) => b.price - a.price, tier: (a, b) => (a.baseIndex ?? 99) - (b.baseIndex ?? 99) };

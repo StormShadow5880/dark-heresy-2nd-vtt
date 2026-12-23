@@ -7,6 +7,7 @@ const sourcemaps = require('gulp-sourcemaps');
 const sass = require('gulp-sass')(require('sass'));
 const fs = require("fs");
 const path = require("path");
+const { pathToFileURL } = require("url");
 const zip = require("gulp-zip");
 const { injectMarket } = require("./scripts/market-list/inject-market.cjs");
 const { deriveOrigin } = require("./scripts/item-origin.cjs");
@@ -65,6 +66,10 @@ async function compilePacks() {
   const marketUnmatched = new Set(Object.entries(marketList.items).flatMap(([pack, items]) => Object.keys(items).map((id) => `${pack}/${id}`)));
   const marketNameClash = [];
 
+  // Imperium Maledictum "Tools and Equipment" (pp. 143-151): src/data/im-equipment.yml, applied by pack and name (rules/im-equipment.mjs)
+  const imModule = await import(pathToFileURL(path.resolve(__dirname, "src", "module", "rules", "im-equipment.mjs")).href);
+  const imEntries = yaml.load(fs.readFileSync(path.join("src", "data", "im-equipment.yml"), "utf8")) ?? [];
+  const imByTarget = new Map(imEntries.flatMap((e) => (e.targets ?? []).map((t) => [`${t.pack}/${t.name}`, e])));
   const stableId = (pack, name, index) =>
     crypto.createHash("sha1").update(`${pack}:${name}:${index}`).digest("base64").replace(/[^A-Za-z0-9]/g, "").slice(0, 16);
 
@@ -97,6 +102,8 @@ async function compilePacks() {
           doc.system = doc.system ?? {};
           doc.system.price = itemPrices[folder][doc.name].price;
         }
+        const imEntry = imByTarget.get(`${folder}/${doc.name}`);
+        if (imEntry && doc.type !== "RollTable") imModule.applyIm(doc, imEntry, !!imEntry.new && imEntry.new.id === doc._id);
         // a document with its own _id (e.g. the MRG goods) never moves the counter, so the generated ids of the other documents of the pack stay as they are
         const ownId = doc._id !== undefined;
         doc._id = doc._id ?? stableId(folder, doc.name, counter);
