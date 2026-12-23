@@ -40,3 +40,14 @@ test('detectTests reads the number of the book; inline dice; table total', () =>
     assert.equal(W.withInlineRolls('stunned for 1d5 Rounds, 3d10 metres, 2 Rounds'), 'stunned for [[/r 1d5]] Rounds, [[/r 3d10]] metres, 2 Rounds');
     assert.equal(W.tableTotal(47, 30), 77);
 });
+
+test('Favored by the Warp: both spellings; exactly one of the two results is taken', () => {
+    assert.equal(W.hasFavoredByTheWarp(['Strong Minded', 'Favored by the Warp']), true);
+    assert.equal(W.hasFavoredByTheWarp(['favoured by the warp']), true);
+    assert.equal(W.hasFavoredByTheWarp(['Warp Conduit']), false);
+    const o = [{ roll: 10 }, { roll: 80 }];
+    assert.equal(W.chooseOne(o, 1).roll, 80);
+    assert.equal(W.chooseOne(o, '0').roll, 10);
+    assert.equal(W.chooseOne(o, 2), null);
+    assert.equal(W.chooseOne([{ roll: 1 }], 0), null);
+});

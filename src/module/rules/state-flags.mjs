@@ -39,6 +39,7 @@ export const STATE_FLAGS = [
     { key: 'screamer', on: 'item', label: 'Screamer', resettable: true, note: 'Armed or spent, the zone, the triggers and the degrees of the set-up. Reset disarms it.' },
     { key: 'rope', on: 'item', label: 'Rope equipment', resettable: true, note: 'The rigged harness (anchor and load) and the grapnel (anchor height, lifted loads, start time). Reset lets everything go.' },
     { key: 'phenomenaDone', on: 'message', label: 'Phenomena rolled', resettable: true, note: 'The psychic power card whose Psychic Phenomena were already rolled (the button is then disabled).' },
+    { key: 'warpChosen', on: 'message', label: 'Phenomena result chosen', resettable: true, note: 'Favored by the Warp: the card whose two results were already chosen from (the buttons are then disabled).' },
     // psychic powers
     { key: 'sustainedActive', on: 'item', label: 'Sustained (power)', resettable: true, note: 'The power counts as sustained. Reset together with the sustained count of the psyker.' },
     { key: 'market', on: 'actor', label: 'Manufactorum authorisations', resettable: false, note: 'The authorisation keys a GM gave this character for the Manufactorum (market.authorizations). Without them goods that need an authorisation cannot be bought.' },
