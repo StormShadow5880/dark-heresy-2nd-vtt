@@ -24,15 +24,15 @@
                             <header><b>{{c.label}}</b><span>{{c.total}} <small>{{localize 'DH2.Sheet.Overview.BonusValue' value=c.bonus}}</small></span></header>
                             {{#if c.fromEffects}}<p class="char__note">{{localize 'DH2.Sheet.Overview.IncludesEffects' value=c.effectiveUnnatural}}</p>{{/if}}
                             <label data-tooltip="{{localize 'DH2.Sheet.Overview.InitialValue'}}"><span>{{localize 'DH2.Sheet.Overview.Initial'}}</span>
-                                <input type="number" data-dtype="Number" name="system.characteristics.{{c.key}}.base" value="{{c.base}}" /></label>
+                                <input type="number" data-dtype="Number" name="system.characteristics.{{c.key}}.base" value="{{c.base}}" {{#unless @root.dossier.isGM}}disabled{{/unless}} /></label>
                             <label data-tooltip="{{localize 'DH2.Sheet.Overview.PermanentAdvancesEach5'}}"><span>{{localize 'DH2.Sheet.Overview.Advances'}}</span>
-                                <select name="system.characteristics.{{c.key}}.advance">
+                                <select name="system.characteristics.{{c.key}}.advance" {{#unless @root.dossier.isGM}}disabled{{/unless}}>
                                     {{selectOptions @root.dossier.characteristicAdvanceLevels selected=c.advance}}
                                 </select></label>
                             <label data-tooltip="{{localize 'DH2.Sheet.Overview.TemporaryModifier'}}"><span>{{localize 'DH2.Sheet.Common.Modifier'}}</span>
-                                <input type="number" data-dtype="Number" name="system.characteristics.{{c.key}}.modifier" value="{{c.modifier}}" /></label>
+                                <input type="number" data-dtype="Number" name="system.characteristics.{{c.key}}.modifier" value="{{c.modifier}}" {{#unless @root.dossier.isGM}}disabled{{/unless}} /></label>
                             <label data-tooltip="{{localize 'DH2.Sheet.Overview.UnnaturalCharacteristicExtraBonus'}}"><span>{{localize 'DH2.Sheet.Overview.Unnatural'}}</span>
-                                <input type="number" data-dtype="Number" name="system.characteristics.{{c.key}}.unnatural" value="{{c.unnatural}}" /></label>
+                                <input type="number" data-dtype="Number" name="system.characteristics.{{c.key}}.unnatural" value="{{c.unnatural}}" {{#unless @root.dossier.isGM}}disabled{{/unless}} /></label>
                         </div>
                     </div>
                 {{/each}}

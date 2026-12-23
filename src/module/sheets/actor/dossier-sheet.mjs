@@ -60,6 +60,7 @@ import { restEpoch } from '../../actions/healing-manager.mjs';
 import { isFreeAreaClick } from '../../rules/item-description.mjs';
 import { tr } from '../../i18n.mjs';
 import { criticalProfile, roleOfActor } from '../../rules/npc-critical.mjs';
+import { stripProtected } from '../../rules/protected-fields.mjs';
 import { critSettings } from '../../combat/death-service.mjs';
 import { levelToModifier } from '../../rules/relations.mjs';
 import { addContact, addFaction, buildNetworkView, removeFaction, setContactField, setFactionField } from '../../relations/sheet-actions.mjs';
@@ -197,6 +198,12 @@ export class AcolyteDossierSheet extends AcolyteSheet {
     /** Gear rows whose description is open, and the prepared descriptions (kept across re-renders) */
     _openGear = new Set();
     _gearHtml = new Map();
+
+    /** Players do not edit experience and characteristics by hand (the GM does; the system's functions write them directly) */
+    _processFormData(event, form, formData) {
+        if (!game.user.isGM && stripProtected(formData.object).length) ui.notifications.warn('These values are set by the GM and by the advancement functions.');
+        return super._processFormData(event, form, formData);
+    }
 
     async _prepareContext(options) {
         const context = await super._prepareContext(options);

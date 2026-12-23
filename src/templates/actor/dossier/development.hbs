@@ -4,8 +4,8 @@
         <article class="panel">
             <h2 class="panel__title">{{localize 'DH2.Sheet.Development.Experience'}}</h2>
             <div class="panel__body details">
-                <label><span>{{localize 'DH2.Sheet.Development.TotalEarned'}}</span><input type="number" data-dtype="Number" name="system.experience.total" value="{{actor.system.experience.total}}" /></label>
-                <label><span>{{localize 'DH2.Sheet.Development.Spent'}}</span><input type="number" data-dtype="Number" name="system.experience.used" value="{{actor.system.experience.used}}" /></label>
+                <label><span>{{localize 'DH2.Sheet.Development.TotalEarned'}}</span><input type="number" data-dtype="Number" name="system.experience.total" value="{{actor.system.experience.total}}" {{#unless dossier.isGM}}disabled{{/unless}} /></label>
+                <label><span>{{localize 'DH2.Sheet.Development.Spent'}}</span><input type="number" data-dtype="Number" name="system.experience.used" value="{{actor.system.experience.used}}" {{#unless dossier.isGM}}disabled{{/unless}} /></label>
                 <label><span>{{localize 'DH2.Sheet.Development.Available'}}</span><span class="static strong">{{dossier.development.available}}</span></label>
             </div>
             <div class="resource__bar"><span style="width: {{dossier.development.pct}}%"></span></div>
