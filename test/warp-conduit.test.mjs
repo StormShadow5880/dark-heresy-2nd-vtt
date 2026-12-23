@@ -24,3 +24,10 @@ test('effective rating = chosen + d5; only 1..5 counts; the push and the Phenome
     assert.equal(C.phenomenaModifier(true), 30);
     assert.equal(C.phenomenaModifier(false), 0);
 });
+
+test('the d5 adds no test difficulty: the penalty comes from the chosen rating only', () => {
+    assert.equal(C.ratingBonus({ available: 4, used: 6 }), -20, 'chosen 6 pushes by 2');
+    assert.equal(C.ratingBonus({ available: 4, used: 11, d5: 5 }), -20, 'the d5 (5) is not counted');
+    assert.equal(C.ratingBonus({ available: 4, used: 7, d5: 3 }), 0, 'chosen 4 = free rating');
+    assert.equal(C.ratingBonus({ available: 4, used: 2 }), 20, 'a lower rating still gives the bonus');
+});
