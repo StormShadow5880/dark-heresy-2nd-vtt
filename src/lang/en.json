@@ -923,7 +923,15 @@
       "ItemCardFailed": "Item card could not be opened.",
       "ConditionScrap": "Scrap",
       "ConditionDamaged": "Damaged",
-      "ConditionFactor": "Condition factor"
+      "ConditionFactor": "Condition factor",
+      "OrderQueued": "No GM is here: the order waits. It is run with the usual checks as soon as a GM arrives. Nothing is booked until then.",
+      "OrderQueueFull": "15 items are already waiting for the GM. Wait for them or withdraw an order.",
+      "QueuedRun": "Your waiting order was run.",
+      "QueueTitle": "Waiting orders",
+      "QueueIntro": "These orders were made while no GM was here. Tick what may go through; the usual checks (price, availability, stock, Solar) still apply. Unticked orders are rejected.",
+      "QueueApprove": "Run the ticked orders",
+      "QueueRejected": "The GM did not approve your waiting order: {items}.",
+      "QueueOf": "{name}"
     },
     "Creator": {
       "Guide": {
@@ -1235,7 +1243,7 @@
             "Why": "The characteristic behind a test decides how often it succeeds. Its tens digit, the characteristic bonus, also feeds into damage, wounds and many other values.",
             "Watch": "Think about what your character does regularly, also outside their speciality. 39 and 40 hardly differ in chance of success, but by a whole point of bonus. Influence cannot be raised with XP later.",
             "SwapTitle": "Distribute your characteristics freely",
-            "Swap1": "Each of your nine characteristics is rolled with 2d10 and added to a base of 20. Depending on your home world, certain characteristics get an extra bonus of +5 or a penalty of −5.",
+            "Swap1": "Each of your characteristics is rolled with 2d10 and added to a base of 20. Depending on your home world, certain characteristics get an extra bonus of +5 or a penalty of −5.",
             "Swap2": "With the swap symbol ⇄ you can swap your dice results between characteristics as often as you like. The bonuses and penalties of your home world stay attached to their characteristic.",
             "Swap3": "Think about which traits matter most for your character. Mind the tens digit of your characteristics too, because it sets the characteristic bonus and with it many other values.",
             "Swap4": "Until you finish the character creation you can change your distribution at any time."
@@ -2614,7 +2622,10 @@
         "user": "That person does not exist.",
         "full": "Too many tickets: archive or delete old ones first.",
         "unknown-op": "Unknown action."
-      }
+      },
+      "Queued": "No GM is here: your entry waits on your character and reaches the tickets when a GM arrives.",
+      "QueueFull": "Twenty entries are already waiting for the GM.",
+      "NoCharacter": "No GM is here and you have no character to keep the entry on."
     },
     "Death": {
       "Settings": {

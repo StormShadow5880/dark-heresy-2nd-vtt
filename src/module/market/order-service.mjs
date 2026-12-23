@@ -18,6 +18,8 @@ import { marketAreaOf, tradeStatus } from '../rules/market/location.mjs';
 import { byIdOf } from '../rules/market/location-model.mjs';
 import { newEntry } from '../rules/market/history.mjs';
 import { quantityOf } from '../rules/item-transfer.mjs';
+import { roundsOfPurchase, stackToMerge } from '../rules/ammo-supply.mjs';
+import { QUEUE_FLAG, enqueueOrder, readQueue, summaryOf, takeAll, withdrawOrder } from '../rules/market/order-queue.mjs';
 import { locationLabel, recordHistory } from './history-service.mjs';
 import { MAX_LINES } from '../rules/market/cart.mjs';
 import { marketOn, marketState, currentLocation } from './location-store.mjs';
@@ -112,13 +114,27 @@ async function runOrder({ actorId, userId, orderId, lines }) {
         tell: (title, ls) => chat(title, ls),
         addItems: async (planned) => {
             const data = [];
+            const merges = [];
             for (const l of planned) {
                 const source = sources.get(l.key);
                 const raw = source.toObject();
                 const base = profileOf.get(`${l.key}|${l.profile ?? ''}`) ? applyProfile(raw, source, l.profile) ?? raw : raw;
+                // ammunition is a stock of rounds: one purchase unit is a pack; a second purchase of the same type adds to the stock
+                if (base.type === 'ammunition') {
+                    const rounds = roundsOfPurchase(base, l.qty);
+                    const owned = stackToMerge(actor.items.filter((i) => i.type === 'ammunition').map((i) => ({ id: i.id, name: i.name, system: i.system, nested: !!i.isNestedItem?.(), doc: i })), base.name);
+                    if (owned) { merges.push({ doc: owned.doc, rounds }); continue; }
+                    const stack = cloneItemData({ ...base, _id: undefined }, { quantity: 1 }).data;
+                    stack.system = { ...stack.system, stack: true, stock: rounds, quantity: 1, rounds: -1 };
+                    data.push(stack);
+                    continue;
+                }
                 for (const x of itemsForLine({ name: l.name, quantity: l.qty }, base, base)) data.push(cloneItemData({ ...x, _id: undefined }, { quantity: x.system.quantity }).data);
             }
-            return actor.createEmbeddedDocuments('Item', data);
+            const created = data.length ? await actor.createEmbeddedDocuments('Item', data) : [];
+            // the stocks grow only after everything else was created (all or none)
+            for (const m of merges) await m.doc.update({ 'system.stock': (Number(m.doc.system.stock) || 0) + m.rounds });
+            return [...created, ...merges.map((m) => m.doc)];
         },
     });
     // a release for "once" is used up by the purchase
@@ -139,8 +155,67 @@ export function requestOrder({ actor, lines, orderId = foundry.utils.randomID(16
     if (!marketOn()) return;
     const data = { type: 'market-order', actorId: actor.id, userId: game.user.id, orderId, opId: orderId, stamp: marketStamp(), lines: lines.map((l) => ({ key: l.key, name: l.name, qty: l.qty, ...(l.profile ? { profile: l.profile } : {}) })) };
     if (isExecutor()) return shared(data);
-    if (!hasGM()) return ui.notifications.warn(T('NoGm'));
+    if (!hasGM()) return queueOrder(actor, data);
     return sendRequest(data);
+}
+
+/* ---- orders that wait for a GM: kept on the own character, run by the executor as soon as a GM is there ---- */
+
+async function queueOrder(actor, data) {
+    if (!(actor.isOwner || game.user.isGM)) return ui.notifications.warn(T('NoGm'));
+    const r = enqueueOrder(actor.getFlag(SYSTEM_ID, QUEUE_FLAG), { orderId: data.orderId, userId: data.userId, stamp: data.stamp, at: Date.now(), lines: data.lines });
+    if (!r.ok) return ui.notifications.warn(r.reason === 'full' ? T('OrderQueueFull') : T('NoGm'));
+    if (!r.repeated) await actor.setFlag(SYSTEM_ID, QUEUE_FLAG, r.queue);
+    ui.notifications.info(T('OrderQueued'));
+}
+
+/** The waiting orders of a character (for the window) */
+export const queuedOrders = (actor) => readQueue(actor?.getFlag?.(SYSTEM_ID, QUEUE_FLAG));
+
+/** The owner takes a waiting order back */
+export async function withdrawQueued(actor, orderId) {
+    await actor.setFlag(SYSTEM_ID, QUEUE_FLAG, withdrawOrder(actor.getFlag(SYSTEM_ID, QUEUE_FLAG), orderId));
+}
+
+let draining = false;
+
+/** The GM looks at the waiting orders and ticks what may go through (closing the window leaves everything waiting) */
+async function askGM(groups) {
+    const esc = foundry.utils.escapeHTML;
+    const rows = groups.map((g) => `<fieldset><legend>${esc(g.actor.name)}</legend>${g.run.map((e) => `<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="${esc(e.orderId)}" checked /><span>${esc(summaryOf(e))}</span></label>`).join('')}</fieldset>`).join('');
+    return foundry.applications.api.DialogV2.prompt({
+        classes: ['dh-ui', 'dh-dialog'],
+        window: { title: T('QueueTitle') },
+        content: `<p>${esc(T('QueueIntro'))}</p>${rows}`,
+        ok: { label: T('QueueApprove'), callback: (ev, button) => new Set([...new FormData(button.form).keys()]) },
+        rejectClose: false,
+        modal: false,
+    });
+}
+
+/** Executor: shows the waiting orders to the GM, runs the approved ones (each is taken out of the queue first: an order never runs twice) */
+export async function runQueuedOrders() {
+    if (draining || !isExecutor() || !marketOn()) return;
+    draining = true;
+    try {
+        const groups = game.actors.filter((a) => a.type === 'acolyte').map((actor) => ({ actor, ...takeAll(actor.getFlag(SYSTEM_ID, QUEUE_FLAG)) })).filter((g) => g.run.length);
+        if (!groups.length) return;
+        const approved = await askGM(groups);
+        if (!approved) return; // closed: everything keeps waiting
+        for (const { actor, run } of groups) {
+            // the answered orders leave the waiting list; what was not shown (made meanwhile) stays
+            const answered = new Set(run.map((e) => e.orderId));
+            await actor.setFlag(SYSTEM_ID, QUEUE_FLAG, readQueue(actor.getFlag(SYSTEM_ID, QUEUE_FLAG)).filter((e) => !answered.has(e.orderId)));
+            for (const e of run) {
+                if (approved.has(e.orderId)) await shared({ type: 'market-order', actorId: actor.id, userId: e.userId, orderId: e.orderId, opId: e.orderId, stamp: e.stamp, lines: e.lines });
+                else ChatMessage.create({ content: `<div class="dh-ui dh-card"><p class="dh-note">${foundry.utils.escapeHTML(T('QueueRejected', { items: summaryOf(e) }))}</p></div>`, whisper: [e.userId] });
+            }
+        }
+    } catch (e) {
+        console.warn('Dark Heresy 2e | waiting orders', e);
+    } finally {
+        draining = false;
+    }
 }
 
 export function registerOrders() {
@@ -148,4 +223,8 @@ export function registerOrders() {
         if (data?.type !== 'market-order' || !isExecutor()) return;
         shared(data);
     });
+    // a GM arrives (or this window starts as the GM): the waiting orders run
+    const later = () => setTimeout(runQueuedOrders, 4000);
+    if (game.user.isGM) later();
+    Hooks.on('updateUser', (user, change) => { if (change.active === true && user.isGM) later(); });
 }

@@ -438,8 +438,9 @@ export function buildGear(actor) {
                 type: item.type,
                 weight: item.totalWeight,
                 quantity: quantityOf(item),
-                stack: quantityOf(item) > 1,
-                quantityText: tr('DH2.Transfer.Qty', { n: quantityOf(item) }),
+                stack: quantityOf(item) > 1 || item.system?.stack === true,
+                // a stock of ammunition shows its rounds
+                quantityText: item.system?.stack === true ? `${Number(item.system.stock) || 0} rounds` : tr('DH2.Transfer.Qty', { n: quantityOf(item) }),
                 condition: conditionOf(item).state,
                 conditionLabel: conditionOf(item).state === 'intact' ? '' : tr(`DH2.Loot.Condition.${conditionOf(item).state}`),
                 canRepair: conditionOf(item).state === 'damaged' && !!actor.isOwner,

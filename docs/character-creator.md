@@ -20,7 +20,7 @@ Settings (world): *Creation: Starting XP* (1000), *Creation: Veteran Variant* (o
 
 * Characteristics (**house rule**, binding for newly begun drafts): every characteristic is `20 + 2d10 + home world modifier`; the home
   world adds **+5** (positive), **0** (neutral) or **-5** (negative) *separately* (ranges 27-45, 22-40, 17-35; the modifier is computed once from the
-  home world, never stored). The nine characteristics (all but Influence) can be swapped as often as wanted: only the **2d10 results** move
+  home world, never stored). All ten characteristics (Influence too) can be swapped as often as wanted: only the **2d10 results** move
   (each result has a stable id, the characteristic it was rolled for; `draft.characteristics.assign` maps characteristic -> result id), home world
   modifiers, advances and other modifiers stay with the characteristic. No limits, costs or dialogs; the original distribution can be restored
   (accepted re-rolls stay). **One** re-roll for the whole generation (2d10, the second result counts, stays used after a swap or reset). Changing the

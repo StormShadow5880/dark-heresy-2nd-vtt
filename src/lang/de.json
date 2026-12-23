@@ -923,7 +923,15 @@
       "ItemCardFailed": "Die Itemkarte konnte nicht geöffnet werden.",
       "ConditionScrap": "Schrott",
       "ConditionDamaged": "Beschädigt",
-      "ConditionFactor": "Zustandsfaktor"
+      "ConditionFactor": "Zustandsfaktor",
+      "OrderQueued": "Kein GM anwesend: Die Bestellung wird vorgemerkt. Sobald ein GM da ist, wird sie mit den üblichen Prüfungen ausgeführt. Bis dahin wird nichts gebucht.",
+      "OrderQueueFull": "Es warten schon 15 Gegenstände auf den GM. Warte ab oder ziehe eine Bestellung zurück.",
+      "QueuedRun": "Deine vorgemerkte Bestellung wurde ausgeführt.",
+      "QueueTitle": "Wartende Bestellungen",
+      "QueueIntro": "Diese Bestellungen wurden aufgegeben, als kein GM da war. Setze den Haken bei dem, was durchgehen darf; die üblichen Prüfungen (Preis, Verfügbarkeit, Bestand, Solar) gelten weiterhin. Bestellungen ohne Haken werden abgelehnt.",
+      "QueueApprove": "Markierte Bestellungen ausführen",
+      "QueueRejected": "Der GM hat deine wartende Bestellung nicht genehmigt: {items}.",
+      "QueueOf": "{name}"
     },
     "Creator": {
       "Guide": {
@@ -1235,7 +1243,7 @@
             "Why": "Das Attribut hinter einer Probe entscheidet, wie oft sie gelingt. Seine Zehnerstelle, der Attributsbonus, fließt außerdem in Schaden, Lebenspunkte und viele weitere Werte ein.",
             "Watch": "Überlege, was dein Charakter regelmäßig tut, auch außerhalb seines Spezialgebiets. 39 und 40 unterscheiden sich kaum in der Erfolgschance, aber um einen ganzen Bonuspunkt. Einfluss lässt sich später nicht mit EP steigern.",
             "SwapTitle": "Attributswerte frei verteilen",
-            "Swap1": "Deine neun Charakteristiken werden jeweils mit 2W10 ausgewürfelt und zu einem Grundwert von 20 addiert. Abhängig von deiner Heimatwelt erhalten bestimmte Charakteristiken einen zusätzlichen Bonus von +5 oder einen Malus von −5.",
+            "Swap1": "Deine Charakteristiken werden jeweils mit 2W10 ausgewürfelt und zu einem Grundwert von 20 addiert. Abhängig von deiner Heimatwelt erhalten bestimmte Charakteristiken einen zusätzlichen Bonus von +5 oder einen Malus von −5.",
             "Swap2": "Über das Tauschsymbol ⇄ kannst du deine Würfelergebnisse beliebig oft untereinander tauschen. Die Boni und Mali deiner Heimatwelt bleiben dabei fest mit der jeweiligen Charakteristik verbunden.",
             "Swap3": "Überlege dir, welche Eigenschaften für deinen Charakter besonders wichtig sind. Beachte dabei auch die Zehnerstelle deiner Attribute, da sie den Attributsbonus und damit zahlreiche weitere Charakterwerte beeinflusst.",
             "Swap4": "Bis zum Abschluss der Charaktererschaffung kannst du deine Verteilung jederzeit verändern."
@@ -2614,7 +2622,10 @@
         "user": "Diese Person gibt es nicht.",
         "full": "Zu viele Tickets: bitte erst alte archivieren oder löschen.",
         "unknown-op": "Unbekannte Aktion."
-      }
+      },
+      "Queued": "Kein GM anwesend: Dein Eintrag wartet an deinem Charakter und landet bei den Tickets, sobald ein GM da ist.",
+      "QueueFull": "Zwanzig Einträge warten schon auf den GM.",
+      "NoCharacter": "Kein GM anwesend und du hast keinen Charakter, an dem der Eintrag warten kann."
     },
     "Death": {
       "Settings": {
