@@ -67,7 +67,7 @@
   targets:
   - pack: gear
     name: Explosive Collar
-  status: offen
+  status: Anlegen, Entfernen, Auslösen (SL-bestätigt) automatisch
 - n: 4
   name: Filtration Plugs
   nameDe: Nasenfilter
@@ -214,7 +214,7 @@
   targets:
   - pack: armour
     name: Void Suit
-  status: offen
+  status: Betriebszeit und Kanister automatisch; Schutzwirkung offen
 - n: 11
   name: Remote Detonator
   nameDe: Fernzünder
@@ -234,7 +234,7 @@
   targets:
   - pack: gear
     name: Remote Detonator
-  status: mit dem Halsband geliefert; Auslösung offen
+  status: mit dem Halsband verknüpft, einmal benutzbar, Auslösung SL-bestätigt
 - n: 12
   name: Emperor’s Tarot
   nameDe: Tarot des Imperators
@@ -637,7 +637,7 @@
   targets:
   - pack: tools
     name: Manacles
-  status: offen
+  status: Fesseln, Befreiung, Schaden automatisch; Sperre der Glieder offen
 - n: 36
   name: Micro-Bead/Vox Bead
   nameDe: Mikrovox

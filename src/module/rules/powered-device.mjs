@@ -15,6 +15,8 @@ export const DEVICES = Object.freeze({
     'glow-globe': { kind: 'light', label: 'Light', capacity: 5 * H, idleCharge: 2 * H },
     stablight: { kind: 'light', label: 'Light', capacity: 5 * H, idleCharge: 2 * H },
     rebreather: { kind: 'breath', label: 'Air', capacity: 1 * H, tank: { price: 20 } },
+    // void suit (IM p. 145): 10 h of air; in a normal atmosphere it recharges in 3 h (= a rest), or a canister is changed in one action (30 Solar)
+    'void suit': { kind: 'vacuum', label: 'Air', capacity: 10 * H, idleCharge: 3 * H, tank: { price: 30 } },
     'signal jammer': { kind: 'jammer', label: 'Battery', capacity: 2 * H },
     stummer: { kind: 'silence', label: 'Battery', capacity: 20 * 60 },
 });

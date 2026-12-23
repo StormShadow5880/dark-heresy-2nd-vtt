@@ -2121,7 +2121,22 @@
         "DeviceToggle": "Ein- oder ausschalten",
         "DeviceCharge": "Laden (Stromnetz oder neue Batterie)",
         "DeviceTank": "Tank wechseln (eine Aktion, verbraucht einen Reservetank)",
-        "DeviceBuyTank": "Reservetank kaufen ({price} Solar)"
+        "DeviceBuyTank": "Reservetank kaufen ({price} Solar)",
+        "SpecialBind": "Ziel fesseln (Hände oder Füße)",
+        "SpecialOpen": "Mit Schlüssel oder Code öffnen",
+        "SpecialEscape": "Befreiungsversuch (Probe −30)",
+        "SpecialDamage": "Fesseln beschädigen",
+        "SpecialBound": "{limb} von {name} gefesselt ({damage}/10 Schaden)",
+        "SpecialFit": "Einem Ziel anlegen",
+        "SpecialRemove": "Entfernen versuchen (Tech −30)",
+        "SpecialWorn": "getragen von {name}",
+        "SpecialTrigger": "Halsband auslösen (die SL bestätigt)",
+        "SpecialTakeBack": "Auslösung zurücknehmen (SL)",
+        "SpecialLinked": "mit Halsband verknüpft",
+        "SpecialUsed": "verbraucht",
+        "SpecialFree": "nicht verknüpft",
+        "HeldBound": "Deine {limb} sind gefesselt",
+        "HeldCollar": "Dir ist ein Sprenghalsband angelegt"
       },
       "Psychic": {
         "SanctumPsykana": "Sanctum Psykana",

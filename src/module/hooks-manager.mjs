@@ -2,6 +2,7 @@ import { stripManualThreat } from './tactica/threat-validation.mjs';
 import { registerAcquisition, requestAcquisition } from './market/acquisition-service.mjs';
 import { registerLoot, currentBoard as currentLootBoard } from './loot/loot-service.mjs';
 import { registerDeath } from './combat/death-service.mjs';
+import { registerCollarSocket } from './actions/collar-manager.mjs';
 import { registerFade } from './ui/fade.mjs';
 import { registerRepair } from './combat/repair-service.mjs';
 import { registerTickets, unreadCount as ticketUnread } from './tickets/ticket-service.mjs';
@@ -253,6 +254,7 @@ Enable Debug with: game.dh.debug = true
         }
         registerFade();
         registerDeath();
+        registerCollarSocket();
         registerRepair();
         if (moduleOn('loot')) registerLoot();
         if (moduleOn('tickets')) registerTickets();

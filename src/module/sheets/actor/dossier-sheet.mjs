@@ -114,6 +114,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             discardSecondAttack: AcolyteDossierSheet.#onDiscardSecondAttack,
             reloadWeapon: AcolyteDossierSheet.#onReloadWeapon,
             weaponMods: AcolyteDossierSheet.#onWeaponMods,
+            itemSpecial: AcolyteDossierSheet.#onItemSpecial,
             deviceToggle: AcolyteDossierSheet.#onDeviceToggle,
             deviceCharge: AcolyteDossierSheet.#onDeviceCharge,
             deviceTank: AcolyteDossierSheet.#onDeviceTank,
@@ -743,6 +744,17 @@ export class AcolyteDossierSheet extends AcolyteSheet {
     static async #runDevice(sheet, fn, target) {
         const item = sheet.actor.items.get(target.dataset.itemId);
         if (item) (await import('../../actions/device-manager.mjs'))[fn](sheet.actor, item);
+    }
+
+    /** Buttons of manacles, collar and detonator */
+    static async #onItemSpecial(event, target) {
+        const item = this.actor.items.get(target.dataset.itemId);
+        if (!item) return;
+        const R = await import('../../actions/restraint-manager.mjs');
+        const C = await import('../../actions/collar-manager.mjs');
+        const ops = { bind: R.bindManacles, open: R.openManacles, escape: R.escapeManacles, damage: R.damageManaclesDialog, fit: C.fitCollar, remove: C.removeCollar, trigger: C.triggerDetonator };
+        if (target.dataset.op === 'takeBack') return C.takeBackDetonation(item);
+        return ops[target.dataset.op]?.(this.actor, item);
     }
 
     static #onDeviceToggle(event, target) { return AcolyteDossierSheet.#runDevice(this, 'toggleDevice', target); }

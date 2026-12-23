@@ -28,22 +28,29 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
   Signalstörer (2 h) und Stummer (20 min) haben im Ausrüstungs-Tab Ein/Aus, Restzeit und Laden. Die Restzeit wird aus der Weltzeit der imperialen Uhr **abgeleitet** (`rules/powered-device.mjs`, Zustand am einzelnen Item):
   Pause, Zeitsprung, Neuladen und zwei Clients zeigen denselben Wert, nichts tickt in Echtzeit, ein Doppelklick bucht nichts doppelt, ein Tankwechsel ohne Reserve kostet nichts. Leere Geräte lassen sich nicht einschalten.
   Die **Wirkung** (Licht, Atemschutz, Störung, Dämpfung) gibt es im System nicht (kein Beleuchtungs-, Gas- oder Schallmodell): sie bleibt Sache der SL. Das Laden am Netz hat laut Quelle keine feste Dauer und ist daher ein Knopf.
-  Raumanzug (10 h, Kanisterwechsel 30 Solar) ist noch nicht angeschlossen.
+  Raumanzug: 10 h Luft, nach 3 h Ruhe in normaler Atmosphäre wieder voll, Kanisterwechsel verbraucht einen Reservekanister (30 Solar zum Kaufen). Die 3 RP bleiben nach Luftende bestehen (sie hängen nicht am Luftvorrat).
+- **Fesseln (gebaut)**, `rules/restraints.mjs`, `actions/restraint-manager.mjs`: ein Paar hält Hände ODER Füße eines Ziels (Hände und Füße getrennt, je ein Paar). Anlegen verlangt die Bestätigung „Ziel widersetzt sich nicht“.
+  Der Zustand liegt am Fesseln-Item (Bindende oder SL können ihn schreiben); das Ziel liest seine Fesseln daraus (Hinweis oben im Ausrüstungs-Tab). Gelöscht, weitergegeben oder zerstört: die Bindung verschwindet oder wandert mit dem Item.
+  Öffnen mit Schlüssel/Code ohne Probe; Befreiungsprobe mit der Probe des Gefesselten (Security/Athletics −30, der Erfolg löst nur diese Bindung); Schaden an den Fesseln getrennt: 9 halten, 10 zerstören.
+  Nicht automatisch: dass gebundene Glieder unbenutzbar sind, und der Nachteil bei Selbstbefreiung (die SL wendet ihn an, es gibt dafür keine Entsprechung).
+- **Sprenghalsband und Fernzünder (gebaut)**, `rules/explosive-collar.mjs`, `actions/collar-manager.mjs`: Anlegen (genau ein freier Zünder, Ziel mindestens eine Minute handlungsunfähig, vom Anlegenden bestätigt), Entfernen mit Tech-Use −30
+  (Erfolg nimmt es ab; ein Fehlwurf tötet nie von allein, er fragt nur die SL). Auslösen: der Träger des Zünders bestätigt, die **SL bestätigt**, dann entsteht ein Todesprotokoll (rücknehmbar) und der Zünder ist verbraucht (ein zweiter Klick tut nichts).
+  Die SL kann die Auslösung zurücknehmen (Todesprotokoll widerrufen, Besiegt-Markierung weg, Zünder wieder frei). Kein Flächenschaden. Rettungsregeln (z. B. Schicksal) entscheidet die SL.
 - Es gibt sonst noch keine automatische Wirkung in Würfen, keine Tank-/Zeit-Zähler, keine Fessel- oder Halsband-Zustände.
 
 | Nr. | Item | Pack | ID | Status | Abweichung zum Bestand |
 |---|---|---|---|---|---|
 | 1 | Backpack/Slings | gear | `I6mliQsLUYFlLja6` | offen | neu (IM-Werte) |
 | 2 | Cameleoline Cloak | gear | `kU59zUPLcedhmRip` | offen | neu (IM-Werte) |
-| 3 | Explosive Collar | gear | `FKvcLYGrkJQ8L3FO` | offen | neu (IM-Werte) |
+| 3 | Explosive Collar | gear | `FKvcLYGrkJQ8L3FO` | Anlegen, Entfernen, Auslösen (SL-bestätigt) automatisch | neu (IM-Werte) |
 | 4 | Filtration Plugs | gear | `XS9VMTJwMnPormWZ` | offen | neu (IM-Werte) |
 | 5 | Photo-Visors/Contacts | gear | `SO0R8gRKUyYNHytr` | offen | neu (IM-Werte) |
 | 6 | Rebreather | tools | `LH7167IKeRV1ur1I` | Betriebszeit und Tanks automatisch; Schutzwirkung offen | neu (IM-Werte) |
 | 7 | Respirator/Gas Mask | gear | `wQrn266mIGGUZs4n` | offen | neu (IM-Werte) |
 | 8 | Survival Gear | gear | `ucrCtNxynY5f5cy2` | erzählerisch | neu (IM-Werte) |
 | 9 | Synskin | armour | `xBJEDx09Ssn9EtQK` | offen | neu (IM-Werte) |
-| 10 | Void Suit | armour | `DBYmyCEJZEbSxdrt` | offen | neu (IM-Werte) |
-| 11 | Remote Detonator | gear | `Y8AXNtM38q3QF1uG` | mit dem Halsband geliefert; Auslösung offen | neu (IM-Werte) |
+| 10 | Void Suit | armour | `DBYmyCEJZEbSxdrt` | Betriebszeit und Kanister automatisch; Schutzwirkung offen | neu (IM-Werte) |
+| 11 | Remote Detonator | gear | `Y8AXNtM38q3QF1uG` | mit dem Halsband verknüpft, einmal benutzbar, Auslösung SL-bestätigt | neu (IM-Werte) |
 | 12 | Emperor’s Tarot | gear | `wcPB0DJavskPKgQi` | offen | neu (IM-Werte) |
 | 13 | Entrenching Tool | tools | `tLM96lKpKKH7OBDU` | offen | neu (IM-Werte) |
 | 14 | Holy Icon | gear | `6kGtyDXZPM27HBD1` | offen | neu (IM-Werte) |
@@ -69,7 +76,7 @@ Abgleich und Umsetzung der 48 Tabellenpositionen. Quelle der Daten: `src/data/im
 | 32 | Laud Hailer | tools | `21s4T2W4MMI3F1nu` | erzählerisch | Gewicht DH2 4 kg / IM ENC 1 |
 | 33 | Mag Boots | tools | `3zqZxUFvXN8CPjLL` | offen | Gewicht DH2 2 kg / IM ENC 0 |
 | 34 | Magnoculars | tools | `hj99jfPKofq8k0St` | erzählerisch | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 0 kg / IM ENC 0 |
-| 35 | Manacles | tools | `y1YsF0wHoNOf7jnm` | offen | Verfügbarkeit DH2 Plentiful / IM Common; Gewicht DH2 1 kg / IM ENC 0 |
+| 35 | Manacles | tools | `y1YsF0wHoNOf7jnm` | Fesseln, Befreiung, Schaden automatisch; Sperre der Glieder offen | Verfügbarkeit DH2 Plentiful / IM Common; Gewicht DH2 1 kg / IM ENC 0 |
 | 36 | Micro-Bead/Vox Bead | tools | `LURjkQjzYdD2sGQO` | erzählerisch | Verfügbarkeit DH2 Average / IM Common; Gewicht DH2 0 kg / IM ENC 0 |
 | 37 | Monotask Servo-Skull | tools | `uJROe885SoPCmtEa` | offen | Gewicht DH2 2 kg / IM ENC 0 |
 | 38 | Multicompass | tools | `ViPWmWCjhNxVZsdC` | erzählerisch | Verfügbarkeit DH2 Near Unique / IM Exotic; Gewicht DH2 4 kg / IM ENC 0 |
