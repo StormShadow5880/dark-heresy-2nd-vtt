@@ -2112,7 +2112,16 @@
         "InBackpack": "im Rucksack",
         "Installed": "Eingebaut",
         "NotInstalled": "Nicht eingebaut",
-        "DescriptionOf": "Beschreibung von {name}"
+        "DescriptionOf": "Beschreibung von {name}",
+        "DeviceTip": "Betriebszeit auf der Uhr der Welt",
+        "DeviceOn": "An",
+        "DeviceOff": "Aus",
+        "DeviceEmpty": "Leer",
+        "DeviceTanks": "{n} Reserve",
+        "DeviceToggle": "Ein- oder ausschalten",
+        "DeviceCharge": "Laden (Stromnetz oder neue Batterie)",
+        "DeviceTank": "Tank wechseln (eine Aktion, verbraucht einen Reservetank)",
+        "DeviceBuyTank": "Reservetank kaufen ({price} Solar)"
       },
       "Psychic": {
         "SanctumPsykana": "Sanctum Psykana",

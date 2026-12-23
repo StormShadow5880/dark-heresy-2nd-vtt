@@ -2112,7 +2112,16 @@
         "InBackpack": "in backpack",
         "Installed": "Installed",
         "NotInstalled": "Not installed",
-        "DescriptionOf": "Description of {name}"
+        "DescriptionOf": "Description of {name}",
+        "DeviceTip": "Operating time on the clock of the world",
+        "DeviceOn": "On",
+        "DeviceOff": "Off",
+        "DeviceEmpty": "Empty",
+        "DeviceTanks": "{n} reserve",
+        "DeviceToggle": "Switch on or off",
+        "DeviceCharge": "Charge (mains or fresh battery)",
+        "DeviceTank": "Change the tank (one action, uses a reserve tank)",
+        "DeviceBuyTank": "Buy a reserve tank ({price} Solar)"
       },
       "Psychic": {
         "SanctumPsykana": "Sanctum Psykana",

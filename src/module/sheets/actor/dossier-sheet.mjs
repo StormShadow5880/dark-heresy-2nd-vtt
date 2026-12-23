@@ -114,6 +114,10 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             discardSecondAttack: AcolyteDossierSheet.#onDiscardSecondAttack,
             reloadWeapon: AcolyteDossierSheet.#onReloadWeapon,
             weaponMods: AcolyteDossierSheet.#onWeaponMods,
+            deviceToggle: AcolyteDossierSheet.#onDeviceToggle,
+            deviceCharge: AcolyteDossierSheet.#onDeviceCharge,
+            deviceTank: AcolyteDossierSheet.#onDeviceTank,
+            deviceBuyTank: AcolyteDossierSheet.#onDeviceBuyTank,
             clearJam: AcolyteDossierSheet.#onClearJam,
             solarAccount: AcolyteDossierSheet.#onSolarAccount,
             solarBook: AcolyteDossierSheet.#onSolarBook,
@@ -735,6 +739,17 @@ export class AcolyteDossierSheet extends AcolyteSheet {
      * Simple reload: refills the magazine. The system does not track spare ammunition,
      * so no ammo is consumed from the inventory.
      */
+    /** Switches of powered equipment (actions/device-manager.mjs) */
+    static async #runDevice(sheet, fn, target) {
+        const item = sheet.actor.items.get(target.dataset.itemId);
+        if (item) (await import('../../actions/device-manager.mjs'))[fn](sheet.actor, item);
+    }
+
+    static #onDeviceToggle(event, target) { return AcolyteDossierSheet.#runDevice(this, 'toggleDevice', target); }
+    static #onDeviceCharge(event, target) { return AcolyteDossierSheet.#runDevice(this, 'chargeDevice', target); }
+    static #onDeviceTank(event, target) { return AcolyteDossierSheet.#runDevice(this, 'changeTank', target); }
+    static #onDeviceBuyTank(event, target) { return AcolyteDossierSheet.#runDevice(this, 'buyTank', target); }
+
     static async #onWeaponMods(event, target) {
         const item = this.actor.items.get(target.dataset.itemId);
         if (item) (await import('../../actions/weapon-mods-manager.mjs')).manageMods(this.actor, item);
