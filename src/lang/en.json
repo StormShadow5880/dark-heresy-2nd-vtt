@@ -2049,7 +2049,8 @@
         "ZoneTip": "{label}: armour {armour} + toughness bonus {tb}",
         "ZoneTrait": "+ trait {value}",
         "Ready": "ready",
-        "Modifications": "Weapon modifications: install or remove"
+        "Modifications": "Weapon modifications: install or remove",
+        "ChangeAmmunition": "Loaded ammunition: choose another type"
       },
       "Development": {
         "Experience": "Experience",

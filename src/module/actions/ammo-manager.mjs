@@ -7,7 +7,7 @@ import { isUsable, stateOf } from '../rules/loot/condition.mjs';
 import { tr } from '../i18n.mjs';
 import { compatibility, planLoad, planUnload, reserveFor, roundsOf } from '../rules/ammo-model.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
-import { SUPPLY_FLAG, isStack, planRefill, planReturn, stackFits, supplyView } from '../rules/ammo-supply.mjs';
+import { SUPPLY_FLAG, ammoOptions, isStack, planRefill, planReturn, stackFits, supplyView } from '../rules/ammo-supply.mjs';
 
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
 const busy = new Set();
@@ -55,6 +55,7 @@ export function ammoView(actor, weaponItem) {
         loaded: w.loaded?.name ?? 'Standard', rounds: w.clipValue, max: w.clipMax,
         reserveCount: reserve.count + (supply ? 1 : 0), reserveRounds: reserve.rounds + (supply?.fits ? supply.stock : 0),
         supply,
+        options: ammoOptions({ weapon: w, loadedName: w.loaded?.name ?? null, supply: stack, stacks: stacksOf(actor).map((x) => ({ id: x.id, name: x.name, system: x.system })), mags: inventoryMagazines(actor).map(magOf) }),
     };
 }
 
@@ -233,4 +234,16 @@ export async function unloadToSupply(actor, weaponItem) {
     const back = await returnClip(actor, weaponItem, stack);
     await chat(actor, `<strong>${esc(actor.name)}</strong> (${esc(weaponItem.name)}): ${back} rounds go back to the supply (${stack.system.stock}).`);
     return { ok: true };
+}
+
+
+/** The choice of the ammunition dropdown on the sheet */
+export async function chooseAmmo(actor, weaponItem, value) {
+    if (!value || value === 'keep') return;
+    if (value === 'unload') return unloadToSupply(actor, weaponItem);
+    if (value.startsWith('mag:')) return loadMagazine(actor, weaponItem, value.slice(4));
+    if (value.startsWith('stack:')) {
+        const r = await assignSupply(actor, weaponItem, value.slice(6));
+        return r.ok ? reloadFromSupply(actor, weaponItem) : r;
+    }
 }

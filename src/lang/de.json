@@ -2049,7 +2049,8 @@
         "ZoneTip": "{label}: Rüstung {armour} + Zähigkeitsbonus {tb}",
         "ZoneTrait": "+ Trait {value}",
         "Ready": "bereit",
-        "Modifications": "Waffen-Modifikationen: einbauen oder ausbauen"
+        "Modifications": "Waffen-Modifikationen: einbauen oder ausbauen",
+        "ChangeAmmunition": "Geladene Munition: andere Sorte wählen"
       },
       "Development": {
         "Experience": "Erfahrung",

@@ -334,6 +334,10 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         // Buttons inside <summary> must not toggle the surrounding <details>
         // relationships: text and number fields save on change (no redraw while typing, see sheet-actions.mjs)
         if (this.isEditable) {
+            this.element.querySelectorAll('[data-ammo]').forEach((el) => el.addEventListener('change', async () => {
+                const item = this.actor.items.get(el.dataset.ammo);
+                if (item) await (await import('../../actions/ammo-manager.mjs')).chooseAmmo(this.actor, item, el.value);
+            }));
             this.element.querySelectorAll('[data-hand]').forEach((el) => el.addEventListener('change', () => AcolyteDossierSheet.#setHand.call(this, el)));
             this.element.querySelectorAll('[data-contact]').forEach((el) => el.addEventListener('change', () => setContactField(this.actor, el.dataset.contact, el.dataset.field, el.value)));
             this.element.querySelectorAll('[data-faction-field]').forEach((el) => el.addEventListener('change', () => setFactionField(this.actor, el.dataset.factionId, el.dataset.factionField, el.value)));
