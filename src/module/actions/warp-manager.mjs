@@ -5,6 +5,7 @@
  * the card shows the text with the dice as inline rolls.
  */
 import { SYSTEM_ID } from '../system-id.mjs';
+import { evaluate, planFor } from '../rules/perils-eval.mjs';
 import { PERILS, PHENOMENA, TABLES, chooseOne, detectTests, hasFavoredByTheWarp, isPerils, parseResult, pickResult, tableTotal, withInlineRolls } from '../rules/warp-tables.mjs';
 
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
@@ -27,7 +28,7 @@ function card({ kind, title, body, roll, total, modifier, tests }) {
         <h2 class="dh-card__name">${esc(title || label)}</h2>
         <div class="dh-card__sub">d100: ${esc(rollText)}</div>
         <div class="dh-rule"></div>
-        <div class="dh-prose dh-prose--center">${withInlineRolls(esc(body))}</div>
+        <div class="dh-prose dh-prose--center">${kind === 'perils' ? esc(body) : withInlineRolls(esc(body))}</div>
         ${buttons ? `<div class="dh-rule"></div><footer class="dh-card__foot dh-card__foot--center">${buttons}</footer>` : ''}
     </div>`;
 }
@@ -43,6 +44,76 @@ async function postResult(kind, { actor, roll, total, modifier, text, rolls }) {
         flags: { [SYSTEM_ID]: { [FLAG]: { kind, tests, actorUuid: actor?.uuid ?? null } } },
     });
     if (kind === 'phenomena' && isPerils(text)) await rollWarpTable('perils', { actor });
+    if (kind === 'perils') await evaluatePerils(actor, text);
+}
+
+/* ---------- automatic evaluation of the Perils result (rules/perils-eval.mjs) ---------- */
+
+async function applyDirectHit(actor, action) {
+    const { AssignDamageData } = await import('../rolls/assign-damage-data.mjs');
+    const { Hit } = await import('../rolls/damage-data.mjs');
+    const data = new AssignDamageData();
+    data.actor = actor;
+    data.ignoreArmour = !!action.ignoreArmour;
+    const h = new Hit();
+    Object.assign(h, {
+        location: 'Body',
+        totalDamage: action.direct ? 0 : action.amount,
+        directDamage: action.direct ? action.amount : 0,
+        totalPenetration: action.penetration ?? 0,
+        totalFatigue: 0,
+        damageType: action.damageType,
+    });
+    data.hit = h;
+    await data.update();
+    await data.finalize();
+    await data.performActionAndSendToChat();
+}
+
+/** Rolls and applies what the Perils result does to the psyker; everything else is reported on the card. Once per Perils card. */
+export async function evaluatePerils(actor, text) {
+    const plan = planFor(text);
+    if (!plan || !actor) return;
+    const io = {
+        roll: async (dice) => { const r = await new Roll(dice).evaluate(); return r.total; },
+        test: async (char, mod) => {
+            const c = actor.characteristics?.[char];
+            const target = (Number(c?.total) || 0) + Number(mod || 0);
+            const check = await actor.rollCheck(target);
+            return { success: !!check.success, total: check.roll.total, target };
+        },
+        toughnessBonus: Number(actor.characteristics?.toughness?.bonus) || 0,
+        willpower: Number(actor.characteristics?.willpower?.total) || 0,
+    };
+    const { lines, actions } = await evaluate(plan, io);
+    const done = [];
+    for (const a of actions) {
+        try {
+            if (a.kind === 'condition') {
+                const { addCondition } = await import('../combat/conditions.mjs');
+                const r = await addCondition(actor, { id: a.id, source: { kind: 'power', label: PERILS }, end: { type: 'fixed', unit: 'turns', amount: a.rounds } });
+                done.push(r.ok ? `${a.id} applied` : `${a.id} NOT applied (${r.error}): the GM sets it by hand`);
+            } else if (a.kind === 'damage') {
+                await applyDirectHit(actor, a);
+                done.push('damage booked (damage card with Undo)');
+            } else if (a.kind === 'corruption') {
+                await actor.update({ 'system.corruption': (Number(actor.system.corruption) || 0) + a.amount });
+                done.push(`${a.amount} Corruption booked`);
+            } else if (a.kind === 'destroy') {
+                const { recordDeath, tokenOf } = await import('../combat/death-service.mjs');
+                const token = tokenOf(actor);
+                if (token) await recordDeath({ tokenUuid: token.uuid, eventId: `perils:${foundry.utils.randomID(8)}`, deathTrigger: 'effect', resolution: 'manual', force: true });
+                done.push(token ? 'death recorded' : 'no single token found: mark the death by hand');
+            }
+        } catch (e) {
+            console.error('Dark Heresy 2e | perils evaluation', e);
+            done.push(`${a.kind} could not be applied: the GM does it by hand`);
+        }
+    }
+    await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor }),
+        content: `<div class="dh-ui dh-card dh-card--ornate"><div class="dh-card__eyebrow">${esc(PERILS)}</div><h2 class="dh-card__name">Evaluation</h2><div class="dh-rule"></div>${lines.map((l) => `<p class="dh-note">${esc(l)}</p>`).join('')}${done.length ? `<div class="dh-rule"></div><p class="dh-note"><b>Applied:</b> ${esc(done.join(' · '))}</p>` : ''}</div>`,
+    });
 }
 
 const dieCard = (o, i) => { const { title, body } = parseResult(o.text); return `<div class="dh-prose dh-prose--center"><b>${esc(title || PHENOMENA)}</b> <small>(d100 ${esc(o.roll)}${o.total !== o.roll ? ` → ${esc(o.total)}` : ''})</small><br>${esc(body.length > 160 ? `${body.slice(0, 160)}…` : body)}${isPerils(o.text) ? ' <b>→ Perils of the Warp</b>' : ''}</div><footer class="dh-card__foot dh-card__foot--center"><button type="button" class="dh-btn dh-btn--primary" data-warp-choice="${i}"><i class="fa-solid fa-hand-pointer"></i><span>Take this result</span></button></footer>`; };
