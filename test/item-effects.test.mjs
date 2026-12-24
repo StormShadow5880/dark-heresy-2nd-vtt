@@ -90,3 +90,10 @@ test('cybernetics: craftsmanship decides which bonus applies (Bionic Arm, Senses
     assert.deepEqual(mods('Bionic Respiratory System', 'Good', { skillKey: 'stealth' }), []);
     assert.deepEqual(mods('Bionic Respiratory System', 'Poor', { charKey: 'toughness' }), [20]);
 });
+
+test('carry-bonus: the Combat Vest raises the carrying capacity by 15 kg while owned', () => {
+    const d = defaultsOf();
+    assert.deepEqual(E.carryBonus([item('Combat Vest'), item('Medi-kit')], d), { total: 15, from: [{ item: 'Combat Vest', value: 15 }] });
+    assert.equal(E.carryBonus([item('Medi-kit')], d).total, 0);
+    assert.deepEqual(E.validate({ op: 'carry-bonus', value: 'x' }), ['carry-bonus: value is not a number']);
+});

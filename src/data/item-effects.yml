@@ -113,3 +113,8 @@ cybernetics/Cerebral Implants:
 cybernetics/Synthmuscle:
   - { op: test-bonus, value: -10, chars: [agility], quality: [Best], verified: derived }
   - { op: manual, verified: derived, text: "Grants Unnatural Strength (1); Best craftsmanship grants Unnatural Strength (4) instead." }
+
+# Carrying capacity
+tools/Combat Vest:
+  - { op: carry-bonus, value: 15, verified: derived }
+  - { op: manual, verified: derived, text: "A stowed item can be reached as a Free Action." }

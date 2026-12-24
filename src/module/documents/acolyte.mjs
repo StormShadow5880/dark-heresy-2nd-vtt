@@ -1,3 +1,4 @@
+import { carryBonus, getDefaults as getItemEffectDefaults } from '../rules/item-effects.mjs';
 import { warnIfBlocked } from '../combat/item-condition.mjs';
 import { isUsable } from '../rules/loot/condition.mjs';
 import { showDice } from '../rolls/dice-animation.mjs';
@@ -664,6 +665,12 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
                 this.encumbrance.max = 2250;
                 break;
         }
+
+        // items that raise the carrying capacity (op carry-bonus, e.g. the Combat Vest: +15 kg), data from the compendium (rules/item-effects.mjs)
+        const bonus = carryBonus(this.items.filter((i) => !i.isNestedItem?.()), getItemEffectDefaults());
+        this.encumbrance.max += bonus.total;
+        this.encumbrance.carryBonus = bonus.total;
+        this.encumbrance.carryBonusFrom = bonus.from.map((f) => `${f.item} +${f.value}`).join(', ');
 
         if (this.encumbrance.value > this.encumbrance.max) {
             this.encumbrance.encumbered = true;
