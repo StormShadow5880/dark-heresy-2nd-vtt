@@ -6,14 +6,17 @@
 - n: 1
   name: Backpack/Slings
   nameDe: Rucksack / Tragegeschirr
-  page: '143'
+  page: '143–144'
   price: 20
   availability: Common
   enc: 1
   fluff: Die Namen früherer Träger stehen in verblasster Tinte auf der Innenseite. Unter dem letzten ist noch Platz für deinen.
   ruleKind: Regel
-  rule: Getragen erhöht die Ausrüstung die maximale Belastung um 4 ENC.
-  impl: Vorhandenen Typ backpack nutzen. Eigenlast einmal zählen. Bei kg-Traglast keine direkte Umrechnung. Ablegen entfernt nur diesen Bonus.
+  rule: |-
+    Im IM-Profil erhöht der Rucksack die Traglast um 4 ENC. Dieser Bonus wird in Dark Maledictum nicht angewendet.
+
+    Dark Maledictum (DH2, S. 170): Der getragene Rucksack wiegt 2 kg. Bis zu 30 kg Inhalt zählen nicht zur normalen Last. Die Entnahme eines Gegenstands kostet im Kampf eine volle Aktion. Nur ein Rucksack oder eine Kampfweste kann gleichzeitig getragen werden.
+  impl: Container mit kg-Profil nach DH2. ENC bleibt ausschließlich Quelleninformation.
   search:
   - Backpack
   - Slings
@@ -26,7 +29,7 @@
   targets:
   - pack: gear
     name: Backpack/Slings
-  status: offen
+  status: umgesetzt
 - n: 2
   name: Cameleoline Cloak
   nameDe: Chamäolinmantel

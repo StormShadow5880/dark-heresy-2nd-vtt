@@ -33,7 +33,8 @@ test('new items take the IM price and the table availability (Exotic is written 
         const d = docs(e.new.pack).find((x) => x.name === e.name);
         assert.equal(d.system.price, e.price ?? 0, e.name);
         assert.equal(d.system.availability, e.availability === 'Exotic' ? 'Extremely Rare' : e.availability, e.name);
-        assert.equal(d.system.weight, 0);
+        // DH2 p. 170 supplies the backpack weight directly. No ENC conversion.
+        assert.equal(d.system.weight, e.name === 'Backpack/Slings' ? 2 : 0, e.name);
     }
 });
 
@@ -81,4 +82,23 @@ test('creator: the spellings of the rulebook find ONE item each; slash names sta
 
 test('every entry has a status, a German name, fluff and a rule', () => {
     for (const e of entries) for (const k of ['status', 'nameDe', 'fluff', 'rule', 'page']) assert.ok(e[k], `${e.n} ${k}`);
+});
+
+test('DH2 p. 170: both compendium containers have explicit load and retrieval rules', () => {
+    const bag = docs('gear').find((i) => i.name === 'Backpack/Slings');
+    const vest = existing('tools').find((i) => i.name === 'Combat Vest');
+    for (const [item, kind, capacity, exempt, retrieval] of [
+        [bag, 'backpack', 30, true, 'full'],
+        [vest, 'combatVest', 15, false, 'free'],
+    ]) {
+        const data = item.system ?? item.data;
+        assert.equal(item.type, 'backpack');
+        assert.equal(data.weight, 2);
+        assert.equal(data.equipped, false);
+        assert.deepEqual(data.container, { kind, capacity, exempt, retrieval });
+    }
+    IM.applyIm(bag, entries.find((e) => e.name === bag.name), true);
+    assert.match(bag.system.description, /30 kg/);
+    assert.equal(bag.system.price, 20);
+    assert.equal(prices.tools[vest.name].price, 100);
 });

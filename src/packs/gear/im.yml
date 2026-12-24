@@ -7,7 +7,9 @@ system:
   availability: Common
   craftsmanship: Common
   price: 20
-  weight: 0
+  weight: 2
+  equipped: false
+  container: {"kind":"backpack","capacity":30,"exempt":true,"retrieval":"full"}
   description: ''
 flags:
   dark-heresy-2nd:

@@ -392,12 +392,14 @@ type: tool
 data:
     availability: Scarce
     craftsmanship: Common
-    description: Increases the carrying capacity by 15 kg; a stowed item can be reached as a Free Action.
+    description: 'Combat vest (2 kg). Holds up to 15 kg, all of which counts towards the normal load. Draw a stowed item as a Free Action on your turn. Wear only one backpack or combat vest at a time.'
+    equipped: false
+    container: {"kind":"combatVest","capacity":15,"exempt":false,"retrieval":"free"}
     weight: 2
-    source: Core Rulebook p. 170 (from a secondary equipment list, not yet checked against the book)
+    source: DH2 - 170
 img: systems/dark-heresy-2nd/icons/talents/red/gr_08.png
 name: Combat Vest
-type: tool
+type: backpack
 ---
 data:
     availability: Abundant
