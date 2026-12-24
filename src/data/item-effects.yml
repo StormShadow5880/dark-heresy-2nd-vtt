@@ -1,0 +1,50 @@
+# Item effects (the ONE source for ordinary items): keyed "<pack>/<item name>" (name exactly as in src/packs/<pack>)
+# ----------------------------------------------------------------------------------------------
+# The build writes the list into the compendium item as system.effects. Vocabulary and rules: src/module/rules/item-effects.mjs.
+#   { op: test-bonus, value: N, skills: [..], specs?: [..], chars: [..], condition?: "text", verified: derived }
+#   { op: manual, text: "..." }
+# Skill keys: those of template.json (athletics, awareness, commonLore, deceive, forbiddenLore, inquiry, interrogation, logic, medicae, navigate,
+# operate, scholasticLore, security, stealth, survival, techUse, trade ...); speciality keys e.g. surface, loremancer; characteristic keys: toughness ...
+# `verified: derived` = taken from the compendium text of the item; NOTHING here was checked against the printed rules (the book is not accessible).
+# Assumptions: "Climb tests" = Athletics (DH2 Athletics covers climbing); "Literacy" has no skill in this system (Calculus Logi Upgrade: Logic and Scholastic Lore only).
+# ----------------------------------------------------------------------------------------------
+
+tools/Auspex/Scanner:
+  - { op: test-bonus, value: 20, skills: [awareness], condition: "when the auspex is used", verified: derived }
+tools/Clip/Drop Harness:
+  - { op: test-bonus, value: 30, skills: [athletics], condition: "Climb tests", verified: derived }
+tools/Disguise Kit:
+  - { op: test-bonus, value: 10, skills: [deceive], condition: "when disguised", verified: derived }
+tools/Excruciator Kit:
+  - { op: test-bonus, value: 20, skills: [interrogation], condition: "when the kit is used", verified: derived }
+tools/Field Suture:
+  - { op: test-bonus, value: 30, skills: [medicae], condition: "to stop Blood Loss", verified: derived }
+tools/Medi-kit:
+  - { op: test-bonus, value: 10, skills: [medicae], condition: "when the kit is used", verified: derived }
+tools/Multi Compass:
+  - { op: test-bonus, value: 20, skills: [survival], verified: derived }
+  - { op: test-bonus, value: 20, skills: [navigate], specs: [surface], verified: derived }
+tools/Multikey:
+  - { op: test-bonus, value: 30, skills: [security], condition: "when opening locks", verified: derived }
+tools/Stummer:
+  - { op: test-bonus, value: 30, skills: [stealth], condition: "while the stummer dampens the sound", verified: derived }
+
+cybernetics/Bionic Respiratory System:
+  - { op: test-bonus, value: 20, chars: [toughness], condition: "to resist airborne toxins and gas weapons", verified: derived }
+cybernetics/Respiratory Filter Implant:
+  - { op: test-bonus, value: 20, chars: [toughness], condition: "to resist inhaled poisons, gas weapons or atmospheric toxins", verified: derived }
+cybernetics/Calculus Logi Upgrade:
+  - { op: test-bonus, value: 10, skills: [logic, scholasticLore], verified: derived }
+cybernetics/Interface Port:
+  - { op: test-bonus, value: 10, skills: [commonLore, inquiry, techUse], condition: "whilst connected to a relevant mechanism or data spool", verified: derived }
+cybernetics/Memorance Implant:
+  - { op: test-bonus, value: 10, skills: [trade], specs: [loremancer], verified: derived }
+cybernetics/Mind Impulse Unit:
+  - { op: test-bonus, value: 10, skills: [techUse, operate], condition: "Common model, with devices capable of MIU linking", verified: derived }
+cybernetics/Scribe-tines:
+  - { op: test-bonus, value: 10, skills: [commonLore, forbiddenLore, scholasticLore], verified: derived }
+
+traits/Incorporeal:
+  - { op: test-bonus, value: 30, skills: [stealth], verified: derived }
+traits/Multiple Arms:
+  - { op: test-bonus, value: 10, skills: [athletics], condition: "climbing and swimming", verified: derived }
