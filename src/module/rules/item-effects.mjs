@@ -3,7 +3,7 @@
  * (the build writes it into the compendium items of the listed packs). The code never looks at item names.
  *
  * effect = one of
- *   { op: 'test-bonus', value: N, skills?: [skillKey], specs?: [specialityKey], chars?: [characteristicKey], condition?, label? }
+ *   { op: 'test-bonus', value: N, skills?: [skillKey], specs?: [specialityKey], chars?: [characteristicKey], condition?, equipped?: true, label? }
  *        a bonus (or penalty) on a test of one of these skills / characteristics while the item is owned.
  *        Without `condition` the bonus is simply on (pre-ticked in the roll dialog); with a `condition` the player ticks it by hand, because
  *        only a human can judge it ("only against gas", "whilst connected"). It is never applied silently.
@@ -34,6 +34,7 @@ export function testBonuses(items = [], defaults = new Map(), { skillKey = null,
             const bySkill = skillKey && (e.skills ?? []).includes(skillKey) && (!e.specs || (specKey && e.specs.includes(specKey)));
             const byChar = !skillKey && charKey && (e.chars ?? []).includes(charKey);
             if (!bySkill && !byChar) return;
+            if (e.equipped && !item.system?.equipped) return; // worn armour and fields count only while worn / switched on
             out.push({ id: `fx:${item.id ?? item.name}:${i}`, item: item.name, modifier: num(e.value), condition: e.condition ?? '', preset: !e.condition, label: e.label ?? item.name });
         });
     }
@@ -58,7 +59,7 @@ let defaults = new Map();
 export const getDefaults = () => defaults;
 export const setDefaults = (m) => { defaults = m; };
 /** Packs whose items carry `system.effects` from src/data/item-effects.yml */
-export const EFFECT_PACKS = Object.freeze(['cybernetics', 'tools', 'traits']);
+export const EFFECT_PACKS = Object.freeze(['cybernetics', 'tools', 'traits', 'armour']);
 export async function loadItemEffectDefaults() {
     const map = new Map();
     for (const name of EFFECT_PACKS) {

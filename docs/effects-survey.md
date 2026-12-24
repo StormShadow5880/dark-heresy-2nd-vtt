@@ -23,5 +23,11 @@ Counts come from the pack sources (`src/packs/*`): items per pack, items whose d
 ## Done in this run: item effects as data (`src/data/item-effects.yml`, `rules/item-effects.mjs`)
 Test bonuses (`test-bonus`: skill / speciality / characteristic, optional condition) for 9 DH2 tools, 7 cybernetics and 2 traits, written into `system.effects` at build time and offered in the roll dialog (no condition = pre-ticked, with condition = ticked by hand). The data comes only from the compendium texts (`verified: derived`). Not covered (needs craftsmanship levels, actor-level derivation or another system): Bionic Arm / Legs / Senses / Cerebral Implants, Synthmuscle (Unnatural Strength), AP of cybernetics (already in `armourPoints`), the IM / MRG items (Success Levels) and everything whose text names no test.
 
+### Item sheets: read-only effects panel
+Every item sheet of the types weapon modification, cybernetic, tool, gear, backpack, armour, armour modification, consumable, drug, trait, weapon, force field, talent and attack special shows "Effects (read only)": the effect list with the origin (compendium definition of the name / the item's own list / custom / none) and a hint where the rules live in code (talents, attack specials). Ammunition and psychic powers keep their own panels. Code: `rules/item-effect-view.mjs`, `templates/item/partial/effects-panel.hbs`.
+
+### Armour pass (this run)
+Armour and fields: `equipped: true` test bonuses (Mould Suit, Power Field x2, Refractor Field) and notes for the rules that need the damage / defence calculation (Flak vs Blast, Obsidian Plate, Icon of the Just, Rosarius, Flare Shield, Conversion Field, Displacer Field, power armour traits). Consumables / drugs (durations and after-effects need a status system), gear and the MRG / IM items (Success Levels) and talents / attack specials (rules in code) are NOT converted: converting them needs new mechanics or a test net for the current code first.
+
 Proposed order for the next packages (each: inventory of the items, effect data file, engine hook, characterisation test): cybernetics, armour + armour modifications, tools and gear, consumables and drugs, traits, then talents (moving the existing `talentPlan` rules into data).
 Nothing is changed in these packs yet.

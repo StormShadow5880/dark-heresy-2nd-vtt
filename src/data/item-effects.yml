@@ -48,3 +48,46 @@ traits/Incorporeal:
   - { op: test-bonus, value: 30, skills: [stealth], verified: derived }
 traits/Multiple Arms:
   - { op: test-bonus, value: 10, skills: [athletics], condition: "climbing and swimming", verified: derived }
+
+# Armour and force fields: only while equipped (`equipped: true`). Everything that needs the damage or defence calculation stays a note.
+armour/Mould Suit:
+  - { op: test-bonus, value: 40, chars: [toughness], condition: "to resist the effects of gasses", equipped: true, verified: derived }
+  - { op: test-bonus, value: 10, chars: [toughness], condition: "to resist extreme temperatures and being set on fire", equipped: true, verified: derived }
+armour/Power Field (Personnel):
+  - { op: test-bonus, value: -20, skills: [stealth], condition: "while the field is on", equipped: true, verified: derived }
+armour/Power Field (Vehicle/Emplacement):
+  - { op: test-bonus, value: -20, skills: [stealth], condition: "while the field is on", equipped: true, verified: derived }
+armour/Refractor Field:
+  - { op: test-bonus, value: -20, skills: [stealth], condition: "while the field is active", equipped: true, verified: derived }
+armour/Flak Cloak:
+  - { op: manual, verified: derived, text: "Counts 1 AP higher against Blast." }
+armour/Flak Coat:
+  - { op: manual, verified: derived, text: "Counts 1 AP higher against Blast." }
+armour/Flak Gauntlets:
+  - { op: manual, verified: derived, text: "Counts 1 AP higher against Blast." }
+armour/Flak Helmet:
+  - { op: manual, verified: derived, text: "Counts 1 AP higher against Blast." }
+armour/Flak Vest:
+  - { op: manual, verified: derived, text: "Counts 1 AP higher against Blast." }
+armour/Imperial Guard Flak Armour:
+  - { op: manual, verified: derived, text: "Counts 1 AP higher against Blast." }
+armour/Light Flak Cloak:
+  - { op: manual, verified: derived, text: "Counts 1 AP higher against Blast." }
+armour/Obsidian Plate:
+  - { op: manual, verified: derived, text: "Resistance (Psychic Powers), or +10 to resist psychic powers if the wearer already has it; its Armour counts triple against hits from psychic powers." }
+armour/Icon of the Just:
+  - { op: manual, verified: derived, text: "Opponents with the Daemonic trait suffer -10 to attack tests and Focus Power tests against the wearer." }
+armour/Rosarius:
+  - { op: manual, verified: derived, text: "Allies with a line of sight to the wearer gain +10 to Fear and Pinning tests; lost if the wearer dies or suffers any Critical damage." }
+armour/Flare Shield:
+  - { op: manual, verified: derived, text: "Protection rating doubled against Blast or Spray weapons; an overload inflicts 1d10 Energy damage that ignores Toughness bonus and Armour." }
+armour/Conversion Field:
+  - { op: manual, verified: derived, text: "If it blocks more than 12 points of damage from one attack, it counts as a Photon Flash Grenade; the user is not affected." }
+armour/Displacer Field:
+  - { op: manual, verified: derived, text: "A blocked attack makes the user jump in a random direction (3d10 metres); three equal dice: the user stays away for 1d5 rounds and gains 1 Corruption per round." }
+armour/Adepta Sororitas Power Armour:
+  - { op: manual, verified: derived, text: "Grants Unnatural Strength (1) and always counts as braced." }
+armour/Light Power Armour:
+  - { op: manual, verified: derived, text: "Grants Unnatural Strength (1) and Size +1; the power supply lasts 1d5 hours." }
+armour/Heavy Power Armour:
+  - { op: manual, verified: derived, text: "Grants Auto-Stabilised and Unnatural Strength (1); Size (X) +1; environmentally sealed with the helmet." }

@@ -62,3 +62,12 @@ test('the modifiers of ticked data bonuses reach the roll; unticked ones do not'
     assert.deepEqual(itemBonusModifiers([avail[0].id], avail), { 'Medi-kit': 10 });
     assert.deepEqual(itemBonusModifiers([], avail), {});
 });
+
+test('worn gear counts only while equipped (Mould Suit, Refractor Field)', () => {
+    const d = defaultsOf();
+    const worn = { ...item('Mould Suit'), system: { equipped: true } };
+    const packed = { ...item('Mould Suit'), system: { equipped: false } };
+    assert.deepEqual(E.testBonuses([worn], d, { charKey: 'toughness' }).map((b) => b.modifier).sort(), [10, 40]);
+    assert.deepEqual(E.testBonuses([packed], d, { charKey: 'toughness' }), []);
+    assert.deepEqual(E.testBonuses([{ ...item('Refractor Field'), system: { equipped: true } }], d, { skillKey: 'stealth' }).map((b) => b.modifier), [-20]);
+});
