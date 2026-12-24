@@ -1,3 +1,4 @@
+import { damageModifierOf } from './weapon-mod-effects.mjs';
 import { WeaponRollData } from '../rolls/roll-data.mjs';
 
 export async function updateWeaponModifiers(rollData) {
@@ -26,7 +27,8 @@ export async function calculateWeaponModifiersDamageBonuses(actionData, hit) {
         if (!item.isWeaponModification) continue;
         switch (item.name) {
             case 'Compact':
-                hit.penetrationModifiers['compact'] = -1;
+                // core p. 162: damage -1, penetration unchanged
+                hit.modifiers['compact'] = damageModifierOf(['compact']);
                 break;
         }
     }

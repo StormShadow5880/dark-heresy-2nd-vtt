@@ -86,6 +86,9 @@ export const COMPATIBILITY = Object.freeze({
     'warpleech canister': and(T('solid projectile'), not((f) => f.silenced)),
 });
 
+/** Mutual exclusion in both directions (Warpleech Canister: Enemies Beyond; also listed in the equipment reference) */
+export const EXCLUDES = Object.freeze({ silencer: 'warpleech canister', 'warpleech canister': 'silencer' });
+
 /** null = no rule known for this modification (then compatibility is the GM's decision) */
 export function isCompatible(modName, weapon) {
     const rule = COMPATIBILITY[norm(modName)];
@@ -102,6 +105,8 @@ export function checkFit({ weapon, mod, installed = [] }) {
     if (mod.type !== MOD_TYPE) return { ok: false, reason: `${mod.name} is not a weapon modification.`, unknownCompat: false };
     if (installed.some((n) => norm(n) === norm(mod.name))) return { ok: false, reason: `${mod.name} is already fitted.`, unknownCompat: false };
     if (installed.length >= MAX_MODS) return { ok: false, reason: `A weapon takes at most ${MAX_MODS} modifications.`, unknownCompat: false };
+    const rival = EXCLUDES[norm(mod.name)];
+    if (rival && installed.some((n) => norm(n) === rival)) return { ok: false, reason: `${mod.name} cannot be combined with the ${rival.replace(/\b\w/g, (c) => c.toUpperCase())}.`, unknownCompat: false };
     if (isSight(mod.name) && installed.filter(isSight).length >= MAX_SIGHTS) return { ok: false, reason: `A weapon takes at most ${MAX_SIGHTS} sight.`, unknownCompat: false };
     const compat = isCompatible(mod.name, { ...weapon, silenced: installed.some((n) => norm(n) === 'silencer') });
     if (compat === false) return { ok: false, reason: `${mod.name} does not fit this weapon.`, unknownCompat: false };

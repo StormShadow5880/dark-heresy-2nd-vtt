@@ -4,23 +4,23 @@
  * and craftsmanship. Success = the GM's release of this item for this character, once (rules/market/release.mjs), so the normal purchase follows.
  * One attempt per character and item in a market visit.
  *
- * !! VERIFY: the modifier values below are the table of the Dark Heresy 2E core rulebook as recalled, they are NOT taken from a file of this
- * project. Compare them with the book (acquisition / availability table) and correct them HERE, in one place; the tests only check the mechanics.
+ * Availability modifiers: Dark Heresy 2E core rulebook p. 141, table 5-1 (checked by the table's owner against the book).
+ * Craftsmanship modifiers below are still UNVERIFIED (VERIFY).
  */
 export const AVAILABILITY_MODIFIER = Object.freeze({
-    ubiquitous: 70,
-    abundant: 50,
-    plentiful: 30,
-    common: 20,
-    average: 10,
-    scarce: 0,
-    rare: -10,
-    'very rare': -20,
-    'extremely rare': -30,
+    ubiquitous: 70, // "automatic" in the book: no test needed; the number only keeps the target high
+    abundant: 30,
+    plentiful: 20,
+    common: 10,
+    average: 0,
+    scarce: -10,
+    rare: -20,
+    'very rare': -30,
+    'extremely rare': -40,
     'near unique': -50,
-    unique: -70,
+    unique: -60, // "or the GM decides" in the book
 });
-/** VERIFY (see above) */
+/** VERIFY: craftsmanship modifiers are not checked against the book */
 export const CRAFTSMANSHIP_MODIFIER = Object.freeze({ poor: 10, common: 0, good: -10, best: -30 });
 
 const norm = (t) => String(t ?? '').trim().toLowerCase();

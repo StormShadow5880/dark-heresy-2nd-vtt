@@ -16,6 +16,9 @@ export async function installMod(actor, weapon, modId, { external = false } = {}
     const mod = actor.items.get(modId);
     const verdict = canInstall({ weapon: { name: weapon.name, containerTypes: weapon.system.containerTypes }, mod: mod && { name: mod.name, type: mod.type }, installedNames: installed(weapon).map((i) => i.name) });
     if (!verdict.ok) { ui.notifications.warn(verdict.reason); return false; }
+    // every way in (self, external, dealer) passes the same rules: compatibility, exclusions, slots; only the test is skipped
+    const fit = checkFit({ weapon: weaponOf(weapon), mod: modOf(mod), installed: installed(weapon).map((i) => i.name) });
+    if (!fit.ok) { ui.notifications.warn(fit.reason); return false; }
     const data = nestedData(mod.toObject());
     await weapon.createNestedDocuments([data]);
     const left = quantityAfter(mod.system.quantity);

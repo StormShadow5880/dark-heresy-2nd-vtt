@@ -49,6 +49,7 @@ test('slots: 4 at most, one sight, no duplicates, compatible; Warpleech and Sile
     assert.deepEqual(R.slots(['Custom Grip', 'Red-Dot Laser Sight']), { used: 2, max: 4, sights: 1, maxSights: 1 });
     assert.equal(R.checkFit({ weapon: { ...pistol }, mod: mod('Warpleech Canister'), installed: ['Silencer'] }).ok, false);
     assert.equal(R.checkFit({ weapon: { ...pistol }, mod: mod('Warpleech Canister'), installed: [] }).ok, true);
+    assert.equal(R.checkFit({ weapon: { ...pistol }, mod: mod('Silencer'), installed: ['Warpleech Canister'] }).ok, false, 'both directions');
 });
 
 test('self fitting: success, 1 degree of failure, 2 or more, Reliable', () => {
@@ -70,13 +71,36 @@ test('removing yourself: success keeps the parts, failure destroys them', () => 
 });
 
 test('the test modifier is the availability modifier of the modification only; the chance is clamped (01 succeeds, 100 fails)', () => {
-    assert.equal(R.testModifier('Scarce'), 0);
-    assert.equal(R.testModifier('Very Rare'), -20);
-    assert.equal(R.testModifier('Plentiful'), 30);
+    assert.equal(R.testModifier('Average'), 0);
+    assert.equal(R.testModifier('Scarce'), -10);
+    assert.equal(R.testModifier('Very Rare'), -30);
+    assert.equal(R.testModifier('Plentiful'), 20);
     assert.equal(R.testModifier('???'), null);
     assert.deepEqual(R.chance({ skill: 45, modifier: -10 }), { target: 35, percent: 35 });
     assert.equal(R.chance({ skill: 5, modifier: -30 }).percent, 1);
     assert.equal(R.chance({ skill: 95, modifier: 30 }).percent, 99);
     assert.equal(R.isSight('Telescopic Sight'), true);
     assert.equal(R.isSight('Targeter'), false);
+});
+
+test('the table of the book (core p. 141, table 5-1)', () => {
+    const t = { Abundant: 30, Plentiful: 20, Common: 10, Average: 0, Scarce: -10, Rare: -20, 'Very Rare': -30, 'Extremely Rare': -40, 'Near Unique': -50, Unique: -60 };
+    for (const [k, v] of Object.entries(t)) assert.equal(R.testModifier(k), v, k);
+});
+
+test('degrees of failure of the book (core p. 24): 1 + tens(roll) - tens(target)', async () => {
+    const { degreesOfFailure, toRuleDegrees } = await import('../src/module/rules/degrees.mjs');
+    for (const [roll, target, dof] of [[46, 45, 1], [49, 45, 1], [50, 45, 2], [60, 45, 3]]) assert.equal(toRuleDegrees(degreesOfFailure(roll, target)), dof, `${roll} vs ${target}`);
+});
+
+test('Compact (core p. 162): weight, clip, range halved, damage -1, penetration unchanged', async () => {
+    const E = await import('../src/module/rules/weapon-mod-effects.mjs');
+    assert.equal(E.weightOf(4, ['Compact']), 2);
+    assert.equal(E.clipMaxOf(30, ['Compact']), 15);
+    assert.equal(E.clipMaxOf(7, ['Compact']), 4);
+    assert.equal(E.rangeOf(100, ['compact']), 50);
+    assert.equal(E.damageModifierOf(['Compact']), -1);
+    assert.equal(E.COMPACT.penetration, 0);
+    assert.equal(E.weightOf(4, []), 4);
+    assert.equal(E.clipMaxOf(30, ['Custom Grip']), 30);
 });

@@ -10,16 +10,58 @@ Not verified in a real Foundry world. The book (DH2 core p. 162-165) is not avai
 - Removing by test: success returns the piece (onto the stack of the same modification), failure destroys it.
 - The same action is never run twice (guard against repeated clicks); removing deletes first, then returns.
 
-## Open decisions (need the table's answer, nothing was invented)
-1. **Availability modifiers** (`rules/market/acquisition.mjs`) are marked "VERIFY" in the project (recalled, not from a file). The tests of this feature use them.
-2. **Sights**: Red-Dot, Telescopic, Preysense, Photo Sight, Omni-Scope count as sights. Targeter does not. Please confirm.
-3. **Degrees of failure**: "1 degree" = a failure by less than ten, "2 or more" = by ten or more (shown degrees + 1, as `rules/degrees.mjs`).
-4. **Silencer / Warpleech Canister** exclude each other (from the text "without a silencer").
-5. **Compatibility** is as written in the compendium text; modifications with unclear text (e.g. Backpack Ammo Supply, Targeter) are as listed there.
-6. **Effects that are automated today**: Compact (penetration -1; the text says damage -1: mismatch), Mono, Red-Dot Laser Sight, Custom Grip, Modified Stock, Motion Predictor. All other modifications show their description only (no mechanical effect): Auxiliary Grenade Launcher, Backpack Ammo Supply, Deactivated Safety Features, Expanded Magazine, Exterminator, Fire Selector, Fluid Action, Forearm Weapon Mounting, Melee Attachment, Omni-Scope, Photo Sight, Pistol Grip, Preysense Sight, Quick-Release, Reinforced, Sacred Inscriptions, Silencer, Suspensors, Targeter, Telescopic Sight, Tox Dispenser, Tripod/Bipod, Truesilver Gilding/Weaving, Vox-Operated, Warpleech Canister.
-7. **Preview of value changes** is not built: only the effect text is shown (most effects are not numbers).
+## Decided by the table (checked against the book)
+- Availability modifiers: core p. 141, table 5-1 (now in `rules/market/acquisition.mjs`; the VERIFY note there remains only for craftsmanship). Ubiquitous = automatic (kept as a high number), Unique -60 / GM decides.
+- Sights: Red-Dot, Telescopic, Preysense, Photo Sight, Omni-Scope. Targeter takes no sight slot.
+- Degrees of failure: core p. 24, `1 + tens(roll) - tens(target)`. `rules/degrees.mjs` already has this as `ruleDof = toRuleDegrees(dof)` (the shown `dof` is the plain tens difference, the rule count adds 1). The fitting test uses `ruleDof`, so nothing global changed; a test checks 46/49/50/60 against 45.
+- Compact (core p. 162): weight, clip, range halved, damage -1, penetration unchanged, -20 to find the hidden weapon (narrative). Forced removal is a separate special rule and is NOT the same as disassembly (not built yet).
+- Silencer and Warpleech Canister exclude each other, both ways. Every route (self, external, dealer) goes through the same check; the bypass skips only the skill test.
+
+## Open
+- Compact clip: the book says "halved", not how it rounds: rounds up (open). Clip already above the new maximum when Compact is fitted is not reduced.
+- Forced removal of Compact: rule text needed.
+
+## Overview of all 32 modifications (text from the compendium; nothing invented)
+State: DONE = automated, TEXT = description only. Plan: P permanent, S situational (action), A activatable (sheet/HUD), C charges/consumption, N narrative (stays text).
+
+| Modification | Effect (compendium) | State | Plan |
+|---|---|---|---|
+| Auxiliary Grenade Launcher | fire launcher OR weapon; 45 m, grenade Dam/Pen, indirect; no reload in combat | TEXT | A: second attack profile with a loaded grenade |
+| Backpack Ammo Supply | clip x5, no reload in combat | TEXT | P: clip x5; S: block reload in combat |
+| Compact | see above | DONE (damage, range, weight, clip) | N: -20 concealment |
+| Custom Grip | +5 BS/WS for the owner, -5 for others | DONE (+5; the -5 for others needs an owner notion) | P |
+| Deactivated Safety Features | ready another weapon / draw an item in the same action | TEXT | S: action cost |
+| Expanded Magazine | clip +half, rounded up | TEXT | P: clip |
+| Exterminator | half action, counts as Standard Attack with a flamer | TEXT | A: extra attack profile |
+| Fire Selector | swap ammo types without reloading, holds 3 | TEXT | A: ammo switch |
+| Fluid Action | Semi-Auto counts +1 DoS; reload +Half Action | TEXT | S: burst hits; P: reload cost |
+| Forearm Weapon Mounting | range -1/3 | DONE (range) | P |
+| Melee Attachment | counts as a spear in melee | TEXT | A: melee profile |
+| Modified Stock | aim +2 (half) / +4 (full) | DONE | S |
+| Mono | loses Primitive, penetration +2 (not with power field active) | DONE (the power-field case is not checked) | S |
+| Motion Predictor | +10 BS Semi/Full Auto | DONE | S |
+| Omni-Scope | preysense + red-dot + telescopic | DONE (range part only) | S: red-dot, darkness |
+| Photo Sight | no darkness penalties | TEXT | S (needs the darkness model: declined earlier) |
+| Pistol Grip | one hand without -20, range halved | DONE (range) | S: the one-hand penalty |
+| Preysense Sight | no darkness penalties, +20 Perception in the dark | TEXT | S (darkness model) |
+| Quick-Release | reload reduced by a Half Action (min Half) | TEXT | P: reload cost |
+| Red-Dot Laser Sight | +10 BS single shot | DONE | S |
+| Reinforced | weight +20%, +1 damage improvised, destroyed only on 41+ | TEXT | P: weight; S: improvised use |
+| Sacred Inscriptions | +10 to Pinning tests | TEXT | S |
+| Silencer | hearing tests -20, half distance | TEXT | N |
+| Suspensors | Auto-stabilized, always braced | TEXT | P: trait |
+| Targeter | final BS penalty reduced by 10 | TEXT | S |
+| Telescopic Sight | ignores long/extreme range penalties with a full-action aim | DONE | S |
+| Tox Dispenser | Toxic (2) for one round, 10 uses | TEXT | A + C: 10 charges |
+| Tripod/Bipod | braced anywhere, 90 degree arc | TEXT | A: braced state |
+| Truesilver Gilding | Parry bonus vs Daemonic = 5 x WP bonus | TEXT | S |
+| Truesilver Weaving | upgrades ammunition, one clip at a time | TEXT | C: per clip |
+| Vox-Operated | fire / mode / ammo by voice | TEXT | N |
+| Warpleech Canister | Crippling (2) vs Daemonic, 40 rounds | TEXT | S + C: 40 rounds |
+
+Please confirm the plan column (and say which rows to skip) before the effects are built; then they are built in packages (permanent, situational, activatable, charges).
 
 ## Not built yet
-- Manufactorum: "assembled (100 %)" and "kit (75 %, +30 acquisition)". The market keys items by compendium uuid and craftsmanship variant; a kit needs its own price, availability stage (+30 = three stages easier), stock key and cart line. This touches catalogue, row view, availability store and order flow and should be one separate package.
-- Opening the dialog by context menu or by dropping a modification on a weapon (only the wrench button exists).
-- Existing "undo" mechanic: not identified in the code, so not integrated.
+- Manufactorum: "assembled (100 %)" and "kit (75 %, +30 acquisition)" (separate package: catalogue, price, availability stage, stock key, cart line).
+- Opening the dialog by context menu or by dropping a modification on a weapon.
+- The existing "undo" mechanic was not identified in the code.
