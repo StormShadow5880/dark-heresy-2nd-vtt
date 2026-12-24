@@ -79,11 +79,12 @@ test('manual effects are listed as notes', () => {
     assert.match(M.notesOf(eff('Compact'))[0].text, /-20/);
 });
 
-test('Fluid Action: +1 degree of success in the burst actions only (as before); Targeter reduces a final penalty by 10, never above 0', () => {
+test('Fluid Action: +1 degree of success in the Semi-Auto Burst only (core p.163); Targeter reduces a final penalty by 10, never above 0', () => {
     const e = eff('Fluid Action');
     const dos = (action, ranged = true) => Object.values(M.bonuses(e, 'dos', { action, ranged })).reduce((n, v) => n + v, 0);
     assert.equal(dos('Semi-Auto Burst'), 1);
-    assert.equal(dos('Swift Attack'), 1);
+    assert.equal(dos('Swift Attack'), 0);
+    assert.equal(dos('Suppressing Fire - Semi'), 0);
     assert.equal(dos('Full Auto Burst'), 0);
     assert.equal(dos('Semi-Auto Burst', false), 0);
     const t = eff('Targeter');
@@ -92,4 +93,39 @@ test('Fluid Action: +1 degree of success in the burst actions only (as before); 
     assert.equal(M.reducePenalty(10, t, { ranged: true }), 10);
     assert.equal(M.reducePenalty(-30, t, { ranged: false }), -30);
     assert.equal(M.reducePenalty(-30, [], { ranged: true }), -30);
+});
+
+import * as S from '../src/module/rules/weapon-mod-state.mjs';
+const withState = (name, state) => ({ ...mod(name), flags: { 'dark-heresy-2nd': { modState: state } } });
+
+test('special-add: Toxic (2) only while the Tox Dispenser is active; Crippling (2) only while active AND against a Daemonic target', () => {
+    assert.deepEqual(M.addedSpecials(M.collect([withState('Tox Dispenser', { active: false, charges: 10 })], defaults)), []);
+    assert.deepEqual(M.addedSpecials(M.collect([withState('Tox Dispenser', { active: true, charges: 9 })], defaults)), [{ name: 'Toxic', level: 2 }]);
+    const wl = (st) => M.collect([withState('Warpleech Canister', st)], defaults);
+    assert.deepEqual(M.addedSpecials(wl({ active: true, charges: 40 }), { targetTraits: ['Daemonic'] }), [{ name: 'Crippling', level: 2 }]);
+    assert.deepEqual(M.addedSpecials(wl({ active: true, charges: 40 }), { targetTraits: ['Machine'] }), []);
+    assert.deepEqual(M.addedSpecials(wl({ active: true, charges: 40 }), {}), [], 'unknown target: not applied');
+    assert.deepEqual(M.addedSpecials(wl({ active: false, charges: 40 }), { targetTraits: ['daemonic'] }), []);
+    assert.deepEqual(M.chargesOf(eff('Tox Dispenser')), { max: 10, unit: 'activation' });
+    assert.deepEqual(M.chargesOf(eff('Warpleech Canister')), { max: 40, unit: 'round' });
+});
+
+test('charges: activation uses one, rounds are spent while active, 0 ends the mode, refunds and refills', () => {
+    const tox = { max: 10, unit: 'activation' };
+    const wl = { max: 40, unit: 'round' };
+    let r = S.activate(S.initial(10), tox);
+    assert.deepEqual(r, { ok: true, state: { active: true, charges: 9 } });
+    assert.equal(S.activate(r.state, tox).ok, false, 'already active');
+    assert.deepEqual(S.deactivate(r.state, tox).state, { active: false, charges: 9 });
+    assert.equal(S.activate({ active: false, charges: 0 }, tox).ok, false, 'empty');
+    assert.deepEqual(S.spendRounds({ active: true, charges: 9 }, tox, 3).state, { active: true, charges: 9 }, 'activation charges are not per round');
+    r = S.activate(S.initial(40), wl);
+    assert.deepEqual(r.state, { active: true, charges: 40 }, 'round charges are not used by switching on');
+    const s1 = S.spendRounds(r.state, wl, 6);
+    assert.deepEqual(s1, { state: { active: true, charges: 34 }, spent: 6 });
+    assert.deepEqual(S.refundRounds(s1.state, wl, 6), { active: true, charges: 40 });
+    const last = S.spendRounds({ active: true, charges: 3 }, wl, 10);
+    assert.deepEqual(last, { state: { active: false, charges: 0 }, spent: 3 }, 'cannot spend more than there is; the mode ends');
+    assert.deepEqual(S.spendRounds({ active: false, charges: 40 }, wl, 5).spent, 0, 'inactive: nothing is spent');
+    assert.deepEqual(S.refill(wl), { active: false, charges: 40 });
 });

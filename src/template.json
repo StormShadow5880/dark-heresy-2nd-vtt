@@ -1103,7 +1103,8 @@
         },
         "cybernetic": {
             "templates": ["physicalItem", "itemDescription", "backpack", "armourPoints"],
-            "hasArmourPoints": false
+            "hasArmourPoints": false,
+            "effects": []
         },
         "consumable": {
             "templates": ["physicalItem", "itemDescription", "backpack"]
@@ -1189,11 +1190,13 @@
             "cost": 0
         },
         "tool": {
-            "templates": ["physicalItem", "itemDescription", "action", "backpack"]
+            "templates": ["physicalItem", "itemDescription", "action", "backpack"],
+            "effects": []
         },
         "trait": {
             "templates": ["itemDescription"],
-            "level": 0
+            "level": 0,
+            "effects": []
         },
         "weapon": {
             "templates": ["physicalItem", "itemDescription", "damage", "attack", "action", "backpack"],

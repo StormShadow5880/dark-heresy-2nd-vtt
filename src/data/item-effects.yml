@@ -1,0 +1,120 @@
+# Item effects (the ONE source for ordinary items): keyed "<pack>/<item name>" (name exactly as in src/packs/<pack>)
+# ----------------------------------------------------------------------------------------------
+# The build writes the list into the compendium item as system.effects. Vocabulary and rules: src/module/rules/item-effects.mjs.
+#   { op: test-bonus, value: N, skills: [..], specs?: [..], chars: [..], condition?: "text", verified: derived }
+#   { op: manual, text: "..." }
+# Skill keys: those of template.json (athletics, awareness, commonLore, deceive, forbiddenLore, inquiry, interrogation, logic, medicae, navigate,
+# operate, scholasticLore, security, stealth, survival, techUse, trade ...); speciality keys e.g. surface, loremancer; characteristic keys: toughness ...
+# `verified: derived` = taken from the compendium text of the item; NOTHING here was checked against the printed rules (the book is not accessible).
+# Assumptions: "Climb tests" = Athletics (DH2 Athletics covers climbing); "Literacy" has no skill in this system (Calculus Logi Upgrade: Logic and Scholastic Lore only).
+# ----------------------------------------------------------------------------------------------
+
+tools/Auspex/Scanner:
+  - { op: test-bonus, value: 20, skills: [awareness], condition: "when the auspex is used", verified: derived }
+tools/Clip/Drop Harness:
+  - { op: test-bonus, value: 30, skills: [athletics], condition: "Climb tests", verified: derived }
+tools/Disguise Kit:
+  - { op: test-bonus, value: 10, skills: [deceive], condition: "when disguised", verified: derived }
+tools/Excruciator Kit:
+  - { op: test-bonus, value: 20, skills: [interrogation], condition: "when the kit is used", verified: derived }
+tools/Field Suture:
+  - { op: test-bonus, value: 30, skills: [medicae], condition: "to stop Blood Loss", verified: derived }
+tools/Medi-kit:
+  - { op: test-bonus, value: 10, skills: [medicae], condition: "when the kit is used", verified: derived }
+tools/Multi Compass:
+  - { op: test-bonus, value: 20, skills: [survival], verified: derived }
+  - { op: test-bonus, value: 20, skills: [navigate], specs: [surface], verified: derived }
+tools/Multikey:
+  - { op: test-bonus, value: 30, skills: [security], condition: "when opening locks", verified: derived }
+tools/Stummer:
+  - { op: test-bonus, value: 30, skills: [stealth], condition: "while the stummer dampens the sound", verified: derived }
+
+cybernetics/Bionic Respiratory System:
+  - { op: test-bonus, value: 20, chars: [toughness], condition: "to resist airborne toxins and gas weapons", verified: derived }
+  - { op: test-bonus, value: -20, skills: [stealth], quality: [Poor], verified: derived }
+  - { op: test-bonus, value: -10, skills: [athletics], condition: "strenuous physical activity", quality: [Poor], verified: derived }
+  - { op: manual, verified: derived, text: "Good: a full life support system (keeps the blood oxygenated if the own lungs fail); can be made unnoticeable. Best: as Good (no extra rule in the book). No extra Toughness bonus against hits (FAQ 1.2)." }
+cybernetics/Respiratory Filter Implant:
+  - { op: test-bonus, value: 20, chars: [toughness], condition: "to resist inhaled poisons, gas weapons or atmospheric toxins", verified: derived }
+cybernetics/Calculus Logi Upgrade:
+  - { op: test-bonus, value: 10, skills: [logic, scholasticLore], verified: derived }
+cybernetics/Interface Port:
+  - { op: test-bonus, value: 10, skills: [commonLore, inquiry, techUse], condition: "whilst connected to a relevant mechanism or data spool", verified: derived }
+cybernetics/Memorance Implant:
+  - { op: test-bonus, value: 10, skills: [trade], specs: [loremancer], verified: derived }
+cybernetics/Mind Impulse Unit:
+  - { op: test-bonus, value: 10, skills: [techUse, operate], condition: "Common model, with devices capable of MIU linking", verified: derived }
+cybernetics/Scribe-tines:
+  - { op: test-bonus, value: 10, skills: [commonLore, forbiddenLore, scholasticLore], verified: derived }
+
+traits/Incorporeal:
+  - { op: test-bonus, value: 30, skills: [stealth], verified: derived }
+traits/Multiple Arms:
+  - { op: test-bonus, value: 10, skills: [athletics], condition: "climbing and swimming", verified: derived }
+
+# Armour and force fields: only while equipped (`equipped: true`). Everything that needs the damage or defence calculation stays a note.
+armour/Mould Suit:
+  - { op: test-bonus, value: 40, chars: [toughness], condition: "to resist the effects of gasses", equipped: true, verified: derived }
+  - { op: test-bonus, value: 10, chars: [toughness], condition: "to resist extreme temperatures and being set on fire", equipped: true, verified: derived }
+armour/Power Field (Personnel):
+  - { op: test-bonus, value: -20, skills: [stealth], condition: "while the field is on", equipped: true, verified: derived }
+armour/Power Field (Vehicle/Emplacement):
+  - { op: test-bonus, value: -20, skills: [stealth], condition: "while the field is on", equipped: true, verified: derived }
+armour/Refractor Field:
+  - { op: test-bonus, value: -20, skills: [stealth], condition: "while the field is active", equipped: true, verified: derived }
+armour/Flak Cloak:
+  - { op: manual, verified: derived, text: "Counts 1 AP higher against Blast." }
+armour/Flak Coat:
+  - { op: manual, verified: derived, text: "Counts 1 AP higher against Blast." }
+armour/Flak Gauntlets:
+  - { op: manual, verified: derived, text: "Counts 1 AP higher against Blast." }
+armour/Flak Helmet:
+  - { op: manual, verified: derived, text: "Counts 1 AP higher against Blast." }
+armour/Flak Vest:
+  - { op: manual, verified: derived, text: "Counts 1 AP higher against Blast." }
+armour/Imperial Guard Flak Armour:
+  - { op: manual, verified: derived, text: "Counts 1 AP higher against Blast." }
+armour/Light Flak Cloak:
+  - { op: manual, verified: derived, text: "Counts 1 AP higher against Blast." }
+armour/Obsidian Plate:
+  - { op: manual, verified: derived, text: "Resistance (Psychic Powers), or +10 to resist psychic powers if the wearer already has it; its Armour counts triple against hits from psychic powers." }
+armour/Icon of the Just:
+  - { op: manual, verified: derived, text: "Opponents with the Daemonic trait suffer -10 to attack tests and Focus Power tests against the wearer." }
+armour/Rosarius:
+  - { op: manual, verified: derived, text: "Allies with a line of sight to the wearer gain +10 to Fear and Pinning tests; lost if the wearer dies or suffers any Critical damage." }
+armour/Flare Shield:
+  - { op: manual, verified: derived, text: "Protection rating doubled against Blast or Spray weapons; an overload inflicts 1d10 Energy damage that ignores Toughness bonus and Armour." }
+armour/Conversion Field:
+  - { op: manual, verified: derived, text: "If it blocks more than 12 points of damage from one attack, it counts as a Photon Flash Grenade; the user is not affected." }
+armour/Displacer Field:
+  - { op: manual, verified: derived, text: "A blocked attack makes the user jump in a random direction (3d10 metres); three equal dice: the user stays away for 1d5 rounds and gains 1 Corruption per round." }
+armour/Adepta Sororitas Power Armour:
+  - { op: manual, verified: derived, text: "Grants Unnatural Strength (1) and always counts as braced." }
+armour/Light Power Armour:
+  - { op: manual, verified: derived, text: "Grants Unnatural Strength (1) and Size +1; the power supply lasts 1d5 hours." }
+armour/Heavy Power Armour:
+  - { op: manual, verified: derived, text: "Grants Auto-Stabilised and Unnatural Strength (1); Size (X) +1; environmentally sealed with the helmet." }
+
+# Cybernetics with craftsmanship levels (core p.180-182). Best = Good unless the entry says more (the book names no extra for Best, except where stated).
+cybernetics/Bionic Arm:
+  - { op: test-bonus, value: 10, chars: [agility], condition: "tests that need delicate manipulation", quality: [Good, Best], verified: derived }
+  - { op: test-bonus, value: 10, chars: [strength], condition: "tests using the arm", quality: [Best], verified: derived }
+  - { op: manual, verified: derived, text: "Poor: halve the owner's Agility (rounded up) for fine dexterity; -5 to Weapon Skill and Ballistic Skill tests made with the limb. Best: concealed compartments for small items. A pair does not double the bonuses." }
+cybernetics/Bionic Legs:
+  - { op: test-bonus, value: 20, chars: [agility], condition: "to jump or leap", quality: [Good, Best], verified: derived }
+  - { op: manual, verified: derived, text: "Poor: Movement rate -1; when running an Ordinary (+10) Agility test or the user ends prone. Good (and Best): the Sprint talent." }
+cybernetics/Bionic Senses:
+  - { op: test-bonus, value: -20, skills: [awareness], condition: "tests involving the cybernetic sense", quality: [Poor], verified: derived }
+  - { op: test-bonus, value: 10, skills: [awareness], condition: "tests using that sense", quality: [Good, Best], verified: derived }
+  - { op: manual, verified: derived, text: "Good (and Best): +20 to tests to resist attacks on the sense (deafening noises, blinding flashes). Advanced eyes / ears: magnifying lenses, photo-visor, Dark-sight or a micro-bead, each a separate Requisition test." }
+cybernetics/Cerebral Implants:
+  - { op: test-bonus, value: 20, skills: [logic, commonLore, scholasticLore, forbiddenLore], quality: [Good, Best], verified: derived }
+  - { op: manual, verified: derived, text: "Good (and Best): Unnatural Intelligence (2), availability Near Unique. Common: permanent loss of 1d10 from Weapon Skill, Ballistic Skill, Agility, Intelligence and Fellowship (whether one roll or five is not stated). Poor: servitor-like, unsuitable for player characters." }
+cybernetics/Synthmuscle:
+  - { op: test-bonus, value: -10, chars: [agility], quality: [Best], verified: derived }
+  - { op: manual, verified: derived, text: "Grants Unnatural Strength (1); Best craftsmanship grants Unnatural Strength (4) instead." }
+
+# Carrying capacity
+tools/Combat Vest:
+  - { op: carry-bonus, value: 15, verified: derived }
+  - { op: manual, verified: derived, text: "A stowed item can be reached as a Free Action." }

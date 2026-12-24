@@ -14,6 +14,12 @@
         <span class="dh-field__header">Max Enc.</span>
         <span class="dh-field__span">{{actor.encumbrance.max}}</span>
     </div>
+    {{#if actor.encumbrance.carryBonus}}
+    <div class="dh-field__wrapper">
+        <span class="dh-field__header">of which gear</span>
+        <span class="dh-field__span" data-tooltip="{{actor.encumbrance.carryBonusFrom}}">+{{actor.encumbrance.carryBonus}}</span>
+    </div>
+    {{/if}}
     {{#if actor.backpack.hasBackpack}}
         {{#unless actor.backpack.isCombatVest}}
             <div class="dh-field__wrapper">

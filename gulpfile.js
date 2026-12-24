@@ -59,6 +59,9 @@ async function compilePacks() {
   // Weapon modifications: effects are maintained in src/data/weapon-mod-effects.yml and written into system.effects (rules/weapon-mod-model.mjs)
   const weaponModEffects = yaml.load(fs.readFileSync(path.join("src", "data", "weapon-mod-effects.yml"), "utf8")) ?? {};
   const weaponModSeen = new Set();
+  // Ordinary items (cybernetics, tools, traits ...): src/data/item-effects.yml, keyed "<pack>/<name>" (rules/item-effects.mjs)
+  const itemEffects = yaml.load(fs.readFileSync(path.join("src", "data", "item-effects.yml"), "utf8")) ?? {};
+  const itemEffectsSeen = new Set();
 
   // Prices (Solar) of the items are maintained in src/data/item-prices.yml and written into system.price
   const itemPrices = yaml.load(fs.readFileSync(path.join("src", "data", "item-prices.yml"), "utf8")) ?? {};
@@ -101,6 +104,11 @@ async function compilePacks() {
           const a = ammoData[doc.name];
           doc.system = doc.system ?? {};
           Object.assign(doc.system, { effects: a.effects ?? [], compat: { types: [], names: [], nameIncludes: [], ...(a.compat ?? {}) }, capacity: a.capacity ?? 0, rounds: -1, verification: a.verification ?? "" });
+        }
+        if (Array.isArray(itemEffects[`${folder}/${doc.name}`])) {
+          doc.system = doc.system ?? {};
+          doc.system.effects = itemEffects[`${folder}/${doc.name}`];
+          itemEffectsSeen.add(`${folder}/${doc.name}`);
         }
         if (folder === "weapon-mods") {
           if (!Array.isArray(weaponModEffects[doc.name])) throw new Error(`weapon-mod-effects.yml has no entry for "${doc.name}"`);
@@ -146,6 +154,8 @@ async function compilePacks() {
     await compilePack(tmpDir, dest);
     console.log(`Compiled pack ${folder} (${seen.size} documents)`);
   }
+  const orphanItemEffects = Object.keys(itemEffects).filter((k) => !itemEffectsSeen.has(k));
+  if (orphanItemEffects.length) throw new Error(`item-effects.yml entries without an item: ${orphanItemEffects.join(", ")}`);
   const orphanMods = Object.keys(weaponModEffects).filter((n) => !weaponModSeen.has(n));
   if (orphanMods.length) throw new Error(`weapon-mod-effects.yml entries without a modification: ${orphanMods.join(", ")}`);
   // nothing of the approved list may get lost silently: an entry without an item (the item was renamed or removed) stops the build

@@ -10,8 +10,11 @@
  *   { op: 'mul',  target: 'range' | 'clip' | 'weight', value: F, round?: 'floor'|'ceil', when? } scale (rounded after each step, in install order)
  *   { op: 'flag', name: 'ignoreRangePenalty', when? }                                          a switch the rules read
  *   { op: 'special-remove', name: 'Primitive' }                                                the weapon loses this special
+ *   { op: 'special-add', name: 'Toxic', level?: 2, when? }                                      the attack gets this special
+ *   { op: 'charges', max: 10, unit: 'activation' | 'round' }                                   uses of the modification (state: flag modState on the installed item)
  *   { op: 'manual', text, label? }                                                             no automation: shown as a note
- * when: { actions?: [..], ranged?: bool, aim?: [10, 20], aimed?: bool }   all given conditions must hold
+ * when: { actions?: [..], ranged?: bool, aim?: [10, 20], aimed?: bool, active?: bool, targetTrait?: 'Daemonic' }   all given conditions must hold
+ *   active: only while the modification is switched to "active" (flag modState.active, set in the modification dialog); targetTrait: only against a target with that trait
  * Every effect may carry `verified` ('derived' = from the compendium data, 'code' = from the former hard-coded rule, 'text' = only the printed text).
  *
  * Which effects count for a modification: the compendium definition of that NAME (so a correction of the data reaches every installed copy), unless
@@ -29,8 +32,14 @@ export function effectsOf(mod, defaults = new Map()) {
 }
 
 /** All effects of the active modifications, in install order, each marked with the modification it comes from */
+export const stateOfMod = (mod) => ({ active: !!mod?.flags?.[FLAG_SCOPE]?.modState?.active, charges: mod?.flags?.[FLAG_SCOPE]?.modState?.charges });
+
 export function collect(mods = [], defaults = new Map()) {
-    return mods.filter(isActive).flatMap((m) => effectsOf(m, defaults).map((e) => ({ ...e, mod: m.name })));
+    return mods.filter(isActive).flatMap((m) => {
+        const on = stateOfMod(m).active;
+        // an effect that needs the modification to be active is left out while it is not
+        return effectsOf(m, defaults).filter((e) => !e.when?.active || on).map((e) => ({ ...e, mod: m.name }));
+    });
 }
 
 const listed = (v, x) => (Array.isArray(v) ? v.includes(x) : v === x);
@@ -40,6 +49,7 @@ export function matches(when, ctx = {}) {
     if (when.actions && !when.actions.includes(ctx.action)) return false;
     if (when.ranged !== undefined && !!ctx.ranged !== !!when.ranged) return false;
     if (when.aim !== undefined && !listed(when.aim, Number(ctx.aim) || 0)) return false;
+    if (when.targetTrait !== undefined && !(ctx.targetTraits ?? []).map((t) => String(t).toLowerCase()).includes(String(when.targetTrait).toLowerCase())) return false;
     if (when.aimed !== undefined && (Number(ctx.aim) > 0) !== !!when.aimed) return false;
     return true;
 }
@@ -77,6 +87,11 @@ export function reducePenalty(total, effects, ctx = {}) {
 }
 
 export const hasFlag = (effects, name, ctx = {}) => effects.some((e) => e.op === 'flag' && e.name === name && matches(e.when, ctx));
+/** Specials the attack gets (op special-add) in this situation: [{ name, level }] */
+export const addedSpecials = (effects, ctx = {}) => effects.filter((e) => e.op === 'special-add' && matches(e.when, ctx)).map((e) => ({ name: e.name, level: e.level ?? true }));
+/** The charges definition of an effect list, or null */
+export const chargesOf = (effects) => { const c = effects.find((e) => e.op === 'charges'); return c ? { max: num(c.max), unit: c.unit === 'round' ? 'round' : 'activation' } : null; };
+
 export const removedSpecials = (effects) => effects.filter((e) => e.op === 'special-remove').map((e) => e.name);
 export const notesOf = (effects) => effects.filter((e) => e.op === 'manual').map((e) => ({ mod: e.mod, label: e.label ?? e.mod, text: e.text ?? '' }));
 
@@ -87,6 +102,8 @@ export function describe(e) {
     if (e.op === 'add') return `${e.target} ${sign(e.value)}${e.when ? ' (conditional)' : ''}`;
     if (e.op === 'mul') return `${e.target} x${num(e.value)}${e.round ? `, rounded ${e.round === 'ceil' ? 'up' : 'down'}` : ''}`;
     if (e.op === 'flag') return e.name === 'ignoreRangePenalty' ? 'no range penalty while aiming' : e.name;
+    if (e.op === 'charges') return `${num(e.max)} ${e.unit === 'round' ? 'rounds' : 'uses'}`;
+    if (e.op === 'special-add') return `gains ${e.name}${e.level && e.level !== true ? ` (${e.level})` : ''}${e.when?.targetTrait ? ` against ${e.when.targetTrait}` : ''}${e.when?.active ? ' while active' : ''}`;
     if (e.op === 'special-remove') return `loses ${e.name}`;
     return e.text ?? '';
 }
@@ -101,7 +118,10 @@ export function validate(e) {
         if (e.round && !ROUND[e.round]) bad.push(`unknown rounding ${e.round}`);
     } else if (e.op === 'penalty-reduce') {
         if (!Number.isFinite(Number(e.value))) bad.push('penalty-reduce: value is not a number');
-    } else if (e.op === 'flag' || e.op === 'special-remove') {
+    } else if (e.op === 'charges') {
+        if (!(num(e.max) > 0)) bad.push('charges: max must be above 0');
+        if (e.unit && !['activation', 'round'].includes(e.unit)) bad.push(`charges: unknown unit ${e.unit}`);
+    } else if (e.op === 'flag' || e.op === 'special-remove' || e.op === 'special-add') {
         if (!e.name) bad.push(`${e.op}: name missing`);
     } else if (e.op === 'manual') {
         if (!e.text) bad.push('manual: text missing');

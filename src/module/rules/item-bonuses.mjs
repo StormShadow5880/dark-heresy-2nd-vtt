@@ -32,7 +32,8 @@ export function itemBonusModifiers(chosen = [], available = ITEM_BONUSES) {
     const out = {};
     for (const id of new Set(chosen)) {
         const b = available.find((x) => x.id === id);
-        if (b && !b.kind) out[`${b.item} (IM +${b.degrees} EG)`] = b.degrees * DEGREE_MODIFIER;
+        if (b && !b.kind && b.modifier !== undefined) out[b.item] = (out[b.item] ?? 0) + b.modifier; // bonus written as data on the item (rules/item-effects.mjs)
+        else if (b && !b.kind) out[`${b.item} (IM +${b.degrees} EG)`] = b.degrees * DEGREE_MODIFIER;
     }
     return out;
 }

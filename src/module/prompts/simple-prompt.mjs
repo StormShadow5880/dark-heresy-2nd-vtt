@@ -6,6 +6,7 @@ import { isSocialSkill } from '../rules/relations.mjs';
 import { baseFor, choiceNote, optionText, rollLabel } from '../rules/skill-characteristic.mjs';
 import { applicableOriginBonuses, applyOriginResult, planOriginRoll } from '../rules/origin-bonuses.mjs';
 import { describeSpend } from '../rules/fate.mjs';
+import { getDefaults as itemEffectDefaults, testBonuses } from '../rules/item-effects.mjs';
 import { applicableItemBonuses, autoSuccess, itemBonusModifiers, itemNotes } from '../rules/item-bonuses.mjs';
 import { toRuleDegrees } from '../rules/degrees.mjs';
 import { bindSection, handleSelection, relationContext, sectionHtml } from '../relations/roll.mjs';
@@ -49,7 +50,11 @@ export async function prepareSimpleRoll(simpleSkillData) {
     const fatePoints = Number(actor?.system?.fate?.value ?? 0);
     if (avail.modifiers.length || avail.fate.length) content = content.replace(/<\/div>\s*$/, `${originSectionHtml(avail, fatePoints)}</div>`);
     // passive bonuses of carried equipment (rules/item-bonuses.mjs): chosen by hand, a condition needs human judgement
-    const itemBonuses = applicableItemBonuses((actor?.items ?? []).map((i) => i.name), { skillKey, charKey: simpleSkillData.charKey });
+    const itemBonuses = [
+        ...applicableItemBonuses((actor?.items ?? []).map((i) => i.name), { skillKey, charKey: simpleSkillData.charKey }),
+        // bonuses written as data on the items (rules/item-effects.mjs, src/data/item-effects.yml)
+        ...testBonuses([...(actor?.items ?? [])].filter((i) => !i.isNestedItem?.()), itemEffectDefaults(), { skillKey, specKey: simpleSkillData.specKey, charKey: simpleSkillData.charKey }),
+    ];
     if (itemBonuses.length) content = content.replace(/<\/div>\s*$/, `${itemBonusHtml(itemBonuses)}</div>`);
     if (simpleSkillData.repair) {
         const r = simpleSkillData.repair;
@@ -168,7 +173,7 @@ function itemBonusHtml(bonuses) {
     const esc = (t) => foundry.utils.escapeHTML?.(String(t)) ?? String(t);
     const rows = bonuses.map((b) => b.kind === 'note'
         ? `<p class="dh-origin-row"><b>${esc(b.item)}</b> <i>${esc(b.condition)}</i></p>`
-        : `<label class="dh-origin-row"><input type="checkbox" data-item-bonus="${b.id}" /> <b>${esc(b.item)}</b> ${b.kind === 'auto' ? 'automatic success' : `+${b.degrees * 10} (${b.degrees} EG)`} <i>${esc(b.condition)}</i></label>`);
+        : `<label class="dh-origin-row"><input type="checkbox" data-item-bonus="${esc(b.id)}" ${b.preset ? 'checked' : ''} /> <b>${esc(b.item)}</b> ${b.kind === 'auto' ? 'automatic success' : b.modifier !== undefined ? `${b.modifier >= 0 ? '+' : ''}${b.modifier}` : `+${b.degrees * 10} (${b.degrees} EG)`} <i>${esc(b.condition)}</i></label>`);
     return `<div class="dh-panel spacer dh-origin"><h1 class="dh-panel__header">Equipment bonuses</h1>${rows.join('')}</div>`;
 }
 

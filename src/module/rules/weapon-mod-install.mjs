@@ -26,6 +26,9 @@ export function returnedData(data) {
     const d = JSON.parse(JSON.stringify(data));
     delete d._id;
     d.system = { ...(d.system ?? {}), quantity: 1, equipped: false };
+    // a mode (Tox Dispenser, Warpleech Canister) ends when it comes out; the charges that are left stay with the part
+    const st = d.flags?.['dark-heresy-2nd']?.modState;
+    if (st) st.active = false;
     return d;
 }
 

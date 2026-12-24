@@ -1,4 +1,4 @@
-import { bonuses, effectsOfWeapon, removedSpecials } from './weapon-mod-model.mjs';
+import { addedSpecials, bonuses, effectsOfWeapon, removedSpecials } from './weapon-mod-model.mjs';
 import { WeaponRollData } from '../rolls/roll-data.mjs';
 
 export async function updateWeaponModifiers(rollData) {
@@ -37,7 +37,15 @@ export async function calculateWeaponModifiersPenetrationBonuses(actionData, hit
 }
 
 export async function calculateWeaponModifiersAttackSpecials(rollData) {
-    for (const name of removedSpecials(effectsOfAction(rollData))) rollData.attackSpecials.findSplice((i) => i.name === name);
+    const effects = effectsOfAction(rollData);
+    for (const name of removedSpecials(effects)) rollData.attackSpecials.findSplice((i) => i.name === name);
+    // specials of active modifications (Tox Dispenser: Toxic; Warpleech Canister: Crippling against Daemonic)
+    const targetTraits = [...(rollData.targetActor?.items ?? [])].filter((i) => i.type === 'trait').map((i) => i.name);
+    for (const sp of addedSpecials(effects, { targetTraits })) {
+        const have = rollData.attackSpecials.find((i) => i.name === sp.name);
+        if (!have) rollData.attackSpecials.push({ name: sp.name, level: sp.level });
+        else if (typeof sp.level === 'number' && sp.level > (Number(have.level) || 0)) have.level = sp.level;
+    }
 }
 
 /**

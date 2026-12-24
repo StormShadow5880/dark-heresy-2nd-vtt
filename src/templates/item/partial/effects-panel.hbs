@@ -1,0 +1,12 @@
+{{#if effectView}}
+<div class="dh-codex__divider" aria-hidden="true"></div>
+<h2 class="dh-codex__heading"><label>Effects <small>(read only)</small></label></h2>
+{{#if effectView.rows.length}}
+<ul class="dh-codex__effects">
+    {{#each effectView.rows}}<li class="{{#if manual}}is-manual{{/if}}"><b>{{#if manual}}note{{else}}auto{{/if}}</b> {{text}}{{#if verified}} <small>[{{verified}}]</small>{{/if}}</li>{{/each}}
+</ul>
+<p class="dh-note"><small>{{#if (eq effectView.source "compendium")}}Taken from the compendium definition of this name (src/data), so a correction there reaches this copy.{{/if}}{{#if (eq effectView.source "item")}}The list of this item itself (no compendium definition of this name).{{/if}}{{#if (eq effectView.source "custom")}}Custom effects: the list of this item itself is used.{{/if}}</small></p>
+{{else}}
+<p class="dh-note"><small>{{#if (eq effectView.source "code")}}The rules of this item are part of the system code (by name), not item data.{{else}}No effect data: the description is the only rule text.{{/if}}</small></p>
+{{/if}}
+{{/if}}
