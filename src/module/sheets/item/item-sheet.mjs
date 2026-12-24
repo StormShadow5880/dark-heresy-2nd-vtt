@@ -1,3 +1,5 @@
+import { hasRequirement, powerState } from '../../rules/heavy.mjs';
+import { itemStatus, statusText, weaponStatus } from '../../combat/heavy-state.mjs';
 import { effectView } from '../../rules/item-effect-view.mjs';
 import { getDefaults as getItemEffectDefaults } from '../../rules/item-effects.mjs';
 import { getDefaults as getWeaponModDefaults } from '../../rules/weapon-mod-model.mjs';
@@ -29,6 +31,17 @@ export class DarkHeresyItemSheet extends DHSheetMixin(foundry.applications.sheet
         context.item = this.item;
         context.isGM = game.user.isGM;
         // read-only list of the effects of this item (rules/item-effect-view.mjs)
+        // Heavy (X): the requirement and, for an item of a character, the current status (rules/heavy.mjs)
+        if (['weapon', 'armour'].includes(this.item.type) && hasRequirement(this.item)) {
+            const owner = this.item.actor ?? null;
+            const st = this.item.type === 'weapon' && owner ? weaponStatus(owner, this.item) : itemStatus(owner, this.item);
+            context.heavyText = statusText(st);
+            context.heavyPenalty = st.penalty;
+            if (this.item.type === 'armour' && Number(this.item.system.heavyUnpowered) > 0) {
+                const ps = powerState(this.item);
+                context.heavyText += ` · ${game.i18n.localize('DH2.Heavy.Powered')}: ${game.i18n.localize(ps === null ? 'DH2.Heavy.PoweredUnknown' : ps ? 'DH2.Heavy.PoweredOn' : 'DH2.Heavy.PoweredOff')}`;
+            }
+        }
         context.effectView = effectView(this.item, { wmDefaults: getWeaponModDefaults(), itemDefaults: getItemEffectDefaults() });
         return context;
     }

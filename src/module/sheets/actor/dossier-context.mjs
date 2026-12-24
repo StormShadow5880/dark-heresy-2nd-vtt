@@ -1,3 +1,5 @@
+import { hasRequirement, powerState } from '../../rules/heavy.mjs';
+import { itemStatus, statusText, weaponStatus } from '../../combat/heavy-state.mjs';
 import { SCREAMER_FLAG, normalize as screamState } from '../../rules/screamer.mjs';
 import { ROPE_FLAG, isHarness, isLauncher, liftedAt, normalize as ropeNormalize } from '../../rules/rope-gear.mjs';
 import { skullFunction, testSpec } from '../../rules/equipment-tests.mjs';
@@ -509,6 +511,23 @@ function holdsOn(actor) {
 }
 
 /** Operating time of powered equipment (rules/powered-device.mjs), derived from the world time of the clock */
+/** Heavy (X) of a weapon / armour for the owner: { text, state, penalty, canPower, power } or null without a rule */
+function heavyView(actor, item) {
+    if (!['weapon', 'armour'].includes(item.type) || !hasRequirement(item)) return null;
+    const st = item.type === 'weapon' ? weaponStatus(actor, item) : itemStatus(actor, item);
+    const canPower = item.type === 'armour' && Number(item.system?.heavyUnpowered) > 0;
+    const power = canPower ? powerState(item) : null;
+    return {
+        text: statusText(st),
+        label: tr('DH2.Heavy.Name', { x: st.x }),
+        state: st.state,
+        penalty: st.penalty,
+        canPower: canPower && !!actor.isOwner,
+        power: power === null ? 'unknown' : power ? 'on' : 'off',
+        powerLabel: tr('DH2.Heavy.Powered') + ': ' + tr(power === null ? 'DH2.Heavy.PoweredUnknown' : power ? 'DH2.Heavy.PoweredOn' : 'DH2.Heavy.PoweredOff'),
+    };
+}
+
 function deviceView(item) {
     const spec = deviceSpec(item.name);
     if (!spec) return null;
@@ -540,6 +559,7 @@ export function buildGear(actor) {
                 equipped: item.equipped,
                 canEquip: ['weapon', 'armour', 'forceField', 'cybernetic'].includes(item.type) || 'equipped' in item.system,
                 isWeapon: item.type === 'weapon',
+                heavy: heavyView(actor, item),
                 inBackpack: item.isInBackpack,
                 device: deviceView(item),
                 special: specialView(item),

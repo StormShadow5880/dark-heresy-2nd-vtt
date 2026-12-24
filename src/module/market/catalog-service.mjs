@@ -6,7 +6,7 @@ import { SYSTEM_ID } from '../system-id.mjs';
 import { MRG_NON_GOODS, tagsFromHint } from '../rules/market/mrg.mjs';
 import { TRADABLE_TYPES, buildEntry, catalogIssues, searchCatalog } from '../rules/market/catalog.mjs';
 
-const FIELDS = ['name', 'type', 'img', 'system.price', 'system.availability', 'system.craftsmanship', 'system.class', 'system.type', 'system.weight', `flags.${SYSTEM_ID}.market`, `flags.${SYSTEM_ID}.mrg.tagHint`, `flags.${SYSTEM_ID}.im`];
+const FIELDS = ['name', 'type', 'img', 'system.price', 'system.availability', 'system.craftsmanship', 'system.class', 'system.type', 'system.weight', 'system.heavy', 'system.heavyUnpowered', `flags.${SYSTEM_ID}.market`, `flags.${SYSTEM_ID}.mrg.tagHint`, `flags.${SYSTEM_ID}.im`];
 
 let cache = null;
 let byKey = new Map();

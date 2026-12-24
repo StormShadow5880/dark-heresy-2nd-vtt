@@ -13,6 +13,7 @@ import { facets, searchCatalog } from '../rules/market/catalog.mjs';
 import { tradeStatus, marketAreaOf } from '../rules/market/location.mjs';
 import { byIdOf } from '../rules/market/location-model.mjs';
 import { resolveModifier } from '../rules/market/modifiers.mjs';
+import { itemStatus, statusText } from '../combat/heavy-state.mjs';
 import { rowView } from '../rules/market/row-view.mjs';
 import { addLine, cartCount, emptyCart, removeLine, setQty } from '../rules/market/cart.mjs';
 import { requestOrder } from './order-service.mjs';
@@ -80,6 +81,11 @@ const CSS = `<style>
 .dh-mf .calc{width:100%;border-collapse:collapse;font-size:.9em}.dh-mf .calc td{border-bottom:1px solid #625F59;padding:2px 4px}.dh-mf .calc td:last-child{text-align:right}
 .dh-mf .desc{white-space:pre-line}.dh-mf h3{color:#C4A962;margin:0 0 6px;border:0;font-size:1.1em;line-height:1.2}
 </style>`;
+
+/** Heavy (X) of a catalogue entry (stored data only): "Heavy (4)" short, and the line for the detail (with the buyer: Strength Bonus and penalty) */
+const heavyItemOf = (e) => ({ type: e.type, system: { heavy: e.heavy, heavyUnpowered: e.heavyUnpowered } });
+const heavyShort = (e) => (e.heavy > 0 || e.heavyUnpowered > 0 ? tr('DH2.Heavy.Name', { x: e.heavy || e.heavyUnpowered }) : '');
+const heavyLine = (e, actor) => (e.heavy > 0 || e.heavyUnpowered > 0 ? (e.heavy > 0 ? statusText(itemStatus(actor, heavyItemOf(e))) : `${heavyShort(e)}: ${tr('DH2.Heavy.Requirement', { x: e.heavyUnpowered })}`) : '');
 
 export class ManufactoriumWindow extends ApplicationV2 {
     static DEFAULT_OPTIONS = { id: 'dh-manufactorum', classes: ['dh-ui', 'dh-dialog', 'dh-imperial'], position: { width: 1100, height: 680 }, window: { title: 'DH2.Market.Title', icon: 'fa-solid fa-store', resizable: true } };
@@ -159,7 +165,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
             <label><input type="checkbox" data-f="availableOnly" style="width:auto" ${this.#filter.availableOnly ? 'checked' : ''}> ${esc(T('BuyableOnly'))}</label></aside>`;
 
         const list = `<main>${rows.length ? rows.map(({ e, v }) => `<div class="item ${e.key === this.#sel ? 'is-sel' : ''}" data-item="${esc(e.key)}" style="grid-template-columns:40px 1fr auto;align-items:center">
-              ${thumb(e.img)}<span>${esc(e.name)} <small>${esc(e.craftsmanship !== 'Common' ? e.craftsmanship : '')}</small><br><small>${esc([e.subcategory, e.weight ? `${e.weight} kg` : ''].filter(Boolean).join(' · '))}</small><br><span class="rar" style="color:${colourOf(v.tier)}" title="${esc(calcTip(v, gm))}">${esc(rarityLabel(v.tier))}</span>${e.access === 'gm' ? ` <span class="chip" title="${esc(T('AccessGmTip'))}">${esc(T('AccessGm'))}</span>` : ''}${gm && v.chance != null ? ` <small>${v.chance}%</small>` : ''}</span>
+              ${thumb(e.img)}<span>${esc(e.name)} <small>${esc(e.craftsmanship !== 'Common' ? e.craftsmanship : '')}</small><br><small>${esc([e.subcategory, e.weight ? `${e.weight} kg` : '', heavyShort(e)].filter(Boolean).join(' · '))}</small><br><span class="rar" style="color:${colourOf(v.tier)}" title="${esc(calcTip(v, gm))}">${esc(rarityLabel(v.tier))}</span>${e.access === 'gm' ? ` <span class="chip" title="${esc(T('AccessGmTip'))}">${esc(T('AccessGm'))}</span>` : ''}${gm && v.chance != null ? ` <small>${v.chance}%</small>` : ''}</span>
               <span style="text-align:right">${v.price != null ? `${num(v.price)} ${esc(T('Solar'))}` : '–'}<br><span class="chip ${chipClass(v.status)}">${esc(STATUS_TEXT(v.status))}</span></span></div>`).join('') : `<small>${esc(T('NoResults'))}</small>`}
             <div class="pager"><button data-page="-1" ${found.page <= 1 ? 'disabled' : ''}>‹</button><span>${found.page} / ${found.pages} <small>(${found.total})</small></span><button data-page="1" ${found.page >= found.pages ? 'disabled' : ''}>›</button></div></main>`;
 
@@ -171,6 +177,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
             const pf = await this.#profiles(e.uuid);
             detail = `<section><div style="display:flex;gap:8px;align-items:center">${e.img ? `<img class="thumb" style="width:56px;height:56px" src="${esc(e.img)}" alt="">` : ''}<h3 style="margin:0">${esc(e.name)}</h3> <button type="button" class="info" data-info="${esc(e.uuid)}" title="${esc(T('ItemCard'))}" aria-label="${esc(T('ItemCard'))}"><i class="fa-solid fa-circle-info"></i></button></div>
               <p>${esc(T(`Category.${e.category}`))}${e.subcategory ? ` · ${esc(e.subcategory)}` : ''}</p>
+              ${heavyLine(e, actor) ? `<p class="heavy"><small>${esc(heavyLine(e, actor))}</small></p>` : ''}
               <p>${esc(T('ListPrice'))}: ${num(e.price)} ${esc(T('Solar'))}<br>${esc(T('PriceHere'))}: <b>${v.price != null ? num(v.price) : '–'}</b> ${esc(T('Solar'))}</p>
               ${calcTable(e, v, gm, trade)}
               <p><span class="chip ${chipClass(v.status)}">${esc(STATUS_TEXT(v.status))}</span>${v.retry && !v.retry.allowed && v.retry.remaining ? ` <small>${esc(T('RetryIn', remaining(v.retry.remaining)))}</small>` : ''}</p>

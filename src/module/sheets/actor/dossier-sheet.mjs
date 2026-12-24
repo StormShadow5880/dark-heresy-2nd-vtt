@@ -116,6 +116,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             weaponMods: AcolyteDossierSheet.#onWeaponMods,
             itemSpecial: AcolyteDossierSheet.#onItemSpecial,
             deviceToggle: AcolyteDossierSheet.#onDeviceToggle,
+            armourPower: AcolyteDossierSheet.#onArmourPower,
             deviceCharge: AcolyteDossierSheet.#onDeviceCharge,
             deviceTank: AcolyteDossierSheet.#onDeviceTank,
             deviceBuyTank: AcolyteDossierSheet.#onDeviceBuyTank,
@@ -765,6 +766,13 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         if (target.dataset.op === 'tarotReset') return U.resetTarot(this.actor);
         if (uses[target.dataset.op]) return uses[target.dataset.op](this.actor, item);
         return ops[target.dataset.op]?.(this.actor, item);
+    }
+
+    /** Heavy (X): the persistent power switch of a power armour (system.powered; off or unknown -> on, on -> off). Putting the armour away does not switch it off. */
+    static async #onArmourPower(event, target) {
+        const item = this.actor.items.get(target.dataset.itemId);
+        if (!item || item.type !== 'armour') return;
+        await item.update({ 'system.powered': item.system.powered === true ? false : true });
     }
 
     static #onDeviceToggle(event, target) { return AcolyteDossierSheet.#runDevice(this, 'toggleDevice', target); }

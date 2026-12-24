@@ -121,6 +121,9 @@ export function buildEntry(raw, { explicitTier = null, itemTags = null, market =
         craftsmanship: sys.craftsmanship ?? 'Common',
         variant: variantKey(sys.craftsmanship),
         weight: Number(sys.weight) || 0,
+        // Heavy (X): only the stored data fields (rules/heavy.mjs), nothing derived
+        heavy: Math.max(0, Math.trunc(Number(sys.heavy)) || 0),
+        heavyUnpowered: Math.max(0, Math.trunc(Number(sys.heavyUnpowered)) || 0),
         search: [...(raw.flags?.['dark-heresy-2nd']?.im?.search ?? [])].join(' '),
         tags: tags.map((t) => t.tag),
         tagSource: tags[0]?.source ?? null,
