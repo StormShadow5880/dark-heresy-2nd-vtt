@@ -1,3 +1,4 @@
+import { meleeCap } from '../rules/multi-hit.mjs';
 import { bonuses, effectsOfWeapon } from '../rules/weapon-mod-model.mjs';
 import { meleeRulesMode } from '../melee-mode.mjs';
 import { recordFeint } from '../combat/feint.mjs';
@@ -256,6 +257,7 @@ export class ActionData {
                     if (actionItem.isRanged && this.damageData.additionalHits > this.rollData.fireRate - 1) {
                         this.damageData.additionalHits = this.rollData.fireRate - 1;
                     }
+                    this.capMeleeHits(actionItem);
                 } else if (this.rollData.action === 'Full Auto Burst' || this.rollData.action === 'Lightning Attack' || actionItem.isPsychicStorm) {
                     // Possible Full Rate
                     this.damageData.additionalHits += Math.floor(this.rollData.ruleDos - 1);
@@ -269,6 +271,7 @@ export class ActionData {
                     if (actionItem.usesAmmo && this.damageData.additionalHits > this.rollData.fireRate - 1) {
                         this.damageData.additionalHits = this.rollData.fireRate - 1;
                     }
+                    this.capMeleeHits(actionItem);
                 }
             }
 
@@ -290,6 +293,16 @@ export class ActionData {
                 this.effects.push('auto-failure');
             }
         }
+    }
+
+    /** Melee Swift / Lightning Attack: the hits cannot exceed the Weapon Skill Bonus of the attacker (rules/multi-hit.mjs) */
+    capMeleeHits(actionItem) {
+        if (actionItem?.isRanged) return;
+        const wsBonus = this.rollData.sourceActor?.characteristics?.weaponSkill?.bonus;
+        const cap = meleeCap(this.rollData.action, this.damageData.additionalHits, wsBonus);
+        if (!cap.capped) return;
+        this.damageData.additionalHits = cap.additional;
+        this.addEffect(tr('DH2.MultiHit.CapTitle'), tr('DH2.MultiHit.CapText', { max: cap.max }));
     }
 
     /**

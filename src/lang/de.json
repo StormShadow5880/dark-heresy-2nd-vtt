@@ -2787,6 +2787,10 @@
       "None": "Nichts verstaut.",
       "GiveFilled": "{name} enthält noch Gegenstände. Entnimm sie zuerst: ein Behälter wird nicht mit Inhalt übergeben (so geht nichts verloren und nichts wird doppelt).",
       "MigrationDone": "{n} Charakter(e): die alten Rucksack-Schalter wurden in einen Behälter-Gegenstand überführt."
+    },
+    "MultiHit": {
+      "CapTitle": "Trefferobergrenze",
+      "CapText": "Ein Nahkampfangriff erzielt höchstens so viele Treffer wie der Waffenfertigkeitsbonus: {max}. Überzählige Treffer verfallen."
     }
   }
 }

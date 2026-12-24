@@ -2787,6 +2787,10 @@
       "None": "Nothing stowed.",
       "GiveFilled": "{name} still holds items. Take them out first: a container is not handed over with its contents (nothing would be lost or duplicated this way).",
       "MigrationDone": "{n} character(s): the old backpack switches were turned into a container item."
+    },
+    "MultiHit": {
+      "CapTitle": "Hit limit",
+      "CapText": "A melee attack scores at most as many hits as the Weapon Skill Bonus: {max}. The surplus hits are lost."
     }
   }
 }
