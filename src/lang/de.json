@@ -2806,5 +2806,13 @@
     "Action": {
       "NeedsBrace": "nicht abgestützt"
     }
+  },
+  "TYPES": {
+    "Actor": {
+      "acolyte": "Agent",
+      "npc": "NSC",
+      "patron": "Patron",
+      "vehicle": "Fahrzeug"
+    }
   }
 }

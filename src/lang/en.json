@@ -2806,5 +2806,13 @@
     "Action": {
       "NeedsBrace": "not braced"
     }
+  },
+  "TYPES": {
+    "Actor": {
+      "acolyte": "Agent",
+      "npc": "NPC",
+      "patron": "Patron",
+      "vehicle": "Vehicle"
+    }
   }
 }
