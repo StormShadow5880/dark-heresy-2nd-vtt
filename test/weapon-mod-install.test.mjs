@@ -25,3 +25,11 @@ test('the nested copy is one piece and switched on, the returned one is switched
 test('of a stack one piece is used', () => {
     assert.deepEqual([M.quantityAfter(3), M.quantityAfter(1), M.quantityAfter(undefined)], [2, 0, 0]);
 });
+
+test('a returned modification goes onto the stack of the same one, else it is a new entry', async () => {
+    const { stackFor } = await import('../src/module/rules/weapon-mod-install.mjs');
+    const inv = [{ name: 'Custom Grip', type: 'weaponModification' }, { name: 'Lasgun', type: 'weapon' }];
+    assert.equal(stackFor(inv, { name: ' custom grip ' }), inv[0]);
+    assert.equal(stackFor(inv, { name: 'Red-Dot Laser Sight' }), null);
+    assert.equal(stackFor([{ name: 'Custom Grip', type: 'weapon' }], { name: 'Custom Grip' }), null, 'only modifications stack');
+});

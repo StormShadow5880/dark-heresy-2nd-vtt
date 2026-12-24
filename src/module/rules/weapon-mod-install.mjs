@@ -31,3 +31,9 @@ export function returnedData(data) {
 
 /** Of a stack of N pieces one is used: the quantity left (0 = the item goes away) */
 export const quantityAfter = (quantity) => Math.max(0, (Math.trunc(Number(quantity)) || 1) - 1);
+
+/** When a modification comes back: an inventory stack of the same modification takes it (quantity + 1) instead of a second entry; null = a new entry */
+export function stackFor(inventory = [], returned) {
+    const name = String(returned?.name ?? '').trim().toLowerCase();
+    return inventory.find((i) => i.type === MOD_TYPE && String(i.name ?? '').trim().toLowerCase() === name) ?? null;
+}
