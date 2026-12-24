@@ -2,6 +2,8 @@
  * Install and remove weapon modifications on the sheet (rules/weapon-mod-install.mjs does the planning, this file applies it).
  * A modification moves from the inventory INTO the weapon and switched on (so its effect counts), or back out switched off.
  */
+import { checkFit, chance, selfFit, selfRemove, slots, testModifier, isSight } from '../rules/weapon-mod-rules.mjs';
+import { toRuleDegrees } from '../rules/degrees.mjs';
 import { canInstall, nestedData, quantityAfter, returnedData, stackFor } from '../rules/weapon-mod-install.mjs';
 
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
@@ -10,7 +12,7 @@ const busy = new Set();
 const installed = (weapon) => [...(weapon.items ?? [])].filter((i) => i.type === 'weaponModification');
 const inventoryMods = (actor) => actor.items.filter((i) => i.type === 'weaponModification' && !i.isNestedItem?.());
 
-export async function installMod(actor, weapon, modId) {
+export async function installMod(actor, weapon, modId, { external = false } = {}) {
     const mod = actor.items.get(modId);
     const verdict = canInstall({ weapon: { name: weapon.name, containerTypes: weapon.system.containerTypes }, mod: mod && { name: mod.name, type: mod.type }, installedNames: installed(weapon).map((i) => i.name) });
     if (!verdict.ok) { ui.notifications.warn(verdict.reason); return false; }
@@ -19,20 +21,24 @@ export async function installMod(actor, weapon, modId) {
     const left = quantityAfter(mod.system.quantity);
     if (left > 0) await mod.update({ 'system.quantity': left });
     else await mod.delete();
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p><strong>${esc(actor.name)}</strong>: ${esc(mod.name)} installed in the ${esc(weapon.name)}.</p>` });
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p><strong>${esc(actor.name)}</strong>: ${esc(mod.name)} installed in the ${esc(weapon.name)}${external ? ' (external assembly: no test, no payment here)' : ''}.</p>` });
     return true;
 }
 
-export async function removeMod(actor, weapon, nestedId) {
+export async function removeMod(actor, weapon, nestedId, { external = false, destroy = false } = {}) {
     const nested = weapon.items.get(nestedId);
     if (!nested) return false;
     const back = returnedData(nested.toObject());
-    const stack = stackFor(inventoryMods(actor), back);
-    // one piece goes back: onto the stack of the same modification, else as its own entry (the modification exists once, never twice)
-    if (stack) await stack.update({ 'system.quantity': (Math.trunc(Number(stack.system.quantity)) || 1) + 1 });
-    else await actor.createEmbeddedDocuments('Item', [back]);
+    const name = nested.name;
+    // delete first, then give back: a double click can never produce two pieces (the second call finds nothing)
     await weapon.deleteNestedDocuments([nestedId]);
-    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p><strong>${esc(actor.name)}</strong>: ${esc(nested.name)} removed from the ${esc(weapon.name)}.</p>` });
+    if (!destroy) {
+        const stack = stackFor(inventoryMods(actor), back);
+        // one piece goes back: onto the stack of the same modification, else as its own entry (the modification exists once, never twice)
+        if (stack) await stack.update({ 'system.quantity': (Math.trunc(Number(stack.system.quantity)) || 1) + 1 });
+        else await actor.createEmbeddedDocuments('Item', [back]);
+    }
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p><strong>${esc(actor.name)}</strong>: ${esc(name)} ${destroy ? 'destroyed while removing it from' : 'removed from'} the ${esc(weapon.name)}${external ? ' (external disassembly: no test)' : ''}.</p>` });
     return true;
 }
 
@@ -46,7 +52,131 @@ export async function toggleMod(actor, weapon, nestedId) {
     return true;
 }
 
-/** The dialog of a weapon: one row per modification with its buttons on the right (installed: switch on/off, remove; inventory: install). The dialog opens again after an action. */
+
+const log = (actor, html) => ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: html });
+const specialsOf = (weapon) => [...(weapon.items ?? [])].filter((i) => i.type === 'attackSpecial');
+const hasSpecial = (weapon, name) => specialsOf(weapon).some((i) => i.name.toLowerCase() === name);
+
+/** The facts of the weapon that the rules need (class, type, rate of fire, Reliable / Unreliable as nested specials) */
+const weaponOf = (weapon) => ({ ...weapon.system, special: { reliable: hasSpecial(weapon, 'reliable'), unreliable: hasSpecial(weapon, 'unreliable') } });
+const modOf = (m) => ({ name: m.name, type: m.type });
+
+/** One piece of the inventory stack is used up (destroyed) */
+async function consume(mod) {
+    const left = quantityAfter(mod.system.quantity);
+    if (left > 0) await mod.update({ 'system.quantity': left });
+    else await mod.delete();
+}
+
+/** Permanent damage of the weapon after a bad failure: Unreliable is added, or Reliable is taken away. The old state is kept in a flag. */
+async function damageWeapon(weapon, change) {
+    if (change === 'loseReliable') {
+        const rel = specialsOf(weapon).find((i) => i.name.toLowerCase() === 'reliable');
+        if (rel) await weapon.deleteNestedDocuments([rel.id]);
+    } else if (change === 'unreliable') {
+        const pack = game.packs.get('dark-heresy-2nd.attack-specials');
+        const entry = pack && (await pack.getDocuments({ name: 'Unreliable' }))[0];
+        if (entry) await weapon.createNestedDocuments([entry.toObject()]);
+    }
+    if (change) await weapon.setFlag('dark-heresy-2nd', 'modDamage', [...(weapon.getFlag('dark-heresy-2nd', 'modDamage') ?? []), change]);
+}
+
+const skillOf = (actor, key, spec) => { const s = actor.system.skills?.[key]; return spec ? s?.specialities?.[spec] : s; };
+
+/** Shows the risks and the chance; true when the player goes on */
+const confirm = (title, body, yes = 'Roll') => foundry.applications.api.DialogV2.confirm({ classes: ['dh-ui', 'dh-dialog'], window: { title }, content: `<div class="wmods">${body}</div>`, yes: { label: yes, icon: 'fa-solid fa-dice-d20' }, no: { label: 'Cancel', icon: 'fa-solid fa-xmark' }, rejectClose: false, modal: false });
+
+/** After the roll: the result is shown first, a Fate Point can still re-roll it, and only then are the consequences applied */
+async function settle({ actor, text, ok, again, apply }) {
+    const fate = Number(actor.system?.fate?.value) || 0;
+    const buttons = [{ action: 'apply', label: 'Accept the result', icon: 'fa-solid fa-check', default: true }];
+    if (!ok && fate > 0) buttons.push({ action: 'fate', label: 'Burn a Fate Point and re-roll', icon: 'fa-solid fa-fire' });
+    const pick = await foundry.applications.api.DialogV2.wait({ classes: ['dh-ui', 'dh-dialog'], window: { title: 'Result' }, content: `<div class="wmods"><p>${esc(text)}</p></div>`, buttons, rejectClose: false, modal: false });
+    if (pick === 'fate') { await actor.spendFate({ label: 'Re-roll (weapon modification)' }); return again(); }
+    return apply();
+}
+
+/** Fits a modification itself: Trade (Armourer) with the availability modifier of the modification; the consequences come after the final result */
+export async function selfInstall(actor, weapon, modId) {
+    const mod = actor.items.get(modId);
+    const fit = checkFit({ weapon: weaponOf(weapon), mod: mod && modOf(mod), installed: installed(weapon).map((i) => i.name) });
+    if (!fit.ok) return ui.notifications.warn(fit.reason);
+    const modifier = testModifier(mod.system.availability);
+    const skill = skillOf(actor, 'trade', 'armourer');
+    if (modifier === null || !skill) return ui.notifications.warn(!skill ? 'This character has no Trade (Armourer) skill.' : `${mod.name} has no known availability: use external assembly.`);
+    const ch = chance({ skill: skill.current, modifier });
+    const reliable = hasSpecial(weapon, 'reliable');
+    const go = await confirm(`Fit ${mod.name} yourself`, `<p>Trade (Armourer) <b>${skill.current}</b> ${modifier >= 0 ? '+' : ''}${modifier} (availability ${esc(mod.system.availability)}) = <b>${ch.target}</b>, real chance <b>${ch.percent}%</b>.</p>
+        <ul><li>Success: fitted.</li><li>1 degree of failure: <b>${esc(mod.name)} is destroyed</b>.</li><li>2 or more: destroyed, and ${reliable ? 'the weapon <b>loses Reliable</b>' : 'the weapon becomes <b>Unreliable</b>'}.</li></ul>${fit.unknownCompat ? '<p><em>Compatibility of this modification is not known to the rules: check it yourself.</em></p>' : ''}`);
+    if (!go) return;
+    const run = () => actor.rollSkill('trade', 'armourer', {
+        presetModifier: modifier,
+        onResult: ({ success, dof }) => guardOnce(`fit:${mod.uuid}`, async () => {
+            const res = selfFit({ success, ruleDof: success ? 0 : toRuleDegrees(dof), weaponSpecial: { reliable, unreliable: hasSpecial(weapon, 'unreliable') } });
+            await settle({
+                actor, ok: success, text: res.text, again: run,
+                apply: async () => {
+                    if (res.fitted) return installMod(actor, weapon, modId);
+                    await consume(mod);
+                    await damageWeapon(weapon, res.weapon);
+                    await log(actor, `<p><strong>${esc(actor.name)}</strong>: ${esc(res.text)} (${esc(mod.name)}, ${esc(weapon.name)})</p>`);
+                },
+            });
+        }),
+    });
+    return run();
+}
+
+/** Takes it off itself: Tech-Use with the same modifier; success returns the parts, failure destroys them */
+export async function selfUninstall(actor, weapon, nestedId) {
+    const nested = weapon.items.get(nestedId);
+    if (!nested) return;
+    const modifier = testModifier(nested.system.availability);
+    const skill = skillOf(actor, 'techUse');
+    if (modifier === null || !skill) return ui.notifications.warn(!skill ? 'This character has no Tech-Use skill.' : `${nested.name} has no known availability: use external disassembly.`);
+    const ch = chance({ skill: skill.current, modifier });
+    const go = await confirm(`Remove ${nested.name} yourself`, `<p>Tech-Use <b>${skill.current}</b> ${modifier >= 0 ? '+' : ''}${modifier} = <b>${ch.target}</b>, real chance <b>${ch.percent}%</b>.</p><ul><li>Success: the parts go back to the inventory.</li><li>Failure: the parts are <b>destroyed</b>.</li></ul>`);
+    if (!go) return;
+    const run = () => actor.rollSkill('techUse', undefined, {
+        presetModifier: modifier,
+        onResult: ({ success }) => guardOnce(`unfit:${nested.uuid}`, async () => {
+            const res = selfRemove({ success });
+            await settle({ actor, ok: success, text: res.text, again: run, apply: () => removeMod(actor, weapon, nestedId, { destroy: res.destroyed }) });
+        }),
+    });
+    return run();
+}
+
+/** Someone else did it (a character, a dealer): no test, no payment, no approval. Slots and compatibility still count. */
+export async function externalInstall(actor, weapon, modId) {
+    const mod = actor.items.get(modId);
+    const fit = checkFit({ weapon: weaponOf(weapon), mod: mod && modOf(mod), installed: installed(weapon).map((i) => i.name) });
+    if (!fit.ok) return ui.notifications.warn(fit.reason);
+    const ok = await confirm('External assembly', EXTERNAL, 'Confirm');
+    if (ok) await installMod(actor, weapon, modId, { external: true });
+}
+export async function externalUninstall(actor, weapon, nestedId) {
+    const ok = await confirm('External disassembly', EXTERNAL, 'Confirm');
+    if (ok) await removeMod(actor, weapon, nestedId, { external: true });
+}
+const EXTERNAL = '<p>The modification was fitted or removed by another character or a specialist dealer. The required test or payment is handled outside this dialog.</p>';
+
+/** one click, one action: the same action is not started twice */
+const running = new Set();
+async function guardOnce(key, fn) {
+    if (running.has(key)) return;
+    running.add(key);
+    try { return await fn(); } finally { running.delete(key); }
+}
+
+const RULES = `<details class="wmods__rules"><summary>Weapon modifications: rules</summary>
+<p>A weapon takes up to four modifications, at most one of them a sight.</p>
+<p><b>Fitting:</b> a successful Trade (Armourer) test fits the modification. On a failure the parts are lost. From two degrees of failure the weapon is damaged as well (Unreliable, or it loses Reliable).</p>
+<p><b>Removing:</b> a successful Tech-Use test keeps the parts. On a failure they are destroyed.</p>
+<p><b>External assembly:</b> choose this when another character or a dealer did the work.</p>
+<p>The difficulty follows the availability of the modification.</p></details>`;
+
+/** The dialog of a weapon: slots, installed modifications with their effects, compatible modifications of the inventory, three ways to fit, test or external removal. It opens again after an action. */
 export async function manageMods(actor, weapon) {
     if (!(game.user.isGM || actor.isOwner)) return ui.notifications.warn('The Administratum denies your request: no permission.');
     const key = weapon.uuid ?? weapon.id;
@@ -55,23 +185,34 @@ export async function manageMods(actor, weapon) {
     let picked = null;
     try {
         const inst = installed(weapon);
+        const names = inst.map((i) => i.name);
+        const slot = slots(names);
+        const wf = weaponOf(weapon);
         const avail = inventoryMods(actor);
-        const btn = (action, icon, text) => `<button type="button" class="dh-btn" data-wm="${esc(action)}"><i class="fa-solid ${icon}"></i><span>${esc(text)}</span></button>`;
-        const rows = (items, buttons) => (items.length
-            ? items.map((m) => `<div class="wmods__row"><span class="wmods__name">${esc(m.name)}${m.system?.equipped === false ? ' <small>(off)</small>' : ''}</span><span class="wmods__acts">${buttons(m)}</span></div>`).join('')
-            : '<p class="wmods__none"><em>none</em></p>');
+        const trade = skillOf(actor, 'trade', 'armourer');
+        const tech = skillOf(actor, 'techUse');
+        const btn = (action, icon, text, title = '') => `<button type="button" class="dh-btn" data-wm="${esc(action)}" title="${esc(title)}"><i class="fa-solid ${icon}"></i><span>${esc(text)}</span></button>`;
+        const odds = (sk, m) => { const mod = testModifier(m.system?.availability); return sk && mod !== null ? ` ${sk.current}${mod >= 0 ? '+' : ''}${mod} = ${chance({ skill: sk.current, modifier: mod }).percent}%` : ''; };
+        const effect = (m) => `<small class="wmods__fx">${esc(String(m.system?.description ?? '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 200))}</small>`;
+        const instRows = inst.length ? inst.map((m) => `<div class="wmods__row"><span class="wmods__name">${esc(m.name)}${m.system?.equipped === false ? ' <small>(off)</small>' : ''}${effect(m)}</span><span class="wmods__acts">${btn(`tg:${m.id}`, 'fa-power-off', m.system?.equipped === false ? 'On' : 'Off')}${btn(`tu:${m.id}`, 'fa-screwdriver-wrench', 'Tech-Use', `Remove with a Tech-Use test:${odds(tech, m)}`)}${btn(`xu:${m.id}`, 'fa-handshake', 'External', 'Removed by someone else, no test')}</span></div>`).join('') : '<p class="wmods__none"><em>none</em></p>';
+        const rows = avail.map((m) => {
+            const fit = checkFit({ weapon: wf, mod: modOf(m), installed: names });
+            return { m, fit };
+        });
+        const okRows = rows.filter((r) => r.fit.ok);
+        const noRows = rows.filter((r) => !r.fit.ok);
+        const invRows = okRows.length ? okRows.map(({ m, fit }) => `<div class="wmods__row"><span class="wmods__name">${esc(m.name)}${m.system?.quantity > 1 ? ` ×${m.system.quantity}` : ''}${effect(m)}${fit.unknownCompat ? '<small> (compatibility unknown)</small>' : ''}</span><span class="wmods__acts">${btn(`si:${m.id}`, 'fa-wrench', 'Fit', `Trade (Armourer) test:${odds(trade, m)}`)}${btn(`xi:${m.id}`, 'fa-handshake', 'External', 'Fitted by someone else, no test')}</span></div>`).join('') : '<p class="wmods__none"><em>none that fit</em></p>';
+        const noFit = noRows.length ? `<details><summary>${noRows.length} that cannot be fitted</summary>${noRows.map(({ m, fit }) => `<p class="wmods__none">${esc(m.name)}: ${esc(fit.reason)}</p>`).join('')}</details>` : '';
         const content = `<div class="wmods">
-            <h4>Installed</h4>
-            ${rows(inst, (m) => btn(`tg:${m.id}`, 'fa-power-off', m.system?.equipped === false ? 'Switch on' : 'Switch off') + btn(`rm:${m.id}`, 'fa-minus', 'Remove'))}
-            <h4>In the inventory</h4>
-            ${rows(avail, (m) => btn(`add:${m.id}`, 'fa-plus', 'Install'))}
-            ${avail.length || inst.length ? '' : '<p>No weapon modifications here yet: add them to the inventory first.</p>'}
-            <p class="wmods__hint">Install moves it into the weapon, switched on. A switched-off modification does not count. Remove takes it out again.</p>
+            <h4>${esc(weapon.name)} <small>${slot.used}/${slot.max} slots${slot.sights ? `, ${slot.sights}/${slot.maxSights} sight` : ''}</small></h4>
+            <h4>Installed</h4>${instRows}
+            <h4>In the inventory</h4>${invRows}${noFit}
+            ${RULES}
         </div>`;
         await foundry.applications.api.DialogV2.wait({
             classes: ['dh-ui', 'dh-dialog'],
             window: { title: `Modifications: ${weapon.name}` },
-            position: { width: 460 },
+            position: { width: 540 },
             content,
             buttons: [{ action: 'close', label: 'Close', icon: 'fa-solid fa-xmark', default: true, callback: () => 'close' }],
             render: (event, dialog) => {
@@ -84,8 +225,8 @@ export async function manageMods(actor, weapon) {
         busy.delete(key);
     }
     if (!picked) return;
-    if (picked.startsWith('add:')) await installMod(actor, weapon, picked.slice(4));
-    else if (picked.startsWith('rm:')) await removeMod(actor, weapon, picked.slice(3));
-    else if (picked.startsWith('tg:')) await toggleMod(actor, weapon, picked.slice(3));
+    const [op, id] = picked.split(':');
+    const ops = { si: selfInstall, xi: externalInstall, tu: selfUninstall, xu: externalUninstall, tg: toggleMod };
+    await guardOnce(`wm:${weapon.uuid}:${picked}`, () => ops[op]?.(actor, weapon, id));
     await manageMods(actor, weapon);
 }

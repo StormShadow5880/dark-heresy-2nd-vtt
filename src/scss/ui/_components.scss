@@ -208,3 +208,17 @@
         opacity: 0.8;
     }
 }
+
+.dh-dialog .wmods {
+    &__fx {
+        display: block;
+        opacity: 0.75;
+        font-size: 0.78rem;
+        line-height: 1.25;
+    }
+    details {
+        margin-top: 6px;
+        summary { cursor: pointer; opacity: 0.85; }
+    }
+    ul { margin: 2px 0 4px 18px; padding: 0; }
+}
