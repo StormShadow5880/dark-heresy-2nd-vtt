@@ -701,6 +701,9 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         const refresh = () => { const b = root.querySelector('[data-guide-tip="prereq"]'); if (b) fill(b); };
         root.querySelector('#creator-talent')?.addEventListener('change', refresh);
         root.querySelector('#creator-talent-choice')?.addEventListener('input', refresh);
+        // the form submits on every change and renders again, which reset the talent select to its first entry: these three fields are only
+        // read when "Buy" is clicked, so their change must not reach the form
+        for (const sel of ['#creator-talent', '#creator-talent-choice', '#creator-talent-prereq']) root.querySelector(sel)?.addEventListener('change', (e) => e.stopPropagation());
         root.querySelector('[data-guide-mode]')?.addEventListener('change', async (e) => {
             await game.settings.set(SYSTEM_ID, CREATOR_SETTINGS.guide, e.currentTarget.value);
             this.render();
