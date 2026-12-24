@@ -1209,7 +1209,8 @@
             "modifications": []
         },
         "weaponModification": {
-            "templates": ["physicalItem", "itemDescription", "damage", "attack", "backpack"]
+            "templates": ["physicalItem", "itemDescription", "damage", "attack", "backpack"],
+            "effects": []
         },
         "storageLocation": {
             "templates": ["itemDescription"],

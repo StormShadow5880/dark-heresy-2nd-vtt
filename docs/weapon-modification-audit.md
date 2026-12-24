@@ -20,6 +20,14 @@ Not verified in a real Foundry world. The book (DH2 core p. 162-165) is not avai
 ## House rule (Dark Maledictum, decided by the table)
 Fitting, removing and repairing a WEAPON: Trade (Armourer) +10 or Tech-Use +-0, the availability modifier of the modification on top (repairs: none). Both skills are allowed; the dialog preselects the better chance and the player may change it. Other items are still repaired with Tech-Use only. Tests: `test/weapon-mod-rules.test.mjs`.
 
+## Where the effects live (one source)
+- `src/data/weapon-mod-effects.yml`: one entry per modification (the build stops if a modification has no entry or an entry has no modification). Written into the compendium item as `system.effects`.
+- `src/module/rules/weapon-mod-model.mjs`: the vocabulary (add / mul / flag / special-remove / manual, `when` conditions) and the calculation. The code never looks at modification names.
+- An installed copy takes the definition of its NAME from the compendium, so a correction in the yml reaches every installed copy after the next build. A GM's own item uses its own `system.effects`; to make a copy keep its own list even though a compendium item of that name exists, set the flag `flags.dark-heresy-2nd.customEffects`.
+- A modification that is not automated yet carries a `manual` entry: its text is shown in the dialog as a note.
+- To change or add an effect: edit the yml, `npm test` (checks completeness and validity), `npm run build`.
+- Consumers: attack / damage / penetration / specials (`rules/weapon-modifiers.mjs`), range (`rules/range.mjs`), weight (`documents/item.mjs`), clip size (`actions/ammo-manager.mjs`).
+
 ## Open
 - Compact clip: the book says "halved", not how it rounds: rounds up (open). Clip already above the new maximum when Compact is fitted is not reduced.
 - Forced removal of Compact: rule text needed.

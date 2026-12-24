@@ -1,4 +1,4 @@
-import { damageModifierOf } from './weapon-mod-effects.mjs';
+import { bonuses, effectsOfWeapon, removedSpecials } from './weapon-mod-model.mjs';
 import { WeaponRollData } from '../rolls/roll-data.mjs';
 
 export async function updateWeaponModifiers(rollData) {
@@ -17,53 +17,27 @@ export async function updateWeaponModifiers(rollData) {
     }
 }
 
-export async function calculateWeaponModifiersDamageBonuses(actionData, hit) {
-    let actionItem = actionData.rollData.weapon ?? actionData.rollData.power;
-    if(!actionItem) return;
+/** The effects of the installed, switched-on modifications of the action's weapon (data: src/data/weapon-mod-effects.yml) */
+const effectsOfAction = (rollData) => {
+    const item = rollData.weapon ?? rollData.power;
+    return item ? effectsOfWeapon(item) : [];
+};
+const situation = (rollData, item) => ({ action: rollData.action, ranged: !!item?.isRanged, aim: Number(rollData.modifiers?.aim) || 0 });
 
-    for (const item of actionItem.items) {
-        game.dh.log('calculateWeaponModifiersDamageBonuses', item);
-        if (!item.system.equipped) continue;
-        if (!item.isWeaponModification) continue;
-        switch (item.name) {
-            case 'Compact':
-                // core p. 162: damage -1, penetration unchanged
-                hit.modifiers['compact'] = damageModifierOf(['compact']);
-                break;
-        }
-    }
+export async function calculateWeaponModifiersDamageBonuses(actionData, hit) {
+    const effects = effectsOfAction(actionData.rollData);
+    const item = actionData.rollData.weapon ?? actionData.rollData.power;
+    Object.assign(hit.modifiers, bonuses(effects, 'damage', situation(actionData.rollData, item)));
 }
 
 export async function calculateWeaponModifiersPenetrationBonuses(actionData, hit) {
-    let actionItem = actionData.rollData.weapon ?? actionData.rollData.power;
-    if(!actionItem) return;
-
-    for (const item of actionItem.items) {
-        game.dh.log('calculateWeaponModifiersPenetrationBonuses', item);
-        if (!item.system.equipped) continue;
-        if (!item.isWeaponModification) continue;
-        switch (item.name) {
-            case 'Mono':
-                hit.penetrationModifiers['mono'] = 2;
-                break;
-        }
-    }
+    const effects = effectsOfAction(actionData.rollData);
+    const item = actionData.rollData.weapon ?? actionData.rollData.power;
+    Object.assign(hit.penetrationModifiers, bonuses(effects, 'penetration', situation(actionData.rollData, item)));
 }
 
 export async function calculateWeaponModifiersAttackSpecials(rollData) {
-    let actionItem = rollData.weapon ?? rollData.power;
-    if(!actionItem) return;
-
-    for (const item of actionItem.items) {
-        game.dh.log('calculateWeaponModifiersAttackSpecials', item);
-        if (!item.system.equipped) continue;
-        if (!item.isWeaponModification) continue;
-        switch (item.name) {
-            case 'Mono':
-                rollData.attackSpecials.findSplice((i) => i.name === 'Primitive');
-                break;
-        }
-    }
+    for (const name of removedSpecials(effectsOfAction(rollData))) rollData.attackSpecials.findSplice((i) => i.name === name);
 }
 
 /**
@@ -72,34 +46,7 @@ export async function calculateWeaponModifiersAttackSpecials(rollData) {
 export async function calculateWeaponModifiersAttackBonuses(rollData) {
     // Reset Data -- this prevents needing to ensure removal if modifiers change
     rollData.weaponModifiers = {};
-    let actionItem = rollData.weapon ?? rollData.power;
-    if(!actionItem) return;
-
-    for (const item of actionItem.items) {
-        game.dh.log('calculateWeaponModifiers', item);
-        if (!item.system.equipped) continue;
-        if (!item.isWeaponModification) continue;
-        switch (item.name) {
-            case 'Red-Dot Laser Sight':
-                if (rollData.action === 'Standard Attack' && actionItem.isRanged) {
-                    rollData.weaponModifiers['Red-Dot'] = 10;
-                }
-                break;
-            case 'Custom Grip':
-                rollData.weaponModifiers['Custom-Grip'] = 5;
-                break;
-            case 'Modified Stock':
-                if (rollData.modifiers['aim'] === 10) {
-                    rollData.weaponModifiers['Modified-Stock'] = 2;
-                } else if (rollData.modifiers['aim'] === 20) {
-                    rollData.weaponModifiers['Modified-Stock'] = 4;
-                }
-                break;
-            case 'Motion Predictor':
-                if (rollData.action === 'Full Auto Burst' || rollData.action === 'Semi-Auto Burst') {
-                    rollData.weaponModifiers['Motion-Predictor'] = 10;
-                }
-                break;
-        }
-    }
+    const item = rollData.weapon ?? rollData.power;
+    if (!item) return;
+    Object.assign(rollData.weaponModifiers, bonuses(effectsOfAction(rollData), 'attack', situation(rollData, item)));
 }

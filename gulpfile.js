@@ -56,6 +56,10 @@ async function compilePacks() {
   // Ammunition: effects, compatibility and status are maintained in src/data/ammo-effects.yml and written into the pack items
   const ammoData = yaml.load(fs.readFileSync(path.join("src", "data", "ammo-effects.yml"), "utf8")) ?? {};
 
+  // Weapon modifications: effects are maintained in src/data/weapon-mod-effects.yml and written into system.effects (rules/weapon-mod-model.mjs)
+  const weaponModEffects = yaml.load(fs.readFileSync(path.join("src", "data", "weapon-mod-effects.yml"), "utf8")) ?? {};
+  const weaponModSeen = new Set();
+
   // Prices (Solar) of the items are maintained in src/data/item-prices.yml and written into system.price
   const itemPrices = yaml.load(fs.readFileSync(path.join("src", "data", "item-prices.yml"), "utf8")) ?? {};
 
@@ -98,6 +102,12 @@ async function compilePacks() {
           doc.system = doc.system ?? {};
           Object.assign(doc.system, { effects: a.effects ?? [], compat: { types: [], names: [], nameIncludes: [], ...(a.compat ?? {}) }, capacity: a.capacity ?? 0, rounds: -1, verification: a.verification ?? "" });
         }
+        if (folder === "weapon-mods") {
+          if (!Array.isArray(weaponModEffects[doc.name])) throw new Error(`weapon-mod-effects.yml has no entry for "${doc.name}"`);
+          doc.system = doc.system ?? {};
+          doc.system.effects = weaponModEffects[doc.name];
+          weaponModSeen.add(doc.name);
+        }
         if (itemPrices[folder]?.[doc.name] && doc.type !== "RollTable") {
           doc.system = doc.system ?? {};
           doc.system.price = itemPrices[folder][doc.name].price;
@@ -136,6 +146,8 @@ async function compilePacks() {
     await compilePack(tmpDir, dest);
     console.log(`Compiled pack ${folder} (${seen.size} documents)`);
   }
+  const orphanMods = Object.keys(weaponModEffects).filter((n) => !weaponModSeen.has(n));
+  if (orphanMods.length) throw new Error(`weapon-mod-effects.yml entries without a modification: ${orphanMods.join(", ")}`);
   // nothing of the approved list may get lost silently: an entry without an item (the item was renamed or removed) stops the build
   if (marketNameClash.length || marketUnmatched.size) {
     throw new Error(`Market list does not match the compendia.\n  names differ: ${marketNameClash.join("; ") || "none"}\n  no item for: ${[...marketUnmatched].join(", ") || "none"}`);

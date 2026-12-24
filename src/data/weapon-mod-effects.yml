@@ -1,0 +1,145 @@
+# Weapon modifications: effects (the ONE source)
+# ----------------------------------------------------------------------------------------------
+# One entry per modification (name exactly as in src/packs/weapon-mods). The build writes the list into the compendium item (system.effects).
+# The code never checks modification names; an installed copy takes the definition of its NAME from the compendium, so a correction here
+# reaches every installed copy after the next build. Format and operations: src/module/rules/weapon-mod-model.mjs.
+#
+#   { op: add, target: damage|penetration|attack, value: N, label?, when? }
+#   { op: mul, target: range|clip|weight, value: F, round?: floor|ceil, when? }
+#   { op: flag, name: ignoreRangePenalty, when? }
+#   { op: special-remove, name: Primitive }
+#   { op: manual, text: "..." }         no automation: shown as a note (narrative, or not automated yet)
+#   when: { actions: [..], ranged: true|false, aim: [10, 20], aimed: true|false }
+#
+# verified (per effect): derived = taken from the compendium text of this item; code = taken from the former hard-coded rule;
+#                        book = checked against the rulebook by the table (page given).
+# Every modification has an entry. "manual" = not automated yet (see docs/weapon-modification-audit.md).
+# ----------------------------------------------------------------------------------------------
+
+Auxiliary Grenade Launcher:
+  - { op: manual, verified: derived, text: "Fire either the launcher or the weapon, not both. Range 45 m with Damage and Penetration of the loaded grenade, can be fired indirectly. Cannot reload during combat." }
+
+Backpack Ammo Supply:
+  - { op: mul, target: clip, value: 5, verified: derived }
+  - { op: manual, verified: derived, text: "Cannot be reloaded in combat." }
+
+Compact:
+  - { op: add, target: damage, value: -1, label: compact, verified: book }   # core p. 162; penetration unchanged
+  - { op: mul, target: range, value: 0.5, round: floor, verified: book }
+  - { op: mul, target: clip, value: 0.5, round: ceil, verified: book }       # rounding up: the book does not say (open decision)
+  - { op: mul, target: weight, value: 0.5, verified: book }
+  - { op: manual, verified: book, text: "-20 to tests to spot the hidden weapon. Forced removal has its own special rule." }
+
+Custom Grip:
+  - { op: add, target: attack, value: 5, label: Custom-Grip, verified: code }
+  - { op: manual, verified: derived, text: "-5 to all other wielders." }
+
+Deactivated Safety Features:
+  - { op: manual, verified: derived, text: "May Ready another weapon or draw another item as part of the same action." }
+
+Expanded Magazine:
+  - { op: mul, target: clip, value: 1.5, round: ceil, verified: derived }
+
+Exterminator:
+  - { op: manual, verified: derived, text: "Instead of firing as normal, use as a Half Action; counts as a Standard Attack with a flamer." }
+
+Fire Selector:
+  - { op: manual, verified: derived, text: "Swap ammunition types without reloading; holds 3 different ammunitions." }
+
+Fluid Action:
+  - { op: manual, verified: derived, text: "Semi-Auto Burst counts as one additional Degree of Success. Reload increased by a Half Action." }
+
+Forearm Weapon Mounting:
+  - { op: mul, target: range, value: 0.66, round: floor, verified: code }
+
+Melee Attachment:
+  - { op: manual, verified: derived, text: "The ranged weapon counts as a spear in melee." }
+
+Modified Stock:
+  - { op: add, target: attack, value: 2, label: Modified-Stock, when: { aim: [10] }, verified: code }
+  - { op: add, target: attack, value: 4, label: Modified-Stock, when: { aim: [20] }, verified: code }
+
+Mono:
+  - { op: add, target: penetration, value: 2, label: mono, verified: code }
+  - { op: special-remove, name: Primitive, verified: code }
+  - { op: manual, verified: derived, text: "No effect while the power field is active." }
+
+Motion Predictor:
+  - { op: add, target: attack, value: 10, label: Motion-Predictor, when: { actions: [Full Auto Burst, Semi-Auto Burst] }, verified: code }
+
+Omni-Scope:
+  - { op: flag, name: ignoreRangePenalty, when: { aimed: true }, verified: code }
+  - { op: add, target: attack, value: 10, label: Red-Dot, when: { actions: [Standard Attack], ranged: true }, verified: derived }   # "combines ... red-dot laser sight"
+  - { op: manual, verified: derived, text: "Preysense part: no darkness penalties, +20 to vision-based Perception tests in the dark." }
+
+Photo Sight:
+  - { op: manual, verified: derived, text: "No penalties due to darkness." }
+
+Pistol Grip:
+  - { op: mul, target: range, value: 0.5, round: floor, verified: code }
+  - { op: manual, verified: derived, text: "Can be wielded in one hand without the -20 penalty." }
+
+Preysense Sight:
+  - { op: manual, verified: derived, text: "No penalties due to darkness; +20 to vision-based Perception tests in the dark." }
+
+Quick-Release:
+  - { op: manual, verified: derived, text: "Reload reduced by a Half Action, to a minimum of a Half Action." }
+
+Red-Dot Laser Sight:
+  - { op: add, target: attack, value: 10, label: Red-Dot, when: { actions: [Standard Attack], ranged: true }, verified: code }
+
+Reinforced:
+  - { op: mul, target: weight, value: 1.2, verified: derived }
+  - { op: manual, verified: derived, text: "Ranged weapons get +1 damage when used as an improvised weapon. Only destroyed on a result of 41 or higher." }
+
+Sacred Inscriptions:
+  - { op: manual, verified: derived, text: "+10 to Pinning tests." }
+
+Silencer:
+  - { op: manual, verified: derived, text: "Tests to hear the shots suffer -20 and can only be made at half the normal distance." }
+
+Suspensors:
+  - { op: manual, verified: derived, text: "Counts as having the Auto-stabilized trait: always counts as braced." }
+
+Targeter:
+  - { op: manual, verified: derived, text: "A final penalty to a BS test is reduced by ten." }
+
+Telescopic Sight:
+  - { op: flag, name: ignoreRangePenalty, when: { aimed: true }, verified: code }
+
+Tox Dispenser:
+  - { op: manual, verified: derived, text: "Gain the Toxic (2) quality for one round. Can be used 10 times before it needs refilling." }
+
+Tripod/Bipod:
+  - { op: manual, verified: derived, text: "The weapon can be braced anywhere with a reasonably flat surface; 90 degree fire arc on a bipod." }
+
+Truesilver Gilding:
+  - { op: manual, verified: derived, text: "Bonus to Parry tests against foes with the Daemonic trait equal to 5 times the wielder's Willpower bonus." }
+
+Truesilver Weaving:
+  - { op: manual, verified: derived, text: "Upgrades the ammunition, one clip at a time." }
+
+Vox-Operated:
+  - { op: manual, verified: derived, text: "With spoken commands the operator can fire, switch firing modes and change ammunition." }
+
+Warpleech Canister:
+  - { op: manual, verified: derived, text: "Crippling (2) quality against targets with the Daemonic trait. One canister lasts for 40 rounds." }
+
+# Imperium Maledictum / MRG modifications: rules of another system (Success Levels), no automation; the printed text only.
+Black Market Focusing Crystal (Combat):
+  - { op: manual, verified: text, text: "A tighter lens pilfered from long-range las weapons or industrial gear and swapped into a trooper’s weapon. Mounted in a Las weapon it grants the Penetrating (2) and Unstable Traits. Penetration +2, Unstable." }
+
+Collapsible Stock (Support):
+  - { op: manual, verified: text, text: "A stock for most long guns that folds to shrink the weapon at the cost of accuracy while collapsed. A weapon with a Collapsible Stock has its Encumbrance reduced by 1 while the stock is folded. Folded: −10 on spotting the weapon." }
+
+Foregrip (Support):
+  - { op: manual, verified: text, text: "A grip that steadies the weapon. A weapon fitted with it gains the Close Trait, and the wielder gains +1 SL when firing at a target within Close or Short Range. +10 at short range." }
+
+Infrascope (Sight):
+  - { op: manual, verified: text, text: "A scope that shows heat and infrared. The user ignores the Dark and Poorly Lit Environmental Traits, though the view can be narrow in some situations. +10 on sight Tests against heat targets." }
+
+Strobing Phosphor-lumen (Combat):
+  - { op: manual, verified: text, text: "A strobing light mount that can light the darkest hive depths and end a firefight in moments. It can be switched to a stablight for a few minutes. The Zone it is in loses the Dark or Poorly Lit condition, and every hostile creature there must pass a Hard (−20) Reflexes Test or be Blinded until the end of its next turn. Target rolls Agility −20; on failure blind for one round." }
+
+Suspensor (Support) (MRG):
+  - { op: manual, verified: text, text: "A suspensor attached to a weapon. The weapon gains the Reliable Trait, and a weapon with the Heavy Trait reduces its Heavy value by 2. Reliable. Reduce the minimum Strength Bonus by 2, to a minimum of 0." }

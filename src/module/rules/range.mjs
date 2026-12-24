@@ -1,3 +1,4 @@
+import { effectsOfWeapon, hasFlag, scaled } from './weapon-mod-model.mjs';
 import { PsychicRollData, RollData, WeaponRollData } from '../rolls/roll-data.mjs';
 import { toFormula } from './formula.mjs';
 
@@ -37,18 +38,8 @@ async function calculateWeaponMaxRange(rollData) {
         range += 10;
     }
 
-    //Check Forearm Mounting
-    if (rollData.hasWeaponModification('Forearm Weapon Mounting')) {
-        range = Math.floor(range * .66);
-    }
-
-    //Check Pistol Grip
-    if (rollData.hasWeaponModification('Pistol Grip')) {
-        range = Math.floor(range * .5);
-    }
-
-    // Compact: range halved (core p. 162)
-    if (rollData.hasWeaponModification('Compact')) range = Math.floor(range * 0.5);
+    // Modifications (Forearm Weapon Mounting, Pistol Grip, Compact ...): src/data/weapon-mod-effects.yml
+    range = scaled(effectsOfWeapon(weapon), 'range', range);
 
     rollData.maxRange = range;
 }
@@ -126,7 +117,7 @@ export async function calculateWeaponRange(rollData) {
     // Ignore Negative Range Bonus for certain modifications
     if (rollData.rangeBonus < 0) {
         const aiming = rollData.modifiers['aim'] > 0;
-        if (aiming && (rollData.hasWeaponModification('Telescopic Sight') || rollData.hasWeaponModification('Omni-Scope'))) {
+        if (aiming && rollData.weapon && hasFlag(effectsOfWeapon(rollData.weapon), 'ignoreRangePenalty', { aim: rollData.modifiers['aim'] })) {
             rollData.rangeBonus = 0;
         }
         // Marksman: no penalties for firing at long or extreme range

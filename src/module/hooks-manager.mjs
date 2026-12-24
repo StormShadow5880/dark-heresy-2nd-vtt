@@ -81,6 +81,7 @@ import { registerRelationSocket } from './relations/roll.mjs';
 import { migrateJournalPatrons } from './relations/store.mjs';
 import { initTimeRunner, registerTimeSocket } from './actions/time-runner.mjs';
 import { loadAmmoDefaults } from './rules/ammo.mjs';
+import { loadWeaponModDefaults } from './rules/weapon-mod-model.mjs';
 import { registerOriginSocket, applyInfluenceLoss, requestInsanityRemoval } from './actions/origin-actions.mjs';
 import { registerHealingSocket, registerHealingLockSocket } from './actions/healing-manager.mjs';
 import { CharacterCreator } from './creator/wizard.mjs';
@@ -237,6 +238,7 @@ Enable Debug with: game.dh.debug = true
         registerHealingLockSocket();
         registerOriginSocket();
         loadAmmoDefaults().catch((e) => console.warn('Dark Heresy 2e | ammunition defaults', e));
+        loadWeaponModDefaults().catch((e) => console.warn('Dark Heresy 2e | weapon modification defaults', e));
         if (moduleOn('time')) registerTimeSocket();
         if (moduleOn('relations')) registerRelationSocket();
         if (moduleOn('relations') && isExecutor()) migrateJournalPatrons().then((n) => n && ui.notifications.info(`${n} patron(s) converted to patron actors.`)).catch((e) => console.warn('Dark Heresy 2e | patron migration failed', e));

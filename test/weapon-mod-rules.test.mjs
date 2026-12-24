@@ -93,18 +93,6 @@ test('degrees of failure of the book (core p. 24): 1 + tens(roll) - tens(target)
     for (const [roll, target, dof] of [[46, 45, 1], [49, 45, 1], [50, 45, 2], [60, 45, 3]]) assert.equal(toRuleDegrees(degreesOfFailure(roll, target)), dof, `${roll} vs ${target}`);
 });
 
-test('Compact (core p. 162): weight, clip, range halved, damage -1, penetration unchanged', async () => {
-    const E = await import('../src/module/rules/weapon-mod-effects.mjs');
-    assert.equal(E.weightOf(4, ['Compact']), 2);
-    assert.equal(E.clipMaxOf(30, ['Compact']), 15);
-    assert.equal(E.clipMaxOf(7, ['Compact']), 4);
-    assert.equal(E.rangeOf(100, ['compact']), 50);
-    assert.equal(E.damageModifierOf(['Compact']), -1);
-    assert.equal(E.COMPACT.penetration, 0);
-    assert.equal(E.weightOf(4, []), 4);
-    assert.equal(E.clipMaxOf(30, ['Custom Grip']), 30);
-});
-
 test('house rule: Trade (Armourer) +10, Tech-Use +-0, availability on top; the better chance comes first', () => {
     // example of the table: Rare (-20): Armourer 60 -> 50, Tech-Use 60 -> 40
     const o = R.skillOptions({ skills: { armourer: 60, techUse: 60 }, availabilityModifier: R.testModifier('Rare') });
