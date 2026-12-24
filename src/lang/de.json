@@ -2756,7 +2756,13 @@
       "PoweredOff": "Aus",
       "PoweredUnknown": "Nicht gesetzt",
       "Requirement": "Benötigt Stärkebonus {x}",
-      "ArmourNote": "Getragene Rüstung über dem Stärkebonus: −20 auf Agility-Proben"
+      "ArmourNote": "Getragene Rüstung über dem Stärkebonus: −20 auf Agility-Proben",
+      "MigrationTitle": "Schwer (X): vorhandene Gegenstände aktualisieren",
+      "MigrationApply": "Aktualisieren",
+      "MigrationLater": "Nicht jetzt",
+      "MigrationDone": "{n} Gegenstand/Gegenstände haben ihren Schwer-Wert erhalten.",
+      "MigrationUnclear": "Herkunft unklar (übersprungen, bei Bedarf von Hand setzen):",
+      "MigrationGm": "Nur der Spielleiter kann die Gegenstände aktualisieren."
     }
   }
 }

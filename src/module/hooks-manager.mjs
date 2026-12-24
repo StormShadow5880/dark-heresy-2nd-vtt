@@ -64,6 +64,7 @@ import { registerConditions, stampConditionIds } from './combat/conditions.mjs';
 import { migrateItemPrices } from './item-prices-migration.mjs';
 import { DHTourMain } from './tours/main-tour.mjs';
 import { hudApi } from './api/hud-api.mjs';
+import { applyHeavy, offerHeavyMigration, previewHeavy } from './heavy-migration.mjs';
 
 import * as documents from './documents/_module.mjs'
 
@@ -169,6 +170,8 @@ Enable Debug with: game.dh.debug = true
             removeInsanity: requestInsanityRemoval,
             /** Interface for the add-on module Argon - Combat HUD (DARK-HERESY-2ND) */
             hud: hudApi,
+            // Heavy (X): preview / apply / dialog for existing items (GM): game.dh.heavy.offer({ always: true })
+            heavy: { preview: previewHeavy, apply: applyHeavy, offer: offerHeavyMigration },
         };
 
         //CONFIG.debug.hooks = true;
@@ -267,6 +270,8 @@ Enable Debug with: game.dh.debug = true
         registerShocking();
         registerCriticalEffects();
         stampConditionIds().catch((e) => console.warn('Dark Heresy 2e | condition ids', e));
+        // offered once per world: existing items get their Heavy value from the compendium (preview first, manual values protected)
+        if (game.user.isGM && !game.settings.get(SYSTEM_ID, 'heavyMigrationOffered')) offerHeavyMigration().then(() => game.settings.set(SYSTEM_ID, 'heavyMigrationOffered', true)).catch((e) => console.warn('Dark Heresy 2e | heavy migration offer', e));
         migrateItemPrices().then((n) => n && ui.notifications.info(`${n} item(s) got their price in Solar.`)).catch((e) => console.warn('Dark Heresy 2e | item price migration failed', e));
         if (moduleOn('time')) initTimeRunner();
         processTimers().catch((e) => console.error('Dark Heresy | fatigue timers', e));

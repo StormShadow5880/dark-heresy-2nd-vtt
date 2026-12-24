@@ -2756,7 +2756,13 @@
       "PoweredOff": "Off",
       "PoweredUnknown": "Not set",
       "Requirement": "Needs Strength Bonus {x}",
-      "ArmourNote": "Worn armour above your Strength Bonus: -20 to Agility based tests"
+      "ArmourNote": "Worn armour above your Strength Bonus: -20 to Agility based tests",
+      "MigrationTitle": "Heavy (X): update existing items",
+      "MigrationApply": "Update",
+      "MigrationLater": "Not now",
+      "MigrationDone": "{n} item(s) got their Heavy value.",
+      "MigrationUnclear": "Origin unclear (skipped, set by hand if needed):",
+      "MigrationGm": "Only the Game Master can update the items."
     }
   }
 }

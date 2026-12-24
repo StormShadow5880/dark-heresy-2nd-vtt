@@ -37,6 +37,7 @@ export const STATE_FLAGS = [
     { key: 'engaged', on: 'item', label: 'Mag boots engaged', resettable: true, note: 'The mag boots hold on a surface.' },
     { key: 'function', on: 'item', label: 'Servo-skull function', resettable: true, note: 'The one function chosen for a Monotask Servo-Skull.' },
     { key: 'screamer', on: 'item', label: 'Screamer', resettable: true, note: 'Armed or spent, the zone, the triggers and the degrees of the set-up. Reset disarms it.' },
+    { key: 'heavyManual', on: 'item', label: 'Heavy value set by hand', resettable: true, note: 'The Heavy (X) values of this item were edited by hand (also an explicit 0): the update from the compendium leaves them alone.' },
     { key: 'modState', on: 'item', label: 'Weapon modification mode', resettable: true, note: 'Active / charges of an installed weapon modification (Tox Dispenser, Warpleech Canister). Reset switches it off and refills it.' },
     { key: 'rope', on: 'item', label: 'Rope equipment', resettable: true, note: 'The rigged harness (anchor and load) and the grapnel (anchor height, lifted loads, start time). Reset lets everything go.' },
     { key: 'phenomenaDone', on: 'message', label: 'Phenomena rolled', resettable: true, note: 'The psychic power card whose Psychic Phenomena were already rolled (the button is then disabled).' },

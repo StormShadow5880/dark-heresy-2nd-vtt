@@ -22,6 +22,9 @@ export class DarkHeresyItemSheet extends DHSheetMixin(foundry.applications.sheet
      * collection: the base class would try to create it. It is saved through its own update, which writes into the parent.
      */
     async _processSubmitData(event, form, submitData, options = {}) {
+        // Heavy (X): a value edited by hand (also an explicit 0) is protected from the update from the compendium (rules/heavy-migration.mjs)
+        const flat = foundry.utils.flattenObject(submitData ?? {});
+        if (['system.heavy', 'system.heavyUnpowered'].some((k) => k in flat && Number(flat[k]) !== Number(foundry.utils.getProperty(this.item, k) ?? 0))) submitData['flags.dark-heresy-2nd.heavyManual'] = true;
         if (this.item.isNestedItem?.()) return this.item.update(submitData);
         return super._processSubmitData(event, form, submitData, options);
     }

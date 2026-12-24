@@ -20,6 +20,12 @@ import { SYSTEM_ID } from '../system-id.mjs';
 import { groupActions, movementOf } from '../rules/hud-actions.mjs';
 import { moduleOn } from '../modules.mjs';
 import { tr } from '../i18n.mjs';
+import { armourStatus, statusText, weaponStatus } from '../combat/heavy-state.mjs';
+
+const heavyOf = (actor, weapon) => {
+    const st = weaponStatus(actor, weapon);
+    return { x: st.x, sb: st.sb, state: st.state, penalty: st.penalty, text: statusText(st) };
+};
 
 /** A short chat line with a flavour text for an action of the HUD (own texts, several variants, one chosen at random) */
 async function announce(actor, key, data = {}) {
@@ -31,7 +37,7 @@ async function announce(actor, key, data = {}) {
 }
 
 export const hudApi = {
-    version: 3,
+    version: 4,
     /** A flavour line in the chat for an action the module handles itself (e.g. 'endTurn') */
     announce,
     /** Distances in metres: { half, full, charge, run } or null */
@@ -78,7 +84,14 @@ export const hudApi = {
             canReload: !!w.usesAmmo && (w.system?.clip?.max ?? 0) > 0,
             jammed: troubleView(w)?.canClear === true,
             drawCost: handlingCost({ draw: true, quickDraw, weapon: describeWeapon(w) }),
+            // Heavy (X), since version 4: { x, sb, state: 'none'|'unknown'|'met'|'below'|'exempt', penalty, text }; the module only shows it
+            heavy: heavyOf(actor, w),
         }));
+    },
+    /** Heavy (X) of the worn armour, since version 4: { penalty, x, sb, text } (penalty -20 or 0, x = the highest requirement) */
+    heavyArmour(actor) {
+        const a = armourStatus(actor);
+        return { penalty: a.penalty, x: a.worst?.x ?? 0, sb: a.worst?.sb ?? null, text: statusText(a.worst) };
     },
     /** Reload: the usual reload dialog; the cost comes from the reload time of the weapon (nothing is booked when it names none) */
     async reload(actor, weaponId) {
