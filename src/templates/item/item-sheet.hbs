@@ -5,6 +5,7 @@
         <div class="dh-codex__divider" aria-hidden="true"></div>
         <h2 class="dh-codex__heading"><label for="codex-description-{{item.id}}">Description</label></h2>
         <textarea id="codex-description-{{item.id}}" class="dh-codex__text" name="system.description">{{item.system.description}}</textarea>
+        {{> systems/dark-heresy-2nd/templates/item/partial/effects-panel.hbs}}
         {{> systems/dark-heresy-2nd/templates/item/partial/gm-note.hbs}}
     </section>
 </div>

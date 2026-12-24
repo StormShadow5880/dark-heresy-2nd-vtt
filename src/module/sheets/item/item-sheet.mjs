@@ -1,3 +1,6 @@
+import { effectView } from '../../rules/item-effect-view.mjs';
+import { getDefaults as getItemEffectDefaults } from '../../rules/item-effects.mjs';
+import { getDefaults as getWeaponModDefaults } from '../../rules/weapon-mod-model.mjs';
 import { toggleUIExpanded } from '../../rules/config.mjs';
 import { DHSheetMixin } from '../dh-sheet-mixin.mjs';
 
@@ -25,6 +28,8 @@ export class DarkHeresyItemSheet extends DHSheetMixin(foundry.applications.sheet
         const context = await super._prepareContext(options);
         context.item = this.item;
         context.isGM = game.user.isGM;
+        // read-only list of the effects of this item (rules/item-effect-view.mjs)
+        context.effectView = effectView(this.item, { wmDefaults: getWeaponModDefaults(), itemDefaults: getItemEffectDefaults() });
         return context;
     }
 
