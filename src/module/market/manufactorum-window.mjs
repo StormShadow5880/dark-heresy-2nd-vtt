@@ -63,7 +63,7 @@ const CSS = `<style>
 .dh-mf header label{display:inline;margin:0}
 .dh-mf header b{color:#C4A962}.dh-mf small{color:#AAA69E}
 .dh-mf button.info{width:auto;height:auto;min-height:0;line-height:1;padding:0 3px;margin:0;border:0;background:none;color:#C4A962;cursor:pointer}.dh-mf button.info:hover{color:#fff}
-.dh-mf .cols{display:grid;grid-template-columns:19% 53% 28%;min-height:0}
+.dh-mf .cols{display:grid;grid-template-columns:19% 53% 28%;grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden}
 .dh-mf .cols>*{border:1px solid #625F59;background:#242424;margin:4px;padding:8px;overflow:auto;min-height:0}
 .dh-mf label{display:block;margin:6px 0 2px;color:#AAA69E;font-size:.85em}
 .dh-mf input,.dh-mf select{width:100%;background:#1B1B1B;color:#E5E1D8;border:1px solid #625F59}
