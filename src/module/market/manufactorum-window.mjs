@@ -56,8 +56,8 @@ const STATUS_TEXT = (s) => T(`RowStatus.${s}`);
 const num = (n) => new Intl.NumberFormat(game.i18n?.lang || 'en').format(n);
 
 const CSS = `<style>
-.dh-mf{display:grid;grid-template-rows:auto 1fr auto;height:100%;min-width:900px;min-height:550px;background:#1B1B1B;color:#E5E1D8;font-size:13px}
-.dh-mf header,.dh-mf footer{background:#242424;border:1px solid #625F59;padding:4px 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dh-mf{display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch;height:100%;min-width:900px;min-height:550px;background:#1B1B1B;color:#E5E1D8;font-size:13px}
+.dh-mf header,.dh-mf footer{align-self:start;align-content:flex-start;background:#242424;border:1px solid #625F59;padding:4px 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .dh-mf header .nav{display:flex;gap:4px;flex-wrap:nowrap;margin-left:auto}
 .dh-mf header select{width:auto;max-width:170px;height:auto}
 .dh-mf header label{display:inline;margin:0}
