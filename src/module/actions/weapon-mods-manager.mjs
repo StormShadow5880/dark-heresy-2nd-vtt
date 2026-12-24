@@ -42,35 +42,46 @@ export async function toggleMod(actor, weapon, nestedId) {
     return true;
 }
 
-/** The dialog of a weapon: installed modifications (remove / switch) and the ones of the inventory (install) */
+/** The dialog of a weapon: one row per modification with its buttons on the right (installed: switch on/off, remove; inventory: install). The dialog opens again after an action. */
 export async function manageMods(actor, weapon) {
     if (!(game.user.isGM || actor.isOwner)) return ui.notifications.warn('The Administratum denies your request: no permission.');
     const key = weapon.uuid ?? weapon.id;
     if (busy.has(key)) return;
     busy.add(key);
+    let picked = null;
     try {
         const inst = installed(weapon);
         const avail = inventoryMods(actor);
-        const buttons = [
-            ...avail.map((m) => ({ action: `add:${m.id}`, icon: 'fa-solid fa-plus', label: `Install ${m.name}` })),
-            ...inst.map((m) => ({ action: `tg:${m.id}`, icon: 'fa-solid fa-power-off', label: `${m.system?.equipped === false ? 'Switch on' : 'Switch off'} ${m.name}` })),
-            ...inst.map((m) => ({ action: `rm:${m.id}`, icon: 'fa-solid fa-minus', label: `Remove ${m.name}` })),
-            { action: 'close', label: 'Close', default: true },
-        ];
-        const list = (items) => (items.length ? `<ul>${items.map((m) => `<li>${esc(m.name)}${m.system?.equipped === false ? ' (off)' : ''}</li>`).join('')}</ul>` : '<p><em>none</em></p>');
-        const choice = await foundry.applications.api.DialogV2.wait({
+        const btn = (action, icon, text) => `<button type="button" class="dh-btn" data-wm="${esc(action)}"><i class="fa-solid ${icon}"></i><span>${esc(text)}</span></button>`;
+        const rows = (items, buttons) => (items.length
+            ? items.map((m) => `<div class="wmods__row"><span class="wmods__name">${esc(m.name)}${m.system?.equipped === false ? ' <small>(off)</small>' : ''}</span><span class="wmods__acts">${buttons(m)}</span></div>`).join('')
+            : '<p class="wmods__none"><em>none</em></p>');
+        const content = `<div class="wmods">
+            <h4>Installed</h4>
+            ${rows(inst, (m) => btn(`tg:${m.id}`, 'fa-power-off', m.system?.equipped === false ? 'Switch on' : 'Switch off') + btn(`rm:${m.id}`, 'fa-minus', 'Remove'))}
+            <h4>In the inventory</h4>
+            ${rows(avail, (m) => btn(`add:${m.id}`, 'fa-plus', 'Install'))}
+            ${avail.length || inst.length ? '' : '<p>No weapon modifications here yet: add them to the inventory first.</p>'}
+            <p class="wmods__hint">Install moves it into the weapon, switched on. A switched-off modification does not count. Remove takes it out again.</p>
+        </div>`;
+        await foundry.applications.api.DialogV2.wait({
             classes: ['dh-ui', 'dh-dialog'],
             window: { title: `Modifications: ${weapon.name}` },
-            content: `<p>Installed:</p>${list(inst)}<p>In the inventory (Install moves it into the weapon, switched on; Remove takes it out again):</p>${list(avail)}${avail.length || inst.length ? '' : '<p>No weapon modification in the inventory. Buy one in the Manufactorum.</p>'}`,
-            buttons,
+            position: { width: 460 },
+            content,
+            buttons: [{ action: 'close', label: 'Close', icon: 'fa-solid fa-xmark', default: true, callback: () => 'close' }],
+            render: (event, dialog) => {
+                dialog.element.querySelectorAll('[data-wm]').forEach((b) => b.addEventListener('click', () => { picked = b.dataset.wm; dialog.close(); }));
+            },
             rejectClose: false,
             modal: false,
         });
-        if (!choice || choice === 'close') return;
-        if (choice.startsWith('add:')) return installMod(actor, weapon, choice.slice(4));
-        if (choice.startsWith('rm:')) return removeMod(actor, weapon, choice.slice(3));
-        if (choice.startsWith('tg:')) return toggleMod(actor, weapon, choice.slice(3));
     } finally {
         busy.delete(key);
     }
+    if (!picked) return;
+    if (picked.startsWith('add:')) await installMod(actor, weapon, picked.slice(4));
+    else if (picked.startsWith('rm:')) await removeMod(actor, weapon, picked.slice(3));
+    else if (picked.startsWith('tg:')) await toggleMod(actor, weapon, picked.slice(3));
+    await manageMods(actor, weapon);
 }

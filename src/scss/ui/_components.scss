@@ -174,3 +174,37 @@
 .gear-device--empty { color: #e56b6b; }
 
 .gear-holds { margin: 0 0 0.5rem; }
+
+// weapon modifications dialog: name left, buttons right
+.dh-dialog .wmods {
+    display: grid;
+    gap: 4px;
+    h4 {
+        margin: 6px 0 2px;
+        font-family: var(--ds-font-title);
+        font-variant: small-caps;
+        color: var(--ds-gold-soft);
+    }
+    &__row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 3px 6px;
+        border-bottom: 1px dotted rgba(80, 70, 56, 0.8);
+    }
+    &__name {
+        flex: 1;
+        min-width: 0;
+    }
+    &__acts {
+        display: flex;
+        gap: 4px;
+        flex: none;
+    }
+    &__none, &__hint {
+        margin: 2px 6px;
+        font-size: 0.85rem;
+        opacity: 0.8;
+    }
+}
