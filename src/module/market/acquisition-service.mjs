@@ -6,7 +6,7 @@
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { hasGM, isExecutor, sendRequest } from '../actions/gm-executor.mjs';
-import { markUsed, acquisitionModifier, acquisitionTarget, addRequest, canRequest, emptyRequests, prune, updateRequest } from '../rules/market/acquisition.mjs';
+import { availabilityEase, easierAvailability, markUsed, acquisitionModifier, acquisitionTarget, addRequest, canRequest, emptyRequests, prune, updateRequest } from '../rules/market/acquisition.mjs';
 import { rowView } from '../rules/market/row-view.mjs';
 import { buildEntry } from '../rules/market/catalog.mjs';
 import { marketAreaOf, tradeStatus } from '../rules/market/location.mjs';
@@ -75,7 +75,8 @@ async function runDecide({ type, requestId, modifier = 0, userId }) {
         await save(updateRequest(requests, requestId, { status: 'expired' }));
         return card([T('AcqExpired', { item: rec.name })], { whisper: [rec.userId, userId] });
     }
-    const target = acquisitionTarget({ influence: actor.characteristics?.influence?.total, availability: source.system?.availability, craftsmanship: source.system?.craftsmanship, gmModifier: modifier });
+    const ease = availabilityEase({ background: actor.system?.bio?.background, type: source.type });
+    const target = acquisitionTarget({ influence: actor.characteristics?.influence?.total, availability: easierAvailability(source.system?.availability, ease), craftsmanship: source.system?.craftsmanship, gmModifier: modifier });
     if (target === null) return card([T('NoItemData')], { whisper: [userId] });
     const check = await actor.rollCheck(target);
     if (check.success) await releaseItem(rec.key, { actorId: rec.actorId, once: true });
@@ -83,7 +84,7 @@ async function runDecide({ type, requestId, modifier = 0, userId }) {
     await ChatMessage.create({
         rolls: [check.roll],
         speaker: ChatMessage.getSpeaker({ actor }),
-        content: `<div class="dh-ui dh-card dh-card--ornate ${check.success ? 'is-success' : 'is-failure'}"><div class="dh-card__eyebrow">${esc(T('Acquisition'))}</div><p class="dh-note">${esc(rec.name)}: ${esc(check.success ? T('AcqSuccess') : T('AcqFailed'))}</p><p class="dh-note">${esc(T('AcqRoll', { roll: check.roll.total, target, degrees: check.success ? check.dos : check.dof }))}</p></div>`,
+        content: `<div class="dh-ui dh-card dh-card--ornate ${check.success ? 'is-success' : 'is-failure'}"><div class="dh-card__eyebrow">${esc(T('Acquisition'))}</div><p class="dh-note">${esc(rec.name)}: ${esc(check.success ? T('AcqSuccess') : T('AcqFailed'))}</p><p class="dh-note">${esc(T('AcqRoll', { roll: check.roll.total, target, degrees: check.success ? check.dos : check.dof }))}</p>${ease ? `<p class="dh-note">Replace the Weak Flesh: availability counts ${ease} levels easier (${esc(source.system?.availability)} as ${esc(easierAvailability(source.system?.availability, ease))}).</p>` : ''}</div>`,
     });
 }
 

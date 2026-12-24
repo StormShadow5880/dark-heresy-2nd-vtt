@@ -57,3 +57,15 @@ test('a found item is buyable for that character until it is bought', () => {
     assert.equal(acquiredFor(r, 'a', 'k', 'v1'), false);
     assert.equal(r.records.r1.status, 'used');
 });
+
+test('Replace the Weak Flesh: cybernetics count two levels easier for an Adeptus Mechanicus (acquisition only)', async () => {
+    const { availabilityEase, easierAvailability } = await import('../src/module/rules/market/acquisition.mjs');
+    assert.equal(availabilityEase({ background: 'Adeptus Mechanicus', type: 'cybernetic' }), 2);
+    assert.equal(availabilityEase({ background: 'Adeptus Mechanicus', type: 'weapon' }), 0);
+    assert.equal(availabilityEase({ background: 'Outcast', type: 'cybernetic' }), 0);
+    assert.equal(easierAvailability('Rare', 2), 'average');
+    assert.equal(easierAvailability('Very Rare', 2), 'scarce');
+    assert.equal(easierAvailability('Ubiquitous', 2), 'ubiquitous');
+    assert.equal(easierAvailability('Rare', 0), 'Rare');
+    assert.ok(acquisitionTarget({ influence: 40, availability: easierAvailability('Rare', 2) }) > acquisitionTarget({ influence: 40, availability: 'Rare' }));
+});
