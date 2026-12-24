@@ -19,3 +19,12 @@ Item sheet (field + status line), inventory row (chip `Heavy (X)` with tooltip, 
 
 ## Existing items
 `game.dh.heavy.offer({ always: true })` (GM) shows a preview and updates items with a unique compendium origin (`_stats.compendiumSource` / `flags.core.sourceId`). Protected: any stored value above 0 and an explicit 0 (flag `heavyManual`, set when a Heavy field is edited on the sheet). Unclear origin (name matches a rule item) is reported and skipped. It is offered once per world at start; running it again changes nothing. Limit: the schema fills a missing value with 0, so an old item that never had the field cannot be told from an explicit 0 except by the flag.
+
+## Bracing and the -30 (DH2 core p. 144, 219; Bulging Biceps p. 123)
+Code: `rules/bracing.mjs`, `actions/brace.mjs`, `combat/heavy-state.mjs`.
+- A ranged weapon of class Heavy that is not supported: -30 to Ballistic Skill, Semi-Auto Burst and Full Auto Burst are disabled in the action list ("not braced"). Other fire modes remain.
+- Supported by: Brace Heavy Weapon (Half Action through the action account, button in the inventory row; flag `bracedWeapon` = weapon id, only valid while that weapon is drawn), talent Bulging Biceps, worn armour with the data op `braced` (Auto-Stabilised: Heavy Power Armour, Adepta Sororitas Power Armour), active Suspensors, or the "braced" tick of the attack dialog.
+- Moving the token ends the bracing (a 45 degree pivot is not tracked); putting the weapon away ends it too.
+- Heavy (X) and a missing support never add up: an unsupported Heavy-class weapon takes only the -30; a supported ranged weapon ignores Heavy (X); a melee weapon keeps its own -20 (a Parry with it included, in the simple and the optional melee mode).
+- Suppressing Fire is not blocked (the order names only Semi-Auto and Full Auto Burst). Initiative is unchanged.
+- HUD interface version 5: `weapons()[].brace = { heavyClass, supported, braced, by, blocksAuto, canBrace, penalty }` and `braceWeapon(actor, weaponId)`.

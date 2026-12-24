@@ -59,6 +59,16 @@ export function defenceChoices(actor, { melee = false, noDodge = false, attacker
             }
             // an Unwieldy weapon cannot be used to Parry (both modes)
             if (unwieldyBlocksParry(fighter?.weapons)) continue;
+            // Heavy (X) also in this mode: the wielded melee weapons above the Strength Bonus give -20. One weapon: its penalty counts; several
+            // with different penalties: one button per weapon (the defender says which one parries), as in the optional mode
+            const wielded = parryOptions(fighter).options.map((o) => ({ ...o, heavy: weaponStatus(actor, actor?.items?.get?.(o.weaponId)).penalty }));
+            if (wielded.length && wielded.some((o) => o.heavy)) {
+                const distinct = new Set(wielded.map((o) => o.heavy)).size > 1;
+                for (const o of distinct ? wielded : wielded.slice(0, 1)) {
+                    choices.push({ id, ...(distinct ? { weaponId: o.weaponId, weaponName: o.name, label: `Parry (${o.name})` } : { label: def.label }), icon: def.icon, target: Math.max(1, base + malus + o.heavy) });
+                }
+                continue;
+            }
             choices.push({ id, label: def.label, icon: def.icon, target: Math.max(1, base + malus) });
             continue;
         }

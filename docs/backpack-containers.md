@@ -16,9 +16,14 @@ Item type `backpack`, `system.container = { kind: 'backpack' | 'combatVest', cap
 Stowed items carry `system.backpack.stowedIn` = the container id (the old `inBackpack` flag is kept in step).
 
 ## Migration
-At start (GM), once per actor (flag `backpackMigrated`): `hasBackpack` / `isCombatVest` / `weight.max` become one container item (equipped, price 0, no Solar booked; the old maximum is its capacity, a vest gets 15 kg), the items with `inBackpack` get `stowedIn`. The old fields stay untouched, nothing is deleted. Until it ran, the load calculation reads the old switches as a virtual container (the same one calculation). Idempotent: nothing is created when a container item exists.
+At start (GM), once per actor (flag `backpackMigrated`): `hasBackpack` / `isCombatVest` / `weight.max` become ONE container; the items with `inBackpack` get `stowedIn`. The old fields stay untouched, nothing is deleted. Until it ran, the load calculation reads the old switches as a virtual container (one calculation). No duplicates:
+- the character already owns a container item (from the compendium): the old items go into it, nothing is created;
+- the character owns an old `backpack` item without container data (the former Backpack/Slings): it receives the container fields (weight 0 becomes 2 kg), it is not doubled;
+- a vest and an old `tool` "Combat Vest": the tool is swapped for the container item (the same object, counted once); otherwise a container item is created (price 0, no Solar booked).
+Idempotent: a second run changes nothing.
 
-## Not done / open
-- Giving or dropping a container with its contents: a filled container is refused ("empty it first"); a transfer of container plus contents needs a change in `actions/transfers.mjs` (the verify / rollback of the transfer flow). There is no drop-to-ground mechanic in the system to extend.
-- The old actor sheets (`actor-container-sheet`) are not changed; only the dossier inventory has the container section.
-- Retrieval inside the combat HUD (Argon) is not exposed in `game.dh.hud`.
+## Giving a container
+A container is handed over (or copied by the GM) WITH everything stowed in it: the receiver gets the container first, then every piece as a copy pointing to the new container (new ids, `stowedIn` of the copies is set to the new container, never to the giver's one), then the giver loses contents and container. Any failure takes back everything created (rollback), a failure while removing from the giver gives the contents back with their ids. A single stowed item that is handed over arrives unlinked. Dropping a container on the ground is not built (no mechanic for it exists in the system).
+
+## HUD interface (`game.dh.hud`, version 5)
+`containers(actor)`, `retrieveItem(actor, itemId, qty?)` (Full Action for a backpack, free for a vest, books through the action account), `isStowed(actor, itemId)`; `toggleWeapon` refuses a stowed weapon. The Argon module (separate repository, not reachable from this session) still has to display these.

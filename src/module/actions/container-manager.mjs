@@ -83,13 +83,22 @@ export async function migrateActor(actor) {
     const plan = C.legacyPlan(actor.system?.backpack, items.map((p) => ({ ...p, system: actor.items.get(p.id).system })), {});
     if (plan) {
         const kind = plan.kind;
-        const [created] = await actor.createEmbeddedDocuments('Item', [{
-            name: plan.name,
-            type: 'backpack',
-            img: 'systems/dark-heresy-2nd/icons/talents/red/gr_08.png',
-            system: { weight: C.KINDS[kind].ownWeight, price: 0, quantity: 1, equipped: true, container: { kind, capacity: plan.capacity, exempt: C.KINDS[kind].exempt, retrieval: C.KINDS[kind].retrieval }, description: '' },
-        }]);
-        for (const id of plan.stow) await actor.items.get(id)?.update({ 'system.backpack.stowedIn': created.id });
+        const fields = { kind, capacity: plan.capacity, exempt: C.KINDS[kind].exempt, retrieval: C.KINDS[kind].retrieval };
+        let id = plan.existing;
+        if (!id && plan.upgrade) {
+            // the existing item is the container: it gets the data, a weight of 0 becomes the own weight of the kind
+            const item = actor.items.get(plan.upgrade);
+            await item.update({ 'system.container': fields, 'system.equipped': true, ...(Number(item.system.weight) > 0 ? {} : { 'system.weight': C.KINDS[kind].ownWeight }) });
+            id = item.id;
+        } else if (!id) {
+            const [created] = await actor.createEmbeddedDocuments('Item', [{
+                name: plan.name, type: 'backpack', img: 'systems/dark-heresy-2nd/icons/talents/red/gr_08.png',
+                system: { weight: C.KINDS[kind].ownWeight, price: 0, quantity: 1, equipped: true, container: fields },
+            }]);
+            id = created.id;
+            if (plan.replace.length) await actor.deleteEmbeddedDocuments('Item', plan.replace);
+        }
+        for (const itemId of plan.stow) await actor.items.get(itemId)?.update({ 'system.backpack.stowedIn': id });
     }
     await actor.setFlag('dark-heresy-2nd', 'backpackMigrated', true);
     return !!plan;

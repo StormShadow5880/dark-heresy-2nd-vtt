@@ -1,4 +1,6 @@
 import { isContainer, spec, stowable, stowedIn } from '../../rules/containers.mjs';
+import { isBraced, weaponSupport } from '../../combat/heavy-state.mjs';
+import { UNBRACED_PENALTY } from '../../rules/bracing.mjs';
 import { containerLoad } from '../../combat/container-state.mjs';
 import { retrievalText } from '../../actions/container-manager.mjs';
 import { hasRequirement, powerState } from '../../rules/heavy.mjs';
@@ -531,6 +533,21 @@ function heavyView(actor, item) {
     };
 }
 
+/** Bracing of a Heavy-class ranged weapon (rules/bracing.mjs): the state chip and the Brace button */
+function braceView(actor, item) {
+    if (item.type !== 'weapon') return null;
+    const sup = weaponSupport(actor, item);
+    if (!sup.heavyClass) return null;
+    const braced = isBraced(actor, item);
+    const text = braced ? tr('DH2.Brace.Braced') : sup.supported ? tr(`DH2.Heavy.Why.${sup.by}`) : tr('DH2.Heavy.Unbraced', { p: UNBRACED_PENALTY });
+    return {
+        label: braced || sup.supported ? tr('DH2.Brace.Braced') : `${UNBRACED_PENALTY}`,
+        text, ok: sup.supported, braced,
+        canToggle: !!actor.isOwner && !!item.system.equipped && (braced || !sup.supported),
+        button: braced ? tr('DH2.Brace.Release') : tr('DH2.Brace.Button'),
+    };
+}
+
 const all_containers = (actor) => [...actor.items].filter((i) => !i.isNestedItem?.() && isContainer(i)).map((i) => i.id);
 
 function deviceView(item) {
@@ -542,7 +559,7 @@ function deviceView(item) {
 }
 
 /** The containers of the actor (rules/containers.mjs) with their contents, for the inventory */
-function buildContainers(actor) {
+export function buildContainers(actor) {
     const all = [...actor.items].filter((i) => !i.isNestedItem?.());
     const owner = !!actor.isOwner;
     const load = containerLoad(actor);
@@ -603,6 +620,7 @@ export function buildGear(actor) {
                 isContainer: isContainer(item),
                 isWeapon: item.type === 'weapon',
                 heavy: heavyView(actor, item),
+                brace: braceView(actor, item),
                 inBackpack: item.isInBackpack,
                 device: deviceView(item),
                 special: specialView(item),

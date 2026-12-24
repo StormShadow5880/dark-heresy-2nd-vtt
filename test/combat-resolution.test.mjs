@@ -255,3 +255,18 @@ test('Heavy (X): worn armour above the Strength Bonus gives -20 to a Dodge, not 
     assert.equal(defenceChoices(withArmour(4, 4), { melee: true }).find((c) => c.id === 'dodge').target, 45);
     assert.equal(defenceChoices(withArmour(5, 4), { melee: true }).find((c) => c.id === 'dodge').target, 45);
 });
+
+test('Heavy (X): a Parry without the optional mode also takes the -20 of the wielded Heavy melee weapon', () => {
+    const weapon = (id, name, heavy) => ({ id, name, type: 'weapon', isRanged: false, items: [], system: { class: 'Melee', equipped: true, heavy } });
+    const wielder = (sb, weapons) => {
+        const items = Object.assign([...weapons], { get: (id) => weapons.find((w) => w.id === id) });
+        return { ...actor(), characteristics: { strength: { bonus: sb } }, items };
+    };
+    const parry = (a) => defenceChoices(a, { melee: true }).filter((c) => c.id === 'parry').map((c) => [c.weaponName ?? null, c.target]);
+    assert.deepEqual(parry(wielder(3, [weapon('h', 'Thunder Hammer', 5)])), [[null, 18]]);
+    assert.deepEqual(parry(wielder(5, [weapon('h', 'Thunder Hammer', 5)])), [[null, 38]]);
+    // two weapons with different penalties: the defender chooses
+    assert.deepEqual(parry(wielder(3, [weapon('h', 'Thunder Hammer', 5), weapon('s', 'Sword', 0)])), [['Thunder Hammer', 18], ['Sword', 38]]);
+    // no Heavy weapon: unchanged
+    assert.deepEqual(parry(wielder(3, [weapon('s', 'Sword', 0)])), [[null, 38]]);
+});

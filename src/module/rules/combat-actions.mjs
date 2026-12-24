@@ -1,3 +1,6 @@
+import { blocksAction } from './bracing.mjs';
+import { weaponSupport } from '../combat/heavy-state.mjs';
+import { tr } from '../i18n.mjs';
 import { actionOptions } from './combat-talents.mjs';
 import { talentsOf } from './talent-query.mjs';
 import { talentGatingEnabled } from '../combat/talent-gating.mjs';
@@ -66,6 +69,17 @@ export function updateAvailableCombatActions(rollData) {
     if (rollData.secondAttack) {
         for (const o of options) if (o.name !== rollData.secondAttack.action) o.disabled = true;
         rollData.action = rollData.secondAttack.action;
+    }
+    // an unsupported Heavy weapon cannot fire Semi-Auto or Full Auto Burst (rules/bracing.mjs, DH2 core p. 144)
+    if (rollData.weapon?.isRanged) {
+        const sup = weaponSupport(rollData.sourceActor, rollData.weapon, { braced: rollData.braced });
+        for (const o of options) {
+            if (!o.disabled && blocksAction(sup, o.name)) {
+                o.disabled = true;
+                o.reason = tr('DH2.Action.NeedsBrace');
+                o.label = `${o.name} (${o.reason})`;
+            }
+        }
     }
     rollData.actionOptions = options;
     rollData.actions = {};

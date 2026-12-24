@@ -130,10 +130,20 @@ export const isStowed = (item, items = []) => {
  */
 export function legacyPlan(legacy, items, { migrated = false } = {}) {
     if (migrated || !legacy?.hasBackpack) return null;
-    if (items.some((i) => isContainer(i))) return null;
     const vest = !!legacy.isCombatVest;
-    const stow = items.filter((i) => i.system?.backpack?.inBackpack && i.type !== 'storageLocation' && !isContainer(i)).map((i) => i.id);
+    const stow = items.filter((i) => i.system?.backpack?.inBackpack && !stowedIn(i) && i.type !== 'storageLocation' && !isContainer(i) && i.type !== 'backpack').map((i) => i.id);
+    // a container item that is already there (from the compendium): the old items go into it, nothing is created twice
+    const containers = items.filter((i) => isContainer(i));
+    if (containers.length) {
+        const target = containers.find((i) => i.system?.equipped) ?? containers[0];
+        return { kind: spec(target).kind, existing: target.id, name: target.name, capacity: spec(target).capacity, stow, upgrade: null, replace: [] };
+    }
+    // an old backpack item without container data (type backpack, no kind): it becomes the container, no second item
+    const bare = items.find((i) => i.type === 'backpack' && !isContainer(i));
+    // the old Combat Vest tool of the compendium is the same physical object as the new container: it is swapped, not counted twice
+    const replace = vest && !bare ? items.filter((i) => i.type === 'tool' && i.name === 'Combat Vest' && !i.system?.container?.kind).map((i) => i.id) : [];
     return {
+        upgrade: bare?.id ?? null, existing: null, replace,
         kind: vest ? 'combatVest' : 'backpack',
         name: String(legacy.name || (vest ? 'Combat Vest' : 'Backpack')),
         // the old maximum is the capacity (nothing is lost); a vest has its own capacity

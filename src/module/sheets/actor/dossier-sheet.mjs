@@ -119,6 +119,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             deviceToggle: AcolyteDossierSheet.#onDeviceToggle,
             armourPower: AcolyteDossierSheet.#onArmourPower,
             stowItem: AcolyteDossierSheet.#onStowItem,
+            braceWeapon: AcolyteDossierSheet.#onBraceWeapon,
             retrieveItem: AcolyteDossierSheet.#onRetrieveItem,
             deviceCharge: AcolyteDossierSheet.#onDeviceCharge,
             deviceTank: AcolyteDossierSheet.#onDeviceTank,
@@ -793,6 +794,10 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             rejectClose: false,
         });
         return data ? Math.min(max, Math.max(1, Math.trunc(Number(data.qty)) || 1)) : null;
+    }
+
+    static async #onBraceWeapon(event, target) {
+        await (await import('../../actions/brace.mjs')).braceWeapon(this.actor, target.dataset.itemId);
     }
 
     static async #onStowItem(event, target) {

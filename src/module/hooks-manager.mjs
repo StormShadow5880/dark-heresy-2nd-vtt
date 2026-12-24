@@ -268,6 +268,7 @@ Enable Debug with: game.dh.debug = true
         if (moduleOn('loot')) registerLoot();
         if (moduleOn('tickets')) registerTickets();
         registerShocking();
+        import('./actions/brace.mjs').then((m) => m.registerBraceHooks());
         registerCriticalEffects();
         stampConditionIds().catch((e) => console.warn('Dark Heresy 2e | condition ids', e));
         // offered once per world: existing items get their Heavy value from the compendium (preview first, manual values protected)

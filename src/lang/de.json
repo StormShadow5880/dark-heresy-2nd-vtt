@@ -2747,7 +2747,8 @@
       "Why": {
         "braced": "abgestützt",
         "suspensors": "aktive Suspensors",
-        "bulgingBiceps": "Bulging Biceps"
+        "bulgingBiceps": "Bulging Biceps",
+        "autoBraced": "gilt als abgestützt (Rüstung)"
       },
       "Braced": "Waffe abgestützt",
       "BracedHint": "Eine abgestützte Waffe, aktive Suspensors oder das Talent Bulging Biceps ignorieren Schwer bei Fernkampfwaffen.",
@@ -2762,7 +2763,8 @@
       "MigrationLater": "Nicht jetzt",
       "MigrationDone": "{n} Gegenstand/Gegenstände haben ihren Schwer-Wert erhalten.",
       "MigrationUnclear": "Herkunft unklar (übersprungen, bei Bedarf von Hand setzen):",
-      "MigrationGm": "Nur der Spielleiter kann die Gegenstände aktualisieren."
+      "MigrationGm": "Nur der Spielleiter kann die Gegenstände aktualisieren.",
+      "Unbraced": "Nicht abgestützt: {p} auf Ballistic Skill, kein Semi-Auto- oder Full-Auto-Feuer"
     },
     "Container": {
       "NoActive": "Kein Rucksack und keine Kampfweste ist ausgerüstet.",
@@ -2791,6 +2793,18 @@
     "MultiHit": {
       "CapTitle": "Trefferobergrenze",
       "CapText": "Ein Nahkampfangriff erzielt höchstens so viele Treffer wie der Waffenfertigkeitsbonus: {max}. Überzählige Treffer verfallen."
+    },
+    "Brace": {
+      "Action": "{name} abstützen",
+      "Done": "{name} ist abgestützt. Bewegung beendet die Abstützung.",
+      "Already": "{name} braucht keine Abstützung.",
+      "NotReady": "{name} muss zuerst gezogen werden.",
+      "Button": "Abstützen (Halbaktion)",
+      "Release": "Abstützung lösen",
+      "Braced": "Abgestützt"
+    },
+    "Action": {
+      "NeedsBrace": "nicht abgestützt"
     }
   }
 }

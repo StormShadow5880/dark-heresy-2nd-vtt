@@ -8,6 +8,7 @@
  *        Without `condition` the bonus is simply on (pre-ticked in the roll dialog); with a `condition` the player ticks it by hand, because
  *        only a human can judge it ("only against gas", "whilst connected"). It is never applied silently.
  *   { op: 'carry-bonus', value: N, equipped?: true }   raises the carrying capacity (max encumbrance) of the owner by N kg while the item is owned (and equipped, if asked)
+ *   { op: 'braced', equipped?: true }   the owner counts as braced for Heavy-class ranged weapons (Auto-Stabilised), rules/bracing.mjs
  *   { op: 'manual', text }   no automation, shown as a note
  * Every effect may carry `verified` ('derived' = taken from the compendium text of the item).
  * The effects that count for an item: the compendium definition of its NAME (so a corrected value reaches every copy), unless the copy is
@@ -55,6 +56,11 @@ export function carryBonus(items = [], defaults = new Map()) {
     return { total: from.reduce((n, f) => n + f.value, 0), from };
 }
 
+/** The names of the worn / owned items that carry this op (op `braced`: counts as braced always, only while the item is equipped) */
+export function grants(items = [], defaults = new Map(), op) {
+    return items.filter((item) => effectsOf(item, defaults).some((e) => e.op === op && (!e.equipped || item.system?.equipped))).map((i) => i.name);
+}
+
 export function validate(e) {
     const bad = [];
     if (e.op === 'test-bonus') {
@@ -64,13 +70,15 @@ export function validate(e) {
         if (e.quality && !(Array.isArray(e.quality) && e.quality.every((q) => ['Poor', 'Common', 'Good', 'Best'].includes(q)))) bad.push('test-bonus: quality must list Poor / Common / Good / Best');
     } else if (e.op === 'carry-bonus') {
         if (!Number.isFinite(Number(e.value))) bad.push('carry-bonus: value is not a number');
+    } else if (e.op === 'braced') {
+        // no value: the owner counts as braced for Heavy-class ranged weapons (rules/bracing.mjs)
     } else if (e.op === 'manual') {
         if (!e.text) bad.push('manual: text missing');
     } else bad.push(`unknown op ${e.op}`);
     return bad;
 }
 
-export const describe = (e) => (e.op === 'carry-bonus' ? `+${num(e.value)} kg carrying capacity` : e.op === 'test-bonus' ? `${num(e.value) >= 0 ? '+' : ''}${num(e.value)} to ${[...(e.skills ?? []), ...(e.chars ?? [])].join(', ')}${e.condition ? ` (${e.condition})` : ''}${e.quality ? ` [${e.quality.join(' / ')} only]` : ''}` : e.text ?? '');
+export const describe = (e) => (e.op === 'braced' ? 'counts as braced (Heavy weapons)' : e.op === 'carry-bonus' ? `+${num(e.value)} kg carrying capacity` : e.op === 'test-bonus' ? `${num(e.value) >= 0 ? '+' : ''}${num(e.value)} to ${[...(e.skills ?? []), ...(e.chars ?? [])].join(', ')}${e.condition ? ` (${e.condition})` : ''}${e.quality ? ` [${e.quality.join(' / ')} only]` : ''}` : e.text ?? '');
 
 let defaults = new Map();
 export const getDefaults = () => defaults;

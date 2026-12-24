@@ -4,6 +4,9 @@
  * into base values.
  */
 import * as H from '../rules/heavy.mjs';
+import * as B from '../rules/bracing.mjs';
+import { isBracedWith } from '../rules/bracing.mjs';
+import { grants, getDefaults as getItemEffectDefaults } from '../rules/item-effects.mjs';
 
 /** The effective Strength Bonus of an actor; null when it is not known */
 export function strengthBonusOf(actor) {
@@ -13,20 +16,39 @@ export function strengthBonusOf(actor) {
 
 const toItems = (actor) => [...(actor?.items ?? [])].filter((i) => !i.isNestedItem?.());
 
-/** Exceptions of a ranged weapon of this actor: active Suspensors (installed and switched on), Bulging Biceps; braced is a choice */
+const SCOPE = 'dark-heresy-2nd';
+export const BRACE_FLAG = 'bracedWeapon';
+
+/** Whether this actor currently has this weapon braced (the Brace Heavy Weapon action; moving ends it) */
+export const isBraced = (actor, weapon) => isBracedWith(actor?.getFlag?.(SCOPE, BRACE_FLAG) ?? '', weapon);
+
+/** Armour that is worn and counts as braced always (Auto-Stabilised: data op `braced`) */
+export const autoBracedBy = (actor) => grants(toItems(actor), getItemEffectDefaults(), 'braced');
+
+/** Support of a ranged weapon of this actor: braced (the action or a dialog choice), Auto-Stabilised armour, Bulging Biceps, active Suspensors */
 export function weaponExemptionOptions(actor, weapon, { braced = false } = {}) {
     const mods = [...(weapon?.items ?? [])].filter((i) => i.type === 'weaponModification' && (i.system?.equipped || i.system?.enabled));
     return {
-        braced: !!braced,
+        braced: !!braced || isBraced(actor, weapon),
+        autoBraced: autoBracedBy(actor).length > 0,
         suspensors: mods.some((m) => m.name === 'Suspensors'),
         bulgingBiceps: !!actor?.hasTalent?.('Bulging Biceps'),
     };
 }
 
-/** The Heavy status of a weapon for its wielder: { x, sb, state, penalty, exempt } (state 'none' without a rule) */
+/** The bracing of a weapon (rules/bracing.mjs): { heavyClass, supported, by } */
+export function weaponSupport(actor, weapon, { braced = false } = {}) {
+    return B.support(weapon, weaponExemptionOptions(actor, weapon, { braced }));
+}
+
+/**
+ * The Heavy status of a weapon for its wielder: { x, sb, state, penalty, exempt, unbraced }. An unsupported Heavy-class weapon takes only the
+ * -30 Ballistic Skill of the missing support (state 'unbraced'): Heavy (X) is never added to it.
+ */
 export function weaponStatus(actor, weapon, { braced = false } = {}) {
     const opts = weaponExemptionOptions(actor, weapon, { braced });
-    return H.status(weapon, strengthBonusOf(actor), { exemptions: H.exemptions(weapon, opts) });
+    const st = H.status(weapon, strengthBonusOf(actor), { exemptions: H.exemptions(weapon, opts) });
+    return B.merge(st, B.support(weapon, opts));
 }
 
 /** The worn armour: { penalty, worst, list, below } */
@@ -49,6 +71,7 @@ export function statusText(st) {
     if (!st || st.state === 'none') return '';
     const head = T('Name', 'Heavy ({x})', { x: st.x });
     switch (st.state) {
+        case 'unbraced': return `${T('Unbraced', 'Not braced: {p} to Ballistic Skill, no Semi-Auto or Full Auto Burst', { p: st.penalty })}${st.x ? ` (${head})` : ''}`;
         case 'unknown': return `${head}: ${T('Needs', 'needs Strength Bonus {x}', { x: st.x })}`;
         case 'met': return `${head}: ${T('Met', 'Strength Bonus {sb}/{x}, no penalty', { sb: st.sb, x: st.x })}`;
         case 'exempt': return `${head}: ${T('Exempt', 'Strength Bonus {sb}/{x}, ignored ({why})', { sb: st.sb, x: st.x, why: T(`Why.${st.exempt}`, st.exempt) })}`;

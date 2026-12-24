@@ -86,12 +86,13 @@ async function runItemTransfer({ fromUuid, itemId, toUuid, qty, txId, userId, co
     // copying is a GM tool: the source stays complete, nothing is taken away
     if (copy && !user.isGM) return (ui.notifications.warn(tr('DH2.Transfer.Refused.type')), { status: 'refused' });
     const item = from.items.get(itemId);
-    // a container is not handed over with its contents (they would stay behind with a dangling link): empty it first
-    if (item && isContainer(item) && from.items.some((i) => stowedIn(i) === item.id)) return (ui.notifications.warn(tr('DH2.Container.GiveFilled', { name: item.name })), { status: 'refused' });
+    // a container travels with everything that is stowed in it (below): the contents count as nested parts of it for merging
+    const contentsOf = (it) => (it && isContainer(it) ? from.items.filter((i) => stowedIn(i) === it.id) : []);
     return itemTransferFlow({
         txId, qty, copy, sameActor: !copy && from.uuid === to.uuid, itemName: item?.name ?? '', fromName: from.name, toName: to.name,
         getItem: () => {
             const flat = flatItem(from.items.get(itemId));
+            if (flat) flat.nestedCount += contentsOf(from.items.get(itemId)).length;
             return flat && copy ? { ...flat, equipped: false } : flat;
         },
         receiverItems: () => to.items.map(flatItem),
@@ -119,11 +120,39 @@ async function runItemTransfer({ fromUuid, itemId, toUuid, qty, txId, userId, co
                 await created.delete().catch(() => {});
                 throw new Error(`The copy is incomplete: ${problems.join('; ')}`);
             }
-            return () => created.delete();
+            // the contents of a container: every piece as a copy that points to the NEW container; if anything fails, everything created is taken back
+            const contents = plan.whole ? contentsOf(from.items.get(itemId)) : [];
+            if (!contents.length) return () => created.delete();
+            let made = [];
+            try {
+                const rows = contents.map((c) => {
+                    const clone = cloneItemData(c.toObject(), { quantity: quantityOf(c) });
+                    clone.data.system.backpack = { ...(clone.data.system.backpack ?? {}), stowedIn: created.id, inBackpack: true };
+                    return clone.data;
+                });
+                made = await to.createEmbeddedDocuments('Item', rows);
+                if (made.length !== contents.length) throw new Error(`The container contents are incomplete (${made.length}/${contents.length})`);
+            } catch (e) {
+                if (made.length) await to.deleteEmbeddedDocuments('Item', made.map((m) => m.id)).catch(() => {});
+                await created.delete().catch(() => {});
+                throw e;
+            }
+            return async () => { await to.deleteEmbeddedDocuments('Item', made.map((m) => m.id)); await created.delete(); };
         },
         takeFromGiver: async (plan) => {
             const mine = from.items.get(itemId);
-            if (plan.whole) await mine.delete();
+            if (plan.whole) {
+                const held = contentsOf(mine);
+                const saved = held.map((c) => c.toObject());
+                if (held.length) await from.deleteEmbeddedDocuments('Item', held.map((c) => c.id));
+                try {
+                    await mine.delete();
+                } catch (e) {
+                    // the container stays: its contents are given back with their old ids, so the giver loses nothing
+                    if (saved.length) await from.createEmbeddedDocuments('Item', saved, { keepId: true }).catch(() => {});
+                    throw e;
+                }
+            }
             else await mine.update({ 'system.quantity': quantityOf(mine) - plan.qty });
         },
         warn: (t) => ui.notifications.warn(t),

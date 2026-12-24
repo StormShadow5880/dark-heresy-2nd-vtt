@@ -117,3 +117,10 @@ test('copy: the source is never taken', async () => {
     assert.equal((await itemTransferFlow(e)).status, 'done');
     assert.deepEqual([e.state.given, e.state.taken], [1, 0]);
 });
+
+test('a copy never points into a container of the giver (the link is set again when the contents travel with their container)', async () => {
+    const { cloneItemData } = await import('../src/module/rules/item-copy.mjs');
+    const { data } = cloneItemData({ _id: 'abc', name: 'Rope', type: 'gear', system: { quantity: 2, backpack: { inBackpack: true, stowedIn: 'box1' } } });
+    assert.equal(data.system.backpack.stowedIn, '');
+    assert.equal(data.system.backpack.inBackpack, false);
+});

@@ -66,7 +66,8 @@ export function cloneItemData(source, { quantity = null, newId = randomId } = {}
     mapped.system = { ...(mapped.system ?? {}) };
     if (quantity !== null) mapped.system.quantity = quantity;
     mapped.system.equipped = false;
-    if (mapped.system.backpack) mapped.system.backpack = { ...mapped.system.backpack, inBackpack: false };
+    // a copy never points into a container of the giver (the caller sets the link when the contents travel with their container)
+    if (mapped.system.backpack) mapped.system.backpack = { ...mapped.system.backpack, inBackpack: false, stowedIn: '' };
     return { data: mapped, idMap };
 }
 

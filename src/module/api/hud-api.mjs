@@ -21,11 +21,26 @@ import { groupActions, movementOf } from '../rules/hud-actions.mjs';
 import { moduleOn } from '../modules.mjs';
 import { tr } from '../i18n.mjs';
 import { isStowedItem } from '../combat/container-state.mjs';
-import { armourStatus, statusText, weaponStatus } from '../combat/heavy-state.mjs';
+import { armourStatus, isBraced, statusText, weaponStatus, weaponSupport } from '../combat/heavy-state.mjs';
+import { blocksAction, UNBRACED_PENALTY } from '../rules/bracing.mjs';
+import { braceWeapon } from '../actions/brace.mjs';
+import { retrieveItem } from '../actions/container-manager.mjs';
+import * as C from '../rules/containers.mjs';
+import { buildContainers } from '../sheets/actor/dossier-context.mjs';
 
 const heavyOf = (actor, weapon) => {
     const st = weaponStatus(actor, weapon);
     return { x: st.x, sb: st.sb, state: st.state, penalty: st.penalty, text: statusText(st) };
+};
+
+/** Bracing of a weapon, since version 5: { heavyClass, supported, braced, by, blocksAuto, canBrace, penalty } */
+const braceOf = (actor, weapon) => {
+    const sup = weaponSupport(actor, weapon);
+    return {
+        heavyClass: sup.heavyClass, supported: sup.supported, braced: isBraced(actor, weapon), by: sup.by,
+        blocksAuto: blocksAction(sup, 'Semi-Auto Burst'), canBrace: sup.heavyClass && !!weapon.system?.equipped && !isStowedItem(weapon),
+        penalty: sup.heavyClass && !sup.supported ? UNBRACED_PENALTY : 0,
+    };
 };
 
 /** A short chat line with a flavour text for an action of the HUD (own texts, several variants, one chosen at random) */
@@ -38,7 +53,7 @@ async function announce(actor, key, data = {}) {
 }
 
 export const hudApi = {
-    version: 4,
+    version: 5,
     /** A flavour line in the chat for an action the module handles itself (e.g. 'endTurn') */
     announce,
     /** Distances in metres: { half, full, charge, run } or null */
@@ -87,8 +102,21 @@ export const hudApi = {
             drawCost: handlingCost({ draw: true, quickDraw, weapon: describeWeapon(w) }),
             // Heavy (X), since version 4: { x, sb, state: 'none'|'unknown'|'met'|'below'|'exempt', penalty, text }; the module only shows it
             heavy: heavyOf(actor, w),
+            // bracing, since version 5 (see braceOf); nothing else of a weapon changes
+            brace: braceOf(actor, w),
         }));
     },
+    /** Brace a Heavy weapon (Half Action through the action account); the same call releases it again (since version 5) */
+    braceWeapon: (actor, weaponId) => braceWeapon(actor, weaponId),
+    /** The containers of the actor and what they hold, since version 5: [{ id, name, active, used, capacity, exempt, cost: 'free'|'full', items: [{ id, name, qty, weight }] }] */
+    containers(actor) {
+        const view = buildContainers(actor);
+        return view.list.map((c) => ({ id: c.id, name: c.name, active: c.active, used: c.used, capacity: c.capacity, exempt: c.exemptText === tr('DH2.Container.Exempt'), cost: C.retrievalCost(actor.items.get(c.id)).kind, items: c.items.map((i) => ({ id: i.id, name: i.name, qty: i.qty, weight: i.weight })) }));
+    },
+    /** Take an item out of its container: Free Action for a combat vest, Full Action for a backpack; a stowed item cannot be used before (since version 5) */
+    retrieveItem: (actor, itemId, qty = null) => retrieveItem(actor, itemId, qty),
+    /** Whether an item is stowed (cannot be drawn, used or switched on), since version 5 */
+    isStowed: (actor, itemId) => isStowedItem(actor?.items.get(itemId)),
     /** Heavy (X) of the worn armour, since version 4: { penalty, x, sb, text } (penalty -20 or 0, x = the highest requirement) */
     heavyArmour(actor) {
         const a = armourStatus(actor);

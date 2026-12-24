@@ -89,11 +89,20 @@ test('stowed items: recognised only when the container exists', () => {
 test('legacy migration: flags to a container, contents stowed, nothing deleted, idempotent', () => {
     const legacy = { hasBackpack: true, isCombatVest: false, name: 'Backpack', weight: { max: 40 } };
     const items = [{ id: 'a', type: 'gear', system: { backpack: { inBackpack: true } } }, { id: 'b', type: 'weapon', system: { backpack: { inBackpack: false } } }, { id: 'c', type: 'gear', system: { backpack: { inBackpack: true } } }];
-    assert.deepEqual(C.legacyPlan(legacy, items), { kind: 'backpack', name: 'Backpack', capacity: 40, stow: ['a', 'c'] });
+    assert.deepEqual(C.legacyPlan(legacy, items), { kind: 'backpack', name: 'Backpack', capacity: 40, stow: ['a', 'c'], upgrade: null, existing: null, replace: [] });
     assert.equal(C.legacyPlan(legacy, items, { migrated: true }), null);
-    assert.equal(C.legacyPlan(legacy, [...items, pack()]), null, 'a container exists already');
+    // a container exists already (from the compendium): the old items go into it, no second one is made
+    const existing = C.legacyPlan(legacy, [...items, pack()]);
+    assert.deepEqual([existing.existing, existing.stow], ['P', ['a', 'c']]);
+    // an old backpack item without container data becomes the container
+    const bare = { id: 'old', type: 'backpack', name: 'Backpack/Slings', system: { weight: 0, backpack: {} } };
+    assert.equal(C.legacyPlan(legacy, [...items, bare]).upgrade, 'old');
+    // the old Combat Vest tool of the compendium is swapped, not counted twice
+    const tool = { id: 'cv', type: 'tool', name: 'Combat Vest', system: { weight: 2, backpack: {} } };
+    assert.deepEqual(C.legacyPlan({ ...legacy, isCombatVest: true }, [...items, tool]).replace, ['cv']);
+    assert.deepEqual(C.legacyPlan(legacy, [...items, tool]).replace, [], 'only a vest replaces the vest tool');
     assert.equal(C.legacyPlan({ hasBackpack: false }, items), null);
-    assert.deepEqual(C.legacyPlan({ ...legacy, isCombatVest: true }, items), { kind: 'combatVest', name: 'Backpack', capacity: 15, stow: ['a', 'c'] });
+    assert.deepEqual(C.legacyPlan({ ...legacy, isCombatVest: true }, items), { kind: 'combatVest', name: 'Backpack', capacity: 15, stow: ['a', 'c'], upgrade: null, existing: null, replace: [] });
 });
 
 test('storage locations are not part of the load', () => {

@@ -58,10 +58,11 @@ export function status(item, sb, { exemptions = [] } = {}) {
 }
 
 /** Exemptions of a ranged weapon: braced (a choice), active Suspensors, Bulging Biceps. [] = none (melee has none). */
-export function exemptions(weapon, { braced = false, suspensors = false, bulgingBiceps = false } = {}) {
+export function exemptions(weapon, { braced = false, autoBraced = false, suspensors = false, bulgingBiceps = false } = {}) {
     if (!weapon || weapon.isRanged === false || String(weapon.system?.class ?? '') === 'Melee') return [];
     const out = [];
     if (braced) out.push('braced');
+    if (autoBraced) out.push('autoBraced');
     if (suspensors) out.push('suspensors');
     if (bulgingBiceps) out.push('bulgingBiceps');
     return out;

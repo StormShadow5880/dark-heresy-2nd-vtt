@@ -89,10 +89,12 @@ armour/Conversion Field:
 armour/Displacer Field:
   - { op: manual, verified: derived, text: "A blocked attack makes the user jump in a random direction (3d10 metres); three equal dice: the user stays away for 1d5 rounds and gains 1 Corruption per round." }
 armour/Adepta Sororitas Power Armour:
+  - { op: braced, equipped: true, verified: derived }
   - { op: manual, verified: derived, text: "Grants Unnatural Strength (1) and always counts as braced." }
 armour/Light Power Armour:
   - { op: manual, verified: derived, text: "Grants Unnatural Strength (1) and Size +1; the power supply lasts 1d5 hours." }
 armour/Heavy Power Armour:
+  - { op: braced, equipped: true, verified: derived }
   - { op: manual, verified: derived, text: "Grants Auto-Stabilised and Unnatural Strength (1); Size (X) +1; environmentally sealed with the helmet." }
 
 # Cybernetics with craftsmanship levels (core p.180-182). Best = Good unless the entry says more (the book names no extra for Best, except where stated).

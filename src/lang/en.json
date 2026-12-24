@@ -2747,7 +2747,8 @@
       "Why": {
         "braced": "braced",
         "suspensors": "active Suspensors",
-        "bulgingBiceps": "Bulging Biceps"
+        "bulgingBiceps": "Bulging Biceps",
+        "autoBraced": "counts as braced (armour)"
       },
       "Braced": "Weapon braced",
       "BracedHint": "A braced weapon, active Suspensors or the talent Bulging Biceps ignore Heavy for a ranged weapon.",
@@ -2762,7 +2763,8 @@
       "MigrationLater": "Not now",
       "MigrationDone": "{n} item(s) got their Heavy value.",
       "MigrationUnclear": "Origin unclear (skipped, set by hand if needed):",
-      "MigrationGm": "Only the Game Master can update the items."
+      "MigrationGm": "Only the Game Master can update the items.",
+      "Unbraced": "Not braced: {p} to Ballistic Skill, no Semi-Auto or Full Auto Burst"
     },
     "Container": {
       "NoActive": "No backpack or combat vest is equipped.",
@@ -2791,6 +2793,18 @@
     "MultiHit": {
       "CapTitle": "Hit limit",
       "CapText": "A melee attack scores at most as many hits as the Weapon Skill Bonus: {max}. The surplus hits are lost."
+    },
+    "Brace": {
+      "Action": "Brace {name}",
+      "Done": "{name} is braced. Moving ends the bracing.",
+      "Already": "{name} needs no bracing.",
+      "NotReady": "{name} has to be drawn first.",
+      "Button": "Brace (Half Action)",
+      "Release": "Release the support",
+      "Braced": "Braced"
+    },
+    "Action": {
+      "NeedsBrace": "not braced"
     }
   }
 }

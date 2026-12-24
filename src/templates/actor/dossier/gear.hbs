@@ -73,6 +73,10 @@
                                 <button type="button" class="gear-name item-edit {{#unless item.specials.length}}grow{{/unless}}" data-item-id="{{item.id}}" data-tooltip="{{localize 'DH2.Sheet.Gear.OpenTheItem'}}">{{item.name}}{{#if item.conditionLabel}} <small class="gear-cond gear-cond--{{item.condition}}">{{item.conditionLabel}}</small>{{/if}} <small class="gear-type">{{item.type}}{{#if item.inBackpack}} · {{localize 'DH2.Sheet.Gear.InBackpack'}}{{/if}}</small></button>
                                 {{#if item.specials.length}}<span class="gear-specials grow">{{#each item.specials as |sp|}}<span class="gear-special" data-tooltip="{{sp.tip}}" tabindex="0">{{sp.text}}</span>{{/each}}</span>{{/if}}
                                 {{#if item.stack}}<span class="qty" data-tooltip="{{localize 'DH2.Sheet.Gear.Quantity'}}">{{item.quantityText}}</span>{{/if}}
+                                {{#if item.brace}}
+                                    <span class="gear-device gear-device--{{#if item.brace.ok}}on{{else}}empty{{/if}}" data-tooltip="{{item.brace.text}}" tabindex="0">{{item.brace.label}}</span>
+                                    {{#if item.brace.canToggle}}<button type="button" class="icon-btn {{#if item.brace.braced}}on{{/if}}" data-action="braceWeapon" data-item-id="{{item.id}}" data-tooltip="{{item.brace.button}}" aria-label="{{item.brace.button}}"><i class="fa-solid fa-anchor"></i></button>{{/if}}
+                                {{/if}}
                                 {{#if item.heavy}}
                                     <span class="gear-device gear-device--{{#if item.heavy.penalty}}empty{{else}}on{{/if}}" data-tooltip="{{item.heavy.text}}" tabindex="0">{{item.heavy.label}}</span>
                                     {{#if item.heavy.canPower}}<button type="button" class="icon-btn {{#if (eq item.heavy.power 'on')}}on{{/if}}" data-action="armourPower" data-item-id="{{item.id}}" data-tooltip="{{item.heavy.powerLabel}}" aria-label="{{item.heavy.powerLabel}}"><i class="fa-solid fa-power-off"></i></button>{{/if}}
