@@ -47,8 +47,8 @@ Fire Selector:
   - { op: manual, verified: derived, text: "Swap ammunition types without reloading; holds 3 different ammunitions." }
 
 Fluid Action:
-  - { op: add, target: dos, value: 1, label: Fluid Action, when: { actions: [Semi-Auto Burst, Swift Attack, Suppressing Fire - Semi, Suppressing Fire - Full], ranged: true }, verified: code }
-  - { op: manual, verified: derived, text: "Reload increased by a Half Action." }
+  - { op: add, target: dos, value: 1, label: Fluid Action, when: { actions: [Semi-Auto Burst], ranged: true }, verified: book }
+  - { op: manual, verified: derived, text: "Reload takes one additional Half Action. Only the Semi-Auto Burst gains the extra degree (to count hits)." }
 
 Forearm Weapon Mounting:
   - { op: mul, target: range, value: 0.66, round: floor, verified: code }

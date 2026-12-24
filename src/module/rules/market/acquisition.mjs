@@ -5,7 +5,6 @@
  * One attempt per character and item in a market visit.
  *
  * Availability modifiers: Dark Heresy 2E core rulebook p. 141, table 5-1 (checked by the table's owner against the book).
- * Craftsmanship modifiers below are still UNVERIFIED (VERIFY).
  */
 export const AVAILABILITY_MODIFIER = Object.freeze({
     ubiquitous: 70, // "automatic" in the book: no test needed; the number only keeps the target high
@@ -20,8 +19,8 @@ export const AVAILABILITY_MODIFIER = Object.freeze({
     'near unique': -50,
     unique: -60, // "or the GM decides" in the book
 });
-/** VERIFY: craftsmanship modifiers are not checked against the book */
-export const CRAFTSMANSHIP_MODIFIER = Object.freeze({ poor: 10, common: 0, good: -10, best: -30 });
+/** Core Rulebook p.141, table 5-2 (Craftsmanship, Requisition and Repair): Poor +10, Common 0, Good -20, Best -30 */
+export const CRAFTSMANSHIP_MODIFIER = Object.freeze({ poor: 10, common: 0, good: -20, best: -30 });
 
 const norm = (t) => String(t ?? '').trim().toLowerCase();
 
