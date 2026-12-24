@@ -1,9 +1,22 @@
+import { isStowedItem } from '../combat/container-state.mjs';
 import { effectsOfWeapon, scaled } from '../rules/weapon-mod-model.mjs';
 import { conditionOf } from '../rules/loot/condition.mjs';
 import { DarkHeresyItemContainer } from './item-container.mjs';
 import { capitalize } from '../handlebars/handlebars-helpers.mjs';
 
 export class DarkHeresyItem extends DarkHeresyItemContainer {
+    /** A stowed item cannot be equipped or switched on directly: it has to be taken out first (rules/containers.mjs) */
+    async _preUpdate(changes, options, user) {
+        const allowed = await super._preUpdate?.(changes, options, user);
+        if (allowed === false) return false;
+        const equips = foundry.utils.getProperty(changes, 'system.equipped') === true;
+        const stowing = foundry.utils.getProperty(changes, 'system.backpack.stowedIn');
+        if (equips && !stowing && this.parent?.documentName === 'Actor' && isStowedItem(this)) {
+            ui.notifications?.warn(game.i18n.format('DH2.Container.StowedBlock', { name: this.name }));
+            return false;
+        }
+    }
+
     get totalWeight() {
         // a stack of identical pieces weighs its quantity times (nested items such as modifications are counted once)
         const quantity = Number.isInteger(this.system.quantity) && this.system.quantity > 0 ? this.system.quantity : 1;

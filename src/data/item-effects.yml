@@ -114,7 +114,7 @@ cybernetics/Synthmuscle:
   - { op: test-bonus, value: -10, chars: [agility], quality: [Best], verified: derived }
   - { op: manual, verified: derived, text: "Grants Unnatural Strength (1); Best craftsmanship grants Unnatural Strength (4) instead." }
 
-# Carrying capacity
+# Carrying capacity (op carry-bonus is available for items that raise the maximum). The Combat Vest is a container since the backpack rework
+# (type backpack, rules/containers.mjs: 15 kg, contents count fully): no +15 kg on the maximum here, the compendium item is to be converted.
 tools/Combat Vest:
-  - { op: carry-bonus, value: 15, verified: derived }
   - { op: manual, verified: derived, text: "A stowed item can be reached as a Free Action." }

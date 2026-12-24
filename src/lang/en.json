@@ -2763,6 +2763,30 @@
       "MigrationDone": "{n} item(s) got their Heavy value.",
       "MigrationUnclear": "Origin unclear (skipped, set by hand if needed):",
       "MigrationGm": "Only the Game Master can update the items."
+    },
+    "Container": {
+      "NoActive": "No backpack or combat vest is equipped.",
+      "Full": "{name} does not fit into {container}: {need} kg needed, {free} kg free.",
+      "NotStowable": "{name} cannot be stowed.",
+      "PutAwayFirst": "Put {name} away first (an equipped item cannot be stowed).",
+      "StowedBlock": "{name} is stowed: take it out first.",
+      "RetrieveAction": "Take {item} out of {container}",
+      "CostFull": "Taking an item out costs a Full Action in combat.",
+      "CostFree": "Taking an item out is a Free Action in your own turn.",
+      "Stow": "Stow",
+      "Retrieve": "Take out",
+      "Stowed": "Stowed",
+      "Capacity": "{used} / {cap} kg",
+      "Exempt": "Contents up to the capacity do not count towards your load.",
+      "Counted": "The contents count towards your load.",
+      "Overhang": "{n} kg above the capacity count as load.",
+      "Quantity": "How many?",
+      "Active": "Active",
+      "Equip": "Use",
+      "Unequip": "Put away",
+      "None": "Nothing stowed.",
+      "GiveFilled": "{name} still holds items. Take them out first: a container is not handed over with its contents (nothing would be lost or duplicated this way).",
+      "MigrationDone": "{n} character(s): the old backpack switches were turned into a container item."
     }
   }
 }

@@ -21,7 +21,6 @@
         {{> systems/dark-heresy-2nd/templates/item/partial/codex-fact.hbs label="Craftsmanship" name="system.craftsmanship" value=item.system.craftsmanship options=(arrayToObject dh.items.craftsmanship)}}
         {{> systems/dark-heresy-2nd/templates/item/partial/codex-fact.hbs label="Attack Bonus" name="system.attackBonus" value=item.system.attackBonus}}
         {{> systems/dark-heresy-2nd/templates/item/partial/codex-check.hbs label="Equipped" name="system.equipped" value=item.system.equipped}}
-        {{> systems/dark-heresy-2nd/templates/item/partial/codex-check.hbs label="In Backpack" name="system.backpack.inBackpack" value=item.system.backpack.inBackpack}}
     </div>
     {{#if heavyText}}<p class="dh-note dh-codex__heavy {{#if heavyPenalty}}is-error{{/if}}">{{heavyText}}</p>{{/if}}
 

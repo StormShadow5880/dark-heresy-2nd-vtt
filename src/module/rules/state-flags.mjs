@@ -6,6 +6,7 @@ import { tr } from '../i18n.mjs';
  */
 export const STATE_FLAGS = [
     // character
+    { key: 'backpackMigrated', on: 'actor', label: 'Backpack migrated', resettable: true, note: 'The old backpack switches were turned into a container item once. Reset it only to run the migration again (it creates nothing when a container exists).' },
     { key: 'xpLog', on: 'actor', label: 'Experience log', resettable: false, note: 'The record of all XP awards and purchases. Cannot be rebuilt.' },
     { key: 'creator', on: 'actor', label: 'Creation record', resettable: false, note: 'How the character was made (aptitudes, open rules). Cannot be rebuilt.' },
     { key: 'eliteAdvances', on: 'actor', label: 'Elite Advances', resettable: false, note: 'The Elite Advances bought after the creation (who approved, when, the choice). Cannot be rebuilt.' },

@@ -3,6 +3,7 @@
  * Own bookings (earn, spend) are written by the owner directly into one document (balance and log together). A transfer touches two characters
  * and always runs on the active GM client: players ask through the socket, the GM checks who may do it and runs the flow.
  */
+import { isContainer, stowedIn } from '../rules/containers.mjs';
 import { conditionOf } from '../rules/loot/condition.mjs';
 import { hasGM, isExecutor, runOnce, sendRequest } from './gm-executor.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
@@ -85,6 +86,8 @@ async function runItemTransfer({ fromUuid, itemId, toUuid, qty, txId, userId, co
     // copying is a GM tool: the source stays complete, nothing is taken away
     if (copy && !user.isGM) return (ui.notifications.warn(tr('DH2.Transfer.Refused.type')), { status: 'refused' });
     const item = from.items.get(itemId);
+    // a container is not handed over with its contents (they would stay behind with a dangling link): empty it first
+    if (item && isContainer(item) && from.items.some((i) => stowedIn(i) === item.id)) return (ui.notifications.warn(tr('DH2.Container.GiveFilled', { name: item.name })), { status: 'refused' });
     return itemTransferFlow({
         txId, qty, copy, sameActor: !copy && from.uuid === to.uuid, itemName: item?.name ?? '', fromName: from.name, toName: to.name,
         getItem: () => {

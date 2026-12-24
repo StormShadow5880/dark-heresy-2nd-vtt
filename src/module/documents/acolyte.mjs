@@ -1,3 +1,4 @@
+import { containerLoad } from '../combat/container-state.mjs';
 import { carryBonus, getDefaults as getItemEffectDefaults } from '../rules/item-effects.mjs';
 import { warnIfBlocked } from '../combat/item-condition.mjs';
 import { isUsable } from '../rules/loot/condition.mjs';
@@ -564,29 +565,12 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
     }
 
     _computeEncumbrance() {
-        // Current Weight
-        let currentWeight = 0;
-
-        // Backpack
-        let backpackCurrentWeight = 0;
-        let backpackMaxWeight = 0;
-        if (this.backpack.hasBackpack) {
-            backpackMaxWeight = this.backpack.weight.max;
-            this.items.filter((item) => !item.isStorageLocation).forEach((item) => {
-                if (item.system.backpack?.inBackpack) {
-                    backpackCurrentWeight += item.totalWeight;
-                } else {
-                    currentWeight += item.totalWeight;
-                }
-            });
-
-            if (this.backpack.isCombatVest) {
-                currentWeight += backpackCurrentWeight;
-            }
-        } else {
-            // No backpack -- add everything
-            this.items.filter((item) => !item.isStorageLocation).forEach((item) => (currentWeight += item.totalWeight));
-        }
+        // ONE calculation (rules/containers.mjs): the weight of everything, the own weight of a container once, the contents of an active
+        // backpack up to its capacity exempt, the contents of a combat vest counted, an overhang of old data counted as normal load
+        const l = containerLoad(this);
+        const currentWeight = l.normal;
+        const backpackCurrentWeight = l.contentsWeight;
+        const backpackMaxWeight = l.capacity;
 
         const attributeBonus = this.characteristics.strength.bonus + this.characteristics.toughness.bonus;
         this.system.encumbrance = {
@@ -595,7 +579,8 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
             encumbered: false,
             backpack_max: backpackMaxWeight,
             backpack_value: backpackCurrentWeight,
-            backpack_encumbered: false,
+            backpack_encumbered: l.over,
+            container: l.container ? { id: l.container.id, name: l.container.name, kind: l.spec.kind, exempt: l.spec.exempt, capacity: l.capacity, used: l.contentsWeight, free: l.free, over: l.over, overhang: l.overhang } : null,
         };
         switch (attributeBonus) {
             case 0:
@@ -674,9 +659,6 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
 
         if (this.encumbrance.value > this.encumbrance.max) {
             this.encumbrance.encumbered = true;
-        }
-        if (this.encumbrance.backpack_value > this.encumbrance.backpack_max) {
-            this.encumbrance.backpack_encumbered = true;
         }
     }
 

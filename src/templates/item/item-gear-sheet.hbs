@@ -7,7 +7,13 @@
         {{> systems/dark-heresy-2nd/templates/item/partial/codex-fact.hbs label="Price (Solar)" name="system.price" value=item.system.price number=true}}
         {{> systems/dark-heresy-2nd/templates/item/partial/codex-fact.hbs label="Quantity" name="system.quantity" value=item.system.quantity number=true}}
         {{> systems/dark-heresy-2nd/templates/item/partial/codex-fact.hbs label="Craftsmanship" name="system.craftsmanship" value=item.system.craftsmanship options=(arrayToObject dh.items.craftsmanship)}}
-        {{> systems/dark-heresy-2nd/templates/item/partial/codex-check.hbs label="In Backpack" name="system.backpack.inBackpack" value=item.system.backpack.inBackpack}}
+        {{#if (eq item.type "backpack")}}
+        {{> systems/dark-heresy-2nd/templates/item/partial/codex-fact.hbs label="Container kind (backpack / combatVest)" name="system.container.kind" value=item.system.container.kind}}
+        {{> systems/dark-heresy-2nd/templates/item/partial/codex-fact.hbs label="Capacity (kg)" name="system.container.capacity" value=item.system.container.capacity number=true}}
+        {{> systems/dark-heresy-2nd/templates/item/partial/codex-fact.hbs label="Taking out (full / free)" name="system.container.retrieval" value=item.system.container.retrieval}}
+        {{> systems/dark-heresy-2nd/templates/item/partial/codex-check.hbs label="Contents exempt from load" name="system.container.exempt" value=item.system.container.exempt}}
+        {{> systems/dark-heresy-2nd/templates/item/partial/codex-check.hbs label="Equipped" name="system.equipped" value=item.system.equipped}}
+        {{/if}}
     </div>
 
     <section class="dh-codex__body dh-body">

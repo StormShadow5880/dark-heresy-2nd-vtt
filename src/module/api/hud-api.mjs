@@ -20,6 +20,7 @@ import { SYSTEM_ID } from '../system-id.mjs';
 import { groupActions, movementOf } from '../rules/hud-actions.mjs';
 import { moduleOn } from '../modules.mjs';
 import { tr } from '../i18n.mjs';
+import { isStowedItem } from '../combat/container-state.mjs';
 import { armourStatus, statusText, weaponStatus } from '../combat/heavy-state.mjs';
 
 const heavyOf = (actor, weapon) => {
@@ -115,6 +116,7 @@ export const hudApi = {
         const weapon = actor?.items.get(weaponId);
         if (!weapon || weapon.type !== 'weapon') return false;
         const equip = !weapon.system.equipped;
+        if (equip && isStowedItem(weapon)) { ui.notifications.warn(tr('DH2.Container.StowedBlock', { name: weapon.name })); return false; }
         if (equip && warnIfBlocked(weapon)) return false;
         const described = describeWeapon(weapon);
         const quickDraw = hasTalent(talentsOf(actor.items), 'Quick Draw');

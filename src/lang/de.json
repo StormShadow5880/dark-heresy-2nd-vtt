@@ -2763,6 +2763,30 @@
       "MigrationDone": "{n} Gegenstand/Gegenstände haben ihren Schwer-Wert erhalten.",
       "MigrationUnclear": "Herkunft unklar (übersprungen, bei Bedarf von Hand setzen):",
       "MigrationGm": "Nur der Spielleiter kann die Gegenstände aktualisieren."
+    },
+    "Container": {
+      "NoActive": "Kein Rucksack und keine Kampfweste ist ausgerüstet.",
+      "Full": "{name} passt nicht in {container}: {need} kg nötig, {free} kg frei.",
+      "NotStowable": "{name} kann nicht verstaut werden.",
+      "PutAwayFirst": "Lege {name} zuerst ab (ein ausgerüsteter Gegenstand kann nicht verstaut werden).",
+      "StowedBlock": "{name} ist verstaut: zuerst entnehmen.",
+      "RetrieveAction": "{item} aus {container} entnehmen",
+      "CostFull": "Die Entnahme eines Gegenstands kostet im Kampf eine volle Aktion.",
+      "CostFree": "Die Entnahme eines Gegenstands ist im eigenen Zug eine freie Aktion.",
+      "Stow": "Verstauen",
+      "Retrieve": "Entnehmen",
+      "Stowed": "Verstaut",
+      "Capacity": "{used} / {cap} kg",
+      "Exempt": "Inhalt bis zur Kapazität zählt nicht zur Belastung.",
+      "Counted": "Der Inhalt zählt zur Belastung.",
+      "Overhang": "{n} kg über der Kapazität zählen zur Belastung.",
+      "Quantity": "Wie viele?",
+      "Active": "Aktiv",
+      "Equip": "Benutzen",
+      "Unequip": "Ablegen",
+      "None": "Nichts verstaut.",
+      "GiveFilled": "{name} enthält noch Gegenstände. Entnimm sie zuerst: ein Behälter wird nicht mit Inhalt übergeben (so geht nichts verloren und nichts wird doppelt).",
+      "MigrationDone": "{n} Charakter(e): die alten Rucksack-Schalter wurden in einen Behälter-Gegenstand überführt."
     }
   }
 }

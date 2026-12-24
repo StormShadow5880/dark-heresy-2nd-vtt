@@ -27,6 +27,36 @@
             </h3>
         </section>
         {{/if}}
+        {{#if dossier.gear.containers.any}}
+        <section class="gear-containers" aria-label="{{localize 'DH2.Container.Stowed'}}">
+            {{#each dossier.gear.containers.list as |c|}}
+            <details class="gear-container {{#if c.active}}is-active{{/if}}" data-container-drop="{{c.id}}" {{#if c.active}}open{{/if}}>
+                <summary>
+                    <img class="gear-container__img" src="{{c.img}}" alt="" />
+                    <strong>{{c.name}}</strong>
+                    <span class="gear-container__bar {{#if c.over}}is-over{{/if}}" role="img" aria-label="{{c.capacityText}}"><span style="width: {{c.pct}}%"></span></span>
+                    <span class="gear-container__weight" data-tooltip="{{c.exemptText}} {{c.costText}}">{{c.capacityText}}</span>
+                    {{#if c.canToggle}}<button type="button" class="icon-btn {{#if c.equipped}}on{{/if}}" data-action="toggleEquipped" data-item-id="{{c.id}}" data-tooltip="{{#if c.equipped}}{{localize 'DH2.Container.Unequip'}}{{else}}{{localize 'DH2.Container.Equip'}}{{/if}}" aria-pressed="{{#if c.equipped}}true{{else}}false{{/if}}"><i class="fa-solid fa-suitcase"></i></button>{{/if}}
+                    <button type="button" class="icon-btn item-edit" data-item-id="{{c.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Edit'}}"><i class="fa-solid fa-pen"></i></button>
+                </summary>
+                {{#if c.overhangText}}<p class="warn"><small>{{c.overhangText}}</small></p>{{/if}}
+                <ul class="rows">
+                    {{#each c.items as |i|}}
+                    <li class="gear-row item-drag" data-item-id="{{i.id}}" data-stowed="true">
+                        <div class="gear-row__line">
+                            <button type="button" class="gear-img item-edit" data-item-id="{{i.id}}"><img src="{{i.img}}" alt="" /></button>
+                            <button type="button" class="gear-name item-edit grow" data-item-id="{{i.id}}">{{i.name}}</button>
+                            {{#if i.stack}}<span class="qty">×{{i.qty}}</span>{{/if}}
+                            <span class="weight">{{i.weight}} kg</span>
+                            {{#if i.canRetrieve}}<button type="button" class="icon-btn" data-action="retrieveItem" data-item-id="{{i.id}}" data-tooltip="{{i.retrieveTip}}" aria-label="{{i.retrieveTip}}"><i class="fa-solid fa-arrow-up-from-bracket"></i></button>{{/if}}
+                        </div>
+                    </li>
+                    {{else}}<li class="empty"><small>{{localize 'DH2.Container.None'}}</small></li>{{/each}}
+                </ul>
+            </details>
+            {{/each}}
+        </section>
+        {{/if}}
         {{#each dossier.gear.groups as |group|}}
             <section class="gear-group" data-group="{{group.id}}">
                 <h3 class="subtitle">{{group.label}}
@@ -47,6 +77,7 @@
                                     <span class="gear-device gear-device--{{#if item.heavy.penalty}}empty{{else}}on{{/if}}" data-tooltip="{{item.heavy.text}}" tabindex="0">{{item.heavy.label}}</span>
                                     {{#if item.heavy.canPower}}<button type="button" class="icon-btn {{#if (eq item.heavy.power 'on')}}on{{/if}}" data-action="armourPower" data-item-id="{{item.id}}" data-tooltip="{{item.heavy.powerLabel}}" aria-label="{{item.heavy.powerLabel}}"><i class="fa-solid fa-power-off"></i></button>{{/if}}
                                 {{/if}}
+                                {{#if item.canStow}}<button type="button" class="icon-btn" data-action="stowItem" data-item-id="{{item.id}}" data-tooltip="{{localize 'DH2.Container.Stow'}}" aria-label="{{localize 'DH2.Container.Stow'}}"><i class="fa-solid fa-box-archive"></i></button>{{/if}}
                                 <span class="weight" data-tooltip="{{localize 'DH2.Sheet.Gear.Weight'}}">{{item.weight}} kg</span>
                                 {{#if item.special}}
                                     {{#if item.special.text}}<span class="gear-device gear-device--on">{{item.special.text}}</span>{{/if}}

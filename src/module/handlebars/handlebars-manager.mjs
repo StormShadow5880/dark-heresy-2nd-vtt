@@ -29,7 +29,6 @@ export class HandlebarManager {
             'systems/dark-heresy-2nd/templates/actor/panel/active-effects-panel.hbs',
             'systems/dark-heresy-2nd/templates/actor/panel/armour-display-panel.hbs',
             'systems/dark-heresy-2nd/templates/actor/panel/armour-panel.hbs',
-            'systems/dark-heresy-2nd/templates/actor/panel/backpack-panel.hbs',
             'systems/dark-heresy-2nd/templates/actor/panel/bonuses-panel.hbs',
             'systems/dark-heresy-2nd/templates/actor/panel/characteristic-panel.hbs',
             'systems/dark-heresy-2nd/templates/actor/panel/characteristic-roller-panel.hbs',

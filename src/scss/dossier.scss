@@ -3625,3 +3625,58 @@ $boost-colour: #5fc47a;
 .gear-row.cond-destroyed .gear-name { text-decoration: line-through; }
 .gear-cond { padding: 0 4px; border-radius: 3px; font-size: 0.75em; background: rgba(217, 164, 65, 0.18); color: #d9a441; }
 .gear-cond--destroyed { background: rgba(190, 50, 50, 0.2); color: #d86060; }
+
+// ------------------------------------------------ Containers (backpack / combat vest, rules/containers.mjs)
+.application.dossier {
+    .gear-containers {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+    .gear-container {
+        border: 1px solid var(--dh-line, rgba(255, 255, 255, 0.18));
+        border-radius: 6px;
+        &.is-active {
+            border-color: var(--dh-accent, #c9a45c);
+        }
+        &.is-over {
+            outline: 2px dashed var(--dh-accent, #c9a45c);
+        }
+        > summary {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            cursor: pointer;
+        }
+        .gear-container__img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            border: 0;
+        }
+        .gear-container__bar {
+            flex: 1 1 80px;
+            min-width: 60px;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+            > span {
+                display: block;
+                height: 100%;
+                background: var(--dh-accent, #c9a45c);
+            }
+            &.is-over > span {
+                background: #c0392b;
+            }
+        }
+        .gear-container__weight {
+            white-space: nowrap;
+            font-variant-numeric: tabular-nums;
+        }
+        .rows {
+            padding: 0 6px 6px;
+        }
+    }
+}
