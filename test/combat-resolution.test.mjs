@@ -248,3 +248,10 @@ test('result story: the card shows who was hit, where, how hard and what was spe
     const view = attackCardView({ weaponName: 'Shotgun', degrees: 7, targets: [{ uuid: 'u', name: 'N', state: 'done', hits: [{}], choices: [], evasion: { label: 'Dodge', roll: 83, target: 24, success: false, degrees: 0, failedBy: 7 }, outcome: { missed: false, prevented: 0 }, result: { hits: [hit({ wounds: 3 })], damage: 3, critical: 0 }, maxWounds: 16 }] });
     assert.match(view.targets[0].evasionText, /Dodge 83 vs 24 – failed by 7 degrees/);
 });
+
+test('Heavy (X): worn armour above the Strength Bonus gives -20 to a Dodge, not to a Parry; at the limit no penalty', () => {
+    const withArmour = (sb, heavy) => ({ ...actor(), characteristics: { strength: { bonus: sb } }, items: [{ type: 'armour', name: 'Plate', system: { equipped: true, heavy } }] });
+    assert.deepEqual(defenceChoices(withArmour(3, 4), { melee: true }).map((c) => [c.id, c.target]), [['dodge', 25], ['parry', 38], ['none', null]]);
+    assert.equal(defenceChoices(withArmour(4, 4), { melee: true }).find((c) => c.id === 'dodge').target, 45);
+    assert.equal(defenceChoices(withArmour(5, 4), { melee: true }).find((c) => c.id === 'dodge').target, 45);
+});
