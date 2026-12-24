@@ -35,6 +35,7 @@ name: Chainmail Suit
 type: armour
 ---
 data:
+    heavy: 3
     armourPoints:
         body: 5
         head: 5
@@ -110,6 +111,7 @@ name: Mould Suit
 type: armour
 ---
 data:
+    heavy: 4
     armourPoints:
         body: 6
         head: 0
@@ -150,6 +152,7 @@ name: Xenos Hide Vest
 type: armour
 ---
 data:
+    heavy: 4
     armourPoints:
         body: 6
         head: 0
@@ -222,6 +225,7 @@ name: Carapace Helm
 type: armour
 ---
 data:
+    heavy: 3
     armourPoints:
         body: 5
         head: 5
@@ -240,6 +244,7 @@ name: Enforcer Light Carapace
 type: armour
 ---
 data:
+    heavy: 4
     armourPoints:
         body: 6
         head: 6
@@ -598,6 +603,7 @@ name: Mesh Vest
 type: armour
 ---
 data:
+    heavyUnpowered: 5
     armourPoints:
         body: 7
         head: 7
@@ -616,6 +622,7 @@ name: Adepta Sororitas Power Armour
 type: armour
 ---
 data:
+    heavyUnpowered: 5
     armourPoints:
         body: 8
         head: 8
@@ -639,6 +646,7 @@ name: Heavy Power Armour
 type: armour
 ---
 data:
+    heavyUnpowered: 5
     armourPoints:
         body: 7
         head: 7
@@ -658,6 +666,7 @@ name: Light Power Armour
 type: armour
 ---
 data:
+    heavyUnpowered: 5
     armourPoints:
         body: 6
         head: 6
