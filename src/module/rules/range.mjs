@@ -47,6 +47,9 @@ async function calculateWeaponMaxRange(rollData) {
         range = Math.floor(range * .5);
     }
 
+    // Compact: range halved (core p. 162)
+    if (rollData.hasWeaponModification('Compact')) range = Math.floor(range * 0.5);
+
     rollData.maxRange = range;
 }
 

@@ -9,6 +9,8 @@ import { compatibility, planLoad, planUnload, reserveFor, roundsOf } from '../ru
 import { SYSTEM_ID } from '../system-id.mjs';
 import { SUPPLY_FLAG, ammoOptions, isStack, planRefill, planReturn, stackFits, supplyView } from '../rules/ammo-supply.mjs';
 
+import { clipMaxOf } from '../rules/weapon-mod-effects.mjs';
+const activeMods = (item) => [...(item.items ?? [])].filter((i) => i.type === 'weaponModification' && i.system?.equipped !== false).map((i) => i.name);
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
 const busy = new Set();
 
@@ -16,7 +18,7 @@ const weaponOf = (item) => ({
     name: item.name,
     type: item.system.type,
     clipValue: Number(item.system.clip?.value ?? 0),
-    clipMax: Number(item.system.clip?.max ?? 0),
+    clipMax: clipMaxOf(Number(item.system.clip?.max ?? 0), activeMods(item)),
     loaded: (() => {
         const a = item.items?.find((i) => i.isAmmunition);
         return a ? { name: a.name, id: a.id } : null;
@@ -139,7 +141,7 @@ export async function reloadWeapon(actor, weaponItem) {
     });
     if (!choice) return;
     if (choice === 'refill') {
-        const max = Number(weaponItem.system.clip?.max ?? 0);
+        const max = clipMaxOf(Number(weaponItem.system.clip?.max ?? 0), activeMods(weaponItem));
         await weaponItem.update({ 'system.clip.value': max });
         return ui.notifications.info(`${weaponItem.name} reloaded (${max}/${max}).`);
     }

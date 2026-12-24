@@ -10,9 +10,10 @@ test('every DH2 availability of the system has a modifier (the values themselves
 });
 
 test('target: influence + availability + craftsmanship + GM modifier, within 1..100', () => {
-    const t = (o) => acquisitionTarget({ influence: 40, availability: 'Scarce', craftsmanship: 'Common', ...o });
+    const t = (o) => acquisitionTarget({ influence: 40, availability: 'Average', craftsmanship: 'Common', ...o });
     assert.equal(t({}), 40);
     assert.equal(t({ gmModifier: 10 }), 50);
+    assert.equal(t({ availability: 'Scarce' }), 30, 'table 5-1: Scarce -10');
     assert.equal(t({ gmModifier: -100 }), 1);
     assert.equal(t({ gmModifier: 100 }), 100);
     assert.ok(t({ availability: 'Unique' }) < t({ availability: 'Common' }));
