@@ -3,6 +3,7 @@
  * A modification moves from the inventory INTO the weapon and switched on (so its effect counts), or back out switched off.
  */
 import { checkFit, chance, selfFit, selfRemove, slots, testModifier, isSight } from '../rules/weapon-mod-rules.mjs';
+import { chooseSkill } from '../ui/skill-choice.mjs';
 import { toRuleDegrees } from '../rules/degrees.mjs';
 import { canInstall, nestedData, quantityAfter, returnedData, stackFor } from '../rules/weapon-mod-install.mjs';
 
@@ -104,16 +105,14 @@ export async function selfInstall(actor, weapon, modId) {
     const mod = actor.items.get(modId);
     const fit = checkFit({ weapon: weaponOf(weapon), mod: mod && modOf(mod), installed: installed(weapon).map((i) => i.name) });
     if (!fit.ok) return ui.notifications.warn(fit.reason);
-    const modifier = testModifier(mod.system.availability);
-    const skill = skillOf(actor, 'trade', 'armourer');
-    if (modifier === null || !skill) return ui.notifications.warn(!skill ? 'This character has no Trade (Armourer) skill.' : `${mod.name} has no known availability: use external assembly.`);
-    const ch = chance({ skill: skill.current, modifier });
+    const avail = testModifier(mod.system.availability);
+    if (avail === null) return ui.notifications.warn(`${mod.name} has no known availability: use external assembly.`);
     const reliable = hasSpecial(weapon, 'reliable');
-    const go = await confirm(`Fit ${mod.name} yourself`, `<p>Trade (Armourer) <b>${skill.current}</b> ${modifier >= 0 ? '+' : ''}${modifier} (availability ${esc(mod.system.availability)}) = <b>${ch.target}</b>, real chance <b>${ch.percent}%</b>.</p>
-        <ul><li>Success: fitted.</li><li>1 degree of failure: <b>${esc(mod.name)} is destroyed</b>.</li><li>2 or more: destroyed, and ${reliable ? 'the weapon <b>loses Reliable</b>' : 'the weapon becomes <b>Unreliable</b>'}.</li></ul>${fit.unknownCompat ? '<p><em>Compatibility of this modification is not known to the rules: check it yourself.</em></p>' : ''}`);
-    if (!go) return;
-    const run = () => actor.rollSkill('trade', 'armourer', {
-        presetModifier: modifier,
+    const choice = await chooseSkill({ actor, availabilityModifier: avail, title: `Fit ${mod.name} yourself`, intro: `<p>Availability ${esc(mod.system.availability)}: ${avail >= 0 ? '+' : ''}${avail}.</p>
+        <ul><li>Success: fitted.</li><li>1 degree of failure: <b>${esc(mod.name)} is destroyed</b>.</li><li>2 or more: destroyed, and ${reliable ? 'the weapon <b>loses Reliable</b>' : 'the weapon becomes <b>Unreliable</b>'}.</li></ul>${fit.unknownCompat ? '<p><em>Compatibility of this modification is not known to the rules: check it yourself.</em></p>' : ''}` });
+    if (!choice) return;
+    const run = () => actor.rollSkill(choice.key, choice.spec, {
+        presetModifier: choice.modifier,
         onResult: ({ success, dof }) => guardOnce(`fit:${mod.uuid}`, async () => {
             const res = selfFit({ success, ruleDof: success ? 0 : toRuleDegrees(dof), weaponSpecial: { reliable, unreliable: hasSpecial(weapon, 'unreliable') } });
             await settle({
@@ -134,14 +133,12 @@ export async function selfInstall(actor, weapon, modId) {
 export async function selfUninstall(actor, weapon, nestedId) {
     const nested = weapon.items.get(nestedId);
     if (!nested) return;
-    const modifier = testModifier(nested.system.availability);
-    const skill = skillOf(actor, 'techUse');
-    if (modifier === null || !skill) return ui.notifications.warn(!skill ? 'This character has no Tech-Use skill.' : `${nested.name} has no known availability: use external disassembly.`);
-    const ch = chance({ skill: skill.current, modifier });
-    const go = await confirm(`Remove ${nested.name} yourself`, `<p>Tech-Use <b>${skill.current}</b> ${modifier >= 0 ? '+' : ''}${modifier} = <b>${ch.target}</b>, real chance <b>${ch.percent}%</b>.</p><ul><li>Success: the parts go back to the inventory.</li><li>Failure: the parts are <b>destroyed</b>.</li></ul>`);
-    if (!go) return;
-    const run = () => actor.rollSkill('techUse', undefined, {
-        presetModifier: modifier,
+    const avail = testModifier(nested.system.availability);
+    if (avail === null) return ui.notifications.warn(`${nested.name} has no known availability: use external disassembly.`);
+    const choice = await chooseSkill({ actor, availabilityModifier: avail, title: `Remove ${nested.name} yourself`, intro: `<p>Availability ${esc(nested.system.availability)}: ${avail >= 0 ? '+' : ''}${avail}.</p><ul><li>Success: the parts go back to the inventory.</li><li>Failure: the parts are <b>destroyed</b>.</li></ul>` });
+    if (!choice) return;
+    const run = () => actor.rollSkill(choice.key, choice.spec, {
+        presetModifier: choice.modifier,
         onResult: ({ success }) => guardOnce(`unfit:${nested.uuid}`, async () => {
             const res = selfRemove({ success });
             await settle({ actor, ok: success, text: res.text, again: run, apply: () => removeMod(actor, weapon, nestedId, { destroy: res.destroyed }) });

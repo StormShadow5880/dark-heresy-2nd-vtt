@@ -151,3 +151,24 @@ export function applyWeaponDamage(special = {}, change) {
     if (change === 'loseReliable') { delete s.reliable; s.reliable = false; }
     return s;
 }
+
+/**
+ * House rule of Dark Maledictum (table's decision): fitting, removing and repairing a weapon may be done with Trade (Armourer) at +10 or with
+ * Tech-Use at +-0. The availability modifier of a modification comes on top (repairs have none). The better chance is preselected.
+ * @param skills { armourer: number|null, techUse: number|null } current skill values (null = the character has no such skill)
+ * @returns {Array<{id,key,spec,label,bonus,skill,modifier,target,percent,best}>} best first
+ */
+export const SKILL_BONUS = Object.freeze({ armourer: 10, techUse: 0 });
+export function skillOptions({ skills = {}, availabilityModifier = 0 }) {
+    const defs = [
+        { id: 'armourer', key: 'trade', spec: 'armourer', label: 'Trade (Armourer)' },
+        { id: 'techUse', key: 'techUse', spec: undefined, label: 'Tech-Use' },
+    ];
+    const list = defs.filter((d) => skills[d.id] !== null && skills[d.id] !== undefined).map((d) => {
+        const bonus = SKILL_BONUS[d.id];
+        const modifier = bonus + (Number(availabilityModifier) || 0);
+        return { ...d, bonus, skill: skills[d.id], modifier, ...chance({ skill: skills[d.id], modifier }) };
+    });
+    list.sort((a, b) => b.percent - a.percent || b.bonus - a.bonus);
+    return list.map((o, i) => ({ ...o, best: i === 0 }));
+}
