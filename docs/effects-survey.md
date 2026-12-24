@@ -31,3 +31,6 @@ Armour and fields: `equipped: true` test bonuses (Mould Suit, Power Field x2, Re
 
 Proposed order for the next packages (each: inventory of the items, effect data file, engine hook, characterisation test): cybernetics, armour + armour modifications, tools and gear, consumables and drugs, traits, then talents (moving the existing `talentPlan` rules into data).
 Nothing is changed in these packs yet.
+
+### Cybernetics by craftsmanship (data)
+`test-bonus` has an optional `quality: [Poor|Common|Good|Best]`: the bonus counts only for that craftsmanship of the owned item. Entered from core p.180-182 (checked in the rules review): Bionic Arm (Good/Best +10 Agility for delicate work, Best +10 Strength), Bionic Legs (Good/Best +20 Agility to jump), Bionic Senses (Poor -20, Good/Best +10 Awareness), Bionic Respiratory System (Poor -20 Stealth, -10 athletics), Cerebral Implants (Good/Best +20 Logic and Lore), Synthmuscle (Best -10 Agility). Best = Good (interpretation, stated in the book for Best only where it adds something). Everything else (Poor Arm halving Agility and -5 WS/BS, Poor Legs movement, Sprint, Unnatural traits, stat loss of Common Cerebral) is a note: the sheet has no roll hook for these. Bonuses on characteristic tests reach the roll dialog of characteristic / skill tests only, not the attack roll.

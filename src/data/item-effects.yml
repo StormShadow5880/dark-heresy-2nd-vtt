@@ -31,6 +31,9 @@ tools/Stummer:
 
 cybernetics/Bionic Respiratory System:
   - { op: test-bonus, value: 20, chars: [toughness], condition: "to resist airborne toxins and gas weapons", verified: derived }
+  - { op: test-bonus, value: -20, skills: [stealth], quality: [Poor], verified: derived }
+  - { op: test-bonus, value: -10, skills: [athletics], condition: "strenuous physical activity", quality: [Poor], verified: derived }
+  - { op: manual, verified: derived, text: "Good: a full life support system (keeps the blood oxygenated if the own lungs fail); can be made unnoticeable. Best: as Good (no extra rule in the book). No extra Toughness bonus against hits (FAQ 1.2)." }
 cybernetics/Respiratory Filter Implant:
   - { op: test-bonus, value: 20, chars: [toughness], condition: "to resist inhaled poisons, gas weapons or atmospheric toxins", verified: derived }
 cybernetics/Calculus Logi Upgrade:
@@ -91,3 +94,22 @@ armour/Light Power Armour:
   - { op: manual, verified: derived, text: "Grants Unnatural Strength (1) and Size +1; the power supply lasts 1d5 hours." }
 armour/Heavy Power Armour:
   - { op: manual, verified: derived, text: "Grants Auto-Stabilised and Unnatural Strength (1); Size (X) +1; environmentally sealed with the helmet." }
+
+# Cybernetics with craftsmanship levels (core p.180-182). Best = Good unless the entry says more (the book names no extra for Best, except where stated).
+cybernetics/Bionic Arm:
+  - { op: test-bonus, value: 10, chars: [agility], condition: "tests that need delicate manipulation", quality: [Good, Best], verified: derived }
+  - { op: test-bonus, value: 10, chars: [strength], condition: "tests using the arm", quality: [Best], verified: derived }
+  - { op: manual, verified: derived, text: "Poor: halve the owner's Agility (rounded up) for fine dexterity; -5 to Weapon Skill and Ballistic Skill tests made with the limb. Best: concealed compartments for small items. A pair does not double the bonuses." }
+cybernetics/Bionic Legs:
+  - { op: test-bonus, value: 20, chars: [agility], condition: "to jump or leap", quality: [Good, Best], verified: derived }
+  - { op: manual, verified: derived, text: "Poor: Movement rate -1; when running an Ordinary (+10) Agility test or the user ends prone. Good (and Best): the Sprint talent." }
+cybernetics/Bionic Senses:
+  - { op: test-bonus, value: -20, skills: [awareness], condition: "tests involving the cybernetic sense", quality: [Poor], verified: derived }
+  - { op: test-bonus, value: 10, skills: [awareness], condition: "tests using that sense", quality: [Good, Best], verified: derived }
+  - { op: manual, verified: derived, text: "Good (and Best): +20 to tests to resist attacks on the sense (deafening noises, blinding flashes). Advanced eyes / ears: magnifying lenses, photo-visor, Dark-sight or a micro-bead, each a separate Requisition test." }
+cybernetics/Cerebral Implants:
+  - { op: test-bonus, value: 20, skills: [logic, commonLore, scholasticLore, forbiddenLore], quality: [Good, Best], verified: derived }
+  - { op: manual, verified: derived, text: "Good (and Best): Unnatural Intelligence (2), availability Near Unique. Common: permanent loss of 1d10 from Weapon Skill, Ballistic Skill, Agility, Intelligence and Fellowship (whether one roll or five is not stated). Poor: servitor-like, unsuitable for player characters." }
+cybernetics/Synthmuscle:
+  - { op: test-bonus, value: -10, chars: [agility], quality: [Best], verified: derived }
+  - { op: manual, verified: derived, text: "Grants Unnatural Strength (1); Best craftsmanship grants Unnatural Strength (4) instead." }

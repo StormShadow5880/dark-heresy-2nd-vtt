@@ -3,7 +3,7 @@
  * (the build writes it into the compendium items of the listed packs). The code never looks at item names.
  *
  * effect = one of
- *   { op: 'test-bonus', value: N, skills?: [skillKey], specs?: [specialityKey], chars?: [characteristicKey], condition?, equipped?: true, label? }
+ *   { op: 'test-bonus', value: N, skills?: [skillKey], specs?: [specialityKey], chars?: [characteristicKey], condition?, equipped?: true, quality?: ['Poor'|'Common'|'Good'|'Best'], label? }
  *        a bonus (or penalty) on a test of one of these skills / characteristics while the item is owned.
  *        Without `condition` the bonus is simply on (pre-ticked in the roll dialog); with a `condition` the player ticks it by hand, because
  *        only a human can judge it ("only against gas", "whilst connected"). It is never applied silently.
@@ -34,6 +34,7 @@ export function testBonuses(items = [], defaults = new Map(), { skillKey = null,
             const bySkill = skillKey && (e.skills ?? []).includes(skillKey) && (!e.specs || (specKey && e.specs.includes(specKey)));
             const byChar = !skillKey && charKey && (e.chars ?? []).includes(charKey);
             if (!bySkill && !byChar) return;
+            if (e.quality && !e.quality.includes(item.system?.craftsmanship ?? 'Common')) return; // craftsmanship-dependent (cybernetics)
             if (e.equipped && !item.system?.equipped) return; // worn armour and fields count only while worn / switched on
             out.push({ id: `fx:${item.id ?? item.name}:${i}`, item: item.name, modifier: num(e.value), condition: e.condition ?? '', preset: !e.condition, label: e.label ?? item.name });
         });
@@ -47,13 +48,14 @@ export function validate(e) {
         if (!Number.isFinite(Number(e.value))) bad.push('test-bonus: value is not a number');
         if (!(e.skills?.length || e.chars?.length)) bad.push('test-bonus: needs skills or chars');
         if (e.specs && !e.skills?.length) bad.push('test-bonus: specs need skills');
+        if (e.quality && !(Array.isArray(e.quality) && e.quality.every((q) => ['Poor', 'Common', 'Good', 'Best'].includes(q)))) bad.push('test-bonus: quality must list Poor / Common / Good / Best');
     } else if (e.op === 'manual') {
         if (!e.text) bad.push('manual: text missing');
     } else bad.push(`unknown op ${e.op}`);
     return bad;
 }
 
-export const describe = (e) => (e.op === 'test-bonus' ? `${num(e.value) >= 0 ? '+' : ''}${num(e.value)} to ${[...(e.skills ?? []), ...(e.chars ?? [])].join(', ')}${e.condition ? ` (${e.condition})` : ''}` : e.text ?? '');
+export const describe = (e) => (e.op === 'test-bonus' ? `${num(e.value) >= 0 ? '+' : ''}${num(e.value)} to ${[...(e.skills ?? []), ...(e.chars ?? [])].join(', ')}${e.condition ? ` (${e.condition})` : ''}${e.quality ? ` [${e.quality.join(' / ')} only]` : ''}` : e.text ?? '');
 
 let defaults = new Map();
 export const getDefaults = () => defaults;

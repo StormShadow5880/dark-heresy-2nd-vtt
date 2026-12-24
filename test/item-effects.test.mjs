@@ -71,3 +71,22 @@ test('worn gear counts only while equipped (Mould Suit, Refractor Field)', () =>
     assert.deepEqual(E.testBonuses([packed], d, { charKey: 'toughness' }), []);
     assert.deepEqual(E.testBonuses([{ ...item('Refractor Field'), system: { equipped: true } }], d, { skillKey: 'stealth' }).map((b) => b.modifier), [-20]);
 });
+
+test('cybernetics: craftsmanship decides which bonus applies (Bionic Arm, Senses, Cerebral Implants, Synthmuscle)', () => {
+    const d = defaultsOf();
+    const at = (name, q) => ({ ...item(name), system: { craftsmanship: q } });
+    const mods = (name, q, ctx) => E.testBonuses([at(name, q)], d, ctx).map((b) => b.modifier);
+    assert.deepEqual(mods('Bionic Arm', 'Common', { charKey: 'agility' }), []);
+    assert.deepEqual(mods('Bionic Arm', 'Poor', { charKey: 'agility' }), []);
+    assert.deepEqual(mods('Bionic Arm', 'Good', { charKey: 'agility' }), [10]);
+    assert.deepEqual(mods('Bionic Arm', 'Good', { charKey: 'strength' }), []);
+    assert.deepEqual(mods('Bionic Arm', 'Best', { charKey: 'strength' }), [10]);
+    assert.deepEqual(mods('Bionic Senses', 'Poor', { skillKey: 'awareness' }), [-20]);
+    assert.deepEqual(mods('Bionic Senses', 'Best', { skillKey: 'awareness' }), [10]);
+    assert.deepEqual(mods('Cerebral Implants', 'Good', { skillKey: 'logic' }), [20]);
+    assert.deepEqual(mods('Cerebral Implants', 'Common', { skillKey: 'logic' }), []);
+    assert.deepEqual(mods('Synthmuscle', 'Best', { charKey: 'agility' }), [-10]);
+    assert.deepEqual(mods('Bionic Respiratory System', 'Poor', { skillKey: 'stealth' }), [-20]);
+    assert.deepEqual(mods('Bionic Respiratory System', 'Good', { skillKey: 'stealth' }), []);
+    assert.deepEqual(mods('Bionic Respiratory System', 'Poor', { charKey: 'toughness' }), [20]);
+});
