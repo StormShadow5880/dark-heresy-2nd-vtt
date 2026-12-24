@@ -63,16 +63,24 @@ State: DONE = automated, TEXT = description only. Plan: P permanent, S situation
 | Suspensors | Auto-stabilized, always braced | TEXT | P: trait |
 | Targeter | final BS penalty reduced by 10 | DONE (ranged) | S |
 | Telescopic Sight | ignores long/extreme range penalties with a full-action aim | DONE | S |
-| Tox Dispenser | Toxic (2) for one round, 10 uses | TEXT | A + C: 10 charges |
+| Tox Dispenser | Toxic (2) for one round, 10 uses | DONE (Activate uses 1 of 10 charges and gives Toxic (2); switch off by hand; Refill) | A + C |
 | Tripod/Bipod | braced anywhere, 90 degree arc | TEXT | A: braced state |
 | Truesilver Gilding | Parry bonus vs Daemonic = 5 x WP bonus | TEXT | S |
 | Truesilver Weaving | upgrades ammunition, one clip at a time | TEXT | C: per clip |
 | Vox-Operated | fire / mode / ammo by voice | TEXT | N |
-| Warpleech Canister | Crippling (2) vs Daemonic, 40 rounds | TEXT | S + C: 40 rounds |
+| Warpleech Canister | Crippling (2) vs Daemonic, 40 rounds | DONE (Activate; Crippling (2) only against a target with the Daemonic trait; each round fired uses 1 of 40, given back on a refund/re-roll; Refill) | S + C |
 
 Please confirm the plan column (and say which rows to skip) before the effects are built; then they are built in packages (permanent, situational, activatable, charges).
 
+## Charges and active mode
+Effects `charges` (max, unit activation | round) and `special-add` with `when: { active, targetTrait }`. The state (active, charges left) is the flag `modState` on the installed item (registered in `rules/state-flags.mjs`, pure logic in `rules/weapon-mod-state.mjs`). Buttons "Activate / Deactivate" and "Refill" are in the modification dialog. A refill has no cost: the book text gives none. The target trait is read from the target's traits at the attack; without a known target Warpleech does not apply.
+
 ## Not built yet
+- Activatable profiles (Auxiliary Grenade Launcher, Exterminator, Melee Attachment, Fire Selector), the "braced" state (Suspensors, Tripod/Bipod), darkness (Photo Sight, Preysense: declined), action costs and reload cost (Deactivated Safety Features, Quick-Release), Sacred Inscriptions and Truesilver Gilding (tests the sheet does not roll), Reinforced improvised damage: they stay as notes.
+
 - Manufactorum: "assembled (100 %)" and "kit (75 %, +30 acquisition)" (separate package: catalogue, price, availability stage, stock key, cart line).
 - Opening the dialog by context menu or by dropping a modification on a weapon.
 - The existing "undo" mechanic was not identified in the code.
+
+## Manufactorum: assembled / kit (deferred, design)
+Not built: it changes price, availability, stock and the order flow of the market and cannot be tried without Foundry. Design that fits the code: the cart line already carries a variant suffix (`variant#profile`, `manufactorum-window.mjs`); a purchase mode `kit` | `assembled` for weapon modifications would ride on it. One pure function `applyPurchaseMode(entry, mode)` (kit: price x0.75, base stage three stages easier = +30 on the acquisition scale, variant `kit` so availability and stock are separate) used by the window, `order-service.mjs` (`resolveLines`) and `availability-service.mjs`; after an "assembled" purchase a dialog picks the weapon and `installMod(..., { external: true })` fits it without a test; a kit goes to the inventory.
