@@ -141,7 +141,21 @@
                             {{else}}<input data-dtype="Boolean" type="checkbox" name="targetStunnedManual" {{checked this.targetStunnedManual}} title="{{localize 'DH2.Stunned.SwitchHint'}}" />{{/if}}
                         </span>
                     </div>
+                    {{#if this.heavyText}}
+                        <div class="dh-field__wrapper">
+                            <span class="dh-field__span">{{localize "DH2.Heavy.Label"}}</span>
+                            <span class="dh-field__input {{#if this.heavy.penalty}}is-error{{/if}}"><small>{{this.heavyText}}</small></span>
+                        </div>
+                    {{/if}}
                     {{#if this.weapon.isRanged}}
+                        {{#if this.heavy.x}}
+                        <div class="dh-field__wrapper">
+                            <span class="dh-field__span">{{localize "DH2.Heavy.Braced"}}</span>
+                            <span class="dh-field__input check">
+                                <input data-dtype="Boolean" type="checkbox" name="braced" {{checked this.braced}} title="{{localize 'DH2.Heavy.BracedHint'}}" />
+                            </span>
+                        </div>
+                        {{/if}}
                         <div class="dh-field__wrapper">
                             <span class="dh-field__span">Shooting into a melee (−20)</span>
                             <span class="dh-field__input check">

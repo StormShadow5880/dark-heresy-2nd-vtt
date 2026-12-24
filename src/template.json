@@ -1082,7 +1082,10 @@
             "templates": ["physicalItem", "itemDescription", "backpack", "armourPoints"],
             "container": true,
             "containerTypes": ["armourModification"],
-            "maxAgility": 0
+            "maxAgility": 0,
+            "heavy": 0,
+            "heavyUnpowered": 0,
+            "powered": null
         },
         "armourModification": {
             "templates": ["physicalItem", "itemDescription", "backpack"]
@@ -1202,6 +1205,7 @@
             "templates": ["physicalItem", "itemDescription", "damage", "attack", "action", "backpack"],
             "container": true,
             "containerTypes": ["weaponModification", "attackSpecial", "ammunition"],
+            "heavy": 0,
             "class": "",
             "type": "",
             "reload": "",

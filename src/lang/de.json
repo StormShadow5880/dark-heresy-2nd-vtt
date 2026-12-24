@@ -2736,6 +2736,27 @@
       "Removable": "Entfernbar",
       "Confirm": "{n} verwaiste Einträge entfernen?",
       "Done": "{n} Einträge entfernt."
+    },
+    "Heavy": {
+      "Label": "Schwer",
+      "Name": "Schwer ({x})",
+      "Needs": "benötigt Stärkebonus {x}",
+      "Met": "Stärkebonus {sb}/{x}, kein Malus",
+      "Below": "Stärkebonus {sb}/{x}, {p} auf Proben",
+      "Exempt": "Stärkebonus {sb}/{x}, ignoriert ({why})",
+      "Why": {
+        "braced": "abgestützt",
+        "suspensors": "aktive Suspensors",
+        "bulgingBiceps": "Bulging Biceps"
+      },
+      "Braced": "Waffe abgestützt",
+      "BracedHint": "Eine abgestützte Waffe, aktive Suspensors oder das Talent Bulging Biceps ignorieren Schwer bei Fernkampfwaffen.",
+      "Powered": "Energieversorgung",
+      "PoweredOn": "An",
+      "PoweredOff": "Aus",
+      "PoweredUnknown": "Nicht gesetzt",
+      "Requirement": "Benötigt Stärkebonus {x}",
+      "ArmourNote": "Getragene Rüstung über dem Stärkebonus: −20 auf Agility-Proben"
     }
   }
 }

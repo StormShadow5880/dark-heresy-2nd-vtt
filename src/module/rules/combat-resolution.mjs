@@ -7,6 +7,7 @@
  *   -> otherwise every hit is reduced by armour (minus penetration) and toughness bonus and applied: wounds first,
  *      the rest becomes critical damage (AssignDamageData) -> one summary of the damage
  */
+import { armourModifier, weaponStatus } from '../combat/heavy-state.mjs';
 import { AssignDamageData } from '../rolls/assign-damage-data.mjs';
 import { MAX_CRITICAL } from './wounds.mjs';
 import { fighterOf, parryMalus } from './unarmed.mjs';
@@ -39,7 +40,9 @@ export function defenceChoices(actor, { melee = false, noDodge = false, attacker
         // Killing Strike (DH2 mode): the attack cannot be avoided, no Evasion is offered (the optional mode locks it on the card instead)
         if (unavoidable && !opposed) continue;
         // Inescapable Attack: -10 per degree of success of the attack to every evasion attempt (both modes)
-        const base = Number(actor?.skills?.[def.skill]?.current) - (Number(evasionPenalty) || 0);
+        // Heavy (X): worn armour above the Strength Bonus: -20 to a Dodge (Agility based); a Parry has its own weapon check below
+        const heavyArmour = id === 'dodge' ? armourModifier(actor, 'agility') : 0;
+        const base = Number(actor?.skills?.[def.skill]?.current) - (Number(evasionPenalty) || 0) + heavyArmour;
         if (!Number.isFinite(base) || base <= 0) continue;
         if (id === 'parry') {
             // an unarmed defender who parries an armed attacker: -20 (only when the defender is known to be unarmed)
@@ -48,7 +51,9 @@ export function defenceChoices(actor, { melee = false, noDodge = false, attacker
                 // optional mode: the defender parries with a wielded suitable weapon (one: automatic, several: one button per weapon)
                 const parry = parryOptions(fighter);
                 for (const o of parry.options) {
-                    choices.push({ id, weaponId: o.weaponId, weaponName: o.name, label: parry.options.length > 1 ? `Parry (${o.name})` : def.label, icon: def.icon, target: Math.max(1, base + malus + o.modifier) });
+                    // Heavy (X): a melee weapon above the Strength Bonus: -20 to the Weapon Skill test of the Parry with it
+                    const heavy = weaponStatus(actor, actor?.items?.get?.(o.weaponId)).penalty;
+                    choices.push({ id, weaponId: o.weaponId, weaponName: o.name, label: parry.options.length > 1 ? `Parry (${o.name})` : def.label, icon: def.icon, target: Math.max(1, base + malus + o.modifier + heavy) });
                 }
                 continue;
             }

@@ -2736,6 +2736,27 @@
       "Removable": "Can be removed",
       "Confirm": "Remove {n} orphaned entries?",
       "Done": "{n} entries removed."
+    },
+    "Heavy": {
+      "Label": "Heavy",
+      "Name": "Heavy ({x})",
+      "Needs": "needs Strength Bonus {x}",
+      "Met": "Strength Bonus {sb}/{x}, no penalty",
+      "Below": "Strength Bonus {sb}/{x}, {p} to tests",
+      "Exempt": "Strength Bonus {sb}/{x}, ignored ({why})",
+      "Why": {
+        "braced": "braced",
+        "suspensors": "active Suspensors",
+        "bulgingBiceps": "Bulging Biceps"
+      },
+      "Braced": "Weapon braced",
+      "BracedHint": "A braced weapon, active Suspensors or the talent Bulging Biceps ignore Heavy for a ranged weapon.",
+      "Powered": "Power supply",
+      "PoweredOn": "On",
+      "PoweredOff": "Off",
+      "PoweredUnknown": "Not set",
+      "Requirement": "Needs Strength Bonus {x}",
+      "ArmourNote": "Worn armour above your Strength Bonus: -20 to Agility based tests"
     }
   }
 }

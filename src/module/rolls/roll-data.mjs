@@ -13,6 +13,7 @@ import { conditionsOf } from '../combat/condition-list.mjs';
 import { applyStunned } from '../rules/stunned-bonus.mjs';
 import { tr } from '../i18n.mjs';
 import { shootIntoMeleeModifier } from '../rules/shoot-into-melee.mjs';
+import { weaponStatus, statusText } from '../combat/heavy-state.mjs';
 import { calculateWeaponModifiersAttackBonuses, updateWeaponModifiers } from '../rules/weapon-modifiers.mjs';
 import { hitDropdown } from '../rules/hit-locations.mjs';
 import { DarkHeresy } from '../rules/config.mjs';
@@ -242,6 +243,9 @@ export class WeaponRollData extends RollData {
     stunned = { value: 0, source: null, text: '' };
     /** the shot goes into a melee (−20, unless Target Selection): chosen in the dialog */
     intoMelee = false;
+    /** Heavy (X): the weapon is braced (a choice of the dialog, only for a ranged weapon); the status as shown in the dialog */
+    braced = false;
+    heavy = null;
     /** Combat talents (rules/talent-rules.mjs): the boxes the player ticked and the evaluated plan */
     talentSelected = {};
     talentPlan = null;
@@ -304,6 +308,11 @@ export class WeaponRollData extends RollData {
         } else {
             delete this.modifiers['untrained (Weapon Training Low-Tech)'];
         }
+        // Heavy (X): a weapon that needs more Strength Bonus than the wielder has now gives -20 (calculated now, never stored)
+        this.heavy = weaponStatus(this.sourceActor, this.weapon, { braced: this.braced });
+        if (this.heavy.penalty) this.modifiers['heavy'] = this.heavy.penalty;
+        else delete this.modifiers['heavy'];
+        this.heavyText = statusText(this.heavy);
         this.canAim = this.action !== 'All Out Attack';
         this.isLasWeapon = this.weapon.system.type === 'Las';
         this.isSpray = this.hasAttackSpecial('Spray');

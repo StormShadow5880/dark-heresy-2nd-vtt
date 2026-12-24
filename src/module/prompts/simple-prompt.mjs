@@ -1,3 +1,4 @@
+import { armourModifier, armourStatus, statusText } from '../combat/heavy-state.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { moduleOn } from '../modules.mjs';
 import { sendActionDataToChat } from '../rolls/roll-helpers.mjs';
@@ -32,6 +33,19 @@ export async function prepareSimpleRoll(simpleSkillData) {
             console.warn('Dark Heresy 2e | relationship section failed', error);
             ctx = null;
         }
+    }
+    // Heavy (X): worn armour above the Strength Bonus: -20 to every Agility based test (rules/heavy.mjs); shown as its own modifier, never stored
+    const heavyFor = (key) => (actor ? armourModifier(actor, key) : 0);
+    const applyHeavy = (key) => {
+        const m = heavyFor(key);
+        if (m) simpleSkillData.rollData.modifiers['heavy'] = m;
+        else delete simpleSkillData.rollData.modifiers['heavy'];
+        return m;
+    };
+    {
+        const preset = simpleSkillData.charChoices?.options?.find((o) => o.selected)?.key;
+        const m = applyHeavy(simpleSkillData.charKey ?? preset);
+        if (m) content = content.replace(/<\/div>\s*$/, `<p class="dh-note">${foundry.utils.escapeHTML(statusText(armourStatus(actor).worst))} (${m})</p></div>`);
     }
     // the characteristic of this test: the default is preselected, a change counts for this roll only
     const choice = simpleSkillData.charChoices;
@@ -81,6 +95,7 @@ export async function prepareSimpleRoll(simpleSkillData) {
                         rollData.characteristicShort = o.short;
                         rollData.characteristicNote = choiceNote(choice, picked);
                         rollData.nameOverride = rollLabel(simpleSkillData.plainLabel ?? rollData.nameOverride, o.label);
+                        applyHeavy(o.key);
                     }
                 }
                 rollData.modifiers['difficulty'] = parseInt(element.querySelector('#difficulty').value);
