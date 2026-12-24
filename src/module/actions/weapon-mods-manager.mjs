@@ -2,7 +2,7 @@
  * Install and remove weapon modifications on the sheet (rules/weapon-mod-install.mjs does the planning, this file applies it).
  * A modification moves from the inventory INTO the weapon and switched on (so its effect counts), or back out switched off.
  */
-import { canInstall, nestedData, quantityAfter, returnedData } from '../rules/weapon-mod-install.mjs';
+import { canInstall, nestedData, quantityAfter, returnedData, stackFor } from '../rules/weapon-mod-install.mjs';
 
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
 const busy = new Set();
@@ -26,7 +26,11 @@ export async function installMod(actor, weapon, modId) {
 export async function removeMod(actor, weapon, nestedId) {
     const nested = weapon.items.get(nestedId);
     if (!nested) return false;
-    await actor.createEmbeddedDocuments('Item', [returnedData(nested.toObject())]);
+    const back = returnedData(nested.toObject());
+    const stack = stackFor(inventoryMods(actor), back);
+    // one piece goes back: onto the stack of the same modification, else as its own entry (the modification exists once, never twice)
+    if (stack) await stack.update({ 'system.quantity': (Math.trunc(Number(stack.system.quantity)) || 1) + 1 });
+    else await actor.createEmbeddedDocuments('Item', [back]);
     await weapon.deleteNestedDocuments([nestedId]);
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p><strong>${esc(actor.name)}</strong>: ${esc(nested.name)} removed from the ${esc(weapon.name)}.</p>` });
     return true;
