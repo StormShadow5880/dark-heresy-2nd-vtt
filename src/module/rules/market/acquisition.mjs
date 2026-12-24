@@ -69,3 +69,19 @@ export function markUsed(requests, actorId, key, visitId) {
     const hit = Object.values(requests.records ?? {}).find((r) => r.actorId === actorId && r.key === key && r.visitId === visitId && r.status === 'success');
     return hit ? updateRequest(requests, hit.id, { status: 'used' }) : requests;
 }
+
+/**
+ * Origin trait "Replace the Weak Flesh" (Adeptus Mechanicus, core p. 52): the availability of all cybernetics counts as two levels more available
+ * (Rare as Average, Very Rare as Scarce, ...). Only for the acquisition test of this character; the shared market roll is not changed.
+ * @returns {number} how many stages easier the item counts for this character (0 or 2)
+ */
+export const availabilityEase = ({ background, type }) => (String(background ?? '').trim().toLowerCase() === 'adeptus mechanicus' && type === 'cybernetic' ? 2 : 0);
+
+/** The availability text moved `steps` stages towards "Ubiquitous" (never beyond it); unknown text stays as it is */
+export function easierAvailability(text, steps = 0) {
+    const list = Object.keys(AVAILABILITY_MODIFIER);
+    const at = list.indexOf(norm(text));
+    if (at < 0 || !steps) return text;
+    // AVAILABILITY_MODIFIER is ordered from ubiquitous (easy) to unique (hard)
+    return list[Math.max(0, at - steps)];
+}
