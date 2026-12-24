@@ -2,7 +2,7 @@
  * Bracing a Heavy weapon (rules/bracing.mjs): the action "Brace Heavy Weapon" (Half Action, books through the action account in combat),
  * the state on the actor (flag bracedWeapon = id of the weapon) and its end: moving the token, putting the weapon away.
  */
-import { SYSTEM_ID } from '../config.mjs';
+import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { guardAction } from '../combat/action-account.mjs';
 import { BRACE_FLAG, isBraced, weaponSupport } from '../combat/heavy-state.mjs';
