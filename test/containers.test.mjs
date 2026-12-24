@@ -100,3 +100,19 @@ test('storage locations are not part of the load', () => {
     const items = [pack(), { id: 'S', type: 'storageLocation', name: 'Stash', system: { weight: 99 } }, it('Rope', 1)];
     assert.equal(C.load(items, w).total, 3);
 });
+
+test('compendium data: Backpack and Combat Vest arrive with the container fields the rules read', async () => {
+    const { readFileSync } = await import('node:fs');
+    const yaml = (await import('js-yaml')).default;
+    const docsOf = (f) => yaml.loadAll(readFileSync(new URL(`../src/packs/${f}`, import.meta.url), 'utf8')).filter(Boolean);
+    const vestDocs = docsOf('tools/tools.yml');
+    const vest = vestDocs.find((d) => d.name === 'Combat Vest');
+    const vestSystem = vest.system ?? vest.data;
+    assert.equal(vest.type, 'backpack');
+    const asItem = (name, type, system) => ({ id: name, name, type, system: { weight: system.weight, container: system.container, equipped: true, quantity: 1, backpack: { stowedIn: '' } } });
+    assert.deepEqual(C.spec(asItem('Combat Vest', vest.type, vestSystem)), { kind: 'combatVest', capacity: 15, exempt: false, retrieval: 'free' });
+    const pk = docsOf('gear/im.yml').find((d) => d.name === 'Backpack/Slings');
+    assert.equal(pk.type, 'backpack');
+    assert.deepEqual(C.spec(asItem('Backpack', pk.type, pk.system ?? pk.data)), { kind: 'backpack', capacity: 30, exempt: true, retrieval: 'full' });
+    assert.equal((pk.system ?? pk.data).weight, 2);
+});

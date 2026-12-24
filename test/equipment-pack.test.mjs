@@ -22,15 +22,17 @@ test('no duplicate names in the tools pack', () => {
 });
 
 test('the items added from the secondary equipment list are there and say where they come from', () => {
-    for (const name of ['Chrono', 'Combat Vest', 'Glow-Globe', 'Stablight']) {
+    for (const name of ['Chrono', 'Glow-Globe', 'Stablight']) {
         const d = docs('tools').find((x) => x.name === name);
         assert.ok(d, name);
         assert.equal(d.type, 'tool');
         assert.match(d.data.source, /not yet checked against the book/);
     }
+    // the Combat Vest is a container (type backpack) since the container rework: data from the compendium work of PR #36
     const vest = docs('tools').find((x) => x.name === 'Combat Vest');
+    assert.equal(vest.type, 'backpack');
     assert.equal(vest.data.weight, 2);
-    assert.equal(vest.data.availability, 'Scarce');
+    assert.deepEqual(vest.data.container, { kind: 'combatVest', capacity: 15, exempt: false, retrieval: 'free' });
     // the weight of the Chrono is not known: no invented value
     assert.equal('weight' in docs('tools').find((x) => x.name === 'Chrono').data, false);
 });
