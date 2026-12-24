@@ -1,5 +1,7 @@
 import { SYSTEM_ID } from '../system-id.mjs';
 import { effectiveProfile, effectsOf } from './ammo-model.mjs';
+import * as WM from './weapon-mod-model.mjs';
+import { refundRounds, spendRounds } from './weapon-mod-state.mjs';
 
 export function ammoText(item) {
     game.dh.log('ammoText', item);
@@ -11,9 +13,29 @@ export function ammoText(item) {
     }
 }
 
+/** Modifications with charges per round fired (Warpleech Canister): spend (+1) or give back (-1) the rounds of this attack */
+async function modRounds(actionData, direction) {
+    const weapon = actionData.rollData.weapon;
+    const rounds = Number(actionData.rollData.ammoUsed) || 0;
+    if (!weapon || !rounds) return;
+    for (const mod of [...(weapon.items ?? [])].filter((i) => i.type === 'weaponModification' && (i.system.equipped || i.system.enabled))) {
+        const def = WM.chargesOf(WM.effectsOf(mod, WM.getDefaults()));
+        const state = mod.flags?.[SYSTEM_ID]?.modState;
+        if (!def || def.unit !== 'round' || !state) continue;
+        if (direction > 0) {
+            const r = spendRounds(state, def, rounds);
+            if (r.spent) { actionData.modRoundsSpent = { ...(actionData.modRoundsSpent ?? {}), [mod.id]: r.spent }; await mod.setFlag(SYSTEM_ID, 'modState', r.state); }
+        } else if (actionData.modRoundsSpent?.[mod.id]) {
+            await mod.setFlag(SYSTEM_ID, 'modState', refundRounds(state, def, actionData.modRoundsSpent[mod.id]));
+            delete actionData.modRoundsSpent[mod.id];
+        }
+    }
+}
+
 export async function useAmmo(actionData) {
     let actionItem = actionData.rollData.weapon ?? actionData.rollData.power;
     if (!actionItem) return;
+    await modRounds(actionData, +1);
     if (actionItem.usesAmmo) {
         let newValue = actionItem.system.clip.value -= actionData.rollData.ammoUsed;
         // Reset to 0 if there was a problem
@@ -37,6 +59,7 @@ export async function useAmmo(actionData) {
 
 export async function refundAmmo(actionData) {
     let actionItem = actionData.rollData.weapon ?? actionData.rollData.power;
+    await modRounds(actionData, -1);
     if (actionItem.usesAmmo) {
         await actionItem.update({
             system: {

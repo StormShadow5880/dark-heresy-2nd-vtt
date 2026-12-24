@@ -109,7 +109,9 @@ Telescopic Sight:
   - { op: flag, name: ignoreRangePenalty, when: { aimed: true }, verified: code }
 
 Tox Dispenser:
-  - { op: manual, verified: derived, text: "Gain the Toxic (2) quality for one round. Can be used 10 times before it needs refilling." }
+  - { op: charges, max: 10, unit: activation, verified: derived }
+  - { op: special-add, name: Toxic, level: 2, when: { active: true }, verified: derived }
+  - { op: manual, verified: derived, text: "Toxic (2) lasts one round per use: switch it off by hand when the round ends. 10 uses, then it needs refilling." }
 
 Tripod/Bipod:
   - { op: manual, verified: derived, text: "The weapon can be braced anywhere with a reasonably flat surface; 90 degree fire arc on a bipod." }
@@ -124,7 +126,9 @@ Vox-Operated:
   - { op: manual, verified: derived, text: "With spoken commands the operator can fire, switch firing modes and change ammunition." }
 
 Warpleech Canister:
-  - { op: manual, verified: derived, text: "Crippling (2) quality against targets with the Daemonic trait. One canister lasts for 40 rounds." }
+  - { op: charges, max: 40, unit: round, verified: derived }
+  - { op: special-add, name: Crippling, level: 2, when: { active: true, targetTrait: Daemonic }, verified: derived }
+  - { op: manual, verified: derived, text: "Crippling (2) only against targets with the Daemonic trait. Each round fired while it is active uses one of the 40 rounds of the canister." }
 
 # Imperium Maledictum / MRG modifications: rules of another system (Success Levels), no automation; the printed text only.
 Black Market Focusing Crystal (Combat):

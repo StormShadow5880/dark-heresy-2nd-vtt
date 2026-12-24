@@ -3,7 +3,8 @@
  * A modification moves from the inventory INTO the weapon and switched on (so its effect counts), or back out switched off.
  */
 import { checkFit, chance, selfFit, selfRemove, slots, testModifier, isSight } from '../rules/weapon-mod-rules.mjs';
-import { describe, effectsOf, getDefaults } from '../rules/weapon-mod-model.mjs';
+import { activate as activateState, deactivate as deactivateState, initial as initialState, refill as refillState } from '../rules/weapon-mod-state.mjs';
+import { chargesOf, describe, effectsOf, getDefaults } from '../rules/weapon-mod-model.mjs';
 import { chooseSkill } from '../ui/skill-choice.mjs';
 import { toRuleDegrees } from '../rules/degrees.mjs';
 import { canInstall, nestedData, quantityAfter, returnedData, stackFor } from '../rules/weapon-mod-install.mjs';
@@ -44,6 +45,28 @@ export async function removeMod(actor, weapon, nestedId, { external = false, des
         else await actor.createEmbeddedDocuments('Item', [back]);
     }
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<p><strong>${esc(actor.name)}</strong>: ${esc(name)} ${destroy ? 'destroyed while removing it from' : 'removed from'} the ${esc(weapon.name)}${external ? ' (external disassembly: no test)' : ''}.</p>` });
+    return true;
+}
+
+/** Activates or deactivates a modification with charges / an active mode (Tox Dispenser, Warpleech Canister); the state is a flag on the installed item */
+export async function toggleActive(actor, weapon, nestedId) {
+    const nested = weapon.items.get(nestedId);
+    const def = nested && chargesOf(effectsOf(nested, getDefaults()));
+    if (!def) return false;
+    const cur = nested.getFlag('dark-heresy-2nd', 'modState') ?? initialState(def.max);
+    const r = cur.active ? deactivateState(cur, def) : activateState(cur, def);
+    if (!r.ok) { ui.notifications.warn(r.reason); return false; }
+    await nested.setFlag('dark-heresy-2nd', 'modState', r.state);
+    await log(actor, `<p><strong>${esc(actor.name)}</strong>: ${esc(nested.name)} of the ${esc(weapon.name)} ${r.state.active ? 'activated' : 'deactivated'} (${r.state.charges}/${def.max}).</p>`);
+    return true;
+}
+
+export async function refillMod(actor, weapon, nestedId) {
+    const nested = weapon.items.get(nestedId);
+    const def = nested && chargesOf(effectsOf(nested, getDefaults()));
+    if (!def) return false;
+    await nested.setFlag('dark-heresy-2nd', 'modState', refillState(def));
+    await log(actor, `<p><strong>${esc(actor.name)}</strong>: ${esc(nested.name)} of the ${esc(weapon.name)} refilled (${def.max}/${def.max}).</p>`);
     return true;
 }
 
@@ -195,7 +218,8 @@ export async function manageMods(actor, weapon) {
         const btn = (action, icon, text, title = '') => `<button type="button" class="dh-btn" data-wm="${esc(action)}" title="${esc(title)}"><i class="fa-solid ${icon}"></i><span>${esc(text)}</span></button>`;
         const odds = (sk, m) => { const mod = testModifier(m.system?.availability); return sk && mod !== null ? ` ${sk.current}${mod >= 0 ? '+' : ''}${mod} = ${chance({ skill: sk.current, modifier: mod }).percent}%` : ''; };
         const effect = (m) => { const list = effectsOf(m, getDefaults()); const auto = list.filter((e) => e.op !== 'manual').map(describe); const notes = list.filter((e) => e.op === 'manual').map(describe); return `<small class="wmods__fx">${auto.length ? `<b>Automatic:</b> ${esc(auto.join('; '))}. ` : ''}${notes.length ? `<i>Note:</i> ${esc(notes.join(' '))}` : ''}</small>`; };
-        const instRows = inst.length ? inst.map((m) => `<div class="wmods__row"><span class="wmods__name">${esc(m.name)}${m.system?.equipped === false ? ' <small>(off)</small>' : ''}${effect(m)}</span><span class="wmods__acts">${btn(`tg:${m.id}`, 'fa-power-off', m.system?.equipped === false ? 'On' : 'Off')}${btn(`tu:${m.id}`, 'fa-screwdriver-wrench', 'Tech-Use', `Remove with a Tech-Use test:${odds(tech, m)}`)}${btn(`xu:${m.id}`, 'fa-handshake', 'External', 'Removed by someone else, no test')}</span></div>`).join('') : '<p class="wmods__none"><em>none</em></p>';
+        const modeBtns = (m) => { const def = chargesOf(effectsOf(m, getDefaults())); if (!def) return ''; const st = m.getFlag('dark-heresy-2nd', 'modState') ?? initialState(def.max); return `<small>${st.charges}/${def.max}${st.active ? ', active' : ''}</small>${btn(`ac:${m.id}`, 'fa-bolt', st.active ? 'Deactivate' : 'Activate', def.unit === 'activation' ? 'Uses one charge' : 'Uses one per round fired')}${btn(`rf:${m.id}`, 'fa-rotate', 'Refill')}`; };
+        const instRows = inst.length ? inst.map((m) => `<div class="wmods__row"><span class="wmods__name">${esc(m.name)}${m.system?.equipped === false ? ' <small>(off)</small>' : ''}${effect(m)}</span><span class="wmods__acts">${modeBtns(m)}${btn(`tg:${m.id}`, 'fa-power-off', m.system?.equipped === false ? 'On' : 'Off')}${btn(`tu:${m.id}`, 'fa-screwdriver-wrench', 'Tech-Use', `Remove with a Tech-Use test:${odds(tech, m)}`)}${btn(`xu:${m.id}`, 'fa-handshake', 'External', 'Removed by someone else, no test')}</span></div>`).join('') : '<p class="wmods__none"><em>none</em></p>';
         const rows = avail.map((m) => {
             const fit = checkFit({ weapon: wf, mod: modOf(m), installed: names });
             return { m, fit };
@@ -227,7 +251,7 @@ export async function manageMods(actor, weapon) {
     }
     if (!picked) return;
     const [op, id] = picked.split(':');
-    const ops = { si: selfInstall, xi: externalInstall, tu: selfUninstall, xu: externalUninstall, tg: toggleMod };
+    const ops = { si: selfInstall, xi: externalInstall, tu: selfUninstall, xu: externalUninstall, tg: toggleMod, ac: toggleActive, rf: refillMod };
     await guardOnce(`wm:${weapon.uuid}:${picked}`, () => ops[op]?.(actor, weapon, id));
     await manageMods(actor, weapon);
 }
