@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import yaml from 'js-yaml';
+import * as M from '../src/module/rules/weapon-mod-model.mjs';
+
+const data = yaml.load(readFileSync(new URL('../src/data/weapon-mod-effects.yml', import.meta.url), 'utf8'));
+const packNames = ['weapon-mods', 'mrg'].flatMap((f) => yaml.loadAll(readFileSync(new URL(`../src/packs/weapon-mods/${f}.yml`, import.meta.url), 'utf8')).filter(Boolean).map((d) => d.name));
+const defaults = new Map(Object.entries(data));
+const mod = (name, system = { equipped: true }) => ({ name, type: 'weaponModification', system });
+const eff = (...names) => M.collect(names.map((n) => mod(n)), defaults);
+
+test('every modification of the compendium has an entry, no entry without a modification, every effect is valid', () => {
+    assert.deepEqual(packNames.filter((n) => !Array.isArray(data[n])), []);
+    assert.deepEqual(Object.keys(data).filter((n) => !packNames.includes(n)), []);
+    for (const [name, list] of Object.entries(data)) {
+        assert.ok(list.length > 0, `${name}: an empty list is not allowed (use a manual note)`);
+        for (const e of list) assert.deepEqual(M.validate(e), [], `${name}: ${JSON.stringify(e)}`);
+    }
+});
+
+// What the former hard-coded rules gave (characterisation): the same numbers from the data
+test('former attack bonuses stay the same', () => {
+    const atk = (names, ctx) => M.bonuses(eff(...names), 'attack', ctx);
+    assert.deepEqual(atk(['Red-Dot Laser Sight'], { action: 'Standard Attack', ranged: true }), { 'Red-Dot': 10 });
+    assert.deepEqual(atk(['Red-Dot Laser Sight'], { action: 'Standard Attack', ranged: false }), {});
+    assert.deepEqual(atk(['Red-Dot Laser Sight'], { action: 'Semi-Auto Burst', ranged: true }), {});
+    assert.deepEqual(atk(['Custom Grip'], { action: 'Anything' }), { 'Custom-Grip': 5 });
+    assert.deepEqual(atk(['Modified Stock'], { aim: 10 }), { 'Modified-Stock': 2 });
+    assert.deepEqual(atk(['Modified Stock'], { aim: 20 }), { 'Modified-Stock': 4 });
+    assert.deepEqual(atk(['Modified Stock'], { aim: 0 }), {});
+    assert.deepEqual(atk(['Motion Predictor'], { action: 'Full Auto Burst' }), { 'Motion-Predictor': 10 });
+    assert.deepEqual(atk(['Motion Predictor'], { action: 'Semi-Auto Burst' }), { 'Motion-Predictor': 10 });
+    assert.deepEqual(atk(['Motion Predictor'], { action: 'Standard Attack' }), {});
+});
+
+test('former damage, penetration and special changes stay the same; Compact is damage -1 and no penetration change (core p. 162)', () => {
+    assert.deepEqual(M.bonuses(eff('Compact'), 'damage'), { compact: -1 });
+    assert.deepEqual(M.bonuses(eff('Compact'), 'penetration'), {});
+    assert.deepEqual(M.bonuses(eff('Mono'), 'penetration'), { mono: 2 });
+    assert.deepEqual(M.removedSpecials(eff('Mono')), ['Primitive']);
+});
+
+test('former range rules: Forearm floor(x0.66), Pistol Grip floor(x0.5), in install order; Compact halves', () => {
+    assert.equal(M.scaled(eff('Forearm Weapon Mounting'), 'range', 30), 19);
+    assert.equal(M.scaled(eff('Pistol Grip'), 'range', 51), 25);
+    assert.equal(M.scaled(eff('Forearm Weapon Mounting', 'Pistol Grip'), 'range', 30), 9);
+    assert.equal(M.scaled(eff('Compact'), 'range', 101), 50);
+    assert.equal(M.scaled([], 'range', 30), 30);
+});
+
+test('weight and clip: Compact halves (clip rounded up), Expanded Magazine +half up, Backpack x5, Reinforced +20%', () => {
+    assert.equal(M.scaled(eff('Compact'), 'weight', 4), 2);
+    assert.equal(M.scaled(eff('Compact'), 'clip', 7), 4);
+    assert.equal(M.scaled(eff('Expanded Magazine'), 'clip', 7), 11);
+    assert.equal(M.scaled(eff('Backpack Ammo Supply'), 'clip', 6), 30);
+    assert.equal(M.scaled(eff('Reinforced'), 'weight', 5), 6);
+});
+
+test('the range penalty flag: Telescopic Sight and Omni-Scope while aiming', () => {
+    assert.equal(M.hasFlag(eff('Telescopic Sight'), 'ignoreRangePenalty', { aim: 10 }), true);
+    assert.equal(M.hasFlag(eff('Telescopic Sight'), 'ignoreRangePenalty', { aim: 0 }), false);
+    assert.equal(M.hasFlag(eff('Omni-Scope'), 'ignoreRangePenalty', { aim: 20 }), true);
+    assert.equal(M.hasFlag(eff('Custom Grip'), 'ignoreRangePenalty', { aim: 20 }), false);
+});
+
+test('only active modifications count; the compendium definition of the name wins over a stale copy; a custom copy keeps its own', () => {
+    assert.deepEqual(M.collect([mod('Compact', { equipped: false })], defaults), []);
+    const stale = { ...mod('Compact'), system: { equipped: true, effects: [{ op: 'add', target: 'damage', value: -9 }] } };
+    assert.deepEqual(M.bonuses(M.collect([stale], defaults), 'damage'), { compact: -1 });
+    const custom = { name: 'Compact', type: 'weaponModification', flags: { 'dark-heresy-2nd': { customEffects: true } }, system: { equipped: true, effects: [{ op: 'add', target: 'damage', value: -2, label: 'mine' }] } };
+    assert.deepEqual(M.bonuses(M.collect([custom], defaults), 'damage'), { mine: -2 });
+    const homebrew = { name: 'Gold Plating', type: 'weaponModification', system: { equipped: true, effects: [{ op: 'add', target: 'attack', value: 3 }] } };
+    assert.deepEqual(M.bonuses(M.collect([homebrew], defaults), 'attack'), { 'Gold Plating': 3 });
+});
+
+test('manual effects are listed as notes', () => {
+    assert.ok(M.notesOf(eff('Silencer')).length === 1);
+    assert.match(M.notesOf(eff('Compact'))[0].text, /-20/);
+});

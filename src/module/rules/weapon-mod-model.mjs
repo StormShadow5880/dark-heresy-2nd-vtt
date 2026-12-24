@@ -1,0 +1,116 @@
+/**
+ * Weapon modification model (pure, no Foundry): ONE source of modification effects, the list `system.effects` of the modification item,
+ * authored in src/data/weapon-mod-effects.yml (the build writes it into the compendium). The code never looks at modification names.
+ * The weapon is never changed: the value that counts is calculated for one situation from the weapon's base value and the effects of
+ * the installed, switched-on modifications.
+ *
+ * effect = one of
+ *   { op: 'add',  target: 'damage' | 'penetration' | 'attack', value: N, label?, when? }       add or subtract
+ *   { op: 'mul',  target: 'range' | 'clip' | 'weight', value: F, round?: 'floor'|'ceil', when? } scale (rounded after each step, in install order)
+ *   { op: 'flag', name: 'ignoreRangePenalty', when? }                                          a switch the rules read
+ *   { op: 'special-remove', name: 'Primitive' }                                                the weapon loses this special
+ *   { op: 'manual', text, label? }                                                             no automation: shown as a note
+ * when: { actions?: [..], ranged?: bool, aim?: [10, 20], aimed?: bool }   all given conditions must hold
+ * Every effect may carry `verified` ('derived' = from the compendium data, 'code' = from the former hard-coded rule, 'text' = only the printed text).
+ *
+ * Which effects count for a modification: the compendium definition of that NAME (so a correction of the data reaches every installed copy), unless
+ * the copy is marked `flags.dark-heresy-2nd.customEffects` (a GM's own item) or no definition of that name exists (then the copy's own list).
+ */
+export const FLAG_SCOPE = 'dark-heresy-2nd';
+
+/** Is the modification installed and switched on? (the rule that was always used for attacks) */
+export const isActive = (mod) => !!(mod?.system?.equipped || mod?.system?.enabled);
+
+export function effectsOf(mod, defaults = new Map()) {
+    const own = Array.isArray(mod?.system?.effects) ? mod.system.effects : [];
+    if (mod?.flags?.[FLAG_SCOPE]?.customEffects) return own;
+    return defaults.get(mod?.name) ?? own;
+}
+
+/** All effects of the active modifications, in install order, each marked with the modification it comes from */
+export function collect(mods = [], defaults = new Map()) {
+    return mods.filter(isActive).flatMap((m) => effectsOf(m, defaults).map((e) => ({ ...e, mod: m.name })));
+}
+
+const listed = (v, x) => (Array.isArray(v) ? v.includes(x) : v === x);
+
+export function matches(when, ctx = {}) {
+    if (!when) return true;
+    if (when.actions && !when.actions.includes(ctx.action)) return false;
+    if (when.ranged !== undefined && !!ctx.ranged !== !!when.ranged) return false;
+    if (when.aim !== undefined && !listed(when.aim, Number(ctx.aim) || 0)) return false;
+    if (when.aimed !== undefined && (Number(ctx.aim) > 0) !== !!when.aimed) return false;
+    return true;
+}
+
+const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+const ROUND = { floor: Math.floor, ceil: Math.ceil };
+
+/** Added values by label: { label: value } for attack, damage or penetration */
+export function bonuses(effects, target, ctx = {}) {
+    const out = {};
+    for (const e of effects) {
+        if (e.op !== 'add' || e.target !== target || !matches(e.when, ctx)) continue;
+        const label = e.label ?? e.mod ?? target;
+        out[label] = (out[label] ?? 0) + num(e.value);
+    }
+    return out;
+}
+
+/** The scaled value of range, clip or weight */
+export function scaled(effects, target, base, ctx = {}) {
+    let v = num(base);
+    for (const e of effects) {
+        if (e.op !== 'mul' || e.target !== target || !matches(e.when, ctx)) continue;
+        v *= num(e.value);
+        if (ROUND[e.round]) v = ROUND[e.round](v);
+    }
+    return v;
+}
+
+export const hasFlag = (effects, name, ctx = {}) => effects.some((e) => e.op === 'flag' && e.name === name && matches(e.when, ctx));
+export const removedSpecials = (effects) => effects.filter((e) => e.op === 'special-remove').map((e) => e.name);
+export const notesOf = (effects) => effects.filter((e) => e.op === 'manual').map((e) => ({ mod: e.mod, label: e.label ?? e.mod, text: e.text ?? '' }));
+
+/** One effect as a short text for the dialog (what the sheet does, or the note) */
+export function describe(e) {
+    const sign = (v) => (num(v) >= 0 ? '+' : '') + num(v);
+    if (e.op === 'add') return `${e.target} ${sign(e.value)}${e.when ? ' (conditional)' : ''}`;
+    if (e.op === 'mul') return `${e.target} x${num(e.value)}${e.round ? `, rounded ${e.round === 'ceil' ? 'up' : 'down'}` : ''}`;
+    if (e.op === 'flag') return e.name === 'ignoreRangePenalty' ? 'no range penalty while aiming' : e.name;
+    if (e.op === 'special-remove') return `loses ${e.name}`;
+    return e.text ?? '';
+}
+
+/** Checks one effect of the data file: returns a list of problems (empty = valid) */
+export function validate(e) {
+    const bad = [];
+    const t = { add: ['damage', 'penetration', 'attack'], mul: ['range', 'clip', 'weight'] };
+    if (e.op === 'add' || e.op === 'mul') {
+        if (!t[e.op].includes(e.target)) bad.push(`${e.op}: unknown target ${e.target}`);
+        if (!Number.isFinite(Number(e.value))) bad.push(`${e.op}: value is not a number`);
+        if (e.round && !ROUND[e.round]) bad.push(`unknown rounding ${e.round}`);
+    } else if (e.op === 'flag' || e.op === 'special-remove') {
+        if (!e.name) bad.push(`${e.op}: name missing`);
+    } else if (e.op === 'manual') {
+        if (!e.text) bad.push('manual: text missing');
+    } else bad.push(`unknown op ${e.op}`);
+    return bad;
+}
+
+/** The active effects of the modifications installed in a weapon item (nested items) */
+export const effectsOfWeapon = (weapon) => collect([...(weapon?.items ?? [])].filter((i) => i.type === 'weaponModification'), defaults);
+
+/** Compendium definitions (name -> effects) */
+export async function loadWeaponModDefaults() {
+    const pack = globalThis.game?.packs?.get(`${FLAG_SCOPE}.weapon-mods`);
+    if (!pack) return;
+    const index = await pack.getIndex({ fields: ['system.effects'] });
+    const map = new Map();
+    for (const entry of index) if (Array.isArray(entry.system?.effects)) map.set(entry.name, entry.system.effects);
+    defaults = map;
+}
+
+let defaults = new Map();
+export const setDefaults = (map) => { defaults = map; };
+export const getDefaults = () => defaults;

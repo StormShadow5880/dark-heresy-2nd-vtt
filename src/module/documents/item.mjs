@@ -1,3 +1,4 @@
+import { effectsOfWeapon, scaled } from '../rules/weapon-mod-model.mjs';
 import { conditionOf } from '../rules/loot/condition.mjs';
 import { DarkHeresyItemContainer } from './item-container.mjs';
 import { capitalize } from '../handlebars/handlebars-helpers.mjs';
@@ -6,9 +7,9 @@ export class DarkHeresyItem extends DarkHeresyItemContainer {
     get totalWeight() {
         // a stack of identical pieces weighs its quantity times (nested items such as modifications are counted once)
         const quantity = Number.isInteger(this.system.quantity) && this.system.quantity > 0 ? this.system.quantity : 1;
-        // Compact (installed and switched on) halves the weight of the weapon itself
-        const compact = this.type === 'weapon' && [...(this.items ?? [])].some((i) => i.name === 'Compact' && i.system?.equipped !== false);
-        let weight = (compact ? (this.system.weight || 0) * 0.5 : (this.system.weight || 0)) * quantity;
+        // modifications may scale the weight of the weapon itself (Compact, Reinforced): src/data/weapon-mod-effects.yml
+        const own = this.type === 'weapon' ? scaled(effectsOfWeapon(this), 'weight', this.system.weight || 0) : (this.system.weight || 0);
+        let weight = own * quantity;
         if (this.items && this.items.size > 0) {
             this.items.forEach((item) => (weight += item.totalWeight));
         }
