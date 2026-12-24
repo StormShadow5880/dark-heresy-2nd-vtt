@@ -78,3 +78,18 @@ test('manual effects are listed as notes', () => {
     assert.ok(M.notesOf(eff('Silencer')).length === 1);
     assert.match(M.notesOf(eff('Compact'))[0].text, /-20/);
 });
+
+test('Fluid Action: +1 degree of success in the burst actions only (as before); Targeter reduces a final penalty by 10, never above 0', () => {
+    const e = eff('Fluid Action');
+    const dos = (action, ranged = true) => Object.values(M.bonuses(e, 'dos', { action, ranged })).reduce((n, v) => n + v, 0);
+    assert.equal(dos('Semi-Auto Burst'), 1);
+    assert.equal(dos('Swift Attack'), 1);
+    assert.equal(dos('Full Auto Burst'), 0);
+    assert.equal(dos('Semi-Auto Burst', false), 0);
+    const t = eff('Targeter');
+    assert.equal(M.reducePenalty(-30, t, { ranged: true }), -20);
+    assert.equal(M.reducePenalty(-5, t, { ranged: true }), 0);
+    assert.equal(M.reducePenalty(10, t, { ranged: true }), 10);
+    assert.equal(M.reducePenalty(-30, t, { ranged: false }), -30);
+    assert.equal(M.reducePenalty(-30, [], { ranged: true }), -30);
+});

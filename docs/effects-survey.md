@@ -1,0 +1,24 @@
+# Effects in the compendia: survey (state of the audit run)
+
+Counts come from the pack sources (`src/packs/*`): items per pack, items whose description contains numbers or words such as bonus / penalty / reduce / increase ("numeric text" = candidates for an automated effect, not yet checked one by one).
+
+| Pack | Items | Numeric text | Effect data today |
+|---|---:|---:|---|
+| weapon-mods | 38 | 25 | `src/data/weapon-mod-effects.yml` (all 38 have an entry; 32 DH2 + 6 MRG as notes) |
+| ammo | 88 | 6 | `src/data/ammo-effects.yml` (own model, rules/ammo-model.mjs) |
+| psychic-powers | 115 | 60 | `src/data/psychic-effects.yml` (autoEffects; 10 Chrono powers deliberately off, unconfirmed) |
+| talents | 122 | 66 | rule modules (`talentPlan`), not yet in the data form |
+| cybernetics | 34 | 24 | none |
+| tools | 65 | 35 | partly `src/data/im-equipment.yml` (IM equipment) |
+| attack-specials | 40 | 21 | rule modules (names) |
+| traits | 41 | 18 | partly Active Effects (Warp Speed, Possession) |
+| armour | 48 | 15 | AP values only |
+| armour-mods | 5 | 5 | none |
+| consumables / drugs | 39 | 11 | partly `im-equipment.yml` |
+| gear | 65 | 15 | partly `im-equipment.yml` |
+| weapons | 180 | 15 | stats only; specials as nested items |
+| mrg-curios / mrg-services | 211 | 22 | text only (other system) |
+| aptitudes, tables, loot-tables | 34 | 0 | not applicable |
+
+Proposed order for the next packages (each: inventory of the items, effect data file, engine hook, characterisation test): cybernetics, armour + armour modifications, tools and gear, consumables and drugs, traits, then talents (moving the existing `talentPlan` rules into data).
+Nothing is changed in these packs yet.

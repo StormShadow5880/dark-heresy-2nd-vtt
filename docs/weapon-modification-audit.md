@@ -45,7 +45,7 @@ State: DONE = automated, TEXT = description only. Plan: P permanent, S situation
 | Expanded Magazine | clip +half, rounded up | TEXT | P: clip |
 | Exterminator | half action, counts as Standard Attack with a flamer | TEXT | A: extra attack profile |
 | Fire Selector | swap ammo types without reloading, holds 3 | TEXT | A: ammo switch |
-| Fluid Action | Semi-Auto counts +1 DoS; reload +Half Action | TEXT | S: burst hits; P: reload cost |
+| Fluid Action | Semi-Auto counts +1 DoS; reload +Half Action | DONE (+1 DoS, was already automated by name, now data) | P: reload cost |
 | Forearm Weapon Mounting | range -1/3 | DONE (range) | P |
 | Melee Attachment | counts as a spear in melee | TEXT | A: melee profile |
 | Modified Stock | aim +2 (half) / +4 (full) | DONE | S |
@@ -61,7 +61,7 @@ State: DONE = automated, TEXT = description only. Plan: P permanent, S situation
 | Sacred Inscriptions | +10 to Pinning tests | TEXT | S |
 | Silencer | hearing tests -20, half distance | TEXT | N |
 | Suspensors | Auto-stabilized, always braced | TEXT | P: trait |
-| Targeter | final BS penalty reduced by 10 | TEXT | S |
+| Targeter | final BS penalty reduced by 10 | DONE (ranged) | S |
 | Telescopic Sight | ignores long/extreme range penalties with a full-action aim | DONE | S |
 | Tox Dispenser | Toxic (2) for one round, 10 uses | TEXT | A + C: 10 charges |
 | Tripod/Bipod | braced anywhere, 90 degree arc | TEXT | A: braced state |

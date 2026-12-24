@@ -1,3 +1,4 @@
+import { effectsOfWeapon, reducePenalty } from '../rules/weapon-mod-model.mjs';
 import { hasTalent as hasConduitTalent, ratingBonus } from '../rules/warp-conduit.mjs';
 import { isUnconfirmed } from '../rules/source-status.mjs';
 import { ownsPsyFocus } from '../rules/item-bonuses.mjs';
@@ -218,6 +219,12 @@ export class WeaponRollData extends RollData {
     fireRate = 1;
     ammoUsed = 0;
     weaponModifiers = {};
+
+    /** Targeter: a final penalty of the test is reduced (data: src/data/weapon-mod-effects.yml) */
+    async calculateTotalModifiers() {
+        await super.calculateTotalModifiers();
+        if (this.weapon) this.modifierTotal = reducePenalty(this.modifierTotal, effectsOfWeapon(this.weapon), { ranged: !!this.weapon.isRanged, action: this.action });
+    }
 
     canAim = true;
     isKnockDown = false;
