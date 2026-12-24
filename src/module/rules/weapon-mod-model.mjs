@@ -5,7 +5,8 @@
  * the installed, switched-on modifications.
  *
  * effect = one of
- *   { op: 'add',  target: 'damage' | 'penetration' | 'attack', value: N, label?, when? }       add or subtract
+ *   { op: 'add',  target: 'damage' | 'penetration' | 'attack' | 'dos', value: N, label?, when? }  add or subtract (dos = degrees of success)
+ *   { op: 'penalty-reduce', value: N, when? }                                                   a final negative test modifier is reduced by N (never above 0)
  *   { op: 'mul',  target: 'range' | 'clip' | 'weight', value: F, round?: 'floor'|'ceil', when? } scale (rounded after each step, in install order)
  *   { op: 'flag', name: 'ignoreRangePenalty', when? }                                          a switch the rules read
  *   { op: 'special-remove', name: 'Primitive' }                                                the weapon loses this special
@@ -68,6 +69,13 @@ export function scaled(effects, target, base, ctx = {}) {
     return v;
 }
 
+/** A final negative modifier reduced by the effects (Targeter): -30 with a reduction of 10 gives -20, -5 gives 0, +10 stays +10 */
+export function reducePenalty(total, effects, ctx = {}) {
+    if (!(total < 0)) return total;
+    const by = effects.filter((e) => e.op === 'penalty-reduce' && matches(e.when, ctx)).reduce((n, e) => n + num(e.value), 0);
+    return Math.min(0, total + by);
+}
+
 export const hasFlag = (effects, name, ctx = {}) => effects.some((e) => e.op === 'flag' && e.name === name && matches(e.when, ctx));
 export const removedSpecials = (effects) => effects.filter((e) => e.op === 'special-remove').map((e) => e.name);
 export const notesOf = (effects) => effects.filter((e) => e.op === 'manual').map((e) => ({ mod: e.mod, label: e.label ?? e.mod, text: e.text ?? '' }));
@@ -75,6 +83,7 @@ export const notesOf = (effects) => effects.filter((e) => e.op === 'manual').map
 /** One effect as a short text for the dialog (what the sheet does, or the note) */
 export function describe(e) {
     const sign = (v) => (num(v) >= 0 ? '+' : '') + num(v);
+    if (e.op === 'penalty-reduce') return `a final penalty is reduced by ${num(e.value)}`;
     if (e.op === 'add') return `${e.target} ${sign(e.value)}${e.when ? ' (conditional)' : ''}`;
     if (e.op === 'mul') return `${e.target} x${num(e.value)}${e.round ? `, rounded ${e.round === 'ceil' ? 'up' : 'down'}` : ''}`;
     if (e.op === 'flag') return e.name === 'ignoreRangePenalty' ? 'no range penalty while aiming' : e.name;
@@ -85,11 +94,13 @@ export function describe(e) {
 /** Checks one effect of the data file: returns a list of problems (empty = valid) */
 export function validate(e) {
     const bad = [];
-    const t = { add: ['damage', 'penetration', 'attack'], mul: ['range', 'clip', 'weight'] };
+    const t = { add: ['damage', 'penetration', 'attack', 'dos'], mul: ['range', 'clip', 'weight'] };
     if (e.op === 'add' || e.op === 'mul') {
         if (!t[e.op].includes(e.target)) bad.push(`${e.op}: unknown target ${e.target}`);
         if (!Number.isFinite(Number(e.value))) bad.push(`${e.op}: value is not a number`);
         if (e.round && !ROUND[e.round]) bad.push(`unknown rounding ${e.round}`);
+    } else if (e.op === 'penalty-reduce') {
+        if (!Number.isFinite(Number(e.value))) bad.push('penalty-reduce: value is not a number');
     } else if (e.op === 'flag' || e.op === 'special-remove') {
         if (!e.name) bad.push(`${e.op}: name missing`);
     } else if (e.op === 'manual') {

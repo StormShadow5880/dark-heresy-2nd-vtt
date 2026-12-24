@@ -47,7 +47,8 @@ Fire Selector:
   - { op: manual, verified: derived, text: "Swap ammunition types without reloading; holds 3 different ammunitions." }
 
 Fluid Action:
-  - { op: manual, verified: derived, text: "Semi-Auto Burst counts as one additional Degree of Success. Reload increased by a Half Action." }
+  - { op: add, target: dos, value: 1, label: Fluid Action, when: { actions: [Semi-Auto Burst, Swift Attack, Suppressing Fire - Semi, Suppressing Fire - Full], ranged: true }, verified: code }
+  - { op: manual, verified: derived, text: "Reload increased by a Half Action." }
 
 Forearm Weapon Mounting:
   - { op: mul, target: range, value: 0.66, round: floor, verified: code }
@@ -102,7 +103,7 @@ Suspensors:
   - { op: manual, verified: derived, text: "Counts as having the Auto-stabilized trait: always counts as braced." }
 
 Targeter:
-  - { op: manual, verified: derived, text: "A final penalty to a BS test is reduced by ten." }
+  - { op: penalty-reduce, value: 10, when: { ranged: true }, verified: derived }
 
 Telescopic Sight:
   - { op: flag, name: ignoreRangePenalty, when: { aimed: true }, verified: code }

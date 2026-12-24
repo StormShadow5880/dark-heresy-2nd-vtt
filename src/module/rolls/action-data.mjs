@@ -1,3 +1,4 @@
+import { bonuses, effectsOfWeapon } from '../rules/weapon-mod-model.mjs';
 import { meleeRulesMode } from '../melee-mode.mjs';
 import { recordFeint } from '../combat/feint.mjs';
 import { playPowerEffect, playShot } from '../vfx/vfx.mjs';
@@ -236,9 +237,11 @@ export class ActionData {
                     actionItem.isPsychicBarrage ||
                     this.rollData.action === 'Suppressing Fire - Semi' ||
                     this.rollData.action === 'Suppressing Fire - Full') {
-                    if (actionItem.isRanged && this.rollData.hasWeaponModification('Fluid Action')) {
-                        this.rollData.dos += 1;
-                        this.rollData.ruleDos += 1;
+                    // modifications (Fluid Action): extra degrees of success of the burst; data: src/data/weapon-mod-effects.yml
+                    const extraDos = Object.values(bonuses(effectsOfWeapon(actionItem), 'dos', { action: this.rollData.action, ranged: !!actionItem.isRanged })).reduce((n, v) => n + v, 0);
+                    if (extraDos) {
+                        this.rollData.dos += extraDos;
+                        this.rollData.ruleDos += extraDos;
                     }
 
                     // Possible Semi Rate
