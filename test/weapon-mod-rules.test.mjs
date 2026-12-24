@@ -104,3 +104,16 @@ test('Compact (core p. 162): weight, clip, range halved, damage -1, penetration 
     assert.equal(E.weightOf(4, []), 4);
     assert.equal(E.clipMaxOf(30, ['Custom Grip']), 30);
 });
+
+test('house rule: Trade (Armourer) +10, Tech-Use +-0, availability on top; the better chance comes first', () => {
+    // example of the table: Rare (-20): Armourer 60 -> 50, Tech-Use 60 -> 40
+    const o = R.skillOptions({ skills: { armourer: 60, techUse: 60 }, availabilityModifier: R.testModifier('Rare') });
+    assert.deepEqual(o.map((x) => [x.id, x.target, x.best]), [['armourer', 50, true], ['techUse', 40, false]]);
+    // a better Tech-Use wins the preselection
+    assert.equal(R.skillOptions({ skills: { armourer: 30, techUse: 60 } })[0].id, 'techUse');
+    // a character without the skill only gets the other one; none = empty
+    assert.deepEqual(R.skillOptions({ skills: { armourer: null, techUse: 45 } }).map((x) => x.id), ['techUse']);
+    assert.deepEqual(R.skillOptions({ skills: {} }), []);
+    // repair: no availability modifier
+    assert.equal(R.skillOptions({ skills: { armourer: 40, techUse: 40 } })[0].target, 50);
+});

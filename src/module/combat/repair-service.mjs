@@ -40,7 +40,17 @@ export async function startRepair(item) {
             return ui.notifications.info(T('Offered'));
         }
     }
-    return actor.rollSkill('techUse', undefined, { repair: { itemUuid: item.uuid, itemName: item.name, modifier: check.modifier, craftsmanship: item.system?.craftsmanship ?? 'Common' } });
+    const pick = await weaponSkill(actor, item);
+    if (pick === null) return;
+    return actor.rollSkill(pick.key, pick.spec, { presetModifier: pick.bonus, repair: { itemUuid: item.uuid, itemName: item.name, modifier: check.modifier, craftsmanship: item.system?.craftsmanship ?? 'Common' } });
+}
+
+/** House rule: a damaged WEAPON may be repaired with Trade (Armourer) +10 or Tech-Use; everything else stays Tech-Use. undefined-safe: returns the plain Tech-Use option */
+async function weaponSkill(actor, item) {
+    const plain = { key: 'techUse', spec: undefined, bonus: 0 };
+    if (item.type !== 'weapon') return plain;
+    const { chooseSkill } = await import('../ui/skill-choice.mjs');
+    return chooseSkill({ actor, availabilityModifier: 0, title: `Repair ${item.name}` });
 }
 
 /** Called by the roll flow after the card was posted */
@@ -71,7 +81,9 @@ async function invite(d) {
     if (!helper?.isOwner) return;
     const yes = await foundry.applications.api.DialogV2.confirm({ window: { title: T('Title') }, content: `<p>${esc(T('Invite', { holder: d.holder, item: d.itemName, helper: helper.name }))}</p>`, rejectClose: false }).catch(() => false);
     if (!yes) return;
-    return helper.rollSkill('techUse', undefined, { repair: { itemUuid: d.itemUuid, itemName: d.itemName, modifier: d.modifier, craftsmanship: d.craftsmanship, helperActorId: helper.id } });
+    const pick = (await (async () => { const it = await fromUuid(d.itemUuid); return it ? weaponSkill(helper, it) : { key: 'techUse', spec: undefined, bonus: 0 }; })());
+    if (pick === null) return;
+    return helper.rollSkill(pick.key, pick.spec, { presetModifier: pick.bonus, repair: { itemUuid: d.itemUuid, itemName: d.itemName, modifier: d.modifier, craftsmanship: d.craftsmanship, helperActorId: helper.id } });
 }
 
 async function apply(messageId, userId) {

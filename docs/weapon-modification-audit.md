@@ -17,6 +17,9 @@ Not verified in a real Foundry world. The book (DH2 core p. 162-165) is not avai
 - Compact (core p. 162): weight, clip, range halved, damage -1, penetration unchanged, -20 to find the hidden weapon (narrative). Forced removal is a separate special rule and is NOT the same as disassembly (not built yet).
 - Silencer and Warpleech Canister exclude each other, both ways. Every route (self, external, dealer) goes through the same check; the bypass skips only the skill test.
 
+## House rule (Dark Maledictum, decided by the table)
+Fitting, removing and repairing a WEAPON: Trade (Armourer) +10 or Tech-Use +-0, the availability modifier of the modification on top (repairs: none). Both skills are allowed; the dialog preselects the better chance and the player may change it. Other items are still repaired with Tech-Use only. Tests: `test/weapon-mod-rules.test.mjs`.
+
 ## Open
 - Compact clip: the book says "halved", not how it rounds: rounds up (open). Clip already above the new maximum when Compact is fitted is not reduced.
 - Forced removal of Compact: rule text needed.
