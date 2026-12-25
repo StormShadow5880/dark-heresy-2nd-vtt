@@ -39,7 +39,9 @@ export function spec(item) {
 }
 
 export const isContainer = (item) => !!spec(item);
-/** The id of the container an item is stowed in ('' = not stowed) */
+/** An own container of the character (item type storageLocation): named freely, no weight, what is inside has no encumbrance */
+export const isStore = (item) => item?.type === 'storageLocation';
+/** The id of the container (own container or backpack) an item is stowed in ('' = not stowed) */
 export const stowedIn = (item) => String(item?.system?.backpack?.stowedIn ?? '');
 
 /** The active container: the equipped one (the first when data holds several: `conflict` lists the others, nothing is changed) */
@@ -57,17 +59,22 @@ export const unequipOnEquip = (items, container) => items.filter((i) => isContai
  * @param weightOf (item) => total weight of the item (quantity and contents as the system calculates it)
  */
 export function load(items, weightOf) {
-    const counted = items.filter((i) => i.type !== 'storageLocation');
+    const counted = items.filter((i) => !isStore(i));
     const { container, conflict } = active(counted);
     const sp = container ? spec(container) : null;
     const inside = container ? counted.filter((i) => stowedIn(i) === container.id && i.id !== container.id) : [];
     const insideWeight = round2(inside.reduce((n, i) => n + num(weightOf(i)), 0));
-    const total = round2(counted.reduce((n, i) => n + num(weightOf(i)), 0));
+    // own containers of the character (items of type storageLocation): what is stowed in one of them has no encumbrance
+    const stores = new Set(items.filter((i) => isStore(i)).map((i) => i.id));
+    const stored = counted.filter((i) => stores.has(stowedIn(i)));
+    const storedWeight = round2(stored.reduce((n, i) => n + num(weightOf(i)), 0));
+    const total = round2(counted.reduce((n, i) => n + num(weightOf(i)), 0) - storedWeight);
     const exempted = sp?.exempt ? Math.min(insideWeight, sp.capacity) : 0;
     const overhang = sp ? Math.max(0, round2(insideWeight - sp.capacity)) : 0;
     return {
         normal: round2(total - exempted),
         total,
+        stored: storedWeight,
         container,
         conflict,
         spec: sp,
@@ -85,7 +92,16 @@ export function load(items, weightOf) {
 }
 
 /** An item that cannot be stowed: containers, storage locations, and (for an unknown reason) nothing else */
-export const stowable = (item) => !!item && !isContainer(item) && item.type !== 'storageLocation';
+export const stowable = (item) => !!item && !isContainer(item) && !isStore(item);
+
+/** Can `item` go into the own container `store`? { ok } or { ok: false, reason: 'noStore' | 'notStowable' | 'equipped' | 'alreadyThere' } */
+export function canStore(item, store) {
+    if (!store || !isStore(store)) return { ok: false, reason: 'noStore' };
+    if (!stowable(item)) return { ok: false, reason: 'notStowable' };
+    if (item.system?.equipped) return { ok: false, reason: 'equipped' };
+    if (stowedIn(item) === store.id) return { ok: false, reason: 'alreadyThere' };
+    return { ok: true };
+}
 
 /**
  * Can `qty` pieces of `item` be stowed in `container`? House rule: no overfilling when stowing.
@@ -124,7 +140,7 @@ export function retrievalCost(container) {
 /** An item that is stowed gets no active equipment effect and cannot be used directly: it must be taken out first */
 export const isStowed = (item, items = []) => {
     const id = stowedIn(item);
-    return !!id && items.some((c) => c.id === id && isContainer(c));
+    return !!id && items.some((c) => c.id === id && isStore(c));
 };
 
 /**

@@ -19,3 +19,9 @@ export function containerLoad(actor) {
     }
     return C.load(items, (i) => i.totalWeight ?? 0);
 }
+
+/** An item that is stowed in an own container of its character: it is in storage, not usable and without effect until it is taken out */
+export const isStowedItem = (item) => !!item?.actor && C.isStowed({ system: item.system }, [...item.actor.items].map((i) => ({ id: i.id, type: i.type })));
+
+/** The items that count as carried (not in storage): for effects and bonuses */
+export const carried = (items) => [...(items ?? [])].filter((i) => !isStowedItem(i));

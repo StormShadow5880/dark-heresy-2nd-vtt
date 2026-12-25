@@ -1,4 +1,4 @@
-import { spec } from '../../rules/containers.mjs';
+import { canStore, isStore, spec, stowedIn } from '../../rules/containers.mjs';
 import { isBraced, weaponSupport } from '../../combat/heavy-state.mjs';
 import { UNBRACED_PENALTY } from '../../rules/bracing.mjs';
 import { containerLoad } from '../../combat/container-state.mjs';
@@ -567,12 +567,31 @@ function deviceView(item) {
     return { ...v, statusLabel, canEdit: !!item.parent?.isOwner };
 }
 
+/** The own containers of the character (item type storageLocation): what is inside, without encumbrance */
+export function buildStores(actor) {
+    const all = [...actor.items].filter((i) => !i.isNestedItem?.());
+    const owner = !!actor.isOwner;
+    const stores = all.filter((i) => isStore(i));
+    const list = stores.map((s) => {
+        const contents = all.filter((i) => stowedIn(i) === s.id);
+        return {
+            id: s.id, name: s.name, img: s.img, canEdit: owner, count: contents.length,
+            weight: Math.round(contents.reduce((n, i) => n + i.totalWeight, 0) * 100) / 100,
+            items: contents.map((i) => ({ id: i.id, name: i.name, img: i.img, qty: Number(i.system.quantity) || 1, stack: (Number(i.system.quantity) || 1) > 1, weight: Math.round(i.totalWeight * 100) / 100, canRetrieve: owner })).sort((a, b) => a.name.localeCompare(b.name)),
+        };
+    }).sort((a, b) => a.name.localeCompare(b.name));
+    return { list, any: list.length > 0, canCreate: owner };
+}
+
 export function buildGear(actor) {
+    // items in an own container are shown there, not in the groups
+    const storeIds = new Set([...actor.items].filter((i) => !i.isNestedItem?.() && isStore(i)).map((i) => i.id));
+    const storeView = buildStores(actor);
     const groups = GEAR_GROUPS.map((group) => ({
         ...group,
         label: st(`Groups.${group.id}`, group.label),
         items: actor.items
-            .filter((item) => group.types.includes(item.type) && !item.isNestedItem?.())
+            .filter((item) => group.types.includes(item.type) && !item.isNestedItem?.() && !storeIds.has(stowedIn(item)))
             .map((item) => ({
                 id: item.id,
                 name: item.name,
@@ -588,6 +607,7 @@ export function buildGear(actor) {
                 canRepair: conditionOf(item).state === 'damaged' && !!actor.isOwner,
                 canGive: TRANSFERABLE.includes(item.type) && !item.equipped && !!actor.isOwner,
                 equipped: item.equipped,
+                canStow: !!actor.isOwner && storeView.any && !item.system?.equipped && canStore(item, { id: '', type: 'storageLocation' }).ok,
                 canEquip: ['weapon', 'armour', 'forceField', 'cybernetic', 'backpack'].includes(item.type) || 'equipped' in item.system,
                 container: containerView(actor, item),
                 isWeapon: item.type === 'weapon',
@@ -617,6 +637,7 @@ export function buildGear(actor) {
     return {
         solar: solarView(actor),
         holds: holdsOn(actor),
+        stores: storeView,
         groups: groups.filter((g) => g.items.length),
         allGroups: GEAR_GROUPS.map((g) => ({ id: g.id, label: st(`Groups.${g.id}`, g.label) })),
         encumbrance: {

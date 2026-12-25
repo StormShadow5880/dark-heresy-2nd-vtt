@@ -80,10 +80,11 @@ test('canStow: no container, container not active, containers cannot be stowed',
     assert.equal(C.canStow(items, items[0], items[1], 1, w).reason, 'notStowable');
 });
 
-test('stowed items: recognised only when the container exists', () => {
-    const items = [pack(), it('Rations', 1, { in: 'P' }), it('Lost', 1, { in: 'GONE' })];
-    assert.equal(C.isStowed(items[1], items), true);
-    assert.equal(C.isStowed(items[2], items), false);
+test('stowed items: recognised only when the own container exists (a backpack does not store any more)', () => {
+    const items = [pack(), { id: 'S', type: 'storageLocation', name: 'Case', system: {} }, it('Rations', 1, { in: 'S' }), it('Lost', 1, { in: 'GONE' }), it('Old', 1, { in: 'P' })];
+    assert.equal(C.isStowed(items[2], items), true);
+    assert.equal(C.isStowed(items[3], items), false);
+    assert.equal(C.isStowed(items[4], items), false);
 });
 
 test('legacy migration: flags to a container, contents stowed, nothing deleted, idempotent', () => {

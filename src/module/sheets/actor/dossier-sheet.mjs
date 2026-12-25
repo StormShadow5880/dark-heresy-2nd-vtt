@@ -110,6 +110,11 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         actions: {
             editImage: AcolyteDossierSheet.#onEditImage,
             toggleFavorite: AcolyteDossierSheet.#onToggleFavorite,
+            createStore: AcolyteDossierSheet.#onCreateStore,
+            renameStore: AcolyteDossierSheet.#onRenameStore,
+            deleteStore: AcolyteDossierSheet.#onDeleteStore,
+            stowItem: AcolyteDossierSheet.#onStowItem,
+            retrieveItem: AcolyteDossierSheet.#onRetrieveItem,
             toggleEquipped: AcolyteDossierSheet.#onToggleEquipped,
             startSecondAttack: AcolyteDossierSheet.#onStartSecondAttack,
             discardSecondAttack: AcolyteDossierSheet.#onDiscardSecondAttack,
@@ -319,6 +324,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         this._activateSkillFilters(this.element);
         this._activateRepairMenu();
         this._activateGearFilters(this.element);
+        if (this.isEditable) this.#wireContainerDrops();
         // the damage field is derived (max - remaining wounds) and therefore not part of the form
         this.element.querySelectorAll('input.damage-input').forEach((input) =>
             input.addEventListener('change', async (ev) => {
@@ -777,6 +783,105 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         const item = this.actor.items.get(target.dataset.itemId);
         if (!item || item.type !== 'armour') return;
         await item.update({ 'system.powered': item.system.powered === true ? false : true });
+    }
+
+    /** How many pieces? Only asked for a stack */
+    static async #askQuantity(item) {
+        const max = Math.max(1, Math.trunc(Number(item.system.quantity)) || 1);
+        if (max < 2) return 1;
+        const data = await foundry.applications.api.DialogV2.prompt({
+            window: { title: game.i18n.localize('DH2.Container.Quantity') },
+            content: `<p>${foundry.utils.escapeHTML(item.name)}</p><input type="number" name="qty" min="1" max="${max}" step="1" value="${max}" autofocus />`,
+            ok: { label: 'OK', callback: (e, button) => new foundry.applications.ux.FormDataExtended(button.form).object },
+            rejectClose: false,
+        });
+        return data ? Math.min(max, Math.max(1, Math.trunc(Number(data.qty)) || 1)) : null;
+    }
+
+    static async #askName(titleKey, value = '') {
+        const data = await foundry.applications.api.DialogV2.prompt({
+            window: { title: game.i18n.localize(titleKey) },
+            content: `<input type="text" name="name" value="${foundry.utils.escapeHTML(value)}" maxlength="60" autofocus />`,
+            ok: { label: 'OK', callback: (e, button) => new foundry.applications.ux.FormDataExtended(button.form).object },
+            rejectClose: false,
+        });
+        return data?.name?.trim() || null;
+    }
+
+    static async #onCreateStore() {
+        const name = await AcolyteDossierSheet.#askName('DH2.Container.New');
+        if (name) await (await import('../../actions/container-manager.mjs')).createStore(this.actor, name);
+    }
+
+    static async #onRenameStore(event, target) {
+        const store = this.actor.items.get(target.dataset.itemId);
+        const name = store ? await AcolyteDossierSheet.#askName('DH2.Container.Rename', store.name) : null;
+        if (name) await (await import('../../actions/container-manager.mjs')).renameStore(this.actor, store.id, name);
+    }
+
+    static async #onDeleteStore(event, target) {
+        const store = this.actor.items.get(target.dataset.itemId);
+        if (!store) return;
+        const ok = await foundry.applications.api.DialogV2.confirm({
+            window: { title: game.i18n.localize('DH2.Container.Remove') },
+            content: `<p>${game.i18n.format('DH2.Container.RemoveConfirm', { name: foundry.utils.escapeHTML(store.name) })}</p>`,
+            rejectClose: false,
+        });
+        if (ok) await (await import('../../actions/container-manager.mjs')).deleteStore(this.actor, store.id);
+    }
+
+    /** Pick the container (only asked when there are several) */
+    static async #pickStore(actor) {
+        const stores = [...actor.items].filter((i) => i.type === 'storageLocation');
+        if (stores.length < 2) return stores[0]?.id ?? null;
+        const data = await foundry.applications.api.DialogV2.prompt({
+            window: { title: game.i18n.localize('DH2.Container.PickStore') },
+            content: `<select name="store">${stores.map((s) => `<option value="${s.id}">${foundry.utils.escapeHTML(s.name)}</option>`).join('')}</select>`,
+            ok: { label: 'OK', callback: (e, button) => new foundry.applications.ux.FormDataExtended(button.form).object },
+            rejectClose: false,
+        });
+        return data?.store ?? null;
+    }
+
+    static async #onStowItem(event, target) {
+        const item = this.actor.items.get(target.dataset.itemId);
+        if (!item) return;
+        const storeId = await AcolyteDossierSheet.#pickStore(this.actor);
+        const qty = storeId ? await AcolyteDossierSheet.#askQuantity(item) : null;
+        if (qty) await (await import('../../actions/container-manager.mjs')).stowItem(this.actor, item.id, storeId, qty);
+    }
+
+    static async #onRetrieveItem(event, target) {
+        const item = this.actor.items.get(target.dataset.itemId);
+        const qty = item ? await AcolyteDossierSheet.#askQuantity(item) : null;
+        if (qty) await (await import('../../actions/container-manager.mjs')).retrieveItem(this.actor, item.id, qty);
+    }
+
+    /** Drag and drop between the inventory and an own container (own data type, no clash with the core drops) */
+    #wireContainerDrops() {
+        const TYPE = 'application/x-dh-gear';
+        this.element.querySelectorAll('.gear-row[data-item-id]').forEach((row) => {
+            row.setAttribute('draggable', 'true');
+            row.addEventListener('dragstart', (ev) => { ev.dataTransfer.setData(TYPE, row.dataset.itemId); ev.dataTransfer.effectAllowed = 'move'; });
+        });
+        const run = async (ev, fn) => {
+            const id = ev.dataTransfer?.getData(TYPE);
+            if (!id) return;
+            ev.preventDefault();
+            const item = this.actor.items.get(id);
+            if (!item) return;
+            const qty = await AcolyteDossierSheet.#askQuantity(item);
+            if (qty) await fn(await import('../../actions/container-manager.mjs'), item, qty);
+        };
+        this.element.querySelectorAll('[data-container-drop]').forEach((zone) => {
+            zone.addEventListener('dragover', (ev) => { if (ev.dataTransfer?.types?.includes(TYPE)) { ev.preventDefault(); zone.classList.add('is-over'); } });
+            zone.addEventListener('dragleave', () => zone.classList.remove('is-over'));
+            zone.addEventListener('drop', (ev) => { zone.classList.remove('is-over'); run(ev, (m, item, qty) => (item.system.backpack?.stowedIn === zone.dataset.containerDrop ? null : m.stowItem(this.actor, item.id, zone.dataset.containerDrop, qty))); });
+        });
+        this.element.querySelectorAll('.gear-group').forEach((zone) => {
+            zone.addEventListener('dragover', (ev) => { if (ev.dataTransfer?.types?.includes(TYPE)) ev.preventDefault(); });
+            zone.addEventListener('drop', (ev) => run(ev, (m, item, qty) => (item.system.backpack?.stowedIn ? m.retrieveItem(this.actor, item.id, qty) : null)));
+        });
     }
 
     static async #onBraceWeapon(event, target) {

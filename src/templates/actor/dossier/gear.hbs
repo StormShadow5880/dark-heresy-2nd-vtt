@@ -72,6 +72,7 @@
                                 {{/if}}
                                 {{#if item.canRepair}}<button type="button" class="icon-btn" data-action="repairItem" data-item-id="{{item.id}}" data-tooltip="{{localize 'DH2.Repair.Action'}}" aria-label="{{localize 'DH2.Repair.Action'}}"><i class="fa-solid fa-screwdriver-wrench"></i></button>{{/if}}{{#if @root.dossier.isGM}}<button type="button" class="icon-btn" data-action="copyItem" data-item-id="{{item.id}}" data-tooltip="{{localize 'DH2.Transfer.Copy'}}"><i class="fa-solid fa-copy"></i></button>{{/if}}{{#if item.canGive}}<button type="button" class="icon-btn" data-action="sellItem" data-item-id="{{item.id}}" data-tooltip="{{localize 'DH2.Trade.Sell'}}"><i class="fa-solid fa-coins"></i></button><button type="button" class="icon-btn" data-action="giveItem" data-item-id="{{item.id}}" data-tooltip="{{localize 'DH2.Transfer.Give'}}"><i class="fa-solid fa-hand-holding"></i></button>{{/if}}
                                 {{#if item.isWeapon}}<button type="button" class="icon-btn" data-action="weaponMods" data-item-id="{{item.id}}" data-tooltip="{{localize 'DH2.Sheet.Combat.Modifications'}}" aria-label="{{localize 'DH2.Sheet.Combat.Modifications'}}"><i class="fa-solid fa-screwdriver-wrench"></i></button>{{/if}}
+                                {{#if item.canStow}}<button type="button" class="icon-btn" data-action="stowItem" data-item-id="{{item.id}}" data-tooltip="{{localize 'DH2.Container.Stow'}}" aria-label="{{localize 'DH2.Container.Stow'}}"><i class="fa-solid fa-box-archive"></i></button>{{/if}}
                                 {{#if item.canEquip}}
                                     <button type="button" class="icon-btn {{#if item.equipped}}on{{/if}}" data-action="toggleEquipped" data-item-id="{{item.id}}" data-tooltip="{{#if item.equipped}}{{localize 'DH2.Sheet.Combat.Unequip'}}{{else}}{{localize 'DH2.Sheet.Combat.Equip'}}{{/if}}" aria-pressed="{{item.equipped}}"><i class="fa-solid fa-check"></i></button>
                                 {{/if}}
@@ -92,6 +93,36 @@
         {{else}}
             <p class="empty">{{localize 'DH2.Sheet.Gear.NoGearYetDragItems'}}</p>
         {{/each}}
+        <section class="gear-containers" data-stores aria-label="{{localize 'DH2.Container.Title'}}">
+            <h3 class="subtitle">{{localize 'DH2.Container.Title'}}
+                {{#if dossier.gear.stores.canCreate}}<button type="button" class="icon-btn" data-action="createStore" data-tooltip="{{localize 'DH2.Container.New'}}" aria-label="{{localize 'DH2.Container.New'}}"><i class="fa-solid fa-plus"></i></button>{{/if}}
+            </h3>
+            {{#each dossier.gear.stores.list as |c|}}
+            <details class="gear-container" data-container-drop="{{c.id}}" open>
+                <summary>
+                    <strong>{{c.name}}</strong>
+                    <span class="gear-container__weight" data-tooltip="{{localize 'DH2.Container.NoEnc'}}">{{c.count}} · {{c.weight}} kg ({{localize 'DH2.Container.NoEncShort'}})</span>
+                    {{#if c.canEdit}}
+                    <button type="button" class="icon-btn" data-action="renameStore" data-item-id="{{c.id}}" data-tooltip="{{localize 'DH2.Container.Rename'}}" aria-label="{{localize 'DH2.Container.Rename'}}"><i class="fa-solid fa-pen"></i></button>
+                    <button type="button" class="icon-btn" data-action="deleteStore" data-item-id="{{c.id}}" data-tooltip="{{localize 'DH2.Container.Remove'}}" aria-label="{{localize 'DH2.Container.Remove'}}"><i class="fa-solid fa-trash"></i></button>
+                    {{/if}}
+                </summary>
+                <ul class="rows">
+                    {{#each c.items as |i|}}
+                    <li class="gear-row item-drag" data-item-id="{{i.id}}" data-stowed="true">
+                        <div class="gear-row__line">
+                            <button type="button" class="gear-img item-edit" data-item-id="{{i.id}}"><img src="{{i.img}}" alt="" /></button>
+                            <button type="button" class="gear-name item-edit grow" data-item-id="{{i.id}}">{{i.name}}</button>
+                            {{#if i.stack}}<span class="qty">×{{i.qty}}</span>{{/if}}
+                            <span class="weight">{{i.weight}} kg</span>
+                            {{#if i.canRetrieve}}<button type="button" class="icon-btn" data-action="retrieveItem" data-item-id="{{i.id}}" data-tooltip="{{localize 'DH2.Container.Retrieve'}}" aria-label="{{localize 'DH2.Container.Retrieve'}}"><i class="fa-solid fa-arrow-up-from-bracket"></i></button>{{/if}}
+                        </div>
+                    </li>
+                    {{else}}<li class="empty"><small>{{localize 'DH2.Container.Empty'}}</small></li>{{/each}}
+                </ul>
+            </details>
+            {{else}}<p class="empty"><small>{{localize 'DH2.Container.NoneYet'}}</small></p>{{/each}}
+        </section>
         <p class="hint">{{localize 'DH2.Sheet.Gear.EveryItemIsItsOwn'}}</p>
     </article>
 </section>

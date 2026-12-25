@@ -1,10 +1,23 @@
 import { isContainer } from '../rules/containers.mjs';
+import { isStowedItem } from '../combat/container-state.mjs';
 import { effectsOfWeapon, scaled } from '../rules/weapon-mod-model.mjs';
 import { conditionOf } from '../rules/loot/condition.mjs';
 import { DarkHeresyItemContainer } from './item-container.mjs';
 import { capitalize } from '../handlebars/handlebars-helpers.mjs';
 
 export class DarkHeresyItem extends DarkHeresyItemContainer {
+    /** An item in an own container cannot be equipped or switched on: it has to be taken out first */
+    async _preUpdate(changes, options, user) {
+        const allowed = await super._preUpdate?.(changes, options, user);
+        if (allowed === false) return false;
+        const equips = foundry.utils.getProperty(changes, 'system.equipped') === true;
+        const stowing = foundry.utils.getProperty(changes, 'system.backpack.stowedIn');
+        if (equips && !stowing && this.parent?.documentName === 'Actor' && isStowedItem(this)) {
+            ui.notifications?.warn(game.i18n.format('DH2.Container.StowedBlock', { name: this.name }));
+            return false;
+        }
+    }
+
     /** A backpack / combat vest on a character is not removed by accident: a player has to confirm the final removal (the GM and transfers are not asked) */
     async _preDelete(options, user) {
         const allowed = await super._preDelete?.(options, user);

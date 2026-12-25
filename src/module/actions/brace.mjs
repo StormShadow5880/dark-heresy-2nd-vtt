@@ -2,6 +2,7 @@
  * Bracing a Heavy weapon (rules/bracing.mjs): the action "Brace Heavy Weapon" (Half Action, books through the action account in combat),
  * the state on the actor (flag bracedWeapon = id of the weapon) and its end: moving the token, putting the weapon away.
  */
+import { isStowedItem } from '../combat/container-state.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { guardAction } from '../combat/action-account.mjs';
@@ -16,7 +17,7 @@ export async function braceWeapon(actor, weaponId) {
         await actor.unsetFlag(SYSTEM_ID, BRACE_FLAG);
         return true;
     }
-    if (!weapon.system.equipped) { ui.notifications.warn(tr('DH2.Brace.NotReady', { name: weapon.name })); return false; }
+    if (!weapon.system.equipped || isStowedItem(weapon)) { ui.notifications.warn(tr('DH2.Brace.NotReady', { name: weapon.name })); return false; }
     const sup = weaponSupport(actor, weapon);
     if (sup.supported) { ui.notifications.info(tr('DH2.Brace.Already', { name: weapon.name })); return false; }
     if (!(await guardAction(actor, { name: tr('DH2.Brace.Action', { name: weapon.name }), cost: 1 }))) return false;
