@@ -13,7 +13,7 @@ An item of type `backpack` with `system.container` raises the carrying capacity 
 - Only one container is active (the first equipped one); equipping another puts the first away.
 - Display: `current / capacity (capacity with the bonus) kg`, e.g. `42 / 60 (90) kg` in the inventory bar and the overview; the tooltip names the source. A container row in the inventory shows the chip `+30 kg` (green while worn).
 - The maximum used for "encumbered" is the one with the bonus.
-- A container cannot be deleted by a player once it is on a character (`documents/item.mjs` `_preDelete`, message `DH2.Container.DeleteBlock`). The GM can. Handing it to another character works (the transfer deletes with `dhForce`).
+- A container is not removed by accident: a player who deletes it is asked once to confirm the final removal (`documents/item.mjs` `_preDelete`, dialog `DH2.Container.Delete*`), the GM is not asked. Handing it to another character works (the transfer deletes with `dhForce`). Putting it away (unequip) keeps it on the character.
 - The earlier stow / take-out feature (Full / Free Action, capacity bar, drag and drop, HUD `containers()` / `retrieveItem()`) is removed. Items that an earlier version had stowed are released at start (the link `stowedIn` is cleared, nothing is deleted). The stow functions in `rules/containers.mjs` remain (tested, unused).
 
 ## Data fields (compendium)

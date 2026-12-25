@@ -2791,7 +2791,11 @@
       "MigrationDone": "{n} Charakter(e): die alten Rucksack-Schalter wurden in einen Behälter-Gegenstand überführt.",
       "Bonus": "+{n} kg",
       "Inactive": "Würde die Tragkraft um {n} kg erhöhen, wenn getragen (nur ein Rucksack oder eine Kampfweste gleichzeitig)",
-      "DeleteBlock": "{name} lässt sich nicht löschen, sobald es an einem Charakter ist. Nur die SL kann es entfernen."
+      "DeleteBlock": "{name} lässt sich nicht löschen, sobald es an einem Charakter ist. Nur die SL kann es entfernen.",
+      "DeleteTitle": "Endgültig entfernen?",
+      "DeleteConfirm": "{name} wird endgültig von diesem Charakter entfernt. Mach das nur, wenn es versehentlich hinzugefügt wurde. Es wird nicht zurückgegeben.",
+      "DeleteYes": "Endgültig entfernen",
+      "DeleteNo": "Behalten"
     },
     "MultiHit": {
       "CapTitle": "Trefferobergrenze",

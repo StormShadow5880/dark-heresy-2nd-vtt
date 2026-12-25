@@ -2791,7 +2791,11 @@
       "MigrationDone": "{n} character(s): the old backpack switches were turned into a container item.",
       "Bonus": "+{n} kg",
       "Inactive": "Would raise the carrying capacity by {n} kg when worn (only one backpack or combat vest at a time)",
-      "DeleteBlock": "{name} cannot be deleted once it is on a character. Only the GM can remove it."
+      "DeleteBlock": "{name} cannot be deleted once it is on a character. Only the GM can remove it.",
+      "DeleteTitle": "Remove for good?",
+      "DeleteConfirm": "{name} will be removed from this character for good. Do this only if it was added by mistake. It is not given back.",
+      "DeleteYes": "Remove for good",
+      "DeleteNo": "Keep"
     },
     "MultiHit": {
       "CapTitle": "Hit limit",

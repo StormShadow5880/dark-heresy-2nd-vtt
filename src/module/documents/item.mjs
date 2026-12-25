@@ -5,13 +5,19 @@ import { DarkHeresyItemContainer } from './item-container.mjs';
 import { capitalize } from '../handlebars/handlebars-helpers.mjs';
 
 export class DarkHeresyItem extends DarkHeresyItemContainer {
-    /** A backpack / combat vest cannot be deleted by a player once it is on a character (only the GM may) */
+    /** A backpack / combat vest on a character is not removed by accident: a player has to confirm the final removal (the GM and transfers are not asked) */
     async _preDelete(options, user) {
         const allowed = await super._preDelete?.(options, user);
         if (allowed === false) return false;
         if (this.parent?.documentName === 'Actor' && isContainer(this) && !user.isGM && !options?.dhForce) {
-            ui.notifications?.warn(game.i18n.format('DH2.Container.DeleteBlock', { name: this.name }));
-            return false;
+            const ok = await foundry.applications.api.DialogV2.confirm({
+                window: { title: game.i18n.localize('DH2.Container.DeleteTitle') },
+                content: `<p>${game.i18n.format('DH2.Container.DeleteConfirm', { name: foundry.utils.escapeHTML(this.name) })}</p>`,
+                yes: { label: game.i18n.localize('DH2.Container.DeleteYes') },
+                no: { label: game.i18n.localize('DH2.Container.DeleteNo'), default: true },
+                rejectClose: false,
+            });
+            if (!ok) return false;
         }
     }
 
