@@ -1,7 +1,7 @@
 /**
  * Imperium Maledictum "Tools and Equipment" (core rulebook pp. 143-151), pure helpers for the build and the tests.
- * Data: src/data/im-equipment.yml. New items get the German fluff and rule as their description; an existing item keeps its DH2 description and
- * gets a separate, labelled IM section (the DH2 profile stays the standard; the IM rule is shown as the alternative and is never applied in addition).
+ * Data: src/data/im-equipment.yml. Compendium descriptions are English: new items get the English fluff and rule (fluffEn / ruleEn, the German drafts
+ * fluff / rule stay in the data file); an existing item keeps its DH2 description unchanged (the DH2 profile is the standard, the IM profile is data only).
  * The structured values are written to `flags.dark-heresy-2nd.im` (page, IM availability, ENC, German name, search terms).
  */
 export const FLAG_KEY = 'im';
@@ -21,18 +21,11 @@ export function imFlag(entry) {
     };
 }
 
-const label = (entry) => (entry.ruleKind === 'Quellenlage' ? 'Quellenlage' : 'Regel');
+const label = (entry) => (entry.ruleKind === 'Quellenlage' ? 'Source status' : 'Rule');
 
-/** Description text of a NEW item: fluff, then the rule as a separate section */
+/** Description text of a NEW item: English fluff, then the rule as a separate section (the German drafts stay in the data file only) */
 export function newDescription(entry) {
-    return `${entry.fluff}\n\n${label(entry)} (Imperium Maledictum, S. ${entry.page}): ${entry.rule}`;
-}
-
-/** The IM section that is added to the description of an EXISTING item */
-export function alternativeSection(entry) {
-    const price = entry.price != null ? ` · ${entry.price} Solar` : '';
-    const enc = entry.enc != null ? ` · ENC ${entry.enc}` : '';
-    return `Imperium Maledictum, S. ${entry.page}${price}${entry.availability ? ` · ${entry.availability}` : ''}${enc}\nAlternativprofil (Hinweis, wird nicht zusätzlich angewendet; es gilt das Profil oben, solange die SL das IM-Profil nicht wählt).\n${entry.fluff}\n${label(entry)}: ${entry.rule}`;
+    return `${entry.fluffEn}\n\n${label(entry)} (Imperium Maledictum, p. ${String(entry.page).replace(/–/g, '-')}): ${entry.ruleEn}`;
 }
 
 /**
@@ -44,14 +37,11 @@ export function applyIm(doc, entry, isNew) {
     const flags = (doc.flags = doc.flags ?? {});
     const own = (flags['dark-heresy-2nd'] = flags['dark-heresy-2nd'] ?? {});
     own[FLAG_KEY] = imFlag(entry);
-    const marker = 'Imperium Maledictum, S.';
-    const text = String(doc.system.description ?? '');
     if (isNew) {
         doc.system.description = newDescription(entry);
         doc.system.source = `Imperium Maledictum, p. ${String(entry.page).replace(/–/g, '-')}`;
         doc.system.origin = 'IM';
-    } else if (!text.includes(marker)) {
-        doc.system.description = `${text}${text ? '\n\n' : ''}${alternativeSection(entry)}`;
     }
+    // an existing item keeps its own (English) description: the Imperium Maledictum profile is only data (flag), never text in the compendium
     return doc;
 }

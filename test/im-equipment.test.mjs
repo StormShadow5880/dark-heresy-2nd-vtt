@@ -55,21 +55,28 @@ test('the remote detonator is no shop item and the collar names it as its access
     assert.equal(entries.find((e) => e.name === 'Explosive Collar').accessory, 'Remote Detonator');
 });
 
-test('applyIm: a new item gets fluff + rule and the IM source; an existing item keeps DH2 text, price and source and gets a labelled alternative once', () => {
+test('applyIm: a new item gets the English fluff + rule and the IM source; an existing item keeps its description, price and source unchanged', () => {
     const e = entries.find((x) => x.name === 'Filtration Plugs');
     const n = IM.applyIm({ name: 'Filtration Plugs', system: {} }, e, true);
-    assert.match(n.system.description, /Regel \(Imperium Maledictum, S\. 144\)/);
+    assert.match(n.system.description, /Rule \(Imperium Maledictum, p\. 144\)/);
     assert.equal(n.system.source, 'Imperium Maledictum, p. 144');
     assert.equal(n.flags['dark-heresy-2nd'].im.profile, 'IM');
     const old = entries.find((x) => x.name === 'Chrono');
     const doc = { name: 'Chrono', system: { description: 'DH2 text', price: 20, source: 'DH2' } };
     IM.applyIm(doc, old, false);
     IM.applyIm(doc, old, false);
-    assert.match(doc.system.description, /^DH2 text\n\nImperium Maledictum, S\. 146/);
-    assert.equal(doc.system.description.split('Imperium Maledictum, S.').length, 2, 'only once');
+    assert.equal(doc.system.description, 'DH2 text', 'no German or IM text is added to the description of an existing item');
     assert.deepEqual([doc.system.price, doc.system.source], [20, 'DH2']);
     assert.equal(doc.flags['dark-heresy-2nd'].im.profile, 'DH2');
-    assert.match(doc.system.description, /Alternativprofil/);
+});
+
+test('compendium descriptions are English: every new item has fluffEn and ruleEn and the built text has no German', () => {
+    const german = /[äöüÄÖÜß]|\b(der|die|das|und|oder|nicht|wird|werden|mit|von|für|bei|zählt|kann|nur|eine|dem|den|zum|zur|wenn|Regel|Quellenlage|Alternativprofil)\b/;
+    for (const e of entries.filter((x) => x.new)) {
+        assert.ok(e.fluffEn && e.ruleEn, `${e.name}: fluffEn / ruleEn`);
+        const text = IM.applyIm({ name: e.name, system: {} }, e, true).system.description;
+        assert.doesNotMatch(text, german, e.name);
+    }
 });
 
 test('creator: the spellings of the rulebook find ONE item each; slash names stay one position', () => {

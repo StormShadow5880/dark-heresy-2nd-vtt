@@ -16,6 +16,11 @@
     Im IM-Profil erhöht der Rucksack die Traglast um 4 ENC. Dieser Bonus wird in Dark Maledictum nicht angewendet.
 
     Dark Maledictum (DH2, S. 170): Der getragene Rucksack wiegt 2 kg. Bis zu 30 kg Inhalt zählen nicht zur normalen Last. Die Entnahme eines Gegenstands kostet im Kampf eine volle Aktion. Nur ein Rucksack oder eine Kampfweste kann gleichzeitig getragen werden.
+  fluffEn: The names of former bearers are written in faded ink on the inside. Below the last one there is still room for yours.
+  ruleEn: |-
+    In the Imperium Maledictum profile the backpack raises the carrying capacity by 4 ENC. That bonus is not used in Dark Maledictum.
+
+    Dark Maledictum (DH2, p. 170): the backpack weighs 2 kg and raises the carrying capacity by 30 kg. Only one backpack or combat vest can be worn at a time.
   impl: Container mit kg-Profil nach DH2. ENC bleibt ausschließlich Quelleninformation.
   search:
   - Backpack
@@ -40,6 +45,8 @@
   fluff: Ein Saum streift die Schottwand und nimmt für einen Augenblick sogar die Farbe des abgeplatzten Lacks an.
   ruleKind: Regel
   rule: Wer sich im eigenen Zug nicht bewegt, erhält +2 EG auf Heimlichkeit, bis Bewegung oder ein lautes Geräusch den Effekt beendet.
+  fluffEn: A hem brushes the bulkhead and for a moment takes on the colour of the flaking paint.
+  ruleEn: Whoever does not move on their own turn gains +2 degrees of success on Stealth, until movement or a loud noise ends the effect.
   impl: Am Zugende Stillstand prüfen. Bei Bewegung sofort löschen. Für Lärm eine manuelle Option anbieten. Keine Unsichtbarkeit.
   new:
     pack: gear
@@ -60,6 +67,8 @@
   ruleKind: Regel
   rule: Anlegen setzt mindestens eine Minute Bewusstlosigkeit oder Handlungsunfähigkeit voraus. Entfernen mit Tech (Engineering) −30, bei Selbstbefreiung zusätzlich Nachteil. Der mitgelieferte Fernzünder
     tötet den Träger bei Auslösung unmittelbar. Unsachgemäßes Entfernen kann auslösen.
+  fluffEn: One single word is stamped into the inside of the steel ring. Obedience.
+  ruleEn: "Putting it on requires at least one minute of unconsciousness or helplessness. Removing it takes Tech (Engineering) \u221230, and a wearer freeing themself has disadvantage on top. The supplied remote detonator kills the wearer immediately when triggered. Improper removal can set it off."
   impl: Ziel und Zünder eindeutig verknüpfen. Fehlwurf allein ist kein garantierter Tod. Auslösung mit Zielname und SL-Bestätigung über Todesprotokoll und bestehende Rettungsregeln abwickeln. Kein zusätzlicher
     Flächenschaden.
   accessory: Remote Detonator
@@ -81,6 +90,8 @@
   fluff: In den Raffinerien von Macharia erkennt man erfahrene Arbeiter daran, dass sie schweigend durch den gelben Dunst gehen.
   ruleKind: Regel
   rule: Bei Benutzung +2 EG auf Fortitude gegen schädliche Gase. Die Filter wirken beim Atmen durch die Nase.
+  fluffEn: In the refineries of Macharia you can tell the experienced workers by how they walk through the yellow haze in silence.
+  ruleEn: When used, +2 degrees of success on Fortitude against harmful gases. The filters work when breathing through the nose.
   impl: Nur passende Gasproben. Kein Schutz vor Sauerstoffmangel. Paar als ein Item.
   search:
   - Nasenfilter
@@ -102,6 +113,8 @@
   fluff: Die Pupillen hinter dem Visier schimmern grün. In der Dunkelheit treten Nieten, Kabel und schließlich ein Gesicht hervor.
   ruleKind: Regel
   rule: Getragen entfallen persönliche Abzüge aus Poorly Lit und Dark. Vorteil auf Widerstandsproben gegen Effekte, die Blindheit verursachen.
+  fluffEn: The pupils behind the visor glow green. In the dark, rivets, cables and finally a face emerge.
+  ruleEn: While worn, personal penalties from Poorly Lit and Dark are removed. Advantage on resistance tests against effects that cause blindness.
   impl: Nur Lichtabzüge des Trägers filtern. Bereits bestehende Blindheit bleibt. Keine Wirkung gegen Rauch oder Deckung.
   search:
   - Photo-Visors
@@ -126,6 +139,8 @@
   fluff: Nach wenigen Minuten hörst du nur noch deinen Atem und das leise Klicken des Rücklaufventils.
   ruleKind: Regel
   rule: Bei Betrieb keine Abzüge durch giftige, tödliche oder ungesunde Luft. Atmen unter Wasser möglich. Eine Stunde pro Tank. Wechsel kostet eine Aktion, Ersatztank 20 Solar.
+  fluffEn: After a few minutes you hear only your own breath and the soft clicking of the return valve.
+  ruleEn: While in operation, no penalties from toxic, deadly or unhealthy air. Breathing underwater is possible. One hour per tank. Changing the tank takes an action, a spare tank costs 20 Solar.
   impl: Restzeit speichern. Bei leerem Tank Schutz beenden. Kein Vakuumschutz. Tankwechsel verbraucht eine Reserve.
   search:
   - Kreislaufatemgerät
@@ -147,6 +162,8 @@
   fluff: Der Gummirand drückt schmerzhaft auf die Wangen. Am unteren Rand der Sichtgläser sammelt sich Kondenswasser.
   ruleKind: Regel
   rule: Getragen gelingen Widerstandsproben gegen luftgetragene Krankheitserreger automatisch. Nachteil auf Awareness (Sight).
+  fluffEn: The rubber rim presses painfully on the cheeks. Condensation gathers at the lower edge of the lenses.
+  ruleEn: While worn, resistance tests against airborne pathogens succeed automatically. Disadvantage on Awareness (Sight).
   impl: Automatischen Erfolg ohne erfundene EG melden. Keine pauschale Immunität gegen Gifte. Sichtnachteil beim Absetzen entfernen.
   search:
   - Respirator
@@ -170,6 +187,8 @@
   fluff: Die Zeltbahn trägt noch den Stempel einer längst aufgelösten Kompanie. Ihre Nähte halten selbst im Ascheregen dicht.
   ruleKind: Regel
   rule: Hilfsmittel für Fortitude (Endurance) gegen Witterung. Üblicherweise +0 alle vier Stunden, unter extremen Bedingungen stündlich oder häufiger. Schutzwirkung nach SL. Enthält weder Nahrung noch Wasser.
+  fluffEn: The tent sheet still bears the stamp of a long-disbanded company. Its seams hold even in a rain of ash.
+  ruleEn: Aid for Fortitude (Endurance) against the weather. Usually +0 every four hours, hourly or more often in extreme conditions. Protection is up to the GM. Contains neither food nor water.
   impl: Bei Exposition als verfügbare Ausrüstung anzeigen. Kein fester Bonus. Keine automatische Versorgung.
   new:
     pack: gear
@@ -189,6 +208,8 @@
   fluff: Das schwarze Gewebe schluckt das Licht der Lumenstäbe. Selbst die Wärme des Trägers verliert sich in den Fasern.
   ruleKind: Regel
   rule: Gilt als Armoured Bodyglove mit 2 RP auf Armen, Rumpf und Beinen, Kopf 0, Subtle. Nur ohne weitere Kleidung oder Rüstung +1 EG auf Stealth (Hide).
+  fluffEn: The black fabric swallows the light of the lumen rods. Even the wearer's body heat is lost in the fibres.
+  ruleEn: 'Counts as an Armoured Bodyglove with 2 AP on arms, body and legs, head 0, Subtle. Only without further clothing or armour: +1 degree of success on Stealth (Hide).'
   impl: Eigenes Rüstungsitem. Keine zweite Bodyglove erzeugen. Bei zusätzlicher Kleidung nur den Tarnbonus entfernen. Unklare Schichten per Schalter klären.
   new:
     pack: armour
@@ -209,6 +230,8 @@
   ruleKind: Regel
   rule: 3 RP an allen Trefferzonen. Zehn Stunden Schutz vor Vakuum und luftgetragenen Erregern. In normaler Atmosphäre drei Stunden nachladen oder eine Aktion für Kanisterwechsel, 30 Solar. Mikrodüsen und
     Magnetstiefel erleichtern Bewegung in Schwerelosigkeit.
+  fluffEn: A row of small prayer strips seals the couplings. Beside the air gauge someone has scratched the last words of their shift.
+  ruleEn: 3 AP on all hit locations. Ten hours of protection from vacuum and airborne pathogens. In a normal atmosphere it lasts three hours; refilling or changing the canister takes an action and costs 30 Solar. Micro-thrusters and magnetic boots make movement in zero gravity easier.
   impl: Standardmodell neben den MRG-Varianten anlegen. Atemvorrat getrennt von Panzerung führen. Magnetstiefel aus Eintrag 33 mitbenutzen. Keine freien Zusatzitems.
   new:
     pack: armour
@@ -229,6 +252,8 @@
   ruleKind: Regel
   rule: Erlaubt Fernauslösung eines zugeordneten Sprengkörpers. Bei separater Zeitverzögerung Tech (Engineering) −10. Bei Fehlschlag bestimmt die SL verdeckt, ob die Explosion um den EG-Fehlbetrag zu früh
     oder zu spät eintritt.
+  fluffEn: A worn seal covers the indicator lamp. Only the bearer knows which of the small lights to keep an eye on.
+  ruleEn: "Allows the remote triggering of an assigned explosive. With a separate timer delay, Tech (Engineering) \u221210. On a failure the GM secretly decides whether the explosion comes too early or too late by the shortfall in degrees of success."
   impl: Als Zubehör im Halsband enthalten. Kein Einzelpreis im Abschnitt, daher kein kostenloser Shopartikel. Zeitprobe nur für Zeitsteuerung. Fernauslösung verbraucht das verknüpfte Ereignis einmal.
   new:
     pack: gear
@@ -249,6 +274,8 @@
   ruleKind: Regel
   rule: Eine Stunde, einmal je Sitzung pro Leser. Discipline −10, keine Schicksalsausgabe zur Änderung der Probe. Ab +2 EG 1 Schicksal regenerieren, bei −2 EG oder schlechter 1 verlieren. Patzer verbrennt
     stattdessen 1 dauerhaft. Für ein williges Ziel würfelt der Leser, das Ziel trägt die Folgen. Bei vollständig verbranntem Schicksal wirkungslos.
+  fluffEn: On the crystal plate a soldier kneels before the Golden Throne. As you lay down the card, the soldier wears your face.
+  ruleEn: "One hour, once per session for each reader. Discipline \u221210, no Fate Point may be spent to change the test. With +2 degrees of success or more, regain 1 Fate; with \u22122 or worse, lose 1. A fumble burns 1 permanently instead. For a willing target the reader rolls and the target bears the consequences. Without Fate left (all burned) it has no effect."
   impl: Patzer zuerst auswerten. Aktuellen Vorrat und dauerhaftes Maximum trennen. Sitzungsschlüssel am Leser speichern, auch bei Kartenwechsel. Dauerhafte Änderung durch SL bestätigen und protokollieren.
   new:
     pack: gear
@@ -268,6 +295,8 @@
   fluff: Im Gelenk sitzt noch die rote Erde einer fernen Welt. Das Blatt ist an einer Seite blank geschliffen.
   ruleKind: Regel
   rule: Zum Graben und als improvisierte einhändige Nahkampfwaffe verwendbar. Fachgerecht geschärft gilt er als Axt.
+  fluffEn: The red earth of a distant world still sits in the joint. The blade is ground bright on one side.
+  ruleEn: Can be used for digging and as an improvised one-handed melee weapon. Properly sharpened it counts as an axe.
   impl: Umschaltbares Angriffsprofil am gleichen Item. Vorhandene Waffenprofile referenzieren. Kein doppeltes Gewicht oder zweiter Verkauf.
   new:
     pack: tools
@@ -287,6 +316,8 @@
   fluff: In der winzigen Kapsel ruht ein Splitter Pflasterstein. Der Pilger, der ihn dir gab, schwor, Macharius selbst sei darübergeschritten.
   ruleKind: Regel
   rule: Wer die Ikone bei sich trägt und ausreichenden Glauben bewiesen hat, darf +1 EG auf Discipline (Fear) erhalten.
+  fluffEn: In the tiny capsule rests a splinter of paving stone. The pilgrim who gave it to you swore that Macharius himself had walked over it.
+  ruleEn: Whoever carries the icon and has shown sufficient faith may gain +1 degree of success on Discipline (Fear).
   impl: Freigabe der SL am Träger. Nur Furchtproben, keine pauschale Willenskraft-Erhöhung.
   new:
     pack: gear
@@ -306,6 +337,8 @@
   fluff: Die Runenwürfel sind aus verschiedenfarbigem Knochen geschnitzt. Manchmal fallen sie schon, bevor die Frage ausgesprochen ist.
   ruleKind: Regel
   rule: Persönliches Hilfsmittel für Weissagung. Gestalt, Herkunft und Wirksamkeit mit der SL festlegen. Kein allgemeiner Zahlenbonus.
+  fluffEn: The rune dice are carved from bone of different colours. Sometimes they fall before the question is spoken.
+  ruleEn: A personal aid for divination. Its form, origin and effectiveness are set with the GM. No general numerical bonus.
   impl: Freies Feld für Form und Herkunft. Bei passender Psikraft anzeigen. Keine automatischen Tarot- oder Fokusboni.
   new:
     pack: gear
@@ -326,6 +359,8 @@
   ruleKind: Regel
   rule: Fünf Anwendungen. Medicae üblicherweise +0. Auch ein Fehlschlag kostet eine Anwendung. Für viele kritische Wunden, bestimmte Verletzungen und das Talent Chirurgeon erforderlich. Auffüllen zum halben
     maßgeblichen Setpreis, regulär 250 Solar.
+  fluffEn: Every instrument lies in a numbered loop. The last one is reserved for the small saw that the field surgeon never talks about.
+  ruleEn: Five uses. Medicae usually +0. A failure also costs a use. Required for many critical wounds, certain injuries and the talent Chirurgeon. Refilling costs half the relevant set price, normally 250 Solar.
   impl: Neben Medi-kit führen. Voraussetzungen nur bei passenden Behandlungen. Bestehende Grenzen für Erste Hilfe und Heilung beibehalten. Kein automatischer +10-Bonus.
   new:
     pack: tools
@@ -345,6 +380,8 @@
   fluff: Der Fangmechanismus trägt die Prüfmarken dreier Generationen von Schachtarbeitern. Die jüngste ist kaum lesbar.
   ruleKind: Regel
   rule: Eine Aktion zum Einrichten. 50 m Leine für ein mittelgroßes Wesen oder Objekt. Bremst einen zu schnellen Fall automatisch.
+  fluffEn: The catch mechanism bears the inspection marks of three generations of shaft workers. The newest is barely legible.
+  ruleEn: One action to set up. 50 m of line for a medium-sized creature or object. Automatically slows a fall that is too fast.
   impl: Neben Clip/Drop Harness führen. Verankerung und gesicherte Last speichern. Kein pauschales +30.
   new:
     pack: tools
@@ -364,6 +401,8 @@
   fluff: Die Seilwinde brummt tief, sobald der Magnetkopf Halt findet. Dann beginnt der lange Weg hinauf ins Dunkel.
   ruleKind: Regel
   rule: Eine Aktion, Ranged (Pistols) +20, 50 m. Nach Verankerung bis zu zwei mittelgroße Wesen oder Objekte mit 5 m pro Runde anheben. Klettergeschirr enthalten.
+  fluffEn: The winch hums deeply as soon as the magnetic head finds a hold. Then the long climb into the dark begins.
+  ruleEn: One action, Ranged (Pistols) +20, 50 m. Once anchored it lifts up to two medium-sized creatures or objects at 5 m per round. Climbing harness included.
   impl: Neben Grapnel and Line führen. Verankerung erst nach Erfolg. Fortschritt an Zielhöhe begrenzen. Keine zweite Inventarposition.
   new:
     pack: tools
