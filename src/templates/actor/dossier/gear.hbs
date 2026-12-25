@@ -12,7 +12,7 @@
             <div class="encumbrance {{#if dossier.gear.encumbrance.encumbered}}is-over{{/if}}" data-tooltip="{{localize 'DH2.Sheet.Gear.CarriedWeightCapacityKg'}}">
                 <span>{{localize 'DH2.Sheet.Common.Encumbrance'}}</span>
                 <div class="resource__bar"><span style="width: {{dossier.gear.encumbrance.pct}}%"></span></div>
-                <strong>{{dossier.gear.encumbrance.value}} / {{dossier.gear.encumbrance.max}} kg</strong>
+                <strong {{#if dossier.gear.encumbrance.bonusText}}data-tooltip="{{dossier.gear.encumbrance.bonusText}}"{{/if}}>{{dossier.gear.encumbrance.value}} / {{dossier.gear.encumbrance.max}}{{#if dossier.gear.encumbrance.withBonus}} ({{dossier.gear.encumbrance.withBonus}}){{/if}} kg</strong>
             </div>
         </div>
         {{#if dossier.gear.solar.show}}
@@ -25,36 +25,6 @@
                 <button type="button" class="icon-btn" data-action="solarGive" data-tooltip="{{localize 'DH2.Solar.Give'}}" aria-label="{{localize 'DH2.Solar.Give'}}"><i class="fa-solid fa-hand-holding-dollar"></i></button>
                 {{/if}}
             </h3>
-        </section>
-        {{/if}}
-        {{#if dossier.gear.containers.any}}
-        <section class="gear-containers" aria-label="{{localize 'DH2.Container.Stowed'}}">
-            {{#each dossier.gear.containers.list as |c|}}
-            <details class="gear-container {{#if c.active}}is-active{{/if}}" data-container-drop="{{c.id}}" {{#if c.active}}open{{/if}}>
-                <summary>
-                    <img class="gear-container__img" src="{{c.img}}" alt="" />
-                    <strong>{{c.name}}</strong>
-                    <span class="gear-container__bar {{#if c.over}}is-over{{/if}}" role="img" aria-label="{{c.capacityText}}"><span style="width: {{c.pct}}%"></span></span>
-                    <span class="gear-container__weight" data-tooltip="{{c.exemptText}} {{c.costText}}">{{c.capacityText}}</span>
-                    {{#if c.canToggle}}<button type="button" class="icon-btn {{#if c.equipped}}on{{/if}}" data-action="toggleEquipped" data-item-id="{{c.id}}" data-tooltip="{{#if c.equipped}}{{localize 'DH2.Container.Unequip'}}{{else}}{{localize 'DH2.Container.Equip'}}{{/if}}" aria-pressed="{{#if c.equipped}}true{{else}}false{{/if}}"><i class="fa-solid fa-suitcase"></i></button>{{/if}}
-                    <button type="button" class="icon-btn item-edit" data-item-id="{{c.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Edit'}}"><i class="fa-solid fa-pen"></i></button>
-                </summary>
-                {{#if c.overhangText}}<p class="warn"><small>{{c.overhangText}}</small></p>{{/if}}
-                <ul class="rows">
-                    {{#each c.items as |i|}}
-                    <li class="gear-row item-drag" data-item-id="{{i.id}}" data-stowed="true">
-                        <div class="gear-row__line">
-                            <button type="button" class="gear-img item-edit" data-item-id="{{i.id}}"><img src="{{i.img}}" alt="" /></button>
-                            <button type="button" class="gear-name item-edit grow" data-item-id="{{i.id}}">{{i.name}}</button>
-                            {{#if i.stack}}<span class="qty">×{{i.qty}}</span>{{/if}}
-                            <span class="weight">{{i.weight}} kg</span>
-                            {{#if i.canRetrieve}}<button type="button" class="icon-btn" data-action="retrieveItem" data-item-id="{{i.id}}" data-tooltip="{{i.retrieveTip}}" aria-label="{{i.retrieveTip}}"><i class="fa-solid fa-arrow-up-from-bracket"></i></button>{{/if}}
-                        </div>
-                    </li>
-                    {{else}}<li class="empty"><small>{{localize 'DH2.Container.None'}}</small></li>{{/each}}
-                </ul>
-            </details>
-            {{/each}}
         </section>
         {{/if}}
         {{#each dossier.gear.groups as |group|}}
@@ -73,6 +43,9 @@
                                 <button type="button" class="gear-name item-edit {{#unless item.specials.length}}grow{{/unless}}" data-item-id="{{item.id}}" data-tooltip="{{localize 'DH2.Sheet.Gear.OpenTheItem'}}">{{item.name}}{{#if item.conditionLabel}} <small class="gear-cond gear-cond--{{item.condition}}">{{item.conditionLabel}}</small>{{/if}} <small class="gear-type">{{item.type}}{{#if item.inBackpack}} · {{localize 'DH2.Sheet.Gear.InBackpack'}}{{/if}}</small></button>
                                 {{#if item.specials.length}}<span class="gear-specials grow">{{#each item.specials as |sp|}}<span class="gear-special" data-tooltip="{{sp.tip}}" tabindex="0">{{sp.text}}</span>{{/each}}</span>{{/if}}
                                 {{#if item.stack}}<span class="qty" data-tooltip="{{localize 'DH2.Sheet.Gear.Quantity'}}">{{item.quantityText}}</span>{{/if}}
+                                {{#if item.container}}
+                                    <span class="gear-device gear-device--{{#if item.container.active}}on{{else}}empty{{/if}}" data-tooltip="{{item.container.text}}" tabindex="0">{{item.container.label}}</span>
+                                {{/if}}
                                 {{#if item.brace}}
                                     <span class="gear-device gear-device--{{#if item.brace.ok}}on{{else}}empty{{/if}}" data-tooltip="{{item.brace.text}}" tabindex="0">{{item.brace.label}}</span>
                                     {{#if item.brace.canToggle}}<button type="button" class="icon-btn {{#if item.brace.braced}}on{{/if}}" data-action="braceWeapon" data-item-id="{{item.id}}" data-tooltip="{{item.brace.button}}" aria-label="{{item.brace.button}}"><i class="fa-solid fa-anchor"></i></button>{{/if}}
@@ -81,7 +54,6 @@
                                     <span class="gear-device gear-device--{{#if item.heavy.penalty}}empty{{else}}on{{/if}}" data-tooltip="{{item.heavy.text}}" tabindex="0">{{item.heavy.label}}</span>
                                     {{#if item.heavy.canPower}}<button type="button" class="icon-btn {{#if (eq item.heavy.power 'on')}}on{{/if}}" data-action="armourPower" data-item-id="{{item.id}}" data-tooltip="{{item.heavy.powerLabel}}" aria-label="{{item.heavy.powerLabel}}"><i class="fa-solid fa-power-off"></i></button>{{/if}}
                                 {{/if}}
-                                {{#if item.canStow}}<button type="button" class="icon-btn" data-action="stowItem" data-item-id="{{item.id}}" data-tooltip="{{localize 'DH2.Container.Stow'}}" aria-label="{{localize 'DH2.Container.Stow'}}"><i class="fa-solid fa-box-archive"></i></button>{{/if}}
                                 <span class="weight" data-tooltip="{{localize 'DH2.Sheet.Gear.Weight'}}">{{item.weight}} kg</span>
                                 {{#if item.special}}
                                     {{#if item.special.text}}<span class="gear-device gear-device--on">{{item.special.text}}</span>{{/if}}

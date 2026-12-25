@@ -1,4 +1,3 @@
-import { isStowedItem } from '../../combat/container-state.mjs';
 import { VALIDATION_FLAG, threatView } from '../../tactica/threat-validation.mjs';
 import { discardPending, startSecondAttack } from '../../combat/two-weapon.mjs';
 import { buildConditions } from '../../combat/condition-list.mjs';
@@ -119,9 +118,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             itemSpecial: AcolyteDossierSheet.#onItemSpecial,
             deviceToggle: AcolyteDossierSheet.#onDeviceToggle,
             armourPower: AcolyteDossierSheet.#onArmourPower,
-            stowItem: AcolyteDossierSheet.#onStowItem,
             braceWeapon: AcolyteDossierSheet.#onBraceWeapon,
-            retrieveItem: AcolyteDossierSheet.#onRetrieveItem,
             deviceCharge: AcolyteDossierSheet.#onDeviceCharge,
             deviceTank: AcolyteDossierSheet.#onDeviceTank,
             deviceBuyTank: AcolyteDossierSheet.#onDeviceBuyTank,
@@ -360,7 +357,6 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         });
         this.element.querySelectorAll('[data-patron-assign]').forEach((el) => el.addEventListener('change', () => assignPatron(this.actor, el.value || null)));
         this.element.querySelectorAll('summary button').forEach((b) => b.addEventListener('click', (ev) => ev.preventDefault()));
-        if (this.isEditable) this.#wireContainerDrops();
     }
 
     /* -------------------------------------------- */
@@ -726,7 +722,6 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         const equip = !item.system.equipped;
         // a backpack / combat vest: only one is active; its contents stay assigned to it (rules/containers.mjs)
         if (item.type === 'backpack') return (await import('../../actions/container-manager.mjs')).setContainerEquipped(this.actor, item, equip);
-        if (equip && isStowedItem(item)) return ui.notifications.warn(game.i18n.format('DH2.Container.StowedBlock', { name: item.name }));
         await item.update({ 'system.equipped': equip });
         // a weapon that is drawn takes a free hand; one that is put away leaves its hand
         if (item.type === 'weapon') {
@@ -784,19 +779,6 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         await item.update({ 'system.powered': item.system.powered === true ? false : true });
     }
 
-    /** How many pieces? Only asked for a stack */
-    static async #askQuantity(item) {
-        const max = Math.max(1, Math.trunc(Number(item.system.quantity)) || 1);
-        if (max < 2) return 1;
-        const data = await foundry.applications.api.DialogV2.prompt({
-            window: { title: game.i18n.localize('DH2.Container.Quantity') },
-            content: `<p>${foundry.utils.escapeHTML(item.name)}</p><input type="number" name="qty" min="1" max="${max}" step="1" value="${max}" autofocus />`,
-            ok: { label: 'OK', callback: (e, button) => new foundry.applications.ux.FormDataExtended(button.form).object },
-            rejectClose: false,
-        });
-        return data ? Math.min(max, Math.max(1, Math.trunc(Number(data.qty)) || 1)) : null;
-    }
-
     static async #onBraceWeapon(event, target) {
         await (await import('../../actions/brace.mjs')).braceWeapon(this.actor, target.dataset.itemId);
     }
@@ -807,45 +789,6 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         if (attr !== 'img') return;
         if (!this.isEditable) return;
         (await import('../../ui/art-picker.mjs')).openArtPicker(this.actor);
-    }
-
-    static async #onStowItem(event, target) {
-        const item = this.actor.items.get(target.dataset.itemId);
-        const qty = item ? await AcolyteDossierSheet.#askQuantity(item) : null;
-        if (qty) await (await import('../../actions/container-manager.mjs')).stowItem(this.actor, item.id, qty);
-    }
-
-    static async #onRetrieveItem(event, target) {
-        const item = this.actor.items.get(target.dataset.itemId);
-        const qty = item ? await AcolyteDossierSheet.#askQuantity(item) : null;
-        if (qty) await (await import('../../actions/container-manager.mjs')).retrieveItem(this.actor, item.id, qty);
-    }
-
-    /** Drag and drop between the inventory and a container (own data type, no clash with the core drops) */
-    #wireContainerDrops() {
-        const TYPE = 'application/x-dh-gear';
-        this.element.querySelectorAll('.gear-row[data-item-id]').forEach((row) => {
-            row.setAttribute('draggable', 'true');
-            row.addEventListener('dragstart', (ev) => { ev.dataTransfer.setData(TYPE, row.dataset.itemId); ev.dataTransfer.effectAllowed = 'move'; });
-        });
-        const run = async (ev, fn) => {
-            const id = ev.dataTransfer?.getData(TYPE);
-            if (!id) return;
-            ev.preventDefault();
-            const item = this.actor.items.get(id);
-            if (!item) return;
-            const qty = await AcolyteDossierSheet.#askQuantity(item);
-            if (qty) await fn(await import('../../actions/container-manager.mjs'), item, qty);
-        };
-        this.element.querySelectorAll('[data-container-drop]').forEach((zone) => {
-            zone.addEventListener('dragover', (ev) => { if (ev.dataTransfer?.types?.includes(TYPE)) { ev.preventDefault(); zone.classList.add('is-over'); } });
-            zone.addEventListener('dragleave', () => zone.classList.remove('is-over'));
-            zone.addEventListener('drop', (ev) => { zone.classList.remove('is-over'); run(ev, (m, item, qty) => (item.system.backpack?.stowedIn === zone.dataset.containerDrop ? null : m.stowItem(this.actor, item.id, qty))); });
-        });
-        this.element.querySelectorAll('.gear-group').forEach((zone) => {
-            zone.addEventListener('dragover', (ev) => { if (ev.dataTransfer?.types?.includes(TYPE)) ev.preventDefault(); });
-            zone.addEventListener('drop', (ev) => run(ev, (m, item, qty) => (item.system.backpack?.stowedIn ? m.retrieveItem(this.actor, item.id, qty) : null)));
-        });
     }
 
     static #onDeviceToggle(event, target) { return AcolyteDossierSheet.#runDevice(this, 'toggleDevice', target); }

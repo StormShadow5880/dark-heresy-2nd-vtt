@@ -1,18 +1,16 @@
-import { isStowedItem } from '../combat/container-state.mjs';
+import { isContainer } from '../rules/containers.mjs';
 import { effectsOfWeapon, scaled } from '../rules/weapon-mod-model.mjs';
 import { conditionOf } from '../rules/loot/condition.mjs';
 import { DarkHeresyItemContainer } from './item-container.mjs';
 import { capitalize } from '../handlebars/handlebars-helpers.mjs';
 
 export class DarkHeresyItem extends DarkHeresyItemContainer {
-    /** A stowed item cannot be equipped or switched on directly: it has to be taken out first (rules/containers.mjs) */
-    async _preUpdate(changes, options, user) {
-        const allowed = await super._preUpdate?.(changes, options, user);
+    /** A backpack / combat vest cannot be deleted by a player once it is on a character (only the GM may) */
+    async _preDelete(options, user) {
+        const allowed = await super._preDelete?.(options, user);
         if (allowed === false) return false;
-        const equips = foundry.utils.getProperty(changes, 'system.equipped') === true;
-        const stowing = foundry.utils.getProperty(changes, 'system.backpack.stowedIn');
-        if (equips && !stowing && this.parent?.documentName === 'Actor' && isStowedItem(this)) {
-            ui.notifications?.warn(game.i18n.format('DH2.Container.StowedBlock', { name: this.name }));
+        if (this.parent?.documentName === 'Actor' && isContainer(this) && !user.isGM && !options?.dhForce) {
+            ui.notifications?.warn(game.i18n.format('DH2.Container.DeleteBlock', { name: this.name }));
             return false;
         }
     }

@@ -7,7 +7,6 @@ import { tr } from '../i18n.mjs';
 import { guardAction } from '../combat/action-account.mjs';
 import { BRACE_FLAG, isBraced, weaponSupport } from '../combat/heavy-state.mjs';
 import { isHeavyClass } from '../rules/bracing.mjs';
-import { isStowedItem } from '../combat/container-state.mjs';
 
 /** Brace the weapon (Half Action); a second use puts the support away (free, it is no action) */
 export async function braceWeapon(actor, weaponId) {
@@ -17,7 +16,7 @@ export async function braceWeapon(actor, weaponId) {
         await actor.unsetFlag(SYSTEM_ID, BRACE_FLAG);
         return true;
     }
-    if (!weapon.system.equipped || isStowedItem(weapon)) { ui.notifications.warn(tr('DH2.Brace.NotReady', { name: weapon.name })); return false; }
+    if (!weapon.system.equipped) { ui.notifications.warn(tr('DH2.Brace.NotReady', { name: weapon.name })); return false; }
     const sup = weaponSupport(actor, weapon);
     if (sup.supported) { ui.notifications.info(tr('DH2.Brace.Already', { name: weapon.name })); return false; }
     if (!(await guardAction(actor, { name: tr('DH2.Brace.Action', { name: weapon.name }), cost: 1 }))) return false;

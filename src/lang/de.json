@@ -2783,12 +2783,15 @@
       "Counted": "Der Inhalt zählt zur Belastung.",
       "Overhang": "{n} kg über der Kapazität zählen zur Belastung.",
       "Quantity": "Wie viele?",
-      "Active": "Aktiv",
+      "Active": "Erhöht die Tragkraft um {n} kg (getragen)",
       "Equip": "Benutzen",
       "Unequip": "Ablegen",
       "None": "Nichts verstaut.",
       "GiveFilled": "{name} enthält noch Gegenstände. Entnimm sie zuerst: ein Behälter wird nicht mit Inhalt übergeben (so geht nichts verloren und nichts wird doppelt).",
-      "MigrationDone": "{n} Charakter(e): die alten Rucksack-Schalter wurden in einen Behälter-Gegenstand überführt."
+      "MigrationDone": "{n} Charakter(e): die alten Rucksack-Schalter wurden in einen Behälter-Gegenstand überführt.",
+      "Bonus": "+{n} kg",
+      "Inactive": "Würde die Tragkraft um {n} kg erhöhen, wenn getragen (nur ein Rucksack oder eine Kampfweste gleichzeitig)",
+      "DeleteBlock": "{name} lässt sich nicht löschen, sobald es an einem Charakter ist. Nur die SL kann es entfernen."
     },
     "MultiHit": {
       "CapTitle": "Trefferobergrenze",

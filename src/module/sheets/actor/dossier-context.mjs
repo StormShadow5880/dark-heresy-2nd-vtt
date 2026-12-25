@@ -1,8 +1,7 @@
-import { isContainer, spec, stowable, stowedIn } from '../../rules/containers.mjs';
+import { spec } from '../../rules/containers.mjs';
 import { isBraced, weaponSupport } from '../../combat/heavy-state.mjs';
 import { UNBRACED_PENALTY } from '../../rules/bracing.mjs';
 import { containerLoad } from '../../combat/container-state.mjs';
-import { retrievalText } from '../../actions/container-manager.mjs';
 import { hasRequirement, powerState } from '../../rules/heavy.mjs';
 import { itemStatus, statusText, weaponStatus } from '../../combat/heavy-state.mjs';
 import { SCREAMER_FLAG, normalize as screamState } from '../../rules/screamer.mjs';
@@ -548,7 +547,17 @@ function braceView(actor, item) {
     };
 }
 
-const all_containers = (actor) => [...actor.items].filter((i) => !i.isNestedItem?.() && isContainer(i)).map((i) => i.id);
+/** A backpack / combat vest in the list: what it adds to the carrying capacity, and whether it is the active one */
+function containerView(actor, item) {
+    const sp = spec(item);
+    if (!sp) return null;
+    const active = containerLoad(actor).container?.id === item.id;
+    return {
+        label: tr('DH2.Container.Bonus', { n: sp.capacity }),
+        text: tr(active ? 'DH2.Container.Active' : 'DH2.Container.Inactive', { n: sp.capacity }),
+        active,
+    };
+}
 
 function deviceView(item) {
     const spec = deviceSpec(item.name);
@@ -558,48 +567,12 @@ function deviceView(item) {
     return { ...v, statusLabel, canEdit: !!item.parent?.isOwner };
 }
 
-/** The containers of the actor (rules/containers.mjs) with their contents, for the inventory */
-export function buildContainers(actor) {
-    const all = [...actor.items].filter((i) => !i.isNestedItem?.());
-    const owner = !!actor.isOwner;
-    const load = containerLoad(actor);
-    const activeId = load.container?.id ?? null;
-    const rowOf = (i, container) => ({
-        id: i.id, name: i.name, img: i.img, qty: Number(i.system.quantity) || 1, stack: (Number(i.system.quantity) || 1) > 1,
-        weight: Math.round(i.totalWeight * 100) / 100,
-        canRetrieve: owner,
-        retrieveTip: `${tr('DH2.Container.Retrieve')}: ${retrievalText(container)}`,
-    });
-    const containers = all.filter((i) => isContainer(i)).map((c) => {
-        const sp = spec(c);
-        const contents = all.filter((i) => stowedIn(i) === c.id);
-        const used = Math.round(contents.reduce((n, i) => n + i.totalWeight, 0) * 100) / 100;
-        const isActive = c.id === activeId;
-        return {
-            id: c.id, name: c.name, img: c.img, kind: sp.kind, active: isActive, canToggle: owner,
-            equipped: !!c.system.equipped,
-            used, capacity: sp.capacity, pct: percent(used, sp.capacity), over: used > sp.capacity,
-            exemptText: sp.exempt ? tr('DH2.Container.Exempt') : tr('DH2.Container.Counted'),
-            overhangText: sp.exempt && used > sp.capacity ? tr('DH2.Container.Overhang', { n: Math.round((used - sp.capacity) * 100) / 100 }) : '',
-            costText: retrievalText(c),
-            capacityText: tr('DH2.Container.Capacity', { used, cap: sp.capacity }),
-            weight: Math.round(c.totalWeight * 100) / 100,
-            items: contents.map((i) => rowOf(i, c)).sort((a, b) => a.name.localeCompare(b.name)),
-        };
-    });
-    return { list: containers, active: activeId, any: containers.length > 0, orphans: load.orphans.length };
-}
-
 export function buildGear(actor) {
-    const containerIds = new Set(all_containers(actor));
-    // items stowed in a container that exists are shown inside it
-    const stowedIds = new Set([...actor.items].filter((i) => !i.isNestedItem?.() && containerIds.has(stowedIn(i))).map((i) => i.id));
-    const containerView = buildContainers(actor);
     const groups = GEAR_GROUPS.map((group) => ({
         ...group,
         label: st(`Groups.${group.id}`, group.label),
         items: actor.items
-            .filter((item) => group.types.includes(item.type) && !item.isNestedItem?.() && !stowedIds.has(item.id) && !isContainer(item))
+            .filter((item) => group.types.includes(item.type) && !item.isNestedItem?.())
             .map((item) => ({
                 id: item.id,
                 name: item.name,
@@ -616,8 +589,7 @@ export function buildGear(actor) {
                 canGive: TRANSFERABLE.includes(item.type) && !item.equipped && !!actor.isOwner,
                 equipped: item.equipped,
                 canEquip: ['weapon', 'armour', 'forceField', 'cybernetic', 'backpack'].includes(item.type) || 'equipped' in item.system,
-                canStow: !!actor.isOwner && containerView.active && !item.system.equipped && stowable(item),
-                isContainer: isContainer(item),
+                container: containerView(actor, item),
                 isWeapon: item.type === 'weapon',
                 heavy: heavyView(actor, item),
                 brace: braceView(actor, item),
@@ -644,13 +616,15 @@ export function buildGear(actor) {
     const enc = actor.encumbrance;
     return {
         solar: solarView(actor),
-        containers: containerView,
         holds: holdsOn(actor),
         groups: groups.filter((g) => g.items.length),
         allGroups: GEAR_GROUPS.map((g) => ({ id: g.id, label: st(`Groups.${g.id}`, g.label) })),
         encumbrance: {
             value: Math.round(enc.value * 100) / 100,
-            max: enc.max,
+            // the capacity of the character; in brackets the higher one with the active backpack / combat vest (and other gear that raises it)
+            max: enc.base ?? enc.max,
+            withBonus: enc.bonus > 0 ? enc.max : null,
+            bonusText: enc.bonus > 0 ? [enc.container ? `${enc.container.name} +${enc.container.capacity}` : '', enc.carryBonusFrom].filter(Boolean).join(', ') : '',
             pct: percent(enc.value, enc.max),
             encumbered: enc.encumbered,
         },

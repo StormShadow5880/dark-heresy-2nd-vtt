@@ -1,4 +1,8 @@
 /**
+ * CURRENT USE (capacity model): the active container raises the carrying capacity of its owner by its `capacity` (backpack 30 kg, combat vest 15 kg);
+ * everything carried counts as normal load, the own weight of the container once. Stowing items in a container is no longer a feature of the
+ * sheet; the stow / retrieval functions below are kept (tested) but unused. See docs/backpack-containers.md.
+ *
  * Backpack and Combat Vest as containers (pure, no Foundry). DH2 core p.170 and the Dark Maledictum integration.
  *
  * An item of type `backpack` with `system.container = { kind, capacity, exempt, retrieval }`:

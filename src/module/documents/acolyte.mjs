@@ -565,22 +565,21 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
     }
 
     _computeEncumbrance() {
-        // ONE calculation (rules/containers.mjs): the weight of everything, the own weight of a container once, the contents of an active
-        // backpack up to its capacity exempt, the contents of a combat vest counted, an overhang of old data counted as normal load
+        // ONE calculation (rules/containers.mjs): the weight of everything carried (the own weight of a backpack / combat vest once), the capacity that
+        // the active container adds goes into the maximum
         const l = containerLoad(this);
-        const currentWeight = l.normal;
-        const backpackCurrentWeight = l.contentsWeight;
-        const backpackMaxWeight = l.capacity;
+        const currentWeight = l.total;
 
         const attributeBonus = this.characteristics.strength.bonus + this.characteristics.toughness.bonus;
         this.system.encumbrance = {
             max: 0,
             value: currentWeight,
             encumbered: false,
-            backpack_max: backpackMaxWeight,
-            backpack_value: backpackCurrentWeight,
-            backpack_encumbered: l.over,
-            container: l.container ? { id: l.container.id, name: l.container.name, kind: l.spec.kind, exempt: l.spec.exempt, capacity: l.capacity, used: l.contentsWeight, free: l.free, over: l.over, overhang: l.overhang } : null,
+            // the old backpack fields stay for templates that still read them
+            backpack_max: l.capacity,
+            backpack_value: 0,
+            backpack_encumbered: false,
+            container: l.container ? { id: l.container.id, name: l.container.name, kind: l.spec.kind, capacity: l.capacity } : null,
         };
         switch (attributeBonus) {
             case 0:
@@ -652,8 +651,10 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         }
 
         // items that raise the carrying capacity (op carry-bonus, e.g. the Combat Vest: +15 kg), data from the compendium (rules/item-effects.mjs)
+        this.encumbrance.base = this.encumbrance.max;
         const bonus = carryBonus(this.items.filter((i) => !i.isNestedItem?.()), getItemEffectDefaults());
-        this.encumbrance.max += bonus.total;
+        this.encumbrance.max += bonus.total + l.capacity;
+        this.encumbrance.bonus = bonus.total + l.capacity;
         this.encumbrance.carryBonus = bonus.total;
         this.encumbrance.carryBonusFrom = bonus.from.map((f) => `${f.item} +${f.value}`).join(', ');
 

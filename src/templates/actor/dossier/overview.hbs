@@ -77,7 +77,7 @@
                             <li><i class="fa-solid fa-bolt"></i><span>{{localize 'DH2.Sheet.Common.Initiative'}}</span><b>{{#if dossier.combat.initiativeBonus}}+{{/if}}{{dossier.combat.initiativeBonus}}</b></li>
                             <li><i class="fa-solid fa-angles-right"></i><span>{{localize 'DH2.Sheet.Overview.Charge'}}</span><b>{{dossier.combat.movement.charge}} m</b></li>
                             <li><i class="fa-solid fa-gauge-high"></i><span>{{localize 'DH2.Sheet.Overview.Run'}}</span><b>{{dossier.combat.movement.run}} m</b></li>
-                            {{#unless dossier.isNpc}}<li><i class="fa-solid fa-weight-hanging"></i><span>{{localize 'DH2.Sheet.Common.Encumbrance'}}</span><b class="{{#if dossier.gear.encumbrance.encumbered}}warn{{/if}}">{{dossier.gear.encumbrance.value}} / {{dossier.gear.encumbrance.max}}</b></li>{{/unless}}
+                            {{#unless dossier.isNpc}}<li><i class="fa-solid fa-weight-hanging"></i><span>{{localize 'DH2.Sheet.Common.Encumbrance'}}</span><b class="{{#if dossier.gear.encumbrance.encumbered}}warn{{/if}}">{{dossier.gear.encumbrance.value}} / {{dossier.gear.encumbrance.max}}{{#if dossier.gear.encumbrance.withBonus}} ({{dossier.gear.encumbrance.withBonus}}){{/if}}</b></li>{{/unless}}
                         </ul>
                     </div>
                 </article>

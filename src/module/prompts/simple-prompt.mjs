@@ -1,4 +1,3 @@
-import { carried } from '../combat/container-state.mjs';
 import { armourModifier, armourStatus, statusText } from '../combat/heavy-state.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { moduleOn } from '../modules.mjs';
@@ -66,9 +65,9 @@ export async function prepareSimpleRoll(simpleSkillData) {
     if (avail.modifiers.length || avail.fate.length) content = content.replace(/<\/div>\s*$/, `${originSectionHtml(avail, fatePoints)}</div>`);
     // passive bonuses of carried equipment (rules/item-bonuses.mjs): chosen by hand, a condition needs human judgement
     const itemBonuses = [
-        ...applicableItemBonuses(carried(actor?.items).map((i) => i.name), { skillKey, charKey: simpleSkillData.charKey }),
+        ...applicableItemBonuses([...(actor?.items ?? [])].map((i) => i.name), { skillKey, charKey: simpleSkillData.charKey }),
         // bonuses written as data on the items (rules/item-effects.mjs, src/data/item-effects.yml)
-        ...testBonuses(carried(actor?.items).filter((i) => !i.isNestedItem?.()), itemEffectDefaults(), { skillKey, specKey: simpleSkillData.specKey, charKey: simpleSkillData.charKey }),
+        ...testBonuses([...(actor?.items ?? [])].filter((i) => !i.isNestedItem?.()), itemEffectDefaults(), { skillKey, specKey: simpleSkillData.specKey, charKey: simpleSkillData.charKey }),
     ];
     if (itemBonuses.length) content = content.replace(/<\/div>\s*$/, `${itemBonusHtml(itemBonuses)}</div>`);
     if (simpleSkillData.repair) {

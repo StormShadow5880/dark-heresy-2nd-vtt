@@ -2783,12 +2783,15 @@
       "Counted": "The contents count towards your load.",
       "Overhang": "{n} kg above the capacity count as load.",
       "Quantity": "How many?",
-      "Active": "Active",
+      "Active": "Raises the carrying capacity by {n} kg (worn)",
       "Equip": "Use",
       "Unequip": "Put away",
       "None": "Nothing stowed.",
       "GiveFilled": "{name} still holds items. Take them out first: a container is not handed over with its contents (nothing would be lost or duplicated this way).",
-      "MigrationDone": "{n} character(s): the old backpack switches were turned into a container item."
+      "MigrationDone": "{n} character(s): the old backpack switches were turned into a container item.",
+      "Bonus": "+{n} kg",
+      "Inactive": "Would raise the carrying capacity by {n} kg when worn (only one backpack or combat vest at a time)",
+      "DeleteBlock": "{name} cannot be deleted once it is on a character. Only the GM can remove it."
     },
     "MultiHit": {
       "CapTitle": "Hit limit",
