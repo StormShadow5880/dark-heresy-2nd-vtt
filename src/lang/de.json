@@ -2805,6 +2805,39 @@
     },
     "Action": {
       "NeedsBrace": "nicht abgestützt"
+    },
+    "ArtPicker": {
+      "Title": "Artwork wählen",
+      "TabUpload": "Hochladen",
+      "TabMine": "Eigene Bilder",
+      "Target": "Für",
+      "TargetBoth": "Portrait und Token",
+      "TargetPortrait": "Nur Portrait",
+      "TargetToken": "Nur Token",
+      "DropHint": "Bild hierher ziehen, einfügen (Strg+V) oder Datei auswählen",
+      "DropLimit": "PNG, JPG oder WebP, höchstens {mb} MB",
+      "ChooseFile": "Datei auswählen",
+      "Zoom": "Zoom",
+      "CropHint": "Bild ziehen verschiebt den Ausschnitt, Mausrad oder Regler zoomt.",
+      "Shrink": "Es wird auf {side} px verkleinert (WebP) und in {folder}/ gespeichert.",
+      "Preview": "Vorschau",
+      "Portrait": "Portrait",
+      "Token": "Token (rund)",
+      "OpenBrowser": "Dateibrowser (Foundry)",
+      "Cancel": "Abbrechen",
+      "Apply": "Übernehmen",
+      "Search": "Suchen …",
+      "Count": "{n} Bild(er)",
+      "NoUpload": "Du darfst keine Dateien hochladen (Foundry-Recht „Dateien hochladen“). Frag den GM oder nutze den Dateibrowser.",
+      "NoBrowse": "Du darfst keine Dateien durchsuchen (Foundry-Recht „Dateien durchsuchen“).",
+      "Done": "Artwork geändert.",
+      "Failed": "Das Artwork konnte nicht gesetzt werden. Prüfe die Rechte zum Hochladen von Dateien.",
+      "Err": {
+        "type": "Nur PNG-, JPG- und WebP-Bilder werden angenommen.",
+        "size": "Die Datei ist größer als {mb} MB.",
+        "empty": "Die Datei ist leer.",
+        "read": "Das Bild konnte nicht gelesen werden."
+      }
     }
   },
   "TYPES": {

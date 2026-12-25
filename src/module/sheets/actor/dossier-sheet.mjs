@@ -109,6 +109,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         classes: ['dossier'],
         position: { width: 1100, height: 780 },
         actions: {
+            editImage: AcolyteDossierSheet.#onEditImage,
             toggleFavorite: AcolyteDossierSheet.#onToggleFavorite,
             toggleEquipped: AcolyteDossierSheet.#onToggleEquipped,
             startSecondAttack: AcolyteDossierSheet.#onStartSecondAttack,
@@ -798,6 +799,14 @@ export class AcolyteDossierSheet extends AcolyteSheet {
 
     static async #onBraceWeapon(event, target) {
         await (await import('../../actions/brace.mjs')).braceWeapon(this.actor, target.dataset.itemId);
+    }
+
+    /** The portrait: the artwork picker (upload, own pictures); the Foundry file browser stays reachable inside it */
+    static async #onEditImage(event, target) {
+        const attr = target.dataset.edit ?? 'img';
+        if (attr !== 'img') return;
+        if (!this.isEditable) return;
+        (await import('../../ui/art-picker.mjs')).openArtPicker(this.actor);
     }
 
     static async #onStowItem(event, target) {

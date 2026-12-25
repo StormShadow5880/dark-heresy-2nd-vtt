@@ -2805,6 +2805,39 @@
     },
     "Action": {
       "NeedsBrace": "not braced"
+    },
+    "ArtPicker": {
+      "Title": "Choose artwork",
+      "TabUpload": "Upload",
+      "TabMine": "My pictures",
+      "Target": "For",
+      "TargetBoth": "Portrait and token",
+      "TargetPortrait": "Portrait only",
+      "TargetToken": "Token only",
+      "DropHint": "Drop a picture here, paste it (Ctrl+V) or choose a file",
+      "DropLimit": "PNG, JPG or WebP, at most {mb} MB",
+      "ChooseFile": "Choose file",
+      "Zoom": "Zoom",
+      "CropHint": "Drag the picture to move the cut, mouse wheel or slider to zoom.",
+      "Shrink": "It is shrunk to {side} px (WebP) and saved in {folder}/.",
+      "Preview": "Preview",
+      "Portrait": "Portrait",
+      "Token": "Token (round)",
+      "OpenBrowser": "File browser (Foundry)",
+      "Cancel": "Cancel",
+      "Apply": "Apply",
+      "Search": "Search …",
+      "Count": "{n} picture(s)",
+      "NoUpload": "You may not upload files (Foundry permission \"Upload files\"). Ask the GM, or use the file browser.",
+      "NoBrowse": "You may not browse files (Foundry permission \"Browse files\").",
+      "Done": "Artwork changed.",
+      "Failed": "The artwork could not be set. Check the permissions for uploading files.",
+      "Err": {
+        "type": "Only PNG, JPG and WebP pictures are accepted.",
+        "size": "The file is larger than {mb} MB.",
+        "empty": "The file is empty.",
+        "read": "The picture could not be read."
+      }
     }
   },
   "TYPES": {
