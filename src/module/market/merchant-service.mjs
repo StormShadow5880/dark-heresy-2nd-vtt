@@ -3,6 +3,12 @@
  * authoritative). A purchase is a request to the executor GM, which decides everything again from the record and books through the SAME
  * central purchase as the global market (runOrder: debit, stock, items, journal). Without a GM the merchant is read-only.
  */
+import { sellItem } from '../actions/trade.mjs';
+import { conditionOf } from '../rules/loot/condition.mjs';
+import { quantityOf } from '../rules/item-transfer.mjs';
+import { TRADABLE_TYPES } from '../rules/market/catalog.mjs';
+import { newEntry } from '../rules/market/history.mjs';
+import { recordHistory } from './history-service.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { hasGM, isExecutor, runOnce, sendRequest } from '../actions/gm-executor.mjs';
@@ -88,6 +94,7 @@ const tell = (userId, text) => ChatMessage.create({ content: `<div class="dh-ui 
 
 /** Executor: the purchase. Everything is decided here again; the client's values are only the ids and the quantity. */
 export function handle(raw) {
+    if (isExecutor() && raw?.type === 'merchant-sell') return handleSell(raw);
     if (!isExecutor() || !raw || raw.type !== 'merchant-buy') return;
     const data = { actorId: String(raw.actorId ?? ''), userId: String(raw.userId ?? ''), merchantId: String(raw.merchantId ?? ''), rowId: String(raw.rowId ?? ''), qty: raw.qty, opId: String(raw.opId ?? '').slice(0, 40) };
     if (!data.opId || !Number.isSafeInteger(data.qty)) return;
@@ -125,6 +132,57 @@ async function buy(data) {
             release: async (planned) => releaseRow(planned.filter((l) => l.merchantId).map((l) => ({ merchantId: l.merchantId, rowId: l.rowId, qty: l.qty, actorId: l.actorId, total: l.unit * l.qty }))),
         },
     });
+}
+
+/* ------------------------------ player: sale to the merchant (buy-in) ------------------------------ */
+
+/** What the merchant would pay for these pieces (client preview and executor decision use the same function) */
+export function offerFor(merchant, actor, item, qty) {
+    return M.buyInOffer(merchant, { listPrice: Number(item.system?.price), craftsmanship: item.system?.craftsmanship ?? 'Common', condition: conditionOf(item).state, qty, owned: quantityOf(item), equipped: !!item.system?.equipped, actorId: actor.id });
+}
+/** The items of a character that can be offered (a type that is traded, with a price, not worn) */
+export const sellableItems = (actor) => actor.items.filter((i) => TRADABLE_TYPES.includes(i.type) && Number(i.system?.price) > 0 && !i.system?.equipped && !i.isNestedItem?.());
+
+export function requestMerchantSale({ actor, merchantId, itemId, qty }) {
+    if (!hasGM()) return ui.notifications.warn(T('NoGm'));
+    const data = { type: 'merchant-sell', actorId: actor.id, userId: game.user.id, merchantId, itemId, qty, opId: foundry.utils.randomID(16) };
+    return isExecutor() ? handleSell(data) : sendRequest(data);
+}
+
+function handleSell(raw) {
+    const data = { actorId: String(raw.actorId ?? ''), userId: String(raw.userId ?? ''), merchantId: String(raw.merchantId ?? ''), itemId: String(raw.itemId ?? ''), qty: raw.qty, opId: String(raw.opId ?? '').slice(0, 40) };
+    if (!data.opId || !Number.isSafeInteger(data.qty)) return;
+    return enqueue(() => runOnce({ id: data.opId, kind: 'merchant-sell', label: 'merchant-sell' }, () => sell(data)));
+}
+
+/** Executor: the merchant's purse is reserved first, then the existing sell flow books Solar and removal (Solar back when the removal fails); the purse is restored on any failure */
+async function sell(data) {
+    const user = game.users.get(data.userId);
+    const actor = game.actors.get(data.actorId);
+    if (!user || actor?.type !== 'acolyte' || !(user.isGM || actor.testUserPermission(user, 'OWNER'))) return { status: 'refused' };
+    const refuse = (reason) => (tell(data.userId, T(`Refused.${reason}`)), { status: 'refused', reason });
+    const merchant = merchantById(data.merchantId);
+    const item = actor.items.get(data.itemId);
+    if (!merchant) return refuse('merchant');
+    if (!item || !TRADABLE_TYPES.includes(item.type)) return refuse('item');
+    if (!M.withinDistance(merchant, distanceTo(merchant, actor))) return refuse('distance');
+    const offer = offerFor(merchant, actor, item, data.qty);
+    if (!offer.ok) return refuse(offer.reason);
+    await saveMerchant(M.payOut(merchant, offer.total));
+    const snapshot = item.toObject();
+    let r;
+    try {
+        r = await sellItem(actor, { itemId: item.id, qty: data.qty, unitPrice: offer.unit, txId: data.opId });
+    } catch (e) {
+        r = { status: 'failed', error: e };
+    }
+    if (r?.status !== 'done') {
+        const fresh = merchantById(merchant.id);
+        if (fresh) await saveMerchant(M.payBack(fresh, offer.total));
+        return r?.status === 'duplicate' ? r : refuse('failed');
+    }
+    await recordHistory(newEntry({ id: data.opId, kind: 'sell', at: game.time.worldTime, actorId: actor.id, actorName: actor.name, userName: user.name, locationName: merchant.name, lines: [{ name: item.name, qty: data.qty, unit: offer.unit, sum: offer.total }], total: offer.total }), snapshot);
+    return r;
 }
 
 /** Gives the pieces of a failed or reversed purchase back to the row of the merchant */

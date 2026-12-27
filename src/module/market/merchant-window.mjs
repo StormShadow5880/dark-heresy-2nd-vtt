@@ -4,7 +4,7 @@ import { heroHtml } from '../ui/imperial.mjs';
 import { accountOf } from '../actions/transfers-view.mjs';
 import { available, mayUse, unitPrice } from '../rules/market/merchants.mjs';
 import { hasGM } from '../actions/gm-executor.mjs';
-import { merchantById, onMerchantsChanged, requestMerchantPurchase, visibleMerchants } from './merchant-service.mjs';
+import { merchantById, offerFor, onMerchantsChanged, requestMerchantPurchase, requestMerchantSale, sellableItems, visibleMerchants } from './merchant-service.mjs';
 
 const { ApplicationV2 } = foundry.applications.api;
 const T = (k, d) => tr(`DH2.Market.${k}`, d);
@@ -69,12 +69,20 @@ export class MerchantWindow extends ApplicationV2 {
           <div class="head">${m.portrait ? `<img src="${esc(m.portrait)}" alt="">` : ''}<div style="flex:1"><b>${esc(m.name)}</b><br><small>${esc(m.description)}</small></div>
             <div style="text-align:right">${picker}<br><b>${num(balance)} ☉</b></div></div>
           ${note ? `<p class="warn">${esc(note)}</p>` : ''}
+          ${sellHtml(m, actor, use, readOnly)}
           <table>${body.join('') || `<tr><td><small>${esc(T('Merchants.Empty'))}</small></td></tr>`}</table></div></div>`;
     }
 
     _replaceHTML(html, content) {
         content.innerHTML = html;
         content.querySelector('[data-actor]')?.addEventListener('change', (e) => { this.#actorId = e.target.value; this.render(); });
+        content.querySelectorAll('[data-sell]').forEach((el) => el.addEventListener('click', () => {
+            const qty = Number(content.querySelector(`[data-sellqty="${el.dataset.sell}"]`)?.value);
+            const actor = game.actors.get(this.#actorId);
+            if (!actor || !Number.isSafeInteger(qty) || qty < 1) return;
+            el.disabled = true;
+            requestMerchantSale({ actor, merchantId: this.#id, itemId: el.dataset.sell, qty });
+        }));
         content.querySelectorAll('[data-buy]').forEach((el) => el.addEventListener('click', () => {
             const qty = Number(content.querySelector(`[data-qty="${el.dataset.buy}"]`)?.value);
             const actor = game.actors.get(this.#actorId);
@@ -85,6 +93,17 @@ export class MerchantWindow extends ApplicationV2 {
     }
     _onRender() { this.#unhook ??= onMerchantsChanged(() => this.rendered && this.render()); }
     _onClose() { this.#unhook?.(); this.#unhook = null; }
+}
+
+/** The "sell to the merchant" part: only when the merchant buys, with its purse; the offer shown is the one the executor decides again */
+function sellHtml(m, actor, use, readOnly) {
+    if (!m.buyIn || !actor || !use.ok) return '';
+    const rows = sellableItems(actor).map((i) => {
+        const o = offerFor(m, actor, i, 1);
+        return `<tr><td>${esc(i.name)} <small>${esc(i.system?.craftsmanship ?? '')}</small></td><td>${o.ok ? `${num(o.unit)} ☉` : `<small>${esc(T(`Refused.${o.reason}`))}</small>`}</td>
+          <td><input type="number" min="1" max="${Math.max(1, Number(i.system?.quantity) || 1)}" value="1" data-sellqty="${esc(i.id)}" ${o.ok && !readOnly ? '' : 'disabled'}> <button type="button" data-sell="${esc(i.id)}" ${o.ok && !readOnly ? '' : 'disabled'}>${esc(T('Merchants.Sell'))}</button></td></tr>`;
+    }).join('');
+    return `<details><summary><b>${esc(T('Merchants.SellTitle'))}</b> <small>${m.budget === null ? '' : esc(T('Merchants.Purse', { n: num(m.budget) }))}</small></summary><table>${rows || `<tr><td><small>${esc(T('Merchants.NothingToSell'))}</small></td></tr>`}</table></details>`;
 }
 
 /** Player: which merchants can I visit now */

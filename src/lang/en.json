@@ -1220,10 +1220,20 @@
           "stock": "Not enough in stock.",
           "limit": "You reached your limit for this item.",
           "price": "This item has no valid price.",
-          "funds": "Not enough Solar."
+          "funds": "Not enough Solar.",
+          "noBuyIn": "This merchant does not buy.",
+          "noBudget": "This merchant has no money to buy with.",
+          "budget": "The merchant cannot pay that much.",
+          "equipped": "Unequip the item first.",
+          "failed": "The sale failed; nothing was changed."
         },
         "OpenTip": "Local merchants",
-        "NoneOpen": "No local merchant is open for you."
+        "NoneOpen": "No local merchant is open for you.",
+        "BuyInFactorHint": "Share of the regular sale offer the merchant pays (100 = normal)",
+        "Sell": "Sell",
+        "SellTitle": "Sell to this merchant",
+        "Purse": "Purse: {n}",
+        "NothingToSell": "You have nothing this merchant could buy."
       },
       "Refresh": "Refresh"
     },

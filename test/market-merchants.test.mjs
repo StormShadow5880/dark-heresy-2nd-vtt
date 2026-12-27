@@ -94,3 +94,27 @@ test('random assortment: distinct items, exact with an injected generator; dista
     const far = merchant({ distanceCheck: true, maxDistance: 2 });
     assert.deepEqual([M.withinDistance(far, 2), M.withinDistance(far, 3), M.withinDistance(far, null)], [true, false, false]);
 });
+
+test('buy-in: regular sale offer with the merchant factor, real quality and condition, paid from the purse', () => {
+    const m = merchant({ buyIn: true, budget: 5000, buyInFactor: 100 });
+    const o = (over = {}, mm = m) => M.buyInOffer(mm, { listPrice: 1000, craftsmanship: 'Common', condition: 'intact', qty: 2, owned: 3, actorId: 'A', ...over });
+    assert.deepEqual([o().ok, o().unit, o().total], [true, 500, 1000]);
+    assert.equal(o({ craftsmanship: 'Best' }).unit, 2500, 'quality x5, then half');
+    assert.equal(o({ condition: 'damaged' }).unit, 150);
+    assert.equal(M.buyInOffer(merchant({ buyIn: true, budget: 5000, buyInFactor: 50 }), { listPrice: 1000, qty: 1, owned: 1, actorId: 'A' }).unit, 250);
+    assert.equal(o({ qty: 4 }).reason, 'qty');
+    assert.equal(o({ equipped: true }).reason, 'equipped');
+    assert.equal(o({ listPrice: 0 }).reason, 'price');
+    assert.equal(o({}, merchant({ buyIn: false, budget: 5000 })).reason, 'noBuyIn');
+    assert.equal(o({}, merchant({ buyIn: true })).reason, 'noBudget');
+    assert.equal(o({ craftsmanship: 'Best' }, merchant({ buyIn: true, budget: 100 })).reason, 'budget');
+    assert.equal(o({}, merchant({ buyIn: true, budget: 5000, open: false })).reason, 'closed');
+    assert.equal(o({ actorId: 'B' }, merchant({ buyIn: true, budget: 5000, access: 'selected', actors: ['A'] })).reason, 'access');
+});
+
+test('the purse: paid out, paid back, an unlimited merchant (no budget) is untouched', () => {
+    const m = merchant({ buyIn: true, budget: 1000 });
+    assert.equal(M.payOut(m, 400).budget, 600);
+    assert.equal(M.payBack(M.payOut(m, 400), 400).budget, 1000);
+    assert.equal(M.payOut(merchant({ budget: null }), 5).budget, null);
+});

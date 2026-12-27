@@ -4,7 +4,7 @@
  * for the player (the GM fixes the quality of every row). It is usable while the global trade is closed. Prices come from the central price
  * calculation (rules/market/pricing.mjs), unless the GM fixed a final unit price or made the row free.
  */
-import { buyPrice, MAX_QTY } from './pricing.mjs';
+import { buyPrice, MAX_QTY, sellOffer } from './pricing.mjs';
 import { isQuality, qualityText } from './craftsmanship.mjs';
 
 export const MERCHANT_VERSION = 1;
@@ -41,7 +41,7 @@ export function cleanMerchant(raw) {
         version: MERCHANT_VERSION, id: text(raw.id, 40), name: text(raw.name, 80) || '–', portrait: text(raw.portrait, 300), description: text(raw.description, 600),
         active: raw.active !== false, open: raw.open === true,
         access: raw.access === 'selected' ? 'selected' : 'all', actors: (Array.isArray(raw.actors) ? raw.actors : []).map((x) => text(x, 40)).slice(0, 60),
-        priceFactor: int(raw.priceFactor, 100, 1, 10000), buyIn: raw.buyIn === true,
+        priceFactor: int(raw.priceFactor, 100, 1, 10000), buyIn: raw.buyIn === true, buyInFactor: int(raw.buyInFactor, 100, 1, 1000),
         distanceCheck: raw.distanceCheck === true, maxDistance: int(raw.maxDistance, 2, 0, 1000),
         budget: raw.budget === null || raw.budget === undefined || raw.budget === '' ? null : int(raw.budget, 0, 0, 1e12),
         sceneId: raw.sceneId ? text(raw.sceneId, 40) : null, tokenId: raw.tokenId ? text(raw.tokenId, 40) : null,
@@ -128,6 +128,26 @@ export function mayBuyIn(merchant, offer) {
     if (offer > merchant.budget) return { ok: false, reason: 'budget' };
     return { ok: true };
 }
+
+/**
+ * What the merchant pays for an item of a character: the regular sale offer (list price -> quality -> half -> merchant's buy-in factor -> condition),
+ * no search roll, no push. Real stored quality and condition. @returns {{ ok, reason?, unit?, total? }}
+ */
+export function buyInOffer(merchant, { listPrice, craftsmanship = 'Common', condition = 'intact', qty, owned, equipped = false, actorId }) {
+    const use = mayUse(merchant, actorId);
+    if (!use.ok) return { ok: false, reason: use.reason };
+    if (equipped) return { ok: false, reason: 'equipped' };
+    if (!Number.isSafeInteger(qty) || qty < 1 || qty > owned) return { ok: false, reason: 'qty' };
+    const o = sellOffer({ listPrice, craftsmanship, factorPercent: merchant.buyInFactor, condition });
+    if (!o.ok) return { ok: false, reason: 'price' };
+    const total = o.unit * qty;
+    if (!Number.isSafeInteger(total)) return { ok: false, reason: 'price' };
+    const can = mayBuyIn(merchant, total);
+    return can.ok ? { ok: true, unit: o.unit, total } : { ok: false, reason: can.reason, total };
+}
+/** The merchant's purse after paying / after a payment was taken back */
+export const payOut = (merchant, total) => cleanMerchant({ ...merchant, budget: merchant.budget === null ? null : Math.max(0, merchant.budget - total) });
+export const payBack = (merchant, total) => cleanMerchant({ ...merchant, budget: merchant.budget === null ? null : merchant.budget + total });
 
 /**
  * A random assortment (GM only, shown as a preview first): `count` different candidates, each with a quantity of 1..maxQty.

@@ -1220,10 +1220,20 @@
           "stock": "Nicht genug auf Lager.",
           "limit": "Du hast dein Limit für diesen Gegenstand erreicht.",
           "price": "Dieser Gegenstand hat keinen gültigen Preis.",
-          "funds": "Nicht genug Solar."
+          "funds": "Nicht genug Solar.",
+          "noBuyIn": "Dieser Händler kauft nicht an.",
+          "noBudget": "Dieser Händler hat kein Geld zum Ankaufen.",
+          "budget": "Der Händler kann so viel nicht zahlen.",
+          "equipped": "Lege den Gegenstand zuerst ab.",
+          "failed": "Der Verkauf ist fehlgeschlagen; nichts wurde geändert."
         },
         "OpenTip": "Lokale Händler",
-        "NoneOpen": "Für dich ist kein lokaler Händler geöffnet."
+        "NoneOpen": "Für dich ist kein lokaler Händler geöffnet.",
+        "BuyInFactorHint": "Anteil des regulären Verkaufsangebots, den der Händler zahlt (100 = normal)",
+        "Sell": "Verkaufen",
+        "SellTitle": "An diesen Händler verkaufen",
+        "Purse": "Börse: {n}",
+        "NothingToSell": "Du hast nichts, was dieser Händler kaufen könnte."
       },
       "Refresh": "Aktualisieren"
     },

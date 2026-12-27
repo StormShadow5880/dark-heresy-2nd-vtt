@@ -47,7 +47,7 @@ function editor(m) {
         <label style="grid-column:1/3">${esc(T('Merchants.Characters'))} <select name="actors" multiple size="4" ${m.access === 'selected' ? '' : 'disabled'}>${actors.map((a) => `<option value="${a.id}" ${m.actors.includes(a.id) ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label>
         <label>${esc(T('Merchants.Factor'))} (%)<input type="number" name="priceFactor" min="1" max="10000" value="${m.priceFactor}"></label>
         <label>${esc(T('Merchants.Budget'))} <small>${esc(T('Merchants.BudgetHint'))}</small><input type="number" name="budget" min="0" value="${m.budget ?? ''}"></label>
-        <label><input type="checkbox" name="buyIn" ${m.buyIn ? 'checked' : ''}> ${esc(T('Merchants.BuyIn'))}</label>
+        <label><input type="checkbox" name="buyIn" ${m.buyIn ? 'checked' : ''}> ${esc(T('Merchants.BuyIn'))} <input type="number" name="buyInFactor" min="1" max="1000" value="${m.buyInFactor}" style="width:4.5rem" title="${esc(T('Merchants.BuyInFactorHint'))}"> %</label>
         <label><input type="checkbox" name="distanceCheck" ${m.distanceCheck ? 'checked' : ''}> ${esc(T('Merchants.Distance'))} <input type="number" name="maxDistance" min="0" value="${m.maxDistance}" style="width:4rem" ${m.distanceCheck ? '' : 'disabled'}></label>
         <label style="grid-column:1/3">${esc(T('Merchants.Binding'))} <small>${esc(T('Merchants.BindingHint'))}</small>
           <span><button type="button" data-m-act="bind">${esc(T('Merchants.BindToken'))}</button> ${m.tokenId ? `<small>${esc(game.scenes.get(m.sceneId)?.name ?? '?')} / ${esc(game.scenes.get(m.sceneId)?.tokens.get(m.tokenId)?.name ?? '?')}</small>` : `<small>${esc(T('Merchants.NotBound'))}</small>`}</span></label>
@@ -69,7 +69,7 @@ function readForm(form, base) {
         const get = (n) => tr_.querySelector(`[name="${n}"]`);
         return { ...old, id: tr_.dataset.row, uuid: get('uuid').value, name: get('name').value, img: get('img').value, quality: get('quality').value, quantity: get('quantity').value, unlimited: get('unlimited').checked, priceMode: get('priceMode').value, fixedPrice: get('fixedPrice').value, perCharLimit: get('perCharLimit').value, description: get('description').value };
     });
-    return M.cleanMerchant({ ...base, name: f.get('name'), portrait: f.get('portrait'), description: f.get('description'), active: f.has('active'), access: f.get('access'), actors: form.access.value === 'selected' ? [...form.actors.selectedOptions].map((o) => o.value) : base.actors, priceFactor: f.get('priceFactor'), budget: f.get('budget'), buyIn: f.has('buyIn'), distanceCheck: f.has('distanceCheck'), maxDistance: f.get('maxDistance'), rows });
+    return M.cleanMerchant({ ...base, name: f.get('name'), portrait: f.get('portrait'), description: f.get('description'), active: f.has('active'), access: f.get('access'), actors: form.access.value === 'selected' ? [...form.actors.selectedOptions].map((o) => o.value) : base.actors, priceFactor: f.get('priceFactor'), budget: f.get('budget'), buyIn: f.has('buyIn'), buyInFactor: f.get('buyInFactor'), distanceCheck: f.has('distanceCheck'), maxDistance: f.get('maxDistance'), rows });
 }
 
 export function bindMerchantTab(content, app) {
