@@ -2985,7 +2985,23 @@
       },
       "Queued": "Kein GM anwesend: Dein Eintrag wartet an deinem Charakter und landet bei den Tickets, sobald ein GM da ist.",
       "QueueFull": "Zwanzig Einträge warten schon auf den GM.",
-      "NoCharacter": "Kein GM anwesend und du hast keinen Charakter, an dem der Eintrag warten kann."
+      "NoCharacter": "Kein GM anwesend und du hast keinen Charakter, an dem der Eintrag warten kann.",
+      "Pending": {
+        "title": "{n} Eintrag/Einträge warten auf die SL",
+        "hint": "Nichts geht verloren: Sie werden übernommen, sobald eine SL online ist, und du erfährst, ob sie angenommen wurden.",
+        "create": "Neues Ticket: {title}",
+        "comment": "Kommentar zu #{id}",
+        "other": "Änderung an #{id}",
+        "withdraw": "Zurückziehen",
+        "waiting": "wartet auf die SL"
+      },
+      "Receipt": {
+        "ok": "Dein wartender Eintrag wurde übernommen (Ticket #{id}).",
+        "refused": "Dein wartender Eintrag wurde abgelehnt: {reason}"
+      },
+      "DeleteTicket": "Ticket löschen",
+      "DeleteTicketTip": "Dieses Ticket endgültig entfernen",
+      "DeleteTicketConfirm": "Dieses Ticket mit allen Kommentaren löschen? Das lässt sich nicht rückgängig machen."
     },
     "Death": {
       "Settings": {

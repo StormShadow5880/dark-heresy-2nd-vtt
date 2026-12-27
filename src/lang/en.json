@@ -2985,7 +2985,23 @@
       },
       "Queued": "No GM is here: your entry waits on your character and reaches the tickets when a GM arrives.",
       "QueueFull": "Twenty entries are already waiting for the GM.",
-      "NoCharacter": "No GM is here and you have no character to keep the entry on."
+      "NoCharacter": "No GM is here and you have no character to keep the entry on.",
+      "Pending": {
+        "title": "{n} entry/entries waiting for the GM",
+        "hint": "Nothing is lost: they are taken in as soon as a GM is online, and you will be told whether they were accepted.",
+        "create": "New ticket: {title}",
+        "comment": "Comment on #{id}",
+        "other": "Change on #{id}",
+        "withdraw": "Take back",
+        "waiting": "waiting for the GM"
+      },
+      "Receipt": {
+        "ok": "Your waiting entry was taken in (ticket #{id}).",
+        "refused": "Your waiting entry was refused: {reason}"
+      },
+      "DeleteTicket": "Delete ticket",
+      "DeleteTicketTip": "Remove this ticket for good",
+      "DeleteTicketConfirm": "Delete this ticket with all its comments? This cannot be undone."
     },
     "Death": {
       "Settings": {

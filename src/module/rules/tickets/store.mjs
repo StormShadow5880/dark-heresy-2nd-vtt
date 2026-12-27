@@ -101,6 +101,12 @@ export function applyOp(state, { op, args = {} }, ctx = {}) {
             e.edited = c.now;
         }
         t.updatedAt = c.now;
+    } else if (op === 'delete') {
+        // the GM may remove any ticket; the author only a ticket of his own that nobody else has answered or taken up (a mistake he made)
+        const others = t.events.some((e) => e.kind === 'comment' && e.by?.id !== c.userId);
+        if (!c.isGM && !(author && t.status === 'open' && !others && !t.assignee)) return { ok: false, reason: 'forbidden' };
+        s.tickets = s.tickets.filter((x) => x !== t);
+        return { ok: true, state: s, id: t.id, deleted: true };
     } else if (op === 'watch') watch(t, c.userId);
     else if (op === 'unwatch') t.watchers = t.watchers.filter((w) => w !== c.userId);
     else if (op === 'archive' || op === 'unarchive') {

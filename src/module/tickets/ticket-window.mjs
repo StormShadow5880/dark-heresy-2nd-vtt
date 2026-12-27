@@ -6,7 +6,7 @@ import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { listTickets, labelsUsed } from '../rules/tickets/view.mjs';
 import * as H from './ticket-html.mjs';
-import { TICKETS, currentState, markSeen, seenNow, ticketContext, ticketOp } from './ticket-service.mjs';
+import { TICKETS, currentState, markSeen, pendingWishes, seenNow, ticketContext, ticketOp, withdrawWish } from './ticket-service.mjs';
 
 const { ApplicationV2, DialogV2 } = foundry.applications.api;
 const T = (k, p) => tr(`DH2.Tickets.${k}`, p);
@@ -37,7 +37,7 @@ export class TicketWindow extends ApplicationV2 {
         const name = (id) => users.find((u) => u.id === id)?.name ?? '?';
         return {
             me: { userId: game.user.id, isGM: game.user.isGM }, filter: this.#filter, seen: seenNow(), selected: this.#selected, mode: this.#mode, editComment: this.#editComment,
-            users, userName: name, labels: labelsUsed(currentState()), fmt: (ts) => (ts ? new Date(ts).toLocaleString(game.i18n?.lang, { dateStyle: 'short', timeStyle: 'short' }) : '–'),
+            pending: pendingWishes(), users, userName: name, labels: labelsUsed(currentState()), fmt: (ts) => (ts ? new Date(ts).toLocaleString(game.i18n?.lang, { dateStyle: 'short', timeStyle: 'short' }) : '–'),
         };
     }
 
@@ -112,6 +112,8 @@ export class TicketWindow extends ApplicationV2 {
             case 'scope': this.#filter.scope = el.dataset.scope; return this.render();
             case 'select': this.select(el.dataset.id); return this.render();
             case 'goto': { const n = Number(el.dataset.id); if (currentState().tickets.some((t) => t.id === n)) { this.#filter = { ...this.#filter, q: '', status: 'any', scope: 'all', archived: false }; this.select(n); this.render(); } return; }
+            case 'withdraw': await withdrawWish(el.dataset.op); return this.render();
+            case 'deleteTicket': if (await DialogV2.confirm({ window: { title: T('DeleteTicket') }, content: `<p>${foundry.utils.escapeHTML(T('DeleteTicketConfirm'))}</p>`, classes: ['dh-ui', 'dh-dialog'], rejectClose: false })) { ticketOp('delete', { id }); this.#selected = null; this.render(); } return;
             case 'new': this.#selected = null; this.#mode = 'new'; this.#drafts.clear(); return this.render();
             case 'edit': this.#mode = 'edit'; this.#drafts.clear(); return this.render();
             case 'cancel': this.#mode = 'view'; this.#drafts.clear(); return this.render();
@@ -151,6 +153,9 @@ export class TicketWindow extends ApplicationV2 {
         };
         for (const h of ['createSetting', 'updateSetting']) this.#hooks.push([h, Hooks.on(h, (s) => s.key === `${SYSTEM_ID}.${TICKETS}` && again())]);
         this.#hooks.push(['userConnected', Hooks.on('userConnected', again)]);
+        // a waiting entry was added, taken back or answered
+        this.#hooks.push(['dhTicketOutboxChanged', Hooks.on('dhTicketOutboxChanged', again)]);
+        this.#hooks.push(['updateActor', Hooks.on('updateActor', (a, c) => a.isOwner && c?.flags?.[SYSTEM_ID] && again())]);
     }
 
     _onClose() {

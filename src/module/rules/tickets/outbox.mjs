@@ -31,3 +31,23 @@ export function addWish(list, wish) {
 
 /** In the order they were made */
 export const inOrder = (list) => readOutbox(list).sort((a, b) => a.at - b.at);
+
+/** The author takes back a wish that is still waiting */
+export const dropWish = (list, opId) => readOutbox(list).filter((w) => w.opId !== opId);
+
+/**
+ * Receipts: what the executor did with a waiting wish, written to the character that waited, so that a player who was offline when the GM
+ * arrived still learns later whether the entry was taken in. { opId, op, ok, reason, ticketId, at }
+ */
+export const RECEIPT_FLAG = 'ticketReceipts';
+export const MAX_RECEIPTS = 30;
+export function cleanReceipt(r) {
+    if (!r || typeof r !== 'object' || !r.opId) return null;
+    return { opId: String(r.opId).slice(0, 40), op: String(r.op ?? '').slice(0, 40), ok: r.ok === true, reason: r.ok === true ? '' : String(r.reason ?? 'unknown-op').slice(0, 40), ticketId: Number.isInteger(r.ticketId) ? r.ticketId : null, title: String(r.title ?? '').slice(0, 120), at: Number(r.at) || 0 };
+}
+export const readReceipts = (raw) => (Array.isArray(raw) ? raw.map(cleanReceipt).filter(Boolean) : []);
+export const addReceipt = (raw, r) => {
+    const c = cleanReceipt(r);
+    const list = readReceipts(raw).filter((x) => x.opId !== c?.opId);
+    return c ? [...list, c].slice(-MAX_RECEIPTS) : list;
+};

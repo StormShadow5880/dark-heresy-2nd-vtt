@@ -77,7 +77,9 @@ export function detailHtml(t, ctx, T) {
     const statusButtons = me.isGM
         ? STATUSES.map((s) => `<button type="button" class="tk-btn st-${s} ${t.status === s ? 'on' : ''}" data-act="status" data-status="${s}">${esc(T(`Status.${s}`))}</button>`).join('')
         : author ? `<button type="button" class="tk-btn ${isClosed(t) ? '' : 'gold'}" data-act="status" data-status="${isClosed(t) ? 'open' : 'done'}">${esc(T(isClosed(t) ? 'Reopen' : 'MarkDone'))}</button>` : '';
-    const gmActs = me.isGM ? `<button type="button" class="tk-btn" data-act="${t.archived ? 'unarchive' : 'archive'}">${esc(T(t.archived ? 'Restore' : 'ArchiveIt'))}</button>` : '';
+    const answered = t.events.some((e) => e.kind === 'comment' && e.by?.id !== me.userId) || !!t.assignee || t.status !== 'open';
+    const gmActs = (me.isGM ? `<button type="button" class="tk-btn" data-act="${t.archived ? 'unarchive' : 'archive'}">${esc(T(t.archived ? 'Restore' : 'ArchiveIt'))}</button>` : '')
+        + (me.isGM || (author && !answered) ? `<button type="button" class="tk-btn" data-act="deleteTicket" title="${esc(T('DeleteTicketTip'))}"><i class="fa-solid fa-trash"></i> ${esc(T('DeleteTicket'))}</button>` : '');
     const assignee = me.isGM
         ? `<select class="tk-input" data-set="assignee"><option value="">${esc(T('Nobody'))}</option>${(ctx.users ?? []).map((u) => `<option value="${esc(u.id)}" ${u.id === t.assignee ? 'selected' : ''}>${esc(u.name)}</option>`).join('')}</select>`
         : esc(t.assignee ? ctx.userName(t.assignee) : T('Nobody'));
@@ -89,15 +91,24 @@ ${statusButtons ? `<div class="tk-actions status">${statusButtons}</div>` : ''}
 ${t.labels.length ? `<div class="tk-labels big">${t.labels.map((l) => `<span>${esc(l)}</span>`).join('')}</div>` : ''}
 <div class="tk-body">${t.body ? richText(t.body) : `<p class="tk-hint">${esc(T('NoBody'))}</p>`}</div>
 ${t.context ? `<details class="tk-context"><summary>${esc(T('Context'))}</summary><pre>${esc(t.context)}</pre></details>` : ''}
-<h3>${esc(T('History'))}</h3><ul class="tk-timeline">${t.events.map((e) => eventHtml(t, e, ctx, T)).join('')}</ul>
+<h3>${esc(T('History'))}</h3><ul class="tk-timeline">${t.events.map((e) => eventHtml(t, e, ctx, T)).join('')}${(ctx.pending ?? []).filter((w) => w.op === 'comment' && Number(w.args?.id) === t.id).map((w) => `<li class="tk-comment is-pending"><div class="tk-chead"><b>${esc(ctx.userName(w.userId))}</b><time>${esc(ctx.fmt(w.at))} · <i class="fa-regular fa-hourglass-half"></i> ${esc(T('Pending.waiting'))}</time><span class="tk-cact"><button type="button" class="tk-link" data-act="withdraw" data-op="${esc(w.opId)}">${esc(T('Pending.withdraw'))}</button></span></div><p>${richText(w.args?.text)}</p></li>`).join('')}</ul>
 <div class="tk-reply"><textarea class="tk-input" data-draft="comment" rows="3" placeholder="${esc(T('CommentHint'))}"></textarea><div class="tk-actions"><button type="button" class="tk-btn gold" data-act="comment">${esc(T('Comment'))}</button><small>${esc(T('CtrlEnter'))}</small></div></div></article>`;
 }
 
 export const SHELL = '<div class="tk-main"><header class="tk-header" data-region="header"></header><div class="tk-panel"><section class="tk-left"><div class="tk-bar" data-region="bar"></div><div class="tk-list" data-region="list"></div></section><section class="tk-right" data-region="detail"></section></div></div>';
 
+/** Entries that wait for a GM: shown at the top so that nobody has to wonder (with the time, and a way to take them back) */
+export function pendingHtml(ctx, T) {
+    const list = ctx.pending ?? [];
+    if (!list.length) return '';
+    const label = (w) => (w.op === 'create' ? T('Pending.create', { title: String(w.args?.title ?? '') }) : w.op === 'comment' ? T('Pending.comment', { id: w.args?.id }) : T('Pending.other', { id: w.args?.id ?? '–' }));
+    return `<div class="tk-pending" role="status"><b><i class="fa-regular fa-hourglass-half"></i> ${esc(T('Pending.title', { n: list.length }))}</b><small>${esc(T('Pending.hint'))}</small>
+<ul>${list.map((w) => `<li>${esc(label(w))} <time>${esc(ctx.fmt(w.at))}</time> <button type="button" class="tk-link" data-act="withdraw" data-op="${esc(w.opId)}">${esc(T('Pending.withdraw'))}</button></li>`).join('')}</ul></div>`;
+}
+
 export function headerHtml(state, ctx, T) {
     const c = counts(state, ctx.me, ctx.seen);
-    return `<div class="tk-title"><i class="fa-solid fa-ticket"></i><div><h1>${esc(T('Title'))}</h1><p>${esc(T('Counts', { open: c.open, all: c.all }))}</p></div></div><button type="button" class="tk-btn gold" data-act="new"><i class="fa-solid fa-plus"></i> ${esc(T('New'))}</button>`;
+    return `<div class="tk-title"><i class="fa-solid fa-ticket"></i><div><h1>${esc(T('Title'))}</h1><p>${esc(T('Counts', { open: c.open, all: c.all }))}</p></div></div><button type="button" class="tk-btn gold" data-act="new"><i class="fa-solid fa-plus"></i> ${esc(T('New'))}</button>${pendingHtml(ctx, T)}`;
 }
 
 /** The five regions for the current state */

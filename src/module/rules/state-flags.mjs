@@ -6,6 +6,8 @@ import { tr } from '../i18n.mjs';
  */
 export const STATE_FLAGS = [
     // character
+    { key: 'ticketOutbox', on: 'actor', label: 'Waiting ticket entries', resettable: false, note: 'Tickets and comments written while no GM was online; they reach the tickets when a GM arrives.' },
+    { key: 'ticketReceipts', on: 'actor', label: 'Ticket receipts', resettable: true, note: 'Whether the waiting ticket entries were taken in or refused; shown to the player once.' },
     { key: 'marketOrders', on: 'actor', label: 'Market orders', resettable: false, note: 'The unbinding orders of the player (Manufactorum). A request only: price, rights and status are decided by the GM again.' },
     { key: 'marketOrderStatus', on: 'actor', label: 'Market order status', resettable: true, note: 'The status of the orders as the GM set it (a mirror for the player; the authoritative record is in the GM journal).' },
     { key: 'backpackMigrated', on: 'actor', label: 'Backpack migrated', resettable: true, note: 'The old backpack switches were turned into a container item once. Reset it only to run the migration again (it creates nothing when a container exists).' },

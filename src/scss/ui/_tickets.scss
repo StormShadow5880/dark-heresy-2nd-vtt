@@ -69,3 +69,17 @@ $bad: #ff927e;
     @media (max-width: 900px) { .tk-panel { grid-template-columns: 1fr; overflow-y: auto; } .tk-left { border-right: 0; border-bottom: 1px solid #58432d; max-height: 50vh; } .tk-meta { grid-template-columns: 1fr 1fr; } }
 }
 @media (prefers-reduced-motion: reduce) { .application.dh-tickets-window * { transition: none !important; animation: none !important; } }
+
+/* entries that wait for a GM */
+.tk-pending {
+    flex-basis: 100%;
+    margin-top: 0.4rem;
+    padding: 0.35rem 0.6rem;
+    border: 1px dashed #c4a962;
+    background: rgba(196, 169, 98, 0.08);
+    font-size: 0.85em;
+    ul { margin: 0.2rem 0 0; padding-left: 1.1rem; }
+    small { display: block; opacity: 0.8; }
+    time { opacity: 0.7; margin: 0 0.4rem; }
+}
+.tk-comment.is-pending { opacity: 0.65; border-style: dashed; }

@@ -9,7 +9,7 @@ import { tr } from '../i18n.mjs';
 import { hasGM, isExecutor, runOnce, sendRequest } from '../actions/gm-executor.mjs';
 import { applyOp, normalizeState } from '../rules/tickets/store.mjs';
 import { counts, diffForUser } from '../rules/tickets/view.mjs';
-import { OUTBOX_FLAG, addWish, inOrder } from '../rules/tickets/outbox.mjs';
+import { OUTBOX_FLAG, RECEIPT_FLAG, addReceipt, addWish, dropWish, inOrder, readReceipts } from '../rules/tickets/outbox.mjs';
 
 export const TICKETS = 'tickets';
 const SEEN = 'ticketSeen';
@@ -58,11 +58,43 @@ async function run(d) {
     // a wish that waited for the GM counts with the time it was made
     const at = Number(d.at) > 0 && Number(d.at) <= Date.now() ? Number(d.at) : Date.now();
     const r = applyOp(currentState(), { op: d.op, args: d.args ?? {} }, { userId: user.id, userName: user.name, isGM: user.isGM, now: at, users: new Set(game.users.map((u) => u.id)) });
-    if (!r.ok) return notice(d.userId, `Rejected.${r.reason}`);
+    if (!r.ok) {
+        notice(d.userId, `Rejected.${r.reason}`);
+        return { ok: false, reason: r.reason };
+    }
     await save(r.state);
+    return { ok: true, id: r.id, title: r.state.tickets.find((t) => t.id === r.id)?.title ?? '' };
 }
 
 const shared = (d) => enqueue(() => runOnce({ id: d.opId, kind: 'tickets', label: d.op }, () => run(d)));
+
+/** The character that keeps this user's waiting wishes */
+const outboxActor = () => game.user.character ?? game.actors.find((a) => a.type === 'acolyte' && a.isOwner);
+
+/** Own entries that wait for a GM (new ticket, comment, ...), oldest first */
+export const pendingWishes = () => inOrder(outboxActor()?.getFlag(SYSTEM_ID, OUTBOX_FLAG)).filter((w) => w.userId === game.user.id);
+
+/** The player takes back a waiting entry */
+export async function withdrawWish(opId) {
+    const actor = outboxActor();
+    if (actor) await actor.setFlag(SYSTEM_ID, OUTBOX_FLAG, dropWish(actor.getFlag(SYSTEM_ID, OUTBOX_FLAG), opId));
+}
+
+/** Receipts of waiting entries, as the player has not seen them yet */
+export const receipts = () => game.actors.filter((a) => a.type === 'acolyte' && a.isOwner).flatMap((a) => readReceipts(a.getFlag(SYSTEM_ID, RECEIPT_FLAG)).map((r) => ({ ...r, actorId: a.id })));
+
+/** Tells the player what became of the entries that waited, once, and clears the receipts */
+export async function showReceipts() {
+    for (const actor of game.actors.filter((a) => a.type === 'acolyte' && a.isOwner)) {
+        const list = readReceipts(actor.getFlag(SYSTEM_ID, RECEIPT_FLAG));
+        if (!list.length) continue;
+        await actor.unsetFlag(SYSTEM_ID, RECEIPT_FLAG);
+        for (const r of list.slice(-5)) {
+            if (r.ok) ui.notifications.info(T('Receipt.ok', { id: r.ticketId ?? '–' }));
+            else ui.notifications.warn(T('Receipt.refused', { reason: T(`Rejected.${r.reason}`) }));
+        }
+    }
+}
 
 /** Every client asks through here (op: see rules/tickets/store.mjs applyOp) */
 export function ticketOp(op, args = {}) {
@@ -80,6 +112,7 @@ async function keepForGM(d) {
     if (!r.ok) return ui.notifications.warn(T(r.reason === 'full' ? 'QueueFull' : 'NoGm'));
     await actor.setFlag(SYSTEM_ID, OUTBOX_FLAG, r.queue);
     ui.notifications.info(T('Queued'));
+    Hooks.callAll('dhTicketOutboxChanged');
 }
 
 let draining = false;
@@ -92,7 +125,14 @@ export async function drainOutboxes() {
             const wishes = inOrder(actor.getFlag(SYSTEM_ID, OUTBOX_FLAG));
             if (!wishes.length) continue;
             await actor.unsetFlag(SYSTEM_ID, OUTBOX_FLAG);
-            for (const w of wishes) await shared({ type: 'ticket-op', op: w.op, args: w.args, userId: w.userId, opId: w.opId, at: w.at });
+            let receipts = actor.getFlag(SYSTEM_ID, RECEIPT_FLAG);
+            for (const w of wishes) {
+                const out = await shared({ type: 'ticket-op', op: w.op, args: w.args, userId: w.userId, opId: w.opId, at: w.at });
+                // the answer of the executor is kept for the player (he may be offline now): accepted or refused, and why
+                const res = out?.result ?? (out?.status === 'duplicate' ? { ok: true } : { ok: false, reason: 'unknown-op' });
+                receipts = addReceipt(receipts, { opId: w.opId, op: w.op, ok: !!res.ok, reason: res.reason, ticketId: res.id ?? Number(w.args?.id) ?? null, title: res.title ?? '', at: Date.now() });
+            }
+            await actor.setFlag(SYSTEM_ID, RECEIPT_FLAG, receipts);
         }
     } catch (e) {
         console.warn('Dark Heresy 2e | waiting tickets', e);
@@ -118,6 +158,9 @@ export function registerTickets() {
         if (data?.type === 'ticket-notice' && data.userId === game.user.id) ui.notifications.warn(T(data.key, data.params));
     });
     ensureBaseline();
+    // answers to entries that waited for a GM: shown when this client starts and whenever the character gets one
+    setTimeout(showReceipts, 3000);
+    Hooks.on('updateActor', (a, change) => { if (a.isOwner && change?.flags?.[SYSTEM_ID]?.[RECEIPT_FLAG]) showReceipts(); });
     // a GM arrives (or this window is the GM): the waiting wishes of the players are taken in
     const later = () => setTimeout(drainOutboxes, 4500);
     if (game.user.isGM) later();
