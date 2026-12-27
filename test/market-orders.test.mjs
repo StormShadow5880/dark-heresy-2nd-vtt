@@ -136,3 +136,13 @@ test('reversal: only a committed purchase whose items and Solar entry are still 
     assert.deepEqual([done.state, done.reversed, J.canReverse(done, { createdPresent: 2, debitBooked: true }).ok], ['rolledBack', true, false]);
     assert.equal(J.canReverse(null, {}).ok, false);
 });
+
+test('migration of the old waiting orders: one unbinding order per line, once, quality kept', () => {
+    const queue = [{ orderId: 'q1', userId: 'U', at: 5, lines: [{ key: 'u1', name: 'Sword', qty: 2, quality: 'good' }, { key: 'u2', name: 'Pistol', qty: 1 }, { key: '', qty: 1 }] }];
+    const m = O.migrateQueue(queue, [], { marketId: 'L1', marketGeneration: 'V1' });
+    assert.deepEqual([m.migrated, m.skipped, m.requests.map((r) => r.quality), m.requests.map((r) => r.quantity)], [2, 1, ['good', 'common'], [2, 1]]);
+    assert.ok(m.requests.every((r) => r.quotedPrice === null && r.marketId === 'L1'));
+    const again = O.migrateQueue(queue, m.requests, { marketId: 'L1' });
+    assert.equal(again.migrated, 0, 'running it again changes nothing');
+    assert.equal(O.migrateQueue(null, null).migrated, 0);
+});

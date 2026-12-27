@@ -877,7 +877,7 @@
         "Refused": "Elf Stufen: Migration abgelehnt",
         "Title": "Markt migrieren",
         "Confirm": "Die Marktdaten dieser Welt werden auf die elf Verfügbarkeitsstufen umgestellt. Vorher wird eine Sicherung angelegt und als Datei angeboten. Fortfahren?",
-        "Done": "Elf Stufen: Migration abgeschlossen",
+        "Done": "Manufactorum 2.0: Daten geprüft und gesichert ({orders} wartende Bestellungen übernommen).",
         "Nothing": "Es gibt nichts zu migrieren.",
         "NoBackup": "Keine Sicherung gefunden.",
         "Restored": "Die Sicherung wurde wiederhergestellt."

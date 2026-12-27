@@ -125,6 +125,7 @@ export async function checkAll() {
     return serial(async () => {
         if (!game.user.isGM) return new Map();
         const all = allOrders().filter((o) => !O.FINAL.has(o.record.status));
+        if (!all.length) return new Map(); // nothing to look at: nothing is written
         const facts = new Map();
         for (const o of all) facts.set(o.request.orderId, await factsOf(o));
         const result = O.analyse(all, facts);

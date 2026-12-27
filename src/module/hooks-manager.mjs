@@ -1,3 +1,5 @@
+import { migrateManufactorum2 } from './market/migration2-service.mjs';
+import { recoverPendingTransactions } from './market/journal-service.mjs';
 import { registerMerchants } from './market/merchant-service.mjs';
 import { stripManualThreat } from './tactica/threat-validation.mjs';
 import { registerAcquisition, requestAcquisition } from './market/acquisition-service.mjs';
@@ -260,7 +262,9 @@ Enable Debug with: game.dh.debug = true
             registerHistory();
             registerAcquisition();
             initCatalog();
-            game.dh2Market = { migration: migrationApi };
+            game.dh2Market = { migration: migrationApi, admin: async () => (await import('./market/market-admin.mjs')).MarketAdmin.open(), migrate2: (opts) => migrateManufactorum2(opts) };
+            // the GM that executes: once the world has settled, migrate (backup first) and look at unfinished transactions (never repeated by themselves)
+            if (game.user.isGM) setTimeout(async () => { try { await migrateManufactorum2(); await recoverPendingTransactions(); await (await import('./market/orders-service.mjs')).checkAll(); } catch (e) { console.warn('Dark Heresy 2e | Manufactorum 2.0 start', e); } }, 6000);
         }
         registerFade();
         registerDeath();

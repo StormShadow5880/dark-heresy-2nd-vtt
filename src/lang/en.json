@@ -877,7 +877,7 @@
         "Refused": "Eleven stages: migration refused",
         "Title": "Migrate the market",
         "Confirm": "The market data of this world is migrated to the eleven availability stages. A backup is made first and offered as a file. Continue?",
-        "Done": "Eleven stages: migration done",
+        "Done": "Manufactorum 2.0: data checked and backed up ({orders} waiting orders carried over).",
         "Nothing": "There is nothing to migrate.",
         "NoBackup": "No backup found.",
         "Restored": "The backup was restored."

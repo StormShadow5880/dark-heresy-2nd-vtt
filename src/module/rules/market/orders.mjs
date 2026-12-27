@@ -141,3 +141,24 @@ export function prunable(records, now, { keep = {} } = {}) {
     const days = { ...RETENTION_DAYS, ...keep };
     return Object.entries(records ?? {}).filter(([, rec]) => FINAL.has(rec?.status) && Number.isFinite(rec.finishedAt) && now - rec.finishedAt > (days[rec.status] ?? 30) * DAY).map(([id]) => id);
 }
+
+/**
+ * Migration of the old waiting orders (flag `marketQueue`: lines of a whole cart, placed while no GM was there) into the new orders:
+ * one unbinding order per line, quality as asked or Common. The old flag is NOT touched (non-destructive); an order id is migrated once.
+ * @returns {{ requests: object[], migrated: number, skipped: number }}
+ */
+export function migrateQueue(queue, existing, { marketId = null, marketGeneration = null } = {}) {
+    const have = new Set(readRequests(existing).map((r) => r.orderId));
+    const out = [];
+    let skipped = 0;
+    for (const entry of Array.isArray(queue) ? queue : []) {
+        (Array.isArray(entry?.lines) ? entry.lines : []).forEach((line, i) => {
+            const id = `${String(entry.orderId ?? '').slice(0, 30)}-m${i}`;
+            const r = have.has(id) ? null : cleanRequest({ orderId: id, actorId: null, userId: entry.userId, marketId, marketGeneration, itemUuid: line?.key, name: line?.name, quality: line?.quality ?? 'common', quantity: line?.qty, quotedPrice: null, createdAt: entry.at });
+            if (!r) { skipped += 1; return; }
+            have.add(id);
+            out.push(r);
+        });
+    }
+    return { requests: out, migrated: out.length, skipped };
+}

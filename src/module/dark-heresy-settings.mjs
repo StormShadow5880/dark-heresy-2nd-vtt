@@ -1,3 +1,4 @@
+import { registerMigration2Setting } from './market/migration2-service.mjs';
 import { registerMerchantSettings } from './market/merchant-service.mjs';
 import { registerOrderSettings } from './market/orders-service.mjs';
 import { SYSTEM_ID } from './hooks-manager.mjs';
@@ -173,6 +174,7 @@ export class DarkHeresySettings {
         registerMarketSettings();
         registerOrderSettings();
         registerMerchantSettings();
+        registerMigration2Setting();
         registerAvailabilitySettings();
         registerSaleSettings();
         registerHistorySettings();
