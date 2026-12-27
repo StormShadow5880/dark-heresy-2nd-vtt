@@ -273,6 +273,7 @@ Enable Debug with: game.dh.debug = true
         registerRepair();
         if (moduleOn('loot')) registerLoot();
         if (moduleOn('tickets')) registerTickets();
+        if (game.user.isGM) setTimeout(() => import('./ui/gm-dashboard.mjs').then((m) => m.announceInbox()).catch(() => {}), 7000);
         registerShocking();
         import('./actions/brace.mjs').then((m) => m.registerBraceHooks());
         registerCriticalEffects();
@@ -383,7 +384,7 @@ Enable Debug with: game.dh.debug = true
         }
         add('dhTactica', 'Tactica Imperialis', 'fa-solid fa-compass', async () => (await import('./tactica/window.mjs')).TacticaWindow.open());
         add('dhParty', 'Party overview', 'fa-solid fa-people-group', async () => (await import('./ui/party-overview.mjs')).PartyOverview.open());
-        add('dhOverview', 'Player overview', 'fa-solid fa-table-list', async () => (await import('./ui/player-overview.mjs')).PlayerOverview.open());
+        add('dhDashboard', 'GM dashboard', 'fa-solid fa-gauge-high', async () => (await import('./ui/gm-dashboard.mjs')).GmDashboard.open());
         add('dhRest24', '24 h rest', 'fa-solid fa-bed', async () => (await import('./actions/healing-manager.mjs')).finishRest());
     }
 

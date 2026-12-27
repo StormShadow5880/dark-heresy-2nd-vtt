@@ -3257,6 +3257,47 @@
         "Earned": "earned",
         "Start": "start"
       }
+    },
+    "Dashboard": {
+      "Title": "GM dashboard",
+      "Inbox": "Open items",
+      "Players": "Players",
+      "Links": "Open",
+      "Empty": "Nothing is waiting for you.",
+      "Count": "{n} open",
+      "Kind": {
+        "xp": "EP request",
+        "elite": "Elite Advance",
+        "order": "Market order",
+        "op": "Unclear booking",
+        "ticket": "Tickets"
+      },
+      "Approve": "Approve",
+      "Reject": "Reject",
+      "Open": "Open",
+      "Booked": "Was booked",
+      "NotBooked": "Was not booked",
+      "Amount": "EP to award",
+      "Waiting": "waiting {when}",
+      "By": "from {who}",
+      "RejectReason": "Reason (shown to the player)",
+      "RejectTitle": "Refuse",
+      "TicketsLine": "{open} open, {unread} with news",
+      "ElitePending": "is being applied",
+      "Status": {
+        "approval": "needs your approval",
+        "conflict": "conflict on limited stock",
+        "requisition": "requisition",
+        "priceChanged": "waiting for the player's answer"
+      },
+      "Notice": "{n} item(s) wait for you in the GM dashboard.",
+      "Done": "Decided.",
+      "LinkTo": {
+        "Party": "Party overview",
+        "Market": "Market administration",
+        "Tickets": "Tickets",
+        "Manufactorum": "Manufactorum"
+      }
     }
   },
   "TYPES": {

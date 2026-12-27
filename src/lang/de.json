@@ -3257,6 +3257,47 @@
         "Earned": "eingenommen",
         "Start": "Start"
       }
+    },
+    "Dashboard": {
+      "Title": "SL-Dashboard",
+      "Inbox": "Offene Sachen",
+      "Players": "Spieler",
+      "Links": "Öffnen",
+      "Empty": "Nichts wartet auf dich.",
+      "Count": "{n} offen",
+      "Kind": {
+        "xp": "EP-Anfrage",
+        "elite": "Elite-Fortschritt",
+        "order": "Marktbestellung",
+        "op": "Unklare Buchung",
+        "ticket": "Tickets"
+      },
+      "Approve": "Freigeben",
+      "Reject": "Ablehnen",
+      "Open": "Öffnen",
+      "Booked": "Wurde gebucht",
+      "NotBooked": "Wurde nicht gebucht",
+      "Amount": "EP vergeben",
+      "Waiting": "wartet seit {when}",
+      "By": "von {who}",
+      "RejectReason": "Grund (wird dem Spieler gezeigt)",
+      "RejectTitle": "Ablehnen",
+      "TicketsLine": "{open} offen, {unread} mit Neuigkeiten",
+      "ElitePending": "wird gerade angewendet",
+      "Status": {
+        "approval": "braucht deine Freigabe",
+        "conflict": "Konflikt bei begrenztem Bestand",
+        "requisition": "Requisition",
+        "priceChanged": "wartet auf die Antwort des Spielers"
+      },
+      "Notice": "{n} Sache(n) warten im SL-Dashboard auf dich.",
+      "Done": "Entschieden.",
+      "LinkTo": {
+        "Party": "Gruppenübersicht",
+        "Market": "Marktverwaltung",
+        "Tickets": "Tickets",
+        "Manufactorum": "Manufactorum"
+      }
     }
   },
   "TYPES": {

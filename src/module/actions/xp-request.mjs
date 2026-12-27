@@ -51,20 +51,31 @@ export function bindXpRequestMessage(message, html) {
         if (!game.user.isGM) { button.closest('footer')?.remove(); html.querySelector('[data-xp-amount]')?.closest('.form-group')?.remove(); return; }
         button.addEventListener('click', async (ev) => {
             ev.preventDefault();
-            const fresh = message.getFlag(SYSTEM_ID, FLAG);
-            const approve = button.dataset.xpDecision === 'approve';
-            const d = decide(fresh, { approve, by: game.user.name, amount: html.querySelector('[data-xp-amount]')?.value });
-            if (!d.ok) return ui.notifications.warn(d.reason);
             html.querySelectorAll('[data-xp-decision]').forEach((b) => { b.disabled = true; });
-            // claim first (one decision), then award
-            await message.update({ content: cardHtml(d.request), flags: { [SYSTEM_ID]: { [FLAG]: d.request } } });
-            if (!approve) return;
-            const actor = await fromUuid(d.request.actorUuid);
-            const ok = actor ? await awardExperience(actor, { amount: d.award, note: logNote(d.request) }) : false;
-            if (!ok) {
-                await message.update({ content: cardHtml(fresh), flags: { [SYSTEM_ID]: { [FLAG]: fresh } } });
-                ui.notifications.error('The EP could not be awarded: the request is open again.');
-            }
+            await decideXpRequest(message, { approve: button.dataset.xpDecision === 'approve', amount: html.querySelector('[data-xp-amount]')?.value });
         });
     });
+}
+
+/** The open EP requests (chat cards that wait for a GM), oldest first: for the GM dashboard */
+export function openXpRequests() {
+    return game.messages.contents.map((message) => ({ message, request: message.getFlag?.(SYSTEM_ID, FLAG) })).filter((x) => x.request?.status === 'open').sort((a, b) => (a.message.timestamp ?? 0) - (b.message.timestamp ?? 0));
+}
+
+/** The GM decides on a request (the card in the chat and the dashboard use this one path): claim first (one decision), then award */
+export async function decideXpRequest(message, { approve, amount = null }) {
+    if (!game.user.isGM) return { ok: false, reason: 'GM only' };
+    const fresh = message.getFlag(SYSTEM_ID, FLAG);
+    const d = decide(fresh, { approve, by: game.user.name, amount });
+    if (!d.ok) { ui.notifications.warn(d.reason); return d; }
+    await message.update({ content: cardHtml(d.request), flags: { [SYSTEM_ID]: { [FLAG]: d.request } } });
+    if (!approve) return d;
+    const actor = await fromUuid(d.request.actorUuid);
+    const ok = actor ? await awardExperience(actor, { amount: d.award, note: logNote(d.request) }) : false;
+    if (!ok) {
+        await message.update({ content: cardHtml(fresh), flags: { [SYSTEM_ID]: { [FLAG]: fresh } } });
+        ui.notifications.error('The EP could not be awarded: the request is open again.');
+        return { ok: false, reason: 'award failed' };
+    }
+    return d;
 }
