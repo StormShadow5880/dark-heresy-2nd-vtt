@@ -6,6 +6,8 @@
  *
  * Availability modifiers: Dark Heresy 2E core rulebook p. 141, table 5-1 (checked by the table's owner against the book).
  */
+import { CRAFT } from './craftsmanship.mjs';
+
 export const AVAILABILITY_MODIFIER = Object.freeze({
     ubiquitous: 70, // "automatic" in the book: no test needed; the number only keeps the target high
     abundant: 30,
@@ -20,7 +22,7 @@ export const AVAILABILITY_MODIFIER = Object.freeze({
     unique: -60, // "or the GM decides" in the book
 });
 /** Core Rulebook p.141, table 5-2 (Craftsmanship, Requisition and Repair): Poor +10, Common 0, Good -20, Best -30 */
-export const CRAFTSMANSHIP_MODIFIER = Object.freeze({ poor: 10, common: 0, good: -20, best: -30 });
+export const CRAFTSMANSHIP_MODIFIER = Object.freeze(Object.fromEntries(Object.entries(CRAFT).map(([k, c]) => [k, c.requisition])));
 
 const norm = (t) => String(t ?? '').trim().toLowerCase();
 

@@ -5,6 +5,8 @@
  * simply has no tag (it is then only found by category, subcategory, item or location level modifiers) and shows in the classification report.
  * HOUSE_RULE: the tags are a project convention, not Imperium Maledictum rules.
  */
+import { qualityPlan } from './quality-variants.mjs';
+import { qualityOf } from './craftsmanship.mjs';
 import { baseTierOf, variantKey } from './availability.mjs';
 import { indexOfStage } from './stages.mjs';
 import { TRADE_TAGS } from './worlds.mjs';
@@ -91,7 +93,7 @@ export const accessOf = (flag) => (flag?.tradable === false ? 'none' : flag?.acc
  * @param raw { uuid, name, type, img, system: { price, availability, craftsmanship, class, type, weight }, flags? }
  * @returns {{ key, uuid, name, type, img, category, subcategory, price, availability, baseTier, baseIndex, access, tradable, craftsmanship, variant, tags, issues[] }}
  */
-export function buildEntry(raw, { explicitTier = null, itemTags = null, market = null } = {}) {
+export function buildEntry(raw, { explicitTier = null, itemTags = null, market = null, hasQualityEffects = false } = {}) {
     const sys = raw.system ?? {};
     const flag = market ?? raw.flags?.['dark-heresy-2nd']?.market ?? {};
     explicitTier ??= flag.availability ?? null;
@@ -104,6 +106,7 @@ export function buildEntry(raw, { explicitTier = null, itemTags = null, market =
     if (!baseTier) issues.push('no-availability');
     const tags = classify({ type: raw.type, name: raw.name, itemTags });
     if (!tags.length && !Array.isArray(itemTags)) issues.push('no-tags');
+    const plan = qualityPlan({ type: raw.type, craftsmanship: sys.craftsmanship, baseIndex: baseTier ? indexOfStage(baseTier) : null, access, flag, hasQualityEffects });
     return {
         key: raw.uuid,
         uuid: raw.uuid,
@@ -120,6 +123,10 @@ export function buildEntry(raw, { explicitTier = null, itemTags = null, market =
         tradable: access !== 'none',
         craftsmanship: sys.craftsmanship ?? 'Common',
         variant: variantKey(sys.craftsmanship),
+        // quality variants (quality-variants.mjs): the stored quality, the qualities that can be bought, selectable or fixed
+        quality: qualityOf(sys.craftsmanship),
+        qualities: plan.allowed,
+        qualityMode: plan.mode,
         weight: Number(sys.weight) || 0,
         // Heavy (X): only the stored data fields (rules/heavy.mjs), nothing derived
         heavy: Math.max(0, Math.trunc(Number(sys.heavy)) || 0),
