@@ -1,0 +1,125 @@
+// Inline stylesheets of the big windows (Manufactorum, merchants, market admin, locations, Tactica), moved out of the scripts:
+// loaded once with the system stylesheet (it used to be injected again on every render), and on the shared palette (tokens.scss).
+// Every rule keeps its window class, nothing is global. Imported before the imperial skin, which still wins where both set the same thing.
+
+// ---- Manufactorum
+.dh-mf{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;align-content:stretch;height:100%;min-width:900px;min-height:550px;background:var(--ds-panel);color:var(--ds-parchment);font-size:13px}
+.dh-mf header,.dh-mf footer{align-self:start;align-content:flex-start;background:var(--ds-bg-2);border:1px solid var(--ds-line);padding:4px 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.dh-mf header .nav{display:flex;gap:4px;flex-wrap:nowrap;margin-left:auto}
+.dh-mf header select{width:auto;max-width:170px;height:auto}
+.dh-mf header label{display:inline;margin:0}
+.dh-mf header b{color:var(--ds-accent)}.dh-mf small{color:var(--ds-soft)}
+.dh-mf button.info{width:auto;height:auto;min-height:0;line-height:1;padding:0 3px;margin:0;border:0;background:none;color:var(--ds-accent);cursor:pointer}.dh-mf button.info:hover{color:#fff}
+.dh-mf .cols{display:grid;grid-template-columns:19% 53% 28%;grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden}
+.dh-mf .cols>*{border:1px solid var(--ds-line);background:var(--ds-bg-2);margin:4px;padding:8px;overflow:auto;min-height:0}
+.dh-mf label{display:block;margin:6px 0 2px;color:var(--ds-soft);font-size:.85em}
+.dh-mf input,.dh-mf select{width:100%;background:var(--ds-panel);color:var(--ds-parchment);border:1px solid var(--ds-line)}
+.dh-mf .item{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:5px;border:1px solid transparent;border-bottom-color:var(--ds-line);cursor:pointer}
+.dh-mf .item.is-sel{border-color:var(--ds-accent)}
+.dh-mf .chip{border:1px solid var(--ds-line);padding:0 6px;border-radius:8px;font-size:.8em;color:var(--ds-soft);white-space:nowrap}
+.dh-mf .chip.good{border-color:var(--ds-accent);color:var(--ds-accent)}.dh-mf .chip.bad{color:var(--ds-fail);border-color:var(--ds-fail)}
+.dh-mf button{background:var(--ds-bg-2);color:var(--ds-parchment);border:1px solid var(--ds-line);cursor:pointer;width:auto;flex:none;height:auto;line-height:1.3;padding:2px 9px;margin:0}
+.dh-mf img.thumb{width:36px;height:36px;object-fit:cover;border:1px solid var(--ds-line);background:var(--ds-panel)}
+.dh-mf .desc{font-size:.9em;color:var(--ds-parchment);max-height:210px;overflow:auto;border-top:1px solid var(--ds-line);margin-top:6px;padding-top:6px}
+.dh-mf button.gold{border-color:var(--ds-accent);color:var(--ds-accent)}.dh-mf button:disabled{opacity:.5;cursor:not-allowed}
+.dh-mf .pager{display:flex;gap:8px;justify-content:center;margin-top:6px}
+.dh-mf .rar{font-size:.85em;white-space:nowrap}
+.dh-mf .calc{width:100%;border-collapse:collapse;font-size:.9em}.dh-mf .calc td{border-bottom:1px solid var(--ds-line);padding:2px 4px}.dh-mf .calc td:last-child{text-align:right}
+.dh-mf .desc{white-space:pre-line}.dh-mf h3{color:var(--ds-accent);margin:0 0 6px;border:0;font-size:1.1em;line-height:1.2}
+
+// ---- Market administration
+.dh-adm{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;background:var(--ds-panel);color:var(--ds-parchment);font-size:13px;padding:6px;gap:6px}
+.dh-adm nav{display:flex;gap:4px;flex-wrap:wrap}
+.dh-adm button{background:var(--ds-bg-2);color:var(--ds-parchment);border:1px solid var(--ds-line);cursor:pointer;width:auto;height:auto;line-height:1.3;padding:2px 9px;margin:0}
+.dh-adm button.gold,.dh-adm nav button.is-on{border-color:var(--ds-accent);color:var(--ds-accent)}
+.dh-adm section{background:var(--ds-bg-2);border:1px solid var(--ds-line);padding:8px;overflow:auto;min-height:0}
+.dh-adm table{width:100%;border-collapse:collapse}.dh-adm td,.dh-adm th{border-bottom:1px solid var(--ds-line);padding:3px 5px;text-align:left;vertical-align:top}
+.dh-adm h3{color:var(--ds-accent);margin:0 0 6px;border:0}.dh-adm small{color:var(--ds-soft)}
+.dh-adm .chip{border:1px solid var(--ds-line);padding:0 6px;border-radius:8px;font-size:.8em;white-space:nowrap}
+.dh-adm .bad{color:var(--ds-fail);border-color:var(--ds-fail)}.dh-adm .ok{color:var(--ds-accent);border-color:var(--ds-accent)}
+.dh-adm .bar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.dh-adm .detail td{background:var(--ds-panel)}
+.dh-adm input,.dh-adm select{background:var(--ds-panel);color:var(--ds-parchment);border:1px solid var(--ds-line)}
+
+// ---- Market locations
+.dh-market-loc{display:grid;grid-template-columns:30% 1fr;gap:10px;height:100%;background:var(--ds-panel);color:var(--ds-parchment);padding:8px}
+.dh-market-loc aside,.dh-market-loc form{background:var(--ds-bg-2);border:1px solid var(--ds-line);padding:8px;overflow:auto}
+.dh-market-loc h3{color:var(--ds-accent);margin:0 0 6px;border:0}
+.dh-market-loc .row{display:flex;gap:6px;align-items:center;padding:4px;border:1px solid transparent;cursor:pointer}
+.dh-market-loc .row.is-sel{border-color:var(--ds-accent)}
+.dh-market-loc .row small{color:var(--ds-soft)}
+.dh-market-loc label{display:block;margin:6px 0 2px;color:var(--ds-soft);font-size:.85em}
+.dh-market-loc input,.dh-market-loc select,.dh-market-loc textarea{width:100%;background:var(--ds-panel);color:var(--ds-parchment);border:1px solid var(--ds-line)}
+.dh-market-loc .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.dh-market-loc button{background:var(--ds-bg-2);color:var(--ds-parchment);border:1px solid var(--ds-line);cursor:pointer}
+.dh-market-loc button.gold{border-color:var(--ds-accent);color:var(--ds-accent)}
+.dh-market-loc .warn{color:var(--ds-accent)}
+
+// ---- Local merchants
+.dh-mw{background:var(--ds-panel);color:var(--ds-parchment);font-size:13px;padding:8px;display:grid;gap:6px}
+.dh-mw .head{display:flex;gap:10px;align-items:center;background:var(--ds-bg-2);border:1px solid var(--ds-line);padding:6px}
+.dh-mw .head img{width:48px;height:48px;object-fit:cover;border:1px solid var(--ds-accent)}.dh-mw b{color:var(--ds-accent)}.dh-mw small{color:var(--ds-soft)}
+.dh-mw table{width:100%;border-collapse:collapse}.dh-mw td{border-bottom:1px solid var(--ds-line);padding:4px;vertical-align:middle}
+.dh-mw button{background:var(--ds-bg-2);color:var(--ds-parchment);border:1px solid var(--ds-accent);cursor:pointer;width:auto;height:auto;padding:2px 9px;margin:0}.dh-mw button:disabled{opacity:.45;cursor:not-allowed;border-color:var(--ds-line)}
+.dh-mw input[type=number]{width:3.6rem;background:var(--ds-panel);color:var(--ds-parchment);border:1px solid var(--ds-line)}
+.dh-mw .warn{color:var(--ds-accent)}
+
+// ---- Tactica Imperialis
+.dh-tx{display:flex;flex-direction:column;height:100%;min-width:760px;min-height:480px;background:var(--ds-panel);color:var(--ds-parchment);font-size:13px}
+.dh-tx *{box-sizing:border-box}
+.dh-tx .top{display:flex;align-items:center;gap:12px;padding:6px 12px;border-bottom:1px solid var(--ds-line)}
+.dh-tx .top .brand{letter-spacing:.35em;color:var(--ds-accent);font-size:1.1em;flex:1}
+.dh-tx .tabs{display:flex;gap:18px;padding:0 12px;border-bottom:1px solid var(--ds-line)}
+.dh-tx .tabs button{background:none;border:0;border-bottom:3px solid transparent;color:var(--ds-parchment);padding:8px 4px;font-size:1.05em;cursor:pointer;width:auto;height:auto}
+.dh-tx .tabs button.on{color:var(--ds-accent);border-bottom-color:var(--ds-accent)}
+.dh-tx .bar{display:flex;gap:8px;align-items:center;padding:6px 12px;border-bottom:1px solid var(--ds-line)}
+.dh-tx .bar input.name{font-size:1.3em;font-weight:600;background:transparent;border:0;border-bottom:1px solid transparent;color:var(--ds-parchment);flex:1;min-width:120px}
+.dh-tx .bar input.name:hover,.dh-tx .bar input.name:focus{border-bottom-color:var(--ds-accent)}
+.dh-tx button,.dh-tx select,.dh-tx input[type=text],.dh-tx input[type=number],.dh-tx input[type=search],.dh-tx textarea{background:var(--ds-bg-2);color:var(--ds-parchment);border:1px solid var(--ds-line);height:auto;line-height:1.3;padding:3px 8px;width:auto;margin:0}
+.dh-tx button{cursor:pointer;flex:none}
+.dh-tx button:focus-visible,.dh-tx select:focus-visible,.dh-tx input:focus-visible,.dh-tx textarea:focus-visible,.dh-tx [tabindex]:focus-visible{outline:2px solid var(--ds-accent);outline-offset:1px}
+.dh-tx button.gold{border-color:var(--ds-accent);color:var(--ds-accent)}.dh-tx button.fill{background:var(--ds-accent);color:var(--ds-panel);font-weight:700}
+.dh-tx button:disabled{opacity:.45;cursor:not-allowed}
+.dh-tx .cols{flex:1;display:grid;grid-template-columns:28% 43% 29%;min-height:0}
+.dh-tx .col{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--ds-line);background:var(--ds-panel)}
+.dh-tx .col:last-child{border-right:0}
+.dh-tx .col>h3{margin:0;padding:8px 12px;color:var(--ds-parchment);font-size:1.5em;border:0;display:flex;justify-content:space-between;align-items:center}
+.dh-tx .col>h3 .n{color:var(--ds-accent);font-size:.8em}
+.dh-tx .scroll{flex:1;overflow:auto;padding:0 12px;min-height:0}
+.dh-tx .foot{padding:8px 12px;border-top:1px solid var(--ds-line);background:var(--ds-bg-2)}
+.dh-tx table{width:100%;border-collapse:collapse}
+.dh-tx th{text-align:left;color:var(--ds-soft);font-weight:600;padding:4px;border-bottom:1px solid var(--ds-line)}
+.dh-tx td{padding:4px;border-bottom:1px solid var(--ds-hair);vertical-align:middle}
+.dh-tx td.num,.dh-tx th.num{text-align:right}
+.dh-tx .stat{display:flex;justify-content:space-between;color:var(--ds-accent);font-weight:700;padding:2px 0}
+.dh-tx .stat span:last-child{color:var(--ds-parchment)}
+.dh-tx small,.dh-tx .dim{color:var(--ds-soft)}
+.dh-tx .chip{border:1px solid var(--ds-line);padding:0 6px;border-radius:8px;font-size:.8em;color:var(--ds-soft);white-space:nowrap}
+.dh-tx .chip.gold{border-color:var(--ds-accent);color:var(--ds-accent)}.dh-tx .chip.bad{border-color:var(--ds-fail);color:var(--ds-bad)}
+.dh-tx .warn{color:var(--ds-warn);margin:4px 0}.dh-tx .err{color:var(--ds-bad);margin:4px 0}
+.dh-tx .meter{height:10px;background:var(--ds-hair);border-radius:5px;overflow:hidden;position:relative}
+.dh-tx .meter i{display:block;height:100%;background:var(--ds-accent)}
+.dh-tx .meter.over i{background:var(--ds-fail)}
+.dh-tx .btm{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.dh-tx .btm .big{font-size:1.8em;font-weight:600}
+.dh-tx .btm .grow{flex:1;min-width:160px}
+.dh-tx .step{display:inline-flex;border:1px solid var(--ds-line)}.dh-tx .step button{border:0}.dh-tx .step input{width:3.2em;text-align:center;border:0;border-left:1px solid var(--ds-line);border-right:1px solid var(--ds-line)}
+.dh-tx .row-link{cursor:pointer;color:var(--ds-parchment);background:none;border:0;padding:0;text-align:left}
+.dh-tx .row-link:hover{color:var(--ds-accent)}
+.dh-tx .filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 12px;border-bottom:1px solid var(--ds-hair)}
+.dh-tx .filters label{display:flex;flex-direction:column;font-size:.8em;color:var(--ds-soft)}
+.dh-tx .filters select,.dh-tx .filters input{width:100%}
+.dh-tx .page{padding:12px;overflow:auto;flex:1}
+.dh-tx h4{color:var(--ds-accent);margin:10px 0 4px;border:0}
+.dh-tx .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dh-tx .waves{display:flex;gap:4px;flex-wrap:wrap;padding:4px 12px}
+.dh-tx .waves button.on{border-color:var(--ds-accent);color:var(--ds-accent)}
+.dh-tx.compact .cols{grid-template-columns:1fr 1fr}
+.dh-tx.compact .col.pcs{grid-column:1 / span 2;border-right:0;border-bottom:1px solid var(--ds-line);max-height:240px}
+.dh-tx.compact .col.pcs.folded .scroll,.dh-tx.compact .col.pcs.folded .foot{display:none}
+.dh-tx.compact .col.pcs .foot{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.dh-tx .fold{display:none}.dh-tx.compact .fold{display:inline-block}
+.dh-tx .ico{width:1.6em;text-align:center}
+.dh-tx .menu{position:relative}
+.dh-tx .menu .pop{position:absolute;right:0;top:100%;background:var(--ds-bg-2);border:1px solid var(--ds-line);z-index:5;min-width:160px;display:none;flex-direction:column}
+.dh-tx .menu.open .pop{display:flex}
+.dh-tx .menu .pop button{border:0;text-align:left;border-bottom:1px solid var(--ds-hair)}

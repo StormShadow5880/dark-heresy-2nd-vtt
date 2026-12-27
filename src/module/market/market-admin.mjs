@@ -22,20 +22,6 @@ const esc = (s) => foundry.utils.escapeHTML(String(s ?? ''));
 const num = (n) => (Number.isFinite(n) ? new Intl.NumberFormat(game.i18n?.lang || 'en').format(n) : '–');
 const TABS = ['overview', 'orders', 'requests', 'conflicts', 'merchants', 'txns', 'settings'];
 
-const CSS = `<style>
-.dh-adm{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%;background:#1B1B1B;color:#E5E1D8;font-size:13px;padding:6px;gap:6px}
-.dh-adm nav{display:flex;gap:4px;flex-wrap:wrap}
-.dh-adm button{background:#242424;color:#E5E1D8;border:1px solid #625F59;cursor:pointer;width:auto;height:auto;line-height:1.3;padding:2px 9px;margin:0}
-.dh-adm button.gold,.dh-adm nav button.is-on{border-color:#C4A962;color:#C4A962}
-.dh-adm section{background:#242424;border:1px solid #625F59;padding:8px;overflow:auto;min-height:0}
-.dh-adm table{width:100%;border-collapse:collapse}.dh-adm td,.dh-adm th{border-bottom:1px solid #625F59;padding:3px 5px;text-align:left;vertical-align:top}
-.dh-adm h3{color:#C4A962;margin:0 0 6px;border:0}.dh-adm small{color:#AAA69E}
-.dh-adm .chip{border:1px solid #625F59;padding:0 6px;border-radius:8px;font-size:.8em;white-space:nowrap}
-.dh-adm .bad{color:#b46a5a;border-color:#b46a5a}.dh-adm .ok{color:#C4A962;border-color:#C4A962}
-.dh-adm .bar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-.dh-adm .detail td{background:#1B1B1B}
-.dh-adm input,.dh-adm select{background:#1B1B1B;color:#E5E1D8;border:1px solid #625F59}
-</style>`;
 
 export class MarketAdmin extends ApplicationV2 {
     static DEFAULT_OPTIONS = { id: 'dh-market-admin', classes: ['dh-ui', 'dh-dialog', 'dh-imperial'], position: { width: 980, height: 640 }, window: { title: 'DH2.Market.Admin.Title', resizable: true } };
@@ -55,7 +41,7 @@ export class MarketAdmin extends ApplicationV2 {
     async _renderHTML() {
         const nav = TABS.map((t) => `<button type="button" data-tab="${t}" class="${t === this.#tab ? 'is-on' : ''}">${esc(T(`Admin.Tab.${t}`))}${this.#badge(t)}</button>`).join('');
         const body = await ({ overview: () => this.#overview(), orders: () => this.#orders(), requests: () => this.#requests(), conflicts: () => this.#conflicts(), merchants: () => this.#merchants(), txns: () => this.#txns(), settings: () => this.#settings() })[this.#tab]();
-        return `${CSS}<div class="imp-wrap">${heroHtml({ title: T('Admin.Title') })}<div class="dh-adm"><nav>${nav}</nav><section>${body}</section></div></div>`;
+        return `<div class="imp-wrap">${heroHtml({ title: T('Admin.Title') })}<div class="dh-adm"><nav>${nav}</nav><section>${body}</section></div></div>`;
     }
 
     #badge(tab) {

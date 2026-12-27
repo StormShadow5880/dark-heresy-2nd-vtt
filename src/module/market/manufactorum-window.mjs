@@ -6,7 +6,7 @@
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { heroHtml } from '../ui/imperial.mjs';
-import { marketOn, currentLocation, marketState, onMarketChanged } from './location-store.mjs';
+import { marketOn, currentLocation, marketState, onMarketChanged, offMarketChanged } from './location-store.mjs';
 import { AVAILABILITY, requestCheck, requestPreroll, storedAvailability } from './availability-service.mjs';
 import { catalog } from './catalog-service.mjs';
 import { facets, searchCatalog } from '../rules/market/catalog.mjs';
@@ -66,31 +66,6 @@ const colourOf = (tier) => STAGE_COLOURS[tier] ?? '#AAA69E';
 const STATUS_TEXT = (s) => T(`RowStatus.${s}`);
 const num = (n) => new Intl.NumberFormat(game.i18n?.lang || 'en').format(n);
 
-const CSS = `<style>
-.dh-mf{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;align-content:stretch;height:100%;min-width:900px;min-height:550px;background:#1B1B1B;color:#E5E1D8;font-size:13px}
-.dh-mf header,.dh-mf footer{align-self:start;align-content:flex-start;background:#242424;border:1px solid #625F59;padding:4px 8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.dh-mf header .nav{display:flex;gap:4px;flex-wrap:nowrap;margin-left:auto}
-.dh-mf header select{width:auto;max-width:170px;height:auto}
-.dh-mf header label{display:inline;margin:0}
-.dh-mf header b{color:#C4A962}.dh-mf small{color:#AAA69E}
-.dh-mf button.info{width:auto;height:auto;min-height:0;line-height:1;padding:0 3px;margin:0;border:0;background:none;color:#C4A962;cursor:pointer}.dh-mf button.info:hover{color:#fff}
-.dh-mf .cols{display:grid;grid-template-columns:19% 53% 28%;grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden}
-.dh-mf .cols>*{border:1px solid #625F59;background:#242424;margin:4px;padding:8px;overflow:auto;min-height:0}
-.dh-mf label{display:block;margin:6px 0 2px;color:#AAA69E;font-size:.85em}
-.dh-mf input,.dh-mf select{width:100%;background:#1B1B1B;color:#E5E1D8;border:1px solid #625F59}
-.dh-mf .item{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:5px;border:1px solid transparent;border-bottom-color:#625F59;cursor:pointer}
-.dh-mf .item.is-sel{border-color:#C4A962}
-.dh-mf .chip{border:1px solid #625F59;padding:0 6px;border-radius:8px;font-size:.8em;color:#AAA69E;white-space:nowrap}
-.dh-mf .chip.good{border-color:#C4A962;color:#C4A962}.dh-mf .chip.bad{color:#b46a5a;border-color:#b46a5a}
-.dh-mf button{background:#242424;color:#E5E1D8;border:1px solid #625F59;cursor:pointer;width:auto;flex:none;height:auto;line-height:1.3;padding:2px 9px;margin:0}
-.dh-mf img.thumb{width:36px;height:36px;object-fit:cover;border:1px solid #625F59;background:#1B1B1B}
-.dh-mf .desc{font-size:.9em;color:#E5E1D8;max-height:210px;overflow:auto;border-top:1px solid #625F59;margin-top:6px;padding-top:6px}
-.dh-mf button.gold{border-color:#C4A962;color:#C4A962}.dh-mf button:disabled{opacity:.5;cursor:not-allowed}
-.dh-mf .pager{display:flex;gap:8px;justify-content:center;margin-top:6px}
-.dh-mf .rar{font-size:.85em;white-space:nowrap}
-.dh-mf .calc{width:100%;border-collapse:collapse;font-size:.9em}.dh-mf .calc td{border-bottom:1px solid #625F59;padding:2px 4px}.dh-mf .calc td:last-child{text-align:right}
-.dh-mf .desc{white-space:pre-line}.dh-mf h3{color:#C4A962;margin:0 0 6px;border:0;font-size:1.1em;line-height:1.2}
-</style>`;
 
 /** Heavy (X) of a catalogue entry (stored data only): "Heavy (4)" short, and the line for the detail (with the buyer: Strength Bonus and penalty) */
 const heavyItemOf = (e) => ({ type: e.type, system: { heavy: e.heavy, heavyUnpowered: e.heavyUnpowered } });
@@ -144,6 +119,8 @@ export class ManufactoriumWindow extends ApplicationV2 {
     #sel = null;
     #actorId = null;
     #hooked = false;
+    #hooks = [];
+    #off = null;
     #cart = emptyCart();
     #all = null;
     #mode = 'buy';
@@ -257,22 +234,22 @@ export class ManufactoriumWindow extends ApplicationV2 {
                 const why = (state.reasons ?? []).map((x) => T(`Orders.Reason.${x}`)).join(', ') || state.rejected || '';
                 return `<tr><td>${esc(r.name)}</td><td>${esc(T(`Quality.${r.quality}`))}</td><td>${r.quantity}</td><td>${r.quotedPrice != null ? num(r.quotedPrice) : '–'}</td><td><span class="chip ${st === 'conflict' || st === 'rejected' ? 'bad' : st === 'delivered' ? 'good' : ''}">${esc(T(`Orders.Status.${st}`))}</span>${why ? `<br><small>${esc(why)}</small>` : ''}</td><td>${CANCELLABLE.has(st) && !r.withdrawn ? `<button data-ordcancel="${esc(r.orderId)}">${esc(T('Orders.Cancel'))}</button>` : ''}${st === 'priceChanged' && state.offer ? `<button class="gold" data-ordprice="${esc(r.orderId)}">${esc(T('Orders.ConfirmPrice', { price: num(state.offer) }))}</button>` : ''}</td></tr>`;
             }).join('')}</table>` : `<small>${esc(T('Orders.None'))}</small>`;
-            return `${CSS}<div class="dh-mf">${header}<div class="cols" style="grid-template-columns:19% 81%"><aside><h3>${esc(T('Orders.Mine'))}</h3><small>${esc(T('Orders.Hint'))}</small><p>${esc(T('Orders.Budget'))}: <b>${num(b.free)}</b><br><small>${esc(T('Orders.Reserved', { sum: num(b.reserved) }))}</small></p></aside><main>${body}</main></div><footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
+            return `<div class="dh-mf">${header}<div class="cols" style="grid-template-columns:19% 81%"><aside><h3>${esc(T('Orders.Mine'))}</h3><small>${esc(T('Orders.Hint'))}</small><p>${esc(T('Orders.Budget'))}: <b>${num(b.free)}</b><br><small>${esc(T('Orders.Reserved', { sum: num(b.reserved) }))}</small></p></aside><main>${body}</main></div><footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
         }
         if (this.#mode === 'requests') {
             const mine = this.#actors().map((a) => a.id);
             const rows = visibleRequests(storedRequests(), { isGM: gm, actorIds: mine });
             const body = rows.length ? rows.map((r) => `<div class="item" style="grid-template-columns:1fr auto;align-items:center"><span><b>${esc(r.name)}</b> · ${esc(r.actorName)}<br><small>${esc(T(`AcqStatus.${r.status}`))}${r.roll != null ? ` · ${esc(T('AcqRoll', { roll: r.roll, target: r.target, degrees: r.status === 'success' ? r.dos : r.dof }))}` : ''}</small></span><span style="display:flex;gap:4px;align-items:center">${gm && r.status === 'pending' ? `<input type="number" step="10" min="-100" max="100" value="0" data-acqmod="${esc(r.id)}" style="width:62px" title="${esc(T('Modifier'))}"><button class="gold" data-approve="${esc(r.id)}">${esc(T('Approve'))}</button><button data-declinereq="${esc(r.id)}">${esc(T('Decline'))}</button>` : `<span class="chip ${r.status === 'success' ? 'good' : r.status === 'pending' ? '' : 'bad'}">${esc(T(`AcqStatus.${r.status}`))}</span>`}</span></div>`).join('') : `<small>${esc(T('NoRequests'))}</small>`;
-            return `${CSS}<div class="dh-mf">${header}<div class="cols" style="grid-template-columns:19% 81%"><aside><h3>${esc(T('ModeRequests'))}</h3><small>${esc(T('RequestsHint'))}</small></aside><main>${body}</main></div><footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
+            return `<div class="dh-mf">${header}<div class="cols" style="grid-template-columns:19% 81%"><aside><h3>${esc(T('ModeRequests'))}</h3><small>${esc(T('RequestsHint'))}</small></aside><main>${body}</main></div><footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
         }
         if (this.#mode === 'history') {
             const mine = this.#actors().map((a) => a.id);
             const rows = visibleTo(storedHistory(), { isGM: gm, actorIds: mine });
             const body = rows.length ? rows.map((e) => `<div class="item" style="grid-template-columns:1fr auto"><span><b>${esc(T(`Kind${e.kind}`))}</b> · ${esc(e.actorName)} <small>${esc(e.locationName)}</small><br><small>${esc(e.lines.map((l) => `${l.qty}× ${l.name}`).join(', '))}</small></span><span style="text-align:right">${e.kind === 'sell' ? '+' : '−'}${num(e.total)} ${esc(T('Solar'))}<br>${e.undoneAt != null ? `<span class="chip">${esc(T('Undone'))}</span>` : gm && e.kind !== 'service' ? `<button data-undo="${esc(e.id)}">${esc(T('Undo'))}</button>` : ''}</span></div>`).join('') : `<small>${esc(T('NoHistory'))}</small>`;
-            return `${CSS}<div class="dh-mf">${header}<div class="cols" style="grid-template-columns:19% 81%"><aside><h3>${esc(T('ModeHistory'))}</h3><small>${esc(T('HistoryHint'))}</small></aside><main>${body}</main></div><footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
+            return `<div class="dh-mf">${header}<div class="cols" style="grid-template-columns:19% 81%"><aside><h3>${esc(T('ModeHistory'))}</h3><small>${esc(T('HistoryHint'))}</small></aside><main>${body}</main></div><footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
         }
-        if (this.#mode === 'services') return `${CSS}<div class="dh-mf">${header}${await this.#servicesView({ gm, loc, trade, actor })}<footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
-        if (this.#mode === 'curios' && gm) return `${CSS}<div class="dh-mf">${header}${await this.#curiosView()}<footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
+        if (this.#mode === 'services') return `<div class="dh-mf">${header}${await this.#servicesView({ gm, loc, trade, actor })}<footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
+        if (this.#mode === 'curios' && gm) return `<div class="dh-mf">${header}${await this.#curiosView()}<footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
         if (this.#mode === 'sell') {
             const sales = storedSales();
             const text = String(this.#filter.text ?? '').toLowerCase();
@@ -293,9 +270,9 @@ export class ManufactoriumWindow extends ApplicationV2 {
                   ${r ? `<button data-sale="cancel">${esc(T('Decline'))}</button>` : ''}</div></section>`;
             }
             const sellFilters = `<aside><h3>${esc(T('Filter'))}</h3><label>${esc(T('Search'))}</label><input data-f="text" value="${esc(this.#filter.text)}"></aside>`;
-            return `${CSS}<div class="dh-mf">${header}<div class="cols">${sellFilters}${sellList}<div style="padding:0;border:0;margin:0;overflow:auto">${sellDetail}</div></div><footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
+            return `<div class="dh-mf">${header}<div class="cols">${sellFilters}${sellList}<div style="padding:0;border:0;margin:0;overflow:auto">${sellDetail}</div></div><footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
         }
-        return `${CSS}<div class="dh-mf">${header}<div class="cols">${filters}${list}<div style="padding:0;border:0;margin:0;overflow:auto">${detail}</div></div>${footer}</div>`;
+        return `<div class="dh-mf">${header}<div class="cols">${filters}${list}<div style="padding:0;border:0;margin:0;overflow:auto">${detail}</div></div>${footer}</div>`;
     }
 
     _replaceHTML(html, content) {
@@ -484,7 +461,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
     #cartHtml() {
         const { rows, total } = this.#cartModel();
         const actor = this.#model?.actor;
-        return `${CSS}<div class="dh-mf" style="display:block;min-width:0;min-height:0">${rows.length ? rows.map((r) => `<div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">${thumb(r.e?.img)}<span style="flex:1">${esc(r.l.name)}${r.ok ? '' : ` <span class="chip bad">${esc(T('RowStatus.unavailable'))}</span>`}</span><input type="number" min="1" value="${r.l.qty}" data-cartqty="${esc(r.l.key)}|${esc(r.l.variant)}" style="width:60px"><span style="min-width:60px;text-align:right">${r.sum != null ? num(r.sum) : '–'}</span><button data-remove="${esc(r.l.key)}|${esc(r.l.variant)}" title="${esc(T('Remove'))}">×</button></div>`).join('') : `<small>${esc(T('CartEmpty'))}</small>`}
+        return `<div class="dh-mf" style="display:block;min-width:0;min-height:0">${rows.length ? rows.map((r) => `<div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">${thumb(r.e?.img)}<span style="flex:1">${esc(r.l.name)}${r.ok ? '' : ` <span class="chip bad">${esc(T('RowStatus.unavailable'))}</span>`}</span><input type="number" min="1" value="${r.l.qty}" data-cartqty="${esc(r.l.key)}|${esc(r.l.variant)}" style="width:60px"><span style="min-width:60px;text-align:right">${r.sum != null ? num(r.sum) : '–'}</span><button data-remove="${esc(r.l.key)}|${esc(r.l.variant)}" title="${esc(T('Remove'))}">×</button></div>`).join('') : `<small>${esc(T('CartEmpty'))}</small>`}
           <p style="text-align:right">${esc(T('Total'))}: <b>${num(total)}</b> ${esc(T('Solar'))} <small>(${esc(T('Solar'))}: ${actor ? num(actor.system?.solar ?? 0) : '–'})</small></p></div>`;
     }
 
@@ -586,6 +563,15 @@ export class ManufactoriumWindow extends ApplicationV2 {
         this.render();
     }
 
+    /** The listeners go with the window (a reopened window is a new instance: they would pile up and keep the old one alive) */
+    _onClose() {
+        for (const [name, id] of this.#hooks) Hooks.off(name, id);
+        this.#hooks = [];
+        this.#off?.();
+        this.#off = null;
+        this.#hooked = false;
+    }
+
     _onRender() {
         if (this.#hooked) return;
         this.#hooked = true;
@@ -596,9 +582,11 @@ export class ManufactoriumWindow extends ApplicationV2 {
             timer = setTimeout(() => this.rendered && this.render(), 120);
         };
         onMarketChanged(again);
-        Hooks.on('updateActor', (a) => a.id === this.#actorId && again());
-        Hooks.on('updateSetting', (s) => [`${SYSTEM_ID}.${AVAILABILITY}`, `${SYSTEM_ID}.${SALES}`, `${SYSTEM_ID}.${HISTORY}`, `${SYSTEM_ID}.${REQUESTS}`].includes(s.key) && again());
-        for (const h of ['updateItem', 'createItem', 'deleteItem']) Hooks.on(h, (i) => i.parent?.id === this.#actorId && again());
+        this.#off = () => offMarketChanged(again);
+        const on = (name, fn) => this.#hooks.push([name, Hooks.on(name, fn)]);
+        on('updateActor', (a) => a.id === this.#actorId && again());
+        on('updateSetting', (s) => [`${SYSTEM_ID}.${AVAILABILITY}`, `${SYSTEM_ID}.${SALES}`, `${SYSTEM_ID}.${HISTORY}`, `${SYSTEM_ID}.${REQUESTS}`].includes(s.key) && again());
+        for (const h of ['updateItem', 'createItem', 'deleteItem']) on(h, (i) => i.parent?.id === this.#actorId && again());
     }
 }
 
@@ -607,7 +595,7 @@ function gmTools(e, loc, actor) {
     const blocked = (loc.blockedItems ?? []).includes(e.key) || (loc.blockedCategories ?? []).includes(e.category);
     const rels = normalizeReleases(loc.releasedItems).filter((r) => r.key === e.key);
     const name = (r) => (r.actorId ? game.actors.get(r.actorId)?.name ?? '?' : T('Everybody'));
-    return `<div style="border-top:1px solid #625F59;margin-top:8px;padding-top:6px"><small>${esc(T('GmTools'))}</small>
+    return `<div style="border-top:1px solid var(--ds-line);margin-top:8px;padding-top:6px"><small>${esc(T('GmTools'))}</small>
       ${blocked ? `<p><span class="chip bad">${esc(T('BlockedHere'))}</span></p>` : ''}
       ${rels.map((r) => `<p><span class="chip good">${esc(T('ReleasedFor'))}: ${esc(name(r))}${r.once ? ` · ${esc(T('Once'))}` : ''}</span> <button data-revoke="${esc(r.id)}">×</button></p>`).join('')}
       <div style="display:flex;gap:4px;flex-wrap:wrap">

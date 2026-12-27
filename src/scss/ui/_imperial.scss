@@ -2,12 +2,12 @@
 // for the other big windows: Manufactorum, Manufactorum locations, Tactica Imperialis. A window opts in with the class `dh-imperial`.
 // The windows keep their own inline stylesheets (market/manufactorum-window.mjs, tactica/window.mjs); every rule here is scoped to
 // `.application.dh-imperial` and therefore wins over them without touching their markup or behaviour.
-$ig: #d9b677; // gold
-$im: #ada596; // muted text
-$it: #79cfb4; // teal (own / ok)
-$ibad: #ff927e;
-$iline: #3c3934;
-$igold-line: #705638;
+$ig: var(--ds-accent); // gold
+$im: var(--ds-soft); // muted text
+$it: var(--ds-teal); // teal (own / ok)
+$ibad: var(--ds-bad);
+$iline: var(--ds-hair);
+$igold-line: var(--ds-gold-line);
 
 @keyframes imp-open { from { opacity: 0; transform: scale(0.985); } }
 

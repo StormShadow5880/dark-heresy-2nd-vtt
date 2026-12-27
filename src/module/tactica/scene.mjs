@@ -157,7 +157,7 @@ function renderRow(app, html) {
         });
         const group = summarizeGroup((plan.groupUuids ?? []).map((u) => fromUuidSync(u)).filter(Boolean).map((a) => ({ id: a.id, name: a.name, xp: a._source.system.experience?.used, manualXp: plan.manualXp?.[a.uuid] })));
         const s = trackerSummary(plan, cs, { groupTT: group.tt });
-        return `<details class="dh-tactica-row" style="margin:4px 8px;border:1px solid #625F59;background:#242424;color:#E5E1D8"><summary style="cursor:pointer;padding:3px 8px"><i class="fa-solid fa-compass" style="color:#C4A962"></i> ${esc(plan.name)} · ${esc(T('Tracker.Active'))} ${s.active}${s.groupTT !== null ? ` / TT ${s.groupTT}` : ''}</summary>
+        return `<details class="dh-tactica-row" style="margin:4px 8px;border:1px solid var(--ds-line);background:var(--ds-bg-2);color:var(--ds-parchment)"><summary style="cursor:pointer;padding:3px 8px"><i class="fa-solid fa-compass" style="color:var(--ds-accent)"></i> ${esc(plan.name)} · ${esc(T('Tracker.Active'))} ${s.active}${s.groupTT !== null ? ` / TT ${s.groupTT}` : ''}</summary>
             <div style="padding:4px 8px;display:grid;grid-template-columns:1fr auto;gap:2px 12px"><span>${esc(T('GroupTT'))}</span><b>${s.groupTT ?? '–'}</b><span>${esc(T('Tracker.Start'))}</span><b>${s.start}</b><span>${esc(T('Tracker.Active'))}</span><b>${s.active}${s.unrated ? ` (+${s.unrated} ${esc(T('Unrated'))})` : ''}</b><span>${esc(T('Tracker.Reserve'))}</span><b>${s.reserve}</b><span>${esc(T('Tracker.Counts'))}</span><b>${s.pcs} / ${s.npcs}</b></div></details>`;
     });
     if (!rows.length) return;

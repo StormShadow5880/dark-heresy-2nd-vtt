@@ -17,7 +17,7 @@ export function merchantTab() {
     selected ??= all[0]?.id ?? null;
     if (draft && draft.id !== selected) draft = null;
     const m = draft ?? (selected ? merchantById(selected) : null);
-    const list = all.map((x) => `<div style="padding:3px;border:1px solid ${x.id === selected ? '#C4A962' : 'transparent'};cursor:pointer" data-m-select="${esc(x.id)}"><i class="fa-solid ${x.open ? 'fa-store' : 'fa-store-slash'}"></i> ${esc(x.name)} <small>${x.open ? esc(T('Merchants.Open')) : esc(T('Merchants.Closed'))}</small></div>`).join('');
+    const list = all.map((x) => `<div style="padding:3px;border:1px solid ${x.id === selected ? 'var(--ds-accent)' : 'transparent'};cursor:pointer" data-m-select="${esc(x.id)}"><i class="fa-solid ${x.open ? 'fa-store' : 'fa-store-slash'}"></i> ${esc(x.name)} <small>${x.open ? esc(T('Merchants.Open')) : esc(T('Merchants.Closed'))}</small></div>`).join('');
     return `<div style="display:grid;grid-template-columns:24% 1fr;gap:10px">
         <aside><h3>${esc(T('Merchants.Title'))}</h3>${list || `<small>${esc(T('Merchants.None'))}</small>`}
           <div class="bar"><button type="button" data-m-act="new">${esc(T('Merchants.New'))}</button></div></aside>
@@ -53,7 +53,7 @@ function editor(m) {
           <span><button type="button" data-m-act="bind">${esc(T('Merchants.BindToken'))}</button> ${m.tokenId ? `<small>${esc(game.scenes.get(m.sceneId)?.name ?? '?')} / ${esc(game.scenes.get(m.sceneId)?.tokens.get(m.tokenId)?.name ?? '?')}</small>` : `<small>${esc(T('Merchants.NotBound'))}</small>`}</span></label>
       </div>
       <h3 style="margin-top:10px">${esc(T('Merchants.Assortment'))}</h3>
-      <div data-m-drop style="border:1px dashed #625F59;padding:4px;min-height:40px"><small>${esc(T('Merchants.DropHint'))}</small>
+      <div data-m-drop style="border:1px dashed var(--ds-line);padding:4px;min-height:40px"><small>${esc(T('Merchants.DropHint'))}</small>
         <table><tr><th></th><th>${esc(T('Merchants.Item'))}</th><th>${esc(tr('DH2.Market.Quality.Col.Quality'))}</th><th>${esc(T('Merchants.Quantity'))}</th><th>${esc(T('Merchants.PriceCol'))}</th><th>${esc(T('Merchants.Limit'))}</th><th>${esc(T('Merchants.Note'))}</th><th></th></tr>${rows}</table></div>
       <div class="bar"><button type="button" data-m-act="add">+ ${esc(T('Merchants.AddItem'))}</button><button type="button" data-m-act="random">${esc(T('Merchants.Random'))}</button><button type="button" data-m-act="preview">${esc(T('Merchants.Preview'))}</button>
         <button type="button" class="gold" data-m-act="save">${esc(T('Merchants.Save'))}</button>

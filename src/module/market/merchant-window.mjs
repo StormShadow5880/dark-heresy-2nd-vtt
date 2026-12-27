@@ -11,15 +11,6 @@ const T = (k, d) => tr(`DH2.Market.${k}`, d);
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ''));
 const num = (n) => new Intl.NumberFormat(game.i18n?.lang || 'en').format(n);
 
-const CSS = `<style>
-.dh-mw{background:#1B1B1B;color:#E5E1D8;font-size:13px;padding:8px;display:grid;gap:6px}
-.dh-mw .head{display:flex;gap:10px;align-items:center;background:#242424;border:1px solid #625F59;padding:6px}
-.dh-mw .head img{width:48px;height:48px;object-fit:cover;border:1px solid #C4A962}.dh-mw b{color:#C4A962}.dh-mw small{color:#AAA69E}
-.dh-mw table{width:100%;border-collapse:collapse}.dh-mw td{border-bottom:1px solid #625F59;padding:4px;vertical-align:middle}
-.dh-mw button{background:#242424;color:#E5E1D8;border:1px solid #C4A962;cursor:pointer;width:auto;height:auto;padding:2px 9px;margin:0}.dh-mw button:disabled{opacity:.45;cursor:not-allowed;border-color:#625F59}
-.dh-mw input[type=number]{width:3.6rem;background:#1B1B1B;color:#E5E1D8;border:1px solid #625F59}
-.dh-mw .warn{color:#C4A962}
-</style>`;
 
 export class MerchantWindow extends ApplicationV2 {
     static DEFAULT_OPTIONS = { classes: ['dh-ui', 'dh-dialog', 'dh-imperial'], position: { width: 600, height: 'auto' }, window: { title: 'DH2.Market.Merchants.Window', resizable: true } };
@@ -46,7 +37,7 @@ export class MerchantWindow extends ApplicationV2 {
         const actors = this.#actors();
         this.#actorId = actors.some((a) => a.id === this.#actorId) ? this.#actorId : (game.user.character?.id ?? actors[0]?.id ?? null);
         const actor = game.actors.get(this.#actorId);
-        if (!m) return `${CSS}<div class="dh-mw"><p>${esc(T('Merchants.Gone'))}</p></div>`;
+        if (!m) return `<div class="dh-mw"><p>${esc(T('Merchants.Gone'))}</p></div>`;
         const use = this.#preview ? { ok: true } : mayUse(m, actor?.id);
         const balance = Number(accountOf(actor)?.balance) || 0;
         const readOnly = !hasGM() || this.#preview;
@@ -65,7 +56,7 @@ export class MerchantWindow extends ApplicationV2 {
         }));
         const picker = actors.length > 1 ? `<select data-actor>${actors.map((a) => `<option value="${a.id}" ${a.id === this.#actorId ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select>` : esc(actor?.name ?? '');
         const note = this.#preview ? T('Merchants.PreviewNote') : !use.ok ? T(`Merchants.Refused.${use.reason}`) : !hasGM() ? T('Merchants.NoGm') : '';
-        return `${CSS}<div class="imp-wrap">${heroHtml({ title: m.name })}<div class="dh-mw">
+        return `<div class="imp-wrap">${heroHtml({ title: m.name })}<div class="dh-mw">
           <div class="head">${m.portrait ? `<img src="${esc(m.portrait)}" alt="">` : ''}<div style="flex:1"><b>${esc(m.name)}</b><br><small>${esc(m.description)}</small></div>
             <div style="text-align:right">${picker}<br><b>${num(balance)} ☉</b></div></div>
           ${note ? `<p class="warn">${esc(note)}</p>` : ''}

@@ -1,8 +1,8 @@
 // Tickets window: list with filters on the left, ticket or form on the right. Rules start with .dh-tickets-window so Foundry controls cannot bleed in.
-$g: #d9b677;
-$m: #ada596;
-$t: #79cfb4;
-$bad: #ff927e;
+$g: var(--ds-accent);
+$m: var(--ds-soft);
+$t: var(--ds-teal);
+$bad: var(--ds-bad);
 
 .application.dh-tickets-window {
     background: #101113;

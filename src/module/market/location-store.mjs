@@ -32,6 +32,7 @@ export function registerMarketSettings() {
     });
 }
 export const onMarketChanged = (fn) => window.addEventListener(CHANGED, fn);
+export const offMarketChanged = (fn) => window.removeEventListener(CHANGED, fn);
 
 /* ------------------------------ private journal ------------------------------ */
 

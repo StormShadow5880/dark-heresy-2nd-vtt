@@ -16,20 +16,6 @@ export const typeLabel = (k) => (k ? T(`Type.${k}`) : '');
 export const profileLabel = (k) => (k ? T(`Profile.${k}`) : '');
 const options = (keys, label, selected, empty) => `${empty ? `<option value="">${esc(empty)}</option>` : ''}${keys.map((k) => `<option value="${esc(k)}" ${k === selected ? 'selected' : ''}>${esc(label(k))}</option>`).join('')}`;
 
-const CSS = `<style>
-.dh-market-loc{display:grid;grid-template-columns:30% 1fr;gap:10px;height:100%;background:#1B1B1B;color:#E5E1D8;padding:8px}
-.dh-market-loc aside,.dh-market-loc form{background:#242424;border:1px solid #625F59;padding:8px;overflow:auto}
-.dh-market-loc h3{color:#C4A962;margin:0 0 6px;border:0}
-.dh-market-loc .row{display:flex;gap:6px;align-items:center;padding:4px;border:1px solid transparent;cursor:pointer}
-.dh-market-loc .row.is-sel{border-color:#C4A962}
-.dh-market-loc .row small{color:#AAA69E}
-.dh-market-loc label{display:block;margin:6px 0 2px;color:#AAA69E;font-size:.85em}
-.dh-market-loc input,.dh-market-loc select,.dh-market-loc textarea{width:100%;background:#1B1B1B;color:#E5E1D8;border:1px solid #625F59}
-.dh-market-loc .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.dh-market-loc button{background:#242424;color:#E5E1D8;border:1px solid #625F59;cursor:pointer}
-.dh-market-loc button.gold{border-color:#C4A962;color:#C4A962}
-.dh-market-loc .warn{color:#C4A962}
-</style>`;
 
 /** The modifier list of the textarea; null when it is not valid JSON (the save is then refused) */
 function parseModifiers(text) {
@@ -66,7 +52,7 @@ export class LocationWindow extends ApplicationV2 {
         const ref = all.filter((l) => l.id !== loc.id);
         const sug = suggestedProfile(loc.worldType);
         const info = loc.id ? (status.ok ? `${T('TradeOn')}: ${esc(profileLabel(status.profile))}` : `<span class="warn">${esc(T(`Reason.${status.reason}`))}</span>`) : '';
-        const html = `${CSS}<div class="imp-wrap">${heroHtml({ title: T('LocationsTitle') })}<div class="dh-market-loc">
+        const html = `<div class="imp-wrap">${heroHtml({ title: T('LocationsTitle') })}<div class="dh-market-loc">
           <aside><h3>${esc(T('Places'))}</h3>${list || `<small>${esc(T('NoLocations'))}</small>`}
             <div class="btns"><button type="button" data-act="new">${esc(T('New'))}</button>
               <select data-sample><option value="">${esc(T('ImportSample'))}</option>${Object.entries(SAMPLE_TEMPLATES).map(([k, t]) => `<option value="${k}">${esc(t.worldName)}</option>`).join('')}</select></div>

@@ -22,66 +22,6 @@ const ROLE_LABEL = (r) => (r ? T(`Role.${r}`) : '–');
 const ORIGIN_LABEL = (o) => (o ? T(`Origin.${o}`) : T('Origin.none'));
 const COLOUR = { trivial: '#8fa7a0', light: '#9bb08a', moderate: '#c9b56a', balanced: '#C4A962', hard: '#d08a4a', veryHard: '#c4624a', extreme: '#b03a3a' };
 
-const CSS = `<style>
-.dh-tx{display:flex;flex-direction:column;height:100%;min-width:760px;min-height:480px;background:#1B1B1B;color:#E5E1D8;font-size:13px}
-.dh-tx *{box-sizing:border-box}
-.dh-tx .top{display:flex;align-items:center;gap:12px;padding:6px 12px;border-bottom:1px solid #625F59}
-.dh-tx .top .brand{letter-spacing:.35em;color:#C4A962;font-size:1.1em;flex:1}
-.dh-tx .tabs{display:flex;gap:18px;padding:0 12px;border-bottom:1px solid #625F59}
-.dh-tx .tabs button{background:none;border:0;border-bottom:3px solid transparent;color:#E5E1D8;padding:8px 4px;font-size:1.05em;cursor:pointer;width:auto;height:auto}
-.dh-tx .tabs button.on{color:#C4A962;border-bottom-color:#C4A962}
-.dh-tx .bar{display:flex;gap:8px;align-items:center;padding:6px 12px;border-bottom:1px solid #625F59}
-.dh-tx .bar input.name{font-size:1.3em;font-weight:600;background:transparent;border:0;border-bottom:1px solid transparent;color:#E5E1D8;flex:1;min-width:120px}
-.dh-tx .bar input.name:hover,.dh-tx .bar input.name:focus{border-bottom-color:#C4A962}
-.dh-tx button,.dh-tx select,.dh-tx input[type=text],.dh-tx input[type=number],.dh-tx input[type=search],.dh-tx textarea{background:#242424;color:#E5E1D8;border:1px solid #625F59;height:auto;line-height:1.3;padding:3px 8px;width:auto;margin:0}
-.dh-tx button{cursor:pointer;flex:none}
-.dh-tx button:focus-visible,.dh-tx select:focus-visible,.dh-tx input:focus-visible,.dh-tx textarea:focus-visible,.dh-tx [tabindex]:focus-visible{outline:2px solid #C4A962;outline-offset:1px}
-.dh-tx button.gold{border-color:#C4A962;color:#C4A962}.dh-tx button.fill{background:#C4A962;color:#1B1B1B;font-weight:700}
-.dh-tx button:disabled{opacity:.45;cursor:not-allowed}
-.dh-tx .cols{flex:1;display:grid;grid-template-columns:28% 43% 29%;min-height:0}
-.dh-tx .col{display:flex;flex-direction:column;min-height:0;border-right:1px solid #625F59;background:#1B1B1B}
-.dh-tx .col:last-child{border-right:0}
-.dh-tx .col>h3{margin:0;padding:8px 12px;color:#E5E1D8;font-size:1.5em;border:0;display:flex;justify-content:space-between;align-items:center}
-.dh-tx .col>h3 .n{color:#C4A962;font-size:.8em}
-.dh-tx .scroll{flex:1;overflow:auto;padding:0 12px;min-height:0}
-.dh-tx .foot{padding:8px 12px;border-top:1px solid #625F59;background:#242424}
-.dh-tx table{width:100%;border-collapse:collapse}
-.dh-tx th{text-align:left;color:#AAA69E;font-weight:600;padding:4px;border-bottom:1px solid #625F59}
-.dh-tx td{padding:4px;border-bottom:1px solid #3a3a3a;vertical-align:middle}
-.dh-tx td.num,.dh-tx th.num{text-align:right}
-.dh-tx .stat{display:flex;justify-content:space-between;color:#C4A962;font-weight:700;padding:2px 0}
-.dh-tx .stat span:last-child{color:#E5E1D8}
-.dh-tx small,.dh-tx .dim{color:#AAA69E}
-.dh-tx .chip{border:1px solid #625F59;padding:0 6px;border-radius:8px;font-size:.8em;color:#AAA69E;white-space:nowrap}
-.dh-tx .chip.gold{border-color:#C4A962;color:#C4A962}.dh-tx .chip.bad{border-color:#b46a5a;color:#d08a7a}
-.dh-tx .warn{color:#d9b25a;margin:4px 0}.dh-tx .err{color:#d08a7a;margin:4px 0}
-.dh-tx .meter{height:10px;background:#3a3a3a;border-radius:5px;overflow:hidden;position:relative}
-.dh-tx .meter i{display:block;height:100%;background:#C4A962}
-.dh-tx .meter.over i{background:#c4624a}
-.dh-tx .btm{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.dh-tx .btm .big{font-size:1.8em;font-weight:600}
-.dh-tx .btm .grow{flex:1;min-width:160px}
-.dh-tx .step{display:inline-flex;border:1px solid #625F59}.dh-tx .step button{border:0}.dh-tx .step input{width:3.2em;text-align:center;border:0;border-left:1px solid #625F59;border-right:1px solid #625F59}
-.dh-tx .row-link{cursor:pointer;color:#E5E1D8;background:none;border:0;padding:0;text-align:left}
-.dh-tx .row-link:hover{color:#C4A962}
-.dh-tx .filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 12px;border-bottom:1px solid #3a3a3a}
-.dh-tx .filters label{display:flex;flex-direction:column;font-size:.8em;color:#AAA69E}
-.dh-tx .filters select,.dh-tx .filters input{width:100%}
-.dh-tx .page{padding:12px;overflow:auto;flex:1}
-.dh-tx h4{color:#C4A962;margin:10px 0 4px;border:0}
-.dh-tx .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.dh-tx .waves{display:flex;gap:4px;flex-wrap:wrap;padding:4px 12px}
-.dh-tx .waves button.on{border-color:#C4A962;color:#C4A962}
-.dh-tx.compact .cols{grid-template-columns:1fr 1fr}
-.dh-tx.compact .col.pcs{grid-column:1 / span 2;border-right:0;border-bottom:1px solid #625F59;max-height:240px}
-.dh-tx.compact .col.pcs.folded .scroll,.dh-tx.compact .col.pcs.folded .foot{display:none}
-.dh-tx.compact .col.pcs .foot{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.dh-tx .fold{display:none}.dh-tx.compact .fold{display:inline-block}
-.dh-tx .ico{width:1.6em;text-align:center}
-.dh-tx .menu{position:relative}
-.dh-tx .menu .pop{position:absolute;right:0;top:100%;background:#242424;border:1px solid #625F59;z-index:5;min-width:160px;display:none;flex-direction:column}
-.dh-tx .menu.open .pop{display:flex}
-.dh-tx .menu .pop button{border:0;text-align:left;border-bottom:1px solid #3a3a3a}
-</style>`;
 
 export class TacticaWindow extends ApplicationV2 {
     static DEFAULT_OPTIONS = { id: 'dh-tactica', classes: ['dh-ui', 'dh-dialog', 'dh-imperial'], position: { width: 1200, height: 760 }, window: { title: 'DH2.Tactica.Title', icon: 'fa-solid fa-compass', resizable: true } };
@@ -170,7 +110,7 @@ export class TacticaWindow extends ApplicationV2 {
             <select data-scene aria-label="${esc(T('Scene'))}"><option value="">${esc(T('NoScene'))}</option>${scenes}</select>
             <div class="menu"><button data-menu aria-haspopup="true" aria-label="${esc(T('MenuLabel'))}"><i class="fa-solid fa-ellipsis-vertical"></i></button><div class="pop">${['new', 'open', 'duplicate', 'import', 'export', 'delete'].map((k) => `<button data-do="${k}">${esc(T(`Menu.${k}`))}</button>`).join('')}</div></div>
             <button class="gold" data-do="save">${esc(T('Save'))}${this.#dirty ? ' •' : ''}</button></div>`;
-        return `${CSS}<div class="dh-tx">
+        return `<div class="dh-tx">
             ${heroHtml({ title: 'Tactica Imperialis', right: `<span class="chip gold">${esc(T('GmOnlyBadge'))}</span>` })}
             <div class="tabs" role="tablist">${tabs}</div>${bar}${body}</div>`;
     }
@@ -240,7 +180,7 @@ export class TacticaWindow extends ApplicationV2 {
     #enemyRow(e, fav, rest) {
         const star = fav.has(e.uuid);
         const origin = e.origin ? `<span class="chip ${e.origin === 'estimate' ? 'bad' : ''}" title="${esc(ORIGIN_LABEL(e.origin))}">${esc(ORIGIN_LABEL(e.origin))}</span>` : `<span class="chip bad">${esc(T('Unrated'))}</span>`;
-        return `<tr><td><button class="row-link" data-preview="${esc(e.uuid)}">${esc(e.name)}</button> <button class="row-link" data-fav="${esc(e.uuid)}" aria-pressed="${star}" aria-label="${esc(T('Favorite'))}"><i class="fa-${star ? 'solid' : 'regular'} fa-star" style="color:${star ? '#C4A962' : '#625F59'}"></i></button><br><small>${esc([e.faction, e.packLabel].filter(Boolean).join(' · '))}</small></td>
+        return `<tr><td><button class="row-link" data-preview="${esc(e.uuid)}">${esc(e.name)}</button> <button class="row-link" data-fav="${esc(e.uuid)}" aria-pressed="${star}" aria-label="${esc(T('Favorite'))}"><i class="fa-${star ? 'solid' : 'regular'} fa-star" style="color:${star ? 'var(--ds-accent)' : 'var(--ds-line)'}"></i></button><br><small>${esc([e.faction, e.packLabel].filter(Boolean).join(' · '))}</small></td>
             <td>${esc(ROLE_LABEL(e.role))}</td><td class="num">${e.tv === null ? '–' : nf(e.tv)}<br>${origin}</td>
             <td class="num"><button data-add="${esc(e.uuid)}" aria-label="${esc(T('AddOne', { name: e.name }))}"><i class="fa-solid fa-circle-plus"></i></button></td></tr>`;
     }
@@ -250,7 +190,7 @@ export class TacticaWindow extends ApplicationV2 {
         const goal = plan.goal;
         const goalSel = `<select data-goal aria-label="${esc(T('GoalLabel'))}">${DM_TARGET_KEYS.map((k) => `<option value="${k}" ${goal.key === k ? 'selected' : ''}>${esc(T(`Goal.${k}`))} ${DM_TARGETS[k]} %</option>`).join('')}</select>`;
         const waves = `<div class="waves" role="tablist">${plan.waves.map((w, i) => `<button data-wave="${w.id}" class="${w.id === wave.id ? 'on' : ''}" role="tab" aria-selected="${w.id === wave.id}">${esc(w.name || (plan.waves.length > 1 ? T('WaveN', { n: i + 1 }) : T('Wave1')))}${w.activated ? '' : ` <small>${esc(T('Reserve'))}</small>`}${w.prepared ? ' <i class="fa-solid fa-check" aria-hidden="true"></i>' : ''}</button>`).join('')}<button data-addwave aria-label="${esc(T('AddWave'))}"><i class="fa-solid fa-plus"></i> ${esc(T('Wave'))}</button></div>`;
-        const lines = plan.entries.filter((e) => e.wave === wave.id).map((e) => `<div style="padding:6px 0;border-bottom:1px solid #3a3a3a"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(e.name)}${plan.unresolved?.includes(e.uuid) ? ` <span class="chip bad">${esc(T('Unresolved'))}</span>` : ''}</b><button data-remove="${esc(e.uuid)}" aria-label="${esc(T('Remove', { name: e.name }))}"><i class="fa-solid fa-xmark"></i></button></div>
+        const lines = plan.entries.filter((e) => e.wave === wave.id).map((e) => `<div style="padding:6px 0;border-bottom:1px solid var(--ds-hair)"><div style="display:flex;justify-content:space-between;gap:6px"><b>${esc(e.name)}${plan.unresolved?.includes(e.uuid) ? ` <span class="chip bad">${esc(T('Unresolved'))}</span>` : ''}</b><button data-remove="${esc(e.uuid)}" aria-label="${esc(T('Remove', { name: e.name }))}"><i class="fa-solid fa-xmark"></i></button></div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="chip">${esc(ROLE_LABEL(e.role))}</span><span class="dim">${e.tv === null ? esc(T('Unrated')) : `TV ${nf(e.tv)}`}</span>${e.origin ? `<span class="chip ${e.origin === 'estimate' ? 'bad' : ''}">${esc(ORIGIN_LABEL(e.origin))}</span>` : ''}
             <span class="step"><button data-dec="${esc(e.uuid)}" aria-label="−">−</button><input type="number" min="1" step="1" data-count="${esc(e.uuid)}" value="${e.count}" aria-label="${esc(T('Quantity'))}"><button data-inc="${esc(e.uuid)}" aria-label="+">+</button></span>
             <b style="margin-left:auto">${e.tv === null ? '–' : nf(e.tv * e.count)}</b></div></div>`).join('');
@@ -481,7 +421,7 @@ export class TacticaWindow extends ApplicationV2 {
         if (!doc) return ui.notifications.warn(T('Missing'));
         const e = (await this.#loadEnemies()).find((x) => x.uuid === uuid);
         const sys = doc.system;
-        const content = `<div style="display:flex;gap:10px"><img src="${esc(doc.img)}" style="width:96px;height:96px;object-fit:cover;border:1px solid #625F59"><div><b>${esc(doc.name)}</b><br>${esc(T('RoleLabel'))}: ${esc(ROLE_LABEL(e?.role))} · TV ${e?.tv ?? '–'} (${esc(ORIGIN_LABEL(e?.origin))})<br>${esc(T('Faction'))}: ${esc(sys.faction || '–')}<br>${esc(T('Wounds'))}: ${nf(sys.wounds?.max)}</div></div>`;
+        const content = `<div style="display:flex;gap:10px"><img src="${esc(doc.img)}" style="width:96px;height:96px;object-fit:cover;border:1px solid var(--ds-line)"><div><b>${esc(doc.name)}</b><br>${esc(T('RoleLabel'))}: ${esc(ROLE_LABEL(e?.role))} · TV ${e?.tv ?? '–'} (${esc(ORIGIN_LABEL(e?.origin))})<br>${esc(T('Faction'))}: ${esc(sys.faction || '–')}<br>${esc(T('Wounds'))}: ${nf(sys.wounds?.max)}</div></div>`;
         const r = await DialogV2.wait({ window: { title: doc.name }, content, buttons: [{ action: 'sheet', label: T('OpenSheet') }, { action: 'analyse', label: T('Analysis') }, { action: 'close', label: T('Close'), default: true }], rejectClose: false, modal: false });
         if (r === 'sheet') doc.sheet.render(true);
         if (r === 'analyse') { this.#tab = 'threat'; this.#analysis = { uuid }; this.render(); }
