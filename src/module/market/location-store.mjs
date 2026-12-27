@@ -7,6 +7,7 @@
  * - Players only read. Every change checks `game.user.isGM`; a player's attempt is refused with a message.
  * A change is written as one new state (the reducers in rules/market/location-model.mjs), so two GMs cannot half-apply a step.
  */
+import { privateKeyUpdate } from '../rules/market/private-update.mjs';
 import { emptyTrade, grantException, revokeException, setMode } from '../rules/market/trade-mode.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
@@ -168,6 +169,18 @@ export async function writePrivate(name, value) {
     if (!game.user.isGM) return;
     const doc = await ensurePrivateJournal();
     await doc.update({ [`flags.${SYSTEM_ID}`]: { ...(doc.flags?.[SYSTEM_ID] ?? {}), [name]: value } }, { recursive: false, diff: false });
+}
+
+/**
+ * Changes single records of a named GM-only map WITHOUT rewriting the whole map (and the other names next to it): one small update, replace
+ * (`==`) for a written record, delete (`-=`) for a removed one. `entries` = { key: value }, `remove` = [key]. Keys must not contain a dot.
+ */
+export async function writePrivateKeys(name, entries = {}, remove = []) {
+    if (!game.user.isGM) return;
+    const update = privateKeyUpdate(SYSTEM_ID, name, entries, remove);
+    if (!Object.keys(update).length) return;
+    const doc = await ensurePrivateJournal();
+    await doc.update(update);
 }
 
 /** The migration only: replaces the whole state (public and private halves) in one write; GM only, refused on a revision conflict */

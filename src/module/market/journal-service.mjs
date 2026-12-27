@@ -6,7 +6,7 @@
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { isExecutor } from '../actions/gm-executor.mjs';
-import { readPrivate, writePrivate } from './location-store.mjs';
+import { readPrivate, writePrivateKeys } from './location-store.mjs';
 import * as J from '../rules/market/txn-journal.mjs';
 import { unbook } from '../rules/solar.mjs';
 import { accountOf } from '../actions/transfers-view.mjs';
@@ -16,7 +16,10 @@ const NAME = 'market-journal';
 const T = (k, d) => tr(`DH2.Market.${k}`, d);
 
 export const readJournal = () => readPrivate(NAME);
-const save = (journal) => writePrivate(NAME, journal);
+/** One record, one small write (not the whole journal) */
+const saveRecord = (rec) => writePrivateKeys(NAME, { [rec.id]: rec });
+/** States that are only a step inside one operation: they are kept in memory and go to the database with the next write that matters */
+const LAZY = new Set(['validating', 'prepared']);
 
 /** The reserved pieces go back: the global stock for market lines, the row of the merchant for merchant lines */
 export async function giveStockBack(lines = []) {
@@ -29,13 +32,13 @@ export async function giveStockBack(lines = []) {
 /** One transaction in the journal: every call writes the new record (small: one record per transaction) */
 export async function openTransaction(fields) {
     let rec = J.begin({ ...fields, at: Date.now() });
-    const write = async () => save({ ...readJournal(), [rec.id]: rec });
+    const write = () => saveRecord(rec);
     await write();
     const at = () => Date.now();
     return {
         id: rec.id,
         get record() { return rec; },
-        move: async (state, note = '', data = null) => { rec = J.move(rec, state, { at: at(), note, data }); await write(); },
+        move: async (state, note = '', data = null) => { rec = J.move(rec, state, { at: at(), note, data }); if (!LAZY.has(state)) await write(); },
         applied: async (w, data = null) => { rec = J.applied(rec, w, { at: at(), data }); await write(); },
     };
 }
@@ -94,7 +97,7 @@ export async function recoverPendingTransactions() {
 
 async function openExisting(rec) {
     let cur = rec;
-    const write = () => save({ ...readJournal(), [cur.id]: cur });
+    const write = () => saveRecord(cur);
     return {
         get record() { return cur; },
         move: async (state, note = '') => { cur = J.move(cur, state, { at: Date.now(), note }); await write(); },
@@ -108,7 +111,7 @@ export async function resolveManual(id, decision, note = '') {
     if (!rec || rec.state !== 'manualReview' || !['rolledBack', 'committed'].includes(decision)) return false;
     // a manualReview record is not terminal for move(): lift it by hand
     const next = { ...rec, state: 'rollbackPending' };
-    await save({ ...readJournal(), [id]: J.move(next, decision, { at: Date.now(), note: `GM: ${note}` }) });
+    await saveRecord(J.move(next, decision, { at: Date.now(), note: `GM: ${note}` }));
     return true;
 }
 
@@ -116,9 +119,6 @@ export async function resolveManual(id, decision, note = '') {
 export async function pruneJournal({ apply = false, now = Date.now() } = {}) {
     const journal = readJournal();
     const ids = J.prunable(journal, now);
-    if (apply && ids.length) {
-        const keep = Object.fromEntries(Object.entries(journal).filter(([id]) => !ids.includes(id)));
-        await save(keep);
-    }
+    if (apply && ids.length) await writePrivateKeys(NAME, {}, ids);
     return ids;
 }

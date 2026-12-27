@@ -82,3 +82,12 @@ test('selling: list -> quality -> half -> pushes -> location -> condition, with 
     // Poor: 500 -> half 250
     assert.equal(sellOffer({ listPrice: 1000, craftsmanship: 'Poor' }).unit, 250);
 });
+
+import { privateKeyUpdate } from '../src/module/rules/market/private-update.mjs';
+test('journal writes touch only the records that changed (one small update, not the whole map)', () => {
+    const u = privateKeyUpdate('dark-heresy-2nd', 'market-journal', { t1: { state: 'committed' } }, ['old1', 'old2']);
+    assert.deepEqual(Object.keys(u), ['flags.dark-heresy-2nd.market-journal.==t1', 'flags.dark-heresy-2nd.market-journal.-=old1', 'flags.dark-heresy-2nd.market-journal.-=old2']);
+    assert.equal(u['flags.dark-heresy-2nd.market-journal.-=old1'], null);
+    assert.deepEqual(privateKeyUpdate('s', 'n', {}, []), {});
+    assert.throws(() => privateKeyUpdate('s', 'n', { 'a.b': 1 }), /dot/);
+});

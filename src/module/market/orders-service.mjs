@@ -7,7 +7,7 @@ import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { isExecutor } from '../actions/gm-executor.mjs';
 import { accountOf } from '../actions/transfers-view.mjs';
-import { marketState, readPrivate, releaseItem, writePrivate } from './location-store.mjs';
+import { marketState, readPrivate, releaseItem, writePrivateKeys } from './location-store.mjs';
 import { enqueue } from './intake.mjs';
 import { modeFor } from './trade-service.mjs';
 import { resolveLines, runOrder } from './order-service.mjs';
@@ -135,7 +135,7 @@ export async function checkAll() {
 }
 
 async function storeAnalysis(all, result, facts) {
-    const recs = { ...records() };
+    const changed = {};
     const mirrors = new Map();
     for (const o of all) {
         const a = result.get(o.request.orderId);
@@ -144,12 +144,12 @@ async function storeAnalysis(all, result, facts) {
         const status = a.verdict === 'cancelled' ? 'cancelled' : o.record.status === 'priceChanged' && a.verdict === 'priceChanged' ? 'priceChanged' : keep;
         const rec = { ...o.record, status, reasons: a.reasons, unit: a.unit, total: a.total, checkedAt: Date.now(), ...(status === 'cancelled' ? { finishedAt: Date.now() } : {}) };
         if (a.verdict === 'priceChanged') rec.offer = a.unit;
-        recs[o.request.orderId] = rec;
+        changed[o.request.orderId] = rec;
         const list = mirrors.get(o.actor.id) ?? { actor: o.actor, data: {} };
         list.data[o.request.orderId] = { status: rec.status, reasons: rec.reasons, total: rec.total, unit: rec.unit, offer: rec.offer ?? null, rejected: rec.rejectReason ?? '' };
         mirrors.set(o.actor.id, list);
     }
-    await writePrivate(RECORDS, recs);
+    await writePrivateKeys(RECORDS, changed); // only the records that were looked at, in one update
     for (const { actor, data } of mirrors.values()) await actor.setFlag(SYSTEM_ID, O.MIRROR_FLAG, { ...mirrorOf(actor), ...data });
     notifyGM();
 }
@@ -161,9 +161,8 @@ export async function previewBatch() {
 }
 
 async function setRecord(order, patch) {
-    const recs = { ...records(), [order.request.orderId]: { ...order.record, ...patch } };
-    await writePrivate(RECORDS, recs);
-    const rec = recs[order.request.orderId];
+    const rec = { ...order.record, ...patch };
+    await writePrivateKeys(RECORDS, { [order.request.orderId]: rec });
     await order.actor.setFlag(SYSTEM_ID, O.MIRROR_FLAG, { ...mirrorOf(order.actor), [order.request.orderId]: { status: rec.status, reasons: rec.reasons ?? [], total: rec.total ?? null, unit: rec.unit ?? null, offer: rec.offer ?? null, rejected: rec.rejectReason ?? '' } });
     notifyGM();
 }
@@ -256,7 +255,7 @@ export async function pruneOrders({ apply = false, now = Date.now() } = {}) {
             const m = mirrorOf(actor);
             if (ids.some((id) => m[id])) await actor.setFlag(SYSTEM_ID, O.MIRROR_FLAG, Object.fromEntries(Object.entries(m).filter(([id]) => !ids.includes(id))));
         }
-        await writePrivate(RECORDS, Object.fromEntries(Object.entries(recs).filter(([id]) => !ids.includes(id))));
+        await writePrivateKeys(RECORDS, {}, ids);
     }
     return ids;
 }

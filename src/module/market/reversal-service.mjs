@@ -5,7 +5,7 @@ import { accountOf } from '../actions/transfers-view.mjs';
 import { unbook } from '../rules/solar.mjs';
 import { canReverse, markReversed } from '../rules/market/txn-journal.mjs';
 import { readJournal } from './journal-service.mjs';
-import { writePrivate } from './location-store.mjs';
+import { writePrivateKeys } from './location-store.mjs';
 import { giveStockBack } from './journal-service.mjs';
 
 export async function reverseTransaction(id) {
@@ -24,7 +24,7 @@ export async function reverseTransaction(id) {
     await actor.deleteEmbeddedDocuments('Item', ids, { dhForce: true });
     await actor.update({ 'system.solar': back.account.balance, [`flags.${SYSTEM_ID}.solarLog`]: back.account.log });
     await giveStockBack(rec.data.stockLines);
-    await writePrivate('market-journal', { ...readJournal(), [id]: markReversed(rec, { at: Date.now(), note: game.user.name }) });
+    await writePrivateKeys('market-journal', { [id]: markReversed(rec, { at: Date.now(), note: game.user.name }) });
     ui.notifications.info(tr('DH2.Market.Txn.Reversed'));
     return { ok: true, reasons: [] };
 }
