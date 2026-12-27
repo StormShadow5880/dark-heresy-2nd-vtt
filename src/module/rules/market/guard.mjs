@@ -21,11 +21,11 @@ export function cleanRequest(data) {
     const base = { type: data.type, opId: data.opId, userId: data.userId, stamp: data.stamp && typeof data.stamp === 'object' ? { locationId: data.stamp.locationId ?? null, visitId: data.stamp.visitId ?? null } : null };
     switch (data.type) {
         case 'market-check':
-            return isId(data.itemUuid) ? { ...base, itemUuid: data.itemUuid, actorId: isId(data.actorId) ? data.actorId : null } : null;
+            return isId(data.itemUuid) ? { ...base, itemUuid: data.itemUuid, actorId: isId(data.actorId) ? data.actorId : null, ...(typeof data.quality === 'string' ? { quality: data.quality.slice(0, 12) } : {}) } : null;
         case 'market-order': {
             if (!isId(data.actorId) || !isId(data.orderId) || !Array.isArray(data.lines) || !data.lines.length || data.lines.length > MAX_LINES) return null;
             if (!data.lines.every((l) => l && isId(l.key) && isQty(l.qty))) return null;
-            return { ...base, actorId: data.actorId, orderId: data.orderId, lines: data.lines.map((l) => ({ key: l.key, name: text(l.name), qty: l.qty, ...(isId(l.profile) ? { profile: l.profile } : {}) })) };
+            return { ...base, actorId: data.actorId, orderId: data.orderId, lines: data.lines.map((l) => ({ key: l.key, name: text(l.name), qty: l.qty, ...(isId(l.profile) ? { profile: l.profile } : {}), ...(typeof l.quality === 'string' ? { quality: l.quality.slice(0, 12) } : {}) })) };
         }
         case 'market-service':
             // a service request: the service (uuid), who pays, and for a quote service the price the GM named (a whole number of Solar)

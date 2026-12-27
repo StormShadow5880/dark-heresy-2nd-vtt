@@ -931,7 +931,31 @@
       "QueueIntro": "These orders were made while no GM was here. Tick what may go through; the usual checks (price, availability, stock, Solar) still apply. Unticked orders are rejected.",
       "QueueApprove": "Run the ticked orders",
       "QueueRejected": "The GM did not approve your waiting order: {items}.",
-      "QueueOf": "{name}"
+      "QueueOf": "{name}",
+      "QualityLabel": "Quality",
+      "PayableOnly": "Affordable only",
+      "Quality": {
+        "poor": "Poor",
+        "common": "Common",
+        "good": "Good",
+        "best": "Best",
+        "Price": "Price",
+        "Rarity": "Rarity (stages)",
+        "Col": {
+          "Quality": "Quality",
+          "Rarity": "Rarity",
+          "Stock": "Stock"
+        },
+        "Effect": {
+          "ws": "Melee tests with this weapon {n}",
+          "damage": "Damage {n}",
+          "unreliable": "Unreliable",
+          "reliable": "Reliable (or loses Unreliable)",
+          "noJam": "no jam, no overheating",
+          "maxAgility": "Maximum Agility {n}",
+          "ap": "AP {n} on every protected zone"
+        }
+      }
     },
     "Creator": {
       "Guide": {

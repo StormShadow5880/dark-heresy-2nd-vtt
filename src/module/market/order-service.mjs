@@ -2,6 +2,9 @@
  * Manufactorum: placing an order. The client sends keys and quantities only; the executor GM loads the items, decides the right to buy
  * (trade on, buying allowed, status found/always) and the prices again, and books through actions/market-order-flow.mjs.
  */
+import { chosenQuality, withQuality } from '../rules/market/quality-variants.mjs';
+import { qualityText } from '../rules/market/craftsmanship.mjs';
+import { effectsOf, getDefaults as getItemEffectDefaults } from '../rules/item-effects.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { intake, marketStamp } from './intake.mjs';
@@ -66,13 +69,20 @@ async function resolveLines(requested, actor) {
             out.push({ key: r.key, name: String(r?.name ?? source.name), qty: Number(r?.qty), status: 'missingData', unit: null });
             continue;
         }
-        const entry = buildEntry({ uuid: source.uuid, name: source.name, type: source.type, system: source.system, flags: source.flags }, { market: source.flags?.[SYSTEM_ID]?.market ?? {} });
+        const base = buildEntry({ uuid: source.uuid, name: source.name, type: source.type, system: source.system, flags: source.flags }, { market: source.flags?.[SYSTEM_ID]?.market ?? {}, hasQualityEffects: source.type === 'cybernetic' && effectsOf(source, getItemEffectDefaults()).some((e) => e.quality) });
+        // the quality the buyer chose: only an allowed quality counts (the client's value is never trusted), without a choice the stored one
+        const quality = chosenQuality(base, r?.quality);
+        const entry = quality ? withQuality(base, quality) : null;
+        if (!entry) {
+            out.push({ key: r.key, name: String(r?.name ?? source.name), qty: Number(r?.qty), status: 'missingData', unit: null });
+            continue;
+        }
         const desc = { uuid: entry.key, category: entry.category, subcategory: entry.subcategory, tags: entry.tags, access: entry.access };
         const held = authorizationsOf(actor);
         const found = resolveModifier(loc?.modifiers ?? [], desc, { id: actor.id, authorizations: held }).modifier;
         const g = gate({ location: loc, desc, modifier: found, actorId: actor.id, held });
         const v = rowView(entry, { ...ctxBase, modifier: g.modifier, released: g.released, accessGranted: !!g.accessGranted, rollRequired: !!g.rollRequired, authorised: g.authorised });
-        out.push({ key: entry.key, profile, stockKey: entryKey(entry.key, entry.variant), tier: v.tier, free: g.released && !g.rollRequired, name: entry.name, qty: Number(r.qty), status: entry.access === 'none' ? 'notTradable' : loc?.buyEnabled === false ? 'tradeDisabled' : v.status, unit: v.price, source, release: g.release });
+        out.push({ key: entry.key, quality: entry.quality, profile, stockKey: entryKey(entry.key, entry.variant), tier: v.tier, free: g.released && !g.rollRequired, name: entry.name, qty: Number(r.qty), status: entry.access === 'none' ? 'notTradable' : loc?.buyEnabled === false ? 'tradeDisabled' : v.status, unit: v.price, source, release: g.release });
     }
     // the stock (modes 'rules' and 'custom'): determined once per visit, only for goods that are really bought from the market (not for a release of the GM)
     const profile = trade.ok ? trade.profile : null;
@@ -129,7 +139,12 @@ async function runOrder({ actorId, userId, orderId, lines }) {
                     data.push(stack);
                     continue;
                 }
-                for (const x of itemsForLine({ name: l.name, quantity: l.qty }, base, base)) data.push(cloneItemData({ ...x, _id: undefined }, { quantity: x.system.quantity }).data);
+                for (const x of itemsForLine({ name: l.name, quantity: l.qty }, base, base)) {
+                    const piece = cloneItemData({ ...x, _id: undefined }, { quantity: x.system.quantity }).data;
+                    // the item is created in the quality that was bought (base values stay as they are; the effects are derived from the quality)
+                    if (l.quality) piece.system.craftsmanship = qualityText(l.quality);
+                    data.push(piece);
+                }
                 // accessory that belongs to the goods (Explosive Collar: exactly one Remote Detonator per collar, no price of its own)
                 const accessory = base.flags?.[SYSTEM_ID]?.im?.accessory;
                 if (accessory) {
@@ -161,7 +176,7 @@ const shared = (raw) => intake(raw, runOrder);
 /** `lines`: [{ key, qty }]; `orderId` is made when the button is pressed (a double click orders once) */
 export function requestOrder({ actor, lines, orderId = foundry.utils.randomID(16) }) {
     if (!marketOn()) return;
-    const data = { type: 'market-order', actorId: actor.id, userId: game.user.id, orderId, opId: orderId, stamp: marketStamp(), lines: lines.map((l) => ({ key: l.key, name: l.name, qty: l.qty, ...(l.profile ? { profile: l.profile } : {}) })) };
+    const data = { type: 'market-order', actorId: actor.id, userId: game.user.id, orderId, opId: orderId, stamp: marketStamp(), lines: lines.map((l) => ({ key: l.key, name: l.name, qty: l.qty, ...(l.profile ? { profile: l.profile } : {}), ...(l.quality ? { quality: l.quality } : {}) })) };
     if (isExecutor()) return shared(data);
     if (!hasGM()) return queueOrder(actor, data);
     return sendRequest(data);

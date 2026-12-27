@@ -13,7 +13,7 @@ const text = (v, n = 80) => String(v ?? '').slice(0, n);
 /** A stored entry cleaned up; null when it cannot be an order */
 export function cleanEntry(e) {
     if (!e || typeof e !== 'object') return null;
-    const lines = (Array.isArray(e.lines) ? e.lines : []).map((l) => ({ key: text(l?.key, 200), name: text(l?.name), qty: Math.trunc(Number(l?.qty)), ...(l?.profile ? { profile: text(l.profile) } : {}) })).filter((l) => l.key && Number.isFinite(l.qty) && l.qty > 0);
+    const lines = (Array.isArray(e.lines) ? e.lines : []).map((l) => ({ key: text(l?.key, 200), name: text(l?.name), qty: Math.trunc(Number(l?.qty)), ...(l?.profile ? { profile: text(l.profile) } : {}), ...(l?.quality ? { quality: text(l.quality, 12) } : {}) })).filter((l) => l.key && Number.isFinite(l.qty) && l.qty > 0);
     if (!text(e.orderId, 40) || !lines.length) return null;
     return { orderId: text(e.orderId, 40), userId: text(e.userId, 40), stamp: e.stamp ?? null, at: Number(e.at) || 0, lines };
 }

@@ -4,6 +4,8 @@
  * chat card and in the stored results (world setting `market-availability`). A repeated request with the same operation id is a no-op.
  * The result belongs to the market area and the item variant, not to the character (see rules/market/availability-store.mjs).
  */
+import { chosenQuality, variantsOf } from '../rules/market/quality-variants.mjs';
+import { qualityText } from '../rules/market/craftsmanship.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { readFresh, writeFresh } from './fresh.mjs';
@@ -60,7 +62,7 @@ export const authorizationsOf = (actor) => {
 };
 
 /** Full evaluation of an item at the active location (executor / GM only: it reads the private modifiers) */
-export function evaluateItem(item, actor = null) {
+export function evaluateItem(item, actor = null, quality = null) {
     const location = currentLocation();
     const state = marketState();
     const trade = tradeStatus(location, byIdOf(state));
@@ -71,8 +73,10 @@ export function evaluateItem(item, actor = null) {
     const held = authorizationsOf(actor);
     const { modifier: found } = resolveModifier(location.modifiers, desc, { id: actor?.id, factions: [], authorizations: held });
     const g = gate({ location, desc, modifier: found, actorId: actor?.id, held });
-    const evaluation = evaluate({ baseTier, craftsmanship: item.system?.craftsmanship, profile: trade.profile, modifier: g.modifier, access: desc.access, accessGranted: !!g.accessGranted });
-    const key = entryKey(desc.uuid, variantKey(item.system?.craftsmanship));
+    // a chosen quality variant (validated by the caller) replaces the stored quality; its result is stored under its own variant key
+    const craftsmanship = quality ? qualityText(quality) : item.system?.craftsmanship;
+    const evaluation = evaluate({ baseTier, craftsmanship, profile: trade.profile, modifier: g.modifier, access: desc.access, accessGranted: !!g.accessGranted });
+    const key = entryKey(desc.uuid, variantKey(craftsmanship));
     return { ...base, key, evaluation, areaId: marketAreaOf(location), gate: g, desc };
 }
 
@@ -84,15 +88,19 @@ async function rollD100() {
 const card = (lines, cls = '') => `<div class="dh-ui dh-card dh-card--ornate ${cls}"><div class="dh-card__eyebrow">${esc(T('Availability'))}</div>${lines.map((l) => `<p class="dh-note">${esc(l)}</p>`).join('')}</div>`;
 
 /** Runs on the executor: check, roll, store, chat card. Returns { status } */
-async function runCheck({ itemUuid, actorId, userId, opId }) {
+async function runCheck({ itemUuid, actorId, userId, opId, quality: asked }) {
     await catalog();
     const item = await fromUuid(itemUuid);
     if (!item || item.documentName !== 'Item') return { status: 'missing' };
     const actor = actorId ? game.actors.get(actorId) : null;
-    const ctx = evaluateItem(item, actor);
+    // the quality must be one that the entry allows (a client value is never trusted); no quality asked = the stored one
+    const entryOfItem = entryByKey(itemKeyOf(item));
+    const quality = entryOfItem ? chosenQuality(entryOfItem, asked) : null;
+    if (entryOfItem && quality === null) return { status: 'missing' };
+    const ctx = evaluateItem(item, actor, entryOfItem ? quality : null);
     const say = (lines) => ChatMessage.create({ content: card(lines), speaker: ChatMessage.getSpeaker({ actor }) });
     if (!ctx.trade.ok) return (await say([T(`Reason.${ctx.trade.reason}`)]), { status: 'no-trade' });
-    const name = item.name;
+    const name = quality && quality !== 'common' ? `${item.name} (${qualityText(quality)})` : item.name;
     const now = game.time.worldTime;
     const state = marketState();
     const stored = storedAvailability();
@@ -125,9 +133,9 @@ async function runCheck({ itemUuid, actorId, userId, opId }) {
 const shared = (raw) => intake(raw, runCheck);
 
 /** A player (or the GM) asks for the availability check of an item; `opId` is made when the button is pressed, so a double click rolls once */
-export function requestCheck({ item, actor = null, opId = foundry.utils.randomID(16) }) {
+export function requestCheck({ item, actor = null, quality = null, opId = foundry.utils.randomID(16) }) {
     if (!marketOn()) return;
-    const data = { type: 'market-check', itemUuid: item.uuid, actorId: actor?.id ?? null, userId: game.user.id, opId, stamp: marketStamp() };
+    const data = { type: 'market-check', itemUuid: item.uuid, actorId: actor?.id ?? null, ...(quality ? { quality } : {}), userId: game.user.id, opId, stamp: marketStamp() };
     if (isExecutor()) return shared(data);
     if (!hasGM()) return ui.notifications.warn(T('NoGm'));
     return sendRequest(data);
@@ -146,7 +154,8 @@ async function runPreroll({ userId }) {
     const state = marketState();
     const trade = tradeStatus(loc, byIdOf(state));
     if (!trade.ok) return;
-    const entries = await catalog();
+    // every allowed quality variant is rolled once (the stored result of a variant is never rolled again)
+    const entries = (await catalog()).flatMap((e) => (e.qualities?.length > 1 ? variantsOf(e) : [e]));
     const dice = (await new Roll(`${Math.max(1, entries.length)}d100`).evaluate()).dice[0].results.map((r) => r.result);
     let i = 0;
     const evaluateEntry = (entry) => {

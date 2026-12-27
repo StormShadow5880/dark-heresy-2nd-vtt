@@ -26,7 +26,11 @@ import { canBuyStatus } from '../rules/market/availability.mjs';
 import { SALES, requestSale, storedSales } from './sale-service.mjs';
 import { TRADABLE_TYPES } from '../rules/market/catalog.mjs';
 import { pushAllowed } from '../rules/market/sale.mjs';
+import { entryKey } from '../rules/market/availability-store.mjs';
 import { sellOffer } from '../rules/market/pricing.mjs';
+import { describeQuality, isAllowedQuality, variantsOf, withQuality } from '../rules/market/quality-variants.mjs';
+import { stockEntry } from '../rules/market/stock.mjs';
+import { storedStock } from './stock-service.mjs';
 import { quantityOf } from '../rules/item-transfer.mjs';
 import { conditionOf, SALE_PERCENT } from '../rules/loot/condition.mjs';
 import { blockItem, releaseItem, revokeRelease, unblockItem } from './location-store.mjs';
@@ -87,9 +91,45 @@ const heavyItemOf = (e) => ({ type: e.type, system: { heavy: e.heavy, heavyUnpow
 const heavyShort = (e) => (e.heavy > 0 || e.heavyUnpowered > 0 ? tr('DH2.Heavy.Name', { x: e.heavy || e.heavyUnpowered }) : '');
 const heavyLine = (e, actor) => (e.heavy > 0 || e.heavyUnpowered > 0 ? (e.heavy > 0 ? statusText(itemStatus(actor, heavyItemOf(e))) : `${heavyShort(e)}: ${tr('DH2.Heavy.Requirement', { x: e.heavyUnpowered })}`) : '');
 
+/** The quality of a cart line: its variant key before an optional "#profile" (`standard` = Common) */
+const qualityOfVariant = (variant) => {
+    const v = String(variant ?? '').split('#')[0];
+    return v === 'standard' || !v ? 'common' : v;
+};
+
+/**
+ * The quality table of the detail view: price, rarity and stock per quality; the active one is highlighted, a change against Common is marked
+ * softly, the tooltip names the mechanical effects. Only reads: choosing a row changes the view, never the market.
+ */
+function qualityTable(base, active, ctx, stock, state) {
+    const variants = variantsOf(base);
+    if (variants.length < 2) return '';
+    const common = rowView(withQuality(base, 'common') ?? variants[0], ctx(variants[0]));
+    const fx = (d) => [
+        `${T('Quality.Price')}: ${d.price}`,
+        `${T('Quality.Rarity')}: ${d.shift > 0 ? '+' : ''}${d.shift}`,
+        ...d.effects.map(([k, n]) => T(`Quality.Effect.${k}`, { n: n > 0 ? `+${n}` : n })),
+    ].join(' · ');
+    const rows = variants.map((x) => {
+        const v = rowView(x, ctx(x));
+        const left = stockEntry(stock, marketAreaOf(currentLocation()), entryKey(x.key, x.variant), state.visit.visitId);
+        const stockText = !left ? '–' : left.remaining === null ? '∞' : left.remaining;
+        const changed = x.quality !== 'common';
+        return `<tr class="${x.quality === active ? 'is-sel' : ''}" data-quality="${x.quality}" data-tooltip="${esc(fx(describeQuality(x, x.quality)))}" style="cursor:pointer"><td>${esc(T(`Quality.${x.quality}`))}</td><td style="text-align:right;${changed && v.price !== common.price ? 'color:#d8b25a' : ''}">${v.price != null ? num(v.price) : '–'}</td><td style="${changed && v.tier !== common.tier ? 'color:#d8b25a' : ''}">${esc(rarityLabel(v.tier))}</td><td style="text-align:right">${esc(stockText)}</td></tr>`;
+    }).join('');
+    return `<table class="dh-quality" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">${esc(T('Quality.Col.Quality'))}</th><th style="text-align:right">${esc(T('Solar'))}</th><th style="text-align:left">${esc(T('Quality.Col.Rarity'))}</th><th style="text-align:right">${esc(T('Quality.Col.Stock'))}</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
 export class ManufactoriumWindow extends ApplicationV2 {
     static DEFAULT_OPTIONS = { id: 'dh-manufactorum', classes: ['dh-ui', 'dh-dialog', 'dh-imperial'], position: { width: 1100, height: 680 }, window: { title: 'DH2.Market.Title', icon: 'fa-solid fa-store', resizable: true } };
-    #filter = { text: '', category: '', availableOnly: false };
+    #filter = { text: '', category: '', availableOnly: false, quality: '', payable: false };
+    #qual = {}; // the quality shown per item (a view only: it rolls nothing and stores nothing)
+
+    /** The quality shown for an item: the choice if it is still allowed, else the stored one */
+    #qualityOf(e) {
+        const q = this.#qual[e.key];
+        return q && isAllowedQuality(e, q) ? q : e.quality;
+    }
     #model = null;
     #refocus = null;
     #desc = new Map();
@@ -140,7 +180,16 @@ export class ManufactoriumWindow extends ApplicationV2 {
         // goods with price and data; "only available" asks the market status (found / always), not the data
         const { availableOnly, ...dataFilter } = this.#filter;
         const matching = searchCatalog(all, { ...dataFilter, buyableOnly: true }, { sort: this.#sort, perPage: 100000 }).rows.map((e) => ({ e, v: rowView(e, ctx(e)) }));
-        const shown = availableOnly ? matching.filter(({ v }) => canBuyStatus(v.status)) : matching;
+        // quality filters look at the variants of an item (an item is listed once): "available" = at least one variant can be bought, "payable" = one is affordable
+        const solarNow = Number(actor?.system?.solar ?? 0);
+        const variantViews = (e) => variantsOf(e).map((x) => rowView(x, ctx(x)));
+        const shown = matching.filter(({ e, v }) => {
+            if (this.#filter.quality && !e.qualities.includes(this.#filter.quality)) return false;
+            const views = this.#filter.quality ? [rowView(withQuality(e, this.#filter.quality), ctx(withQuality(e, this.#filter.quality)))] : e.qualities.length > 1 ? variantViews(e) : [v];
+            if (availableOnly && !views.some((x) => canBuyStatus(x.status))) return false;
+            if (this.#filter.payable && !views.some((x) => x.price != null && x.price <= solarNow)) return false;
+            return true;
+        });
         const PER = 50;
         const pages = Math.max(1, Math.ceil(shown.length / PER));
         this.#page = Math.min(Math.max(1, this.#page), pages);
@@ -148,7 +197,9 @@ export class ManufactoriumWindow extends ApplicationV2 {
         const rows = shown.slice((this.#page - 1) * PER, this.#page * PER);
         this.#model = { all, ctx, trade, loc, actor, gm };
         const selEntry = all.find((e) => e.key === this.#sel) ?? null;
-        const sel = selEntry ? { e: selEntry, v: rowView(selEntry, ctx(selEntry)) } : null;
+        // the chosen quality variant of the selected item: same entry, other quality (no copy, no roll)
+        const selVariant = selEntry ? withQuality(selEntry, this.#qualityOf(selEntry)) ?? selEntry : null;
+        const sel = selVariant ? { e: selVariant, v: rowView(selVariant, ctx(selVariant)), base: selEntry } : null;
         const chipClass = (s) => (['found', 'always'].includes(s) ? 'good' : ['unavailable', 'outOfStock', 'missingData'].includes(s) ? 'bad' : '');
 
         const nCart = cartCount(this.#cart);
@@ -162,6 +213,8 @@ export class ManufactoriumWindow extends ApplicationV2 {
             <label>${esc(T('Search'))}</label><input data-f="text" value="${esc(this.#filter.text)}">
             <label>${esc(T('CategoryLabel'))}</label><select data-f="category"><option value="">${esc(T('All'))}</option>${fac.categories.map((c) => `<option value="${c}" ${c === this.#filter.category ? 'selected' : ''}>${esc(T(`Category.${c}`))}</option>`).join('')}</select>
             <label>${esc(T('SortLabel'))}</label><select data-sort>${['name', 'price', 'priceDesc', 'tier'].map((s) => `<option value="${s}" ${s === this.#sort ? 'selected' : ''}>${esc(T(`Sort.${s}`))}</option>`).join('')}</select>
+            <label>${esc(T('QualityLabel'))}</label><select data-f="quality"><option value="">${esc(T('All'))}</option>${['poor', 'common', 'good', 'best'].map((q) => `<option value="${q}" ${q === this.#filter.quality ? 'selected' : ''}>${esc(T(`Quality.${q}`))}</option>`).join('')}</select>
+            <label><input type="checkbox" data-f="payable" style="width:auto" ${this.#filter.payable ? 'checked' : ''}> ${esc(T('PayableOnly'))}</label>
             <label><input type="checkbox" data-f="availableOnly" style="width:auto" ${this.#filter.availableOnly ? 'checked' : ''}> ${esc(T('BuyableOnly'))}</label></aside>`;
 
         const list = `<main>${rows.length ? rows.map(({ e, v }) => `<div class="item ${e.key === this.#sel ? 'is-sel' : ''}" data-item="${esc(e.key)}" style="grid-template-columns:40px 1fr auto;align-items:center">
@@ -178,6 +231,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
             detail = `<section><div style="display:flex;gap:8px;align-items:center">${e.img ? `<img class="thumb" style="width:56px;height:56px" src="${esc(e.img)}" alt="">` : ''}<h3 style="margin:0">${esc(e.name)}</h3> <button type="button" class="info" data-info="${esc(e.uuid)}" title="${esc(T('ItemCard'))}" aria-label="${esc(T('ItemCard'))}"><i class="fa-solid fa-circle-info"></i></button></div>
               <p>${esc(T(`Category.${e.category}`))}${e.subcategory ? ` · ${esc(e.subcategory)}` : ''}</p>
               ${heavyLine(e, actor) ? `<p class="heavy"><small>${esc(heavyLine(e, actor))}</small></p>` : ''}
+              ${qualityTable(sel.base, this.#qualityOf(sel.base), ctx, storedStock(), state)}
               <p>${esc(T('ListPrice'))}: ${num(e.price)} ${esc(T('Solar'))}<br>${esc(T('PriceHere'))}: <b>${v.price != null ? num(v.price) : '–'}</b> ${esc(T('Solar'))}</p>
               ${calcTable(e, v, gm, trade)}
               <p><span class="chip ${chipClass(v.status)}">${esc(STATUS_TEXT(v.status))}</span>${v.retry && !v.retry.allowed && v.retry.remaining ? ` <small>${esc(T('RetryIn', remaining(v.retry.remaining)))}</small>` : ''}</p>
@@ -270,7 +324,9 @@ export class ManufactoriumWindow extends ApplicationV2 {
             // a weapon with two profiles: ONE purchase, the chosen profile is part of the cart line (variant "standard#two-handed")
             const profile = content.querySelector('[data-profile]')?.value || null;
             const label = profile ? content.querySelector(`[data-profile] option[value="${profile}"]`)?.textContent : '';
-            if (e) this.#cart = addLine(this.#cart, { key: e.key, variant: profile ? `${e.variant}#${profile}` : e.variant, name: profile ? `${e.name} (${label})` : e.name, qty });
+            const ev = e ? withQuality(e, this.#qualityOf(e)) ?? e : null;
+            const qName = ev && ev.qualities.length > 1 ? `${ev.name} · ${T(`Quality.${ev.quality}`)}` : ev?.name;
+            if (ev) this.#cart = addLine(this.#cart, { key: ev.key, variant: profile ? `${ev.variant}#${profile}` : ev.variant, name: profile ? `${qName} (${label})` : qName, qty });
             this.render();
         }));
         q('[data-cart]').forEach((el) => el.addEventListener('click', () => this.#openCart()));
@@ -319,7 +375,8 @@ export class ManufactoriumWindow extends ApplicationV2 {
             approveAcquisition(el.dataset.approve, mod);
         }));
         q('[data-declinereq]').forEach((el) => el.addEventListener('click', () => { el.disabled = true; declineAcquisition(el.dataset.declinereq); }));
-        q('[data-check]').forEach((el) => el.addEventListener('click', () => { el.disabled = true; requestCheck({ item: { uuid: this.#sel }, actor: this.#actor() }); }));
+        q('[data-check]').forEach((el) => el.addEventListener('click', () => { el.disabled = true; const e = this.#all?.find((x) => x.key === this.#sel); requestCheck({ item: { uuid: this.#sel }, actor: this.#actor(), quality: e ? this.#qualityOf(e) : null }); }));
+        q('[data-quality]').forEach((el) => el.addEventListener('click', () => { this.#qual[this.#sel] = el.dataset.quality; this.render(); }));
     }
 
     #svc = { text: '', category: '', quality: '' };
@@ -389,7 +446,8 @@ export class ManufactoriumWindow extends ApplicationV2 {
     #cartModel() {
         const m = this.#model;
         const rows = this.#cart.lines.map((l) => {
-            const e = m?.all.find((x) => x.key === l.key);
+            const base = m?.all.find((x) => x.key === l.key);
+            const e = base ? withQuality(base, qualityOfVariant(l.variant)) ?? base : null;
             const v = e ? rowView(e, m.ctx(e)) : null;
             return { l, e, v, sum: v?.price != null ? v.price * l.qty : null, ok: !!v && (canBuyStatus(v.status) || (!m.gm && v.status === 'unchecked')) && v.price != null };
         });
@@ -455,7 +513,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
         this.#orderId ??= foundry.utils.randomID(16);
         const id = this.#orderId;
         this.#orderId = null;
-        const lines = this.#cart.lines.map((l) => ({ key: l.key, name: l.name, qty: l.qty, profile: l.variant.includes('#') ? l.variant.split('#')[1] : null }));
+        const lines = this.#cart.lines.map((l) => ({ key: l.key, name: l.name, qty: l.qty, quality: qualityOfVariant(l.variant), profile: l.variant.includes('#') ? l.variant.split('#')[1] : null }));
         this.#cart = emptyCart();
         requestOrder({ actor, lines, orderId: id });
         this.render();

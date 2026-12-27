@@ -2,6 +2,7 @@
  * Manufactorum: the catalogue of the system compendia. Built from the compendium INDEX (no document is loaded), cached, rebuilt only when a
  * compendium item or a world item changes. Players may read it (it holds no GM data; availability and modifiers are NOT part of it).
  */
+import { effectsOf, getDefaults as getItemEffectDefaults } from '../rules/item-effects.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { MRG_NON_GOODS, tagsFromHint } from '../rules/market/mrg.mjs';
 import { TRADABLE_TYPES, buildEntry, catalogIssues, searchCatalog } from '../rules/market/catalog.mjs';
@@ -19,7 +20,9 @@ const entryOf = (pack, row) => {
         const tags = tagsFromHint(row.flags?.[SYSTEM_ID]?.mrg?.tagHint);
         if (tags) market.tags = tags;
     }
-    return buildEntry({ ...row, uuid: row.uuid ?? `Compendium.${pack.collection}.Item.${row._id}` }, { market });
+    // a cybernetic implant whose effects depend on the quality (data: item-effects.yml) can be bought in several qualities
+    const hasQualityEffects = row.type === 'cybernetic' && effectsOf({ name: row.name, system: {}, flags: {} }, getItemEffectDefaults()).some((e) => e.quality);
+    return buildEntry({ ...row, uuid: row.uuid ?? `Compendium.${pack.collection}.Item.${row._id}` }, { market, hasQualityEffects });
 };
 
 /** All tradable compendium items of the system; built once, then from the cache */

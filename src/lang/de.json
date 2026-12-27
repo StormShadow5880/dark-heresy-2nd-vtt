@@ -931,7 +931,31 @@
       "QueueIntro": "Diese Bestellungen wurden aufgegeben, als kein GM da war. Setze den Haken bei dem, was durchgehen darf; die üblichen Prüfungen (Preis, Verfügbarkeit, Bestand, Solar) gelten weiterhin. Bestellungen ohne Haken werden abgelehnt.",
       "QueueApprove": "Markierte Bestellungen ausführen",
       "QueueRejected": "Der GM hat deine wartende Bestellung nicht genehmigt: {items}.",
-      "QueueOf": "{name}"
+      "QueueOf": "{name}",
+      "QualityLabel": "Qualität",
+      "PayableOnly": "Nur bezahlbare",
+      "Quality": {
+        "poor": "Poor",
+        "common": "Common",
+        "good": "Good",
+        "best": "Best",
+        "Price": "Preis",
+        "Rarity": "Seltenheit (Stufen)",
+        "Col": {
+          "Quality": "Qualität",
+          "Rarity": "Seltenheit",
+          "Stock": "Bestand"
+        },
+        "Effect": {
+          "ws": "Nahkampfproben mit dieser Waffe {n}",
+          "damage": "Schaden {n}",
+          "unreliable": "Unreliable",
+          "reliable": "Reliable (oder verliert Unreliable)",
+          "noJam": "keine Ladehemmung, keine Überhitzung",
+          "maxAgility": "Maximale Beweglichkeit {n}",
+          "ap": "RP {n} auf jeder geschützten Zone"
+        }
+      }
     },
     "Creator": {
       "Guide": {
