@@ -5,8 +5,8 @@ $h3-size: 10pt;
 $font-general-medium: 10pt;
 $font-alt-medium: 8pt;
 
-$font-family-general: 'IM Fell DW Pica', serif;
-$font-family-alt: 'Lusitana', serif;
+$font-family-general: var(--ds-font);
+$font-family-alt: var(--ds-font);
 
 * {
     font-family: $font-family-general;

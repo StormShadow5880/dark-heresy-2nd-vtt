@@ -20,7 +20,7 @@
         min-height: 0;
         overflow-y: auto; // the body is the scrolling area: Foundry keeps its position when the sheet is drawn again
         color: var(--pt-ink);
-        font-family: var(--ds-font-title, Georgia, serif);
+        font-family: var(--ds-font-title, var(--ds-font-title));
         font-size: 15px;
         line-height: 1.4;
     }
@@ -44,7 +44,7 @@
         box-sizing: border-box;
         padding: 8px;
         color: var(--pt-ink);
-        font: 15px Georgia, serif;
+        font: 15px var(--ds-font-title);
         background: #100c0f;
         border: 1px solid #766044;
         border-radius: 3px;
@@ -444,7 +444,7 @@
     &__hint {
         margin: 0;
         color: #bba994;
-        font: 12px/1.4 sans-serif;
+        font: 12px/1.4 var(--ds-font);
     }
 
     // ---- buttons
@@ -453,7 +453,7 @@
         box-sizing: border-box;
         cursor: pointer;
         padding: 5px 10px;
-        font: small-caps bold 13px Georgia, serif;
+        font: small-caps bold 13px var(--ds-font-title);
         color: #f5e4c1;
         background: #1b1111;
         border: 1px solid #ac8954;
@@ -493,7 +493,7 @@
 
     &__badge {
         padding: 2px 7px;
-        font: 12px sans-serif;
+        font: 12px var(--ds-font);
         color: #e4c98f;
         border: 1px solid #987847;
         border-radius: 3px;
@@ -535,7 +535,7 @@
     &__saved {
         margin: 0.5rem 0 0;
         text-align: right;
-        font: 12px sans-serif;
+        font: 12px var(--ds-font);
         color: #aa9e90;
     }
 

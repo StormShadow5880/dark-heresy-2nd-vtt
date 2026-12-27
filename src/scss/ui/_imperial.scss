@@ -12,7 +12,7 @@ $igold-line: var(--ds-gold-line);
 @keyframes imp-open { from { opacity: 0; transform: scale(0.985); } }
 
 @mixin imp-btn {
-    font: 600 13px 'Segoe UI', var(--ds-font, sans-serif);
+    font: 600 13px var(--ds-font);
     color: #ede3d0;
     background: #211e1a;
     border: 1px solid $igold-line;
@@ -33,7 +33,7 @@ $igold-line: var(--ds-gold-line);
     &:focus-visible { outline: 2px solid $ig; outline-offset: 1px; }
 }
 @mixin imp-field {
-    font: 13px 'Segoe UI', var(--ds-font, sans-serif);
+    font: 13px var(--ds-font);
     color: #ede3d0;
     background: #101012;
     border: 1px solid $igold-line;
@@ -53,7 +53,7 @@ $igold-line: var(--ds-gold-line);
 }
 @mixin imp-panel { background: linear-gradient(#211e1c, #111213); border: 1px solid #58432d; }
 @mixin imp-scroll { scrollbar-width: thin; scrollbar-color: #775634 #0b0b0c; }
-@mixin imp-h { font: bold 11px 'Segoe UI', sans-serif; letter-spacing: 1.55px; text-transform: uppercase; color: $ig; }
+@mixin imp-h { font: bold 11px var(--ds-font); letter-spacing: 1.55px; text-transform: uppercase; color: $ig; }
 
 .application.dh-imperial {
     background: #101113;
@@ -64,7 +64,7 @@ $igold-line: var(--ds-gold-line);
         background: linear-gradient(90deg, #3a1316, #2a0e11);
         border-bottom: 1px solid #95733f;
         color: #ffe8b9;
-        .window-title { font: 15px Georgia, serif; letter-spacing: 2px; text-transform: uppercase; font-variant: normal; }
+        .window-title { font: 15px var(--ds-font-title); letter-spacing: 2px; text-transform: uppercase; font-variant: normal; }
     }
     > .window-content { padding: 0; overflow: hidden; background: #101113; gap: 0; }
 
@@ -84,7 +84,7 @@ $igold-line: var(--ds-gold-line);
         .imp-eagle { width: 104px; max-height: 70px; object-fit: contain; filter: brightness(1.35) drop-shadow(0 3px 4px black); border: 0; margin-right: 6px; flex: none; }
         .imp-title { position: relative; min-width: 0; }
         small { @include imp-h; display: block; }
-        h1 { font: 28px Georgia, serif; letter-spacing: 3px; text-transform: uppercase; text-shadow: 0 3px 5px #000; color: #ffe8b9; margin: 2px 0; padding: 0; border: 0; line-height: 1.15; }
+        h1 { font: 28px var(--ds-font-title); letter-spacing: 3px; text-transform: uppercase; text-shadow: 0 3px 5px #000; color: #ffe8b9; margin: 2px 0; padding: 0; border: 0; line-height: 1.15; }
         p { margin: 0; color: $im; font-size: 12px; }
         .imp-right { position: relative; margin-left: auto; text-align: right; }
     }
@@ -95,10 +95,10 @@ $igold-line: var(--ds-gold-line);
         min-width: 0;
         background: linear-gradient(100deg, #191a1c, #101113 60%);
         color: #ede3d0;
-        font: 14px 'Segoe UI', var(--ds-font, sans-serif);
+        font: 14px var(--ds-font);
         header, footer { background: linear-gradient(#211e1c, #151516); border: 0; border-bottom: 1px solid #58432d; padding: 8px 18px; }
         footer { border-bottom: 0; border-top: 1px solid #58432d; }
-        header b { color: #f0d7aa; font-family: Georgia, serif; font-size: 15px; }
+        header b { color: #f0d7aa; font-family: var(--ds-font-title); font-size: 15px; }
         small, label { color: $im; }
         label { @include imp-h; font-size: 10px; }
         h3 { @include imp-h; font-size: 11px; margin: 0 0 8px; }
@@ -129,7 +129,7 @@ $igold-line: var(--ds-gold-line);
         padding: 6px 10px;
         background: linear-gradient(100deg, #191a1c, #101113 60%);
         color: #ede3d0;
-        font: 14px 'Segoe UI', var(--ds-font, sans-serif);
+        font: 14px var(--ds-font);
         aside, form { @include imp-panel; margin: 6px; padding: 12px; @include imp-scroll; }
         h3 { @include imp-h; font-size: 11px; }
         .row { @include imp-row; padding: 6px 8px; margin: 4px 0; }
@@ -145,17 +145,17 @@ $igold-line: var(--ds-gold-line);
         min-width: 0;
         background: linear-gradient(100deg, #191a1c, #101113 60%);
         color: #ede3d0;
-        font: 14px 'Segoe UI', var(--ds-font, sans-serif);
-        .top { background: linear-gradient(#211e1c, #151516); border-bottom: 1px solid #58432d; padding: 8px 18px; .brand { color: $ig; font-family: Georgia, serif; } }
+        font: 14px var(--ds-font);
+        .top { background: linear-gradient(#211e1c, #151516); border-bottom: 1px solid #58432d; padding: 8px 18px; .brand { color: $ig; font-family: var(--ds-font-title); } }
         .tabs { padding: 0 18px; border-bottom: 1px solid #58432d; background: #131314; gap: 22px; }
         .tabs button { @include imp-h; font-size: 12px; padding: 11px 4px; background: none; border: 0; border-bottom: 3px solid transparent; border-radius: 0; box-shadow: none; &.on { color: #ffe8b9; border-bottom-color: $ig; } &:hover:not(.on) { color: #ffdfa0; background: none; } }
         .bar { padding: 8px 18px; border-bottom: 1px solid #3c3934; background: #141415; }
-        .bar input.name { font: 21px Georgia, serif; color: #f0d7aa; background: transparent; border: 0; border-bottom: 1px solid transparent; padding: 0; &:hover, &:focus { border-bottom-color: $ig; } }
+        .bar input.name { font: 21px var(--ds-font-title); color: #f0d7aa; background: transparent; border: 0; border-bottom: 1px solid transparent; padding: 0; &:hover, &:focus { border-bottom-color: $ig; } }
         button, select, input[type=text], input[type=number], input[type=search], textarea { @include imp-btn; }
         select, input[type=text], input[type=number], input[type=search], textarea { @include imp-field; }
         .cols { gap: 0; }
         .col { background: transparent; border-right: 1px solid #58432d; @include imp-scroll; }
-        .col > h3 { font: 21px Georgia, serif; color: #f0d7aa; padding: 12px 18px 8px; .n { color: $ig; font: bold 12px 'Segoe UI', sans-serif; letter-spacing: 1px; } }
+        .col > h3 { font: 21px var(--ds-font-title); color: #f0d7aa; padding: 12px 18px 8px; .n { color: $ig; font: bold 12px var(--ds-font); letter-spacing: 1px; } }
         .scroll { padding: 0 18px; @include imp-scroll; }
         .foot { background: linear-gradient(#211e1c, #151516); border-top: 1px solid #58432d; padding: 10px 18px; }
         th { @include imp-h; font-size: 10px; border-bottom: 1px solid $igold-line; }
@@ -180,7 +180,7 @@ $igold-line: var(--ds-gold-line);
     // ---------------------------------------------------------------- Party overview (GM)
     &.dh-party {
         > .window-content { overflow: auto; }
-        .dh-party__body { padding: 0 0 12px; gap: 12px; color: #ede3d0; font: 14px 'Segoe UI', var(--ds-font, sans-serif); background: linear-gradient(100deg, #191a1c, #101113 60%); }
+        .dh-party__body { padding: 0 0 12px; gap: 12px; color: #ede3d0; font: 14px var(--ds-font); background: linear-gradient(100deg, #191a1c, #101113 60%); }
         .dh-party__body > :not(.imp-hero) { margin: 0 14px; }
         .dh-party__bar { display: flex; gap: 8px; }
         button { @include imp-btn; display: inline-flex; align-items: center; gap: 6px; }
@@ -190,7 +190,7 @@ $igold-line: var(--ds-gold-line);
         .dtable th.num, .dtable td.num { text-align: right; }
         .dtable td { padding: 7px 8px; border-bottom: 1px solid #2f2c27; vertical-align: middle; }
         .dtable tbody tr:hover td { background: #302d28; }
-        .dtable a { color: #f0d7aa; font-family: Georgia, serif; cursor: pointer; &:hover { color: #ffdfa0; } }
+        .dtable a { color: #f0d7aa; font-family: var(--ds-font-title); cursor: pointer; &:hover { color: #ffdfa0; } }
         small { color: $im; }
         .bar { height: 5px; margin-top: 3px; background: #0b0b0c; border: 1px solid #3c3934; border-radius: 3px; i { display: block; height: 100%; background: linear-gradient(90deg, #8a6a37, $ig); } }
         .is-over { color: $ibad; }

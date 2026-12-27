@@ -20,7 +20,7 @@
         border-bottom: 1px solid #95733f;
         color: #ffe8b9;
         .window-title {
-            font-family: Georgia, var(--ds-font-title);
+            font-family: var(--ds-font-title);
             text-transform: uppercase;
             font-size: 0.95rem;
             letter-spacing: 0.14em;
@@ -345,7 +345,7 @@
         box-sizing: border-box;
         cursor: pointer;
         padding: 0.35rem 0.9rem;
-        font-family: var(--ds-font-title, Georgia, serif);
+        font-family: var(--ds-font-title, var(--ds-font-title));
         text-transform: uppercase;
         letter-spacing: 0.05em;
         color: var(--ds-parchment, #d9d0bd);

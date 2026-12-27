@@ -15,3 +15,9 @@ Regeln für neue Fenster: Klassen `dh-ui dh-dialog` (optional `dh-imperial`), Fa
 Nicht umgestellt: der Charakterbogen (eigene Tokens) und das GM-Werkzeug `tools/rulebook-import`.
 
 Nicht in einem echten Foundry geprüft; die Farbwerte der Markt- und Tactica-Fenster wurden von festen Grautönen auf die Tokens abgebildet und können leicht abweichen.
+
+## Schriften
+
+Zwei Schriften für alles, definiert in `_tokens.scss`: `--ds-font-title` (Überschriften, Palatino-Familie) und `--ds-font` (Fließtext und Bedienelemente, Signika wie in Foundry). Das gilt für Charakterbogen, Dialoge, Fenster, Chat, Tickets, Codex-Seiten (Talente, Eigenschaften, Gegenstände) und die älteren Gegenstandsbögen (Waffe, Rüstung, Psikraft). Ausnahmen: Symbolschriften und die Handschrift der Notizen im Charakterbogen. Ein Test (`test/ui-fonts.test.mjs`) verhindert neue Schriftnamen in den Stylesheets. Die Web-Schriften IM Fell DW Pica, Lusitana und Cinzel (früher bei Google nachgeladen) entfallen, das Laden vom Internet auch.
+
+Der Charakterbogen selbst wurde nicht verändert. Die Codex-Seiten behalten ihr helles Pergament, ihre Grafiken und ihre Farben; geändert sind nur die Schriften.

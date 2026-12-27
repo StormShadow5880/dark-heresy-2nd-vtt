@@ -35,7 +35,7 @@ $bad: #ff927e;
         height: 100%;
         min-height: 0;
         color: #ede3d0;
-        font: 15px 'Segoe UI', var(--ds-font, sans-serif);
+        font: 15px var(--ds-font);
         background: linear-gradient(100deg, #191a1c, #101113 60%);
         box-shadow: inset 0 0 0 4px #131110, inset 0 0 0 5px #64472b;
         padding: 6px;
@@ -54,9 +54,9 @@ $bad: #ff927e;
         }
     }
     .lb-main h1, .lb-main h2, .lb-main h4, .lb-main p { margin: 0; padding: 0; border: 0; }
-    .lb-main small, .lb-grouphead { font: bold 11px 'Segoe UI', sans-serif; letter-spacing: 1.55px; text-transform: uppercase; color: $g; }
+    .lb-main small, .lb-grouphead { font: bold 11px var(--ds-font); letter-spacing: 1.55px; text-transform: uppercase; color: $g; }
     .lb-main p { color: $m; font-size: 13px; }
-    .lb-main h2 { font: 23px Georgia, serif; color: #f0d7aa; }
+    .lb-main h2 { font: 23px var(--ds-font-title); color: #f0d7aa; }
     .lb-wear { color: #e0a85a; font-size: 11px; white-space: nowrap; }
     .bad { color: $bad !important; }
     .ok { color: $t !important; }
@@ -68,14 +68,14 @@ $bad: #ff927e;
         background: linear-gradient(90deg, #160f10b8, #3512167a, #130e0fed), url('../images/loot/header.webp') center/cover;
         border-bottom: 1px solid #95733f;
         .lb-eagle { width: 161px; max-height: 105px; object-fit: contain; filter: brightness(1.35) drop-shadow(0 3px 4px black); margin-right: 12px; border: 0; }
-        h1 { font: 36px Georgia, serif; letter-spacing: 4px; text-transform: uppercase; text-shadow: 0 3px 5px #000; color: #ffe8b9; margin: 4px 0; line-height: 1.15; }
+        h1 { font: 36px var(--ds-font-title); letter-spacing: 4px; text-transform: uppercase; text-shadow: 0 3px 5px #000; color: #ffe8b9; margin: 4px 0; line-height: 1.15; }
         .lb-right { margin-left: auto; text-align: right; position: relative; p { margin-top: 7px; } }
         .lb-title { position: relative; p { margin-top: 2px; } }
     }
 
     /* buttons and fields (own look, not the grey Foundry controls) */
     .lb-main .lb-btn, .lb-main .lb-input {
-        font: 600 13px 'Segoe UI', sans-serif; color: #ede3d0; background: #211e1a; border: 1px solid #705638; border-radius: 3px;
+        font: 600 13px var(--ds-font); color: #ede3d0; background: #211e1a; border: 1px solid #705638; border-radius: 3px;
         padding: 8px 13px; height: auto; width: auto; line-height: 1.2; margin: 0; box-shadow: none; flex: none;
     }
     .lb-main .lb-btn { cursor: pointer; transition: 0.18s; }
@@ -123,7 +123,7 @@ $bad: #ff927e;
     }
     span.lb-art { cursor: default; }
     .lb-row:hover .lb-art img { transform: scale(1.09); }
-    .lb-name { font: 18px Georgia, serif; flex: 1; min-width: 0; cursor: help; small { font-size: 12px; } p { font: 12px 'Segoe UI', sans-serif; margin-top: 5px; } }
+    .lb-name { font: 18px var(--ds-font-title); flex: 1; min-width: 0; cursor: help; small { font-size: 12px; } p { font: 12px var(--ds-font); margin-top: 5px; } }
     .lb-faces { display: flex; padding-right: 6px; }
     .lb-faces .lb-seal { margin-right: -6px; }
     .lb-row .lb-btn { min-width: 100px; }
@@ -145,7 +145,7 @@ $bad: #ff927e;
     /* portrait tokens */
     .lb-seal {
         width: 34px; height: 34px; display: inline-grid; place-items: center; overflow: hidden; border: 1px solid var(--ink); color: var(--ink);
-        background: radial-gradient(color-mix(in srgb, var(--ink) 23%, #131416), #161515); border-radius: 50%; font: bold 14px Georgia, serif;
+        background: radial-gradient(color-mix(in srgb, var(--ink) 23%, #131416), #161515); border-radius: 50%; font: bold 14px var(--ds-font-title);
         box-shadow: 0 0 0 2px #151416, inset 0 0 0 3px #181613; flex: none;
         img { width: 100%; height: 100%; object-fit: cover; border: 0; }
         &.is-you { box-shadow: 0 0 0 2px #151416, 0 0 0 3px var(--ink), 0 0 8px var(--ink); }
@@ -154,16 +154,16 @@ $bad: #ff927e;
     }
 
     /* aside */
-    .lb-person { display: flex; align-items: center; gap: 12px; margin: 12px 0; &.away { opacity: 0.55; } b { font-size: 14px; } p { font-size: 12px; } strong { margin-left: auto; font: 16px Georgia, serif; color: #dbc294; } }
+    .lb-person { display: flex; align-items: center; gap: 12px; margin: 12px 0; &.away { opacity: 0.55; } b { font-size: 14px; } p { font-size: 12px; } strong { margin-left: auto; font: 16px var(--ds-font-title); color: #dbc294; } }
     .lb-line { height: 1px; background: linear-gradient(90deg, transparent, #856331, transparent); margin: 18px 0; }
-    .lb-money { font: 31px Georgia, serif; color: #efd093; margin: 12px 0 4px; span { font-size: 17px; } }
+    .lb-money { font: 31px var(--ds-font-title); color: #efd093; margin: 12px 0 4px; span { font-size: 17px; } }
     .lb-bar { height: 6px; background: #070809; display: flex; margin: 12px 0 8px; overflow: hidden; i { display: block; height: 100%; transition: width 0.5s; box-shadow: 0 0 8px currentColor; } }
     .lb-cash { display: flex; gap: 6px; margin: 14px 0 8px; .lb-input { width: 85px; } .lb-btn { flex: 1; } }
     .lb-box { padding: 12px; border: 1px solid #65442e; background: #2c1e19; margin-top: 18px; p { margin-top: 6px; line-height: 1.45; color: #d0bbac; } }
     .lb-wax {
         width: 124px; height: 124px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; transform: rotate(-8deg);
         background: radial-gradient(circle at 35% 30%, #c2342a, #7d1612 65%, #4d0c0a); box-shadow: 0 6px 18px #000, inset 0 0 0 5px #8e1d17, inset 0 0 0 7px #5e0f0c; color: #f3d9a4;
-        span { font: bold 19px Georgia, serif; letter-spacing: 3px; text-shadow: 0 1px 0 #3a0705; border: 2px double #f3d9a4aa; padding: 8px 10px; border-radius: 4px; }
+        span { font: bold 19px var(--ds-font-title); letter-spacing: 3px; text-shadow: 0 1px 0 #3a0705; border: 2px double #f3d9a4aa; padding: 8px 10px; border-radius: 4px; }
         &.stamp { animation: lb-stamp 0.55s; }
     }
 
@@ -182,7 +182,7 @@ $bad: #ff927e;
         .lb-tools { display: flex; align-items: center; gap: 6px; }
         .lb-search { width: 150px; padding: 5px 9px; }
     }
-    .lb-main .lb-chip { font: 600 12px 'Segoe UI', sans-serif; color: #cfc2ab; background: #1b1a18; border: 1px solid #5d4a33; border-radius: 12px; padding: 3px 11px; cursor: pointer; height: auto; width: auto; line-height: 1.3; margin: 0; box-shadow: none; transition: 0.18s;
+    .lb-main .lb-chip { font: 600 12px var(--ds-font); color: #cfc2ab; background: #1b1a18; border: 1px solid #5d4a33; border-radius: 12px; padding: 3px 11px; cursor: pointer; height: auto; width: auto; line-height: 1.3; margin: 0; box-shadow: none; transition: 0.18s;
         b { color: $g; margin-left: 3px; }
         &:hover, &.on { color: #ffdfa0; border-color: $g; background: #46341d; }
         &:focus-visible { outline: 2px solid $g; outline-offset: 1px; }
@@ -235,7 +235,7 @@ $bad: #ff927e;
 // tooltip of an item
 #tooltip.lb-tooltip {
     max-width: 340px; background: #12100d; border: 1px solid #d9b677; box-shadow: 0 4px 14px #000c; color: #ede3d0; padding: 8px 12px;
-    .lb-tip { h4 { font: 16px Georgia, serif; color: #ffe8b9; margin: 0; border: 0; } small { color: #d9b677; letter-spacing: 1.3px; text-transform: uppercase; font-size: 10px; }
+    .lb-tip { h4 { font: 16px var(--ds-font-title); color: #ffe8b9; margin: 0; border: 0; } small { color: #d9b677; letter-spacing: 1.3px; text-transform: uppercase; font-size: 10px; }
         table { width: 100%; margin: 6px 0; border-collapse: collapse; th { text-align: left; color: #ada596; font-weight: normal; padding: 1px 12px 1px 0; } td { text-align: right; } }
         p { margin: 6px 0 0; color: #cfc6b4; font-size: 12px; line-height: 1.4; } .tags span { display: inline-block; border: 1px solid #705638; padding: 0 6px; margin: 0 4px 4px 0; font-size: 11px; color: #d9b677; }
     }
@@ -244,15 +244,15 @@ $bad: #ff927e;
 // dialogs of the treasure board (decide, review, split, Solar)
 .application.dh-loot-dialog {
     background: #19191b; border: 1px solid #b8945e; color: #f0ddbe;
-    .lb-dialog { padding: 4px 0; p { margin: 10px 0; line-height: 1.5; color: #cabda7; } small { color: $g; letter-spacing: 1.4px; text-transform: uppercase; font: bold 11px 'Segoe UI', sans-serif; } .bad { color: $bad; } }
+    .lb-dialog { padding: 4px 0; p { margin: 10px 0; line-height: 1.5; color: #cabda7; } small { color: $g; letter-spacing: 1.4px; text-transform: uppercase; font: bold 11px var(--ds-font); } .bad { color: $bad; } }
     .lb-picks { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
     .lb-pick { display: flex; align-items: center; gap: 12px; background: #211e1a; border: 1px solid #705638; color: #ede3d0; padding: 6px 10px; cursor: pointer; text-align: left; height: auto; width: 100%; line-height: 1.2;
         &:hover, &.on { border-color: $g; background: #46341d; } em { margin-left: auto; font-style: normal; color: $t; font-size: 12px; } }
     .lb-wearrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 0; select { background: #211e1a; color: #ede3d0; border: 1px solid #705638; height: auto; padding: 6px 8px; } }
     .lb-review { display: flex; gap: 12px; align-items: center; margin: 10px 0; p { margin: 2px 0 0; } }
     .lb-cash { display: flex; gap: 6px; .lb-input { width: 85px; } }
-    .lb-seal { width: 34px; height: 34px; display: inline-grid; place-items: center; overflow: hidden; border: 1px solid var(--ink); border-radius: 50%; color: var(--ink); background: #161515; font: bold 14px Georgia, serif; flex: none; img { width: 100%; height: 100%; object-fit: cover; border: 0; } }
-    .lb-btn, .lb-input { font: 600 13px 'Segoe UI', sans-serif; color: #ede3d0; background: #211e1a; border: 1px solid #705638; border-radius: 3px; padding: 8px 13px; height: auto; width: auto; line-height: 1.2; margin: 0; box-shadow: none; }
+    .lb-seal { width: 34px; height: 34px; display: inline-grid; place-items: center; overflow: hidden; border: 1px solid var(--ink); border-radius: 50%; color: var(--ink); background: #161515; font: bold 14px var(--ds-font-title); flex: none; img { width: 100%; height: 100%; object-fit: cover; border: 0; } }
+    .lb-btn, .lb-input { font: 600 13px var(--ds-font); color: #ede3d0; background: #211e1a; border: 1px solid #705638; border-radius: 3px; padding: 8px 13px; height: auto; width: auto; line-height: 1.2; margin: 0; box-shadow: none; }
     .lb-btn { cursor: pointer; transition: 0.18s; &:hover:not(:disabled) { color: #ffdfa0; border-color: $g; background: #46341d; } &.gold { color: #22170d; background: linear-gradient(#e9c990, #b38a4c); border-color: #f5d399; } }
     .lb-input { background: #101012; width: 100%; }
 }
@@ -261,9 +261,9 @@ $bad: #ff927e;
 .application.dh-loot-dialog {
     .lb-modes { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 10px; .lb-mode { display: flex; align-items: center; gap: 6px; cursor: pointer; color: #ede3d0; font-size: 13px; input { margin: 0; } } }
     .lb-salvage-table { width: 100%; border-collapse: collapse; font-size: 13px;
-        th { text-align: left; color: $g; font: bold 11px 'Segoe UI', sans-serif; letter-spacing: 1.3px; text-transform: uppercase; padding: 4px 6px; border-bottom: 1px solid #64472b; }
+        th { text-align: left; color: $g; font: bold 11px var(--ds-font); letter-spacing: 1.3px; text-transform: uppercase; padding: 4px 6px; border-bottom: 1px solid #64472b; }
         td { padding: 5px 6px; border-bottom: 1px solid #2b2824; vertical-align: middle; color: #ede3d0; }
-        td.n small { display: block; color: $m; font: 11px 'Segoe UI', sans-serif; letter-spacing: 0; text-transform: none; }
+        td.n small { display: block; color: $m; font: 11px var(--ds-font); letter-spacing: 0; text-transform: none; }
         select { background: #211e1a; color: #ede3d0; border: 1px solid #705638; height: auto; padding: 4px 6px; width: 100%; max-width: 170px; }
         .lb-status { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 11px; border: 1px solid #5d4a33;
             &.st-auto { color: $t; border-color: #3f8a77; } &.st-review { color: #f2c26b; border-color: #a77a2a; } &.st-harmless, &.st-skip { color: $m; } }

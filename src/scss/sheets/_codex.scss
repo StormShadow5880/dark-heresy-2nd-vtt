@@ -10,8 +10,9 @@ $cx-ink-soft: #4a3a22;
 $cx-red: #6b1c1c;
 $cx-gold: #8d6b34;
 $cx-cream: #efe2c0;
-$cx-title: 'Cinzel', 'Trajan Pro', 'Cormorant SC', 'Palatino Linotype', Georgia, serif;
-$cx-body: 'IM Fell DW Pica', 'Palatino Linotype', Georgia, 'Times New Roman', serif;
+// the same two fonts as the character sheet, the dialogs and all windows (ui/_tokens.scss); the scope gets the tokens in ui.scss
+$cx-title: var(--ds-font-title);
+$cx-body: var(--ds-font);
 
 // the window brings no padding or dark frame, the page is the window
 .application.dh-sheet > .window-content:has(.dh-codex) {

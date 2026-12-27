@@ -15,14 +15,14 @@
 
     &__ep {
         text-align: right;
-        span { display: block; font: bold 10px 'Segoe UI', sans-serif; letter-spacing: 1.5px; text-transform: uppercase; color: #d9b677; }
-        strong { color: #ffe8b9; font: 22px Georgia, serif; }
+        span { display: block; font: bold 10px var(--ds-font); letter-spacing: 1.5px; text-transform: uppercase; color: #d9b677; }
+        strong { color: #ffe8b9; font: 22px var(--ds-font-title); }
     }
 
     &__tabs { display: flex; flex-wrap: wrap; gap: 6px; }
     &__tab {
         padding: 7px 14px;
-        font: 600 12px 'Segoe UI', sans-serif;
+        font: 600 12px var(--ds-font);
         letter-spacing: 1px;
         text-transform: uppercase;
         background: #1d1b19;
@@ -57,7 +57,7 @@
         circle, path { fill: none; stroke: var(--accent, #7b6aa8); stroke-width: 0.8; opacity: 0.22; }
         circle { stroke-dasharray: 3 7; &:nth-of-type(2n) { stroke-dasharray: 10 6 2 6; opacity: 0.3; } }
         .dh-psytree__ticks { stroke-width: 1; opacity: 0.35; }
-        text { fill: var(--accent, #7b6aa8); opacity: 0.45; font: 9px var(--font-primary, serif); letter-spacing: 0.1em; stroke: none; }
+        text { fill: var(--accent, #7b6aa8); opacity: 0.45; font: 9px var(--ds-font-title); letter-spacing: 0.1em; stroke: none; }
     }
     &__starfield > g.is-twinkle { animation: dh-psy-twinkle 4.5s ease-in-out infinite; }
     &__spike { opacity: 0.85; transform-box: fill-box; transform-origin: center; animation: dh-psy-glint 5s ease-in-out infinite; }
@@ -66,7 +66,7 @@
     &__figstar { fill: #fff8e6; opacity: 0.85; }
     &__figglow { fill: var(--accent, #7b6aa8); opacity: 0.35; transform: scale(3.2); animation: dh-psy-breathe 6s ease-in-out infinite; }
     &__latin {
-        fill: #d9b677; opacity: 0.55; font: 700 15px var(--font-primary, serif); letter-spacing: 0.4em; text-transform: uppercase;
+        fill: #d9b677; opacity: 0.55; font: 700 15px var(--ds-font-title); letter-spacing: 0.4em; text-transform: uppercase;
         &.is-sub { font-size: 11px; letter-spacing: 0.25em; font-weight: 400; fill: #ada596; opacity: 0.6; }
     }
     &__shoot { fill: none; stroke: #fff8e6; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 0 100; opacity: 0; animation: dh-psy-shoot 14s linear infinite; }
@@ -210,7 +210,7 @@
     &__note { margin: 0 0 6px; color: var(--ds-warn); font-size: var(--ds-fs-s); }
     &__hint { margin: 0; padding: 4px 10px; color: var(--ds-muted); font-style: italic; }
     &__buttons { display: flex; gap: 8px; flex-wrap: wrap; }
-    &__buttons button, &__zoom button { font: 600 13px 'Segoe UI', sans-serif; color: #ede3d0; background: #211e1a; border: 1px solid #705638; border-radius: 3px; cursor: pointer; transition: 0.18s; &:hover:not(:disabled) { color: #ffdfa0; border-color: #d9b677; background: #46341d; } &.gold, &.is-primary { color: #22170d; background: linear-gradient(#e9c990, #b38a4c); border-color: #f5d399; } &:disabled { opacity: 0.52; cursor: not-allowed; } }
+    &__buttons button, &__zoom button { font: 600 13px var(--ds-font); color: #ede3d0; background: #211e1a; border: 1px solid #705638; border-radius: 3px; cursor: pointer; transition: 0.18s; &:hover:not(:disabled) { color: #ffdfa0; border-color: #d9b677; background: #46341d; } &.gold, &.is-primary { color: #22170d; background: linear-gradient(#e9c990, #b38a4c); border-color: #f5d399; } &:disabled { opacity: 0.52; cursor: not-allowed; } }
 }
 
 @keyframes dh-psy-pulse { 0%, 100% { stroke-opacity: 0.2; } 50% { stroke-opacity: 0.9; } }

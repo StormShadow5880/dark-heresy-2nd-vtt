@@ -47,7 +47,7 @@
         color: #d8c7a2;
     }
     &__value {
-        font-family: Georgia, 'Palatino Linotype', serif;
+        font-family: var(--ds-font-title);
         font-size: 1.35rem;
         font-weight: 700;
         color: #fff;
