@@ -43,6 +43,12 @@ import { visibleTo } from '../rules/market/history.mjs';
 import { typeLabel, profileLabel } from './location-window.mjs';
 import { STAGES, STAGE_COLOURS, normalizeStage } from '../rules/market/stages.mjs';
 
+import { modeFor } from './trade-service.mjs';
+import { attentionCount } from './orders-service.mjs';
+import { budgetOf, cancelOrder, confirmPrice, ordersOf, placeOrder } from './orders-service.mjs';
+import { openMerchantsFor } from './merchant-window.mjs';
+import { CANCELLABLE } from '../rules/market/orders.mjs';
+
 const { ApplicationV2 } = foundry.applications.api;
 const T = (k, d) => tr(`DH2.Market.${k}`, d);
 
@@ -203,10 +209,13 @@ export class ManufactoriumWindow extends ApplicationV2 {
         const chipClass = (s) => (['found', 'always'].includes(s) ? 'good' : ['unavailable', 'outOfStock', 'missingData'].includes(s) ? 'bad' : '');
 
         const nCart = cartCount(this.#cart);
+        const tradeMode = modeFor(actor?.id ?? null);
+        const adminCount = gm ? attentionCount() : 0;
         const header = `${heroHtml({ title: T('Title'), subtitle: loc ? [loc.worldName, loc.name !== loc.worldName ? loc.name : ''].filter(Boolean).join(', ') : T('None') })}<header><div><b>${esc(loc ? [loc.worldName, loc.name !== loc.worldName ? loc.name : ''].filter(Boolean).join(', ') : T('None'))}</b> <small>${esc(loc ? typeLabel(loc.worldType) : '')}</small></div>
             <div>${trade.ok ? `<span class="chip good">${esc(T('TradeOn'))}${gm ? ` · ${esc(profileLabel(trade.profile))}` : ''}</span>` : `<span class="chip bad">${esc(T(`Reason.${trade.reason}`))}</span>`}</div>
+            <div><span class="chip ${tradeMode === 'open' ? 'good' : tradeMode === 'closed' ? 'bad' : ''}" title="${esc(T(`TradeMode.Tip.${tradeMode}`))}">${esc(T(`TradeMode.${tradeMode}`))}</span>${actor ? ` <span class="chip" title="${esc(T('Orders.BudgetTip'))}">${esc(T('Orders.Budget'))}: ${num(budgetOf(actor).free)}</span>${budgetOf(actor).count ? ` <span class="chip">${esc(T('Orders.OpenCount', { n: budgetOf(actor).count }))}</span>` : ''}` : ''}</div>
             <div><label>${esc(T('Character'))}</label> <select data-actor>${this.#actors().map((a) => `<option value="${a.id}" ${a.id === actor?.id ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select></div>
-            <div class="nav"><button data-mode="buy" class="${this.#mode === 'buy' ? 'gold' : ''}">${esc(T('ModeBuy'))}</button><button data-mode="sell" class="${this.#mode === 'sell' ? 'gold' : ''}">${esc(T('ModeSell'))}</button><button data-mode="history" class="${this.#mode === 'history' ? 'gold' : ''}">${esc(T('ModeHistory'))}</button><button data-mode="services" class="${this.#mode === 'services' ? 'gold' : ''}">${esc(T('ModeServices'))}</button>${gm ? `<button data-mode="curios" class="${this.#mode === 'curios' ? 'gold' : ''}">${esc(T('ModeCurios'))}</button>` : ''}<button data-mode="requests" class="${this.#mode === 'requests' ? 'gold' : ''}">${esc(T('ModeRequests'))}${gm && pendingCount(storedRequests()) ? ` (${pendingCount(storedRequests())})` : ''}</button><button data-cart class="${nCart ? 'gold' : ''}" title="${esc(T('Cart'))}"><i class="fa-solid fa-cart-shopping"></i> ${nCart}</button>${gm ? `<button data-roll title="${esc(T('RollMarketTip'))}">${esc(T('RollMarket'))}</button><button data-auth title="${esc(T('AuthorizationsTip'))}">${esc(T('Authorizations'))}</button>` : ''}</div></header>`;
+            <div class="nav"><button data-mode="buy" class="${this.#mode === 'buy' ? 'gold' : ''}">${esc(T('ModeBuy'))}</button><button data-mode="sell" class="${this.#mode === 'sell' ? 'gold' : ''}">${esc(T('ModeSell'))}</button><button data-mode="history" class="${this.#mode === 'history' ? 'gold' : ''}">${esc(T('ModeHistory'))}</button><button data-mode="services" class="${this.#mode === 'services' ? 'gold' : ''}">${esc(T('ModeServices'))}</button>${gm ? `<button data-mode="curios" class="${this.#mode === 'curios' ? 'gold' : ''}">${esc(T('ModeCurios'))}</button>` : ''}<button data-mode="requests" class="${this.#mode === 'requests' ? 'gold' : ''}">${esc(T('ModeRequests'))}${gm && pendingCount(storedRequests()) ? ` (${pendingCount(storedRequests())})` : ''}</button><button data-mode="orders" class="${this.#mode === 'orders' ? 'gold' : ''}">${esc(T('Orders.Mine'))}</button><button data-merchants title="${esc(T('Merchants.OpenTip'))}"><i class="fa-solid fa-store"></i></button><button data-refresh title="${esc(T('Refresh'))}"><i class="fa-solid fa-rotate"></i></button>${gm ? `<button data-admin>${esc(T('Admin.Title'))}${adminCount ? ` (${adminCount})` : ''}</button>` : ''}<button data-cart class="${nCart ? 'gold' : ''}" title="${esc(T('Cart'))}"><i class="fa-solid fa-cart-shopping"></i> ${nCart}</button>${gm ? `<button data-roll title="${esc(T('RollMarketTip'))}">${esc(T('RollMarket'))}</button><button data-auth title="${esc(T('AuthorizationsTip'))}">${esc(T('Authorizations'))}</button>` : ''}</div></header>`;
 
         const filters = `<aside>
             <h3>${esc(T('Filter'))}</h3>
@@ -240,6 +249,16 @@ export class ManufactoriumWindow extends ApplicationV2 {
               ${pf.choice ? `<p><label>${esc(T('ProfileChoice'))}</label> <select data-profile>${pf.profiles.map((p) => `<option value="${esc(p.id)}" ${p.id === pf.primary ? 'selected' : ''}>${esc(p.label)} · ${esc(p.damage)}${p.range != null ? ` · ${p.range} m` : ''} · DS ${p.penetration}</option>`).join('')}</select></p>` : ''}<div style="display:flex;gap:6px;margin-top:6px"><input type="number" min="1" value="1" data-qty style="width:60px" aria-label="${esc(T('Quantity'))}"><button data-add ${trade.ok && loc?.buyEnabled !== false && (canBuyStatus(v.status) || (!gm && v.status === 'unchecked')) ? '' : 'disabled'}>${esc(T('AddToCart'))}</button></div>${description ? `<div class="desc">${description}</div>` : ''}${gm && loc ? gmTools(e, loc, actor) : ''}</section>`;
         }
         const footer = `<footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer>`;
+        if (this.#mode === 'orders') {
+            const list = actor ? ordersOf(actor).sort((a, b) => b.request.createdAt - a.request.createdAt) : [];
+            const b = actor ? budgetOf(actor) : { free: 0, reserved: 0, count: 0 };
+            const body = list.length ? `<table class="calc" style="font-size:1em"><tr><td>${esc(T('Orders.Item'))}</td><td>${esc(T('Quality.Col.Quality'))}</td><td>${esc(T('Orders.Qty'))}</td><td>${esc(T('Orders.Quoted'))}</td><td>${esc(T('Orders.StatusCol'))}</td><td></td></tr>${list.map(({ request: r, state }) => {
+                const st = r.withdrawn && !['delivered', 'rejected'].includes(state.status) ? 'cancelled' : state.status;
+                const why = (state.reasons ?? []).map((x) => T(`Orders.Reason.${x}`)).join(', ') || state.rejected || '';
+                return `<tr><td>${esc(r.name)}</td><td>${esc(T(`Quality.${r.quality}`))}</td><td>${r.quantity}</td><td>${r.quotedPrice != null ? num(r.quotedPrice) : '–'}</td><td><span class="chip ${st === 'conflict' || st === 'rejected' ? 'bad' : st === 'delivered' ? 'good' : ''}">${esc(T(`Orders.Status.${st}`))}</span>${why ? `<br><small>${esc(why)}</small>` : ''}</td><td>${CANCELLABLE.has(st) && !r.withdrawn ? `<button data-ordcancel="${esc(r.orderId)}">${esc(T('Orders.Cancel'))}</button>` : ''}${st === 'priceChanged' && state.offer ? `<button class="gold" data-ordprice="${esc(r.orderId)}">${esc(T('Orders.ConfirmPrice', { price: num(state.offer) }))}</button>` : ''}</td></tr>`;
+            }).join('')}</table>` : `<small>${esc(T('Orders.None'))}</small>`;
+            return `${CSS}<div class="dh-mf">${header}<div class="cols" style="grid-template-columns:19% 81%"><aside><h3>${esc(T('Orders.Mine'))}</h3><small>${esc(T('Orders.Hint'))}</small><p>${esc(T('Orders.Budget'))}: <b>${num(b.free)}</b><br><small>${esc(T('Orders.Reserved', { sum: num(b.reserved) }))}</small></p></aside><main>${body}</main></div><footer><span>${esc(T('Solar'))}: <b>${actor ? num(actor.system?.solar ?? 0) : '–'}</b></span></footer></div>`;
+        }
         if (this.#mode === 'requests') {
             const mine = this.#actors().map((a) => a.id);
             const rows = visibleRequests(storedRequests(), { isGM: gm, actorIds: mine });
@@ -336,6 +355,11 @@ export class ManufactoriumWindow extends ApplicationV2 {
         q('[data-curio-roll]').forEach((el) => el.addEventListener('click', async () => { const r = await rollCurio(); if (r) { this.#curio = { n: r.n, key: r.curio.key }; this.render(); } }));
         q('[data-curio-pick]').forEach((el) => el.addEventListener('change', async () => { const list = await curioList(); const n = Number(el.value) || null; this.#curio = { n, key: n ? list?.get(n)?.key ?? null : null }; this.render(); }));
         q('[data-curio-give]').forEach((el) => el.addEventListener('click', async () => { el.disabled = true; const a = this.#actor(); if (a && this.#curio.key) await giveCurio({ actor: a, key: this.#curio.key }); this.render(); }));
+        q('[data-refresh]').forEach((el) => el.addEventListener('click', () => { this.#model = null; this.render(); }));
+        q('[data-admin]').forEach((el) => el.addEventListener('click', async () => (await import('./market-admin.mjs')).MarketAdmin.open()));
+        q('[data-merchants]').forEach((el) => el.addEventListener('click', () => this.#openMerchants()));
+        q('[data-ordcancel]').forEach((el) => el.addEventListener('click', async () => { el.disabled = true; await cancelOrder(this.#actor(), el.dataset.ordcancel); this.render(); }));
+        q('[data-ordprice]').forEach((el) => el.addEventListener('click', async () => { el.disabled = true; await confirmPrice(this.#actor(), el.dataset.ordprice); this.render(); }));
         q('[data-mode]').forEach((el) => el.addEventListener('click', () => { this.#mode = el.dataset.mode; this.render(); }));
         q('[data-sellitem]').forEach((el) => el.addEventListener('click', () => { this.#sellSel = el.dataset.sellitem; this.render(); }));
         q('[data-sale]').forEach((el) => el.addEventListener('click', async () => {
@@ -453,7 +477,8 @@ export class ManufactoriumWindow extends ApplicationV2 {
         });
         const total = rows.reduce((n, r) => n + (r.sum ?? 0), 0);
         const buyable = !!m && rows.length > 0 && rows.every((r) => r.ok) && m.trade.ok && m.loc?.buyEnabled !== false && total <= (m.actor?.system?.solar ?? 0);
-        return { rows, total, buyable };
+        const orderable = !!m && rows.length > 0 && rows.every((r) => r.ok) && m.trade.ok;
+        return { rows, total, buyable, orderable };
     }
 
     #cartHtml() {
@@ -474,14 +499,18 @@ export class ManufactoriumWindow extends ApplicationV2 {
             rejectClose: false,
             content: `<div class="dh-cart">${this.#cartHtml()}</div>`,
             buttons: [
-                { action: 'buy', label: T('Buy'), icon: 'fa-solid fa-coins', default: true, callback: () => self.#buy() },
+                ...(modeFor(this.#actor()?.id) === 'open' ? [{ action: 'buy', label: T('Buy'), icon: 'fa-solid fa-coins', default: true, callback: () => self.#buy() }] : []),
+                ...(modeFor(this.#actor()?.id) !== 'closed' ? [{ action: 'order', label: T('Orders.Place'), icon: 'fa-solid fa-file-signature', callback: () => self.#placeOrders() }] : []),
                 { action: 'close', label: T('Close') },
             ],
             render: (event, dialog) => {
                 const root = dialog.element;
                 const paint = () => {
                     root.querySelector('.dh-cart').innerHTML = this.#cartHtml();
-                    root.querySelector('[data-action=buy]').disabled = !this.#cartModel().buyable;
+                    const buyBtn = root.querySelector('[data-action=buy]');
+                    if (buyBtn) buyBtn.disabled = !this.#cartModel().buyable;
+                    const ordBtn = root.querySelector('[data-action=order]');
+                    if (ordBtn) ordBtn.disabled = !this.#cartModel().orderable;
                     root.querySelectorAll('[data-cartqty]').forEach((el) => el.addEventListener('change', () => { const [k, v] = el.dataset.cartqty.split('|'); this.#cart = setQty(this.#cart, k, v, Math.trunc(Number(el.value))); paint(); this.render(); }));
                     root.querySelectorAll('[data-remove]').forEach((el) => el.addEventListener('click', () => { const [k, v] = el.dataset.remove.split('|'); this.#cart = removeLine(this.#cart, k, v); paint(); this.render(); }));
                 };
@@ -505,6 +534,33 @@ export class ManufactoriumWindow extends ApplicationV2 {
         if (button) button.disabled = true;
         requestService({ actor, serviceKey: key, quote });
         setTimeout(() => this.render(), 600);
+    }
+
+    /** An unbinding order for every line (nothing is booked; the GM processes it) */
+    async #placeOrders() {
+        const actor = this.#actor();
+        const model = this.#cartModel();
+        if (!actor || !model.orderable) return;
+        let failed = null;
+        for (const r of model.rows) {
+            const res = await placeOrder({ actor, entry: { uuid: r.l.key, name: r.l.name }, quality: qualityOfVariant(r.l.variant), quantity: r.l.qty, quotedPrice: r.v.price });
+            if (!res.ok) { failed = res.reason; break; }
+            this.#cart = removeLine(this.#cart, r.l.key, r.l.variant);
+        }
+        if (failed) ui.notifications.warn(T(`Orders.PlaceRefused.${failed}`));
+        else ui.notifications.info(T('Orders.Placed'));
+        this.#mode = failed ? this.#mode : 'orders';
+        this.render();
+    }
+
+    async #openMerchants() {
+        const actor = this.#actor();
+        const list = openMerchantsFor(actor?.id);
+        if (!list.length) return ui.notifications.info(T('Merchants.NoneOpen'));
+        const { MerchantWindow } = await import('./merchant-window.mjs');
+        if (list.length === 1) return MerchantWindow.open(list[0].id);
+        const id = await foundry.applications.api.DialogV2.wait({ window: { title: T('Merchants.Title') }, rejectClose: false, content: `<p>${esc(T('Merchants.Pick'))}</p>`, buttons: list.map((m) => ({ action: m.id, label: m.name, callback: () => m.id })) });
+        if (id) MerchantWindow.open(id);
     }
 
     #buy() {

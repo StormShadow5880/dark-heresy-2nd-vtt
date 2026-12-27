@@ -1110,6 +1110,27 @@
         "Conflict": {
           "Lost": "Für dieselbe Ware wurde eine andere Bestellung bedient.",
           "Rejected": "In einem Konflikt abgelehnt."
+        },
+        "Mine": "Meine Bestellungen",
+        "Budget": "Bestellbudget",
+        "BudgetTip": "Solar abzüglich deiner offenen Bestellungen (eine Hilfe: nichts ist reserviert)",
+        "OpenCount": "{n} offene Bestellungen",
+        "Hint": "Eine Bestellung ist eine unverbindliche Anfrage. Bezahlt oder reserviert wird erst, wenn der SL sie bearbeitet.",
+        "Reserved": "Offene Bestellungen: {sum}",
+        "None": "Du hast keine Bestellungen.",
+        "Item": "Gegenstand",
+        "Qty": "Menge",
+        "Quoted": "Preis bei Bestellung",
+        "StatusCol": "Status",
+        "Cancel": "Stornieren",
+        "ConfirmPrice": "{price} akzeptieren",
+        "Place": "Bestellen",
+        "Placed": "Bestellung aufgegeben. Der SL bearbeitet sie.",
+        "PlaceRefused": {
+          "owner": "Das ist nicht dein Charakter.",
+          "closed": "Der Markt nimmt gerade keine Bestellungen an.",
+          "full": "Du hast zu viele offene Bestellungen.",
+          "invalid": "Diese Bestellung ist ungültig."
         }
       },
       "Settings": {
@@ -1200,8 +1221,11 @@
           "limit": "Du hast dein Limit für diesen Gegenstand erreicht.",
           "price": "Dieser Gegenstand hat keinen gültigen Preis.",
           "funds": "Nicht genug Solar."
-        }
-      }
+        },
+        "OpenTip": "Lokale Händler",
+        "NoneOpen": "Für dich ist kein lokaler Händler geöffnet."
+      },
+      "Refresh": "Aktualisieren"
     },
     "Creator": {
       "Guide": {

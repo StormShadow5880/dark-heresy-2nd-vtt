@@ -1110,6 +1110,27 @@
         "Conflict": {
           "Lost": "Another order was served for the same goods.",
           "Rejected": "Rejected in a conflict."
+        },
+        "Mine": "My orders",
+        "Budget": "Order budget",
+        "BudgetTip": "Solar minus your open orders (an aid: nothing is reserved)",
+        "OpenCount": "{n} open orders",
+        "Hint": "An order is an unbinding request. Nothing is paid or reserved until the GM processes it.",
+        "Reserved": "Open orders: {sum}",
+        "None": "You have no orders.",
+        "Item": "Item",
+        "Qty": "Qty",
+        "Quoted": "Price when ordered",
+        "StatusCol": "Status",
+        "Cancel": "Cancel",
+        "ConfirmPrice": "Accept {price}",
+        "Place": "Place order",
+        "Placed": "Order placed. The GM will process it.",
+        "PlaceRefused": {
+          "owner": "This is not your character.",
+          "closed": "The market does not take orders right now.",
+          "full": "You have too many open orders.",
+          "invalid": "This order is not valid."
         }
       },
       "Settings": {
@@ -1200,8 +1221,11 @@
           "limit": "You reached your limit for this item.",
           "price": "This item has no valid price.",
           "funds": "Not enough Solar."
-        }
-      }
+        },
+        "OpenTip": "Local merchants",
+        "NoneOpen": "No local merchant is open for you."
+      },
+      "Refresh": "Refresh"
     },
     "Creator": {
       "Guide": {

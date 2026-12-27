@@ -3,6 +3,7 @@
  * Everybody sees it; only the GM gets the time jumps and the settings. A jump only advances the world time: it never heals anybody,
  * rest and treatment still have to be confirmed (docs/world-clock.md).
  */
+import { attentionCount, onOrdersChanged } from '../market/orders-service.mjs';
 import { MODES, normalizeMode } from '../rules/market/trade-mode.mjs';
 import { clampPlace, defaultPlace, hasPlace, needsAttention, showsPill } from '../rules/clock-dock.mjs';
 import { timerView } from '../rules/fatigue.mjs';
@@ -347,7 +348,8 @@ function tradeSwitch(gm, loc) {
     const icon = { closed: '🔴', orders: '🟡', open: '🟢' }[mode];
     if (!gm || !loc) return `<span class="dh-clock__trade" title="${esc(M(`TradeMode.Tip.${mode}`))}">${icon} ${esc(M(`TradeMode.${mode}`))}</span>`;
     const options = MODES.map((m) => `<option value="${m}" ${m === mode ? 'selected' : ''}>${{ closed: '🔴', orders: '🟡', open: '🟢' }[m]} ${esc(M(`TradeMode.${m}`))}</option>`).join('');
-    return `<select class="dh-clock__trade" data-trade-mode="1" title="${esc(M('TradeMode.SwitchTip'))}" aria-label="${esc(M('TradeMode.SwitchTip'))}">${options}</select>`;
+    const n = attentionCount();
+    return `<select class="dh-clock__trade" data-trade-mode="1" title="${esc(M('TradeMode.SwitchTip'))}" aria-label="${esc(M('TradeMode.SwitchTip'))}">${options}</select>${btn(`data-admin="1" title="${esc(M('Admin.Title'))}" aria-label="${esc(M('Admin.Title'))}"`, `<i class="fa-solid fa-scale-balanced" aria-hidden="true"></i>${n ? ` <span class="dh-clock__count">${n}</span>` : ''}`, 'dh-clock__btn dh-clock__btn--text')}`;
 }
 
 function progressPct(rest) {
@@ -465,6 +467,7 @@ async function onMenuClick(event) {
 async function onClick(event) {
     const b = event.target.closest('button');
     if (!b) return;
+    if (b.dataset.admin) return game.user.isGM ? (await import('../market/market-admin.mjs')).MarketAdmin.open() : null;
     if (b.dataset.market) return game.user.isGM ? (await import('../market/location-window.mjs')).LocationWindow.open() : null;
     if (b.dataset.collapse) return toggleCompact();
     if (b.dataset.close) return toggleClock();
@@ -604,6 +607,7 @@ export function initWorldClock() {
     for (const hook of ['createCombat', 'combatStart', 'updateCombat', 'deleteCombat', 'canvasReady']) Hooks.on(hook, () => applyClockLook());
     window.addEventListener('dh-clock-changed', () => updateClock());
     onMarketChanged(() => updateClock(true));
+    if (game.user.isGM) onOrdersChanged(() => updateClock(true));
     // while a rest runs the texts are repainted ~5 times per second with the predicted time (minute by minute); nothing in a hidden tab
     setInterval(() => {
         if (document.hidden) return;
