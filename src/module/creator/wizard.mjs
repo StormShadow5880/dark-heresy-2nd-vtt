@@ -444,10 +444,24 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
 
     async #changed({ revalidate = true, prune = true } = {}) {
         if (prune) pruneChoices(this.draft, this.env);
-        if (revalidate) await revalidateAdvances(this.draft, this.env);
+        const failed = revalidate ? await revalidateAdvances(this.draft, this.env) : [];
         this.draft.currentStep = this.step;
         await game.user.setFlag(SYSTEM_ID, DRAFT_FLAG, this.draft); // autosave
         this.render();
+        this.#reportFailed(failed, this.#tried);
+        this.#tried = null;
+        return failed;
+    }
+
+    #tried = null;
+
+    /** Tells the player which purchases did not work and why (the chronicle alone is easy to overlook): the one just tried, or earlier ones that a changed decision made impossible */
+    #reportFailed(failed, tried = null) {
+        for (const f of failed) {
+            const reason = f.errors.join(' ');
+            const key = f.adv === tried ? 'DH2.Creator.PurchaseRefused' : 'DH2.Creator.PurchaseDropped';
+            ui.notifications.warn(game.i18n.format(key, { name: f.adv.key, reason }), { permanent: f.adv === tried });
+        }
     }
 
     static async #onSubmit(event, form, formData) {
@@ -644,8 +658,10 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
     }
 
     static async #onBuy(event, target) {
-        this.draft.advances.push({ kind: target.dataset.kind, key: target.dataset.key });
+        const adv = { kind: target.dataset.kind, key: target.dataset.key };
+        this.draft.advances.push(adv);
         logEvent(this.draft, `Purchase: ${target.dataset.key}`);
+        this.#tried = adv;
         await this.#changed();
     }
 
@@ -660,8 +676,10 @@ export class CharacterCreator extends HandlebarsApplicationMixin(ApplicationV2) 
         const state = computeCharacter(this.draft, this.env);
         const sim = await replayAdvances(state, this.draft, this.env);
         const quote = talentQuote(sim.actor, entry, choice);
-        if (quote.error) return ui.notifications.warn(quote.error);
-        this.draft.advances.push({ kind: 'talent', key: entry.name, talent, choice, prerequisitesConfirmed: !!this.element.querySelector('#creator-talent-prereq')?.checked });
+        if (quote.error) return ui.notifications.warn(game.i18n.format('DH2.Creator.PurchaseRefused', { name: entry.name, reason: quote.error }));
+        const adv = { kind: 'talent', key: entry.name, talent, choice, prerequisitesConfirmed: !!this.element.querySelector('#creator-talent-prereq')?.checked };
+        this.draft.advances.push(adv);
+        this.#tried = adv;
         await this.#changed();
     }
 

@@ -1763,7 +1763,9 @@
       },
       "StartSolar": {
         "Granted": "Start-Solar der Rolle: {amount} Solar (Hausregel, einmalig)."
-      }
+      },
+      "PurchaseRefused": "Nicht gekauft: {name}. {reason}",
+      "PurchaseDropped": "Kauf entfernt: {name}. {reason} Eine frühere Entscheidung wurde geändert, deshalb ist er nicht mehr möglich."
     },
     "Tactica": {
       "ThreatOrigin": {

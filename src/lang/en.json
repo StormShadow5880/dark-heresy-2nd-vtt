@@ -1763,7 +1763,9 @@
       },
       "StartSolar": {
         "Granted": "Starting Solar of the role: {amount} Solar (house rule, once)."
-      }
+      },
+      "PurchaseRefused": "Not bought: {name}. {reason}",
+      "PurchaseDropped": "Purchase removed: {name}. {reason} An earlier decision changed, so it no longer works."
     },
     "Tactica": {
       "ThreatOrigin": {

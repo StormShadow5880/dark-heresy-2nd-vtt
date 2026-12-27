@@ -24,3 +24,10 @@ test('the legacy and codex stylesheets use the shared font tokens, and no web fo
     assert.match(read('_fonts.scss'), /\$font-family-general: var\(--ds-font\)/);
     assert.doesNotMatch(read('dark-heresy-2nd.scss'), /fonts\.googleapis\.com\/css/);
 });
+
+test('creator: refused and dropped purchases have texts in both languages', () => {
+    for (const l of ['en', 'de']) {
+        const c = JSON.parse(readFileSync(new URL(`../src/lang/${l}.json`, import.meta.url), 'utf8')).DH2.Creator;
+        for (const k of ['PurchaseRefused', 'PurchaseDropped']) assert.match(c[k], /\{name\}.*\{reason\}/);
+    }
+});
