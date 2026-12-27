@@ -383,6 +383,7 @@ Enable Debug with: game.dh.debug = true
         }
         add('dhTactica', 'Tactica Imperialis', 'fa-solid fa-compass', async () => (await import('./tactica/window.mjs')).TacticaWindow.open());
         add('dhParty', 'Party overview', 'fa-solid fa-people-group', async () => (await import('./ui/party-overview.mjs')).PartyOverview.open());
+        add('dhOverview', 'Player overview', 'fa-solid fa-table-list', async () => (await import('./ui/player-overview.mjs')).PlayerOverview.open());
         add('dhRest24', '24 h rest', 'fa-solid fa-bed', async () => (await import('./actions/healing-manager.mjs')).finishRest());
     }
 

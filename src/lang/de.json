@@ -3176,6 +3176,87 @@
         "empty": "Die Datei ist leer.",
         "read": "Das Bild konnte nicht gelesen werden."
       }
+    },
+    "Overview": {
+      "Title": "Spielerübersicht",
+      "Party": "Ganze Gruppe",
+      "Who": "Charakter",
+      "Xp": "EP",
+      "Solar": "Solar",
+      "Gear": "Ausrüstung",
+      "Copy": "Kopieren",
+      "CopyTip": "Übersicht als Text kopieren",
+      "Copied": "Übersicht kopiert.",
+      "Character": "Charakter",
+      "Sum": "Summe",
+      "Total": "Gesamt",
+      "Used": "Ausgegeben",
+      "Free": "Frei",
+      "Unlogged": "Nicht im Protokoll",
+      "Balance": "Kontostand",
+      "Earned": "Eingenommen",
+      "Spent": "Ausgegeben",
+      "Start": "Start",
+      "Items": "Gegenstände",
+      "StartItems": "Startgegenstände",
+      "StartMark": "Start",
+      "StartHint": "Startgegenstände sind markiert, seit die Charaktererschaffung es setzt; bei früher erstellten Charakteren fehlt die Markierung.",
+      "XpUnit": "EP ausgegeben",
+      "Awarded": "Vergeben",
+      "UnloggedHint": "{n} EP sind laut Bogen ausgegeben, stehen aber nicht im Protokoll (von Hand geändert oder Protokoll unvollständig).",
+      "XpBy": "Ausgegeben für",
+      "SolarBy": "Ausgegeben für",
+      "Purchases": "Käufe",
+      "Bookings": "Buchungen",
+      "Transfers": "Überweisungen",
+      "CutHint": "Das Journal behält nur die letzten Buchungen; ältere werden hier nicht mitgezählt.",
+      "Nothing": "Nichts aufgezeichnet.",
+      "NoCharacters": "Keine Spielercharaktere gefunden.",
+      "Override": "SL-Ausnahme",
+      "Spend": {
+        "market": "Marktkäufe",
+        "other": "Sonstige Ausgaben"
+      },
+      "Kind": {
+        "earn": "Einnahme",
+        "spend": "Ausgabe",
+        "in": "Überweisung erhalten",
+        "out": "Überweisung gesendet"
+      },
+      "Cat": {
+        "Characteristic": "Eigenschaften",
+        "Skill": "Fertigkeiten",
+        "Talent": "Talente",
+        "PsyRating": "Psi-Stufe",
+        "EliteAdvance": "Elite-Fortschritte",
+        "Other": "Sonstiges",
+        "Award": "Vergaben",
+        "Refund": "Erstattungen"
+      },
+      "Type": {
+        "ammunition": "Munition",
+        "armour": "Rüstung",
+        "armourModification": "Rüstungsmodifikationen",
+        "backpack": "Rucksäcke und Behälter",
+        "consumable": "Verbrauchsgüter",
+        "cybernetic": "Kybernetik",
+        "drug": "Drogen",
+        "forceField": "Kraftfelder",
+        "gear": "Ausrüstung",
+        "tool": "Werkzeuge",
+        "weapon": "Waffen",
+        "weaponModification": "Waffenmodifikationen"
+      },
+      "Text": {
+        "Party": "Spielerübersicht",
+        "Xp": "EP",
+        "Solar": "Solar",
+        "Spent": "ausgegeben",
+        "Items": "Gegenstände",
+        "Unlogged": "EP nicht im Protokoll",
+        "Earned": "eingenommen",
+        "Start": "Start"
+      }
     }
   },
   "TYPES": {

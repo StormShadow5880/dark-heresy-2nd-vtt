@@ -3176,6 +3176,87 @@
         "empty": "The file is empty.",
         "read": "The picture could not be read."
       }
+    },
+    "Overview": {
+      "Title": "Player overview",
+      "Party": "Whole party",
+      "Who": "Character",
+      "Xp": "XP",
+      "Solar": "Solar",
+      "Gear": "Gear",
+      "Copy": "Copy",
+      "CopyTip": "Copy the overview as text",
+      "Copied": "Overview copied.",
+      "Character": "Character",
+      "Sum": "Sum",
+      "Total": "Total",
+      "Used": "Spent",
+      "Free": "Free",
+      "Unlogged": "Not in log",
+      "Balance": "Balance",
+      "Earned": "Earned",
+      "Spent": "Spent",
+      "Start": "Start",
+      "Items": "Items",
+      "StartItems": "Starting items",
+      "StartMark": "start",
+      "StartHint": "Starting items are marked since the creator does it; items of characters made earlier are not marked.",
+      "XpUnit": "XP spent",
+      "Awarded": "Awarded",
+      "UnloggedHint": "{n} XP are spent according to the sheet but are not in the log (changed by hand, or the log is incomplete).",
+      "XpBy": "Spent on",
+      "SolarBy": "Spent on",
+      "Purchases": "Purchases",
+      "Bookings": "Bookings",
+      "Transfers": "Transfers",
+      "CutHint": "The log keeps only the latest bookings; older ones are not counted here.",
+      "Nothing": "Nothing recorded.",
+      "NoCharacters": "No player characters found.",
+      "Override": "GM override",
+      "Spend": {
+        "market": "Market purchases",
+        "other": "Other expenses"
+      },
+      "Kind": {
+        "earn": "Income",
+        "spend": "Expense",
+        "in": "Transfer in",
+        "out": "Transfer out"
+      },
+      "Cat": {
+        "Characteristic": "Characteristics",
+        "Skill": "Skills",
+        "Talent": "Talents",
+        "PsyRating": "Psy Rating",
+        "EliteAdvance": "Elite Advances",
+        "Other": "Other",
+        "Award": "Awards",
+        "Refund": "Refunds"
+      },
+      "Type": {
+        "ammunition": "Ammunition",
+        "armour": "Armour",
+        "armourModification": "Armour modifications",
+        "backpack": "Backpacks and containers",
+        "consumable": "Consumables",
+        "cybernetic": "Cybernetics",
+        "drug": "Drugs",
+        "forceField": "Force fields",
+        "gear": "Gear",
+        "tool": "Tools",
+        "weapon": "Weapons",
+        "weaponModification": "Weapon modifications"
+      },
+      "Text": {
+        "Party": "Player overview",
+        "Xp": "XP",
+        "Solar": "Solar",
+        "Spent": "spent",
+        "Items": "items",
+        "Unlogged": "XP not in the log",
+        "Earned": "earned",
+        "Start": "start"
+      }
     }
   },
   "TYPES": {

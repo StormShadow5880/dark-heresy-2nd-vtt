@@ -167,7 +167,7 @@ export async function buildCharacterData(draft, env, resolve) {
         const found = await resolve('equipment', eq.name);
         if (!found) missing.push(`Equipment: ${eq.name}`);
         const data = found ? clean(found) : null;
-        for (const item of itemsForLine(eq, data, { name: eq.name, type: 'gear', system: { description: 'Not found in the compendium during character creation.' } })) add(item);
+        for (const item of itemsForLine(eq, data, { name: eq.name, type: 'gear', system: { description: 'Not found in the compendium during character creation.' } })) add({ ...item, flags: { ...(item.flags ?? {}), [SYSTEM_ID]: { ...(item.flags?.[SYSTEM_ID] ?? {}), startItem: true } } }); // marked for the GM's player overview
     }
 
     // starting Solar of the role (house rule, data/mrg-start-solar.json): replaces the empty account ONCE, now that the creation is complete.

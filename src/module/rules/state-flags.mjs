@@ -33,6 +33,7 @@ export const STATE_FLAGS = [
     { key: 'sustainTurn', on: 'combatant', label: 'Sustained powers answered', resettable: true, note: 'The question about sustained powers was answered in this turn.' },
     { key: 'weaponState', on: 'item', get label() { return tr('DH2.WeaponTrouble.Flag.Label'); }, resettable: true, get note() { return tr('DH2.WeaponTrouble.Flag.Note'); } },
     // equipment (Imperium Maledictum, pp. 143-151)
+    { key: 'startItem', on: 'item', label: 'Starting item', resettable: true, note: 'The character creation gave this item at the start; shown as such in the GM player overview. Resetting only removes the mark.' },
     { key: 'device', on: 'item', label: 'Operating time', resettable: true, note: 'On/off, time used and reserve tanks of a lamp, rebreather, void suit, jammer, stummer or pict recorder (world time). Reset it to a full, switched-off device.' },
     { key: 'bond', on: 'item', label: 'Manacles bond', resettable: true, note: 'Whom the manacles hold (hands or feet), since when and the damage done to them. Reset frees the target.' },
     { key: 'collar', on: 'item', label: 'Explosive collar', resettable: true, note: 'Who wears the collar and which detonator belongs to it. Reset takes the collar off in the system.' },
