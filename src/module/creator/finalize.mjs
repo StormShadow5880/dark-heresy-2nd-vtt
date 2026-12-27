@@ -81,6 +81,7 @@ export async function buildCharacterData(draft, env, resolve) {
         ...system.bio,
         homeWorld: state.homeWorld?.name ?? '',
         background: state.background?.name ?? '',
+        backgroundId: state.background?.id ?? '',
         role: state.role?.name ?? '',
         elite: state.elite[0] ?? '',
         divination: state.divination?.name ?? '',

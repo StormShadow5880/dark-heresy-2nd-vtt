@@ -932,6 +932,7 @@
             "bio": {
                 "homeWorld": "",
                 "background": "",
+                "backgroundId": "",
                 "role": "",
                 "elite": "",
                 "divination": "",

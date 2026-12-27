@@ -40,7 +40,7 @@ export function cleanRequest(data) {
         case 'sale-cancel':
             return isId(data.actorId) && isId(data.saleId) ? { ...base, actorId: data.actorId, saleId: data.saleId } : null;
         case 'acq-request':
-            return isId(data.actorId) && isId(data.itemUuid) ? { ...base, actorId: data.actorId, itemUuid: data.itemUuid } : null;
+            return isId(data.actorId) && isId(data.itemUuid) ? { ...base, actorId: data.actorId, itemUuid: data.itemUuid, quality: typeof data.quality === 'string' && data.quality.length <= 12 ? data.quality : 'common', qty: Number.isInteger(data.qty) && data.qty >= 1 && data.qty <= 99 ? data.qty : 1 } : null;
         case 'acq-approve':
             return isId(data.requestId) && Number.isInteger(data.modifier) && Math.abs(data.modifier) <= 100 ? { ...base, requestId: data.requestId, modifier: data.modifier } : null;
         case 'acq-decline':

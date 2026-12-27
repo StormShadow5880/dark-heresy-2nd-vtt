@@ -20,6 +20,7 @@ export const ACTIONS = Object.freeze({
     preview: ['closed', 'orders', 'open'],
     cancelOrder: ['closed', 'orders', 'open'],
     order: ['orders', 'open'],
+    check: ['orders', 'open'], // a new availability roll (also a requisition-like step): not while the trade is closed
     requisitionPrepare: ['orders', 'open'],
     gmRequest: ['orders', 'open'],
     buy: ['open'],
@@ -29,8 +30,8 @@ export const ACTIONS = Object.freeze({
 
 /** Which action a client request is (the executor checks this again for every request) */
 export const ACTION_OF_REQUEST = Object.freeze({
-    'market-check': 'browse',
-    'market-preroll': 'browse',
+    'market-check': 'check',
+    'market-preroll': 'check',
     'market-undo': 'browse',
     'market-order': 'buy',
     'market-service': 'buy',
@@ -63,7 +64,7 @@ export function effectiveMode({ trade, hasLocation, gmPresent, actorId = null, m
 export const mayDo = (mode, action) => (ACTIONS[action] ?? []).includes(mode);
 
 /** The user-facing reason a request was refused: a key of DH2.Market.TradeMode.Refused.* */
-export const refusedKey = (action) => (['order', 'requisitionPrepare', 'gmRequest'].includes(action) ? 'orders' : action);
+export const refusedKey = (action) => (['order', 'requisitionPrepare', 'gmRequest', 'check'].includes(action) ? 'orders' : action);
 
 export function setMode(trade, mode) {
     if (!MODES.includes(mode)) return trade ?? emptyTrade();

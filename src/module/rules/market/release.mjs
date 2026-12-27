@@ -18,7 +18,9 @@ export function isBlocked(location, desc) {
 
 /** The release that covers this purchase, or null (a release for the character is preferred and used up first) */
 export function findRelease(location, desc, actorId) {
-    const list = normalizeReleases(location?.releasedItems).filter((r) => r.key === desc.uuid && (!r.actorId || r.actorId === actorId));
+    // a release of a requisition is bound to the character, the item, the quality, the quantity and the market visit (a plain GM release has none of these)
+    const list = normalizeReleases(location?.releasedItems).filter((r) => r.key === desc.uuid && (!r.actorId || r.actorId === actorId)
+        && (!r.quality || r.quality === (desc.quality ?? 'common')) && (!r.qty || desc.qty === undefined || desc.qty <= r.qty) && (!r.visitId || r.visitId === desc.visitId));
     return list.find((r) => r.actorId && r.once) ?? list.find((r) => r.actorId) ?? list.find((r) => r.once) ?? list[0] ?? null;
 }
 
@@ -53,9 +55,9 @@ export const block = (location, key) => ({ ...location, blockedItems: uniq(asLis
 export const unblock = (location, key) => ({ ...location, blockedItems: asList(location.blockedItems).filter((k) => k !== key) });
 export const blockCategory = (location, type) => ({ ...location, blockedCategories: uniq(asList(location.blockedCategories), type) });
 export const unblockCategory = (location, type) => ({ ...location, blockedCategories: asList(location.blockedCategories).filter((k) => k !== type) });
-export function release(location, { key, actorId = null, once = false, id }) {
-    const list = normalizeReleases(location.releasedItems).filter((r) => !(r.key === key && (r.actorId ?? null) === actorId && !!r.once === once));
-    return { ...location, releasedItems: [...list, { id, key, actorId, once }] };
+export function release(location, { key, actorId = null, once = false, id, quality = null, qty = null, visitId = null }) {
+    const list = normalizeReleases(location.releasedItems).filter((r) => !(r.key === key && (r.actorId ?? null) === actorId && !!r.once === once && (r.quality ?? null) === quality));
+    return { ...location, releasedItems: [...list, { id, key, actorId, once, ...(quality ? { quality } : {}), ...(qty ? { qty } : {}), ...(visitId ? { visitId } : {}) }] };
 }
 export const revoke = (location, id) => ({ ...location, releasedItems: normalizeReleases(location.releasedItems).filter((r) => r.id !== id) });
 /** Uses up a once-release after the purchase */

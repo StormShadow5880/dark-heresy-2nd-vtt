@@ -69,7 +69,7 @@ export function evaluateItem(item, actor = null, quality = null) {
     const base = { location, trade, key: null, evaluation: null };
     if (!trade.ok) return base;
     const baseTier = baseTierOf(item.system?.availability, explicitTier(item));
-    const desc = describeItem(item);
+    const desc = { ...describeItem(item), quality: quality ?? undefined, visitId: state.visit.visitId };
     const held = authorizationsOf(actor);
     const { modifier: found } = resolveModifier(location.modifiers, desc, { id: actor?.id, factions: [], authorizations: held });
     const g = gate({ location, desc, modifier: found, actorId: actor?.id, held });

@@ -70,3 +70,19 @@ test('Replace the Weak Flesh: cybernetics count two levels easier for an Adeptus
     assert.equal(easierAvailability('Rare', 0), 'Rare');
     assert.ok(acquisitionTarget({ influence: 40, availability: easierAvailability('Rare', 2) }) > acquisitionTarget({ influence: 40, availability: 'Rare' }));
 });
+
+test('Replace the Weak Flesh follows the internal background id, not the name; old characters fall back to the data name', async () => {
+    const { availabilityEase, isMechanicus, MECHANICUS_ID, canRequest, acquisitionModifier } = await import('../src/module/rules/market/acquisition.mjs');
+    assert.equal(availabilityEase({ backgroundId: MECHANICUS_ID, background: 'Mechanicum (translated)', type: 'cybernetic' }), 2);
+    assert.equal(availabilityEase({ backgroundId: 'background.outcast', background: 'Adeptus Mechanicus', type: 'cybernetic' }), 0, 'the id wins over a typed name');
+    assert.equal(availabilityEase({ background: 'Adeptus Mechanicus', type: 'cybernetic' }), 2, 'no id stored: data name');
+    assert.equal(isMechanicus({}), false);
+    // the requisition uses the ORIGINAL availability and the official craftsmanship modifier (table 5-2), not the house shifted stage
+    assert.equal(acquisitionModifier({ availability: 'Rare', craftsmanship: 'Good' }), -40);
+    assert.equal(acquisitionModifier({ availability: 'Rare', craftsmanship: 'Best' }), -50);
+    assert.equal(acquisitionModifier({ availability: 'Rare', craftsmanship: 'Poor' }), -10);
+    // one request per character, item, visit AND quality
+    const requests = { records: { a: { id: 'a', actorId: 'A', key: 'k', visitId: 'V', quality: 'good', status: 'pending' } } };
+    assert.equal(canRequest({ status: 'outOfStock', requests, actorId: 'A', key: 'k', visitId: 'V', quality: 'good' }).ok, false);
+    assert.equal(canRequest({ status: 'outOfStock', requests, actorId: 'A', key: 'k', visitId: 'V', quality: 'best' }).ok, true);
+});

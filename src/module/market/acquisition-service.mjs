@@ -3,6 +3,8 @@
  * (with an optional modifier) or declines; the executor rolls. Success = a one-time release of the item for this character (location-store.releaseItem),
  * so the normal purchase follows. Requests live in the world setting `market-requests` (nothing secret in it).
  */
+import { chosenQuality, withQuality } from '../rules/market/quality-variants.mjs';
+import { qualityText } from '../rules/market/craftsmanship.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { hasGM, isExecutor, sendRequest } from '../actions/gm-executor.mjs';
@@ -34,28 +36,33 @@ const mayAct = (userId, actor) => {
 };
 
 /** The current market status of the item for the actor, on the executor (has the GM data) */
-async function statusOf(source) {
+async function statusOf(source, quality = 'common') {
     const loc = currentLocation();
     const state = marketState();
     const trade = tradeStatus(loc, byIdOf(state));
-    const entry = buildEntry({ uuid: source.uuid, name: source.name, type: source.type, system: source.system, flags: source.flags });
+    const base = buildEntry({ uuid: source.uuid, name: source.name, type: source.type, system: source.system, flags: source.flags });
+    // the quality the player asks for: only an allowed quality counts; the stored one otherwise
+    const q = chosenQuality(base, quality);
+    const entry = q ? withQuality(base, q) : null;
+    if (!entry) return { entry: null, status: 'missingData', trade, visitId: state.visit.visitId };
     const v = rowView(entry, { trade, stored: storedAvailability(), areaId: marketAreaOf(loc), visitId: state.visit.visitId, now: game.time.worldTime, routesOpen: loc?.routesOpen !== false, buyFactor: loc?.buyFactor ?? 100 });
     return { entry, status: v.status, trade, visitId: state.visit.visitId };
 }
 
-async function runRequest({ actorId, itemUuid, userId }) {
+async function runRequest({ actorId, itemUuid, userId, quality = 'common', qty = 1 }) {
     const actor = game.actors.get(actorId);
     if (!actor || !mayAct(userId, actor)) return;
     const source = await fromUuid(itemUuid);
     if (!source || source.documentName !== 'Item') return;
-    const { entry, status, trade, visitId } = await statusOf(source);
+    const { entry, status, trade, visitId } = await statusOf(source, quality);
     const tell = (text) => card([text], { whisper: [userId] });
     if (!trade.ok) return tell(T(`Reason.${trade.reason}`));
-    if (acquisitionModifier({ availability: source.system?.availability, craftsmanship: source.system?.craftsmanship }) === null) return tell(T('NoItemData'));
+    if (!entry) return tell(T('NoItemData'));
+    if (acquisitionModifier({ availability: source.system?.availability, craftsmanship: qualityText(entry.quality) }) === null) return tell(T('NoItemData'));
     const requests = storedRequests();
-    const can = canRequest({ status, requests, actorId, key: entry.key, visitId });
+    const can = canRequest({ status, requests, actorId, key: entry.key, visitId, quality: entry.quality });
     if (!can.ok) return tell(T(`AcqRefused.${can.reason}`));
-    const rec = { id: foundry.utils.randomID(16), actorId, actorName: actor.name, userId, userName: game.users.get(userId)?.name ?? '', key: entry.key, name: entry.name, visitId, createdAt: game.time.worldTime };
+    const rec = { id: foundry.utils.randomID(16), actorId, actorName: actor.name, userId, userName: game.users.get(userId)?.name ?? '', key: entry.key, name: entry.name, quality: entry.quality, qty, visitId, createdAt: game.time.worldTime };
     await save(addRequest(requests, rec));
     await card([T('AcqAsked', { who: actor.name, item: entry.name })], { whisper: game.users.filter((u) => u.isGM || u.id === userId).map((u) => u.id) });
 }
@@ -75,11 +82,12 @@ async function runDecide({ type, requestId, modifier = 0, userId }) {
         await save(updateRequest(requests, requestId, { status: 'expired' }));
         return card([T('AcqExpired', { item: rec.name })], { whisper: [rec.userId, userId] });
     }
-    const ease = availabilityEase({ background: actor.system?.bio?.background, type: source.type });
-    const target = acquisitionTarget({ influence: actor.characteristics?.influence?.total, availability: easierAvailability(source.system?.availability, ease), craftsmanship: source.system?.craftsmanship, gmModifier: modifier });
+    // the ORIGINAL availability of the item (the stage the house rules moved it to does not count) and the official craftsmanship modifier of the requested quality
+    const ease = availabilityEase({ background: actor.system?.bio?.background, backgroundId: actor.system?.bio?.backgroundId, type: source.type });
+    const target = acquisitionTarget({ influence: actor.characteristics?.influence?.total, availability: easierAvailability(source.system?.availability, ease), craftsmanship: qualityText(rec.quality ?? 'common'), gmModifier: modifier });
     if (target === null) return card([T('NoItemData')], { whisper: [userId] });
     const check = await actor.rollCheck(target);
-    if (check.success) await releaseItem(rec.key, { actorId: rec.actorId, once: true });
+    if (check.success) await releaseItem(rec.key, { actorId: rec.actorId, once: true, quality: rec.quality ?? 'common', qty: rec.qty ?? 1, visitId: rec.visitId });
     await save(updateRequest(requests, requestId, { status: check.success ? 'success' : 'failed', roll: check.roll.total, target, dos: check.dos, dof: check.dof }));
     await ChatMessage.create({
         rolls: [check.roll],
@@ -100,7 +108,7 @@ function send(data) {
 }
 
 /** A player asks for an acquisition test for an item that was not found */
-export const requestAcquisition = ({ actor, uuid }) => send({ type: 'acq-request', actorId: actor.id, itemUuid: uuid });
+export const requestAcquisition = ({ actor, uuid, quality = 'common', qty = 1 }) => send({ type: 'acq-request', actorId: actor.id, itemUuid: uuid, quality, qty });
 /** GM only */
 export const approveAcquisition = (requestId, modifier = 0) => (game.user.isGM ? send({ type: 'acq-approve', requestId, modifier }) : ui.notifications.warn(T('GmOnly')));
 export const declineAcquisition = (requestId) => (game.user.isGM ? send({ type: 'acq-decline', requestId }) : ui.notifications.warn(T('GmOnly')));

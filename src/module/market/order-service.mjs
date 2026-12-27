@@ -78,7 +78,7 @@ export async function resolveLines(requested, actor) {
             out.push({ key: r.key, name: String(r?.name ?? source.name), qty: Number(r?.qty), status: 'missingData', unit: null });
             continue;
         }
-        const desc = { uuid: entry.key, category: entry.category, subcategory: entry.subcategory, tags: entry.tags, access: entry.access };
+        const desc = { uuid: entry.key, category: entry.category, subcategory: entry.subcategory, tags: entry.tags, access: entry.access, quality: entry.quality, qty: Number(r?.qty), visitId: state.visit.visitId };
         const held = authorizationsOf(actor);
         const found = resolveModifier(loc?.modifiers ?? [], desc, { id: actor.id, authorizations: held }).modifier;
         const g = gate({ location: loc, desc, modifier: found, actorId: actor.id, held });

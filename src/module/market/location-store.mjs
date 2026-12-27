@@ -157,7 +157,7 @@ export const unblockItem = (key) => onActive((l) => unblock(l, key));
 export const blockType = (type) => onActive((l) => blockCategory(l, type));
 export const unblockType = (type) => onActive((l) => unblockCategory(l, type));
 /** The GM releases an item here: for everybody or one character, permanent or once */
-export const releaseItem = (key, { actorId = null, once = false } = {}) => onActive((l) => addRelease(l, { key, actorId, once, id: newId() }));
+export const releaseItem = (key, { actorId = null, once = false, quality = null, qty = null, visitId = null } = {}) => onActive((l) => addRelease(l, { key, actorId, once, quality, qty, visitId, id: newId() }));
 export const revokeRelease = (id) => onActive((l) => revoke(l, id));
 /** Executor: uses up a once-release after the purchase (works for a player's order too: the executor is a GM) */
 export const consumeRelease = (releaseRecord) => onActive((l) => consume(l, releaseRecord));

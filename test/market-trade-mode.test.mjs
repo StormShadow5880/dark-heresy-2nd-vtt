@@ -59,3 +59,26 @@ test('a change of place or visit closes the trade and drops every exception; edi
     assert.equal(removeLocation(s, 'L1').trade.mode, 'closed');
     assert.equal(removeLocation(s, 'L2').trade.mode, 'open', 'another place was removed: nothing changed');
 });
+
+test('no new availability roll while the trade is closed; the requisition is only prepared in orders mode and executed when open', () => {
+    assert.equal(T.mayDo('closed', T.ACTION_OF_REQUEST['market-check']), false);
+    assert.equal(T.mayDo('orders', T.ACTION_OF_REQUEST['market-check']), true);
+    assert.equal(T.mayDo('orders', T.ACTION_OF_REQUEST['acq-request']), true);
+    assert.equal(T.mayDo('orders', T.ACTION_OF_REQUEST['acq-approve']), false);
+    assert.equal(T.mayDo('open', T.ACTION_OF_REQUEST['acq-approve']), true);
+    assert.equal(T.refusedKey('check'), 'orders');
+});
+
+test('a requisition release is bound to character, item, quality, quantity and visit', async () => {
+    const R = await import('../src/module/rules/market/release.mjs');
+    let loc = R.release({}, { key: 'U', actorId: 'A', once: true, id: 'r1', quality: 'good', qty: 2, visitId: 'V1' });
+    const f = (over) => R.findRelease(loc, { uuid: 'U', quality: 'good', qty: 1, visitId: 'V1', ...over }, 'A');
+    assert.ok(f({}));
+    assert.equal(f({ quality: 'best' }), null);
+    assert.equal(f({ qty: 3 }), null);
+    assert.equal(f({ visitId: 'V2' }), null);
+    assert.equal(R.findRelease(loc, { uuid: 'U', quality: 'good', qty: 1, visitId: 'V1' }, 'B'), null);
+    assert.equal(R.findRelease(loc, { uuid: 'X', quality: 'good', qty: 1, visitId: 'V1' }, 'A'), null);
+    loc = R.release({}, { key: 'U', actorId: null, once: false, id: 'r2' });
+    assert.ok(R.findRelease(loc, { uuid: 'U', quality: 'best', qty: 9, visitId: 'V9' }, 'B'), 'a plain GM release has no binding');
+});

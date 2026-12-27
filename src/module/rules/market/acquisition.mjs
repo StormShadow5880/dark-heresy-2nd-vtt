@@ -44,9 +44,9 @@ export function acquisitionTarget({ influence, availability, craftsmanship, gmMo
 export const emptyRequests = () => ({ records: {} });
 
 /** May this character ask? Only for an item that was not found, once per visit and item (a declined request may be repeated) */
-export function canRequest({ status, requests, actorId, key, visitId }) {
+export function canRequest({ status, requests, actorId, key, visitId, quality = 'common' }) {
     if (status !== 'outOfStock' && status !== 'retryPossible') return { ok: false, reason: 'status' };
-    const same = Object.values(requests.records ?? {}).find((r) => r.actorId === actorId && r.key === key && r.visitId === visitId && r.status !== 'declined');
+    const same = Object.values(requests.records ?? {}).find((r) => r.actorId === actorId && r.key === key && r.visitId === visitId && (r.quality ?? 'common') === quality && r.status !== 'declined');
     if (same) return { ok: false, reason: same.status === 'pending' ? 'pending' : 'done', request: same };
     return { ok: true };
 }
@@ -76,7 +76,10 @@ export function markUsed(requests, actorId, key, visitId) {
  * (Rare as Average, Very Rare as Scarce, ...). Only for the acquisition test of this character; the shared market roll is not changed.
  * @returns {number} how many stages easier the item counts for this character (0 or 2)
  */
-export const availabilityEase = ({ background, type }) => (String(background ?? '').trim().toLowerCase() === 'adeptus mechanicus' && type === 'cybernetic' ? 2 : 0);
+export const MECHANICUS_ID = 'background.adeptus-mechanicus';
+/** The rule belongs to the background's internal id (never to a translated name); a character made before the id was stored keeps working by its data name */
+export const isMechanicus = ({ background, backgroundId }) => (backgroundId ? backgroundId === MECHANICUS_ID : String(background ?? '').trim().toLowerCase() === 'adeptus mechanicus');
+export const availabilityEase = ({ background, backgroundId, type }) => (isMechanicus({ background, backgroundId }) && type === 'cybernetic' ? 2 : 0);
 
 /** The availability text moved `steps` stages towards "Ubiquitous" (never beyond it); unknown text stays as it is */
 export function easierAvailability(text, steps = 0) {

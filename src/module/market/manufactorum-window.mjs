@@ -179,7 +179,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
         const stored = storedAvailability();
         const requests = storedRequests();
         const ctx = (e) => ({
-            accessGranted: gm && loc && e.access === 'gm' && !!findRelease(loc, { uuid: e.key }, actor?.id), rollRequired: gm && loc && e.access === 'gm' && !!findRelease(loc, { uuid: e.key }, actor?.id),
+            accessGranted: gm && loc && e.access === 'gm' && !!findRelease(loc, { uuid: e.key, quality: e.quality, visitId: state.visit?.visitId }, actor?.id), rollRequired: gm && loc && e.access === 'gm' && !!findRelease(loc, { uuid: e.key, quality: e.quality, visitId: state.visit?.visitId }, actor?.id),
             trade, stored, released: acquiredFor(requests, actor?.id, e.key, state.visit.visitId), areaId: marketAreaOf(loc), visitId: state.visit.visitId, now: game.time.worldTime, routesOpen: loc?.routesOpen !== false, buyFactor: loc?.buyFactor ?? 100, hidden: !gm,
             modifier: gm && loc ? resolveModifier(loc.modifiers, { uuid: e.key, category: e.category, subcategory: e.subcategory, tags: e.tags, access: e.access }, { id: actor?.id, authorizations: loc.authorizations ?? [] }).modifier : null,
         });
@@ -392,7 +392,7 @@ export class ManufactoriumWindow extends ApplicationV2 {
             const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: T('Undo') }, content: `<p>${esc(T('UndoConfirm'))}</p>` });
             if (ok) requestUndo(el.dataset.undo);
         }));
-        q('[data-acq]').forEach((el) => el.addEventListener('click', () => { el.disabled = true; requestAcquisition({ actor: this.#actor(), uuid: this.#sel }); }));
+        q('[data-acq]').forEach((el) => el.addEventListener('click', () => { el.disabled = true; requestAcquisition({ actor: this.#actor(), uuid: this.#sel, quality: (() => { const b = this.#model?.all.find((x) => x.key === this.#sel); return b ? this.#qualityOf(b) : 'common'; })() }); }));
         q('[data-approve]').forEach((el) => el.addEventListener('click', () => {
             const mod = Math.trunc(Number(content.querySelector(`[data-acqmod="${el.dataset.approve}"]`)?.value)) || 0;
             el.disabled = true;
