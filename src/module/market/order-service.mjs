@@ -49,7 +49,7 @@ function mayAct(userId, actor) {
 }
 
 /** Executor: the lines of the request with the status and the unit price decided here */
-async function resolveLines(requested, actor) {
+export async function resolveLines(requested, actor) {
     await catalog();
     const state = marketState();
     const loc = currentLocation();
@@ -104,25 +104,26 @@ async function resolveLines(requested, actor) {
 const stockLinesOf = (planned) => planned.filter((l) => l.stockKey && l.stock !== null && l.stock !== undefined).map((l) => ({ areaId: stockScope().areaId, key: l.stockKey, visitId: stockScope().visitId, qty: l.qty }));
 const stockScope = () => ({ areaId: marketAreaOf(currentLocation()), visitId: marketState().visit.visitId });
 
-async function runOrder({ actorId, userId, orderId, lines }) {
+export async function runOrder({ actorId, userId, orderId, lines, given = null, hooks = {} }) {
     const actor = game.actors.get(actorId);
     if (!actor || !mayAct(userId, actor)) return (ui.notifications.warn(tr('DH2.Transfer.Refused.type')), { status: 'refused' });
     if (!Array.isArray(lines) || lines.length > MAX_LINES) return { status: 'refused' };
-    const resolved = await resolveLines(lines, actor);
+    // `given`: lines that the caller (a local merchant) resolved from its own record; `hooks`: its own stock handling and the price source
+    const resolved = given ?? await resolveLines(lines, actor);
     const sources = new Map(resolved.map((l) => [l.key, l.source]));
     const profileOf = new Map(resolved.map((l) => [`${l.key}|${l.profile ?? ''}`, l.profile ?? null]));
     // the journal: every write of this booking is logged before and after (market/journal-service.mjs)
-    const journal = await openTransaction({ id: `t-${orderId}`, orderId, actorId: actor.id, marketKey: `${marketState().activeId}|${marketState().visit.visitId}`, lines: resolved.map((l) => ({ key: l.key, quality: l.quality ?? 'common', qty: l.qty, unit: l.unit })), total: resolved.reduce((n, l) => n + (Number.isSafeInteger(l.unit) ? l.unit * l.qty : 0), 0) });
+    const journal = await openTransaction({ id: `t-${orderId}-${Date.now().toString(36)}`, orderId, actorId: actor.id, marketKey: `${marketState().activeId}|${marketState().visit.visitId}`, lines: resolved.map((l) => ({ key: l.key, quality: l.quality ?? 'common', qty: l.qty, unit: l.unit })), total: resolved.reduce((n, l) => n + (Number.isSafeInteger(l.unit) ? l.unit * l.qty : 0), 0) });
     const result = await orderFlow({
         journal,
-        stockLinesOf,
+        stockLinesOf: hooks.stockLinesOf ?? stockLinesOf,
         orderId,
         actorName: actor.name,
         userName: game.users.get(userId)?.name ?? '',
         at: game.time?.worldTime ?? null,
         lines: resolved.map(({ source, release, free, tier, ...l }) => l),
-        reserveStock: (planned) => reserveStock(stockLinesOf(planned)),
-        releaseStock: (planned) => releaseStock(stockLinesOf(planned)),
+        reserveStock: hooks.reserve ?? ((planned) => reserveStock(stockLinesOf(planned))),
+        releaseStock: hooks.release ?? ((planned) => releaseStock(stockLinesOf(planned))),
         readAccount: () => accountOf(actor),
         writeAccount: (a) => writeAccount(actor, a),
         warn: (t) => ui.notifications.warn(t),

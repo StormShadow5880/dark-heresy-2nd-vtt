@@ -63,3 +63,20 @@ export function recoveryPlan(rec, facts = {}) {
 
 /** Finished records older than the retention are removable; unfinished and manualReview ones never */
 export const prunable = (journal, now, days = RETENTION_DAYS) => Object.values(journal ?? {}).filter((r) => TERMINAL.has(r.state) && Number.isFinite(r.finishedAt) && now - r.finishedAt > days * 86400000).map((r) => r.id);
+
+/**
+ * GM-only reversal ("Rückabwicklung") of a COMMITTED purchase. Pre-checks (from facts looked up by the executor):
+ * the record is a committed purchase, was not reversed before, every item it created still exists (nobody sold, used up or gave it away),
+ * and the Solar entry is still there. Anything else: refused with the reasons (the GM corrects it by hand).
+ */
+export function canReverse(rec, facts = {}) {
+    const reasons = [];
+    if (!rec || rec.state !== 'committed' || rec.kind !== 'purchase') reasons.push('notCommitted');
+    else if (rec.reversed) reasons.push('alreadyReversed');
+    if (!rec?.applied?.includes('inventory') || !(rec?.data?.createdIds?.length)) reasons.push('noItems');
+    if (facts.createdPresent !== (rec?.data?.createdIds?.length ?? 0)) reasons.push('itemsChanged');
+    if (!facts.debitBooked) reasons.push('solarMissing');
+    return { ok: reasons.length === 0, reasons };
+}
+/** The record after a successful reversal (the only way a committed record changes) */
+export const markReversed = (rec, { at = 0, note = '' } = {}) => ({ ...rec, state: 'rolledBack', reversed: true, finishedAt: at, log: [...rec.log, { at, state: 'rolledBack', note: `reversed: ${String(note).slice(0, 180)}` }].slice(-30) });

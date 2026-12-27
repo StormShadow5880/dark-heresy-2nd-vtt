@@ -125,3 +125,14 @@ test('journal: unfinished records are listed, only finished old ones can be prun
     assert.deepEqual(J.unfinished(journal).map((r) => r.id).sort(), ['b', 'c']);
     assert.deepEqual(J.prunable(journal, 40 * DAY), ['a']);
 });
+
+test('reversal: only a committed purchase whose items and Solar entry are still there', () => {
+    const committed = { ...J.move(J.begin({ id: 't', actorId: 'A', at: 0 }), 'prepared'), state: 'committed', kind: 'purchase', applied: ['stock', 'debit', 'inventory'], data: { createdIds: ['i1', 'i2'] }, finishedAt: 5 };
+    assert.deepEqual(J.canReverse(committed, { createdPresent: 2, debitBooked: true }), { ok: true, reasons: [] });
+    assert.deepEqual(J.canReverse(committed, { createdPresent: 1, debitBooked: true }).reasons, ['itemsChanged']);
+    assert.deepEqual(J.canReverse(committed, { createdPresent: 2, debitBooked: false }).reasons, ['solarMissing']);
+    assert.deepEqual(J.canReverse({ ...committed, state: 'manualReview' }, { createdPresent: 2, debitBooked: true }).reasons, ['notCommitted']);
+    const done = J.markReversed(committed, { at: 9, note: 'GM' });
+    assert.deepEqual([done.state, done.reversed, J.canReverse(done, { createdPresent: 2, debitBooked: true }).ok], ['rolledBack', true, false]);
+    assert.equal(J.canReverse(null, {}).ok, false);
+});

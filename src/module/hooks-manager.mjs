@@ -1,3 +1,4 @@
+import { registerMerchants } from './market/merchant-service.mjs';
 import { stripManualThreat } from './tactica/threat-validation.mjs';
 import { registerAcquisition, requestAcquisition } from './market/acquisition-service.mjs';
 import { registerLoot, currentBoard as currentLootBoard } from './loot/loot-service.mjs';
@@ -253,6 +254,7 @@ Enable Debug with: game.dh.debug = true
         if (moduleOn('market')) {
             registerAvailability();
             registerOrders();
+            registerMerchants();
             registerServices();
             registerSales();
             registerHistory();

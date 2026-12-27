@@ -27,10 +27,13 @@ export async function orderFlow(env) {
         if (env.reserveStock) await env.journal?.applied('stock', { stockLines: env.stockLinesOf?.(plan.lines) ?? [] });
         let created = null;
         const note = plan.lines.map((l) => `${l.qty} × ${l.name}`).join(', ').slice(0, 200);
-        const booked = book(account, { id: env.orderId, kind: 'spend', amount: plan.total, who: env.userName, note, at: env.at, meta: { market: true, lines: plan.lines.length, actor: env.actorName } });
+        // a gift (a free row of a local merchant) books no Solar
+        const booked = plan.total === 0 ? { ok: true, account } : book(account, { id: env.orderId, kind: 'spend', amount: plan.total, who: env.userName, note, at: env.at, meta: { market: true, lines: plan.lines.length, actor: env.actorName } });
         if (!booked.ok) return (await giveBack(), await env.journal?.move('rolledBack', `refused: ${booked.reason}`), env.warn(tr(`DH2.Solar.Refused.${booked.reason}`))), { status: booked.reason === 'duplicate' ? 'duplicate' : 'refused', reason: booked.reason };
-        await env.writeAccount(booked.account);
-        await env.journal?.applied('debit');
+        if (plan.total > 0) {
+            await env.writeAccount(booked.account);
+            await env.journal?.applied('debit');
+        }
         try {
             created = await env.addItems(plan.lines);
             await env.journal?.applied('inventory', { createdIds: (created ?? []).map((i) => i.id).filter(Boolean) });
@@ -38,9 +41,9 @@ export async function orderFlow(env) {
             await env.journal?.move('rollbackPending', String(error?.message ?? error));
             await giveBack();
             const back = unbook(env.readAccount(), env.orderId, 'spend');
-            let restored = false;
+            let restored = plan.total === 0; // nothing was booked: nothing to give back
             try {
-                if (back.ok) {
+                if (plan.total > 0 && back.ok) {
                     await env.writeAccount(back.account);
                     restored = true;
                 }

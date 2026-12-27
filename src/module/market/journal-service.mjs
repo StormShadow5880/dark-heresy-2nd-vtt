@@ -18,6 +18,14 @@ const T = (k, d) => tr(`DH2.Market.${k}`, d);
 export const readJournal = () => readPrivate(NAME);
 const save = (journal) => writePrivate(NAME, journal);
 
+/** The reserved pieces go back: the global stock for market lines, the row of the merchant for merchant lines */
+export async function giveStockBack(lines = []) {
+    const market = lines.filter((l) => !l.merchantId);
+    const local = lines.filter((l) => l.merchantId);
+    if (market.length) await releaseStock(market);
+    if (local.length) await (await import('./merchant-service.mjs')).releaseRow(local);
+}
+
 /** One transaction in the journal: every call writes the new record (small: one record per transaction) */
 export async function openTransaction(fields) {
     let rec = J.begin({ ...fields, at: Date.now() });
@@ -52,7 +60,7 @@ async function undo(rec, writes) {
             if (!back.ok) return false;
             await actor.update({ 'system.solar': back.account.balance, [`flags.${SYSTEM_ID}.solarLog`]: back.account.log });
         } else if (w === 'stock') {
-            if (rec.data.stockLines?.length) await releaseStock(rec.data.stockLines);
+            await giveStockBack(rec.data.stockLines);
         }
     }
     return true;

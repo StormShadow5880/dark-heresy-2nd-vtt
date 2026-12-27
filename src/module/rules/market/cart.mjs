@@ -41,7 +41,7 @@ export function planOrder({ lines, balance }) {
         if (!validQty(l.qty)) return { ok: false, reason: 'qty', badLine: l };
         if (!canBuyStatus(l.status)) return { ok: false, reason: 'status', badLine: l };
         if (l.stockBlock) return { ok: false, reason: 'stock-config', badLine: l };
-        if (!Number.isSafeInteger(l.unit) || l.unit < 1) return { ok: false, reason: 'price', badLine: l };
+        if (!Number.isSafeInteger(l.unit) || l.unit < (l.gift ? 0 : 1)) return { ok: false, reason: 'price', badLine: l };
         const sum = l.unit * l.qty;
         total += sum;
         if (!Number.isSafeInteger(total)) return { ok: false, reason: 'total', badLine: l };
