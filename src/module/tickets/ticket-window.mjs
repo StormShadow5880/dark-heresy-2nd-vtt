@@ -136,7 +136,7 @@ export class TicketWindow extends ApplicationV2 {
                 if (text) ticketOp('editComment', { id, eventId: el.dataset.event, text });
                 this.#editComment = null; this.#drafts.delete(`edit-${el.dataset.event}`); this.#cache.detail = null; return this.render();
             }
-            case 'delc': if (await DialogV2.confirm({ window: { title: T('Delete') }, content: `<p>${foundry.utils.escapeHTML(T('DeleteConfirm'))}</p>`, classes: ['dh-ui', 'dh-dialog'], rejectClose: false, modal: false }).catch(() => false)) ticketOp('deleteComment', { id, eventId: el.dataset.event }); return;
+            case 'delc': if (await DialogV2.confirm({ window: { title: T('Delete') }, content: `<p>${foundry.utils.escapeHTML(T('DeleteConfirm'))}</p>`, classes: ['dh-ui', 'dh-dialog'], rejectClose: false, modal: true }).catch(() => false)) ticketOp('deleteComment', { id, eventId: el.dataset.event }); return;
             default:
         }
     }

@@ -69,3 +69,11 @@ export function diffForUser(prev, next, userId, isGM = false) {
     }
     return out;
 }
+
+/**
+ * Who should hear about what when he comes back: the tickets that changed after his last look, by somebody else.
+ * A player: only tickets that are his (author, assignee, watcher); the GM: every ticket. Newest first.
+ */
+export function unreadFor(state, { userId, isGM = false }, seen) {
+    return state.tickets.filter((t) => !t.archived && (isGM || isMine(t, userId)) && isUnread(t, seen, userId)).sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
+}

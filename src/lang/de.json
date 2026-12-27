@@ -3001,7 +3001,8 @@
       },
       "DeleteTicket": "Ticket löschen",
       "DeleteTicketTip": "Dieses Ticket endgültig entfernen",
-      "DeleteTicketConfirm": "Dieses Ticket mit allen Kommentaren löschen? Das lässt sich nicht rückgängig machen."
+      "DeleteTicketConfirm": "Dieses Ticket mit allen Kommentaren löschen? Das lässt sich nicht rückgängig machen.",
+      "News": "Neuigkeiten in {n} Ticket(s): {titles}"
     },
     "Death": {
       "Settings": {

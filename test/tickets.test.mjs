@@ -120,3 +120,13 @@ test('normalize repairs, next number never repeats', () => {
     assert.deepEqual(s.tickets[0].labels, []);
     assert.equal(normalizeState(null).tickets.length, 0);
 });
+
+import { unreadFor } from '../src/module/rules/tickets/view.mjs';
+test('news for a returning user: only changes by others after his last look; a player only on his own tickets', () => {
+    const mk = (id, author, updatedAt, lastBy, extra = {}) => ({ id, title: `T${id}`, author: { id: author }, assignee: null, watchers: [author], status: 'open', labels: [], archived: false, updatedAt, events: [{ kind: 'comment', by: { id: lastBy }, at: updatedAt }], ...extra });
+    const state = { tickets: [mk(1, 'P', 500, 'GM'), mk(2, 'P', 500, 'P'), mk(3, 'Q', 500, 'GM'), mk(4, 'P', 100, 'GM'), mk(5, 'P', 900, 'GM', { archived: true })] };
+    const seen = { since: 200, ids: {} };
+    assert.deepEqual(unreadFor(state, { userId: 'P' }, seen).map((t) => t.id), [1], 'own, changed by the GM, after the baseline');
+    assert.deepEqual(unreadFor(state, { userId: 'GM', isGM: true }, seen).map((t) => t.id), [2], 'the GM hears about what others did, not his own changes');
+    assert.deepEqual(unreadFor(state, { userId: 'P' }, { since: 200, ids: { 1: 500 } }), [], 'after opening it is read');
+});

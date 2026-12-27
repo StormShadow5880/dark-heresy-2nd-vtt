@@ -8,7 +8,7 @@ import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { hasGM, isExecutor, runOnce, sendRequest } from '../actions/gm-executor.mjs';
 import { applyOp, normalizeState } from '../rules/tickets/store.mjs';
-import { counts, diffForUser } from '../rules/tickets/view.mjs';
+import { counts, diffForUser, unreadFor } from '../rules/tickets/view.mjs';
 import { OUTBOX_FLAG, RECEIPT_FLAG, addReceipt, addWish, dropWish, inOrder, readReceipts } from '../rules/tickets/outbox.mjs';
 
 export const TICKETS = 'tickets';
@@ -82,6 +82,14 @@ export async function withdrawWish(opId) {
 
 /** Receipts of waiting entries, as the player has not seen them yet */
 export const receipts = () => game.actors.filter((a) => a.type === 'acolyte' && a.isOwner).flatMap((a) => readReceipts(a.getFlag(SYSTEM_ID, RECEIPT_FLAG)).map((r) => ({ ...r, actorId: a.id })));
+
+/** One notice at the start: how many of my tickets have news, with the newest titles (the unread marks stay until the ticket is opened) */
+export function announceUnread() {
+    const list = unreadFor(currentState(), { userId: game.user.id, isGM: game.user.isGM }, seenNow());
+    if (!list.length) return;
+    const names = list.slice(0, 3).map((t) => `#${t.id} ${t.title}`).join(' · ');
+    ui.notifications.info(T('News', { n: list.length, titles: names }), { permanent: false });
+}
 
 /** Tells the player what became of the entries that waited, once, and clears the receipts */
 export async function showReceipts() {
@@ -160,6 +168,8 @@ export function registerTickets() {
     ensureBaseline();
     // answers to entries that waited for a GM: shown when this client starts and whenever the character gets one
     setTimeout(showReceipts, 3000);
+    // news in the tickets of this user since his last look (he may have been offline when they happened)
+    setTimeout(announceUnread, 4000);
     Hooks.on('updateActor', (a, change) => { if (a.isOwner && change?.flags?.[SYSTEM_ID]?.[RECEIPT_FLAG]) showReceipts(); });
     // a GM arrives (or this window is the GM): the waiting wishes of the players are taken in
     const later = () => setTimeout(drainOutboxes, 4500);

@@ -3001,7 +3001,8 @@
       },
       "DeleteTicket": "Delete ticket",
       "DeleteTicketTip": "Remove this ticket for good",
-      "DeleteTicketConfirm": "Delete this ticket with all its comments? This cannot be undone."
+      "DeleteTicketConfirm": "Delete this ticket with all its comments? This cannot be undone.",
+      "News": "News in {n} ticket(s): {titles}"
     },
     "Death": {
       "Settings": {
