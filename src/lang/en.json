@@ -955,6 +955,24 @@
           "maxAgility": "Maximum Agility {n}",
           "ap": "AP {n} on every protected zone"
         }
+      },
+      "TradeMode": {
+        "closed": "Trade closed",
+        "orders": "Orders only",
+        "open": "Trade open",
+        "SwitchTip": "Trade mode of this market (GM)",
+        "Tip": {
+          "closed": "Browsing only: no orders, no purchases, no sales.",
+          "orders": "Orders and requests are possible; nothing is booked until the GM processes them.",
+          "open": "Direct buying and selling (needs a GM window)."
+        }
+      },
+      "TradeRefused": {
+        "orders": "The market does not take orders right now.",
+        "buy": "The market does not allow direct purchases right now (trade mode).",
+        "sell": "The market does not allow sales right now (trade mode).",
+        "requisitionExecute": "A requisition cannot be carried out right now (trade mode).",
+        "cancelOrder": "This is not possible right now."
       }
     },
     "Creator": {

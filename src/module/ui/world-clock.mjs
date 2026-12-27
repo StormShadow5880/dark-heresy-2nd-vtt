@@ -3,6 +3,7 @@
  * Everybody sees it; only the GM gets the time jumps and the settings. A jump only advances the world time: it never heals anybody,
  * rest and treatment still have to be confirmed (docs/world-clock.md).
  */
+import { MODES, normalizeMode } from '../rules/market/trade-mode.mjs';
 import { clampPlace, defaultPlace, hasPlace, needsAttention, showsPill } from '../rules/clock-dock.mjs';
 import { timerView } from '../rules/fatigue.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
@@ -134,6 +135,11 @@ function clockElement() {
         el.setAttribute('role', 'timer');
         dockElement().prepend(el);
         el.addEventListener('click', onClick);
+        // the trade switch (GM only; the store refuses everybody else again)
+        el.addEventListener('change', async (event) => {
+            const sel = event.target.closest('[data-trade-mode]');
+            if (sel && game.user.isGM) (await import('../market/location-store.mjs')).setTradeMode(sel.value);
+        });
         el.addEventListener('dblclick', (event) => {
             if (!event.target.closest('button')) toggleCompact();
         });
@@ -330,7 +336,18 @@ function locationButton(gm) {
     const tip = view
         ? [view.worldName, view.name !== view.worldName ? view.name : '', view.worldType ? M(`Type.${view.worldType}`) : '', view.profile ? M(`Profile.${view.profile}`) : '', view.tradeOk ? M('TradeOn') : M(`Reason.${view.tradeReason}`), view.routesOpen ? '' : M('RoutesClosed'), view.text].filter(Boolean).join('\n')
         : M('NoneTip');
-    return `<div class="dh-clock__sub dh-clock__where">${btn(`data-market="1" title="${esc(tip)}" ${gm ? '' : 'tabindex="-1"'}`, `<i class="fa-solid fa-location-dot" aria-hidden="true"></i> <span>${esc(text)}</span>`, 'dh-clock__btn dh-clock__btn--text')}</div>`;
+    return `<div class="dh-clock__sub dh-clock__where">${btn(`data-market="1" title="${esc(tip)}" ${gm ? '' : 'tabindex="-1"'}`, `<i class="fa-solid fa-location-dot" aria-hidden="true"></i> <span>${esc(text)}</span>`, 'dh-clock__btn dh-clock__btn--text')}${tradeSwitch(gm, loc)}</div>`;
+}
+
+/** The trade switch next to the place: the GM picks closed / orders / open, a player sees the mode (rules/market/trade-mode.mjs) */
+function tradeSwitch(gm, loc) {
+    const M = (k, d) => tr(`DH2.Market.${k}`, d);
+    const state = marketState();
+    const mode = loc ? normalizeMode(state.trade?.mode) : 'closed';
+    const icon = { closed: '🔴', orders: '🟡', open: '🟢' }[mode];
+    if (!gm || !loc) return `<span class="dh-clock__trade" title="${esc(M(`TradeMode.Tip.${mode}`))}">${icon} ${esc(M(`TradeMode.${mode}`))}</span>`;
+    const options = MODES.map((m) => `<option value="${m}" ${m === mode ? 'selected' : ''}>${{ closed: '🔴', orders: '🟡', open: '🟢' }[m]} ${esc(M(`TradeMode.${m}`))}</option>`).join('');
+    return `<select class="dh-clock__trade" data-trade-mode="1" title="${esc(M('TradeMode.SwitchTip'))}" aria-label="${esc(M('TradeMode.SwitchTip'))}">${options}</select>`;
 }
 
 function progressPct(rest) {

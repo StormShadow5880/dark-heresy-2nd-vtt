@@ -467,3 +467,16 @@ body.dh-clock-combat-hidden {
         display: none !important;
     }
 }
+
+/* trade mode switch next to the place (Manufactorum 2.0) */
+.dh-clock__trade {
+    font-size: 0.72rem;
+    margin-left: 0.5rem;
+    padding: 0 0.3rem;
+    background: transparent;
+    color: inherit;
+    border: 1px solid rgba(200, 170, 90, 0.45);
+    border-radius: 3px;
+    height: 1.4rem;
+    max-width: 11rem;
+}

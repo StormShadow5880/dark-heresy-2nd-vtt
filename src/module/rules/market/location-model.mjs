@@ -11,6 +11,10 @@ import { resolveProfile, tradeStatus } from './location.mjs';
 import { resolveVisit } from './retry.mjs';
 import { MODES, specialisationModifiers } from './modifiers.mjs';
 import { validFactor } from './pricing.mjs';
+import { afterMarketChange, emptyTrade } from './trade-mode.mjs';
+
+/** The trade mode belongs to the active market: whenever the place or the visit changes it is closed again and every exception is gone */
+const withTrade = (before, after) => { const reset = afterMarketChange(before, after); return reset ? { ...after, trade: reset } : after; };
 
 /** 2 = the eleven-stage scale (modifiers in single stages, see migration.mjs); a state of version 1 is read correctly and rewritten by the explicit migration */
 export const STATE_VERSION = 2;
@@ -18,7 +22,7 @@ export const STATE_VERSION = 2;
 /** Fields that only a GM may read */
 export const PRIVATE_FIELDS = Object.freeze(['gmNotes', 'modifiers', 'blockedCategories', 'blockedItems', 'releasedItems', 'authorizations']);
 
-export const emptyState = () => ({ version: STATE_VERSION, locations: {}, activeId: null, visit: { worldId: null, visitId: null } });
+export const emptyState = () => ({ version: STATE_VERSION, locations: {}, activeId: null, visit: { worldId: null, visitId: null }, trade: emptyTrade() });
 
 /** A new location with the defaults of the order; trade stays off until the configuration is complete */
 export function newLocation(id, data = {}) {
@@ -152,7 +156,7 @@ export function updateLocation(state, id, patch) {
 export function removeLocation(state, id) {
     if (!state.locations[id]) return state;
     const { [id]: _gone, ...rest } = state.locations;
-    return { ...state, locations: rest, activeId: state.activeId === id ? null : state.activeId };
+    return withTrade(state, { ...state, locations: rest, activeId: state.activeId === id ? null : state.activeId });
 }
 
 /** A copy of a location: new id, same world (a copy of a city belongs to the same planet), trade switched off until it is checked */
@@ -170,17 +174,17 @@ export function activate(state, id, { newVisitId, explicitTravel = false } = {})
     const next = state.locations[id];
     if (!next) return state;
     const visit = resolveVisit({ lastWorldId: state.visit.worldId, lastVisitId: state.visit.visitId, nextWorldId: marketWorldOf(next), explicitTravel, newId: newVisitId });
-    return { ...state, activeId: id, visit: { worldId: visit.worldId, visitId: visit.visitId } };
+    return withTrade(state, { ...state, activeId: id, visit: { worldId: visit.worldId, visitId: visit.visitId } });
 }
 
 /** "-none-": nothing is active; the last visit is kept, so going back to the same world is no new visit */
-export const deactivate = (state) => ({ ...state, activeId: null });
+export const deactivate = (state) => withTrade(state, { ...state, activeId: null });
 
 /** The world a location belongs to for the purpose of a visit: its world id, or the world id of its reference world is NOT used (a ship is its own place) */
 export const marketWorldOf = (location) => location.worldId || location.id;
 
 /** A visit that the GM starts by hand (the group travelled): the next activation of the same world counts as new */
-export const startVisit = (state, newVisitId) => ({ ...state, visit: { worldId: state.visit.worldId, visitId: newVisitId } });
+export const startVisit = (state, newVisitId) => withTrade(state, { ...state, visit: { worldId: state.visit.worldId, visitId: newVisitId } });
 
 /* ---------------------------------------------------------- sample templates (order, chapter 22) ---------------------------------------------------------- */
 

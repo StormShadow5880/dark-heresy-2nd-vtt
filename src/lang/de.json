@@ -955,6 +955,24 @@
           "maxAgility": "Maximale Beweglichkeit {n}",
           "ap": "RP {n} auf jeder geschützten Zone"
         }
+      },
+      "TradeMode": {
+        "closed": "Handel gesperrt",
+        "orders": "Bestellbetrieb",
+        "open": "Handel geöffnet",
+        "SwitchTip": "Handelsmodus dieses Marktes (SL)",
+        "Tip": {
+          "closed": "Nur Ansehen: keine Bestellungen, keine Käufe, keine Verkäufe.",
+          "orders": "Bestellungen und Anfragen sind möglich; gebucht wird erst, wenn der SL sie bearbeitet.",
+          "open": "Direkter Kauf und Verkauf (braucht ein SL-Fenster)."
+        }
+      },
+      "TradeRefused": {
+        "orders": "Der Markt nimmt gerade keine Bestellungen an.",
+        "buy": "Der Markt erlaubt gerade keine Direktkäufe (Handelsmodus).",
+        "sell": "Der Markt erlaubt gerade keine Verkäufe (Handelsmodus).",
+        "requisitionExecute": "Eine Requisition kann gerade nicht durchgeführt werden (Handelsmodus).",
+        "cancelOrder": "Das ist gerade nicht möglich."
       }
     },
     "Creator": {

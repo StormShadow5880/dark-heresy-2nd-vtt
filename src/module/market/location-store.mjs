@@ -7,6 +7,7 @@
  * - Players only read. Every change checks `game.user.isGM`; a player's attempt is refused with a message.
  * A change is written as one new state (the reducers in rules/market/location-model.mjs), so two GMs cannot half-apply a step.
  */
+import { emptyTrade, grantException, revokeException, setMode } from '../rules/market/trade-mode.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
 import { moduleOn } from '../modules.mjs';
@@ -78,7 +79,7 @@ async function writeState(state) {
     const doc = await ensurePrivateJournal();
     // not merged: removed locations must disappear from the private half too
     await doc.update({ [`flags.${SYSTEM_ID}`]: { ...(doc.flags?.[SYSTEM_ID] ?? {}), [JOURNAL_FLAG]: true, privates } }, { recursive: false, diff: false });
-    await game.settings.set(SYSTEM_ID, MARKET_STATE, { version: state.version, rev: state.rev, locations: pubLocations, activeId: state.activeId, visit: state.visit });
+    await game.settings.set(SYSTEM_ID, MARKET_STATE, { version: state.version, rev: state.rev, locations: pubLocations, activeId: state.activeId, visit: state.visit, trade: state.trade ?? emptyTrade() });
     cache = null;
     return true;
 }
@@ -130,6 +131,14 @@ export async function travelNow() {
     if (next) Hooks.callAll('dhMarketVisitStarted');
     return next;
 }
+
+/* ------------------------------ the trade mode (rules/market/trade-mode.mjs) ------------------------------ */
+
+/** The GM sets the global trade mode of the ACTIVE market (closed / orders / open); no market, no mode */
+export const setTradeMode = (mode) => change((s) => (s.activeId ? { ...s, trade: setMode(s.trade, mode) } : s));
+/** An exception for ONE character, bound to this market and visit */
+export const grantTradeException = (actorId, mode) => change((s) => (s.activeId ? { ...s, trade: grantException(s.trade, { id: newId(), actorId, mode, locationId: s.activeId, visitId: s.visit.visitId }) } : s));
+export const revokeTradeException = (id) => change((s) => ({ ...s, trade: revokeException(s.trade, id) }));
 
 /** Imports a sample on request. It is never active by itself. */
 export async function importSample(key) {
