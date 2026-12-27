@@ -973,6 +973,9 @@
         "sell": "The market does not allow sales right now (trade mode).",
         "requisitionExecute": "A requisition cannot be carried out right now (trade mode).",
         "cancelOrder": "This is not possible right now."
+      },
+      "Txn": {
+        "ManualWarning": "{n} market transaction(s) are unclear and need a GM decision (Market administration → Transactions)."
       }
     },
     "Creator": {

@@ -2,6 +2,7 @@
  * Manufactorum: placing an order. The client sends keys and quantities only; the executor GM loads the items, decides the right to buy
  * (trade on, buying allowed, status found/always) and the prices again, and books through actions/market-order-flow.mjs.
  */
+import { openTransaction } from './journal-service.mjs';
 import { chosenQuality, withQuality } from '../rules/market/quality-variants.mjs';
 import { qualityText } from '../rules/market/craftsmanship.mjs';
 import { effectsOf, getDefaults as getItemEffectDefaults } from '../rules/item-effects.mjs';
@@ -110,7 +111,11 @@ async function runOrder({ actorId, userId, orderId, lines }) {
     const resolved = await resolveLines(lines, actor);
     const sources = new Map(resolved.map((l) => [l.key, l.source]));
     const profileOf = new Map(resolved.map((l) => [`${l.key}|${l.profile ?? ''}`, l.profile ?? null]));
+    // the journal: every write of this booking is logged before and after (market/journal-service.mjs)
+    const journal = await openTransaction({ id: `t-${orderId}`, orderId, actorId: actor.id, marketKey: `${marketState().activeId}|${marketState().visit.visitId}`, lines: resolved.map((l) => ({ key: l.key, quality: l.quality ?? 'common', qty: l.qty, unit: l.unit })), total: resolved.reduce((n, l) => n + (Number.isSafeInteger(l.unit) ? l.unit * l.qty : 0), 0) });
     const result = await orderFlow({
+        journal,
+        stockLinesOf,
         orderId,
         actorName: actor.name,
         userName: game.users.get(userId)?.name ?? '',

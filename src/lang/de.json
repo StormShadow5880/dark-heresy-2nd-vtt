@@ -973,6 +973,9 @@
         "sell": "Der Markt erlaubt gerade keine Verkäufe (Handelsmodus).",
         "requisitionExecute": "Eine Requisition kann gerade nicht durchgeführt werden (Handelsmodus).",
         "cancelOrder": "Das ist gerade nicht möglich."
+      },
+      "Txn": {
+        "ManualWarning": "{n} Markt-Transaktion(en) sind unklar und brauchen eine SL-Entscheidung (Marktverwaltung → Transaktionen)."
       }
     },
     "Creator": {
