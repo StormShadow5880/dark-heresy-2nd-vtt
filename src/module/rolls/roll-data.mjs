@@ -1,3 +1,4 @@
+import { weaponSkillModifier } from '../rules/quality-effects.mjs';
 import { effectsOfWeapon, reducePenalty } from '../rules/weapon-mod-model.mjs';
 import { hasTalent as hasConduitTalent, ratingBonus } from '../rules/warp-conduit.mjs';
 import { isUnconfirmed } from '../rules/source-status.mjs';
@@ -313,6 +314,10 @@ export class WeaponRollData extends RollData {
         if (this.heavy.penalty) this.modifiers['heavy'] = this.heavy.penalty;
         else delete this.modifiers['heavy'];
         this.heavyText = statusText(this.heavy);
+        // craftsmanship of a melee weapon: WS -10 / +5 / +10 (rules/quality-effects.mjs; derived, never stored)
+        const qualityWs = weaponSkillModifier(this.weapon);
+        if (qualityWs) this.modifiers['craftsmanship'] = qualityWs;
+        else delete this.modifiers['craftsmanship'];
         this.canAim = this.action !== 'All Out Attack';
         this.isLasWeapon = this.weapon.system.type === 'Las';
         this.isSpray = this.hasAttackSpecial('Spray');

@@ -1,3 +1,4 @@
+import { armourPointsBonus } from '../rules/quality-effects.mjs';
 import { carried, containerLoad } from '../combat/container-state.mjs';
 import { carryBonus, getDefaults as getItemEffectDefaults } from '../rules/item-effects.mjs';
 import { warnIfBlocked } from '../combat/item-condition.mjs';
@@ -542,6 +543,7 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
                     let armourVal = armour.system.armourPoints[location] || 0;
                     // Coerce -- sometimes this is a string??
                     armourVal = Number(armourVal);
+                    armourVal += armourPointsBonus(armour, armourVal); // Best: +1 AP on every protected zone (derived, never stored)
                     if (armourVal > acc[location]) {
                         acc[location] = armourVal;
                     }

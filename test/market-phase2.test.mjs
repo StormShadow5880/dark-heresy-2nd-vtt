@@ -206,11 +206,11 @@ test('index limits: the sum of everything is made first, then the result is limi
         const e = evaluate({ baseTier: base, craftsmanship: q, profile: 'hive', modifier: mod(steps) });
         assert.ok(e.index >= 0 && e.index <= 10);
     }
-    // not limited in between: Best (+4) and a local -4 on a rare item: 6 + 4 - 4 = 6, not 10 - 4
-    assert.equal(evaluate({ baseTier: 'rare', craftsmanship: 'Best', profile: 'hive', modifier: mod(-4) }).index, 6);
+    // not limited in between: Best (+3) and a local -4 on a rare item: 6 + 3 - 4 = 5, not 10 - 4
+    assert.equal(evaluate({ baseTier: 'rare', craftsmanship: 'Best', profile: 'hive', modifier: mod(-4) }).index, 5);
     assert.equal(evaluate({ baseTier: 'ubiquitous', craftsmanship: 'Poor', profile: 'hive', modifier: mod(4) }).index, 3, '0 - 1 + 4');
     const high = evaluate({ baseTier: 'nearUnique', craftsmanship: 'Best', profile: 'hive', modifier: mod(10) });
-    assert.deepEqual([high.index, high.calc.clamped, high.calc.raw], [10, true, 23]);
+    assert.deepEqual([high.index, high.calc.clamped, high.calc.raw], [10, true, 22]);
     assert.equal(evaluate({ baseTier: 'ubiquitous', craftsmanship: 'Poor', profile: 'hive', modifier: mod(-10) }).index, 0);
 });
 

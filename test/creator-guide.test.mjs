@@ -143,13 +143,13 @@ test('guide: prerequisites tip reuses the result of the existing check', () => {
     assert.match(g.tipHtml('prereq', { talentQuote: { prerequisiteCheck: { empty: true } } }, t), /No prerequisites/);
 });
 
-test('guide: craftsmanship table follows the Manufactorum rule (Poor x0.5 / -1, Good x2 / +2, Best x4 / +4)', () => {
+test('guide: craftsmanship table follows the Manufactorum rule (Poor x0.5 / -1, Good x2 / +2, Best x5 / +3)', () => {
     const t = translator('en');
     const lines = g.guideForStep('equipment', {}, t).example.lines;
     assert.match(lines[0], /Poor: price × 0.5, availability -1/);
     assert.match(lines[1], /Common: price × 1, availability ±0/);
     assert.match(lines[2], /Good: price × 2, availability \+2/);
-    assert.match(lines[3], /Best: price × 4, availability \+4/);
+    assert.match(lines[3], /Best: price × 5, availability \+3/);
 });
 
 test('guide: opening it changes nothing (inputs are frozen, outputs are plain text)', () => {

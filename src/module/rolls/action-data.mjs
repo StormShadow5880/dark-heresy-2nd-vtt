@@ -1,3 +1,4 @@
+import { effectiveSpecials } from '../rules/quality-effects.mjs';
 import { meleeCap } from '../rules/multi-hit.mjs';
 import { bonuses, effectsOfWeapon } from '../rules/weapon-mod-model.mjs';
 import { meleeRulesMode } from '../melee-mode.mjs';
@@ -212,7 +213,9 @@ export class ActionData {
 
                 // jams and overheating: thresholds by fire mode and weapon qualities (rules/weapon-trouble.mjs); Spray is decided with its damage dice
                 const rollTotal = this.rollData.roll.total;
-                const trigger = attackTrigger({ roll: rollTotal, action: this.rollData.action, specials: (this.rollData.attackSpecials ?? []).map((a) => a.name), hasAttackRoll: !this.rollData.hasAttackSpecial('Spray') });
+                // craftsmanship: Poor gets Unreliable, Good Reliable, Best also never jams or overheats (rules/quality-effects.mjs)
+                const quality = effectiveSpecials((this.rollData.attackSpecials ?? []).map((a) => a.name), actionItem);
+                const trigger = quality.noTrouble ? { kind: null, conflict: false, threshold: null } : attackTrigger({ roll: rollTotal, action: this.rollData.action, specials: quality.names, hasAttackRoll: !this.rollData.hasAttackSpecial('Spray') });
                 if (trigger.conflict) this.addEffect(tr('DH2.WeaponTrouble.Effect.ConflictTitle'), tr('DH2.WeaponTrouble.Effect.ConflictText'));
                 await this.troubleHappens(trigger.kind, actionItem);
             }
@@ -334,7 +337,9 @@ export class ActionData {
         const weapon = this.rollData.weapon;
         if (!weapon?.isRanged || !this.rollData.hasAttackSpecial('Spray')) return;
         const dice = sprayDice(this.damageData?.hits);
-        const trigger = sprayTrigger({ dice, specials: (this.rollData.attackSpecials ?? []).map((a) => a.name) });
+        const quality = effectiveSpecials((this.rollData.attackSpecials ?? []).map((a) => a.name), weapon);
+        if (quality.noTrouble) return; // Best: no jam, no overheating
+        const trigger = sprayTrigger({ dice, specials: quality.names });
         if (trigger.conflict) this.addEffect(tr('DH2.WeaponTrouble.Effect.ConflictTitle'), tr('DH2.WeaponTrouble.Effect.ConflictText'));
         await this.troubleHappens(trigger.kind, weapon);
     }

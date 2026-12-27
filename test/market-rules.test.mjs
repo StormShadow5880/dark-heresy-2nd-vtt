@@ -246,7 +246,7 @@ test('DH2 availability -> stage (all 11 stages, one to one); explicit and native
 });
 
 test('craftsmanship: price factor and availability index of the table (all 44 combinations of stage and quality)', () => {
-    const shift = { Poor: -1, Common: 0, Good: 2, Best: 4 };
+    const shift = { Poor: -1, Common: 0, Good: 2, Best: 3 };
     const stages = ['ubiquitous', 'abundant', 'plentiful', 'common', 'average', 'scarce', 'rare', 'veryRare', 'extremelyRare', 'nearUnique', 'unique'];
     let n = 0;
     for (const [i, base] of stages.entries()) {
@@ -264,10 +264,10 @@ test('craftsmanship: price factor and availability index of the table (all 44 co
         const e = evaluate({ baseTier: 'scarce', craftsmanship: q, profile: 'hive' });
         return [buyPrice({ listPrice: 500, craftsmanship: q }).unit, e.tier, e.chance];
     });
-    assert.deepEqual(rows, [[250, 'average', 95], [500, 'scarce', 75], [1000, 'veryRare', 20], [2000, 'nearUnique', 1]]);
+    assert.deepEqual(rows, [[250, 'average', 95], [500, 'scarce', 75], [1000, 'veryRare', 20], [2500, 'extremelyRare', 10]]);
     assert.equal(buyPrice({ listPrice: 501, craftsmanship: 'Poor' }).unit, 251);
     assert.deepEqual(Object.keys(CRAFTSMANSHIP), ['poor', 'common', 'good', 'best']);
-    assert.deepEqual(Object.values(CRAFTSMANSHIP).map((c) => c.shift), [-1, 0, 2, 4]);
+    assert.deepEqual(Object.values(CRAFTSMANSHIP).map((c) => c.shift), [-1, 0, 2, 3]);
 });
 
 test('variants: a real quality difference is its own variant, cosmetics are not', () => {
@@ -279,7 +279,7 @@ test('variants: a real quality difference is its own variant, cosmetics are not'
 });
 
 test('selling: the worked example of the table (list 501, sell factor 80 %)', () => {
-    const table = { Poor: [251, 126, 63, 51], Common: [501, 251, 126, 101], Good: [1002, 501, 251, 201], Best: [2004, 1002, 501, 401] };
+    const table = { Poor: [251, 126, 63, 51], Common: [501, 251, 126, 101], Good: [1002, 501, 251, 201], Best: [2505, 1253, 627, 502] };
     for (const [q, [adjusted, regular, pushed, final]] of Object.entries(table)) {
         const { listAfterCraft } = { listAfterCraft: (p) => buyPrice({ listPrice: p, craftsmanship: q }).unit };
         assert.equal(listAfterCraft(501), adjusted, `${q} adjusted`);

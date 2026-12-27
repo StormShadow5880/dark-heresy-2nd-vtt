@@ -5,21 +5,15 @@
  */
 import { conditionPrice } from '../loot/condition.mjs';
 import { clampIndex, indexOfStage, normalizeStage, stageAt } from './stages.mjs';
-import { craftOf } from './availability.mjs';
+import { priceAfterQuality } from './craftsmanship.mjs';
 
 export const MAX_QTY = 9999;
 
 export const validPrice = (p) => Number.isSafeInteger(p) && p > 0;
 const ceilDiv = (a, b) => Math.floor((a + b - 1) / b);
 
-/** The list price after the craftsmanship: a flaw halves it (rounded up), a quality doubles it (core book p. 121-122) */
-export function listAfterCraft(listPrice, craftsmanship) {
-    const c = craftOf(craftsmanship);
-    let p = Number(listPrice);
-    for (let i = 0; i < c.halvings; i++) p = ceilDiv(p, 2);
-    for (let i = 0; i < c.doublings; i++) p *= 2;
-    return p;
-}
+/** The list price after the craftsmanship (craftsmanship.mjs: Poor x 1/2 rounded up, Good x 2, Best x 5) */
+export const listAfterCraft = (listPrice, craftsmanship) => priceAfterQuality(listPrice, craftsmanship);
 
 /** A whole percent factor (100 = unchanged); anything else is refused */
 export const validFactor = (f) => Number.isInteger(f) && f > 0 && f <= 10000;

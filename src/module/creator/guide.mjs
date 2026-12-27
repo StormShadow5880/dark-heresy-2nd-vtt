@@ -8,7 +8,7 @@ import { APTITUDES, CHARACTERISTIC_APTITUDES, CHARACTERISTIC_COSTS, SKILL_APTITU
 import { aptitudeId, lookupCost, parseRequirement } from '../rules/advancement.mjs';
 import { characteristicBonus } from '../rules/origin-grants.mjs';
 import { TRAINING_BONUS, TRAINING_LEVELS, readableSkillName } from '../rules/skill-training.mjs';
-import { CRAFTSMANSHIP } from '../rules/market/availability.mjs';
+import { CRAFT as CRAFTSMANSHIP } from '../rules/market/craftsmanship.mjs';
 
 export const GUIDE_PREFIX = 'DH2.Creator.Guide.';
 export const GUIDE_MODES = ['modal', 'collapsed', 'auto', 'hidden'];
@@ -120,7 +120,7 @@ export function guideForStep(stepId, ctx, t) {
     if (stepId === 'equipment') {
         for (const key of ['poor', 'common', 'good', 'best']) {
             const c = CRAFTSMANSHIP[key];
-            const price = 2 ** (c.doublings - c.halvings);
+            const price = c.mul / c.div;
             const shift = c.shift === 0 ? '±0' : c.shift > 0 ? `+${c.shift}` : `${c.shift}`;
             example.lines.push(T(t, 'Dyn.CraftLine', { name: T(t, `Craft.${key}`), price, shift }));
         }

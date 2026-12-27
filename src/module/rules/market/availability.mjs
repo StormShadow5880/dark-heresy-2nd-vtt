@@ -5,6 +5,7 @@
  */
 import { chanceFor } from './profiles.mjs';
 import { applyModifier } from './modifiers.mjs';
+import { craftOf } from './craftsmanship.mjs';
 import { UNIQUE_INDEX, clampIndex, indexOfStage, normalizeStage, stageAt, stageOfDh2 } from './stages.mjs';
 
 /**
@@ -18,23 +19,13 @@ export function baseTierOf(availabilityText, explicit = null, native = null) {
     return normalizeStage(explicit) ?? normalizeStage(native) ?? stageOfDh2(availabilityText) ?? null;
 }
 
-/**
- * Craftsmanship of the items (Poor / Common / Good / Best), house rule of the table (binding):
- *  - price: Poor x 0.5 (rounded up), Common x 1, Good x 2, Best x 4;
- *  - availability index: Poor -1, Common +-0, Good +2, Best +4 (positive = harder). These are no local modifiers and are never doubled by a migration.
- */
-export const CRAFTSMANSHIP = Object.freeze({
-    poor: { halvings: 1, doublings: 0, shift: -1 },
-    common: { halvings: 0, doublings: 0, shift: 0 },
-    good: { halvings: 0, doublings: 1, shift: 2 },
-    best: { halvings: 0, doublings: 2, shift: 4 },
-});
-export const craftOf = (craftsmanship) => CRAFTSMANSHIP[String(craftsmanship ?? 'common').toLowerCase()] ?? CRAFTSMANSHIP.common;
+/** Craftsmanship: the numbers live in craftsmanship.mjs (one place); kept here under the old names for the callers of this module */
+export { CRAFT as CRAFTSMANSHIP, craftOf } from './craftsmanship.mjs';
 
 /** The part of a stack key that tells variants apart: a real difference of quality is a different variant (own availability roll) */
 export const variantKey = (craftsmanship) => {
-    const key = String(craftsmanship ?? 'common').toLowerCase();
-    return key in CRAFTSMANSHIP && key !== 'common' ? key : 'standard';
+    const key = craftOf(craftsmanship).key;
+    return key !== 'common' ? key : 'standard';
 };
 
 /** Who may trade an item: 'regular' = the normal market, 'gm' = additionally needs a release of the GM, 'none' = no trade item at all */

@@ -1,3 +1,4 @@
+import { damageBonus as qualityDamage } from '../rules/quality-effects.mjs';
 import { showDice } from './dice-animation.mjs';
 import { additionalHitLocations, getHitLocationForRoll } from '../rules/hit-locations.mjs';
 import { damageFormulaFor, penetrationFormulaFor, calculateAmmoDamageBonuses, calculateAmmoPenetrationBonuses, calculateAmmoSpecials } from '../rules/ammo.mjs';
@@ -126,7 +127,7 @@ export class Hit {
             game.dh.log('_calculateDamage has vengeful: ', righteousFuryThreshold);
         }
 
-        const rollFormula = toFormula(actionItem.isRanged ? damageFormulaFor(attackData.rollData, actionItem.system.damage) : actionItem.system.damage);
+        const rollFormula = toFormula(actionItem.isRanged ? damageFormulaFor(attackData.rollData, actionItem.system.damage) : `${actionItem.system.damage}${qualityDamage(actionItem) ? `+${qualityDamage(actionItem)}` : ''}`); // Best melee: +1 damage (derived)
         this.damageRoll = new Roll(rollFormula, attackData.rollData);
 
         if (attackData.rollData.hasAttackSpecial('Tearing')) {
