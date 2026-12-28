@@ -139,3 +139,17 @@
     .po-items { margin: 0; padding-left: 1.1rem; }
     .po-chip { border: 1px solid var(--ds-accent); color: var(--ds-accent); border-radius: 8px; padding: 0 6px; font-size: 0.8em; }
 }
+
+// ---- Market administration: the open and the finished orders share one column layout
+.dh-adm {
+    h3 { margin: 12px 0 6px; font: bold 11px var(--ds-font); letter-spacing: 1.5px; text-transform: uppercase; color: var(--ds-accent); }
+    .adm-orders { table-layout: fixed; width: 100%;
+        th:nth-child(1), td:nth-child(1) { width: 2.4rem; }
+        th:nth-child(2), td:nth-child(2) { width: 11%; }
+        th:nth-child(4), td:nth-child(4) { width: 9%; }
+        th:nth-child(5), td:nth-child(5) { width: 22%; }
+        th:nth-child(6), td:nth-child(6) { width: 6%; text-align: right; }
+        th:nth-child(7), td:nth-child(7) { width: 17%; }
+        td { overflow-wrap: anywhere; }
+        td:nth-child(7) button { display: block; width: 100%; margin: 2px 0; } }
+}
