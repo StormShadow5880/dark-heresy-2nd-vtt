@@ -31,6 +31,7 @@ const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
 
 export function registerAvailabilitySettings() {
     game.settings.register(SYSTEM_ID, 'market-autoroll', { name: 'Manufactorum: roll the availability of the whole market when a new visit starts', hint: 'Everybody then sees the same results; nobody has to test item by item. The GM can also roll by hand in the Manufactorum.', scope: 'world', config: true, default: true, type: Boolean });
+    game.settings.register(SYSTEM_ID, 'market-visit-reroll', { name: 'Manufactorum: every new visit rolls the availability anew', hint: 'On: when the group arrives at a world (a new visit), the earlier results of that market are dropped, found items included, and everything is rolled again. Off: an item that was found stays found until the GM resets it.', scope: 'world', config: true, default: true, type: Boolean });
     game.settings.register(SYSTEM_ID, AVAILABILITY, { scope: 'world', config: false, type: Object, default: emptyAvailability() });
 }
 export const storedAvailability = () => readFresh(AVAILABILITY, emptyAvailability());
@@ -135,7 +136,8 @@ async function runCheck({ itemUuid, actorId, userId, opId, quality: asked }) {
             const entry = rolledEntry({ roll: roll.total, chance: plan.chance, tier: ctx.evaluation.tier, visitId: state.visit.visitId, now, by: userId });
             await saveAvailability(record(stored, ctx.areaId, ctx.key, entry));
             if (entry.success) await fixStock(ctx, state);
-            await ChatMessage.create({ rolls: [roll], content: card([`${name}: ${entry.success ? T('Status.found') : T('Status.outOfStock')}`, T('RollVsChance', { roll: entry.roll, chance: entry.chance })], entry.success ? 'is-success' : 'is-failure'), speaker: ChatMessage.getSpeaker({ actor }) });
+            // the roll is not attached to the message: no dice animation (Dice So Nice shows only the rolls of a message); the card shows the numbers
+            await ChatMessage.create({ content: card([`${name}: ${entry.success ? T('Status.found') : T('Status.outOfStock')}`, T('RollVsChance', { roll: entry.roll, chance: entry.chance })], entry.success ? 'is-success' : 'is-failure'), speaker: ChatMessage.getSpeaker({ actor }) });
             return { status: entry.success ? 'found' : 'failed' };
         }
     }
@@ -193,7 +195,14 @@ export function requestPreroll() {
 }
 
 export function registerAvailability() {
-    Hooks.on('dhMarketVisitStarted', () => game.settings.get(SYSTEM_ID, 'market-autoroll') && requestPreroll());
+    Hooks.on('dhMarketVisitStarted', async () => {
+        // a new visit: the results of this market are dropped first (the GM who started the visit does it), then the whole market is rolled if wanted
+        if (game.user.isGM && game.settings.get(SYSTEM_ID, 'market-visit-reroll')) {
+            const areaId = marketAreaOf(currentLocation());
+            if (areaId) await resetAvailability({ areaId });
+        }
+        if (game.settings.get(SYSTEM_ID, 'market-autoroll')) requestPreroll();
+    });
     game.socket.on(SOCKET, (data) => {
         if (!['market-check', 'market-preroll'].includes(data?.type) || !isExecutor()) return;
         if (data.type === 'market-preroll') intake(data, runPreroll);

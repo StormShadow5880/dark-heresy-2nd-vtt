@@ -16,3 +16,9 @@ Everything below is GM-only. Menu path: **Imperial Clock → trade switch / scal
 * **Data cleanup:** **Settings** → *Data cleanup* shows what would be removed (finished orders after 30/7 days, finished transaction details after 30 days) and asks first. Open orders, conflicts and unclear transactions are never removed.
 * **Max open orders per character:** Settings tab (default 20).
 * **Merchant buys from characters:** tick *Buys from characters* and set a *Merchant budget* (empty = buys nothing) and the buy-in share (100 % = the regular sale offer: list price → quality → half → share → condition, real stored quality and condition, no search roll). The player sees "Sell to this merchant" in the merchant window. The offer is paid from the merchant's purse; if the booking fails, the purse is restored. Sold items are removed from the character and do **not** join the merchant's assortment. A history *Undo* gives the item back to the character but does not restore the merchant's purse.
+
+## Neuer Besuch = neue Würfe
+
+Einstellung „Manufactorum: every new visit rolls the availability anew“ (Standard: an). Beginnt ein neuer Besuch (Wechsel zu einer anderen Welt, auch zurück zu einer früher besuchten, oder „Reise jetzt“), werden die gespeicherten Verfügbarkeitsergebnisse dieses Marktgebiets verworfen, gefundene Gegenstände eingeschlossen; danach wird neu gewürfelt (bei „automatisch würfeln“ für den ganzen Markt, sonst bei der Prüfung). Aus: Ein gefundener Gegenstand bleibt gefunden, bis die SL zurücksetzt; Fehlschläge werden bei einem neuen Besuch trotzdem neu gewürfelt.
+
+Die Verfügbarkeitswürfe erscheinen ohne Würfelanimation (Dice So Nice): Der Wurf hängt nicht an der Chatnachricht, die Karte zeigt Wurf und Chance als Text. Bestandswürfe haben nie eine Nachricht.
