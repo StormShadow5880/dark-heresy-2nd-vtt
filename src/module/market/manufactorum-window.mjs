@@ -30,7 +30,7 @@ import { entryKey } from '../rules/market/availability-store.mjs';
 import { sellOffer } from '../rules/market/pricing.mjs';
 import { describeQuality, isAllowedQuality, variantsOf, withQuality } from '../rules/market/quality-variants.mjs';
 import { stockEntry } from '../rules/market/stock.mjs';
-import { storedStock } from './stock-service.mjs';
+import { storedStock, stockMode } from './stock-service.mjs';
 import { quantityOf } from '../rules/item-transfer.mjs';
 import { conditionOf, SALE_PERCENT } from '../rules/loot/condition.mjs';
 import { blockItem, releaseItem, revokeRelease, unblockItem } from './location-store.mjs';
@@ -94,9 +94,10 @@ function qualityTable(base, active, ctx, stock, state) {
     const rows = variants.map((x) => {
         const v = rowView(x, ctx(x));
         const left = stockEntry(stock, marketAreaOf(currentLocation()), entryKey(x.key, x.variant), state.visit.visitId);
-        const stockText = !left ? '–' : left.remaining === null ? '∞' : left.remaining;
+        // 'simple' mode has no limit; otherwise the quantity is fixed when the item is found (or at the first purchase of the visit)
+        const stockText = left ? (left.remaining === null ? '∞' : left.remaining) : stockMode() === 'simple' ? '∞' : '?';
         const changed = x.quality !== 'common';
-        return `<tr class="${x.quality === active ? 'is-sel' : ''}" data-quality="${x.quality}" data-tooltip="${esc(fx(describeQuality(x, x.quality)))}" style="cursor:pointer"><td>${esc(T(`Quality.${x.quality}`))}</td><td style="text-align:right;${changed && v.price !== common.price ? 'color:#d8b25a' : ''}">${v.price != null ? num(v.price) : '–'}</td><td style="${changed && v.tier !== common.tier ? 'color:#d8b25a' : ''}">${esc(rarityLabel(v.tier))}</td><td style="text-align:right">${esc(stockText)}</td></tr>`;
+        return `<tr class="${x.quality === active ? 'is-sel' : ''}" data-quality="${x.quality}" data-tooltip="${esc(fx(describeQuality(x, x.quality)))}" style="cursor:pointer"><td>${esc(T(`Quality.${x.quality}`))}</td><td style="text-align:right;${changed && v.price !== common.price ? 'color:#d8b25a' : ''}">${v.price != null ? num(v.price) : '–'}</td><td style="${changed && v.tier !== common.tier ? 'color:#d8b25a' : ''}">${esc(rarityLabel(v.tier))}</td><td style="text-align:right"${stockText === '?' ? ` title="${esc(T('Quality.StockUnknown'))}"` : ''}>${esc(stockText)}</td></tr>`;
     }).join('');
     return `<table class="dh-quality" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left">${esc(T('Quality.Col.Quality'))}</th><th style="text-align:right">${esc(T('Solar'))}</th><th style="text-align:left">${esc(T('Quality.Col.Rarity'))}</th><th style="text-align:right">${esc(T('Quality.Col.Stock'))}</th></tr></thead><tbody>${rows}</tbody></table>`;
 }

@@ -15,6 +15,7 @@ import { prerollMarket } from '../rules/market/preroll.mjs';
 import { catalog, entryByKey } from './catalog-service.mjs';
 import { accessOf } from '../rules/market/catalog.mjs';
 import { baseTierOf, evaluate, variantKey } from '../rules/market/availability.mjs';
+import { determineStock } from './stock-service.mjs';
 import { emptyAvailability, entryKey, lookup, planCheck, record, reset, rolledEntry } from '../rules/market/availability-store.mjs';
 import { gate } from '../rules/market/release.mjs';
 import { resolveModifier } from '../rules/market/modifiers.mjs';
@@ -87,6 +88,15 @@ async function rollD100() {
 
 const card = (lines, cls = '') => `<div class="dh-ui dh-card dh-card--ornate ${cls}"><div class="dh-card__eyebrow">${esc(T('Availability'))}</div>${lines.map((l) => `<p class="dh-note">${esc(l)}</p>`).join('')}</div>`;
 
+/** The quantity on offer is fixed as soon as the item is found (once per visit), so everybody can see the stock before buying; modes 'rules' and 'custom' only */
+async function fixStock(ctx, state) {
+    try {
+        await determineStock({ lines: [{ stockKey: ctx.key, tier: ctx.evaluation?.tier }], profile: ctx.trade?.profile ?? null, areaId: ctx.areaId, visitId: state.visit.visitId, gmBase: ctx.location?.stockBase ?? null });
+    } catch (e) {
+        console.warn('Dark Heresy 2e | stock', e);
+    }
+}
+
 /** Runs on the executor: check, roll, store, chat card. Returns { status } */
 async function runCheck({ itemUuid, actorId, userId, opId, quality: asked }) {
     await catalog();
@@ -112,9 +122,9 @@ async function runCheck({ itemUuid, actorId, userId, opId, quality: asked }) {
     switch (plan.action) {
         case 'missing': return (await say([`${name}: ${T('NoItemData')}`]), { status: 'missing' });
         case 'blocked': return (await say([`${name}: ${T('Status.unavailable')}`]), { status: 'blocked' });
-        case 'always': return (await say([`${name}: ${T('Status.always')}`]), { status: 'always' });
+        case 'always': return (await fixStock(ctx, state), await say([`${name}: ${T('Status.always')}`]), { status: 'always' });
         case 'exotic': return (await say([`${name}: ${T('Status.exotic')}`]), { status: 'exotic' });
-        case 'found': return (await say([`${name}: ${T('Status.found')}`]), { status: 'found' });
+        case 'found': return (await fixStock(ctx, state), await say([`${name}: ${T('Status.found')}`]), { status: 'found' });
         case 'wait': {
             const p = remainingParts(plan.retry.remaining);
             const why = plan.retry.reason === 'routes-closed' ? T('RoutesClosed') : T('RetryIn', p);
@@ -124,6 +134,7 @@ async function runCheck({ itemUuid, actorId, userId, opId, quality: asked }) {
             const roll = await rollD100();
             const entry = rolledEntry({ roll: roll.total, chance: plan.chance, tier: ctx.evaluation.tier, visitId: state.visit.visitId, now, by: userId });
             await saveAvailability(record(stored, ctx.areaId, ctx.key, entry));
+            if (entry.success) await fixStock(ctx, state);
             await ChatMessage.create({ rolls: [roll], content: card([`${name}: ${entry.success ? T('Status.found') : T('Status.outOfStock')}`, T('RollVsChance', { roll: entry.roll, chance: entry.chance })], entry.success ? 'is-success' : 'is-failure'), speaker: ChatMessage.getSpeaker({ actor }) });
             return { status: entry.success ? 'found' : 'failed' };
         }

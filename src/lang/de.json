@@ -954,7 +954,8 @@
           "noJam": "keine Ladehemmung, keine Überhitzung",
           "maxAgility": "Maximale Beweglichkeit {n}",
           "ap": "RP {n} auf jeder geschützten Zone"
-        }
+        },
+        "StockUnknown": "Die Menge wird festgelegt, sobald der Gegenstand gefunden wurde."
       },
       "TradeMode": {
         "closed": "Handel gesperrt",
