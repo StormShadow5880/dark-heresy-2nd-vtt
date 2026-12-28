@@ -21,4 +21,4 @@ Everything below is GM-only. Menu path: **Imperial Clock → trade switch / scal
 
 Einstellung „Manufactorum: every new visit rolls the availability anew“ (Standard: an). Beginnt ein neuer Besuch (Wechsel zu einer anderen Welt, auch zurück zu einer früher besuchten, oder „Reise jetzt“), werden die gespeicherten Verfügbarkeitsergebnisse dieses Marktgebiets verworfen, gefundene Gegenstände eingeschlossen; danach wird neu gewürfelt (bei „automatisch würfeln“ für den ganzen Markt, sonst bei der Prüfung). Aus: Ein gefundener Gegenstand bleibt gefunden, bis die SL zurücksetzt; Fehlschläge werden bei einem neuen Besuch trotzdem neu gewürfelt.
 
-Die Verfügbarkeitswürfe erscheinen ohne Würfelanimation (Dice So Nice): Der Wurf hängt nicht an der Chatnachricht, die Karte zeigt Wurf und Chance als Text. Bestandswürfe haben nie eine Nachricht.
+Die Verfügbarkeitswürfe und die Beschaffungsproben (Requisition) erscheinen ohne Würfelanimation (Dice So Nice): Der Wurf hängt nicht an der Chatnachricht, die Karte zeigt Wurf und Chance als Text. Bestandswürfe haben nie eine Nachricht.
