@@ -1059,7 +1059,12 @@
         "CleanupNothing": "Nothing to clean up.",
         "CleanupConfirm": "{orders} finished orders and {txns} finished transaction records will be removed.",
         "CleanupKeeps": "Open orders, conflicts, unfinished and unclear transactions stay.",
-        "CleanupDone": "Cleanup done."
+        "CleanupDone": "Cleanup done.",
+        "ReleaseCheck": "Release & check",
+        "ReleaseCheckTip": "Release this item once for this character (GM decision) and check the order again",
+        "RequisitionHint": "Not found on the market yet: the player has to find it (availability test), or you release it for this character.",
+        "NotRunnable": "These orders were not run:",
+        "CheckOk": "This order is fine and can be run."
       },
       "Orders": {
         "Status": {
@@ -3175,7 +3180,8 @@
         "size": "The file is larger than {mb} MB.",
         "empty": "The file is empty.",
         "read": "The picture could not be read."
-      }
+      },
+      "TokenSquare": "You may not upload files, so the token keeps the square picture (the preview shows it round, the token on the scene will not be)."
     },
     "Overview": {
       "Title": "Player overview",

@@ -293,6 +293,36 @@ class ArtPicker extends foundry.applications.api.ApplicationV2 {
         return res.path;
     }
 
+    /**
+     * The token picture as a real circle: the middle square of the chosen picture, cut round, transparent outside (WebP with alpha),
+     * uploaded as its own file. The preview always showed a round token; without this the token on the scene stayed a square picture.
+     */
+    async #uploadRoundToken() {
+        const cur = this.#current();
+        if (!cur) return null;
+        const aspect = this.target === 'token' ? A.TOKEN_ASPECT : A.PORTRAIT_ASPECT;
+        let r = A.cropRect({ imgW: cur.w, imgH: cur.h, aspect, ...cur.crop });
+        const side = Math.min(r.sw, r.sh);
+        r = { sx: r.sx + (r.sw - side) / 2, sy: r.sy + (r.sh - side) / 2, sw: side, sh: side };
+        const size = Math.max(64, Math.min(512, Math.round(side)));
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        ctx.beginPath();
+        ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+        ctx.closePath();
+        ctx.clip();
+        ctx.drawImage(cur.image, r.sx, r.sy, r.sw, r.sh, 0, 0, size, size);
+        const blob = await new Promise((res) => canvas.toBlob(res, 'image/webp', 0.9));
+        if (!blob) throw new Error('The token picture could not be converted');
+        const file = new File([blob], A.fileName(this.actor.name, 'token', Date.now()), { type: 'image/webp' });
+        await this.#ensureFolder();
+        const res = await picker().upload('data', this.folder, file, {}, { notify: false });
+        if (!res?.path) throw new Error('Upload refused');
+        return res.path;
+    }
+
     async #apply() {
         const button = this.#q('apply');
         button.disabled = true;
@@ -300,9 +330,16 @@ class ArtPicker extends foundry.applications.api.ApplicationV2 {
             const path = this.tab === 'upload' ? await this.#uploadCropped() : this.chosen?.path;
             if (!path) return;
             const updates = A.updatesFor(this.target, path);
+            let tokenPath = path;
+            if (this.target !== 'portrait') {
+                // the token is a round picture of its own; without the right to upload it keeps the square picture and the player is told
+                if (this.canUpload) tokenPath = (await this.#uploadRoundToken()) ?? path;
+                else ui.notifications.warn(tr('DH2.ArtPicker.TokenSquare'));
+                updates['prototypeToken.texture.src'] = tokenPath;
+            }
             await this.actor.update(updates);
             // a token on the scene that belongs to this character only (not linked): its own copy of the picture
-            if (this.actor.isToken && this.target !== 'portrait') await this.actor.token.update({ 'texture.src': path });
+            if (this.actor.isToken && this.target !== 'portrait') await this.actor.token.update({ 'texture.src': tokenPath });
             ui.notifications.info(tr('DH2.ArtPicker.Done'));
             this.close();
         } catch (e) {
