@@ -209,6 +209,9 @@ export async function executeAllValid() {
 }
 
 /** Approval: the item needs the GM's word. A once-release for this character is issued; the order is checked again */
+/** The record status that belongs to the verdict of a check */
+export const statusFor = (verdict) => O.statusOfVerdict(verdict);
+
 export async function approveOrder(orderId) {
     const order = find(orderId);
     if (!order || O.FINAL.has(order.record.status)) return false;

@@ -1059,7 +1059,12 @@
         "CleanupNothing": "Nichts zu bereinigen.",
         "CleanupConfirm": "{orders} abgeschlossene Bestellungen und {txns} abgeschlossene Transaktionsdatensätze werden entfernt.",
         "CleanupKeeps": "Offene Bestellungen, Konflikte, unfertige und unklare Transaktionen bleiben erhalten.",
-        "CleanupDone": "Bereinigung abgeschlossen."
+        "CleanupDone": "Bereinigung abgeschlossen.",
+        "ReleaseCheck": "Freigeben & prüfen",
+        "ReleaseCheckTip": "Diesen Gegenstand einmalig für diesen Charakter freigeben (SL-Entscheidung) und die Bestellung neu prüfen",
+        "RequisitionHint": "Auf dem Markt noch nicht gefunden: Der Spieler muss ihn finden (Verfügbarkeitsprobe), oder du gibst ihn für diesen Charakter frei.",
+        "NotRunnable": "Diese Bestellungen wurden nicht ausgeführt:",
+        "CheckOk": "Diese Bestellung ist in Ordnung und kann ausgeführt werden."
       },
       "Orders": {
         "Status": {
@@ -3177,7 +3182,8 @@
         "size": "Die Datei ist größer als {mb} MB.",
         "empty": "Die Datei ist leer.",
         "read": "Das Bild konnte nicht gelesen werden."
-      }
+      },
+      "TokenSquare": "Du darfst keine Dateien hochladen, deshalb behält das Token das quadratische Bild (die Vorschau zeigt es rund, das Token auf der Szene wird es nicht sein)."
     },
     "Overview": {
       "Title": "Spielerübersicht",

@@ -155,4 +155,16 @@
             button { width: auto; height: auto; line-height: 1.3; padding: 3px 10px; background: var(--ds-bg-2); color: var(--ds-parchment); border: 1px solid var(--ds-line); cursor: pointer; &.gold { border-color: var(--ds-accent); color: var(--ds-accent); } &:disabled { opacity: 0.5; } }
             .gd-amount { display: flex; gap: 4px; align-items: center; font-size: 0.85em; color: var(--ds-soft); input { width: 4.5rem; } } } }
     .gd-empty { padding: 24px 0; text-align: center; i { color: var(--ds-ok); } }
+// ---- Market administration: the open and the finished orders share one column layout
+.dh-adm {
+    h3 { margin: 12px 0 6px; font: bold 11px var(--ds-font); letter-spacing: 1.5px; text-transform: uppercase; color: var(--ds-accent); }
+    .adm-orders { table-layout: fixed; width: 100%;
+        th:nth-child(1), td:nth-child(1) { width: 2.4rem; }
+        th:nth-child(2), td:nth-child(2) { width: 11%; }
+        th:nth-child(4), td:nth-child(4) { width: 9%; }
+        th:nth-child(5), td:nth-child(5) { width: 22%; }
+        th:nth-child(6), td:nth-child(6) { width: 6%; text-align: right; }
+        th:nth-child(7), td:nth-child(7) { width: 17%; }
+        td { overflow-wrap: anywhere; }
+        td:nth-child(7) button { display: block; width: 100%; margin: 2px 0; } }
 }

@@ -78,6 +78,7 @@ export class MarketAdmin extends ApplicationV2 {
         const acts = FINAL.has(st) ? '' : [
             `<button type="button" data-order="check" data-id="${r.orderId}">${esc(T('Admin.Check'))}</button>`,
             st === 'approval' ? `<button type="button" class="gold" data-order="approve" data-id="${r.orderId}">${esc(T('Admin.Approve'))}</button>` : '',
+            st === 'requisition' ? `<button type="button" class="gold" data-order="approve" data-id="${r.orderId}" title="${esc(T('Admin.ReleaseCheckTip'))}">${esc(T('Admin.ReleaseCheck'))}</button>` : '',
             ['open', 'conflict'].includes(st) ? `<button type="button" class="gold" data-order="run" data-id="${r.orderId}">${esc(T('Admin.Run'))}</button>` : '',
             `<button type="button" data-order="price" data-id="${r.orderId}">${esc(T('Admin.AdjustPrice'))}</button>`,
             `<button type="button" data-order="reject" data-id="${r.orderId}">${esc(T('Admin.Reject'))}</button>`,
@@ -92,16 +93,17 @@ export class MarketAdmin extends ApplicationV2 {
             ${rec.rejectReason ? `<tr><td>${esc(T('Admin.Reason'))}</td><td>${esc(rec.rejectReason)}</td></tr>` : ''}
             ${rec.offer ? `<tr><td>${esc(T('Admin.Offer'))}</td><td>${num(rec.offer)}</td></tr>` : ''}</table></td></tr>` : '';
         return `<tr><td><button type="button" data-expand="${r.orderId}">${open ? '▾' : '▸'}</button></td><td>${esc(o.actor.name)}</td><td>${esc(r.name)} ×${r.quantity}</td><td>${esc(T(`Quality.${r.quality}`))}</td>
-            <td><span class="chip ${st === 'conflict' ? 'bad' : st === 'delivered' ? 'ok' : ''}">${esc(T(`Orders.Status.${st}`))}</span>${reasons ? `<br><small>${esc(reasons)}</small>` : ''}</td><td>${num(rec.total)}</td><td>${acts}</td></tr>${detail}`;
+            <td><span class="chip ${st === 'conflict' ? 'bad' : st === 'delivered' ? 'ok' : ''}">${esc(T(`Orders.Status.${st}`))}</span>${reasons ? `<br><small>${esc(reasons)}</small>` : ''}${st === 'requisition' ? `<br><small>${esc(T('Admin.RequisitionHint'))}</small>` : ''}</td><td>${num(rec.total)}</td><td>${acts}</td></tr>${detail}`;
     }
 
     async #orders() {
         const list = OS.allOrders().filter((o) => OPEN.has(o.record.status) || o.record.status === 'review');
         const done = OS.allOrders().filter((o) => FINAL.has(o.record.status)).sort((a, b) => (b.record.finishedAt ?? 0) - (a.record.finishedAt ?? 0)).slice(0, 15);
+        // both tables share the same columns (fixed widths in the stylesheet), so the finished ones line up with the open ones
+        const head = `<tr><th></th><th>${esc(T('Admin.Character'))}</th><th>${esc(T('Admin.Item'))}</th><th>${esc(T('Quality.Col.Quality'))}</th><th>${esc(T('Admin.Status'))}</th><th>${esc(T('Admin.Total'))}</th><th></th></tr>`;
         return `<div class="bar"><button type="button" data-bulk="check">${esc(T('Admin.CheckAll'))}</button><button type="button" class="gold" data-bulk="run">${esc(T('Admin.RunAll'))}</button></div>
-          <table><tr><th></th><th>${esc(T('Admin.Character'))}</th><th>${esc(T('Admin.Item'))}</th><th>${esc(T('Quality.Col.Quality'))}</th><th>${esc(T('Admin.Status'))}</th><th>${esc(T('Admin.Total'))}</th><th></th></tr>
-          ${list.map((o) => this.#orderRow(o)).join('') || `<tr><td colspan="7"><small>${esc(T('Admin.NoOrders'))}</small></td></tr>`}</table>
-          <h3 style="margin-top:12px">${esc(T('Admin.Finished'))}</h3><table>${done.map((o) => this.#orderRow(o)).join('') || `<tr><td><small>${esc(T('Admin.NoOrders'))}</small></td></tr>`}</table>`;
+          <table class="adm-orders">${head}${list.map((o) => this.#orderRow(o)).join('') || `<tr><td colspan="7"><small>${esc(T('Admin.NoOrders'))}</small></td></tr>`}</table>
+          <h3 style="margin-top:12px">${esc(T('Admin.Finished'))}</h3><table class="adm-orders">${head}${done.map((o) => this.#orderRow(o)).join('') || `<tr><td colspan="7"><small>${esc(T('Admin.NoOrders'))}</small></td></tr>`}</table>`;
     }
 
     async #requests() {
@@ -180,7 +182,7 @@ export class MarketAdmin extends ApplicationV2 {
     }
 
     async #order(act, id) {
-        if (act === 'check') return OS.checkAll();
+        if (act === 'check') { const result = await OS.checkAll(); return this.#explain(result, id); }
         if (act === 'approve') return OS.approveOrder(id);
         if (act === 'run') return this.#notify(await OS.executeOrder(id));
         if (act === 'reject') {
@@ -195,14 +197,32 @@ export class MarketAdmin extends ApplicationV2 {
 
     #notify(r) { if (!r?.ok) ui.notifications.warn(T(`Orders.Refused.${r?.reason ?? 'failed'}`, { reason: r?.reason ?? '' })); }
 
+    /** Says what the check found for the orders that are not fine (the name and the reason), so a skipped order never stays silent */
+    #explain(result, onlyId = null) {
+        const lines = [];
+        for (const [orderId, a] of result ?? []) {
+            if (onlyId && orderId !== onlyId) continue;
+            if (a.verdict === 'valid') continue;
+            const o = OS.allOrders().find((x) => x.request.orderId === orderId);
+            const reasons = (a.reasons ?? []).map((x) => T(`Orders.Reason.${x}`)).join(', ');
+            lines.push(`${o?.actor?.name ?? '?'}: ${o?.request?.name ?? orderId} ×${o?.request?.quantity ?? 1}: ${T(`Orders.Status.${OS.statusFor(a.verdict)}`)}${reasons ? ` (${reasons})` : ''}`);
+        }
+        if (lines.length) ui.notifications.warn(`${T('Admin.NotRunnable')}\n${lines.join('\n')}`, { permanent: true });
+        else if (onlyId) ui.notifications.info(T('Admin.CheckOk'));
+        return lines;
+    }
+
     async #bulk(what) {
-        if (what === 'check') return OS.checkAll();
+        if (what === 'check') return this.#explain(await OS.checkAll());
         const plan = await OS.previewBatch();
-        if (!plan.count) return ui.notifications.info(T('Admin.NothingToRun'));
+        if (!plan.count) { this.#explain(plan.result); return ui.notifications.info(T('Admin.NothingToRun')); }
         const ok = await DialogV2.confirm({ classes: ['dh-ui', 'dh-dialog'], window: { title: T('Admin.RunAll') }, content: `<p>${esc(T('Admin.RunAllConfirm', { n: plan.count, sum: num(plan.total) }))}</p>`, rejectClose: false });
         if (!ok) return null;
         const r = await OS.executeAllValid();
         ui.notifications.info(T('Admin.RunAllDone', { done: r.done.length, failed: r.failed.length }));
+        // the orders that were not part of the run (conflict, approval, requisition, price) are named with their reasons
+        const skipped = new Map([...plan.result].filter(([, a]) => a.verdict !== 'valid'));
+        if (skipped.size) this.#explain(skipped);
     }
 
     async #undo(id) {
