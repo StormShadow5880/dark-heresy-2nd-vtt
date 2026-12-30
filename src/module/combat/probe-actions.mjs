@@ -4,6 +4,7 @@
 import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
 import { fearModifier, fearTableBonus, flashOfInsightStart, strongestFear } from '../rules/probe-offers.mjs';
 import { assassinStrikeStatus, immuneToMind } from '../rules/rule-gaps.mjs';
+import { JADED_SKIP, JADED_TEST, JADED_TEXT } from '../rules/probe-offers.mjs';
 import { toRuleDegrees } from '../rules/degrees.mjs';
 import { chat, notify } from '../tactical/texts.mjs';
 
@@ -65,6 +66,22 @@ export async function startFearTest(actor) {
     if (!fear) return notify.warn('Fear test: target the creature that causes Fear first.'), false;
     // From Beyond: immune to Fear (rules/rule-gaps.mjs)
     if (immuneToMind([...actor.items].filter((i) => i.type === 'trait'), 'fear')) return notify.info(`${actor.name} has From Beyond: immune to Fear.`), false;
+    // Jaded (rules/probe-offers.mjs): the player says whether the horror is ordinary; the GM decides, nothing is classified by the creature
+    if (hasTalent(talentsOf(actor.items), 'Jaded')) {
+        const answer = await foundry.applications.api.DialogV2.wait({
+            classes: ['dh-ui', 'dh-dialog'], window: { title: 'Jaded' }, rejectClose: false, modal: false,
+            content: `<p class="dh-note"><b>${esc(JADED_TEXT)}</b></p>`,
+            buttons: [
+                { action: 'skip', label: JADED_SKIP, callback: () => 'skip' },
+                { action: 'test', label: JADED_TEST, default: true, callback: () => 'test' },
+            ],
+        });
+        if (!answer) return false;
+        if (answer === 'skip') {
+            await chat({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="dh-ui dh-card"><h3>Jaded</h3><p>${esc(`${actor.name} is jaded: ordinary horror, no Fear test, no Fear table, no Insanity Points from it.`)}</p><p class="dh-note">The Game Master decides what is ordinary.</p></div>` });
+            return true;
+        }
+    }
     const modifier = fearModifier(fear.level);
     await actor.rollCharacteristic('willpower', `Fear (${fear.level})`, {
         presetModifier: modifier,

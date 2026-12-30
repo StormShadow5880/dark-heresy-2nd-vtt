@@ -173,7 +173,7 @@ type: talent
 ---
 data:
     aptitudes: Willpower, Defence
-    benefit: Ignore mundane horrors.
+    benefit: 'Ordinary horrors (corpses, mutilation, bloodshed) cause neither Fear tests nor Insanity Points. Daemons, Warp manifestations and other supernatural horrors remain fully effective. At a Fear test the player says whether the horror is ordinary; the Game Master decides.'
     cost: 0
     prerequisites: 'Willpower 40'
     source: PG 128 CB
