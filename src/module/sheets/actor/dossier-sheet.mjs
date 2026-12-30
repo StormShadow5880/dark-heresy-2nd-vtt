@@ -940,6 +940,12 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         const item = this.actor.items.get(target.dataset.itemId);
         if (!item?.usesAmmo) return;
         if (!(item.system.clip?.max ?? 0)) return ui.notifications.warn(`${item.name} has no magazine size yet.`);
+        // in a combat on the turn of the character the reload time is booked like in the action list (Rapid Reload halves it); outside of it nothing is booked
+        const { reloadCost } = await import('../../rules/action-offers.mjs');
+        const { hasTalent, talentsOf } = await import('../../rules/talent-query.mjs');
+        const { guardAction } = await import('../../combat/action-account.mjs');
+        const cost = reloadCost({ text: item.system.reload, rapid: hasTalent(talentsOf(this.actor.items), 'Rapid Reload') });
+        if (cost !== null && !(await guardAction(this.actor, { name: `Reload ${item.name}`, cost }))) return;
         await reloadWeapon(this.actor, item);
     }
 
