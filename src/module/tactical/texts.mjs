@@ -85,6 +85,17 @@ const PAIRS = [
     ['Haywire Dead Zone: technology does not work here. The GM rules on the roll.', 'Haywire Tote Zone: Technik funktioniert hier nicht. Die SL entscheidet über den Wurf.'],
     ['is active here. Whether this technology is affected is for the GM to decide; nothing was applied.', 'ist hier aktiv. Ob diese Technik betroffen ist, entscheidet die SL; nichts wurde angewendet.'],
     ['on technology tests (one malus per roll).', 'auf Technikproben (ein Malus pro Wurf).'],
+    // Takedown and Whirlwind
+    ['Takedown: the hit causes no wounds if damage is left after armour and Toughness Bonus; the target tests Toughness instead (stunned and prone on a failure)', 'Takedown: Der Treffer verursacht keine Wunden, wenn nach Rüstung und Widerstandsbonus Schaden übrig bleibt; stattdessen würfelt das Ziel auf Toughness (bei Misserfolg betäubt und liegend)'],
+    ['Damage was left after armour and Toughness Bonus', 'Nach Rüstung und Widerstandsbonus blieb Schaden übrig'], ['no wounds.', 'keine Wunden.'],
+    ['Toughness test pending.', 'Toughness-Probe steht aus.'], ['Toughness test', 'Toughness-Probe'],
+    ['passed, the target stays on its feet.', 'bestanden, das Ziel bleibt auf den Beinen.'], ['failed, the target is Stunned for one round and Prone.', 'misslungen, das Ziel ist eine Runde betäubt und liegt am Boden.'],
+    ['is only available on your turn in a running combat.', 'ist nur in deinem Zug in einem laufenden Kampf möglich.'],
+    ['target the bound enemies first', 'markiere zuerst die gebundenen Feinde als Ziel'],
+    ['Choose the targets.', 'Wähle die Ziele.'], ['At most', 'Höchstens'], ['attacks (Weapon Skill Bonus), one per enemy.', 'Angriffe (Waffenfertigkeitsbonus), einer je Feind.'],
+    ['choose between 1 and', 'wähle zwischen 1 und'], ['enemies.', 'Feinden.'],
+    ['One Half Action, booked once. Make one Standard Attack with the same melee weapon against each of:', 'Eine Halbe Aktion, einmal gebucht. Führe je einen Standardangriff mit derselben Nahkampfwaffe gegen jeden dieser Feinde aus:'],
+    ['The attacks are not charged again.', 'Die Angriffe werden nicht erneut berechnet.'], ['all attacks use the same melee weapon.', 'alle Angriffe nutzen dieselbe Nahkampfwaffe.'],
     // account
     [' is a Attack action, but this turn already contains one (', ' ist eine Angriffsaktion, aber dieser Zug enthält schon eine ('],
     [' is a Concentration action, but this turn already contains one (', ' ist eine Konzentrationsaktion, aber dieser Zug enthält schon eine ('],

@@ -119,6 +119,7 @@ export async function applyHits(actor, hits, ctx = {}) {
     const results = [];
     // the first hit that kills (a Troop: any real critical damage; others: ten critical damage) makes the death record, once
     let lethal = null;
+    const takenDown = [];
     let damage = 0;
     let critical = 0;
     let fatigue = 0;
@@ -126,6 +127,12 @@ export async function applyHits(actor, hits, ctx = {}) {
         const data = new AssignDamageData(actor, { ...hit });
         await data.update();
         await data.finalize();
+        // Takedown: a hit with damage left after armour and Toughness Bonus causes NO wounds; only the Toughness test of the target follows
+        if (ctx.takedown && data.reducedDamage >= 1) {
+            takenDown.push({ location: hit.location, remaining: data.reducedDamage });
+            results.push({ location: hit.location, damageType: hit.damageType, rawDamage: hit.totalDamage, penetration: hit.totalPenetration, armour: data.armour, usableArmour: data.usableArmour, toughnessBonus: data.tb, reduction: data.reduction, reducedDamage: data.reducedDamage, wounds: 0, critical: 0, fatigue: 0, takedown: true, weaponName: hit.weaponName ?? '', fury: [], damageModifiers: hit.damageModifiers ?? [], penetrationModifiers: hit.penetrationModifiers ?? [] });
+            continue;
+        }
         const criticalBefore = Number(actor.system.wounds.critical) || 0;
         await data.apply();
         const dies = data.troopDeath || (data.criticalDamageTaken > 0 && criticalBefore < MAX_CRITICAL && data.criticalTotalAfter >= MAX_CRITICAL);
@@ -174,6 +181,7 @@ export async function applyHits(actor, hits, ctx = {}) {
     }
     return {
         hits: results,
+        takedown: takenDown.length ? { hits: takenDown } : null,
         damage,
         critical,
         fatigue,
@@ -370,7 +378,7 @@ export function targetNotes({ name, hits, storm = false, area = null }) {
  * One row of the attack card.
  * @param target {{uuid: string, name: string, skills?: object}} the target actor
  */
-export function newTargetEntry({ tacticalNote = '', inescapable = null, tokenUuid = null, stun = null, target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false, meleeMode = 'dh2', attackerSpecials = [], attackRoll = null, blockedReason = '', feint = false, stance = false, evasionPenalty = 0, unavoidable = false }) {
+export function newTargetEntry({ takedown = false, tacticalNote = '', inescapable = null, tokenUuid = null, stun = null, target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false, meleeMode = 'dh2', attackerSpecials = [], attackRoll = null, blockedReason = '', feint = false, stance = false, evasionPenalty = 0, unavoidable = false }) {
     const parry = melee ? parryMalus(fighterOf(target), attackerArmed) : { malus: 0, note: '' };
     // the mode of THIS row is fixed when the card is made (a later change of the setting does not touch a running card)
     const mode = rowMode({ mode: meleeMode, melee });
@@ -409,6 +417,7 @@ export function newTargetEntry({ tacticalNote = '', inescapable = null, tokenUui
         locks: mode === 'opposed' ? defenceLocks({ feint, unavoidable }) : null,
         evasionPenalty,
         unavoidable,
+        takedown: !!takedown,
         // Unarmed Specialist: the attacker may re-roll the damage once (an option of the card)
         reroll: reroll ? { available: true } : null,
         stun,
@@ -463,6 +472,11 @@ export function resultStory(t, attack) {
         for (const f of h.fury ?? []) notices.push({ title: 'Righteous Fury', text: f });
         if (h.criticalEffect) notices.push({ title: 'Critical', text: h.criticalEffect });
     });
+    // Takedown: why there are no wounds, the test and its result stay visible
+    if (hits.some((h) => h.takedown)) {
+        const r = t.takedownResult;
+        notices.push({ title: 'Takedown', text: `Damage was left after armour and Toughness Bonus (${Math.max(...hits.filter((h) => h.takedown).map((h) => h.reducedDamage))}): no wounds. ${r ? `Toughness test ${r.roll} against ${r.target}: ${r.passed ? 'passed, the target stays on its feet.' : 'failed, the target is Stunned for one round and Prone.'}` : 'Toughness test pending.'}` });
+    }
     const fatigue = hits.reduce((a, h) => a + (Number(h.fatigue) || 0), 0);
     if (fatigue > 0) notices.push({ title: 'Fatigue', text: `+${fatigue} Fatigue` });
     return {

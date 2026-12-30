@@ -28,6 +28,7 @@ export const STATE_FLAGS = [
     // combat
     { key: 'actionAccount', on: 'combatant', label: 'Action account', resettable: true, note: 'Actions spent in the current turn.' },
     { key: 'reactionState', on: 'combatant', label: 'Reaction', resettable: true, note: 'Reaction used in the current round.' },
+    { key: 'whirlwind', on: 'combatant', label: 'Whirlwind of Death', resettable: true, note: 'The enemies that may still be attacked without a new charge this turn.' },
     { key: 'killingStrike', on: 'combatant', label: 'Killing Strike', resettable: true, note: 'Round in which Killing Strike was declared (all own melee attacks of that round cannot be avoided).' },
     { key: 'feint', on: 'combatant', label: 'Prepared Feint', resettable: true, note: 'A won Feint (target, round, turn): the next melee Standard Attack against that target this turn cannot be Evaded (optional melee rules).' },
     { key: 'defensiveStance', on: 'combatant', label: 'Defensive Stance', resettable: true, note: 'The round in which Defensive Stance was taken (optional melee rules: shown on attack cards).' },

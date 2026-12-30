@@ -322,3 +322,12 @@ test('German texts: only with the German interface; no phrase turns an HTML attr
         for (const [en, de] of PAIRS) assert.ok(en && de, en);
     } finally { delete globalThis.game; }
 });
+
+import { evaluateTalentRules } from '../src/module/rules/talent-rules.mjs';
+test('Takedown is offered as a box for a melee Standard Attack or Charge only, never ticked by itself', () => {
+    const ctx = (action, melee) => ({ talents: talentsOf([{ type: 'talent', name: 'Takedown' }]), weapon: { isMelee: melee, isRanged: !melee, type: 'Chain' }, action, target: null, bonuses: {}, selected: {}, fate: 0 });
+    for (const a of ['Standard Attack', 'Charge']) assert.deepEqual(evaluateTalentRules(ctx(a, true)).options.map((o) => [o.tick, o.checked]), [['takedown', false]]);
+    assert.equal(evaluateTalentRules(ctx('Called Shot', true)).options.length, 0);
+    assert.equal(evaluateTalentRules(ctx('Standard Attack', false)).options.length, 0);
+    assert.equal(evaluateTalentRules({ ...ctx('Standard Attack', true), selected: { takedown: true } }).applied[0].id, 'takedown');
+});

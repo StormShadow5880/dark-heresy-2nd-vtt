@@ -59,6 +59,7 @@ function askGm(payload) {
 }
 
 export async function startTactical(actor, name) {
+    if (name === 'Whirlwind of Death') return (await import('../combat/whirlwind.mjs')).startWhirlwind(actor);
     const action = tacticalByName(name);
     if (!action) return false;
     if (action.id === 'screech') return startScreech(actor);

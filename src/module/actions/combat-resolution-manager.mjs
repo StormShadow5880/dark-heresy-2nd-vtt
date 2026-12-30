@@ -383,9 +383,25 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
         evasion = { label: choice === 'dodge' ? 'Dodge' : current.weaponName && entry.choices.filter((c) => c.id === 'parry').length > 1 ? `Parry (${current.weaponName})` : 'Parry', roll: check.roll.total, target: targetNumber, success: check.success, degrees: check.ruleDos, failedBy: check.ruleDof ?? 0 };
     }
     const result = outcome.missed || entry.stun ? null : await applyHits(target, outcome.remaining, {
+        takedown: !!entry.takedown,
         // the first hit that kills writes the death record of THIS token (once per attack row and event)
         onDeath: (info) => deathAutoOn() && recordDeath({ ...info, ...deathFromAttack(attack), tokenUuid: entry.tokenUuid ?? tokenOf(target)?.uuid ?? null, eventId: `${messageId}:${rowOf(entry)}`, attackerUuid: attack.attackerUuid, combatId: game.combat?.id ?? null, round: game.combat?.round ?? null }),
     });
+    // Takedown: damage was left after armour and Toughness Bonus -> no wounds, a Toughness test (+/-0): a failure means Stunned for one round and Prone
+    if (result?.takedown) {
+        try {
+            const { takedownOutcome } = await import('../rules/tactical/melee-talents.mjs');
+            const { addCondition } = await import('../combat/conditions.mjs');
+            const tb = Number(target.skills?.toughness?.current ?? target.characteristics?.toughness?.total);
+            const check = await target.rollCheck(tb);
+            const t = takedownOutcome({ remainingDamage: Math.max(...result.takedown.hits.map((h) => h.remaining)), toughnessTestPassed: check.success });
+            entry.takedownResult = { roll: check.roll.total, target: tb, passed: check.success, stunned: t.stunned, prone: t.prone };
+            if (t.stunned) await addCondition(target, { id: 'stunned', source: { kind: 'takedown', label: (await actorFromUuid(attack.attackerUuid))?.name ?? '' }, end: { type: 'fixed', unit: 'turns', amount: 1 } });
+            if (t.prone) await addCondition(target, { id: 'prone', source: { kind: 'takedown', label: (await actorFromUuid(attack.attackerUuid))?.name ?? '' } });
+        } catch (e) {
+            console.warn('Dark Heresy 2e | takedown', e);
+        }
+    }
     // Stun Attack: a blow that was not turned away is followed by the stun roll against the head armour
     if (entry.stun && !outcome.missed) {
         const stunRoll = new Roll(`1d10+${entry.stun.bonus}`, {});
@@ -586,6 +602,7 @@ export async function requestDefence(actionData) {
                 // combat talents: Inescapable Attack (-10 per degree of a successful attack to every evasion), Killing Strike (cannot be avoided)
                 evasionPenalty: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }) + tacticalDefence(rd).penalty,
                 tacticalNote: tacticalDefence(rd).note,
+                takedown: !!rd.talentPlan?.applied?.some((a) => a.id === 'takedown'),
                 inescapable: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }),
                 unavoidable: !!(rd.weapon?.isMelee && rd.talentPlan?.effects.unavoidable),
                 stance: kind.melee && rd.weapon && meleeRulesMode() === 'opposed' && inStance(rd.targetActor),
