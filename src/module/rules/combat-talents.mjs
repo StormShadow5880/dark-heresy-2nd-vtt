@@ -13,6 +13,7 @@ const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
  */
 export const ACTION_RULES = {
     'Swift Attack': { talent: 'Swift Attack', source: 'PG 131 CB', bannedSpecials: [] },
+    Disarm: { talent: 'Disarm', source: 'GRW 125', bannedSpecials: [] },
     'Lightning Attack': { talent: 'Lightning Attack', source: 'PG 129 CB', bannedSpecials: ['Unbalanced', 'Unwieldy'] },
 };
 

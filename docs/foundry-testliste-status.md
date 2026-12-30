@@ -157,3 +157,14 @@ Gemeinsamer Mechanismus: gespeicherte freie Angriffe am Akteur (`combat/follow-u
 | T048 | Double Tap | ✅ Der Zweitangriff einer Zwei-Waffen-Fernkampfattacke bekommt +20, wenn der erste dasselbe Ziel mit einem Standardangriff getroffen hat. Nicht für Salvenschüsse |
 
 Offen: Independent Targeting (T058) und die übrigen Angebote. Nicht in Foundry geprüft. Tests: `test/follow-up.test.mjs`.
+
+### Aktionen
+
+| ID | Fall | Stand |
+|---|---|---|
+| T007 | Disarm | ✅ Aktion „Disarm“ (Volle Aktion, Nahkampf) im Angriffsdialog, nur mit dem Talent wählbar (Schalter „Kampfaktionen brauchen ihr Talent“); vergleichende WS-Probe wie bei Feint; Gewinn: Waffe fällt, ab 3 eigenen Graden Hinweis „darf genommen werden“. **Die Waffe wird nicht automatisch bewegt oder kopiert** (die SL verschiebt das Item), daher kein doppeltes Item |
+| T028 | Technical Knock | ✅ „Ladehemmung beheben“ kostet mit dem Talent eine Halbe statt einer Vollen Aktion; ein Versuch je Runde wie bisher, also auch kein zweiter vergünstigter Versuch |
+| T118 | Thunder Charge | ✅ Eintrag „Thunder Charge“ (kostenlos, Vorstufe) in der Aktionsliste: die anvisierten Token im Weg würfeln je eine vergleichende Stärkeprobe gegen den Angreifer, der Verlierer ist Prone (Unentschieden geht an die SL). Danach den Charge normal gegen das Endziel ausführen |
+| T114 | Sprint | 🟡 Voller Zug (Full Move) +AgB in der Bewegungsberechnung. **Die Fatigue bei zwei Läufen in Folge wird nicht gezählt**, und „Run“ ist im System keine Aktion |
+
+Nicht in Foundry geprüft. Tests: `test/action-offers.test.mjs`.

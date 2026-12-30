@@ -250,6 +250,7 @@ export class WeaponRollData extends RollData {
     canAim = true;
     isKnockDown = false;
     isFeint = false;
+    isDisarm = false;
     isStun = false;
     isThrown = false;
     isSpray = false;
@@ -374,17 +375,18 @@ export class WeaponRollData extends RollData {
         this.isStun = this.action === 'Stun';
         this.isFeint = this.action === 'Feint';
         this.isKnockDown = this.action === 'Knock Down';
+        this.isDisarm = this.action === 'Disarm';
 
         this.ignoreModifiers = this.isSpray;
         this.ignoreDegrees = this.isSpray;
         this.ignoreSuccess = this.isSpray;
-        this.ignoreControls = this.isFeint || this.isStun || this.isKnockDown;
-        this.ignoreDamage = this.isStun || this.isFeint || this.isKnockDown;
+        this.ignoreControls = this.isFeint || this.isStun || this.isKnockDown || this.isDisarm;
+        this.ignoreDamage = this.isStun || this.isFeint || this.isKnockDown || this.isDisarm;
         this.isThrown = this.weapon.isThrown;
 
-        this.isOpposed = this.isKnockDown || this.isFeint;
+        this.isOpposed = this.isKnockDown || this.isFeint || this.isDisarm;
         if(this.isOpposed && this.targetActor) {
-            if(this.isFeint) {
+            if(this.isFeint || this.isDisarm) {
                 this.opposedTarget = this.targetActor?.characteristics?.weaponSkill?.total ?? 0;
                 this.opposedChar = 'WS';
                 this.opposedKey = 'weaponSkill';

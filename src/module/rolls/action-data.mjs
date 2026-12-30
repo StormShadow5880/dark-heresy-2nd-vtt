@@ -1,3 +1,4 @@
+import { disarmOutcome } from '../rules/action-offers.mjs';
 import { effectiveSpecials } from '../rules/quality-effects.mjs';
 import { meleeCap } from '../rules/multi-hit.mjs';
 import { bonuses, effectsOfWeapon } from '../rules/weapon-mod-model.mjs';
@@ -63,7 +64,7 @@ export class ActionData {
             const rd = this.rollData;
             const record = (r) => ({ roll: r.roll, success: r.success, dos: r.dos, dof: r.dof, ruleDos: r.ruleDos, ruleDof: r.ruleDof });
             const spec = {
-                kind: rd.power ? 'Psychic Power' : rd.isFeint ? 'Feint' : rd.isKnockDown ? 'Knock Down' : 'Opposed test',
+                kind: rd.power ? 'Psychic Power' : rd.isFeint ? 'Feint' : rd.isKnockDown ? 'Knock Down' : rd.isDisarm ? 'Disarm' : 'Opposed test',
                 title: rd.name ?? rd.power?.name ?? 'Opposed test',
                 subtitle: `${rd.sourceActor?.name ?? ''} → ${rd.targetActor.name}`,
                 // the power: general DH2 opposed rules; Feint and Knock Down keep the rule they always had (the target wins ties)
@@ -72,7 +73,7 @@ export class ActionData {
                     modifiers: Object.entries(rd.activeModifiers ?? {}).map(([k, v]) => `${k} ${v}`),
                     check: { total: rd.roll?.total, target: rd.modifiedTarget, success: !!rd.success, dos: rd.dos, dof: rd.dof, ruleDos: rd.ruleDos, ruleDof: rd.ruleDof, json: rd.roll?.toJSON?.() } },
                 opponent: { unnaturalKey: rd.opposedKey ?? null, uuid: rd.targetActor.uuid, name: rd.targetActor.name, label: rd.opposedChar || 'Test', target: rd.opposedTarget, bonus: rd.opposedBonus },
-                consequence: rd.power ? { win: 'The power takes effect.', lose: 'The target resists the power.' } : rd.isFeint ? { win: 'The feint succeeds.', lose: 'The feint fails.' } : null,
+                consequence: rd.power ? { win: 'The power takes effect.', lose: 'The target resists the power.' } : rd.isFeint ? { win: 'The feint succeeds.', lose: 'The feint fails.' } : rd.isDisarm ? { win: 'The foe drops the weapon.', lose: 'The foe keeps the weapon.' } : null,
             };
             let rollCheck = null;
             let verdict = null;
@@ -119,6 +120,15 @@ export class ActionData {
                 } else {
                     this.addEffect('Feint', `Fooled, if the foe\'s Weapon Skill loses to yours: then your next melee blow this turn cannot be evaded.`);
                 }
+            }
+        }
+
+        if (this.rollData.isDisarm) {
+            if (this.rollData.targetActor) {
+                const d = disarmOutcome({ won: !!this.rollData.success, ownDegrees: this.rollData.ruleDos });
+                this.addEffect('Disarm', d.text);
+            } else {
+                this.addEffect('Disarm', 'Weapon Skill against Weapon Skill: if you win, the foe drops the weapon (3 or more degrees: you may take it).');
             }
         }
 
