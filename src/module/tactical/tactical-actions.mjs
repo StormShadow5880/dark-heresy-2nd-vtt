@@ -61,6 +61,7 @@ function askGm(payload) {
 export async function startTactical(actor, name) {
     if (name === 'Frenzy') return (await import('../combat/frenzy.mjs')).startFrenzy(actor);
     if (name === 'Flash of Insight') return (await import('../combat/probe-actions.mjs')).startFlashOfInsight(actor);
+    if (name === 'Request Fear Test') return (await import('../combat/fear-request.mjs')).requestFearTest(actor);
     if (name === 'Stand Up') return (await import('../combat/stand-up.mjs')).startStandUp(actor);
     if (name === 'Flagellant') return (await import('../combat/flagellant.mjs')).startFlagellant(actor);
     if (name === 'Assassin Strike') return (await import('../combat/probe-actions.mjs')).startAssassinStrike(actor);
@@ -290,5 +291,6 @@ export function registerTactical() {
     import('../combat/frenzy.mjs').then((m) => m.registerFrenzy());
     import('../combat/talent-healing.mjs').then((m) => m.registerNeverDie());
     import('../combat/flagellant.mjs').then((m) => m.registerFlagellant());
+    import('../combat/fear-request.mjs').then((m) => m.registerFearRequest());
 }
 export { tacticalFor, tacticalById };
