@@ -36,6 +36,8 @@ import { effectOnTest, techOf } from '../rules/tactical/haywire.mjs';
 import { haywireLevelFor } from '../tactical/haywire-lookup.mjs';
 import { L } from '../tactical/texts.mjs';
 import { trainingHint } from '../rules/weapon-training.mjs';
+import { vivisectionHint } from '../rules/action-offers.mjs';
+import { namedTalents } from '../rules/test-offers.mjs';
 import { killingStrikeState } from '../rules/tactical/killing-strike.mjs';
 import { accountOf } from '../combat/action-account.mjs';
 import { choiceNote, tacticalModifier } from '../tactical/tactical-modifiers.mjs';
@@ -277,6 +279,7 @@ export class WeaponRollData extends RollData {
     talentPlan = null;
     tacticalKeys = [];
     trainingNote = '';
+    vivisectionNote = '';
     unnaturalKey = null;
     unnaturalBonus = 0;
     haywireNote = '';
@@ -507,6 +510,7 @@ export class WeaponRollData extends RollData {
         this.applyKillingStrike(actor);
         this.trainingNote = trainingHint({ talents: talentsOf(actor.items), weapon: { type: this.weapon.system?.type, class: this.weapon.system?.class, name: this.weapon.name, unarmed: !!this.weapon.isUnarmedAttack } })?.text ?? '';
         this.trainingNote = L(this.trainingNote);
+        this.vivisectionNote = vivisectionHint({ named: namedTalents(actor.items), calledShot: !!this.isCalledShot, melee: !!this.weapon.isMelee, ranged: !!this.weapon.isRanged });
         this.talentOptions = this.talentPlan.options;
         for (const key of this.talentAttackKeys) delete this.modifiers[key];
         this.talentAttackKeys = [];

@@ -60,3 +60,15 @@ export function reloadCost({ text, rapid = false } = {}) {
     if (base === null) return null;
     return rapid ? Math.floor(base / 2) : base;
 }
+
+/**
+ * Field Vivisection (bought separately for Melee and for Ranged, "Field Vivisection (Melee)"): a Called Shot with a matching weapon may be rolled with
+ * Medicae (WS) / Medicae (BS) when the character has the Forbidden Lore (Xenos) that fits the target. Only a hint, nothing is calculated.
+ * @param named talents as { base, spec } (rules/test-offers.mjs namedTalents)
+ */
+export function vivisectionHint({ named = [], calledShot = false, melee = false, ranged = false } = {}) {
+    if (!calledShot) return '';
+    const mine = named.filter((t) => t.base === 'fieldvivisection');
+    const fits = mine.some((t) => (melee && /^melee$/i.test(t.spec)) || (ranged && /^ranged$/i.test(t.spec)));
+    return fits ? 'Field Vivisection: with the Forbidden Lore (Xenos) that fits this target, roll this Called Shot with Medicae (' + (melee ? 'WS' : 'BS') + ') instead. Roll it by hand.' : '';
+}

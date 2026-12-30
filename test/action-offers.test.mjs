@@ -53,3 +53,14 @@ test('Rapid Reload: the reload time is halved, rounded down', () => {
     assert.equal(reloadCost({ text: '' }), null);
     assert.equal(reloadCost({ text: 'N/A', rapid: true }), null);
 });
+
+import { vivisectionHint } from '../src/module/rules/action-offers.mjs';
+import { namedTalents as namedT } from '../src/module/rules/test-offers.mjs';
+test('Field Vivisection: a hint only for a Called Shot with the matching specialisation', () => {
+    const n = namedT([{ type: 'talent', name: 'Field Vivisection (Melee)' }]);
+    assert.match(vivisectionHint({ named: n, calledShot: true, melee: true }), /Medicae \(WS\)/);
+    assert.equal(vivisectionHint({ named: n, calledShot: true, ranged: true }), '');
+    assert.equal(vivisectionHint({ named: n, calledShot: false, melee: true }), '');
+    assert.match(vivisectionHint({ named: namedT([{ type: 'talent', name: 'Field Vivisection (Ranged)' }]), calledShot: true, ranged: true }), /Medicae \(BS\)/);
+    assert.equal(vivisectionHint({ named: [], calledShot: true, melee: true }), '');
+});
