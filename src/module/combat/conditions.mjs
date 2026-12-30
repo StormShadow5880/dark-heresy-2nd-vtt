@@ -70,6 +70,20 @@ async function applyHit(actor, hit, { ignoreArmour = false } = {}) {
     await data.performActionAndSendToChat();
 }
 
+/** Damage that ignores armour AND Toughness Bonus (direct damage, e.g. the price of Warp Lock), as the normal damage card with Undo */
+export async function applyDirectDamage(actor, { damage, location = 'Head', damageType = 'Energy' }) {
+    const { AssignDamageData } = await import('../rolls/assign-damage-data.mjs');
+    const { Hit } = await import('../rolls/damage-data.mjs');
+    const data = new AssignDamageData();
+    data.actor = actor;
+    const h = new Hit();
+    Object.assign(h, { location, totalDamage: 0, directDamage: damage, totalPenetration: 0, totalFatigue: 0, damageType });
+    data.hit = h;
+    await data.update();
+    await data.finalize();
+    await data.performActionAndSendToChat();
+}
+
 /** Fatigue as a hit (the normal damage card with Undo) */
 export const applyFatigue = (actor, n) => applyHit(actor, { damage: 0, fatigue: n, location: 'Body', damageType: 'Impact' });
 

@@ -259,6 +259,7 @@ export async function sweepTactical(combat) {
         return state;
     }, combat);
     await (await import('../combat/frenzy.mjs')).frenzyTurnStart(combat);
+    await (await import('../combat/warp-lock.mjs')).warpLockTurnStart(combat);
     await sweepFields(combat);
     await deadZoneFatigue(combat, applyFatigue);
     for (const { e, why } of ended) {

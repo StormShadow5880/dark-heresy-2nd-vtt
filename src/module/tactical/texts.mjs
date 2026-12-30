@@ -85,6 +85,15 @@ const PAIRS = [
     ['Haywire Dead Zone: technology does not work here. The GM rules on the roll.', 'Haywire Tote Zone: Technik funktioniert hier nicht. Die SL entscheidet über den Wurf.'],
     ['is active here. Whether this technology is affected is for the GM to decide; nothing was applied.', 'ist hier aktiv. Ob diese Technik betroffen ist, entscheidet die SL; nichts wurde angewendet.'],
     ['on technology tests (one malus per roll).', 'auf Technikproben (ein Malus pro Wurf).'],
+    // Warp Lock
+    ['Warp Lock: Focus Power and sustaining are blocked until the start of your next turn.', 'Warp Lock: Focus Power und Aufrechterhalten sind bis zum Beginn deines nächsten Zuges gesperrt.'],
+    ['Warp Lock was already used in this game session. Only the GM starts a new session.', 'Warp Lock wurde in dieser Spielsitzung schon benutzt. Nur die SL beginnt eine neue Sitzung.'],
+    ['Annul this Psychic Phenomenon (a Perils of the Warp result included)? It costs 1d5 Energy damage to the head that ignores armour and Toughness Bonus, and until the start of your next turn you can neither use Focus Power nor sustain other powers. Once per game session.', 'Dieses Psionische Phänomen annullieren (auch ein Perils-of-the-Warp-Ergebnis)? Das kostet 1W5 Energieschaden am Kopf, der Rüstung und Widerstandsbonus ignoriert; bis zum Beginn deines nächsten Zuges kannst du weder Focus Power einsetzen noch andere Kräfte aufrechterhalten. Einmal je Spielsitzung.'],
+    ['holds the Warp shut: the Psychic Phenomenon is annulled.', 'hält das Warp verschlossen: Das Psionische Phänomen ist annulliert.'], ['Energy damage to the head (ignores armour and Toughness Bonus).', 'Energieschaden am Kopf (ignoriert Rüstung und Widerstandsbonus).'],
+    ['Focus Power and sustaining are blocked until the start of your next turn.', 'Focus Power und Aufrechterhalten sind bis zum Beginn deines nächsten Zuges gesperrt.'],
+    ['Outside a combat the lock cannot be tracked: do not use Focus Power or sustain powers until your next turn.', 'Außerhalb eines Kampfes kann die Sperre nicht verfolgt werden: Nutze bis zu deinem nächsten Zug weder Focus Power noch Aufrechterhalten.'],
+    ['Running sustained powers (the GM checks them, nothing is resumed or ended automatically):', 'Laufende aufrechterhaltene Kräfte (die SL prüft sie, nichts wird automatisch fortgesetzt oder beendet):'],
+    ['the Warp Lock ends. Focus Power and sustaining are possible again; check which powers are still running.', 'das Warp Lock endet. Focus Power und Aufrechterhalten sind wieder möglich; prüft, welche Kräfte noch laufen.'],
     // Frenzy
     ['Frenzy can only be prepared on your turn in a running combat.', 'Frenzy kann nur in deinem Zug in einem laufenden Kampf vorbereitet werden.'],
     ['prepares the frenzy (Full Action). It becomes active at the start of the next round.', 'bereitet die Raserei vor (Volle Aktion). Sie wird zu Beginn der nächsten Runde aktiv.'],

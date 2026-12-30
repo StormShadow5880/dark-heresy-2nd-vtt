@@ -6,6 +6,7 @@ import { allCombatActions } from '../rules/combat-actions.mjs';
 import { alreadyBooked, chargeAction, checkAction, migrateLog } from '../rules/tactical/account-rules.mjs';
 import { hasWhirlwind } from './whirlwind.mjs';
 import { hasFrenzy } from './frenzy.mjs';
+import { powersLocked } from './warp-lock.mjs';
 import { L, localisedDialog } from '../tactical/texts.mjs';
 import { tacticalFor, tacticalOn } from '../tactical/tactical-settings.mjs';
 import { TACTICAL_ACTIONS } from '../rules/tactical/actions.mjs';
@@ -128,6 +129,8 @@ export async function guardCombatAction(actor, actionName) {
 }
 
 export async function guardPower(actor, power) {
+    // Warp Lock: until the start of the next own turn neither Focus Power nor sustaining (combat/warp-lock.mjs)
+    if (powersLocked(actor)) return ui.notifications.warn(L('Warp Lock: Focus Power and sustaining are blocked until the start of your next turn.')), false;
     return guardAction(actor, { name: power.name, cost: costFromActionText(power.system?.action) });
 }
 

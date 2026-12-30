@@ -350,3 +350,14 @@ test('Frenzy: cannot be prepared twice, and not within an hour of game time afte
     assert.equal(mayPrepare({ state: null, lockedUntil: lockAfterEnd(1000), worldTime: 4601 }).ok, true);
     assert.equal(mayPrepare({ state: null }).ok, true);
 });
+
+import { lockActive, lockEnds, mayUse } from '../src/module/rules/tactical/warp-lock.mjs';
+test('K13: Warp Lock once per game session (combat rounds do not reset it), lock until the next own turn', () => {
+    assert.equal(mayUse({ usedSession: null, session: 1 }).ok, true);
+    assert.equal(mayUse({ usedSession: 1, session: 1 }).ok, false);
+    assert.equal(mayUse({ usedSession: 1, session: 2 }).ok, true);
+    assert.equal(lockActive({ flagRound: 3, round: 3 }), true);
+    assert.equal(lockEnds({ flagRound: 3, round: 3 }), false);
+    assert.equal(lockEnds({ flagRound: 3, round: 4 }), true);
+    assert.equal(lockActive({ flagRound: null, round: 4 }), false);
+});
