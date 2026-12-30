@@ -1,0 +1,98 @@
+# Foundry-Testliste: Abgleich mit dem Code
+
+Grundlage: `DM-Foundry-Testliste.html` (166 Fälle: 122 Talente, 41 Merkmale, 3 Hausregeln) gegen den Branch-Stand. **Nichts davon wurde in einem echten Foundry ausgeführt.** „Umgesetzt“ heißt: es gibt Code, der den Fall abdecken soll. Ob der Fall am Tisch besteht, zeigt erst der Foundry-Test. Die Spalte „Unit-Test“ nennt Testdateien, die den Namen erwähnen (grobe Suche, keine Garantie, dass genau dieser Fall geprüft wird).
+
+| Stand | Anzahl | Bedeutung |
+|---|---:|---|
+| ✅ Code vorhanden | 49 | Foundry-Test sinnvoll |
+| 🟡 teilweise | 13 | nur Hinweis, Regelmodul ohne bestätigte Anbindung oder Teile fehlen |
+| ⬜ echte Lücke | 51 | Test würde fehlschlagen: nichts im Code |
+| ⬜ bewusst nur Text | 52 | Art „Text offen“ / „Anzeige“ / „SL“: laut Plan nichts zu programmieren (37 Erweiterungstalente gesperrt) |
+| ➖ entfällt | 1 | |
+
+## ✅ Code vorhanden (Foundry-Test nötig)
+
+| ID | Name | Art | Befund | Unit-Test |
+|---|---|---|---|---|
+| T001 | Ambidextrous | Regelprüfung | Zweiwaffen-Abzug −10 statt −20 (rules/combat-talents) | combat-talents |
+| T012 | Frenzy | Regelprüfung | Aktion Vorbereitung, Active Effect (+10/−20, wächst je Runde), WP-Probe-Karte; Verbote nur als Text | tactical-rules, opposed-melee |
+| T022 | Quick Draw | Bestand | Waffe ziehen kostet keine Aktion (HUD) | hud-handling, experience |
+| T026 | Sound Constitution | Bogen | Bogen zeigt Käufe und bietet „Anwenden“ (+1 max. Wunde je Kauf) | tactical-rules |
+| T027 | Takedown | Regelprüfung | Kästchen im Angriffsdialog (Standardangriff/Charge); T-Probe, keine Wunden, Stunned + Prone bei Fehlschlag | tactical-rules |
+| T031 | Weapon-Tech | Bestand | Kästchen im Angriffsdialog: +Int-Bonus Schaden und Durchschlag; "einmal je Begegnung" nicht gezählt | talent-rules |
+| T034 | Armor-Monger | Bogen | Regelmodul + Zeile im Bogen: Spieler verteilt AP (max. IntB), Pflege „heute“ per Hand | tactical-rules |
+| T036 | Bulging Biceps | Bestand | Entfernt die Abstützung für schwere Waffen (combat/heavy-state) | heavy, bracing |
+| T044 | Daemonhunter | Altbestand | Proven (3) gegen Dämonen (Kästchen/Daemonic-Merkmal); Wiederholung Wahrnehmung/Psinik nicht angeboten | talent-rules |
+| T055 | Hatred | Bestand | +10 WS bei Zielgruppe (Kästchen je Gruppe); Rückzugsprobe nicht angeboten | player-overview, talent-rules, combat-talents |
+| T059 | Inescapable Attack | Bestand | −10 je GG auf alle Ausweichversuche (Spezialisierung nötig) | talent-rules |
+| T062 | Killing Strike | Regelprüfung | Einmal je Runde am Zugbeginn (1 Fate), gilt für alle Nahkampfangriffe der Runde; Flag am Combatant (Phase 3) | tactical-rules, talent-rules |
+| T066 | Marksman | Bestand | Keine Abzüge für lange und extreme Reichweite | talent-rules |
+| T068 | One-on-One | Altbestand | Kästchen: zusätzliche GG = ½ WS-Bonus | talent-rules |
+| T070 | Precision Killer | Bestand | Kein Abzug für Gezielten Schuss | talent-rules |
+| T072 | Purity of Hatred | Altbestand | Vengeful (9) gegen die Hatred-Gruppe | talent-rules |
+| T075 | Swift Attack | Bestand | Aktion verlangt das Talent, mehrere Treffer | weapon-mod-model, multi-hit, talent-rules |
+| T077 | Two-Weapon Wielder | Bestand | Zweiter Angriff, beide −20 (je Spezialisierung) | pending-attack, combat-talents |
+| T078 | Unarmed Specialist | Bestand | Waffenprofil: Deadly Natural Weapons, Schaden wiederholen | unarmed, opposed-melee |
+| T079 | Warp Conduit | Bestand | Schicksalspunkt: +1d5 Psi-Rating, +30 auf Phänomene | warp-conduit, warp-tables |
+| T080 | Whirlwind of Death | Regelprüfung | Aktionslisten-Eintrag, eine Buchung, Einzelangriffe je gebundenem Ziel (max. WSB) | tactical-rules |
+| T087 | Blademaster | Regelprüfung | Ein misslungener Angriff je Runde wird mit Klingenwaffe wiederholt | – |
+| T088 | Crushing Blow | Bestand | +½ WS-Bonus Nahkampfschaden | – |
+| T091 | Deathdealer | Regelprüfung | Kritisch +Wahrnehmungsbonus (Spezialisierung Nahkampf/Fernkampf) | – |
+| T094 | Eye of Vengeance | Bestand | Schicksalspunkt: GG des Angriffs auf Schaden und Durchschlag | – |
+| T095 | Favored by the Warp | Bestand | Zwei Phänomen-Würfe, Spieler wählt | warp-tables |
+| T098 | Hammer Blow | Bestand | Allout, einzelner Angriff: +½ StB Durchschlag, Concussive (2) | – |
+| T101 | Infused Knowledge | Regelprüfung | Nur in der Aktion Analyse (+1 EG bei Scholastic/Common Lore) | tactical-rules |
+| T102 | Instrument of His Will | Altbestand | Schicksalspunkt nach Erfolg: +2×WpB Schaden, ignoriert RK | talent-rules |
+| T105 | Lightning Attack | Bestand | Aktion verlangt das Talent, mehrere Treffer | multi-hit, talent-rules, combat-talents |
+| T108 | Mighty Shot | Bestand | +½ BF-Bonus (aufgerundet) Fernkampfschaden | – |
+| T117 | Target Selection | Bestand | Kein Abzug beim Schießen in den Nahkampf | shoot-into-melee |
+| T119 | True Grit | Bestand | Kritischen Schaden verringern (assign-damage, Bogen) | npc-critical, combat-resolution |
+| T120 | Two-Weapon Master | Bestand | Keine Abzüge mit zwei einhändigen Waffen | combat-talents |
+| T121 | Warp Lock | Regelprüfung | Zweiter Knopf auf der Phänomen-Karte: annulliert, 1d5 Schaden, Sperre bis zum nächsten Zug | tactical-rules |
+| M012 | Deadly Natural Weapons | Bestand | Natural Weapons ohne Primitive (rules/unarmed) | unarmed, opposed-melee |
+| M017 | Incorporeal | Regelprüfung | +30 Stealth als Angebot im Probe-Dialog (data/item-effects.yml) | – |
+| M018 | Machine | Bestand | Rüstung in allen Zonen (Stufe), Ammo-Regeln | tactica-encounter, weapon-mod-model, tactical-rules |
+| M021 | Multiple Arms | Regelprüfung | +10 Athletik (Klettern, Schwimmen) als Angebot im Probe-Dialog (data/item-effects.yml) | – |
+| M022 | Natural Armor | Bestand | Rüstung in allen Zonen (Stufe), zählt nicht mit Machine | – |
+| M023 | Natural Weapons | Bestand | Unbewaffneter Angriff 1d10 + SB, kein Parieren (rules/unarmed) | unarmed, opposed-melee |
+| M025 | Psyker | Bestand | Psi-Rating und Fokus (Charakterbogen/Elite-Kauf) | psychic-push, psychic-targeting, gm-dashboard |
+| M028 | Sanctioned | Bestand | Elite-Kauf und Psi-Start (rules/elite-purchase) | psychic-push |
+| M033 | Stuff of Nightmares | Regelprüfung | Kritische Treffer bieten keinen Folgeeffekt an (außer Psi/Force/heilig) | tactical-rules |
+| M036 | Toxic | Folgeprobe | Toxic-Test nach Schaden (damage-data / attack-specials) | weapon-mod-model |
+| M038 | Unnatural Characteristic | Regelprüfung | Feld je Charakteristik; Unnatural-Grade bei Analyse | – |
+| A001 | Interaction Attack | Hausregel | Hausregel-Aktion (Halbe Aktion, SL-Karte Allow/Adjust/Refuse), Wirkung auf Angriff/Verteidigung | – |
+| A002 | Analyse | Hausregel | Hausregel-Aktion wie Interaction Attack; Unnatural/Infused Knowledge | – |
+| A003 | Binaric Screech · SC | Hausregel | Punktwahl, Feld mit Zerfall Dead→Major→Minor, Region, SL-Knöpfe | tactical-rules |
+
+## 🟡 Teilweise
+
+| ID | Name | Art | Befund | Unit-Test |
+|---|---|---|---|---|
+| T009 | Enemy | Angebot | Beziehungs-Item (Typ enemy) im Beziehungssystem, nicht als Talent | tactica-enemy-pack, tactica-tracker, tactical-rules |
+| T021 | Peer | Angebot | Beziehungs-System (Typ peer) mit Fellowship-Probe; Wert +10×X nicht als Dialogangebot geprüft | state-flags |
+| T024 | Resistance | Angebot | Nur Rüstungs-Hinweis; Talent wählt eine Spezialisierung | – |
+| T030 | Weapon Training | Regelprüfung | Nur Hinweiszeile im Angriffsdialog (−20), ändert keinen Wurf | tactical-rules, weapon-butt |
+| T035 | Battle Rage | Angebot | Nur Hinweis: Parade im Rausch nur mit Battle Rage, nicht erzwungen | opposed-melee |
+| T049 | Exotic Weapon Training | Regelprüfung | Nur Hinweiszeile im Angriffsdialog (−20), ändert keinen Wurf | tactical-rules |
+| T054 | Hardy | Automatik | Nur Hinweis in den Heilungsdialogen | – |
+| M009 | Crawler | Automatik | Bewegung über Größe; Geländeabzug fehlt (kein Geländemodell) | tactical-rules |
+| M010 | Daemonic | Regelprüfung | Regelmodul (TB +X, außer Force/Psi/heilig/daemonisch); Anbindung an Schadensabzug nicht bestätigt | weapon-mod-model, tactical-rules, psychic-push |
+| M013 | Fear | Angebot | Spielwertung im Tactica-Import, kein Probe-Dialog beim Spieler | tactica-threat, origin-costs, psychic-effects |
+| M027 | Regeneration | Regelprüfung | Nur in den Psi-Effekten (Kraft), Merkmal selbst nicht | tactica-threat |
+| M029 | Size | Automatik | Regelmodul (Trefferbonus ±10, Stealth, Bewegung); Bewegung angebunden, Angriffsmodifikator nicht bestätigt | tactica-threat, sheet-lang, psychic-sky |
+| M037 | Undying | Regelprüfung | Regelmodul (immun gegen Krankheit/Gift/Vakuum); Anbindung im Dialog nicht bestätigt | tactical-rules |
+
+## ⬜ Echte Lücken (Test schlägt heute fehl)
+
+**Angebot** (31): T002 Blind Fighting, T007 Disarm, T008 Double Team, T028 Technical Knock, T039 Constant Vigilance, T040 Contact Network, T042 Counter Attack, T047 Devastating Assault, T048 Double Tap, T050 Face in a Crowd, T052 Hard Target, T058 Independent Targeting, T064 Luminen Shock, T071 Prosanguine, T074 Strong Minded, T083 Adamantium Faith, T086 Bastion of Iron Will, T096 Flash of Insight, T106 Luminen Blast, T107 Mastery, T109 Never Die, T114 Sprint, T115 Step Aside, T118 Thunder Charge, M004 Baneful Presence, M006 Blind, M007 Brutal Charge, M011 Dark-sight, M031 Soul Bound, M034 Sturdy, M041 Warp Weapons
+
+**Regelprüfung** (18): T004 Catfall, T005 Clues from the Crowds, T006 Die Hard, T014 Iron Jaw, T016 Keen Intuition, T020 Nowhere to Hide, T029 Warp Sense, T041 Coordinated Interrogation, T046 Deny the Witch, T056 Hip Shooting, T065 Maglev Transcendence, T085 Assassin Strike, T116 Superior Chirurgeon, M015 From Beyond, M020 Mind Lock, M026 Quadruped, M035 Touched by the Fates, M040 Warp Instability
+
+**Automatik** (2): T023 Rapid Reload, M003 Auto-stabilized
+
+## ⬜ Bewusst nur Text
+
+T003 Bodyguard, T010 Ferric Summons, T011 Flagellant, T013 Grenadier, T015 Jaded, T017 Leap Up, T018 Leaping Dodge, T019 Mounted Warrior, T025 Skilled Rider, T032 Ambassador Imperialis, T033 Archivator, T037 Bulwark of Faith, T043 Cover-Up, T045 Daemonologist, T051 Field Vivisection, T053 Harden Soul, T057 Hotshot Pilot, T060 Inspiring Aura, T061 Iron Resolve, T063 Lexographer, T067 Mechadendrite Use, T069 Penitent Psyker, T073 Rites of Banishment, T076 Tainted Psyker, T081 Witch Finder, T082 Xenosavant, T084 Aegis of Contempt, T089 Daemonic Disruption, T090 Dark Soul, T092 Delicate Interrogation, T093 Divine Protection, T097 Halo of Command, T099 Hull Down, T100 Indomitable Conviction, T103 Into the Jaws of Hell, T104 Iron Faith, T110 Preternatural Speed, T111 Push the Limit, T112 Sanctic Purity, T113 Shield Wall, T122 Weapon Intuition, M001 Amorphous, M002 Amphibious, M005 Bestial, M008 Burrower, M014 Flyer, M016 Hoverer, M019 Mechanicus Implants, M024 Phase, M030 Sonar Sense, M032 Stampede, M039 Unnatural Senses
+
+## Anmerkung
+Die Erweiterungstalente (Art „Text offen“) sind im Umsetzungsplan v3 gesperrt, bis ein Beleg aus EB/EI/EO vorliegt. Der Plan nennt sich selbst „Arbeitsauftrag, kein Bericht über abgeschlossene Programmierung“. Die Testliste prüft also überwiegend Soll-Verhalten, das noch nicht gebaut ist.
