@@ -1,3 +1,4 @@
+import { stealthModifier } from '../rules/size.mjs';
 import { L } from '../tactical/texts.mjs';
 import { effectOnTest } from '../rules/tactical/haywire.mjs';
 import { haywireLevelFor } from '../tactical/haywire-lookup.mjs';
@@ -47,6 +48,14 @@ export async function prepareSimpleRoll(simpleSkillData) {
         return m;
     };
     // Haywire: a Tech-Use test inside a field suffers the malus (rules/tactical/haywire.mjs); shown as its own modifier
+    // Size (Table 4-6): the Stealth test of a larger creature is worse, of a smaller one better
+    if (simpleSkillData.skillKey === 'stealth' && actor) {
+        const m = stealthModifier(actor.system?.size);
+        if (m) {
+            simpleSkillData.rollData.modifiers['size'] = m;
+            content = content.replace(/<\/div>\s*$/, `<p class="dh-note">${foundry.utils.escapeHTML(`Size ${actor.system.size}: ${m > 0 ? '+' : ''}${m} on Stealth (Table 4-6).`)}</p></div>`);
+        }
+    }
     if (simpleSkillData.skillKey === 'techUse' && actor) {
         const r = effectOnTest(haywireLevelFor(actor), 'affected');
         if (r.modifier) simpleSkillData.rollData.modifiers['haywire'] = r.modifier;

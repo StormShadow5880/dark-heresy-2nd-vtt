@@ -1,3 +1,4 @@
+import { hitModifierAgainst } from '../rules/size.mjs';
 import { weaponSkillModifier } from '../rules/quality-effects.mjs';
 import { effectsOfWeapon, reducePenalty } from '../rules/weapon-mod-model.mjs';
 import { hasTalent as hasConduitTalent, ratingBonus } from '../rules/warp-conduit.mjs';
@@ -319,6 +320,14 @@ export class WeaponRollData extends RollData {
             const attackChar = this.action === 'Knock Down' ? 'S' : this.weapon.isRanged ? 'BS' : 'WS';
             const found = applyStunned(this.modifiers, { conditionIds: conditionsOf(this.targetActor).map((c) => c.id), manual: this.targetStunnedManual, attackChar });
             this.stunned = { ...found, text: found.value ? tr('DH2.Stunned.Note') : '' };
+        }
+        // Size of the target (Table 4-6): +10 / −10 per step from average (4); a line in the dialog
+        if (this.targetActor) {
+            const m = hitModifierAgainst(this.targetActor.system?.size);
+            if (m) this.modifiers['target size'] = m;
+            else delete this.modifiers['target size'];
+        } else {
+            delete this.modifiers['target size'];
         }
         // Weapon Butt: a Low-Tech weapon needs Weapon Training (Low-Tech); without it the general -20 of an untrained weapon applies
         if (this.weapon.isWeaponButt) {

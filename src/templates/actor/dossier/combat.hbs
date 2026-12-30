@@ -73,7 +73,7 @@
             <dl class="stats stats--compact">
                 <div><dt>{{localize 'DH2.Sheet.Common.Initiative'}}</dt><dd>{{dossier.combat.initiativeBase}} + {{dossier.combat.initiativeBonus}} <small>({{dossier.combat.initiativeCharacteristic}})</small></dd></div>
                 <div><dt>{{localize 'DH2.Sheet.Common.Wounds'}}</dt><dd>{{dossier.res.wounds.bar.damage}} / {{dossier.res.wounds.max}}{{#if dossier.res.wounds.bar.critical}} <small>+{{dossier.res.wounds.bar.critical}} {{localize 'DH2.Sheet.Combat.CritShort'}}</small>{{/if}}</dd></div>
-                <div><dt>{{localize 'DH2.Sheet.Combat.HalfFull'}}</dt><dd>{{dossier.combat.movement.half}} / {{dossier.combat.movement.full}} m</dd></div>
+                <div><dt>{{localize 'DH2.Sheet.Combat.HalfFull'}}</dt><dd title="{{dossier.combat.movementNote}}">{{dossier.combat.movement.half}} / {{dossier.combat.movement.full}} m</dd></div>
                 <div><dt>{{localize 'DH2.Sheet.Combat.ChargeRun'}}</dt><dd>{{dossier.combat.movement.charge}} / {{dossier.combat.movement.run}} m</dd></div>
                 <div><dt>{{localize 'DH2.Sheet.Combat.SBTB'}}</dt><dd>{{dossier.combat.strengthBonus}} / {{dossier.combat.toughnessBonus}}</dd></div>
                 <div><dt>{{localize 'DH2.Sheet.Combat.WSBS'}}</dt><dd>{{dossier.combat.weaponSkill}} / {{dossier.combat.ballisticSkill}}</dd></div>

@@ -407,3 +407,16 @@ test('Stuff of Nightmares ignores non-destroying critical effects, but not again
     assert.equal(nightmareIgnores({ traits: t, sanctified: true }).ignores, false);
     assert.equal(nightmareIgnores({ traits: [] }).ignores, false);
 });
+
+import { hitModifierAgainst, stealthModifier, crawlerMovement } from '../src/module/rules/size.mjs';
+test('Size table 4-6: hit and stealth per step; Crawler halves the base movement (rounded up)', () => {
+    assert.equal(hitModifierAgainst(5), 10);
+    assert.equal(hitModifierAgainst(4), 0);
+    assert.equal(hitModifierAgainst(2), -20);
+    assert.equal(stealthModifier(5), -10);
+    assert.equal(stealthModifier(3), 10);
+    const c = crawlerMovement({ half: 5, full: 10, charge: 15, run: 30 }, true);
+    assert.deepEqual(c.movement, { half: 3, full: 6, charge: 9, run: 18 });
+    assert.ok(c.note.includes('Crawler'));
+    assert.deepEqual(crawlerMovement({ half: 5 }, false).movement, { half: 5 });
+});

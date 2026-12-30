@@ -1,3 +1,4 @@
+import { crawlerMovement } from '../rules/size.mjs';
 import { prepareSimpleRoll } from '../prompts/simple-prompt.mjs';
 import { SimpleSkillData } from '../rolls/action-data.mjs';
 import { toCamelCase } from '../handlebars/handlebars-helpers.mjs';
@@ -95,6 +96,10 @@ export class DarkHeresyBaseActor extends Actor {
             charge: (agility.bonus + size - 4) * 3,
             run: (agility.bonus + size - 4) * 6,
         };
+        // Crawler: base movement halved (rules/size.mjs); the origin goes into the tooltip of the sheet
+        const crawler = crawlerMovement(this.system.movement, [...(this.items ?? [])].some((i) => i.type === 'trait' && /^crawler\b/i.test(i.name)));
+        this.system.movement = crawler.movement;
+        this.system.movementNote = crawler.note;
     }
 
     _findCharacteristic(short) {

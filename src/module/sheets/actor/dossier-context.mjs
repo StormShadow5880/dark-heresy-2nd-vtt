@@ -837,6 +837,7 @@ export function buildCombatProfile(actor, skills) {
         initiativeBonus: actor.initiative.bonus,
         initiativeCharacteristic: c[actor.initiative.characteristic]?.short,
         movement: actor.movement,
+        movementNote: actor.system?.movementNote ?? '',
         dodge: find('dodge')?.total,
         parry: find('parry')?.total,
         strengthBonus: c.strength.bonus,
