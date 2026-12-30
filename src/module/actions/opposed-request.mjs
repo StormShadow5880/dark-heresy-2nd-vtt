@@ -33,14 +33,14 @@ const checkFromResult = (r) => ({ roll: Roll.fromData(r.roll), success: r.succes
 /**
  * Asks the target's player to roll. Returns the check, or null when nobody has to be asked (the caller rolls at once).
  */
-export async function requestOpposedCheck({ attackerName, powerName, targetActor, label, targetNumber, attack = null }) {
+export async function requestOpposedCheck({ attackerName, powerName, targetActor, label, targetNumber, attack = null, unnaturalKey = null }) {
     if (!targetActor || !needsPlayerRoll({ enabled: enabled(), owners: ownersOf(targetActor) })) return null;
     // first card: the attack (the test of the power), then the card on which the target defends, then the resolution
     if (attack) {
         const html = await foundry.applications.handlebars.renderTemplate('systems/dark-heresy-2nd/templates/chat/opposed-attack-chat.hbs', { attackerName, powerName, targetName: targetActor.name, attackText: sideText({ label: 'Test', ...attack }) });
         await ChatMessage.create({ author: game.user.id, content: html, style: CONST.CHAT_MESSAGE_STYLES.OTHER });
     }
-    const flag = { id: foundry.utils.randomID(), targetUuid: targetActor.uuid, targetName: targetActor.name, attackerName, powerName, label, targetNumber, state: REQUEST_STATES.open, result: null };
+    const flag = { id: foundry.utils.randomID(), targetUuid: targetActor.uuid, targetName: targetActor.name, attackerName, powerName, label, targetNumber, unnaturalKey, state: REQUEST_STATES.open, result: null };
     const message = await ChatMessage.create({ author: game.user.id, content: await render(flag), style: CONST.CHAT_MESSAGE_STYLES.OTHER, flags: { [SYSTEM_ID]: { [FLAG]: flag } } });
     return new Promise((resolve) => {
         let hookId = null;
@@ -62,7 +62,7 @@ export async function requestOpposedCheck({ attackerName, powerName, targetActor
                 if (action === 'wait') return arm(ROLLING_GRACE_MS);
                 if (action === 'none') return;
                 // nobody rolled: the attacker's client rolls for the target (the author of the card may update it)
-                const check = await targetActor.rollCheck(targetNumber);
+                const check = await targetActor.rollCheck(targetNumber, { unnaturalKey });
                 const done = { ...current, state: REQUEST_STATES.done, result: resultOf(check), rolledBy: 'automatic' };
                 await message.update({ content: await render(done), [`flags.${SYSTEM_ID}.${FLAG}`]: done }).catch(() => {});
                 finish(check);
@@ -85,7 +85,7 @@ async function resolveOpposed(messageId, userId) {
         return ui.notifications.warn(`${user?.name ?? 'This user'} may not roll for ${target?.name ?? 'this target'}.`);
     }
     await message.update({ [`flags.${SYSTEM_ID}.${FLAG}`]: claimed, content: await render(claimed) });
-    const check = await target.rollCheck(flag.targetNumber);
+    const check = await target.rollCheck(flag.targetNumber, { unnaturalKey: flag.unnaturalKey ?? null });
     const done = { ...claimed, state: REQUEST_STATES.done, result: resultOf(check), rolledBy: user.name };
     await message.update({ content: await render(done), [`flags.${SYSTEM_ID}.${FLAG}`]: done });
 }

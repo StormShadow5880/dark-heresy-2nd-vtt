@@ -48,6 +48,8 @@ import {
     CHARACTERISTIC_ADVANCE_LEVELS,
     TRAINING_LEVELS,
     st,
+    soundOf,
+    buildArmorMonger,
 } from './dossier-context.mjs';
 import { removeLogEntry } from '../../rules/experience.mjs';
 import { MAX_CRITICAL, adjustDamage, applyTypedDamage } from '../../rules/wounds.mjs';
@@ -110,6 +112,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         actions: {
             editImage: AcolyteDossierSheet.#onEditImage,
             toggleFavorite: AcolyteDossierSheet.#onToggleFavorite,
+            applySoundConstitution: AcolyteDossierSheet.#onApplySoundConstitution,
             createStore: AcolyteDossierSheet.#onCreateStore,
             renameStore: AcolyteDossierSheet.#onRenameStore,
             deleteStore: AcolyteDossierSheet.#onDeleteStore,
@@ -240,6 +243,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             specialistGroups: buildSpecialistGroups(actor),
             combat: buildCombatProfile(actor, skills),
             armour: buildArmour(actor),
+            armorMonger: buildArmorMonger(actor),
             weapons,
             hands: buildHands(actor, weapons),
             hasEquippedWeapon: weapons.some((w) => w.equipped),
@@ -514,6 +518,18 @@ export class AcolyteDossierSheet extends AcolyteSheet {
     }
 
     /** +1 damage (or -1 when healing). Damage beyond the maximum counts as critical damage. */
+    /** Sound Constitution: adds only the difference to the maximum (or to the modifier of the derived maximum) and stores the applied count */
+    static async #onApplySoundConstitution() {
+        if (!this.isEditable) return;
+        const s = soundOf(this.actor);
+        if (!s.delta) return;
+        const derived = !!this.actor.system.wounds.derived;
+        const path = derived ? 'system.wounds.modifier' : 'system.wounds.max';
+        const current = Number(derived ? this.actor.system.wounds.modifier : this.actor.system.wounds.max) || 0;
+        await this.actor.update({ [path]: Math.max(0, current + s.delta) });
+        await this.actor.setFlag(SYSTEM_ID, 'soundConstitution', s.count);
+    }
+
     static async #onAdjustDamage(event, target) {
         if (!this.isEditable) return;
         const wounds = this.actor.system.wounds;

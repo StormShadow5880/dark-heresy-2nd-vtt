@@ -1459,3 +1459,14 @@ data:
 img: systems/dark-heresy-2nd/icons/talents/blue/b_18.png
 name: Weapon Intuition
 type: talent
+---
+data:
+    aptitudes: Intelligence, Tech
+    benefit: 'House rule (Tactical Actions, switchable by the GM): Half Action (Attack and Concentration). Choose a point you can see up to 30 m away; a Tech-Use test at +10 creates a Haywire field there with a radius in metres equal to your Intelligence bonus. One d10 decides it: 1-2 nothing, 3-4 Minor, 5-6 Major, 7-8 Dead Zone, 9-10 prolonged Dead Zone (d5 rounds), then it decays to Major and Minor. Cooldown: 1d5 rounds from the attempt. Based on the NPC ability Binaric Screech (Core Rulebook p. 396).'
+    cost: 0
+    prerequisites: 'Intelligence 45, Tech-Use +20, Mechanicus Implants'
+    source: House Rule
+    tier: '3'
+img: systems/dark-heresy-2nd/icons/talents/violet/p_06.png
+name: Binaric Screech
+type: talent

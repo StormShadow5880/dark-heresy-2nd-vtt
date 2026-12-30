@@ -3,9 +3,16 @@ import { AIM_FLAG } from '../rules/hud-handling.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { accountKey, accountView, attackUsed, canAfford, chargeAccount, cappedCost, costFromActionText, costFromTypes, costLabel, lastPaidEntry, readAccount, refundLast, shortage } from '../rules/action-account.mjs';
 import { allCombatActions } from '../rules/combat-actions.mjs';
+import { alreadyBooked, chargeAction, checkAction, migrateLog } from '../rules/tactical/account-rules.mjs';
+import { hasWhirlwind } from './whirlwind.mjs';
+import { hasFrenzy } from './frenzy.mjs';
+import { powersLocked } from './warp-lock.mjs';
+import { L, localisedDialog } from '../tactical/texts.mjs';
+import { tacticalFor, tacticalOn } from '../tactical/tactical-settings.mjs';
+import { TACTICAL_ACTIONS } from '../rules/tactical/actions.mjs';
 import { combatantIsActor } from '../rules/combatant-match.mjs';
 import { trimTrack } from '../rules/movement-track.mjs';
-import { movementOf } from '../rules/hud-actions.mjs';
+import { effectiveMovement } from '../tactical/servo.mjs';
 
 const FLAG = 'actionAccount';
 
@@ -21,8 +28,16 @@ export function activeCombatantFor(actor, combat = game.combat) {
     return combatantIsActor(current, actor) ? current : null;
 }
 
+/** Old log entries have no subtypes: only a clear match by the name of a combat action is migrated (rules/tactical/account-rules.mjs) */
+const subtypesByName = (name) => {
+    if (/^Aim\b/.test(name)) return ['Concentration'];
+    const hit = allCombatActions().filter((a) => a.name === name);
+    return hit.length === 1 ? hit[0].subtype : null;
+};
+
 export function accountOf(combatant, combat = game.combat) {
-    return readAccount(combatant?.getFlag(SYSTEM_ID, FLAG), accountKey(combat.round, combat.turn));
+    const account = readAccount(combatant?.getFlag(SYSTEM_ID, FLAG), accountKey(combat.round, combat.turn));
+    return { ...account, log: migrateLog(account.log, subtypesByName) };
 }
 
 async function store(combatant, account) {
@@ -39,10 +54,10 @@ export function viewFor(actor) {
 }
 
 /** Takes an action from the account without asking (sustaining powers, manual entries, …) */
-export async function spendAction(actor, { name, cost }) {
+export async function spendAction(actor, { name, cost, subtypes = [], id = null }) {
     const combatant = activeCombatantFor(actor);
     if (!combatant) return false;
-    await store(combatant, chargeAccount(accountOf(combatant), { name, cost }));
+    await store(combatant, chargeAction(accountOf(combatant), { id, name, cost, subtypes }));
     return true;
 }
 
@@ -50,26 +65,47 @@ export async function spendAction(actor, { name, cost }) {
  * Before an action is rolled: it is taken from the account. When it does not fit, the player is asked whether to do it anyway.
  * @returns {Promise<boolean>} false when the action should not be made
  */
-export async function guardAction(actor, { name, cost, variable = false, attack = false }) {
+export async function guardAction(actor, { name, cost, variable = false, attack = false, subtypes = null, id = null, tactical = false }) {
     const combatant = activeCombatantFor(actor);
     // not the turn of this actor (reaction, delayed action), a free action or something that cannot be calculated: no check
     if (!combatant || cost === null || cost === undefined) return true;
     const account = accountOf(combatant);
-    const problems = [];
-    if (cost > 0 && !canAfford(account, cost)) problems.push(shortage(account, name, cost));
-    // DH2: only one Attack action per turn (the player may insist, e.g. for a talent or a house rule the system does not know)
-    if (attack && attackUsed(account)) problems.push(`${name} is an Attack action, but this turn already contains one. Normally only one Attack action is allowed per turn.`);
-    if (problems.length) {
-        const ok = await foundry.applications.api.DialogV2.confirm({
-            classes: ['dh-ui', 'dh-dialog'],
-            window: { title: 'Not enough actions' },
-            content: `${problems.map((p) => `<p>${foundry.utils.escapeHTML(p)}</p>`).join('')}<p>Do it anyway?</p>`,
-            rejectClose: false,
-            modal: false,
-        });
-        if (ok !== true) return false;
+    // a replay of an operation that is already booked is never booked again
+    if (alreadyBooked(account, id)) return false;
+    // DH2 p. 218: one Attack and one Concentration action per turn (the player may insist for the soft cases; a tactical action is never combined)
+    const types = subtypes ?? (attack ? ['Attack'] : []);
+    const check = checkAction(account, { name, cost, subtypes: types, tactical });
+    let override = null;
+    if (!check.ok) {
+        if (check.hard && !game.user.isGM) {
+            ui.notifications.warn(L(check.problems.map((p) => p.text).join(' ')));
+            return false;
+        }
+        if (check.hard) {
+            // the GM may make an exception, with a reason that is logged on the entry
+            override = await localisedDialog(foundry.applications.api.DialogV2).prompt({
+                classes: ['dh-ui', 'dh-dialog'],
+                window: { title: 'GM exception' },
+                content: `${check.problems.map((p) => `<p>${foundry.utils.escapeHTML(p.text)}</p>`).join('')}<label>Reason <input type="text" name="reason" required></label>`,
+                ok: { label: 'Allow', callback: (ev, button) => String(button.form.elements.reason.value ?? '').trim() },
+                rejectClose: false,
+                modal: false,
+            });
+            if (!override) return false;
+        } else {
+            const ok = await localisedDialog(foundry.applications.api.DialogV2).confirm({
+                classes: ['dh-ui', 'dh-dialog'],
+                window: { title: 'Not enough actions' },
+                content: `${check.problems.map((p) => `<p>${foundry.utils.escapeHTML(p.text)}</p>`).join('')}<p>Do it anyway?</p>`,
+                rejectClose: false,
+                modal: false,
+            });
+            if (ok !== true) return false;
+        }
     }
-    await store(combatant, chargeAccount(account, { name, cost, attack }));
+    const booked = chargeAction(account, { id, name, cost, subtypes: types, tactical });
+    if (override) booked.log[booked.log.length - 1].override = { by: game.user.name, reason: override };
+    await store(combatant, booked);
     // actions that change the Reaction of the round
     if (name === 'Defensive Stance') {
         await giveExtraReaction(actor);
@@ -89,10 +125,12 @@ export function combatActionCost(name) {
 export async function guardCombatAction(actor, actionName) {
     const { cost, variable } = combatActionCost(actionName);
     const info = allCombatActions().find((a) => a.name === actionName);
-    return guardAction(actor, { name: actionName, cost, variable, attack: !!info?.subtype?.includes('Attack') });
+    return guardAction(actor, { name: actionName, cost, variable, subtypes: (info?.subtype ?? []).filter((x) => x === 'Attack' || x === 'Concentration'), tactical: !!info?.tactical, id: null });
 }
 
 export async function guardPower(actor, power) {
+    // Warp Lock: until the start of the next own turn neither Focus Power nor sustaining (combat/warp-lock.mjs)
+    if (powersLocked(actor)) return ui.notifications.warn(L('Warp Lock: Focus Power and sustaining are blocked until the start of your next turn.')), false;
     return guardAction(actor, { name: power.name, cost: costFromActionText(power.system?.action) });
 }
 
@@ -111,7 +149,7 @@ async function trimMovement(actor, combatant, refundedCost) {
     const FLAG_MOVE = 'moveTrack';
     const stored = combatant.getFlag(SYSTEM_ID, FLAG_MOVE);
     if (!stored || stored.key !== accountKey(game.combat.round, game.combat.turn)) return;
-    const m = movementOf(actor?.system);
+    const m = effectiveMovement(actor);
     const track = m && m.full > 0 ? trimTrack({ distance: stored.distance, cost: stored.cost }, refundedCost, { half: m.half, full: m.full }) : null;
     if (track) await combatant.setFlag(SYSTEM_ID, FLAG_MOVE, { key: stored.key, ...track });
     else await combatant.unsetFlag(SYSTEM_ID, FLAG_MOVE);
@@ -124,12 +162,17 @@ export async function resetAccount(actor) {
 }
 
 /** The choice of "Take an action": every combat action with its cost, plus free choices */
-export function actionChoices() {
+export function actionChoices(actor = null) {
     const rows = allCombatActions()
-        .map((a) => ({ name: a.name, ...costFromTypes(a.type) }))
+        .map((a) => ({ name: a.name, subtypes: (a.subtype ?? []).filter((x) => x === 'Attack' || x === 'Concentration'), tactical: !!a.tactical, ...costFromTypes(a.type) }))
         .filter((a) => !a.reaction);
+    // the tactical actions (house rules): only those the actor may take; without an actor (old callers) only the world switches count
+    const tactical = (actor ? tacticalFor(actor) : TACTICAL_ACTIONS.filter((a) => a.id !== 'screech' && tacticalOn(a.id))).map((a) => ({ name: a.name, subtypes: a.subtype, tactical: true, ...costFromTypes(a.type) }));
+    // talent actions with their own flow (they start a dialog and book themselves)
+    if (actor && hasFrenzy(actor)) tactical.push({ name: 'Frenzy', subtypes: [], tactical: true, cost: 2 });
+    if (actor && hasWhirlwind(actor)) tactical.push({ name: 'Whirlwind of Death', subtypes: ['Attack'], tactical: true, cost: 1 });
     return [
-        ...rows.map((a) => ({ value: a.name, label: `${a.name} (${costLabel(a.cost)}${a.variable ? ' or more' : ''})`, cost: a.cost })),
+        ...[...rows, ...tactical].map((a) => ({ value: a.name, label: `${a.name} (${costLabel(a.cost)}${a.variable ? ' or more' : ''})`, cost: a.cost, subtypes: a.subtypes, tactical: a.tactical })),
         { value: 'Other Half Action', label: 'Other Half Action', cost: 1 },
         { value: 'Other Full Action', label: 'Other Full Action', cost: 2 },
     ].sort((a, b) => a.label.localeCompare(b.label));
@@ -138,7 +181,7 @@ export function actionChoices() {
 export async function chooseAndSpend(actor) {
     const combatant = activeCombatantFor(actor);
     if (!combatant) return ui.notifications.info('Patience: it is not this character\'s turn.');
-    const choices = actionChoices();
+    const choices = actionChoices(actor);
     const options = choices.map((c) => `<option value="${foundry.utils.escapeHTML(c.value)}">${foundry.utils.escapeHTML(c.label)}</option>`).join('');
     const value = await foundry.applications.api.DialogV2.prompt({
         classes: ['dh-ui', 'dh-dialog'],
@@ -150,7 +193,8 @@ export async function chooseAndSpend(actor) {
     });
     const choice = choices.find((c) => c.value === value);
     if (!choice) return;
-    if (!(await guardAction(actor, { name: choice.value, cost: choice.cost }))) return;
+    if (choice.tactical) return (await import('../tactical/tactical-actions.mjs')).startTactical(actor, choice.value);
+    if (!(await guardAction(actor, { name: choice.value, cost: choice.cost, subtypes: choice.subtypes }))) return;
 }
 
 /**
@@ -233,7 +277,7 @@ export async function useReactionFor(actor, key, label = 'a reaction') {
     if (!combatant) return true;
     let result = useReaction(reactionOf(combatant), key);
     if (result.status === 'none-left') {
-        const ok = await foundry.applications.api.DialogV2.confirm({
+        const ok = await localisedDialog(foundry.applications.api.DialogV2).confirm({
             classes: ['dh-ui', 'dh-dialog'],
             window: { title: 'No Reaction left' },
             content: `<p>${foundry.utils.escapeHTML(actor.name)} has no Reaction left this round. Allow ${foundry.utils.escapeHTML(label)} anyway?</p>`,
@@ -265,4 +309,22 @@ export const takeReaction = async (actor) => useReactionFor(actor, `manual:${fou
 export function reactionForfeited(actor) {
     const combatant = combatantOfActor(actor);
     return !!combatant && reactionOf(combatant).forfeited;
+}
+
+/**
+ * Books an action on a combatant WITHOUT any dialog (the executor of a tactical action). The check is the same as for the player; a hard conflict is refused.
+ * @returns {Promise<{ ok: boolean, problems: string[] }>}
+ */
+export async function bookAction(combatant, { id, name, cost, subtypes, tactical = false }, combat = game.combat) {
+    const account = accountOf(combatant, combat);
+    if (alreadyBooked(account, id)) return { ok: true, problems: [], replay: true };
+    const check = checkAction(account, { name, cost, subtypes, tactical });
+    if (!check.ok && (check.hard || tactical)) return { ok: false, problems: check.problems.map((p) => p.text) };
+    await store(combatant, chargeAction(account, { id, name, cost, subtypes, tactical }));
+    return { ok: true, problems: [] };
+}
+
+/** The pure check for the dialog (no booking) */
+export function previewAction(combatant, spec, combat = game.combat) {
+    return checkAction(accountOf(combatant, combat), spec);
 }

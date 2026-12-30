@@ -1,3 +1,4 @@
+import { hitModifierAgainst } from '../rules/size.mjs';
 import { weaponSkillModifier } from '../rules/quality-effects.mjs';
 import { effectsOfWeapon, reducePenalty } from '../rules/weapon-mod-model.mjs';
 import { hasTalent as hasConduitTalent, ratingBonus } from '../rules/warp-conduit.mjs';
@@ -26,10 +27,23 @@ import { TWO_WEAPON_ACTIONS, actionAvailability, twoWeaponPlan, twoWeaponStatus 
 import { talentGatingEnabled } from '../combat/talent-gating.mjs';
 import { evaluateTalentRules } from '../rules/talent-rules.mjs';
 import { hasTalent, talentsOf, traitSet } from '../rules/talent-query.mjs';
+import { effectOnTest, techOf } from '../rules/tactical/haywire.mjs';
+import { haywireLevelFor } from '../tactical/haywire-lookup.mjs';
+import { L } from '../tactical/texts.mjs';
+import { trainingHint } from '../rules/weapon-training.mjs';
+import { killingStrikeState } from '../rules/tactical/killing-strike.mjs';
+import { accountOf } from '../combat/action-account.mjs';
+import { choiceNote, tacticalModifier } from '../tactical/tactical-modifiers.mjs';
 import { meleeRulesMode } from '../melee-mode.mjs';
 import { armedStateText, fighterOf, targetArmedState, unarmedAttackMalus } from '../rules/unarmed.mjs';
 import { toFormula } from '../rules/formula.mjs';
 import { summariseModifiers } from '../rules/roll-summary.mjs';
+
+/** The key of a characteristic from its short name or key ("Per", "weaponSkill") */
+export function keyOfShort(actor, short) {
+    const s = String(short ?? '').toLowerCase();
+    return Object.entries(actor?.characteristics ?? {}).find(([k, c]) => k.toLowerCase() === s || String(c.short ?? '').toLowerCase() === s)?.[0] ?? null;
+}
 
 export class RollData {
     difficulties = rollDifficulties();
@@ -62,6 +76,7 @@ export class RollData {
     isOpposed = false;
     opposedTarget = 0;
     opposedChar = '';
+    opposedKey = null;
     baseBonus = 0; // characteristic bonus of the characteristic used (opposed psychic tests)
     opposedBonus = 0;
     opposedSuccess = false;
@@ -250,6 +265,11 @@ export class WeaponRollData extends RollData {
     /** Combat talents (rules/talent-rules.mjs): the boxes the player ticked and the evaluated plan */
     talentSelected = {};
     talentPlan = null;
+    tacticalKeys = [];
+    trainingNote = '';
+    unnaturalKey = null;
+    unnaturalBonus = 0;
+    haywireNote = '';
     talentOptions = [];
     talentAttackKeys = [];
     /** Two-weapon combat (rules/combat-talents.mjs): the choices of the dialog and the plan */
@@ -301,6 +321,14 @@ export class WeaponRollData extends RollData {
             const found = applyStunned(this.modifiers, { conditionIds: conditionsOf(this.targetActor).map((c) => c.id), manual: this.targetStunnedManual, attackChar });
             this.stunned = { ...found, text: found.value ? tr('DH2.Stunned.Note') : '' };
         }
+        // Size of the target (Table 4-6): +10 / −10 per step from average (4); a line in the dialog
+        if (this.targetActor) {
+            const m = hitModifierAgainst(this.targetActor.system?.size);
+            if (m) this.modifiers['target size'] = m;
+            else delete this.modifiers['target size'];
+        } else {
+            delete this.modifiers['target size'];
+        }
         // Weapon Butt: a Low-Tech weapon needs Weapon Training (Low-Tech); without it the general -20 of an untrained weapon applies
         if (this.weapon.isWeaponButt) {
             const training = buttTraining(talentsOf(this.sourceActor?.items));
@@ -337,13 +365,16 @@ export class WeaponRollData extends RollData {
             if(this.isFeint) {
                 this.opposedTarget = this.targetActor?.characteristics?.weaponSkill?.total ?? 0;
                 this.opposedChar = 'WS';
+                this.opposedKey = 'weaponSkill';
             } else if (this.isKnockDown) {
                 this.opposedTarget = this.targetActor?.characteristics?.strength?.total ?? 0;
                 this.opposedChar = 'S';
+                this.opposedKey = 'strength';
             }
         }
 
         this.evaluateTalents();
+        this.evaluateTactical();
         this.evaluateTwoWeapon();
         await updateWeaponModifiers(this);
         await updateAttackSpecials(this);
@@ -403,6 +434,28 @@ export class WeaponRollData extends RollData {
     }
 
     /** The combat talents of the character for this weapon, action and target (the named boxes of the dialog and what they do) */
+    /** Killing Strike: in a combat it is declared once at the start of the turn (1 Fate) and then covers every own melee attack of the round (rules/tactical/killing-strike.mjs) */
+    applyKillingStrike(actor) {
+        const plan = this.talentPlan;
+        const option = plan?.options.find((o) => o.tick === 'killing-strike');
+        const combat = game.combat;
+        if (!option || !combat?.started) return;
+        const combatant = combat.combatants.find((c) => c.actorId === actor.id && c.id === combat.combatant?.id);
+        if (!combatant) return;
+        const state = killingStrikeState({ flagRound: combatant.getFlag(SYSTEM_ID, 'killingStrike') ?? null, round: combat.round, inCombat: true, actionsBooked: accountOf(combatant).log.length });
+        if (state.active) {
+            Object.assign(option, { checked: true, auto: true, label: L('Killing Strike is active this round: the melee attack cannot be avoided (no further Fate Point)') });
+            plan.fate.declare = plan.fate.declare.filter((u) => u.id !== 'killing-strike');
+            if (!plan.applied.some((a) => a.id === 'killing-strike')) plan.applied.push({ id: 'killing-strike', talent: 'Killing Strike', group: '', source: 'PG 129 CB' });
+            plan.effects.unavoidable = true;
+        } else if (!state.canStart) {
+            Object.assign(option, { checked: false, disabled: state.reason });
+            plan.fate.declare = plan.fate.declare.filter((u) => u.id !== 'killing-strike');
+            plan.applied = plan.applied.filter((a) => a.id !== 'killing-strike');
+            plan.effects.unavoidable = plan.applied.some((a) => a.id === 'inescapable-attack') ? plan.effects.unavoidable : false;
+        }
+    }
+
     evaluateTalents() {
         const actor = this.sourceActor;
         if (!actor || !this.weapon) return;
@@ -416,6 +469,9 @@ export class WeaponRollData extends RollData {
             selected: this.talentSelected,
             fate: Number(actor.system?.fate?.value ?? 0),
         });
+        this.applyKillingStrike(actor);
+        this.trainingNote = trainingHint({ talents: talentsOf(actor.items), weapon: { type: this.weapon.system?.type, class: this.weapon.system?.class, name: this.weapon.name, unarmed: !!this.weapon.isUnarmedAttack } })?.text ?? '';
+        this.trainingNote = L(this.trainingNote);
         this.talentOptions = this.talentPlan.options;
         for (const key of this.talentAttackKeys) delete this.modifiers[key];
         this.talentAttackKeys = [];
@@ -424,6 +480,29 @@ export class WeaponRollData extends RollData {
             this.modifiers[key] = value;
             this.talentAttackKeys.push(key);
         }
+    }
+
+    /** Interaction Attack (Hinder) and Analysis (Weak Point) change the WS/BS attack of the dialog and of the roll alike (tactical/tactical-modifiers.mjs) */
+    /** A Haywire field at the attacker: technology weapons suffer the malus once (rules/tactical/haywire.mjs); an unknown weapon only gets a line */
+    evaluateHaywire() {
+        this.haywireNote = '';
+        const level = haywireLevelFor(this.sourceActor, this.sourceTokenUuid ?? null);
+        const tech = techOf({ kind: 'weapon', type: this.weapon.system?.type, qualities: Object.values(this.weapon.system?.special ?? {}).map((q) => q?.name ?? q?.label ?? ''), override: this.weapon.getFlag?.(SYSTEM_ID, 'haywire') ?? null });
+        const r = effectOnTest(level, this.weapon.isMelee && !this.weapon.isUnarmedAttack && tech === 'unknown' ? 'unknown' : tech);
+        this.haywireNote = L(r.note);
+        if (r.modifier) { this.modifiers['haywire'] = r.modifier; this.tacticalKeys.push('haywire'); }
+    }
+
+    evaluateTactical() {
+        for (const key of this.tacticalKeys) delete this.modifiers[key];
+        this.tacticalKeys = [];
+        if (!this.weapon || !this.sourceActor) return;
+        this.evaluateHaywire();
+        const m = tacticalModifier('attack', { actor: this.sourceActor, tokenUuid: this.sourceTokenUuid ?? null }, { actor: this.targetActor, tokenUuid: this.targetTokenUuid ?? null });
+        const key = m.needsChoice ? `tactical: ${choiceNote(m)}` : m.applied ? `tactical: ${m.label}` : null;
+        if (!key) return;
+        this.modifiers[key] = m.value;
+        this.tacticalKeys.push(key);
     }
 
     initialize() {
@@ -580,12 +659,14 @@ export class PsychicRollData extends RollData {
             this.baseTarget = actorSkill.current;
             this.baseChar = actorSkill.label;
             this.baseBonus = this.sourceActor.skillBonus(actorSkill);
+            this.unnaturalKey = keyOfShort(this.sourceActor, actorSkill.characteristic || actorSkill.characteristics?.[0]);
         } else {
             const characteristic = target.characteristic;
             const actorCharacteristic = this.sourceActor.getCharacteristicFuzzy(characteristic);
             this.baseTarget = actorCharacteristic.total;
             this.baseChar = actorCharacteristic.short;
             this.baseBonus = actorCharacteristic.bonus ?? Math.floor(actorCharacteristic.total / 10);
+            this.unnaturalKey = keyOfShort(this.sourceActor, actorCharacteristic.short);
         }
 
         if(target.isOpposed && this.targetActor) {
@@ -597,12 +678,14 @@ export class PsychicRollData extends RollData {
                 this.opposedTarget = actorSkill.current;
                 this.opposedChar = actorSkill.label;
                 this.opposedBonus = this.targetActor.skillBonus(actorSkill);
+                this.opposedKey = keyOfShort(this.targetActor, actorSkill.characteristic || actorSkill.characteristics?.[0]);
             } else {
                 const characteristic = target.opposed;
                 const actorCharacteristic = this.targetActor.getCharacteristicFuzzy(characteristic);
                 this.opposedTarget = actorCharacteristic.total;
                 this.opposedChar = actorCharacteristic.short;
                 this.opposedBonus = actorCharacteristic.bonus ?? Math.floor(actorCharacteristic.total / 10);
+                this.opposedKey = keyOfShort(this.targetActor, actorCharacteristic.short);
             }
         }
     }

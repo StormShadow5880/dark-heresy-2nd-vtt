@@ -32,6 +32,14 @@ import { pendingView } from '../../combat/two-weapon.mjs';
 import { SKILL_DESCRIPTIONS } from '../../rules/skill-descriptions.mjs';
 import { buildQuotes, describeQuote, skillQuote } from '../../rules/advancement.mjs';
 import { woundBar } from '../../rules/wounds.mjs';
+import { soundConstitution } from '../../rules/sound-constitution.mjs';
+
+/** Sound Constitution of an actor: purchases = talent items of that name; applied = the stored count */
+export function soundOf(actor) {
+    const purchases = [...(actor.items ?? [])].filter((i) => i.type === 'talent' && /^sound constitution$/i.test(i.name)).length;
+    const tb = actor.characteristics?.toughness?.woundBonus ?? actor.characteristics?.toughness?.bonus ?? 0;
+    return soundConstitution({ purchases, applied: actor.getFlag?.(SYSTEM_ID, 'soundConstitution') ?? 0, toughnessBonus: tb });
+}
 import { isDeadByCritical, roleOfActor } from '../../rules/npc-critical.mjs';
 import { critSettings } from '../../combat/death-service.mjs';
 
@@ -168,6 +176,7 @@ export function buildResources(actor) {
             maxPath: 'system.wounds.max',
             max: s.wounds.max,
             derived: !!s.wounds.derived,
+            sound: soundOf(actor),
             breakdown: s.wounds.breakdown ?? '',
             modifier: Number(s.wounds.modifier) || 0,
             pct: percent(s.wounds.value, s.wounds.max),
@@ -414,8 +423,24 @@ export function buildArmour(actor) {
             toughnessBonus: zone.toughnessBonus,
             traitBonus: zone.traitBonus,
             total: zone.total,
+            monger: zone.monger ?? 0,
         };
     });
+}
+
+/** Armor-Monger on the armour panel: the inputs (names point at the flag, the sheet form saves them) and the origin text */
+export function buildArmorMonger(actor) {
+    const m = actor.system?.armorMonger;
+    if (!m?.has) return null;
+    return {
+        today: m.today,
+        limit: m.limit,
+        total: m.total,
+        notes: m.notes,
+        zones: ARMOUR_ZONES.map(([key, enLabel]) => ({ key, label: st(`Zones.${zoneKey(key)}`, enLabel), value: Number(m.zones?.[key]) || 0, applied: m.applied?.[key] ?? 0, name: `flags.${SYSTEM_ID}.armorMonger.zones.${key}` })),
+        todayName: `flags.${SYSTEM_ID}.armorMonger.today`,
+        tooltip: `Armor-Monger: up to Intelligence Bonus (${m.limit}) extra armour points on zones the armour covers; only after cleaning and repairing it today. Applied: ${m.total}.`,
+    };
 }
 
 /** Worn armour as list entries: name and the armour points per body part */
@@ -837,6 +862,7 @@ export function buildCombatProfile(actor, skills) {
         initiativeBonus: actor.initiative.bonus,
         initiativeCharacteristic: c[actor.initiative.characteristic]?.short,
         movement: actor.movement,
+        movementNote: actor.system?.movementNote ?? '',
         dodge: find('dodge')?.total,
         parry: find('parry')?.total,
         strengthBonus: c.strength.bonus,

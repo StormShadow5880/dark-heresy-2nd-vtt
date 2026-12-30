@@ -9,7 +9,7 @@
 import { SYSTEM_ID } from '../system-id.mjs';
 import { accountKey } from '../rules/action-account.mjs';
 import { ZONE_COLORS, allowedMoveCost, moveAllowed, moveZone, planMove } from '../rules/movement-track.mjs';
-import { movementOf } from '../rules/hud-actions.mjs';
+import { effectiveMovement } from '../tactical/servo.mjs';
 import { remainingOf } from '../rules/action-account.mjs';
 import { accountOf, activeCombatantFor, combatantOfActor, guardAction } from './action-account.mjs';
 import { DarkHeresySettings } from '../dark-heresy-settings.mjs';
@@ -20,7 +20,7 @@ const MOVE_NAME = 'Movement';
 const enabled = () => !!game.settings.get(SYSTEM_ID, DarkHeresySettings.SETTINGS.autoMovement);
 
 function limitsOf(actor) {
-    const m = movementOf(actor?.system);
+    const m = effectiveMovement(actor);
     return m && m.full > 0 ? { half: m.half, full: m.full } : null;
 }
 

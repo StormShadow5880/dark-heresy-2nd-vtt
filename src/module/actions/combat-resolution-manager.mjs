@@ -14,6 +14,17 @@
 import { isExecutor } from './gm-executor.mjs';
 import { showDice } from '../rolls/dice-animation.mjs';
 import { evasionPenalty } from '../rules/talent-rules.mjs';
+import { keyOfShort } from '../rolls/roll-data.mjs';
+import { tacticalModifier, choiceNote } from '../tactical/tactical-modifiers.mjs';
+
+/** Predict Attack: Dodge and Parry of the target against THIS attacker are better by the level (the attack card knows only a penalty, so it is a negative penalty) */
+function tacticalDefence(rd) {
+    if (!rd.targetActor || !rd.sourceActor) return { penalty: 0, note: '' };
+    const m = tacticalModifier('defence', { actor: rd.targetActor, tokenUuid: rd.targetTokenUuid ?? null }, { actor: rd.sourceActor, tokenUuid: rd.sourceTokenUuid ?? null });
+    if (m.needsChoice) return { penalty: 0, note: choiceNote(m) };
+    if (!m.applied) return { penalty: 0, note: '' };
+    return { penalty: -m.value, note: `Predict Attack (Analysis, level ${m.applied.tier}): Dodge and Parry of this target against this attacker +${m.value}.` };
+}
 import { STUN_HIT, stunDefence, stunOutcome } from '../rules/stun.mjs';
 import { canUndoRow, deltaOf, mayUndo, undoPatch, undoText } from '../rules/damage-undo.mjs';
 import { confirmDialog } from '../prompts/dialog-helpers.mjs';
@@ -365,7 +376,8 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
         if (!current) return ui.notifications.warn(`${target.name} can no longer ${choice}: things have changed.`);
         const targetNumber = Number(current.target ?? target.skills?.[choice]?.current);
         if (!Number.isFinite(targetNumber)) return ui.notifications.warn(`${target.name} has no skill for that.`);
-        const check = await target.rollCheck(targetNumber);
+        const defSkill = target.skills?.[choice];
+        const check = await target.rollCheck(targetNumber, { unnaturalKey: keyOfShort(target, defSkill?.characteristic || defSkill?.characteristics?.[0]) });
         // the RULE degrees: a plain success is one degree and prevents one hit
         const resolved = resolveRow(entry, choice, check, targetNumber);
         outcome = resolved.outcome;
@@ -373,9 +385,25 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
         evasion = { label: choice === 'dodge' ? 'Dodge' : current.weaponName && entry.choices.filter((c) => c.id === 'parry').length > 1 ? `Parry (${current.weaponName})` : 'Parry', roll: check.roll.total, target: targetNumber, success: check.success, degrees: check.ruleDos, failedBy: check.ruleDof ?? 0 };
     }
     const result = outcome.missed || entry.stun ? null : await applyHits(target, outcome.remaining, {
+        takedown: !!entry.takedown,
         // the first hit that kills writes the death record of THIS token (once per attack row and event)
         onDeath: (info) => deathAutoOn() && recordDeath({ ...info, ...deathFromAttack(attack), tokenUuid: entry.tokenUuid ?? tokenOf(target)?.uuid ?? null, eventId: `${messageId}:${rowOf(entry)}`, attackerUuid: attack.attackerUuid, combatId: game.combat?.id ?? null, round: game.combat?.round ?? null }),
     });
+    // Takedown: damage was left after armour and Toughness Bonus -> no wounds, a Toughness test (+/-0): a failure means Stunned for one round and Prone
+    if (result?.takedown) {
+        try {
+            const { takedownOutcome } = await import('../rules/tactical/melee-talents.mjs');
+            const { addCondition } = await import('../combat/conditions.mjs');
+            const tb = Number(target.skills?.toughness?.current ?? target.characteristics?.toughness?.total);
+            const check = await target.rollCheck(tb);
+            const t = takedownOutcome({ remainingDamage: Math.max(...result.takedown.hits.map((h) => h.remaining)), toughnessTestPassed: check.success });
+            entry.takedownResult = { roll: check.roll.total, target: tb, passed: check.success, stunned: t.stunned, prone: t.prone };
+            if (t.stunned) await addCondition(target, { id: 'stunned', source: { kind: 'takedown', label: (await actorFromUuid(attack.attackerUuid))?.name ?? '' }, end: { type: 'fixed', unit: 'turns', amount: 1 } });
+            if (t.prone) await addCondition(target, { id: 'prone', source: { kind: 'takedown', label: (await actorFromUuid(attack.attackerUuid))?.name ?? '' } });
+        } catch (e) {
+            console.warn('Dark Heresy 2e | takedown', e);
+        }
+    }
     // Stun Attack: a blow that was not turned away is followed by the stun roll against the head armour
     if (entry.stun && !outcome.missed) {
         const stunRoll = new Roll(`1d10+${entry.stun.bonus}`, {});
@@ -574,7 +602,10 @@ export async function requestDefence(actionData) {
                 // Stun Attack: the card asks only 'parried, dodged or struck'; the stun roll follows a blow that was not turned away
                 stun: rd.isStun ? { bonus: Number(rd.sourceActor?.getCharacteristicFuzzy?.('Strength')?.bonus) || 0 } : null,
                 // combat talents: Inescapable Attack (-10 per degree of a successful attack to every evasion), Killing Strike (cannot be avoided)
-                evasionPenalty: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }),
+                evasionPenalty: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }) + tacticalDefence(rd).penalty,
+                tacticalNote: tacticalDefence(rd).note,
+                takedown: !!rd.talentPlan?.applied?.some((a) => a.id === 'takedown'),
+                inescapable: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }),
                 unavoidable: !!(rd.weapon?.isMelee && rd.talentPlan?.effects.unavoidable),
                 stance: kind.melee && rd.weapon && meleeRulesMode() === 'opposed' && inStance(rd.targetActor),
                 reroll: !!rd.weapon?.unarmedProfile?.reroll,

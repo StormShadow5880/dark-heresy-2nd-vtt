@@ -1,4 +1,5 @@
 import { processTurnStart } from '../combat/conditions.mjs';
+import { sweepTactical } from '../tactical/tactical-actions.mjs';
 import { onTurnStart } from '../ui/sustain-dialog.mjs';
 
 /**
@@ -14,6 +15,7 @@ export class CombatActionManager {
             if (!combat?.started || (changes?.turn === undefined && changes?.round === undefined)) return;
             onTurnStart(combat).catch((err) => console.error('Dark Heresy | sustained powers', err));
             processTurnStart(combat);
+            sweepTactical(combat).catch((err) => console.error('Dark Heresy | tactical actions', err));
         });
     }
 

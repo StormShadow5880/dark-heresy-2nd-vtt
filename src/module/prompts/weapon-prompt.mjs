@@ -1,6 +1,7 @@
 import { blockMessage } from '../combat/item-condition.mjs';
 import { runTwoWeaponSequence } from '../rules/combat-talents.mjs';
 import { checkPending, claimPending, storePending } from '../combat/two-weapon.mjs';
+import { claimWhirlwind } from '../combat/whirlwind.mjs';
 import { guardAction, guardCombatAction } from '../combat/action-account.mjs';
 import { blockOf } from '../combat/weapon-state.mjs';
 import { DHPromptApplication } from './dh-prompt-base.mjs';
@@ -96,7 +97,7 @@ export class WeaponAttackDialog extends DHPromptApplication {
         const firstWeaponId = this.data.weapon?.id;
         const result = await runTwoWeaponSequence({
             plan,
-            charge: () => (plan?.enabled && plan.allowed ? guardAction(actor, { name: `Two-Weapon Attack (${this.data.action} + ${secondary.action})`, cost: 1, attack: true }) : guardCombatAction(actor, this.data.action)),
+            charge: async () => (await claimWhirlwind(actor, { actionName: this.data.action, targetTokenUuid: this.data.targetTokenUuid ?? null, weaponId: this.data.weapon?.id ?? null })) || (plan?.enabled && plan.allowed ? guardAction(actor, { name: `Two-Weapon Attack (${this.data.action} + ${secondary.action})`, cost: 1, attack: true }) : guardCombatAction(actor, this.data.action)),
             attackPrimary: () => this.weaponAttackData.performActionAndSendToChat(),
             deferSecond: async () => {
                 await storePending(actor, { firstWeaponId, weaponId: secondary.weaponId, action: secondary.action, plan });

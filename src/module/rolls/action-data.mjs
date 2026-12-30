@@ -27,6 +27,7 @@ import { DHBasicActionManager } from '../actions/basic-action-manager.mjs';
 import { SYSTEM_ID } from '../hooks-manager.mjs';
 import { DarkHeresySettings } from '../dark-heresy-settings.mjs';
 import { activatePsychicPower, deactivatePsychicEffect, isActivatable } from '../actions/psychic-effect-manager.mjs';
+import { unnaturalDegrees } from '../rules/tactical/degrees.mjs';
 import { degreesOfFailure, degreesOfSuccess, toRuleDegrees } from '../rules/degrees.mjs';
 
 export class ActionData {
@@ -70,7 +71,7 @@ export class ActionData {
                 initiator: { uuid: rd.sourceActor?.uuid, name: rd.sourceActor?.name ?? 'Attacker', label: rd.baseChar || 'Test', target: rd.modifiedTarget, bonus: rd.baseBonus,
                     modifiers: Object.entries(rd.activeModifiers ?? {}).map(([k, v]) => `${k} ${v}`),
                     check: { total: rd.roll?.total, target: rd.modifiedTarget, success: !!rd.success, dos: rd.dos, dof: rd.dof, ruleDos: rd.ruleDos, ruleDof: rd.ruleDof, json: rd.roll?.toJSON?.() } },
-                opponent: { uuid: rd.targetActor.uuid, name: rd.targetActor.name, label: rd.opposedChar || 'Test', target: rd.opposedTarget, bonus: rd.opposedBonus },
+                opponent: { unnaturalKey: rd.opposedKey ?? null, uuid: rd.targetActor.uuid, name: rd.targetActor.name, label: rd.opposedChar || 'Test', target: rd.opposedTarget, bonus: rd.opposedBonus },
                 consequence: rd.power ? { win: 'The power takes effect.', lose: 'The target resists the power.' } : rd.isFeint ? { win: 'The feint succeeds.', lose: 'The feint fails.' } : null,
             };
             let rollCheck = null;
@@ -86,7 +87,7 @@ export class ActionData {
                 }
             }
             if (!rollCheck) {
-                rollCheck = await rd.targetActor.rollCheck(rd.opposedTarget);
+                rollCheck = await rd.targetActor.rollCheck(rd.opposedTarget, { unnaturalKey: rd.opposedKey ?? null });
                 let ex = createExchange({ ...spec, id: 'auto' });
                 ex = applyRoll(ex, 'opponent', rollRecord({ ...rollCheck, total: rollCheck.roll.total }, { target: rd.opposedTarget }));
                 verdict = evaluate(applyConfirm(ex, 'opponent'));
@@ -233,6 +234,16 @@ export class ActionData {
                 this.rollData.dos += extraDegrees;
                 this.rollData.ruleDos += extraDegrees;
                 this.addEffect('One-on-One', `+${extraDegrees} degree${extraDegrees > 1 ? 's' : ''} of success.`);
+            }
+
+            // Unnatural characteristic (X): a SUCCESSFUL test with that characteristic gets ceil(X/2) extra degrees (rules/tactical/degrees.mjs); never on a failure
+            const unnaturalKey = this.rollData.unnaturalKey ?? ({ WS: 'weaponSkill', BS: 'ballisticSkill', S: 'strength' })[this.rollData.baseChar] ?? null;
+            const unnaturalX = unnaturalKey ? Number(this.rollData.sourceActor?.characteristics?.[unnaturalKey]?.unnatural ?? this.rollData.actor?.characteristics?.[unnaturalKey]?.unnatural) || 0 : 0;
+            this.rollData.unnaturalBonus = unnaturalDegrees(unnaturalX);
+            if (this.rollData.unnaturalBonus > 0) {
+                this.rollData.dos += this.rollData.unnaturalBonus;
+                this.rollData.ruleDos += this.rollData.unnaturalBonus;
+                this.addEffect('Unnatural characteristic', `Unnatural (${unnaturalX}): +${this.rollData.unnaturalBonus} degree${this.rollData.unnaturalBonus > 1 ? 's' : ''} of success on a successful test.`);
             }
 
             if (actionItem) {
@@ -408,6 +419,15 @@ export class ActionData {
         }
     }
 
+    /** The Fate Point of Killing Strike is spent: the round is noted on the combatant, the next melee attacks of this round need no further box */
+    async markKillingStrike(round = null) {
+        const combat = game.combat;
+        const combatant = combat?.combatants.find((c) => c.actorId === this.rollData.sourceActor?.id && c.id === combat.combatant?.id);
+        if (!combatant) return;
+        if (round === null) await combatant.setFlag(SYSTEM_ID, 'killingStrike', combat.round);
+        else await combatant.unsetFlag(SYSTEM_ID, 'killingStrike');
+    }
+
     async spendTalentFate() {
         this.talentFateSpent = [];
         if (!this.rollData.sourceActor) return;
@@ -420,6 +440,7 @@ export class ActionData {
         for (const { use, result } of results) {
             if (result.ok) {
                 this.talentFateSpent.push({ id: use.id, cost: result.cost });
+                if (use.id === 'killing-strike') await this.markKillingStrike();
                 this.addEffect(use.label, result.cost ? 'Fate Point spent.' : 'Fate Point not spent (Faith in the Creed).');
             } else ui.notifications.warn(`${use.label}: ${result.reason}`);
         }
@@ -432,6 +453,7 @@ export class ActionData {
         // a re-roll gives the Fate Points of the talents back (they are spent again with the new attack)
         const back = (this.talentFateSpent ?? []).reduce((a, f) => a + f.cost, 0);
         if (back > 0 && this.rollData.sourceActor) await this.rollData.sourceActor.update({ 'system.fate.value': this.rollData.sourceActor.system.fate.value + back });
+        if ((this.talentFateSpent ?? []).some((f) => f.id === 'killing-strike')) await this.markKillingStrike(-1);
         this.talentFateSpent = [];
         // Refund Ammo
         await refundAmmo(this);
@@ -490,6 +512,9 @@ export class ActionData {
 
         // Send to Chat
         await sendActionDataToChat(this);
+
+        // Haywire (X): a hit places the field (the same resolver as Binaric Screech)
+        (await import('../tactical/haywire-weapon.mjs')).haywireOfAttack(this.rollData).catch((e) => console.warn('Dark Heresy 2e | haywire', e));
 
         // Attack on a targeted token: the target answers in the chat, then the damage is applied
         if (this.rollData.action !== 'Stun' || this.rollData.success) {

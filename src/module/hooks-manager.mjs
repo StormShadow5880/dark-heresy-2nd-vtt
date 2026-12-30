@@ -64,6 +64,7 @@ import { registerShocking } from './actions/shocking.mjs';
 import { registerCriticalEffects } from './actions/critical-effects.mjs';
 import { registerTransfers } from './actions/transfers.mjs';
 import { registerConditions, stampConditionIds } from './combat/conditions.mjs';
+import { registerTactical } from './tactical/tactical-actions.mjs';
 import { migrateItemPrices } from './item-prices-migration.mjs';
 import { DHTourMain } from './tours/main-tour.mjs';
 import { hudApi } from './api/hud-api.mjs';
@@ -252,6 +253,7 @@ Enable Debug with: game.dh.debug = true
         if (moduleOn('relations') && isExecutor()) migrateJournalPatrons().then((n) => n && ui.notifications.info(`${n} patron(s) converted to patron actors.`)).catch((e) => console.warn('Dark Heresy 2e | patron migration failed', e));
         registerExecutor();
         registerConditions();
+        registerTactical();
         registerTransfers();
         if (moduleOn('market')) {
             registerAvailability();

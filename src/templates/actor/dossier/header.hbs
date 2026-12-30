@@ -60,6 +60,7 @@
                     {{else}}<span class="hmini__max" data-tooltip="{{localize 'DH2.Sheet.Header.MaximumWoundsFixedOnlyThe'}}">{{dossier.res.wounds.max}}</span>{{/if}}
                 {{/if}}
             </span>
+            {{#if dossier.res.wounds.sound.delta}}<button type="button" class="step" data-action="applySoundConstitution" data-tooltip="{{dossier.res.wounds.sound.note}}" aria-label="Sound Constitution">{{#if (gt dossier.res.wounds.sound.delta 0)}}+{{/if}}{{dossier.res.wounds.sound.delta}}</button>{{else if dossier.res.wounds.sound.note}}<span class="hmini__mod" data-tooltip="{{dossier.res.wounds.sound.note}}">SC</span>{{/if}}
             <span class="hmini__steps">
                 <button type="button" class="step" data-action="adjustDamage" data-delta="-1" aria-label="{{localize 'DH2.Sheet.Common.HealOnePoint'}}" data-tooltip="{{localize 'DH2.Sheet.Header.Heal1CriticalDamageFirst'}}">−</button>
                 <button type="button" class="step" data-action="adjustDamage" data-delta="1" aria-label="{{localize 'DH2.Sheet.Common.TakeOnePointOfDamage'}}" data-tooltip="{{localize 'DH2.Sheet.Header.1DamageOnTheWounds'}}">+</button>

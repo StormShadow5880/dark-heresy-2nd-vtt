@@ -18,6 +18,7 @@ import { confirmDialog } from '../prompts/dialog-helpers.mjs';
 import { markTooltips } from '../ui/tooltips.mjs';
 
 import { bindXpRequestMessage } from './xp-request.mjs';
+import { bindWarpLock } from '../combat/warp-lock.mjs';
 import { bindWarpChoice, bindWarpMessage, rollWarpTable } from './warp-manager.mjs';
 
 /** The button of the psychic power card: rolls the Phenomena of this cast once (the roll of the power card is not repeated) */
@@ -58,6 +59,7 @@ export class BasicActionManager {
             bindHealingMessage(message, html);
             bindRestMessage(message, html);
             bindWarpMessage(message, html);
+            bindWarpLock(message, html);
             bindWarpChoice(message, html);
             bindXpRequestMessage(message, html);
             bindPhenomenaButton(message, html);

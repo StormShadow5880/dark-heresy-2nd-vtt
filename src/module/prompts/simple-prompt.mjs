@@ -1,3 +1,7 @@
+import { stealthModifier } from '../rules/size.mjs';
+import { L } from '../tactical/texts.mjs';
+import { effectOnTest } from '../rules/tactical/haywire.mjs';
+import { haywireLevelFor } from '../tactical/haywire-lookup.mjs';
 import { carried } from '../combat/container-state.mjs';
 import { armourModifier, armourStatus, statusText } from '../combat/heavy-state.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
@@ -43,6 +47,20 @@ export async function prepareSimpleRoll(simpleSkillData) {
         else delete simpleSkillData.rollData.modifiers['heavy'];
         return m;
     };
+    // Haywire: a Tech-Use test inside a field suffers the malus (rules/tactical/haywire.mjs); shown as its own modifier
+    // Size (Table 4-6): the Stealth test of a larger creature is worse, of a smaller one better
+    if (simpleSkillData.skillKey === 'stealth' && actor) {
+        const m = stealthModifier(actor.system?.size);
+        if (m) {
+            simpleSkillData.rollData.modifiers['size'] = m;
+            content = content.replace(/<\/div>\s*$/, `<p class="dh-note">${foundry.utils.escapeHTML(`Size ${actor.system.size}: ${m > 0 ? '+' : ''}${m} on Stealth (Table 4-6).`)}</p></div>`);
+        }
+    }
+    if (simpleSkillData.skillKey === 'techUse' && actor) {
+        const r = effectOnTest(haywireLevelFor(actor), 'affected');
+        if (r.modifier) simpleSkillData.rollData.modifiers['haywire'] = r.modifier;
+        if (r.note) content = content.replace(/<\/div>\s*$/, `<p class="dh-note">${foundry.utils.escapeHTML(L(r.note))}</p></div>`);
+    }
     {
         const preset = simpleSkillData.charChoices?.options?.find((o) => o.selected)?.key;
         const m = applyHeavy(simpleSkillData.charKey ?? preset);
@@ -99,6 +117,8 @@ export async function prepareSimpleRoll(simpleSkillData) {
                         applyHeavy(o.key);
                     }
                 }
+                // the characteristic of THIS test (the chosen one, else the preselected / given one) decides which Unnatural bonus counts
+                rollData.unnaturalKey = (choice && picked ? choice.options.find((x) => x.short === picked)?.key : null) ?? simpleSkillData.charKey ?? choice?.options?.find((o) => o.selected)?.key ?? null;
                 rollData.modifiers['difficulty'] = parseInt(element.querySelector('#difficulty').value);
                 rollData.modifiers['modifier'] = element.querySelector('#modifier').value;
                 const plan = planOriginRoll({

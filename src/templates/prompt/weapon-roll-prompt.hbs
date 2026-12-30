@@ -201,6 +201,12 @@
                             {{/each}}
                         </div>
                     {{/if}}
+                    {{#if this.haywireNote}}
+                        <p class="hint dh-rule-line">{{this.haywireNote}}</p>
+                    {{/if}}
+                    {{#if this.trainingNote}}
+                        <p class="hint dh-rule-line">{{this.trainingNote}}</p>
+                    {{/if}}
                     {{#if this.talentPlan.applied.length}}
                         <div class="dh-field__wrapper">
                             <span class="dh-field__span">Talents applied</span>
