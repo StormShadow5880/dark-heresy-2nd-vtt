@@ -27,6 +27,7 @@ import { DHBasicActionManager } from '../actions/basic-action-manager.mjs';
 import { SYSTEM_ID } from '../hooks-manager.mjs';
 import { DarkHeresySettings } from '../dark-heresy-settings.mjs';
 import { activatePsychicPower, deactivatePsychicEffect, isActivatable } from '../actions/psychic-effect-manager.mjs';
+import { unnaturalDegrees } from '../rules/tactical/degrees.mjs';
 import { degreesOfFailure, degreesOfSuccess, toRuleDegrees } from '../rules/degrees.mjs';
 
 export class ActionData {
@@ -233,6 +234,16 @@ export class ActionData {
                 this.rollData.dos += extraDegrees;
                 this.rollData.ruleDos += extraDegrees;
                 this.addEffect('One-on-One', `+${extraDegrees} degree${extraDegrees > 1 ? 's' : ''} of success.`);
+            }
+
+            // Unnatural characteristic (X): a SUCCESSFUL test with that characteristic gets ceil(X/2) extra degrees (rules/tactical/degrees.mjs); never on a failure
+            const unnaturalKey = this.rollData.unnaturalKey ?? ({ WS: 'weaponSkill', BS: 'ballisticSkill', S: 'strength' })[this.rollData.baseChar] ?? null;
+            const unnaturalX = unnaturalKey ? Number(this.rollData.sourceActor?.characteristics?.[unnaturalKey]?.unnatural ?? this.rollData.actor?.characteristics?.[unnaturalKey]?.unnatural) || 0 : 0;
+            this.rollData.unnaturalBonus = unnaturalDegrees(unnaturalX);
+            if (this.rollData.unnaturalBonus > 0) {
+                this.rollData.dos += this.rollData.unnaturalBonus;
+                this.rollData.ruleDos += this.rollData.unnaturalBonus;
+                this.addEffect('Unnatural characteristic', `Unnatural (${unnaturalX}): +${this.rollData.unnaturalBonus} degree${this.rollData.unnaturalBonus > 1 ? 's' : ''} of success on a successful test.`);
             }
 
             if (actionItem) {

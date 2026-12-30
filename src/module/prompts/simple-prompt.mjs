@@ -108,6 +108,8 @@ export async function prepareSimpleRoll(simpleSkillData) {
                         applyHeavy(o.key);
                     }
                 }
+                // the characteristic of THIS test (the chosen one, else the preselected / given one) decides which Unnatural bonus counts
+                rollData.unnaturalKey = (choice && picked ? choice.options.find((x) => x.short === picked)?.key : null) ?? simpleSkillData.charKey ?? choice?.options?.find((o) => o.selected)?.key ?? null;
                 rollData.modifiers['difficulty'] = parseInt(element.querySelector('#difficulty').value);
                 rollData.modifiers['modifier'] = element.querySelector('#modifier').value;
                 const plan = planOriginRoll({

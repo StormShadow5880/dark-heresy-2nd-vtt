@@ -38,6 +38,12 @@ import { armedStateText, fighterOf, targetArmedState, unarmedAttackMalus } from 
 import { toFormula } from '../rules/formula.mjs';
 import { summariseModifiers } from '../rules/roll-summary.mjs';
 
+/** The key of a characteristic from its short name or key ("Per", "weaponSkill") */
+export function keyOfShort(actor, short) {
+    const s = String(short ?? '').toLowerCase();
+    return Object.entries(actor?.characteristics ?? {}).find(([k, c]) => k.toLowerCase() === s || String(c.short ?? '').toLowerCase() === s)?.[0] ?? null;
+}
+
 export class RollData {
     difficulties = rollDifficulties();
     aims = aimModifiers();
@@ -259,6 +265,8 @@ export class WeaponRollData extends RollData {
     talentPlan = null;
     tacticalKeys = [];
     trainingNote = '';
+    unnaturalKey = null;
+    unnaturalBonus = 0;
     haywireNote = '';
     talentOptions = [];
     talentAttackKeys = [];
@@ -639,12 +647,14 @@ export class PsychicRollData extends RollData {
             this.baseTarget = actorSkill.current;
             this.baseChar = actorSkill.label;
             this.baseBonus = this.sourceActor.skillBonus(actorSkill);
+            this.unnaturalKey = keyOfShort(this.sourceActor, actorSkill.characteristic || actorSkill.characteristics?.[0]);
         } else {
             const characteristic = target.characteristic;
             const actorCharacteristic = this.sourceActor.getCharacteristicFuzzy(characteristic);
             this.baseTarget = actorCharacteristic.total;
             this.baseChar = actorCharacteristic.short;
             this.baseBonus = actorCharacteristic.bonus ?? Math.floor(actorCharacteristic.total / 10);
+            this.unnaturalKey = keyOfShort(this.sourceActor, actorCharacteristic.short);
         }
 
         if(target.isOpposed && this.targetActor) {

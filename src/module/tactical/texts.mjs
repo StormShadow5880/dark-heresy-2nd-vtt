@@ -85,6 +85,9 @@ const PAIRS = [
     ['Haywire Dead Zone: technology does not work here. The GM rules on the roll.', 'Haywire Tote Zone: Technik funktioniert hier nicht. Die SL entscheidet über den Wurf.'],
     ['is active here. Whether this technology is affected is for the GM to decide; nothing was applied.', 'ist hier aktiv. Ob diese Technik betroffen ist, entscheidet die SL; nichts wurde angewendet.'],
     ['on technology tests (one malus per roll).', 'auf Technikproben (ein Malus pro Wurf).'],
+    // Unnatural
+    ['Unnatural characteristic', 'Unnatürliche Eigenschaft'],
+    ['degrees of success on a successful test.', 'Erfolgsgrade bei einer erfolgreichen Probe.'], ['degree of success on a successful test.', 'Erfolgsgrad bei einer erfolgreichen Probe.'],
     // Daemonic and Undying
     ['The target is Undying: immune to poisons and toxic effects. No test, no damage.', 'Das Ziel ist Undying: immun gegen Gifte und toxische Effekte. Keine Probe, kein Schaden.'],
     ['does not count against this attack.', 'zählt gegen diesen Angriff nicht.'], ['Toughness Bonus +', 'Widerstandsbonus +'],
