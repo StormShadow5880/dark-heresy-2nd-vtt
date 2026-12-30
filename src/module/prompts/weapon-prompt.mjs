@@ -8,6 +8,7 @@ import { talentsOf } from '../rules/talent-query.mjs';
 import { claimWhirlwind } from '../combat/whirlwind.mjs';
 import { guardAction, guardCombatAction } from '../combat/action-account.mjs';
 import { blockOf } from '../combat/weapon-state.mjs';
+import { consumeInspired } from '../combat/inspire.mjs';
 import { DHPromptApplication } from './dh-prompt-base.mjs';
 
 export class WeaponAttackDialog extends DHPromptApplication {
@@ -79,6 +80,11 @@ export class WeaponAttackDialog extends DHPromptApplication {
         await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="dh-ui dh-card"><h3>${foundry.utils.escapeHTML(this.data.weapon.name)}</h3><p>Toughness ${check.roll.total} against ${toughness}: ${foundry.utils.escapeHTML(strain.text)}</p></div>` });
     }
 
+    /** Inspire: the attack that was made used the +10 up */
+    async _spendInspired(actor) {
+        if (this.data.tacticalKeys?.includes('inspired')) await consumeInspired(actor);
+    }
+
     _doubleTapRecord(actor) {
         const rd = this.data;
         return doubleTapRecord({ talents: talentsOf(actor.items), ranged: !!rd.weapon?.isRanged, action: rd.action, success: !!rd.success, targetUuid: rd.targetTokenUuid ?? null });
@@ -123,6 +129,7 @@ export class WeaponAttackDialog extends DHPromptApplication {
             if (!(await (stored.followUp ? claimFollowUp(actor, stored.id) : claimPending(actor, stored.id)))) return ui.notifications.warn('The moment has passed: that blow is gone.');
             await this.data.finalize();
             await this.weaponAttackData.performActionAndSendToChat();
+            await this._spendInspired(actor);
             await this._luminenStrain(actor);
             await this._offerFollowUps(actor);
             await this.close();
@@ -139,7 +146,8 @@ export class WeaponAttackDialog extends DHPromptApplication {
             charge: async () => (await claimWhirlwind(actor, { actionName: this.data.action, targetTokenUuid: this.data.targetTokenUuid ?? null, weaponId: this.data.weapon?.id ?? null })) || (plan?.enabled && plan.allowed ? guardAction(actor, { name: `Two-Weapon Attack (${this.data.action} + ${secondary.action})`, cost: 1, attack: true }) : guardCombatAction(actor, this.data.action)),
             attackPrimary: async () => {
                 await this.weaponAttackData.performActionAndSendToChat();
-                await this._luminenStrain(actor);
+                await this._spendInspired(actor);
+            await this._luminenStrain(actor);
                 await this._offerFollowUps(actor);
             },
             deferSecond: async () => {

@@ -186,6 +186,7 @@ export function actionChoices(actor = null) {
     // talent actions with their own flow (they start a dialog and book themselves)
     if (actor && hasCoverUp(actor)) tactical.push({ name: 'Cover-Up', subtypes: [], tactical: true, cost: 0 });
     if (actor && isProne(actor)) tactical.push({ name: 'Stand Up', subtypes: [], tactical: true, cost: standUpCostOf(actor) });
+    if (actor) tactical.push({ name: 'Inspire', subtypes: [], tactical: true, cost: 2 });
     if (actor && hasFlagellant(actor)) tactical.push({ name: 'Flagellant', subtypes: [], tactical: true, cost: 2 });
     if (actor && hasFrenzy(actor)) tactical.push({ name: 'Frenzy', subtypes: [], tactical: true, cost: frenzyCost({ flagellant: flagellantOn(actor) }) });
     if (actor && hasFlashOfInsight(actor)) tactical.push({ name: 'Flash of Insight', subtypes: [], tactical: true, cost: 0 });

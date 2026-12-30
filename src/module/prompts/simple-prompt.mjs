@@ -17,6 +17,7 @@ import { applicableItemBonuses, autoSuccess, itemBonusModifiers, itemNotes } fro
 import { hotshotOffer } from '../rules/action-offers.mjs';
 import { flagellantOffer } from '../rules/flagellant.mjs';
 import { flagellantOn } from '../combat/flagellant.mjs';
+import { consumeInspired, inspiredOn } from '../combat/inspire.mjs';
 import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
 import { jawsOfHellOffer, retryOffer } from '../rules/rule-gaps.mjs';
 import { adamantiumFaith, adamantiumOffer, masteryFateOption } from '../rules/reroll-offers.mjs';
@@ -103,6 +104,7 @@ export async function prepareSimpleRoll(simpleSkillData) {
     itemBonuses.push(
         ...talentTestOffers({ talents: namedTalents(actor?.items), skillKey, charKey: simpleSkillData.charKey }),
         ...banefulOffers({ creatures: banefulCreaturesNear(actor), skillKey, charKey: simpleSkillData.charKey, immune: hasTalent(talentsOf(actor?.items), 'Iron Faith') }),
+        ...(inspiredOn(actor) ? [{ id: 'talent:inspired', item: 'Inspired', modifier: 10, condition: 'Inspire (Command): the next test only, then the bonus is used up.', preset: true, label: 'Inspired' }] : []),
         ...flagellantOffer({ active: flagellantOn(actor), skillKey, charKey: simpleSkillData.charKey }),
         ...jawsOfHellOffer({ talents: namedTalents(actor?.items), skillKey, charKey: simpleSkillData.charKey }),
         ...adamantiumOffer({ talents: namedTalents(actor?.items), skillKey, charKey: simpleSkillData.charKey }),
@@ -214,6 +216,7 @@ export async function prepareSimpleRoll(simpleSkillData) {
                         rollData.originNotes = [...(rollData.originNotes ?? []), `Hotshot Pilot: 1 level of Fatigue, ${rollData.success ? `+${hot.gain} degree${hot.gain === 1 ? '' : 's'} of success` : `degrees of failure lowered to ${hot.newDof}`}.`];
                     }
                 }
+                if (chosenIds.includes('talent:inspired')) await consumeInspired(actor);
                 const extra = [...(auto.applies ? [auto.note] : []), ...itemNotes(noteIds, itemBonuses)];
                 if (extra.length) rollData.originNotes = [...(rollData.originNotes ?? []), ...extra];
                 const message = await sendActionDataToChat(simpleSkillData, simpleSkillData.repair ? { [SYSTEM_ID]: { repair: { itemUuid: simpleSkillData.repair.itemUuid, target: rollData.modifiedTarget, modifier: simpleSkillData.repair.modifier, helperActorId: simpleSkillData.repair.helperActorId ?? null, applied: false } } } : undefined);

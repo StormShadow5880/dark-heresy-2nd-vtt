@@ -64,6 +64,7 @@ export async function startTactical(actor, name) {
     if (name === 'Request Fear Test') return (await import('../combat/fear-request.mjs')).requestFearTest(actor);
     if (name === 'Cover-Up') return (await import('../combat/cover-up.mjs')).startCoverUp(actor);
     if (name === 'Stand Up') return (await import('../combat/stand-up.mjs')).startStandUp(actor);
+    if (name === 'Inspire') return (await import('../combat/inspire.mjs')).startInspire(actor);
     if (name === 'Flagellant') return (await import('../combat/flagellant.mjs')).startFlagellant(actor);
     if (name === 'Assassin Strike') return (await import('../combat/probe-actions.mjs')).startAssassinStrike(actor);
     if (name === 'Fear Test') return (await import('../combat/probe-actions.mjs')).startFearTest(actor);
@@ -292,6 +293,7 @@ export function registerTactical() {
     import('../combat/frenzy.mjs').then((m) => m.registerFrenzy());
     import('../combat/talent-healing.mjs').then((m) => m.registerNeverDie());
     import('../combat/flagellant.mjs').then((m) => m.registerFlagellant());
+    import('../combat/inspire.mjs').then((m) => m.registerInspire());
     import('../combat/fear-request.mjs').then((m) => m.registerFearRequest());
     import('../combat/cover-up.mjs').then((m) => m.registerCoverUp());
     import('../ui/subtlety-panel.mjs').then((m) => m.registerSubtlety());

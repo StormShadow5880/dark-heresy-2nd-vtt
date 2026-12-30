@@ -31,6 +31,7 @@ import { hardTargetModifier } from '../rules/defence-offers.mjs';
 import { hardTargetOn } from '../combat/defence-state.mjs';
 import { SIGHT_OPTIONS, sightModifier } from '../rules/sight.mjs';
 import { hasTalent, talentsOf, traitSet } from '../rules/talent-query.mjs';
+import { inspiredOn } from '../combat/inspire.mjs';
 import { daemonologistBonus, daemonologistOffered } from '../rules/reroll-offers.mjs';
 import { effectOnTest, techOf } from '../rules/tactical/haywire.mjs';
 import { haywireLevelFor } from '../tactical/haywire-lookup.mjs';
@@ -537,6 +538,7 @@ export class WeaponRollData extends RollData {
         this.tacticalKeys = [];
         if (!this.weapon || !this.sourceActor) return;
         this.evaluateHaywire();
+        if (inspiredOn(this.sourceActor)) { this.modifiers['inspired'] = 10; this.tacticalKeys.push('inspired'); }
         const m = tacticalModifier('attack', { actor: this.sourceActor, tokenUuid: this.sourceTokenUuid ?? null }, { actor: this.targetActor, tokenUuid: this.targetTokenUuid ?? null });
         const key = m.needsChoice ? `tactical: ${choiceNote(m)}` : m.applied ? `tactical: ${m.label}` : null;
         if (!key) return;

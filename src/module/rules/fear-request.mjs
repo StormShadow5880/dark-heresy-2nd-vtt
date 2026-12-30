@@ -11,11 +11,12 @@ export { fearModifier, fearTableBonus };
 export const FEAR_TEXT = {
     immune: 'immune (From Beyond)',
     skipped: 'ordinary horror, no test (Jaded)',
+    shielded: 'ignores the Fear of this creature (Terrify, until the end of the encounter)',
 };
 
 /** One row of the card from the result of the test */
-export function fearRow({ name, status, roll = null, target = null, degrees = 0, failedBy = 0, table = null, bulwark = 0 } = {}) {
-    return { name, status, roll, target, degrees: Number(degrees) || 0, failedBy: Number(failedBy) || 0, table, bulwark: bulwark > 0 ? { damage: bulwark, applied: false } : null };
+export function fearRow({ name, status, roll = null, target = null, degrees = 0, failedBy = 0, table = null, bulwark = 0, pending = false } = {}) {
+    return { name, status, roll, target, degrees: Number(degrees) || 0, failedBy: Number(failedBy) || 0, table, pending: !!pending, bulwark: bulwark > 0 ? { damage: bulwark, applied: false } : null };
 }
 
 /** The Bulwark of Faith damage (0 when it does not apply) */
@@ -26,10 +27,11 @@ export function bulwarkDamage({ talents = [], daemonic = false, passed = false, 
 
 /** The text of a row */
 export function rowText(row) {
-    if (row.status === 'immune' || row.status === 'skipped') return FEAR_TEXT[row.status];
+    if (row.status === 'immune' || row.status === 'skipped' || row.status === 'shielded') return FEAR_TEXT[row.status];
+    if (row.status === 'terrified') return `${row.note ?? 'Terrify'}: the effects of Fear are ignored`;
     const test = row.target ? `rolled ${row.roll} against ${row.target}` : `rolled ${row.roll}`;
     if (row.status === 'passed') return `${test}: passed${row.degrees > 1 ? ` (${row.degrees} degrees)` : ''}`;
-    return `${test}: failed by ${row.failedBy} degree${row.failedBy === 1 ? '' : 's'}${row.table ? `. ${row.table}` : ''}`;
+    return `${test}: failed by ${row.failedBy} degree${row.failedBy === 1 ? '' : 's'}${row.table ? `. ${row.table}` : row.pending ? '. The Fear table waits (Terrify possible)' : ''}`;
 }
 
 /** Characters that still have to roll: tokens that are not the source and not yet on the card */
