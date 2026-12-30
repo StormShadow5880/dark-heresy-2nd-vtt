@@ -179,6 +179,7 @@ Grundlage: `docs/talents-traits-audit.md` (Bestand), der Katalog v2 vom 30.12.20
 | True Grit | Bestand | R | Läuft. Korrektur: nur neu zugefügter kritischer Schaden wird um TB gemindert (mindestens 1). Das gegen den Code testen. | S | P1 |
 | Two-Weapon Master | Bestand | R | Läuft. Ergänzt: Zeile. | S | Basis |
 | Warp Lock | Angebot | R,Z | Knopf auf der Phänomen-Karte: 1× je Sitzung, 1d5 Energie auf den Kopf (ohne AP/TB), kein Focus Power bis zum eigenen Zugbeginn. Zähler am Actor, manuell zurückgesetzt. | M | P1 |
+| Binaric Screech | Angebot | S | Hausregel-Talent (Stufe 3, INT 45, Tech-Use +20, Mechanicus Implants): Knopf unter „Halbe Aktionen“, Punktwahl auf der Karte, Feld mit Region, Abklingzeit 1d5 Runden; Schalter getrennt von der NPC-Fähigkeit. | – | P2 |
 | Weapon Intuition | Angebot | P,R | Angriffsdialog: ungeübter Abzug 10 geringer, zusammen mit Weapon Training angezeigt. | S | Offen |
 
 ## Merkmale (41)

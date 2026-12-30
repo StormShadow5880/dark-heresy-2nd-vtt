@@ -165,6 +165,7 @@ Stand: Bestandsaufnahme des Repos (Kompendien `src/packs/talents`, `src/packs/tr
 | True Grit | 3 | PG 132 CB | ✅ umgesetzt | Schaden | Kritischen Schaden verringern (assign-damage, Bogen) | – | – |
 | Two-Weapon Master | 3 | PG 132 CB | ✅ umgesetzt | Angriff | Keine Abzüge mit zwei einhändigen Waffen | – | – |
 | Warp Lock | 3 | PG 133 CB | ⬜ nur Text | Psi | – | Phänomen 1× je Sitzung ignorieren (Knopf, 1d5 Energie am Kopf) | B |
+| Binaric Screech | 3 | House Rule | ✅ umgesetzt | Kampf | Haywire-Feld (Tactical Actions) | Halbe Aktion, Tech-Use +10, Feld am sichtbaren Punkt ≤ 30 m | – |
 | Weapon Intuition | 3 | PG 63 EO | ⬜ nur Text | Angriff | – | Abzug ungeübter Waffen −10 weniger (zusammen mit Weapon Training) | A |
 
 ## Merkmale (41)

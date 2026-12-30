@@ -245,3 +245,16 @@ test('Interaction offers only learned skills; Charm untrained is not offered; De
     assert.deepEqual(o.map((x) => x.key), ['deceive']);
     assert.deepEqual(o[0].counter, { skill: 'scrutiny' });
 });
+
+import { TACTICAL_ACTIONS, hasAbility, tacticalByName } from '../src/module/rules/tactical/actions.mjs';
+
+test('the three tactical actions are Half Actions with the subtypes Attack AND Concentration', () => {
+    assert.equal(TACTICAL_ACTIONS.length, 3);
+    for (const a of TACTICAL_ACTIONS) assert.deepEqual([a.type, a.subtype], [['Half'], ['Attack', 'Concentration']]);
+    assert.equal(tacticalByName('Analysis').id, 'analysis');
+});
+
+test('Binaric Screech is one ability for NPC entry and PC talent (name match on the item, not on a text)', () => {
+    assert.equal(hasAbility(['Binaric Screech']), true);
+    assert.equal(hasAbility(['Binary Screech Fan']), false);
+});
