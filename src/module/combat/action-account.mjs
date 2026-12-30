@@ -9,6 +9,7 @@ import { allCombatActions } from '../rules/combat-actions.mjs';
 import { alreadyBooked, chargeAction, checkAction, migrateLog } from '../rules/tactical/account-rules.mjs';
 import { hasWhirlwind } from './whirlwind.mjs';
 import { hasThunderCharge } from './thunder-charge.mjs';
+import { hasDisarm } from './disarm.mjs';
 import { hasFrenzy } from './frenzy.mjs';
 import { powersLocked } from './warp-lock.mjs';
 import { L, localisedDialog } from '../tactical/texts.mjs';
@@ -170,11 +171,14 @@ export async function resetAccount(actor) {
 export function actionChoices(actor = null) {
     const rows = allCombatActions()
         .map((a) => ({ name: a.name, subtypes: (a.subtype ?? []).filter((x) => x === 'Attack' || x === 'Concentration'), tactical: !!a.tactical, ...costFromTypes(a.type) }))
-        .filter((a) => !a.reaction);
+        .filter((a) => !a.reaction)
+        // Disarm has its own entry below (it starts the attack dialog); it is not a plain booking
+        .filter((a) => a.name !== 'Disarm');
     // the tactical actions (house rules): only those the actor may take; without an actor (old callers) only the world switches count
     const tactical = (actor ? tacticalFor(actor) : TACTICAL_ACTIONS.filter((a) => a.id !== 'screech' && tacticalOn(a.id))).map((a) => ({ name: a.name, subtypes: a.subtype, tactical: true, ...costFromTypes(a.type) }));
     // talent actions with their own flow (they start a dialog and book themselves)
     if (actor && hasFrenzy(actor)) tactical.push({ name: 'Frenzy', subtypes: [], tactical: true, cost: 2 });
+    if (actor && hasDisarm(actor)) tactical.push({ name: 'Disarm', subtypes: ['Attack'], tactical: true, cost: 2 });
     if (actor && hasThunderCharge(actor)) tactical.push({ name: 'Thunder Charge', subtypes: [], tactical: true, cost: 0 });
     if (actor && hasWhirlwind(actor)) tactical.push({ name: 'Whirlwind of Death', subtypes: ['Attack'], tactical: true, cost: 1 });
     return [

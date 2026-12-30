@@ -60,6 +60,7 @@ function askGm(payload) {
 
 export async function startTactical(actor, name) {
     if (name === 'Frenzy') return (await import('../combat/frenzy.mjs')).startFrenzy(actor);
+    if (name === 'Disarm') return (await import('../combat/disarm.mjs')).startDisarm(actor);
     if (name === 'Thunder Charge') return (await import('../combat/thunder-charge.mjs')).startThunderCharge(actor);
     if (name === 'Whirlwind of Death') return (await import('../combat/whirlwind.mjs')).startWhirlwind(actor);
     const action = tacticalByName(name);

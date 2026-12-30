@@ -146,7 +146,7 @@ export class TargetedActionManager {
         };
     }
 
-    async performWeaponAttack(source = null, target = null, weapon = null, { secondAttack = null } = {}) {
+    async performWeaponAttack(source = null, target = null, weapon = null, { secondAttack = null, presetAction = null, meleeOnly = false } = {}) {
         game.dh.log('performWeaponAttack', { source, target, weapon });
         const rollData = this.createSourceAndTargetData(source, target);
         if (!rollData) return;
@@ -184,6 +184,9 @@ export class TargetedActionManager {
         weaponRollData.distance = rollData.distance;
         // the second attack of a Two-Weapon Attack: its weapon, action and penalty are fixed, no action is charged
         weaponRollData.secondAttack = secondAttack;
+        // an action chosen in the action list (Disarm): the dialog starts with it, and only melee weapons are offered
+        if (meleeOnly) weaponRollData.weapons = weaponRollData.weapons.filter((w) => w.isMelee);
+        if (presetAction) weaponRollData.action = presetAction;
         await prepareWeaponRoll(weaponAttack);
     }
 
