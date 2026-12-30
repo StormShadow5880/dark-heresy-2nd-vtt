@@ -2,7 +2,7 @@
  * Servo-armour movement under Haywire: base movement −1 (minor), −3 (major), 1 m (dead zone), never below 1 (rules/tactical/haywire.mjs servoMovement).
  * Only the wearer of equipped Power armour is affected (structured: armour type "Power"); the Full, Charge and Run distances keep their multiples of the Half distance.
  */
-import { sprintMovement } from '../rules/action-offers.mjs';
+import { preternaturalCharge, sprintMovement } from '../rules/action-offers.mjs';
 import { talentsOf } from '../rules/talent-query.mjs';
 import { movementOf } from '../rules/hud-actions.mjs';
 import { servoMovement } from '../rules/tactical/haywire.mjs';
@@ -23,7 +23,7 @@ export function servoDistances(m, level, wearer) {
 export function effectiveMovement(actor) {
     const base = movementOf(actor?.system);
     // Sprint: the Full Move is raised by the Agility Bonus (rules/action-offers.mjs)
-    const m = sprintMovement(base, { talents: talentsOf(actor?.items), agilityBonus: actor?.characteristics?.agility?.bonus });
+    const m = preternaturalCharge(sprintMovement(base, { talents: talentsOf(actor?.items), agilityBonus: actor?.characteristics?.agility?.bonus }), { talents: talentsOf(actor?.items) });
     if (!m || !wearsServo(actor)) return m;
     return servoDistances(m, haywireLevelFor(actor), true);
 }

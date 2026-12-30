@@ -20,6 +20,7 @@ export const STATE_FLAGS = [
     { key: 'favoriteSkills', on: 'actor', label: 'Favourite skills', resettable: true, note: 'The key skills of the overview.' },
     { key: 'assassinStrike', on: 'actor', label: 'Assassin Strike used', resettable: true, note: 'The combat and round in which the character used Assassin Strike (once per round).' },
     { key: 'cluesFromTheCrowds', on: 'actor', label: 'Clues from the Crowds used', resettable: true, note: 'The world time of the last re-roll of Clues from the Crowds (once per day). Reset it to allow another.' },
+    { key: 'ambassadorImperialis', on: 'actor', label: 'Ambassador Imperialis used', resettable: true, note: 'The once per encounter re-roll of Ambassador Imperialis was used. Reset it at the start of a new encounter.' },
     { key: 'prosanguineLock', on: 'actor', label: 'Prosanguine lost', resettable: true, note: 'World time until which Prosanguine is lost after a roll of 96 or more.' },
     { key: 'neverDie', on: 'actor', label: 'Never Die active', resettable: true, note: 'The combat in which Never Die ignores the penalties of fatigue; it ends with that combat.' },
     // time based

@@ -52,8 +52,9 @@ export function talentTestOffers({ talents = [], skillKey = null, charKey = null
 }
 
 /** Baneful Presence: the creatures with the trait, each { name, x, distance } (metres); the offer is one -10 for the nearest in range */
-export function banefulOffers({ creatures = [], charKey = null, skillKey = null } = {}) {
-    if (skillKey || charKey !== 'willpower') return [];
+export function banefulOffers({ creatures = [], charKey = null, skillKey = null, immune = false } = {}) {
+    // Iron Faith: immune to Baneful Presence
+    if (immune || skillKey || charKey !== 'willpower') return [];
     const near = creatures.filter((c) => Number(c.x) > 0 && Number(c.distance) <= Number(c.x)).sort((a, b) => a.distance - b.distance);
     if (!near.length) return [];
     const c = near[0];

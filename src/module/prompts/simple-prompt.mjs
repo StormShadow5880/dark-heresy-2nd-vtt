@@ -14,7 +14,8 @@ import { applicableOriginBonuses, applyOriginResult, planOriginRoll } from '../r
 import { describeSpend } from '../rules/fate.mjs';
 import { getDefaults as itemEffectDefaults, testBonuses } from '../rules/item-effects.mjs';
 import { applicableItemBonuses, autoSuccess, itemBonusModifiers, itemNotes } from '../rules/item-bonuses.mjs';
-import { retryOffer } from '../rules/rule-gaps.mjs';
+import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
+import { jawsOfHellOffer, retryOffer } from '../rules/rule-gaps.mjs';
 import { adamantiumFaith, adamantiumOffer, masteryFateOption } from '../rules/reroll-offers.mjs';
 import { banefulOffers, namedTalents, talentTestOffers } from '../rules/test-offers.mjs';
 import { banefulCreaturesNear } from '../combat/baneful.mjs';
@@ -98,7 +99,8 @@ export async function prepareSimpleRoll(simpleSkillData) {
     // talents and traits that offer a modifier on this test (rules/test-offers.mjs): ticked by hand
     itemBonuses.push(
         ...talentTestOffers({ talents: namedTalents(actor?.items), skillKey, charKey: simpleSkillData.charKey }),
-        ...banefulOffers({ creatures: banefulCreaturesNear(actor), skillKey, charKey: simpleSkillData.charKey }),
+        ...banefulOffers({ creatures: banefulCreaturesNear(actor), skillKey, charKey: simpleSkillData.charKey, immune: hasTalent(talentsOf(actor?.items), 'Iron Faith') }),
+        ...jawsOfHellOffer({ talents: namedTalents(actor?.items), skillKey, charKey: simpleSkillData.charKey }),
         ...adamantiumOffer({ talents: namedTalents(actor?.items), skillKey, charKey: simpleSkillData.charKey }),
     );
     if (itemBonuses.length) content = content.replace(/<\/div>\s*$/, `${itemBonusHtml(itemBonuses)}</div>`);
@@ -189,15 +191,14 @@ export async function prepareSimpleRoll(simpleSkillData) {
                     Object.assign(rollData, { success: true, dof: 0, dos: Number(rollData.success ? rollData.dos : 0) || 0 });
                     rollData.ruleDos = toRuleDegrees(rollData.dos);
                 }
-                // Adamantium Faith (ticked): the Willpower Bonus is taken from the degrees of failure of a failed Fear or Pinning test
-                if (chosenIds.includes('talent:adamantium') && !rollData.success) {
-                    const af = adamantiumFaith({ ruleDof: rollData.ruleDof, willpowerBonus: actor?.system?.characteristics?.willpower?.bonus });
-                    if (af.passes) {
-                        Object.assign(rollData, { success: true, dof: 0, dos: 0, ruleDof: 0, ruleDos: 1 });
-                    } else if (af.text) {
-                        rollData.ruleDof = af.ruleDof;
-                    }
-                    if (af.text) rollData.originNotes = [...(rollData.originNotes ?? []), af.text];
+                // Adamantium Faith (Willpower Bonus) and Into the Jaws of Hell (Fellowship Bonus), ticked: the bonus is taken from the degrees of failure of a failed Fear or Pinning test
+                for (const [tick, bonusKey] of [['talent:adamantium', 'willpower'], ['talent:jaws', 'fellowship']]) {
+                    if (!chosenIds.includes(tick) || rollData.success) continue;
+                    const af = adamantiumFaith({ ruleDof: rollData.ruleDof, willpowerBonus: actor?.system?.characteristics?.[bonusKey]?.bonus });
+                    const text = af.text.replace('Adamantium Faith', tick === 'talent:jaws' ? 'Into the Jaws of Hell' : 'Adamantium Faith').replace('Willpower Bonus', bonusKey === 'fellowship' ? 'Fellowship Bonus' : 'Willpower Bonus');
+                    if (af.passes) Object.assign(rollData, { success: true, dof: 0, dos: 0, ruleDof: 0, ruleDos: 1 });
+                    else if (af.text) rollData.ruleDof = af.ruleDof;
+                    if (text) rollData.originNotes = [...(rollData.originNotes ?? []), text];
                 }
                 const extra = [...(auto.applies ? [auto.note] : []), ...itemNotes(noteIds, itemBonuses)];
                 if (extra.length) rollData.originNotes = [...(rollData.originNotes ?? []), ...extra];
@@ -262,10 +263,11 @@ async function offerRetry(actor, simpleSkillData, rollData) {
     if (!actor || !simpleSkillData.skillKey || simpleSkillData.isRetry) return;
     const FLAG = 'cluesFromTheCrowds';
     const now = Number(game.time?.worldTime ?? 0);
-    const offer = retryOffer({ talents: namedTalents(actor.items), skillKey: simpleSkillData.skillKey, success: !!rollData.success, retried: !!simpleSkillData.isRetry, usedAt: actor.getFlag(SYSTEM_ID, FLAG) ?? null, now });
+    const offer = retryOffer({ talents: namedTalents(actor.items), skillKey: simpleSkillData.skillKey, success: !!rollData.success, retried: !!simpleSkillData.isRetry, usedAt: actor.getFlag(SYSTEM_ID, FLAG) ?? null, now, ambassadorUsed: !!actor.getFlag(SYSTEM_ID, 'ambassadorImperialis') });
     if (!offer) return;
     const ok = await foundry.applications.api.DialogV2.confirm({ classes: ['dh-ui', 'dh-dialog'], window: { title: offer.label }, content: `<p>${foundry.utils.escapeHTML(offer.label)}?</p>`, rejectClose: false, modal: false });
     if (ok !== true) return;
     if (offer.once === 'day') await actor.setFlag(SYSTEM_ID, FLAG, now);
+    if (offer.once === 'encounter') await actor.setFlag(SYSTEM_ID, 'ambassadorImperialis', true);
     await actor.rollSkill(simpleSkillData.skillKey, simpleSkillData.specKey ?? null, { presetModifier: offer.modifier, retry: true });
 }

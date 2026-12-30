@@ -72,3 +72,33 @@ test('Touched by the Fates (X) gives X Fate Points, other traits none', () => {
     assert.equal(touchedByTheFates([{ name: 'Touched by the Fates', level: 3 }]), 3);
     assert.equal(touchedByTheFates([{ name: 'Fear (3)' }]), 0);
 });
+
+import { jawsOfHellOffer, witchFinderAdvance } from '../src/module/rules/rule-gaps.mjs';
+import { banefulOffers } from '../src/module/rules/test-offers.mjs';
+import { preternaturalCharge } from '../src/module/rules/action-offers.mjs';
+import { adamantiumFaith } from '../src/module/rules/reroll-offers.mjs';
+
+test('Ambassador Imperialis, Archivator and Into the Jaws of Hell', () => {
+    assert.equal(gapOffers({ talents: nt('Ambassador Imperialis'), skillKey: 'charm' })[0].modifier, 20);
+    assert.equal(gapOffers({ talents: nt('Ambassador Imperialis'), skillKey: 'dodge' }).length, 0);
+    assert.equal(retryOffer({ talents: nt('Ambassador Imperialis'), skillKey: 'charm', success: false }).once, 'encounter');
+    assert.equal(retryOffer({ talents: nt('Ambassador Imperialis'), skillKey: 'charm', success: false, ambassadorUsed: true }), null);
+    assert.equal(retryOffer({ talents: nt('Archivator'), skillKey: 'scholasticLore', success: false }).modifier, -10);
+    assert.equal(retryOffer({ talents: nt('Archivator'), skillKey: 'dodge', success: false }), null);
+    assert.equal(jawsOfHellOffer({ talents: nt('Into the Jaws of Hell'), charKey: 'willpower' }).length, 1);
+    assert.equal(jawsOfHellOffer({ talents: nt('Into the Jaws of Hell'), charKey: 'agility' }).length, 0);
+    assert.equal(adamantiumFaith({ ruleDof: 3, willpowerBonus: 3 }).passes, true, 'the same arithmetic with the Fellowship Bonus');
+});
+
+test('Preternatural Speed doubles the Charge, Iron Faith lifts Baneful Presence, Witch Finder gives Psyniscience Rank 1', () => {
+    const m = { half: 4, full: 8, charge: 12, run: 24 };
+    assert.equal(preternaturalCharge(m, { talents: t('Preternatural Speed') }).charge, 24);
+    assert.equal(preternaturalCharge(m, { talents: t() }).charge, 12);
+    const near = [{ name: 'Daemon', x: 10, distance: 3 }];
+    assert.equal(banefulOffers({ creatures: near, charKey: 'willpower' }).length, 1);
+    assert.equal(banefulOffers({ creatures: near, charKey: 'willpower', immune: true }).length, 0);
+    assert.equal(witchFinderAdvance('psyniscience', 0, t('Witch Finder')), 1);
+    assert.equal(witchFinderAdvance('psyniscience', 2, t('Witch Finder')), 2);
+    assert.equal(witchFinderAdvance('awareness', 0, t('Witch Finder')), 0);
+    assert.equal(witchFinderAdvance('psyniscience', 0, t()), 0);
+});

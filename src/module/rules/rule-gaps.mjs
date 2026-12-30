@@ -9,6 +9,7 @@
  *  - From Beyond: immune to Fear, Pinning and Insanity.
  */
 import { hasTalent } from './talent-query.mjs';
+import { isSocialSkill } from './relations.mjs';
 
 export const DAY_SECONDS = 86400;
 const has = (talents, base) => talents.some((t) => t.base === base);
@@ -22,6 +23,7 @@ export function gapOffers({ talents = [], skillKey = null } = {}) {
         add('coordinated', 'Coordinated Interrogation', 10, 'Interrogation tests.');
         add('coordinated-partner', 'Coordinated Interrogation: partner', 5, 'Another interrogator with Coordinated Interrogation helps.');
     }
+    if (isSocialSkill(skillKey) && has(talents, 'ambassadorimperialis')) add('ambassador', 'Ambassador Imperialis', 20, 'Only dealing with xenos or non-Imperial NPCs: lifts a penalty of up to 20 (do not tick without such a penalty).');
     if (skillKey === 'medicae' && has(talents, 'superiorchirurgeon')) add('chirurgeon', 'Superior Chirurgeon', 20, 'Medicae tests.');
     return out;
 }
@@ -31,8 +33,10 @@ export function gapOffers({ talents = [], skillKey = null } = {}) {
  * @param p { talents, skillKey, success, retried (this roll already is a retry), usedAt (world seconds of the last Clues re-roll or null), now }
  * @returns {{ id, label, modifier, once }|null}
  */
-export function retryOffer({ talents = [], skillKey = null, success = false, retried = false, usedAt = null, now = 0 } = {}) {
+export function retryOffer({ talents = [], skillKey = null, success = false, retried = false, usedAt = null, now = 0, ambassadorUsed = false } = {}) {
     if (success || retried) return null;
+    if (['scholasticLore', 'forbiddenLore'].includes(skillKey) && has(talents, 'archivator')) return { id: 'archivator', label: 'Archivator: re-roll at -10 (recorded sources)', modifier: -10, once: 'test' };
+    if (isSocialSkill(skillKey) && has(talents, 'ambassadorimperialis') && !ambassadorUsed) return { id: 'ambassador', label: 'Ambassador Imperialis: re-roll (xenos or non-Imperial NPC, once per encounter)', modifier: 0, once: 'encounter' };
     if (skillKey === 'awareness' && has(talents, 'keenintuition')) return { id: 'keen-intuition', label: 'Keen Intuition: retry once at -10', modifier: -10, once: 'test' };
     if (skillKey === 'inquiry' && has(talents, 'cluesfromthecrowds')) {
         const used = usedAt !== null && usedAt !== undefined && Number(now) - Number(usedAt) < DAY_SECONDS && Number(now) >= Number(usedAt);
@@ -75,4 +79,13 @@ export function touchedByTheFates(traits = []) {
         if (m) best = Math.max(best, Number(m[1]) || Number(t.level) || 0);
     }
     return best;
+}
+
+/** Witch Finder: counts as having Psyniscience at Rank 1 (Known) without being a psyker */
+export const witchFinderAdvance = (skillKey, advance, talents) => (skillKey === 'psyniscience' && hasTalent(talents, 'Witch Finder') && !(Number(advance) >= 1) ? 1 : advance);
+
+/** Into the Jaws of Hell: the Fellowship Bonus is taken from the degrees of failure of a failed Fear or Pinning test (like Adamantium Faith with the Willpower Bonus) */
+export function jawsOfHellOffer({ talents = [], skillKey = null, charKey = null } = {}) {
+    if (skillKey || charKey !== 'willpower' || !has(talents, 'intothejawsofhell')) return [];
+    return [{ id: 'talent:jaws', item: 'Into the Jaws of Hell', modifier: 0, condition: 'Only a Fear or Pinning test: the Fellowship Bonus is subtracted from the degrees of failure.', preset: false, label: 'Into the Jaws of Hell' }];
 }

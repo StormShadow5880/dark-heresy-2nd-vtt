@@ -237,3 +237,21 @@ Nicht in Foundry geprüft. Tests: `test/probe-offers.test.mjs`.
 Außerdem: vier bisher nicht registrierte Zustandsflags (Assassin Strike, Clues from the Crowds, Prosanguine, Never Die) stehen jetzt in der Liste der Modulzustände.
 
 Nicht in Foundry geprüft. Tests: `test/rule-gaps.test.mjs`.
+
+### Text-offen-Gruppe
+
+Von den 52 Fällen „bewusst nur Text“ sind die klar beschriebenen mit kleinem Aufwand umgesetzt. Die übrigen bleiben Text (Gründe unten).
+
+| ID | Fall | Stand |
+|---|---|---|
+| T032 | Ambassador Imperialis | 🟡 Häkchen +20 bei sozialen Proben („nur gegen Xenos/Nicht-Imperiale; nur bei einem Abzug anhaken“) und einmaliger Neuwurf je Begegnung nach misslungener Probe (Flag „Ambassador Imperialis used“, die SL setzt es beim Modulzustand zurück). Ob das Gegenüber Xenos ist, entscheidet der Spieler |
+| T033 | Archivator | 🟡 Nach misslungener Scholastic- oder Forbidden-Lore-Probe Neuwurf mit −10 (einmal je Probe). Ob eine Quelle vorliegt, entscheidet der Spieler |
+| T103 | Into the Jaws of Hell | 🟡 Häkchen im Willenskraft-Test wie Adamantium Faith, aber mit dem Gemeinschaftsbonus (FelB) |
+| T110 | Preternatural Speed | ✅ Die Charge-Strecke ist verdoppelt (Bewegungsberechnung) |
+| T104 | Iron Faith | ✅ Das Angebot „Baneful Presence −10“ erscheint nicht mehr |
+| T081 | Witch Finder | ✅ Psyniscience zählt als Rang 1 (Known), auch für Nicht-Psyker (Bogenwert und Probe) |
+| T013 | Grenadier | 🟡 Hinweis auf der Abweichungskarte eines Fehlwurfs: „um bis zu halben BF-Bonus verringern“. Die Streuung selbst wird nicht verändert |
+
+Bleiben bewusst Text, weil entweder der Textinhalt für eine Rechenregel nicht eindeutig ist (T061 Iron Resolve: „10 modifier“ ohne Vorzeichen; T122 Weapon Intuition: der Ausbildungsabzug wird heute nur als Hinweis gezeigt), das System die Grundlage nicht kennt (Fahrzeug- und Reitregeln T019, T025, T057, T099, T111; Korruptions-/Wahnsinnszuwachs mit Abfang T053, T084, T090, T100; Subtlety/Influence T043, T092; Psi-Zusätze T045, T069, T076, T112; Bewegungsarten der Kreaturen M001, M008, M014, M016, M024, M030, M032, M039; Aktion „Aufstehen“ gibt es nicht, deshalb nicht für T017 Leap Up) oder der Fall eine reine Beschreibung ist (T015 Jaded, M002 Amphibious, M005 Bestial, M019 Mechanicus Implants, T060, T097, T063, T082, T067, T010, T011, T018, T037, T051, T073, T089, T093, T003 Bodyguard, T113 Shield Wall). Jeder dieser Punkte ist ein eigener, größerer Baustein und kann auf Wunsch einzeln gebaut werden.
+
+Nicht in Foundry geprüft. Tests: `test/rule-gaps.test.mjs`.

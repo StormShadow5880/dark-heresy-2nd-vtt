@@ -17,6 +17,9 @@ export function disarmOutcome({ won = false, ownDegrees = 0 } = {}) {
 
 export const jamClearCost = (talents) => (hasTalent(talents, 'Technical Knock') ? 1 : 2);
 
+/** Preternatural Speed: the Charge distance is doubled */
+export const preternaturalCharge = (m, { talents = [] } = {}) => (m && hasTalent(talents, 'Preternatural Speed') ? { ...m, charge: m.charge * 2 } : m);
+
 /** The distances with Sprint: Full Move + Agility Bonus */
 export function sprintMovement(m, { talents = [], agilityBonus = 0 } = {}) {
     if (!m || !hasTalent(talents, 'Sprint')) return m;

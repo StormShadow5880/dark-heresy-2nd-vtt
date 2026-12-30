@@ -313,7 +313,7 @@ export class ActionData {
             this.rollData.ruleDof = toRuleDegrees(this.rollData.dof);
 
             if(this.rollData.isThrown) {
-                this.addEffect('Deviation', `The shot strays [[ 1d5 ]]m off course, ${scatterDirection()}.`);
+                this.addEffect('Deviation', `The shot strays [[ 1d5 ]]m off course, ${scatterDirection()}.${this.rollData.sourceActor?.hasTalent?.('Grenadier') ? ` Grenadier: reduce it by up to ${Math.floor((Number(this.rollData.sourceActor.characteristics?.ballisticSkill?.bonus) || 0) / 2)} m (half the Ballistic Skill Bonus).` : ''}`);
             }
 
             if (this.rollData.roll.total === 100) {

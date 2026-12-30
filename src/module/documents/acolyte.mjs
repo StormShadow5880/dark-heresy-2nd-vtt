@@ -21,7 +21,7 @@ import { num, sumSpentXp } from '../rules/advancement.mjs';
 import { isPsychicPowerActive } from '../actions/psychic-effect-manager.mjs';
 import { LUMINEN_FLAG, LUMINEN_ID, luminenProfiles } from '../rules/luminen.mjs';
 import { talentsOf } from '../rules/talent-query.mjs';
-import { touchedByTheFates } from '../rules/rule-gaps.mjs';
+import { touchedByTheFates, witchFinderAdvance } from '../rules/rule-gaps.mjs';
 import { initiativeFor } from '../rules/initiative.mjs';
 import { UNARMED_FLAG, UNARMED_ID, UNARMED_NAME, unarmedProfile } from '../rules/unarmed.mjs';
 import { ELITE_FLAG, isUntouchable, untouchableFellowship } from '../rules/elite-purchase.mjs';
@@ -462,10 +462,12 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
     }
 
     _computeSkills() {
-        for (let skill of Object.values(this.skills)) {
+        const talents = talentsOf(this.items);
+        for (let [skillKey, skill] of Object.entries(this.skills)) {
             let short = !skill.characteristic || skill.characteristic === '' ? skill.characteristics[0] : skill.characteristic;
             let characteristic = this._findCharacteristic(short);
-            skill.current = characteristic.total + this._skillAdvanceToValue(skill.advance);
+            // Witch Finder counts as Psyniscience Rank 1 (rules/rule-gaps.mjs)
+            skill.current = characteristic.total + this._skillAdvanceToValue(witchFinderAdvance(skillKey, skill.advance, talents));
 
             if (skill.isSpecialist) {
                 for (let speciality of Object.values(skill.specialities)) {
