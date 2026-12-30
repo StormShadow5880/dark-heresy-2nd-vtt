@@ -89,3 +89,10 @@ export function jawsOfHellOffer({ talents = [], skillKey = null, charKey = null 
     if (skillKey || charKey !== 'willpower' || !has(talents, 'intothejawsofhell')) return [];
     return [{ id: 'talent:jaws', item: 'Into the Jaws of Hell', modifier: 0, condition: 'Only a Fear or Pinning test: the Fellowship Bonus is subtracted from the degrees of failure.', preset: false, label: 'Into the Jaws of Hell' }];
 }
+
+/** Nowhere to Hide: the degrees of the attack may lower the armour value of the target's cover. Only a note, the system has no cover points. */
+export function nowhereToHideNote({ talents = [], success = false, degrees = 0, melee = false } = {}) {
+    if (!hasTalent(talents, 'Nowhere to Hide') || !success || melee) return '';
+    const d = Number(degrees) || 0;
+    return d > 0 ? `Nowhere to Hide: the ${d} degree${d === 1 ? '' : 's'} of success of this attack may lower the armour value of the target's cover. The GM adjusts the cover by hand.` : '';
+}

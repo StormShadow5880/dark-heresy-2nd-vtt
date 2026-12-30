@@ -102,3 +102,14 @@ test('Preternatural Speed doubles the Charge, Iron Faith lifts Baneful Presence,
     assert.equal(witchFinderAdvance('awareness', 0, t('Witch Finder')), 0);
     assert.equal(witchFinderAdvance('psyniscience', 0, t()), 0);
 });
+
+import { nowhereToHideNote } from '../src/module/rules/rule-gaps.mjs';
+test('Nowhere to Hide: a note with the degrees, only with the talent, a ranged hit and degrees', () => {
+    const t = (...n) => talentsOf(n.map((name) => ({ type: 'talent', name })));
+    assert.match(nowhereToHideNote({ talents: t('Nowhere to Hide'), success: true, degrees: 3 }), /3 degrees/);
+    assert.match(nowhereToHideNote({ talents: t('Nowhere to Hide'), success: true, degrees: 1 }), /1 degree of/);
+    assert.equal(nowhereToHideNote({ talents: t(), success: true, degrees: 3 }), '');
+    assert.equal(nowhereToHideNote({ talents: t('Nowhere to Hide'), success: false, degrees: 3 }), '');
+    assert.equal(nowhereToHideNote({ talents: t('Nowhere to Hide'), success: true, degrees: 0 }), '');
+    assert.equal(nowhereToHideNote({ talents: t('Nowhere to Hide'), success: true, degrees: 3, melee: true }), '');
+});

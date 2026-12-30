@@ -45,6 +45,8 @@ import { furtherTargetCheck, originSnapshot } from '../rules/psychic-targeting.m
 import { lineOfSight } from '../combat/psychic-targeting.mjs';
 import { rerolledHit } from '../rules/unarmed.mjs';
 import { dodgeDestination } from '../rules/blast-dodge.mjs';
+import { nowhereToHideNote } from '../rules/rule-gaps.mjs';
+import { talentsOf } from '../rules/talent-query.mjs';
 import { SPRAY_ANGLE, coneDirection, inCone, sprayAvoidOutcome } from '../rules/spray.mjs';
 import {
     SPREAD_RANGE_M,
@@ -661,7 +663,7 @@ export async function requestDefence(actionData) {
                 stun: rd.isStun ? { bonus: Number(rd.sourceActor?.getCharacteristicFuzzy?.('Strength')?.bonus) || 0 } : null,
                 // combat talents: Inescapable Attack (-10 per degree of a successful attack to every evasion), Killing Strike (cannot be avoided)
                 evasionPenalty: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }) + tacticalDefence(rd).penalty - sturdyOf(rd).value,
-                tacticalNote: [tacticalDefence(rd).note, sturdyOf(rd).note].filter(Boolean).join(' '),
+                tacticalNote: [tacticalDefence(rd).note, sturdyOf(rd).note, nowhereToHideNote({ talents: talentsOf(rd.sourceActor?.items), success: rd.success, degrees: rd.ruleDos, melee: kind.melee })].filter(Boolean).join(' '),
                 takedown: !!rd.talentPlan?.applied?.some((a) => a.id === 'takedown'),
                 inescapable: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }),
                 unavoidable: !!(rd.weapon?.isMelee && rd.talentPlan?.effects.unavoidable),
