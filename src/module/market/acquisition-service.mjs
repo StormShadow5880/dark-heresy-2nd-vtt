@@ -3,6 +3,7 @@
  * (with an optional modifier) or declines; the executor rolls. Success = a one-time release of the item for this character (location-store.releaseItem),
  * so the normal purchase follows. Requests live in the world setting `market-requests` (nothing secret in it).
  */
+import { namedTalents, requisitionBase } from '../rules/test-offers.mjs';
 import { chosenQuality, withQuality } from '../rules/market/quality-variants.mjs';
 import { qualityText } from '../rules/market/craftsmanship.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
@@ -84,7 +85,8 @@ async function runDecide({ type, requestId, modifier = 0, userId }) {
     }
     // the ORIGINAL availability of the item (the stage the house rules moved it to does not count) and the official craftsmanship modifier of the requested quality
     const ease = availabilityEase({ background: actor.system?.bio?.background, backgroundId: actor.system?.bio?.backgroundId, type: source.type });
-    const target = acquisitionTarget({ influence: actor.characteristics?.influence?.total, availability: easierAvailability(source.system?.availability, ease), craftsmanship: qualityText(rec.quality ?? 'common'), gmModifier: modifier });
+    const requisition = requisitionBase({ talents: namedTalents(actor.items), influence: actor.characteristics?.influence?.total, fellowship: actor.characteristics?.fellowship?.total });
+    const target = acquisitionTarget({ influence: requisition.value, availability: easierAvailability(source.system?.availability, ease), craftsmanship: qualityText(rec.quality ?? 'common'), gmModifier: modifier });
     if (target === null) return card([T('NoItemData')], { whisper: [userId] });
     // no dice animation (neither of its own nor through the chat message): the card shows the numbers
     const check = await actor.rollCheck(target, { show: false });

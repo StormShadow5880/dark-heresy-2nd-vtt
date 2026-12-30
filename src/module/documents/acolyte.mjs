@@ -1,3 +1,4 @@
+import { namedTalents, talentCharAlternatives } from '../rules/test-offers.mjs';
 import { armorMongerPlan } from '../rules/armor-monger.mjs';
 import { unnaturalDegrees } from '../rules/tactical/degrees.mjs';
 import { armourPointsBonus } from '../rules/quality-effects.mjs';
@@ -153,6 +154,7 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         simpleSkillData.charChoices = characteristicChoices(
             this.skills[skillName],
             Object.entries(this.characteristics).map(([key, c]) => ({ key, short: c.short, label: c.label, total: c.total })),
+            talentCharAlternatives({ talents: namedTalents(this.items), skillKey: skillName }),
         );
         simpleSkillData.trainingValue = this._skillAdvanceToValue(skill.advance);
         simpleSkillData.plainLabel = label;

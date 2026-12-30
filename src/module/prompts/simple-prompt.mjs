@@ -14,6 +14,8 @@ import { applicableOriginBonuses, applyOriginResult, planOriginRoll } from '../r
 import { describeSpend } from '../rules/fate.mjs';
 import { getDefaults as itemEffectDefaults, testBonuses } from '../rules/item-effects.mjs';
 import { applicableItemBonuses, autoSuccess, itemBonusModifiers, itemNotes } from '../rules/item-bonuses.mjs';
+import { banefulOffers, namedTalents, talentTestOffers } from '../rules/test-offers.mjs';
+import { banefulCreaturesNear } from '../combat/baneful.mjs';
 import { toRuleDegrees } from '../rules/degrees.mjs';
 import { bindSection, handleSelection, relationContext, sectionHtml } from '../relations/roll.mjs';
 
@@ -88,6 +90,11 @@ export async function prepareSimpleRoll(simpleSkillData) {
         // bonuses written as data on the items (rules/item-effects.mjs, src/data/item-effects.yml)
         ...testBonuses(carried(actor?.items).filter((i) => !i.isNestedItem?.()), itemEffectDefaults(), { skillKey, specKey: simpleSkillData.specKey, charKey: simpleSkillData.charKey }),
     ];
+    // talents and traits that offer a modifier on this test (rules/test-offers.mjs): ticked by hand
+    itemBonuses.push(
+        ...talentTestOffers({ talents: namedTalents(actor?.items), skillKey, charKey: simpleSkillData.charKey }),
+        ...banefulOffers({ creatures: banefulCreaturesNear(actor), skillKey, charKey: simpleSkillData.charKey }),
+    );
     if (itemBonuses.length) content = content.replace(/<\/div>\s*$/, `${itemBonusHtml(itemBonuses)}</div>`);
     if (simpleSkillData.repair) {
         const r = simpleSkillData.repair;

@@ -128,3 +128,20 @@ Nicht in Foundry geprüft. Tests: `test/trait-damage.test.mjs`.
 | T042 | Counter Attack | ⬜ offen: braucht Knopf auf der Karte nach erfolgreichem Parieren und einen freien Angriff ohne Aktionsbuchung |
 
 Nicht in Foundry geprüft. Tests: `test/defence-offers.test.mjs`.
+
+### Proben
+
+Alle Angebote erscheinen im Proben-Dialog als Kästchen mit Bedingungstext in der Liste der Ausrüstungsboni, nie vorangekreuzt (`rules/test-offers.mjs`).
+
+| ID | Fall | Stand |
+|---|---|---|
+| T021 | Peer | ✅ +10 auf soziale Proben (Charm, Command, Commerce, Deceive, Inquiry, Intimidate) und Fellowship/Influence, Gruppe aus dem Talentnamen. **Nicht geprüft:** „Influence +1 beim Erwerb“ |
+| T009 | Enemy | ✅ −10 je Enemy-Talent der Gruppe (Rang = Anzahl der Talente derselben Gruppe), Gruppe und Rang im Namen |
+| T024 | Resistance | ✅ +10 nur auf die reine Charakteristikprobe, die passende Bedrohung (Fear/Psychic Powers: WP; sonst Toughness) |
+| T086 | Bastion of Iron Will | ✅ +15 als Kästchen auf Willpower-Proben, Bedingung: vergleichende Abwehr gegen Psikräfte. **Hängt nicht am Psi-Dialog:** die Abwehrprobe selbst wird dort noch nicht angeboten |
+| M004 | Baneful Presence | ✅ Der Dialog sucht auf der Szene Token mit dem Merkmal; liegt eines innerhalb von X m, erscheint −10 auf Willpower-Proben |
+| T050 | Face in a Crowd | ✅ Fellowship als benannte Alternative zu Agility bei Stealth (jede Stealth-Probe; „Beschatten“ ist keine eigene Probe im System) |
+| T040 | Contact Network | ✅ Bei der Beschaffung (Requisition) zählt Fellowship statt Influence, wenn sie höher ist. Kein Hinweis auf der Chatkarte |
+| T074, T083, T096, T107, M013, M031 | Strong Minded, Adamantium Faith, Flash of Insight, Mastery, Fear, Soul Bound | ⬜ offen: brauchen Wiederholung nach dem Wurf, Furchtprobe-Auslöser, Fate-Ausgabe mit SL-Karte oder Psi-Phänomen-Würfel |
+
+Nicht in Foundry geprüft. Tests: `test/test-offers.test.mjs`.
