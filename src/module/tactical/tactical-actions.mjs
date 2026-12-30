@@ -59,6 +59,7 @@ function askGm(payload) {
 }
 
 export async function startTactical(actor, name) {
+    if (name === 'Frenzy') return (await import('../combat/frenzy.mjs')).startFrenzy(actor);
     if (name === 'Whirlwind of Death') return (await import('../combat/whirlwind.mjs')).startWhirlwind(actor);
     const action = tacticalByName(name);
     if (!action) return false;
@@ -257,6 +258,7 @@ export async function sweepTactical(combat) {
         });
         return state;
     }, combat);
+    await (await import('../combat/frenzy.mjs')).frenzyTurnStart(combat);
     await sweepFields(combat);
     await deadZoneFatigue(combat, applyFatigue);
     for (const { e, why } of ended) {
@@ -274,5 +276,6 @@ export function registerTactical() {
         if (data?.type === 'tactical-apply') runOnce({ id: data.opId, kind: data.type, label: data.action }, () => apply(data));
     });
     registerScreech({ isExecutor, runOnce });
+    import('../combat/frenzy.mjs').then((m) => m.registerFrenzy());
 }
 export { tacticalFor, tacticalById };

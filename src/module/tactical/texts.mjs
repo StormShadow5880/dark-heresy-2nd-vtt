@@ -85,6 +85,18 @@ const PAIRS = [
     ['Haywire Dead Zone: technology does not work here. The GM rules on the roll.', 'Haywire Tote Zone: Technik funktioniert hier nicht. Die SL entscheidet über den Wurf.'],
     ['is active here. Whether this technology is affected is for the GM to decide; nothing was applied.', 'ist hier aktiv. Ob diese Technik betroffen ist, entscheidet die SL; nichts wurde angewendet.'],
     ['on technology tests (one malus per roll).', 'auf Technikproben (ein Malus pro Wurf).'],
+    // Frenzy
+    ['Frenzy can only be prepared on your turn in a running combat.', 'Frenzy kann nur in deinem Zug in einem laufenden Kampf vorbereitet werden.'],
+    ['prepares the frenzy (Full Action). It becomes active at the start of the next round.', 'bereitet die Raserei vor (Volle Aktion). Sie wird zu Beginn der nächsten Runde aktiv.'],
+    ['is in a frenzy.', 'ist in Raserei.'], ['The frenzy of', 'Die Raserei von'], ['grows (round', 'wächst (Runde'],
+    ['Frenzy rules: no fleeing, no psychic powers, Fear, Pinning and Stunning do not affect you, the effects of Fatigue are ignored.', 'Raserei-Regeln: keine Flucht, keine psionischen Kräfte; Furcht, Niederhalten und Betäubung wirken nicht, die Folgen von Erschöpfung werden ignoriert.'],
+    ['Battle Rage: you may Parry.', 'Battle Rage: Du darfst parieren.'], ['You cannot Parry (no Battle Rage).', 'Du kannst nicht parieren (kein Battle Rage).'],
+    ['Attack the nearest enemy in melee, but not in an obviously suicidal way. The GM decides about "obviously suicidal".', 'Greife den nächsten Feind im Nahkampf an, aber nicht offensichtlich selbstmörderisch. Was „offensichtlich selbstmörderisch“ ist, entscheidet die SL.'],
+    ['End Frenzy (Willpower test)', 'Raserei beenden (Willenskraftprobe)'],
+    ['The combat is over.', 'Der Kampf ist vorbei.'], ['can end the frenzy with a Willpower test; on a failure the frenzy goes on and seeks the next target (NPCs first).', 'kann die Raserei mit einer Willenskraftprobe beenden; bei Misserfolg geht sie weiter und sucht das nächste Ziel (zuerst NSCs).'],
+    ['Willpower test', 'Willenskraftprobe'], ['failed. The frenzy goes on.', 'misslungen. Die Raserei geht weiter.'],
+    ['passed. The frenzy ends. It cannot be used again for an hour of game time.', 'bestanden. Die Raserei endet. Sie kann eine Spielstunde lang nicht erneut genutzt werden.'],
+    ['The frenzy is already being prepared.', 'Die Raserei wird bereits vorbereitet.'], ['The frenzy is already active.', 'Die Raserei ist bereits aktiv.'],
     // Takedown and Whirlwind
     ['Takedown: the hit causes no wounds if damage is left after armour and Toughness Bonus; the target tests Toughness instead (stunned and prone on a failure)', 'Takedown: Der Treffer verursacht keine Wunden, wenn nach Rüstung und Widerstandsbonus Schaden übrig bleibt; stattdessen würfelt das Ziel auf Toughness (bei Misserfolg betäubt und liegend)'],
     ['Damage was left after armour and Toughness Bonus', 'Nach Rüstung und Widerstandsbonus blieb Schaden übrig'], ['no wounds.', 'keine Wunden.'],

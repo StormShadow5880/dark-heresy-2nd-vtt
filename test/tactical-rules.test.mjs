@@ -331,3 +331,22 @@ test('Takedown is offered as a box for a melee Standard Attack or Charge only, n
     assert.equal(evaluateTalentRules(ctx('Standard Attack', false)).options.length, 0);
     assert.equal(evaluateTalentRules({ ...ctx('Standard Attack', true), selected: { takedown: true } }).applied[0].id, 'takedown');
 });
+
+import { atTurnStart, frenzyModifiers, lockAfterEnd, mayPrepare, prepare } from '../src/module/rules/tactical/frenzy.mjs';
+test('Frenzy: prepared in one round, active from the next, +10 more on the raised values each further round, never below 1', () => {
+    let st = prepare(null, 3);
+    assert.equal(atTurnStart(st, 3).changed, false);
+    const a = atTurnStart(st, 4);
+    assert.deepEqual([a.event, a.state.n], ['started', 1]);
+    assert.equal(atTurnStart(a.state, 4).changed, false);
+    assert.deepEqual([atTurnStart(a.state, 5).event, atTurnStart(a.state, 5).state.n], ['grew', 2]);
+    const m1 = frenzyModifiers({ totals: { ballisticSkill: 30, intelligence: 12, fellowship: 40 }, rounds: 1 });
+    assert.deepEqual([m1.weaponSkill, m1.ballisticSkill, m1.intelligence, m1.fellowship], [10, -20, -11, -20]);
+    assert.equal(frenzyModifiers({ totals: {}, rounds: 3 }).strength, 30);
+});
+test('Frenzy: cannot be prepared twice, and not within an hour of game time after it ended', () => {
+    assert.equal(mayPrepare({ state: { phase: 'active' } }).ok, false);
+    assert.equal(mayPrepare({ state: null, lockedUntil: lockAfterEnd(1000), worldTime: 2000 }).ok, false);
+    assert.equal(mayPrepare({ state: null, lockedUntil: lockAfterEnd(1000), worldTime: 4601 }).ok, true);
+    assert.equal(mayPrepare({ state: null }).ok, true);
+});

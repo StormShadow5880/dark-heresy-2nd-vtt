@@ -5,6 +5,7 @@ import { accountKey, accountView, attackUsed, canAfford, chargeAccount, cappedCo
 import { allCombatActions } from '../rules/combat-actions.mjs';
 import { alreadyBooked, chargeAction, checkAction, migrateLog } from '../rules/tactical/account-rules.mjs';
 import { hasWhirlwind } from './whirlwind.mjs';
+import { hasFrenzy } from './frenzy.mjs';
 import { L, localisedDialog } from '../tactical/texts.mjs';
 import { tacticalFor, tacticalOn } from '../tactical/tactical-settings.mjs';
 import { TACTICAL_ACTIONS } from '../rules/tactical/actions.mjs';
@@ -165,6 +166,7 @@ export function actionChoices(actor = null) {
     // the tactical actions (house rules): only those the actor may take; without an actor (old callers) only the world switches count
     const tactical = (actor ? tacticalFor(actor) : TACTICAL_ACTIONS.filter((a) => a.id !== 'screech' && tacticalOn(a.id))).map((a) => ({ name: a.name, subtypes: a.subtype, tactical: true, ...costFromTypes(a.type) }));
     // talent actions with their own flow (they start a dialog and book themselves)
+    if (actor && hasFrenzy(actor)) tactical.push({ name: 'Frenzy', subtypes: [], tactical: true, cost: 2 });
     if (actor && hasWhirlwind(actor)) tactical.push({ name: 'Whirlwind of Death', subtypes: ['Attack'], tactical: true, cost: 1 });
     return [
         ...[...rows, ...tactical].map((a) => ({ value: a.name, label: `${a.name} (${costLabel(a.cost)}${a.variable ? ' or more' : ''})`, cost: a.cost, subtypes: a.subtypes, tactical: a.tactical })),
