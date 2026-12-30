@@ -240,6 +240,7 @@ Enable Debug with: game.dh.debug = true
         DarkHeresySettings.applyDarkChat();
         preloadDossierImages();
         registerCombatSocket();
+        import('./combat/bodyguard.mjs').then((m) => m.registerBodyguard());
         registerOpposedSocket();
         registerExchangeSocket();
         registerHealingSocket();

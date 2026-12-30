@@ -189,6 +189,7 @@ export function registerCombatSocket() {
         else if (data?.type === 'undo') enqueue(() => undoTarget(data.messageId, data.targetUuid, data.userId));
         else if (data?.type === 'undo-assign') enqueue(() => undoAssigned(data.messageId, data.userId));
         else if (data?.type === 'reroll') enqueue(() => rerollTarget(data.messageId, data.targetUuid, data.userId));
+        else if (data?.type === 'bodyguard') enqueue(() => bodyguardStep(data));
         else if (data?.type === 'resolveRequest') enqueue(() => resolveRequest(data));
     });
 }
@@ -222,6 +223,38 @@ async function undoTarget(messageId, targetUuid, userId) {
         await message.update({ content: await renderCard(attack), [`flags.${SYSTEM_ID}.${ATTACK}`]: attack });
         throw error;
     }
+}
+
+/** Bodyguard (GM client): the row gets the note that the hit goes against the guard (rules/bodyguard.mjs); nothing is moved or assigned */
+async function bodyguardStep({ messageId, targetUuid, guardUuid, userId }) {
+    const message = game.messages.get(messageId);
+    const attack = message?.getFlag(SYSTEM_ID, ATTACK);
+    const entry = attack?.targets.find((t) => rowOf(t) === targetUuid);
+    if (!entry) return;
+    const guard = await actorFromUuid(guardUuid);
+    const user = game.users.get(userId);
+    if (!guard || (!user?.isGM && !guard.testUserPermission(user, 'OWNER'))) return;
+    const { bodyguardStatus, bodyguardNote } = await import('../rules/bodyguard.mjs');
+    const { talentsOf } = await import('../rules/talent-query.mjs');
+    const status = bodyguardStatus({ talents: talentsOf(guard.items), guardUuid: guard.uuid, targetUuid: entry.uuid, attackerUuid: attack.attackerUuid, rowState: entry.state, alreadyGuarded: !!entry.bodyguard });
+    if (!status.ok) return userId === game.user.id ? ui.notifications.warn(`Bodyguard: ${status.reason}.`) : undefined;
+    entry.bodyguard = { uuid: guard.uuid, name: guard.name };
+    entry.notes = [...(entry.notes ?? []), bodyguardNote({ guard: guard.name, target: entry.name, melee: !!entry.melee })];
+    await message.update({ content: await renderCard(attack), [`flags.${SYSTEM_ID}.${ATTACK}`]: attack });
+}
+
+/** Sends the Bodyguard step to the executor (or handles it here) */
+export async function requestBodyguard(message, targetUuid, guardUuid) {
+    const data = { type: 'bodyguard', messageId: message.id, targetUuid, guardUuid, userId: game.user.id };
+    if (isExecutor()) return enqueue(() => bodyguardStep(data));
+    if (!game.users.activeGM) return ui.notifications.warn('No GM is here to note this on the card.');
+    game.socket.emit(SOCKET, data);
+}
+
+/** The open rows of an attack card (for the Bodyguard menu): [{ rowId, name, tokenUuid, uuid }] */
+export function openRowsOf(message) {
+    const attack = message?.getFlag(SYSTEM_ID, ATTACK);
+    return (attack?.targets ?? []).filter((t) => t.state === 'open' && !t.bodyguard).map((t) => ({ rowId: rowOf(t), name: t.name, tokenUuid: t.tokenUuid ?? null, uuid: t.uuid, attackerUuid: attack.attackerUuid }));
 }
 
 /** Unarmed Specialist: the attacker re-rolls the damage of the open row once (GM client). The new roll replaces the old one. */
