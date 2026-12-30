@@ -206,8 +206,7 @@ type: talent
 ---
 data:
     aptitudes: Agility, Defence
-    benefit: When he would make an Agility test to avoid attacks from weapons with the
-        Spray quality, he may make the test using his Dodge (Ag) skill instead.
+    benefit: 'When he would make an Agility test to avoid attacks from weapons with the Spray quality, he may make the test using his Dodge (Ag) skill instead. The test is free (no Reaction); after a failure a regular Dodge as a Reaction is still possible.'
     cost: 0
     prerequisites: ''
     source: PG 63 EO

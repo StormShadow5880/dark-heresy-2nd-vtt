@@ -7,6 +7,8 @@
  *   -> otherwise every hit is reduced by armour (minus penetration) and toughness bonus and applied: wounds first,
  *      the rest becomes critical damage (AssignDamageData) -> one summary of the damage
  */
+import { sprayAvoid } from './spray.mjs';
+import { talentsOf } from './talent-query.mjs';
 import { armourModifier, weaponStatus } from '../combat/heavy-state.mjs';
 import { AssignDamageData } from '../rolls/assign-damage-data.mjs';
 import { MAX_CRITICAL } from './wounds.mjs';
@@ -380,11 +382,17 @@ export function targetNotes({ name, hits, storm = false, area = null }) {
     return notes;
 }
 
+/** The free Spray test as a choice of the row (no Reaction) */
+function sprayChoices(target) {
+    const avoid = sprayAvoid({ talents: talentsOf(target?.items), agility: target?.characteristics?.agility?.total, dodge: target?.skills?.dodge?.current });
+    return avoid ? [{ id: 'avoid', label: avoid.label, icon: 'fa-person-running', target: avoid.target, free: true }] : [];
+}
+
 /**
  * One row of the attack card.
  * @param target {{uuid: string, name: string, skills?: object}} the target actor
  */
-export function newTargetEntry({ takedown = false, tacticalNote = '', inescapable = null, tokenUuid = null, stun = null, target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false, meleeMode = 'dh2', attackerSpecials = [], attackRoll = null, blockedReason = '', feint = false, stance = false, evasionPenalty = 0, unavoidable = false }) {
+export function newTargetEntry({ spray = false, takedown = false, tacticalNote = '', inescapable = null, tokenUuid = null, stun = null, target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false, meleeMode = 'dh2', attackerSpecials = [], attackRoll = null, blockedReason = '', feint = false, stance = false, evasionPenalty = 0, unavoidable = false }) {
     const parry = melee ? parryMalus(fighterOf(target), attackerArmed) : { malus: 0, note: '' };
     // the mode of THIS row is fixed when the card is made (a later change of the setting does not touch a running card)
     const mode = rowMode({ mode: meleeMode, melee });
@@ -413,7 +421,12 @@ export function newTargetEntry({ takedown = false, tacticalNote = '', inescapabl
         melee,
         storm,
         area,
-        choices: defenceChoices(target, { melee, noDodge: !!area && !area.canDodge, attackerArmed, opposed: opposedCtx, evasionPenalty, unavoidable }),
+        choices: [
+            // Spray: the free Agility test comes first (rules/spray.mjs), then the usual Dodge as a Reaction
+            ...(spray ? sprayChoices(target) : []),
+            ...defenceChoices(target, { melee, noDodge: !!area && !area.canDodge, attackerArmed, opposed: opposedCtx, evasionPenalty, unavoidable }),
+        ],
+        spray: !!spray,
         notes: [...targetNotes({ name: target.name, hits, storm, area }), ...(tacticalNote ? [tacticalNote] : []), ...(parry.note ? [parry.note] : []), ...modeNotes, ...((inescapable ?? evasionPenalty) > 0 ? [`Inescapable Attack: every Dodge or Parry against this attack is −${inescapable ?? evasionPenalty}.`] : []), ...(unavoidable && mode !== 'opposed' ? ['Killing Strike: this attack cannot be avoided.'] : [])],
         mode,
         attackerArmed,

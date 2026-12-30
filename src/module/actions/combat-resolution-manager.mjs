@@ -45,6 +45,7 @@ import { furtherTargetCheck, originSnapshot } from '../rules/psychic-targeting.m
 import { lineOfSight } from '../combat/psychic-targeting.mjs';
 import { rerolledHit } from '../rules/unarmed.mjs';
 import { dodgeDestination } from '../rules/blast-dodge.mjs';
+import { SPRAY_ANGLE, coneDirection, inCone, sprayAvoidOutcome } from '../rules/spray.mjs';
 import {
     SPREAD_RANGE_M,
     applyHits,
@@ -396,9 +397,21 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
     if (entry.mode === 'opposed' && isLocked(entry.locks, choice)) return ui.notifications.warn(entry.locks.reasons?.[choice] ?? 'This defence is locked for this attack.');
 
     // Take the Hit is settled here; a Dodge or Parry gets its outcome from the evasion test below
-    let outcome = choice === 'dodge' || choice === 'parry' ? null : resolveRow(entry, choice, null, null).outcome;
+    let outcome = choice === 'dodge' || choice === 'parry' || choice === 'avoid' ? null : resolveRow(entry, choice, null, null).outcome;
     let evasion = null;
-    if (choice === 'dodge' || choice === 'parry') {
+    if (choice === 'avoid') {
+        // Spray: the free Agility test (Dodge with Leaping Dodge), no Reaction. Success: every hit is avoided. Failure: the row stays open, the usual Dodge (Reaction) follows.
+        const avoid = entry.choices.find((c) => c.id === 'avoid');
+        const check = await target.rollCheck(Number(avoid.target), { unnaturalKey: keyOfShort(target, 'agility') });
+        evasion = { label: 'Avoid Spray', roll: check.roll.total, target: Number(avoid.target), success: check.success, degrees: check.ruleDos, failedBy: check.ruleDof ?? 0 };
+        if (!check.success) {
+            entry.choices = entry.choices.filter((c) => c.id !== 'avoid');
+            entry.notes = [...(entry.notes ?? []), `Avoid Spray: rolled ${check.roll.total} against ${avoid.target}, failed. A Dodge (Reaction) is still possible.`];
+            await message.update({ content: await renderCard(attack), [`flags.${SYSTEM_ID}.${ATTACK}`]: attack });
+            return;
+        }
+        outcome = sprayAvoidOutcome(entry.hits.length);
+    } else if (choice === 'dodge' || choice === 'parry') {
         if (!usesReaction({ mode: entry.mode, choice })) {
             // Opposed Melee: the defence is free (no Reaction used), but a character that gave up its Reaction (All Out Attack) cannot evade
             if (reactionForfeited(target)) return ui.notifications.warn(`${target.name} has given up the Reaction this round: no Evasion.`);
@@ -614,6 +627,7 @@ export async function requestDefence(actionData) {
     }
     // Spray (flame weapons) hits everybody in a cone: no cone targeting yet
     if (rd.weapon && rd.success && rd.hasAttackSpecial?.('Spray')) {
+        if (await requestSpray({ rd, hits })) return true;
         ui.notifications.info('A spray sweeps a whole cone. Use the hit buttons on the card.');
         return false;
     }
@@ -663,6 +677,64 @@ export async function requestDefence(actionData) {
         vfx: effectOfRoll(rd),
         extraFlags: rd.targetingPlan ? { psychicOrigin: originSnapshot({ plan: rd.targetingPlan, pr: rd.pr, roll: rd.roll?.total, success: rd.success }) } : {},
     });
+    return true;
+}
+
+/** The cone of a Spray as a template on the map (removed by the GM client when everybody answered, like the blast circle) */
+async function drawSprayCone({ origin, aim, length }) {
+    try {
+        const scene = canvas.scene;
+        const [created] = await scene.createEmbeddedDocuments('MeasuredTemplate', [
+            { t: 'cone', x: origin.x, y: origin.y, direction: coneDirection(origin, aim), angle: SPRAY_ANGLE, distance: length, fillColor: '#a02020', borderColor: '#d8b66a', author: game.user.id, flags: { [SYSTEM_ID]: { spray: true } } },
+        ]);
+        return created ? { sceneId: scene.id, id: created.id, kind: 'template', x: origin.x, y: origin.y } : null;
+    } catch (error) {
+        console.warn('Dark Heresy 2e | spray cone could not be drawn', error);
+        return null;
+    }
+}
+
+/**
+ * Spray: the cone is drawn from the attacker towards the target (range of the weapon), everybody inside is proposed, the attacker confirms
+ * (uncheck who is shielded), then ONE attack card with a row per target; each row has the free Avoid Spray test and the Dodge.
+ * Returns false when the map cannot be used (no attacker token, no aim): the caller falls back to the old message.
+ */
+async function requestSpray({ rd, hits }) {
+    const attackerToken = rd.sourceActor?.getActiveTokens?.()[0];
+    const aimToken = rd.targetActor?.token?.object ?? rd.targetActor?.getActiveTokens?.()[0];
+    const aim = aimToken?.center ?? rd.targetPoint ?? null;
+    const range = Number(rd.maxRange) || 0;
+    if (!attackerToken || !aim || !range || !canvas?.grid) return false;
+    const origin = attackerToken.center;
+    const gridSize = canvas.scene.grid.size;
+    const unit = Number(canvas.scene.grid.distance) || 1;
+    const length = range;
+    const lengthPx = (range * gridSize) / unit;
+    const cone = await drawSprayCone({ origin, aim, length });
+    const inside = canvas.tokens.placeables.filter((t) => t.actor && !t.document.hidden && t !== attackerToken && inCone({ origin, aim, point: t.center, length: lengthPx }));
+    // the aimed target is always in
+    if (aimToken && !inside.includes(aimToken)) inside.unshift(aimToken);
+    const esc = (t) => foundry.utils.escapeHTML(String(t));
+    const rows = inside
+        .map((t) => `<div class="form-group"><label><input type="checkbox" name="t" value="${esc(t.document.uuid)}" checked /> ${esc(t.name)}</label><span>${Math.round(((Math.hypot(t.center.x - origin.x, t.center.y - origin.y) / gridSize) * unit) * 10) / 10} m</span></div>`)
+        .join('');
+    const picked = await foundry.applications.api.DialogV2.prompt({
+        window: { title: `Spray: ${range} m cone` },
+        content: `<p>${inside.length} in the cone (angle ${SPRAY_ANGLE}°, length ${range} m). Uncheck anyone who is shielded. Each target may avoid it with a free Agility test.</p>${rows}`,
+        ok: { label: 'Confirm targets', callback: (event, button) => [...button.form.querySelectorAll('input[name=t]:checked')].map((i) => i.value) },
+        rejectClose: false,
+        modal: false,
+    });
+    if (!picked?.length) {
+        await removeBlastTemplate(cone);
+        return true;
+    }
+    const targets = [];
+    for (const uuid of picked) {
+        const token = inside.find((t) => t.document.uuid === uuid);
+        if (token?.actor) targets.push({ target: token.actor, tokenUuid: uuid, hits: [hits[0]], melee: false, spray: true });
+    }
+    await createAttackCard({ attacker: rd.sourceActor, weaponName: rd.name, label: 'Spray', template: cone, targets, death: deathInfoOf(rd, rd.weapon), vfx: effectOfRoll(rd) });
     return true;
 }
 
