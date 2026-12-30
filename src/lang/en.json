@@ -3307,6 +3307,52 @@
         "Tickets": "Tickets",
         "Manufactorum": "Manufactorum"
       }
+    },
+    "Subtlety": {
+      "Tier0": {
+        "Name": "The Inquisition Revealed",
+        "Text": "All pretence of secrecy has been abandoned. The presence of the Inquisition is common knowledge, and its enemies are fully aware of the threat posed by the Acolytes."
+      },
+      "Tier1": {
+        "Name": "The Emperor's Wrath",
+        "Text": "The Acolytes wear extravagant armour and clothing adorned with unmistakable Inquisitorial insignia. Winged servitors herald their arrival. They accomplish their objectives through direct orders issued in the name of the Inquisition and openly threaten anyone who dares oppose them."
+      },
+      "Tier2": {
+        "Name": "Authority Unveiled",
+        "Text": "The Acolytes rely heavily on their reputation and openly display symbols of their affiliations and loyalties. They question suspects and civilians directly, showing little hesitation in resorting to violence against those attempting to flee or deceive them."
+      },
+      "Tier3": {
+        "Name": "Open Hostilities",
+        "Text": "The Acolytes favour overt confrontation when dealing with suspected heretics. Suspected cultists are openly attacked and subdued, allowing the Acolytes to capture them for subsequent interrogation."
+      },
+      "Tier4": {
+        "Name": "Conspicuous Presence",
+        "Text": "Although the Acolytes refrain from openly invoking the authority of the Inquisition, they favour a direct approach and readily answer violence with violence. Their conspicuous weaponry attracts considerable attention, particularly from local Enforcers."
+      },
+      "Tier5": {
+        "Name": "Veiled Allegiance",
+        "Text": "The Acolytes make little effort to conceal their weapons, armour or activities. However, they avoid attracting unnecessary attention and refrain from publicly declaring their true allegiance or revealing their connection to the Inquisition."
+      },
+      "Tier6": {
+        "Name": "Discreet Inquiry",
+        "Text": "The Acolytes investigate suspected cultists through discreet surveillance, observing their behaviour from a distance and gathering information from acquaintances and associates without directly confronting their targets."
+      },
+      "Tier7": {
+        "Name": "Covert Operations",
+        "Text": "The Acolytes take considerable precautions to conceal their presence from their enemies while avoiding the attention of local authorities. They actively avoid violent confrontations, even when dealing with minor members of heretical organisations."
+      },
+      "Tier8": {
+        "Name": "Deep Infiltration",
+        "Text": "The Acolytes conduct their investigations undercover. Elaborate false identities are established before their arrival in the system, allowing them to infiltrate heretical organisations, gain their trust and dismantle them from within."
+      },
+      "Tier9": {
+        "Name": "Shadows of the Inquisition",
+        "Text": "Surprise is one of the Acolytes' most formidable weapons. They operate with exceptional discretion and stealth, concealing their presence, intentions and true identities until the moment they are ready to strike."
+      },
+      "Tier10": {
+        "Name": "Ghosts of the Imperium",
+        "Text": "The Acolytes move through the shadows of Imperial society without drawing attention to themselves. Their activities remain virtually undetectable, or their disguises are so convincing that nobody suspects their true nature or allegiance."
+      }
     }
   },
   "TYPES": {

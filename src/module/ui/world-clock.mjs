@@ -312,7 +312,8 @@ export function renderClock() {
             ${missionText ? `<span class="dh-clock__sep" aria-hidden="true"></span>${btn(`data-menu="context" aria-haspopup="dialog" title="${esc(L('DayTip'))}"`, `<span class="dh-clock__day">${esc(missionText)}</span>`, 'dh-clock__btn dh-clock__btn--text')}` : ''}
         </div>`;
     const where = marketOn() ? locationButton(gm) : '';
-    const subtlety = gm ? `<div class="dh-clock__sub">${btn('data-subtlety="1" title="Subtlety of the warband (GM only)"', `<i class="fa-solid fa-user-secret" aria-hidden="true"></i> <span>${esc(subtletyLabel())}</span>`, 'dh-clock__btn')}</div>` : '';
+    const st = gm ? subtletyLabel() : null;
+    const subtlety = gm ? `<div class="dh-clock__sub">${btn(`data-subtlety="1" title="${esc(st.tip)}"`, `<i class="fa-solid fa-user-secret" aria-hidden="true"></i> <span>${esc(st.label)}</span>`, 'dh-clock__btn')}</div>` : '';
     el.innerHTML = `
         <div class="dh-clock__row">
             <i class="fa-solid fa-hourglass-half dh-clock__icon" aria-hidden="true"></i>

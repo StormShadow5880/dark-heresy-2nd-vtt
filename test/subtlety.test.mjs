@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { change, clampSubtlety, coverUpFormula, coverUpStatus, emptyState, lossResult, starSystemChange, subtletyTest, tierOf, undo } from '../src/module/rules/subtlety.mjs';
-import { TIERS, TIERS_COMPLETE } from '../src/module/rules/subtlety-tiers.mjs';
+import { TIERS, tierKeyOf } from '../src/module/rules/subtlety-tiers.mjs';
 import { talentsOf } from '../src/module/rules/talent-query.mjs';
 
 const t = (...n) => talentsOf(n.map((name) => ({ type: 'talent', name })));
@@ -13,13 +13,26 @@ test('Subtlety: 0-100, start 50, clamped', () => {
     assert.equal(clampSubtlety('x'), 0);
 });
 
-test('Subtlety tiers: ten bands, 0 belongs to the first, 100 to the last; the table is marked incomplete until it is filled', () => {
-    assert.equal(TIERS.length, 10);
-    assert.equal(tierOf(0).from, 1);
+test('Subtlety tiers: the special level 0 and ten bands; 100 belongs to the last', () => {
+    assert.equal(TIERS.length, 11);
+    assert.equal(tierOf(0).key, 0);
+    assert.equal(tierOf(1).from, 1);
     assert.equal(tierOf(10).to, 10);
     assert.equal(tierOf(11).from, 11);
     assert.equal(tierOf(100).to, 100);
-    assert.equal(TIERS_COMPLETE, false);
+    assert.equal(tierOf(100).key, 10);
+    assert.equal(tierKeyOf(3), 'DH2.Subtlety.Tier3');
+});
+
+test('Subtlety tiers: every level has a name and a text in both language files', async () => {
+    const { readFileSync } = await import('node:fs');
+    for (const lang of ['en', 'de']) {
+        const json = JSON.parse(readFileSync(new URL(`../src/lang/${lang}.json`, import.meta.url), 'utf8'));
+        for (const tier of TIERS) {
+            const entry = json.DH2.Subtlety[`Tier${tier.key}`];
+            assert.ok(entry?.Name && entry?.Text, `${lang} level ${tier.key}`);
+        }
+    }
 });
 
 test('Subtlety change: a log entry, a repeated operation is found done', () => {

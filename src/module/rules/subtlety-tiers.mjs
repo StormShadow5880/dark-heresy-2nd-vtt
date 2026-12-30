@@ -1,10 +1,10 @@
 /**
- * Table 8-3 (Core Rulebook p. 125): the levels of the warband's Subtlety. The ranges are the ten bands 01-10 ... 91-100 (a value of 0 counts as the first band).
- * ATTENTION: the names and the descriptions of the table were NOT in the order that asked for this table; the fields are EMPTY on purpose and must be
- * filled from the book (nothing here is invented). `TIERS_COMPLETE` stays false until then and the panel says so.
+ * Table 8-3, the Subtlety track (Core Rulebook p. 271): the special level 0 (the Inquisition revealed, an addition of this system) and the ten
+ * bands 01-10 ... 91-100. Names and descriptions are in the language files under `DH2.Subtlety.Tier<key>.Name / .Text`; this file has only the bands.
  */
-export const TIERS = Object.freeze(
-    Array.from({ length: 10 }, (_, i) => Object.freeze({ from: i * 10 + 1, to: (i + 1) * 10, name: '', text: '' })),
-);
+export const TIERS = Object.freeze([
+    Object.freeze({ key: 0, from: 0, to: 0 }),
+    ...Array.from({ length: 10 }, (_, i) => Object.freeze({ key: i + 1, from: i * 10 + 1, to: (i + 1) * 10 })),
+]);
 
-export const TIERS_COMPLETE = TIERS.every((t) => t.name && t.text);
+export const tierKeyOf = (key) => `DH2.Subtlety.Tier${key}`;

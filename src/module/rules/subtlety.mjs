@@ -13,8 +13,8 @@ export const OPS_LIMIT = 300;
 
 export const clampSubtlety = (v) => Math.min(SUBTLETY_MAX, Math.max(SUBTLETY_MIN, Math.trunc(Number(v)) || 0));
 
-/** The level of a value: 0 belongs to the first band */
-export const tierOf = (value, tiers = TIERS) => tiers.find((t) => clampSubtlety(value) >= t.from && clampSubtlety(value) <= t.to) ?? tiers[0];
+/** The level of a value: 0 is the special level 0 (the Inquisition revealed), 1-10 the first band */
+export const tierOf = (value, tiers = TIERS) => tiers.find((t) => clampSubtlety(value) >= t.from && clampSubtlety(value) <= t.to) ?? tiers[1];
 
 export const emptyState = () => ({ value: SUBTLETY_START, log: [], ops: [] });
 

@@ -2,7 +2,8 @@
  * The Subtlety of the warband in the imperial clock (GM only): value and level, raise, lower, set, secret test, history, star system change.
  * The level shows the text of Table 8-3 and changes nothing mechanically. The data is in actions/subtlety-store.mjs (GM-owned document).
  */
-import { TIERS_COMPLETE } from '../rules/subtlety-tiers.mjs';
+import { tierKeyOf } from '../rules/subtlety-tiers.mjs';
+import { tr } from '../i18n.mjs';
 import { lossResult, starSystemChange, subtletyTest, tierOf } from '../rules/subtlety.mjs';
 import { changeSubtlety, subtletyState, undoSubtlety } from '../actions/subtlety-store.mjs';
 
@@ -11,11 +12,16 @@ const Dialog = () => foundry.applications.api.DialogV2;
 const gms = () => game.users.filter((u) => u.isGM).map((u) => u.id);
 const whisper = (html) => ChatMessage.create({ whisper: gms(), content: `<div class="dh-ui dh-card">${html}</div>` });
 
-/** The label of the button in the clock: "Subtlety 50 · level" */
+/** The name and the text of the level of a value (language files) */
+export const tierTexts = (value) => {
+    const tier = tierOf(value);
+    return { tier, name: tr(`${tierKeyOf(tier.key)}.Name`), text: tr(`${tierKeyOf(tier.key)}.Text`) };
+};
+
+/** The label of the button in the clock: "Subtlety 50 · level" (the level text is its tooltip) */
 export function clockLabel() {
     const s = subtletyState();
-    const tier = tierOf(s?.value ?? 50);
-    return `Subtlety ${s?.value ?? 50}${tier.name ? ` · ${tier.name}` : ''}`;
+    return { label: `Subtlety ${s?.value ?? 50} · ${tierTexts(s?.value ?? 50).name}`, tip: tierTexts(s?.value ?? 50).text };
 }
 
 const ask = async (title, fields, okLabel = 'OK') =>
@@ -76,11 +82,11 @@ export async function openSubtletyPanel() {
     if (!game.user.isGM) return;
     for (;;) {
         const s = subtletyState();
-        const tier = tierOf(s.value);
-        const body = TIERS_COMPLETE || tier.name ? `<h3>${esc(tier.name)}</h3><p>${esc(tier.text)}</p>` : `<p class="dh-note">Table 8-3 (names and descriptions of the levels) is not entered yet: level ${tier.from}-${tier.to}.</p>`;
+        const { tier, name, text } = tierTexts(s.value);
+        const body = `<h3>${esc(name)}</h3><p>${esc(text)}</p>`;
         const pick = await Dialog().wait({
             classes: ['dh-ui', 'dh-dialog'], window: { title: 'Subtlety of the warband' }, rejectClose: false, modal: false,
-            content: `<p><b>${s.value}</b> / 100 (level ${tier.from}-${tier.to})</p>${body}`,
+            content: `<p><b>${s.value}</b> / 100 (${tier.from === tier.to ? `level ${tier.from}` : `level ${tier.from}-${tier.to}`})</p>${body}`,
             buttons: ['raise', 'lower', 'set', 'test', 'history', 'star'].map((a) => ({ action: a, label: { raise: 'Raise', lower: 'Lower', set: 'Set', test: 'Secret test', history: 'History', star: 'Star system change' }[a], callback: () => a })).concat([{ action: 'close', label: 'Close', default: true, callback: () => null }]),
         });
         if (!pick) return;

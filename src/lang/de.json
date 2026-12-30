@@ -3307,6 +3307,52 @@
         "Tickets": "Tickets",
         "Manufactorum": "Manufactorum"
       }
+    },
+    "Subtlety": {
+      "Tier0": {
+        "Name": "Die Inquisition enthüllt",
+        "Text": "Jeder Anschein von Geheimhaltung ist aufgegeben. Die Anwesenheit der Inquisition ist allgemein bekannt, und ihre Feinde kennen die Gefahr, die von den Akoluthen ausgeht."
+      },
+      "Tier1": {
+        "Name": "Zorn des Imperators",
+        "Text": "Die Akoluthen tragen prunkvolle Rüstungen und Kleidung mit unübersehbaren Inquisitionsinsignien. Geflügelte Servitoren kündigen ihr Kommen an. Sie erreichen ihre Ziele durch direkte Befehle im Namen der Inquisition und drohen jedem offen, der sich ihnen widersetzt."
+      },
+      "Tier2": {
+        "Name": "Enthüllte Autorität",
+        "Text": "Die Akoluthen stützen sich stark auf ihren Ruf und zeigen Symbole ihrer Zugehörigkeit und Loyalität offen. Sie befragen Verdächtige und Zivilisten direkt und schrecken kaum vor Gewalt gegen jene zurück, die fliehen oder sie täuschen wollen."
+      },
+      "Tier3": {
+        "Name": "Offene Feindseligkeit",
+        "Text": "Die Akoluthen bevorzugen die offene Konfrontation mit mutmaßlichen Ketzern. Verdächtige Kultisten werden offen angegriffen und überwältigt, damit die Akoluthen sie anschließend verhören können."
+      },
+      "Tier4": {
+        "Name": "Auffällige Präsenz",
+        "Text": "Die Akoluthen berufen sich zwar nicht offen auf die Autorität der Inquisition, bevorzugen aber ein direktes Vorgehen und beantworten Gewalt bereitwillig mit Gewalt. Ihre auffälligen Waffen ziehen erhebliche Aufmerksamkeit auf sich, besonders die der örtlichen Enforcer."
+      },
+      "Tier5": {
+        "Name": "Verschleierte Gefolgschaft",
+        "Text": "Die Akoluthen bemühen sich kaum, Waffen, Rüstung oder Tätigkeiten zu verbergen. Sie vermeiden jedoch unnötige Aufmerksamkeit und erklären weder öffentlich ihre wahre Zugehörigkeit noch ihre Verbindung zur Inquisition."
+      },
+      "Tier6": {
+        "Name": "Diskrete Ermittlung",
+        "Text": "Die Akoluthen untersuchen mutmaßliche Kultisten durch diskrete Überwachung, beobachten ihr Verhalten aus der Ferne und sammeln Informationen bei Bekannten und Mitwissern, ohne ihre Ziele direkt zu konfrontieren."
+      },
+      "Tier7": {
+        "Name": "Verdeckte Operationen",
+        "Text": "Die Akoluthen treffen erhebliche Vorkehrungen, um ihre Anwesenheit vor Feinden zu verbergen und der Aufmerksamkeit der örtlichen Behörden zu entgehen. Sie meiden gewaltsame Konfrontationen aktiv, selbst gegenüber unbedeutenden Mitgliedern ketzerischer Organisationen."
+      },
+      "Tier8": {
+        "Name": "Tiefe Infiltration",
+        "Text": "Die Akoluthen ermitteln im Verborgenen. Aufwendige falsche Identitäten werden schon vor der Ankunft im System aufgebaut, damit sie ketzerische Organisationen unterwandern, ihr Vertrauen gewinnen und sie von innen zerschlagen können."
+      },
+      "Tier9": {
+        "Name": "Schatten der Inquisition",
+        "Text": "Überraschung ist eine der mächtigsten Waffen der Akoluthen. Sie handeln mit außergewöhnlicher Diskretion und verbergen Anwesenheit, Absichten und wahre Identität, bis sie zuschlagen wollen."
+      },
+      "Tier10": {
+        "Name": "Geister des Imperiums",
+        "Text": "Die Akoluthen bewegen sich durch die Schatten der imperialen Gesellschaft, ohne Aufmerksamkeit zu erregen. Ihre Tätigkeiten bleiben praktisch unauffindbar, oder ihre Verkleidungen sind so überzeugend, dass niemand ihre wahre Natur oder Zugehörigkeit ahnt."
+      }
     }
   },
   "TYPES": {
