@@ -16,3 +16,10 @@ test('every trait is in the audit', () => {
     const missing = names('src/packs/traits/traits.yml').filter((n) => !rowOf(n));
     assert.deepEqual(missing, []);
 });
+
+const concept = fs.readFileSync(new URL('../docs/talents-traits-umsetzung.md', import.meta.url), 'utf8');
+test('every talent and trait has a row in the implementation concept', () => {
+    const all = [...names('src/packs/talents/talents.yml'), ...names('src/packs/traits/traits.yml')];
+    const missing = all.filter((n) => !concept.split('\n').some((l) => l.startsWith(`| ${n} |`)));
+    assert.deepEqual(missing, []);
+});
