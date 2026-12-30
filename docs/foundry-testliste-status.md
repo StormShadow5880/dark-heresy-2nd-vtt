@@ -107,3 +107,13 @@ Die Erweiterungstalente (Art „Text offen“) sind im Umsetzungsplan v3 gesperr
 | M006 | Blind | ✅ Nahkampf WS −30 (−15 mit Blind Fighting), Fernkampf als „misslingt automatisch“ gemeldet (der Wurf selbst wird nicht gesperrt) |
 
 Die Zahlen der Sichtliste (−10 / −20) sind die Festlegung des Systems, das Regelbuch nennt keinen Einzelwert. Nicht in Foundry geprüft. Tests: `test/sight.test.mjs`, `test/talent-rules.test.mjs`.
+
+### Schadensdialog
+
+| ID | Fall | Stand |
+|---|---|---|
+| M007 | Brutal Charge | ✅ +X Schaden je Treffer, nur bei der Aktion Charge (Zeile „brutal charge“ in der Schadensrechnung) |
+| M041 | Warp Weapons | ✅ Der Zuweisungsdialog ignoriert physische Rüstung (TB zählt weiter); Kästchen „Rüstung ist warpgeschützt“ lässt sie wieder zählen. Schutzfelder liegen außerhalb dieses Schritts. Das System kennt keine warpgeschützte Rüstung als Datenfeld, daher die Abfrage |
+| M034 | Sturdy | ⬜ offen: gehört in die Verteidigungsprobe gegen Ringen/Knock Down/Takedown, nicht in den Schadensdialog |
+
+Nicht in Foundry geprüft. Tests: `test/trait-damage.test.mjs`.

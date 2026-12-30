@@ -1,3 +1,4 @@
+import { brutalChargeBonus, hasWarpWeapons } from '../rules/trait-damage.mjs';
 import { daemonicNegated, hasTrait, isUndying } from '../rules/tactical/daemonic.mjs';
 import { tacticalModifier } from '../tactical/tactical-modifiers.mjs';
 import { damageBonus as qualityDamage } from '../rules/quality-effects.mjs';
@@ -113,6 +114,7 @@ export class Hit {
     _markDaemonic(attackData) {
         const rd = attackData.rollData;
         const item = rd.weapon ?? rd.power;
+        this.warpWeapon = hasWarpWeapons([...(rd.sourceActor?.items ?? [])].filter((i) => i.type === 'trait').map((i) => ({ name: i.name })));
         const traits = [...(rd.sourceActor?.items ?? [])].filter((i) => i.type === 'trait').map((i) => ({ name: i.name, level: i.system?.level }));
         const n = daemonicNegated({
             forceWeapon: String(rd.weapon?.system?.type ?? '').toLowerCase() === 'force',
@@ -218,6 +220,13 @@ export class Hit {
 
         if (actionItem.isMelee) {
             this.modifiers['strength bonus'] = sourceActor.getCharacteristicFuzzy('Strength').bonus;
+
+            // Brutal Charge (X): +X damage per hit of a Charge
+            {
+                const traits = [...(sourceActor.items ?? [])].filter((i) => i.type === 'trait').map((i) => ({ name: i.name, level: i.system?.level }));
+                const brutal = brutalChargeBonus({ action: attackData.rollData.action, melee: true, traits });
+                if (brutal) this.modifiers['brutal charge'] = brutal;
+            }
 
             // Crushing Blow
             if (sourceActor.hasTalent('Crushing Blow')) {

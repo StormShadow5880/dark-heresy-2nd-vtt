@@ -96,6 +96,7 @@ export function serializeHit(hit) {
         directDamage: Number(hit.directDamage) || 0,
         negatesDaemonic: !!hit.negatesDaemonic,
         negatesNightmare: !!hit.negatesNightmare,
+        warpWeapon: !!hit.warpWeapon,
         negatesDaemonicReason: hit.negatesDaemonicReason ?? '',
         damageType: hit.damageType ?? 'Impact',
         fury: (hit.righteousFury ?? []).map((r) => r.effect).filter(Boolean),
