@@ -361,3 +361,23 @@ test('K13: Warp Lock once per game session (combat rounds do not reset it), lock
     assert.equal(lockEnds({ flagRound: 3, round: 4 }), true);
     assert.equal(lockActive({ flagRound: null, round: 4 }), false);
 });
+
+import { daemonicNegated, daemonicToughness, hasTrait, isUndying, traitLevel } from '../src/module/rules/tactical/daemonic.mjs';
+test('Daemonic (X): TB 4 + Unnatural 2 + Daemonic 3 = 9, and 6 against Force, psychic, holy and Daemonic attacks', () => {
+    const x = traitLevel([{ name: 'Daemonic (3)' }], 'Daemonic');
+    assert.equal(x, 3);
+    assert.equal(daemonicToughness({ tb: 6, x, negated: false }).tb, 9);
+    for (const key of ['forceWeapon', 'psychic', 'sanctified', 'attackerDaemonic']) {
+        const n = daemonicNegated({ [key]: true });
+        assert.equal(n.negated, true);
+        assert.equal(daemonicToughness({ tb: 6, x, negated: n.negated }).tb, 6);
+    }
+    assert.equal(daemonicNegated({}).negated, false);
+    assert.equal(traitLevel([{ name: 'Daemonic', level: 2 }, { name: 'Daemonic (3)' }], 'Daemonic'), 3);
+    assert.equal(traitLevel([{ name: 'Machine (4)' }], 'Daemonic'), 0);
+});
+test('K12: Undying comes from Daemonic, Stuff of Nightmares or Undying (also with a value in the name)', () => {
+    for (const n of ['Undying', 'Daemonic (2)', 'Stuff of Nightmares']) assert.equal(isUndying([{ name: n }]), true, n);
+    assert.equal(isUndying([{ name: 'Machine (3)' }]), false);
+    assert.equal(hasTrait([{ name: 'Daemonic (3)' }], 'daemonic'), true);
+});

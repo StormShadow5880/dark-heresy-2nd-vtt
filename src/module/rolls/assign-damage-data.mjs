@@ -2,6 +2,7 @@ import { assignFlag } from '../actions/damage-undo.mjs';
 import { hitDropdown } from '../rules/hit-locations.mjs';
 import { criticalEntryId, getCriticalDamage } from '../rules/critical-damage.mjs';
 import { unarmedFatigue } from '../rules/unarmed.mjs';
+import { daemonicToughness, traitLevel } from '../rules/tactical/daemonic.mjs';
 import { damageTypeDropdown } from '../rules/damage-type.mjs';
 import { resolveCritical, roleOfActor, DEFAULT_SETTINGS } from '../rules/npc-critical.mjs';
 
@@ -60,6 +61,19 @@ export class AssignDamageData {
                 }
             }
         }
+        this.tbBase = this.tb;
+        this.applyDaemonic();
+    }
+
+    /** Daemonic (X): Toughness Bonus +X against everything except Force, psychic, holy and Daemonic attacks (rules/tactical/daemonic.mjs); Unnatural is already in `tb` */
+    applyDaemonic() {
+        this.daemonicNote = '';
+        const traits = [...(this.actor?.items ?? [])].filter((i) => i.type === 'trait').map((i) => ({ name: i.name, level: i.system?.level }));
+        const x = traitLevel(traits, 'Daemonic');
+        if (!x) return;
+        const r = daemonicToughness({ tb: this.tb, x, negated: !!this.hit?.negatesDaemonic });
+        this.tb = r.tb;
+        this.daemonicNote = r.note + (this.hit?.negatesDaemonic && this.hit?.negatesDaemonicReason ? ` (${this.hit.negatesDaemonicReason})` : '');
     }
 
     async finalize() {
@@ -91,7 +105,7 @@ export class AssignDamageData {
             role: this.role,
             hasTalent: !!this.actor.hasTalent?.('True Grit'),
             settings: await critSettings(),
-            toughnessBonus: this.tb,
+            toughnessBonus: this.tbBase ?? this.tb,
             woundsBefore: this.actor.system.wounds.value,
             reducedDamage: this.reducedDamage,
             criticalBefore: this.actor.system.wounds.critical,

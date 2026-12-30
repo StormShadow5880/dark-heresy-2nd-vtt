@@ -85,6 +85,10 @@ const PAIRS = [
     ['Haywire Dead Zone: technology does not work here. The GM rules on the roll.', 'Haywire Tote Zone: Technik funktioniert hier nicht. Die SL entscheidet über den Wurf.'],
     ['is active here. Whether this technology is affected is for the GM to decide; nothing was applied.', 'ist hier aktiv. Ob diese Technik betroffen ist, entscheidet die SL; nichts wurde angewendet.'],
     ['on technology tests (one malus per roll).', 'auf Technikproben (ein Malus pro Wurf).'],
+    // Daemonic and Undying
+    ['The target is Undying: immune to poisons and toxic effects. No test, no damage.', 'Das Ziel ist Undying: immun gegen Gifte und toxische Effekte. Keine Probe, kein Schaden.'],
+    ['does not count against this attack.', 'zählt gegen diesen Angriff nicht.'], ['Toughness Bonus +', 'Widerstandsbonus +'],
+    ['a Force weapon', 'eine Force-Waffe'], ['a psychic power', 'eine psionische Kraft'], ['a holy (Sanctified) attack', 'ein heiliger (Sanctified) Angriff'], ['an attacker with the Daemonic trait', 'ein Angreifer mit dem Merkmal Daemonic'],
     // Warp Lock
     ['Warp Lock: Focus Power and sustaining are blocked until the start of your next turn.', 'Warp Lock: Focus Power und Aufrechterhalten sind bis zum Beginn deines nächsten Zuges gesperrt.'],
     ['Warp Lock was already used in this game session. Only the GM starts a new session.', 'Warp Lock wurde in dieser Spielsitzung schon benutzt. Nur die SL beginnt eine neue Sitzung.'],

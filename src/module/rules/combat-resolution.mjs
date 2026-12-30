@@ -94,6 +94,8 @@ export function serializeHit(hit) {
         totalFatigue: Number(hit.totalFatigue) || 0,
         conditionalFatigue: Number(hit.conditionalFatigue) || 0,
         directDamage: Number(hit.directDamage) || 0,
+        negatesDaemonic: !!hit.negatesDaemonic,
+        negatesDaemonicReason: hit.negatesDaemonicReason ?? '',
         damageType: hit.damageType ?? 'Impact',
         fury: (hit.righteousFury ?? []).map((r) => r.effect).filter(Boolean),
         // structured follow-ups of the weapon (Shocking …) and the weapon that made the hit
@@ -163,6 +165,7 @@ export async function applyHits(actor, hits, ctx = {}) {
             armour: data.armour,
             usableArmour: data.usableArmour,
             toughnessBonus: data.tb,
+            daemonicNote: data.daemonicNote ?? '',
             reduction: data.reduction,
             wounds: data.damageTaken,
             critical: data.criticalDamageTaken,
@@ -472,6 +475,7 @@ export function resultStory(t, attack) {
         for (const f of h.fury ?? []) notices.push({ title: 'Righteous Fury', text: f });
         if (h.criticalEffect) notices.push({ title: 'Critical', text: h.criticalEffect });
     });
+    for (const note of new Set(hits.map((h) => h.daemonicNote).filter(Boolean))) notices.push({ title: 'Daemonic', text: note });
     // Takedown: why there are no wounds, the test and its result stay visible
     if (hits.some((h) => h.takedown)) {
         const r = t.takedownResult;

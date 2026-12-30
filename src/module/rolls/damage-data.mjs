@@ -1,3 +1,4 @@
+import { daemonicNegated, hasTrait, isUndying } from '../rules/tactical/daemonic.mjs';
 import { tacticalModifier } from '../tactical/tactical-modifiers.mjs';
 import { damageBonus as qualityDamage } from '../rules/quality-effects.mjs';
 import { showDice } from './dice-animation.mjs';
@@ -67,6 +68,7 @@ export class Hit {
         await hit._calculatePenetration(attackData);
         hit._applyTalentPenetration(attackData);
         hit._applyTacticalPenetration(attackData);
+        hit._markDaemonic(attackData);
         hit._totalPenetration();
         await hit._calculateSpecials(attackData);
 
@@ -107,6 +109,22 @@ export class Hit {
     }
 
     /** Analyse Armour: a flat penetration bonus per hit of a recipient against the marked enemy; it enters the penetration of the hit, never the damage, one contribution per hit */
+    /** Daemonic (X) of the target does not count against Force weapons, psychic powers, holy attacks and Daemonic attackers (rules/tactical/daemonic.mjs) */
+    _markDaemonic(attackData) {
+        const rd = attackData.rollData;
+        const item = rd.weapon ?? rd.power;
+        const traits = [...(rd.sourceActor?.items ?? [])].filter((i) => i.type === 'trait').map((i) => ({ name: i.name, level: i.system?.level }));
+        const n = daemonicNegated({
+            forceWeapon: String(rd.weapon?.system?.type ?? '').toLowerCase() === 'force',
+            psychic: !!rd.power,
+            sanctified: !!rd.hasAttackSpecial?.('Sanctified') || Object.values(rd.weapon?.system?.special ?? {}).some((q) => /^sanctified/i.test(q?.name ?? q?.label ?? '')),
+            attackerDaemonic: hasTrait(traits, 'Daemonic'),
+        });
+        this.negatesDaemonic = n.negated;
+        this.negatesDaemonicReason = n.reason;
+        if (!item) this.negatesDaemonic = false;
+    }
+
     _applyTacticalPenetration(attackData) {
         const rd = attackData.rollData;
         if (!rd?.weapon || !rd.sourceActor) return;
@@ -410,6 +428,10 @@ export class Hit {
                     this.addEffect(special.name, `Target must pass Agility test with ${special.level * -10} or become immobilised. An immobilised target can attempt no actions other than trying to escape. As a Full Action, they can make a Strength or Agility test with ${special.level * -10} to burst free or wriggle out.`);
                     break;
                 case 'toxic':
+                    if (isUndying([...(attackData.rollData.targetActor?.items ?? [])].filter((i) => i.type === 'trait').map((i) => ({ name: i.name, level: i.system?.level })))) {
+                        this.addEffect(special.name, 'The target is Undying: immune to poisons and toxic effects. No test, no damage.');
+                        break;
+                    }
                     this.addEffect(special.name, `Target must pass Toughness test with ${special.level * -10} or suffer [[1d10]] ${actionItem.system.damageType} damage.`);
                     break;
                 case 'warp':
