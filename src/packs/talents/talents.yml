@@ -195,7 +195,7 @@ type: talent
 ---
 data:
     aptitudes: Agility, General
-    benefit: Stand as a Free Action.
+    benefit: 'Getting up from Prone is a Free Action instead of a Half Action.'
     cost: 0
     prerequisites: 'Agility 30'
     source: PG 129 CB
