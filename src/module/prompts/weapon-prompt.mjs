@@ -1,6 +1,9 @@
 import { blockMessage } from '../combat/item-condition.mjs';
 import { runTwoWeaponSequence } from '../rules/combat-talents.mjs';
 import { checkPending, claimPending, storePending } from '../combat/two-weapon.mjs';
+import { addFollowUp, checkFollowUp, claimFollowUp } from '../combat/follow-up.mjs';
+import { carryOver, devastatingOffer, doubleTapRecord } from '../rules/follow-up.mjs';
+import { talentsOf } from '../rules/talent-query.mjs';
 import { claimWhirlwind } from '../combat/whirlwind.mjs';
 import { guardAction, guardCombatAction } from '../combat/action-account.mjs';
 import { blockOf } from '../combat/weapon-state.mjs';
@@ -63,6 +66,22 @@ export class WeaponAttackDialog extends DHPromptApplication {
         }
     }
 
+    /** Double Tap: what the first attack of a two-weapon ranged attack leaves for the second one (rules/follow-up.mjs) */
+    _doubleTapRecord(actor) {
+        const rd = this.data;
+        return doubleTapRecord({ talents: talentsOf(actor.items), ranged: !!rd.weapon?.isRanged, action: rd.action, success: !!rd.success, targetUuid: rd.targetTokenUuid ?? null });
+    }
+
+    /** Devastating Assault: an All Out Attack that hit leaves one free second All Out Attack on the same target (never after a follow-up, never after a miss) */
+    async _offerFollowUps(actor) {
+        const rd = this.data;
+        const offer = devastatingOffer({ talents: talentsOf(actor.items), action: rd.action, melee: !!rd.weapon?.isMelee, success: !!rd.success, isFollowUp: !!rd.secondAttack?.followUp });
+        if (!offer.ok || !rd.targetTokenUuid || !rd.weapon?.id) return;
+        const manual = carryOver(rd.modifiers);
+        const entry = await addFollowUp(actor, { kind: 'devastating', weaponId: rd.weapon.id, targetUuid: rd.targetTokenUuid, targetName: rd.targetActor?.name ?? '', manual });
+        if (entry) ui.notifications.info('Devastating Assault: a free All Out Attack waits in the Combat tab.');
+    }
+
     async _performAttack() {
         if (this.data.fireRate === 0) {
             ui.notifications.warn(`The magazine runs dry. Reload!`);
@@ -81,11 +100,13 @@ export class WeaponAttackDialog extends DHPromptApplication {
         // The second attack of a Two-Weapon Attack: no action is charged, the stored attack is used up (and checked again) first
         if (this.data.secondAttack) {
             const stored = this.data.secondAttack;
-            const check = checkPending(actor, stored);
-            if (!check.ok) return ui.notifications.warn(`The second blow is no longer possible: ${check.reasons.join('; ')}.`);
-            if (!(await claimPending(actor, stored.id))) return ui.notifications.warn('The moment has passed: that second blow is gone.');
+            // a free follow-up (Counter Attack, Devastating Assault: combat/follow-up.mjs) is its own list; the second blow of a two-weapon attack is the pending attack
+            const check = stored.followUp ? checkFollowUp(actor, stored) : checkPending(actor, stored);
+            if (!check.ok) return ui.notifications.warn(`That blow is no longer possible: ${check.reasons.join('; ')}.`);
+            if (!(await (stored.followUp ? claimFollowUp(actor, stored.id) : claimPending(actor, stored.id)))) return ui.notifications.warn('The moment has passed: that blow is gone.');
             await this.data.finalize();
             await this.weaponAttackData.performActionAndSendToChat();
+            await this._offerFollowUps(actor);
             await this.close();
             return;
         }
@@ -98,9 +119,12 @@ export class WeaponAttackDialog extends DHPromptApplication {
         const result = await runTwoWeaponSequence({
             plan,
             charge: async () => (await claimWhirlwind(actor, { actionName: this.data.action, targetTokenUuid: this.data.targetTokenUuid ?? null, weaponId: this.data.weapon?.id ?? null })) || (plan?.enabled && plan.allowed ? guardAction(actor, { name: `Two-Weapon Attack (${this.data.action} + ${secondary.action})`, cost: 1, attack: true }) : guardCombatAction(actor, this.data.action)),
-            attackPrimary: () => this.weaponAttackData.performActionAndSendToChat(),
+            attackPrimary: async () => {
+                await this.weaponAttackData.performActionAndSendToChat();
+                await this._offerFollowUps(actor);
+            },
             deferSecond: async () => {
-                await storePending(actor, { firstWeaponId, weaponId: secondary.weaponId, action: secondary.action, plan });
+                await storePending(actor, { firstWeaponId, weaponId: secondary.weaponId, action: secondary.action, plan, doubleTap: this._doubleTapRecord(actor) });
                 ui.notifications.info('Two weapons, two blows: the second one waits in the Combat tab.');
             },
         });

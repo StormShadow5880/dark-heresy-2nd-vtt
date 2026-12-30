@@ -213,7 +213,8 @@ export async function refreshAccountViews() {
         const pendingBox = app.element.querySelector('[data-pending]');
         if (pendingBox) {
             const { pendingView } = await import('./two-weapon.mjs');
-            const html = await renderTemplate('systems/dark-heresy-2nd/templates/actor/dossier/pending-attack.hbs', { pending: pendingView(app.actor) });
+            const { followUpViews } = await import('./follow-up.mjs');
+            const html = await renderTemplate('systems/dark-heresy-2nd/templates/actor/dossier/pending-attack.hbs', { pending: pendingView(app.actor), followUps: followUpViews(app.actor) });
             if (pendingBox.dataset.html !== html) {
                 pendingBox.innerHTML = html;
                 pendingBox.dataset.html = html;

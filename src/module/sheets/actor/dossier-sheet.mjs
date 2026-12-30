@@ -1,5 +1,7 @@
 import { VALIDATION_FLAG, threatView } from '../../tactica/threat-validation.mjs';
 import { discardPending, startSecondAttack } from '../../combat/two-weapon.mjs';
+import { pendingView } from '../../combat/two-weapon.mjs';
+import { discardFollowUp, followUpViews, startFollowUp } from '../../combat/follow-up.mjs';
 import { buildConditions } from '../../combat/condition-list.mjs';
 import { clearJam, coolWeapon } from '../../combat/weapon-state.mjs';
 import { AcolyteSheet } from './acolyte-sheet.mjs';
@@ -121,6 +123,8 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             toggleEquipped: AcolyteDossierSheet.#onToggleEquipped,
             startSecondAttack: AcolyteDossierSheet.#onStartSecondAttack,
             discardSecondAttack: AcolyteDossierSheet.#onDiscardSecondAttack,
+            startFollowUp: AcolyteDossierSheet.#onStartFollowUp,
+            discardFollowUp: AcolyteDossierSheet.#onDiscardFollowUp,
             reloadWeapon: AcolyteDossierSheet.#onReloadWeapon,
             weaponMods: AcolyteDossierSheet.#onWeaponMods,
             itemSpecial: AcolyteDossierSheet.#onItemSpecial,
@@ -234,6 +238,8 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             characteristics: buildCharacteristics(actor),
             resources: resources,
             account: accountViewFor(actor),
+            pending: pendingView(actor),
+            followUps: followUpViews(actor),
             fatigue: { ...fatigueStateOf(actor), wake: timerView(actor.getFlag(SYSTEM_ID, 'fatigueTimer'), game.time.worldTime) },
             isNpc: npc,
             statusTiles: buildStatusTiles(actor).filter((t) => !npc || !['corruption', 'insanity', 'fate'].includes(t.id)),
@@ -681,6 +687,14 @@ export class AcolyteDossierSheet extends AcolyteSheet {
 
     static async #onStartSecondAttack() {
         await startSecondAttack(this.actor);
+    }
+
+    static async #onStartFollowUp(event, target) {
+        await startFollowUp(this.actor, target.dataset.id);
+    }
+
+    static async #onDiscardFollowUp(event, target) {
+        await discardFollowUp(this.actor, target.dataset.id);
     }
 
     static async #onDiscardSecondAttack() {

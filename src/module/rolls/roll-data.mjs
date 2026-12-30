@@ -26,6 +26,7 @@ import { AIM_FLAG, storedAim } from '../rules/hud-handling.mjs';
 import { TWO_WEAPON_ACTIONS, actionAvailability, twoWeaponPlan, twoWeaponStatus } from '../rules/combat-talents.mjs';
 import { talentGatingEnabled } from '../combat/talent-gating.mjs';
 import { evaluateTalentRules } from '../rules/talent-rules.mjs';
+import { doubleTapModifier } from '../rules/follow-up.mjs';
 import { hardTargetModifier } from '../rules/defence-offers.mjs';
 import { hardTargetOn } from '../combat/defence-state.mjs';
 import { SIGHT_OPTIONS, sightModifier } from '../rules/sight.mjs';
@@ -419,7 +420,17 @@ export class WeaponRollData extends RollData {
         this.twoWeaponOptions = [];
         // the second attack: only the penalty of the first one, no further choice
         if (this.secondAttack) {
+            if (this.secondAttack.followUp) {
+                // Counter Attack / Devastating Assault: its own line, the manual choices of the first attack carry over once (initialize)
+                delete this.modifiers[this.secondAttack.label.toLowerCase()];
+                if (this.secondAttack.penalty) this.modifiers[this.secondAttack.label.toLowerCase()] = this.secondAttack.penalty;
+                return;
+            }
             if (this.secondAttack.penalty) this.modifiers['two-weapon'] = this.secondAttack.penalty;
+            // Double Tap: the first ranged attack hit this same target
+            const tap = doubleTapModifier({ record: this.secondAttack.doubleTap, ranged: !!this.weapon?.isRanged, targetUuid: this.targetTokenUuid ?? null });
+            if (tap) this.modifiers['double tap'] = tap;
+            else delete this.modifiers['double tap'];
             return;
         }
         if (!actor || !this.weapon || this.weapon.isUnarmedAttack || this.weapon.isWeaponButt) return;
@@ -533,6 +544,8 @@ export class WeaponRollData extends RollData {
         // an Aim action taken before (HUD): its bonus is pre-filled and used up with the attack
         this.modifiers['aim'] = storedAim(this.sourceActor?.getFlag?.(SYSTEM_ID, AIM_FLAG));
         this.modifiers['modifier'] = 0;
+        // Devastating Assault: the manual choices of the first All Out Attack carry over
+        if (this.secondAttack?.manual) Object.assign(this.modifiers, this.secondAttack.manual);
 
         // Size Bonus should not change after initial targeting
         if(this.targetActor && this.targetActor.system.size) {

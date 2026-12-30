@@ -145,3 +145,15 @@ Alle Angebote erscheinen im Proben-Dialog als Kästchen mit Bedingungstext in de
 | T074, T083, T096, T107, M013, M031 | Strong Minded, Adamantium Faith, Flash of Insight, Mastery, Fear, Soul Bound | ⬜ offen: brauchen Wiederholung nach dem Wurf, Furchtprobe-Auslöser, Fate-Ausgabe mit SL-Karte oder Psi-Phänomen-Würfel |
 
 Nicht in Foundry geprüft. Tests: `test/test-offers.test.mjs`.
+
+### Folgeangriffe
+
+Gemeinsamer Mechanismus: gespeicherte freie Angriffe am Akteur (`combat/follow-up.mjs`, Regeln in `rules/follow-up.mjs`), sichtbar im Kampf-Tab neben dem Zweitangriff der Zwei-Waffen-Regel (Knöpfe „Attack“ / „Discard“), ohne Aktionsbuchung, verfallen mit dem Zug, der Anspruch wird vor dem Wurf entfernt.
+
+| ID | Fall | Stand |
+|---|---|---|
+| T042 | Counter Attack | ✅ Nach erfolgreicher Parade (nie nach Dodge) legt die SL-Seite beim Verteidiger einen freien Standardangriff −20 mit der parierenden Waffe auf den Angreifer ab; einmal pro Zug. Fehlt: bei mehreren Parierwaffen wird die gewählte genommen, sonst die erste |
+| T047 | Devastating Assault | ✅ Nach einem Nahkampf-All-Out-Attack-Treffer ein freier zweiter All Out Attack auf dasselbe Ziel; Schwierigkeit, Modifikator und Zielen des ersten Angriffs werden übernommen, die automatisch berechneten Zeilen neu bestimmt. Kein dritter, keiner nach Fehlschlag |
+| T048 | Double Tap | ✅ Der Zweitangriff einer Zwei-Waffen-Fernkampfattacke bekommt +20, wenn der erste dasselbe Ziel mit einem Standardangriff getroffen hat. Nicht für Salvenschüsse |
+
+Offen: Independent Targeting (T058) und die übrigen Angebote. Nicht in Foundry geprüft. Tests: `test/follow-up.test.mjs`.

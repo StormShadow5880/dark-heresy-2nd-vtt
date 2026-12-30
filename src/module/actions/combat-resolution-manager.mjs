@@ -36,6 +36,7 @@ import { meleeRulesMode } from '../melee-mode.mjs';
 import { consumeFeint, inStance } from '../combat/feint.mjs';
 import { defenceRequired, isLocked, toggleLock } from '../rules/opposed-melee.mjs';
 import { fighterOf } from '../rules/unarmed.mjs';
+import { parryOptions } from '../rules/opposed-melee.mjs';
 import { feintAttack } from '../rules/feint.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { damageLines, effectOfRoll, playBlast, playResolution } from '../vfx/vfx.mjs';
@@ -386,6 +387,14 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
         if (resolved.compare) entry.compare = resolved.compare;
         evasion = { label: choice === 'dodge' ? 'Dodge' : current.weaponName && entry.choices.filter((c) => c.id === 'parry').length > 1 ? `Parry (${current.weaponName})` : 'Parry', roll: check.roll.total, target: targetNumber, success: check.success, degrees: check.ruleDos, failedBy: check.ruleDof ?? 0 };
     }
+    // Counter Attack: a successful Parry opens one free Standard Attack on the attacker (stored on the defender, combat/follow-up.mjs)
+    if (choice === 'parry' && evasion?.success) {
+        try {
+            await offerCounterAttack({ target, attack, weaponId, messageId });
+        } catch (e) {
+            console.warn('Dark Heresy 2e | counter attack', e);
+        }
+    }
     const result = outcome.missed || entry.stun ? null : await applyHits(target, outcome.remaining, {
         takedown: !!entry.takedown,
         // the first hit that kills writes the death record of THIS token (once per attack row and event)
@@ -622,6 +631,21 @@ export async function requestDefence(actionData) {
         extraFlags: rd.targetingPlan ? { psychicOrigin: originSnapshot({ plan: rd.targetingPlan, pr: rd.pr, roll: rd.roll?.total, success: rd.success }) } : {},
     });
     return true;
+}
+
+/** Counter Attack after a successful Parry: the weapon is the one that parried (or the wielded parry weapon), the enemy is the attacker */
+async function offerCounterAttack({ target, attack, weaponId }) {
+    const { counterOffer } = await import('../rules/follow-up.mjs');
+    const { addFollowUp, counterUsedKeys } = await import('../combat/follow-up.mjs');
+    const { currentKey } = await import('../combat/two-weapon.mjs');
+    const { talentsOf } = await import('../rules/talent-query.mjs');
+    const offer = counterOffer({ talents: talentsOf(target.items), choice: 'parry', success: true, usedKeys: counterUsedKeys(target), key: currentKey() });
+    if (!offer.ok || !attack.attackerUuid) return;
+    const weapon = weaponId ?? parryOptions(fighterOf(target)).options[0]?.weaponId;
+    if (!weapon) return;
+    const attacker = await actorFromUuid(attack.attackerUuid);
+    const entry = await addFollowUp(target, { kind: 'counter', weaponId: weapon, targetUuid: attack.attackerTokenUuid ?? attack.attackerUuid, targetName: attacker?.name ?? '' });
+    if (entry) ui.notifications.info(`${target.name}: Counter Attack ready in the Combat tab.`);
 }
 
 /** Sturdy of the target against Grapple, Knock Down and Takedown (rules/defence-offers.mjs) */

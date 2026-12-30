@@ -12,4 +12,17 @@
     </div>
 </div>
 {{/if}}
+{{#each followUps as |f|}}
+<div class="pending-attack {{#unless f.ok}}is-blocked{{/unless}}">
+    <div class="pending-attack__text">
+        <strong>{{f.label}}</strong>
+        <span>{{f.weapon}} · {{f.action}}{{#if f.penalty}} · {{f.penalty}}{{/if}} · {{f.target}}</span>
+        {{#unless f.ok}}<small>{{#each f.reasons as |r|}}{{r}}{{#unless @last}}; {{/unless}}{{/each}}</small>{{/unless}}
+    </div>
+    <div class="pending-attack__btns">
+        <button type="button" data-action="startFollowUp" data-id="{{f.id}}" {{#unless f.ok}}disabled{{/unless}}><i class="fa-solid fa-crosshairs"></i> Attack</button>
+        <button type="button" data-action="discardFollowUp" data-id="{{f.id}}"><i class="fa-solid fa-xmark"></i> Discard</button>
+    </div>
+</div>
+{{/each}}
 </div>

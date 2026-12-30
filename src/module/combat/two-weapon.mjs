@@ -19,8 +19,8 @@ export const currentKey = () => turnKeyOf(game.combat);
 export const pendingOf = (actor) => readPending(actor?.getFlag(SYSTEM_ID, FLAG), currentKey());
 
 /** After the first attack: the second one is prepared (stored once; a new Two-Weapon Attack replaces an older leftover) */
-export async function storePending(actor, { firstWeaponId, weaponId, action, plan }) {
-    const pending = makePending({ firstWeaponId, weaponId, action, penalty: plan.penalty, penaltyFrom: plan.penaltyFrom, key: currentKey() });
+export async function storePending(actor, { firstWeaponId, weaponId, action, plan, doubleTap = null }) {
+    const pending = { ...makePending({ firstWeaponId, weaponId, action, penalty: plan.penalty, penaltyFrom: plan.penaltyFrom, key: currentKey() }), doubleTap };
     await actor.setFlag(SYSTEM_ID, FLAG, pending);
     return pending;
 }
