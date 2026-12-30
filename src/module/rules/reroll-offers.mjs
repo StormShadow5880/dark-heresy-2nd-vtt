@@ -52,3 +52,16 @@ export function masteryFateOption({ talents = [], skillKey = null, specKey = nul
 /** Daemonologist: +10 to the Focus Power test when the target of the power is a Daemon (the tick is offered then and on by default) */
 export const daemonologistBonus = ({ talents = [], daemonTarget = false, use = true } = {}) => (hasTalent(talents, 'Daemonologist') && daemonTarget && use ? 10 : 0);
 export const daemonologistOffered = ({ talents = [], daemonTarget = false } = {}) => hasTalent(talents, 'Daemonologist') && !!daemonTarget;
+
+/**
+ * Iron Resolve: a failed Fear or Pinning test (Willpower) may be rolled again with -10, once. The system labels Fear tests; a Pinning test is a plain
+ * Willpower test, so a plain Willpower test gets the offer too and the dialog says it is only for Fear and Pinning.
+ * @returns {{ label: string, modifier: number, text: string }|null}
+ */
+export function ironResolveOffer({ talents = [], charKey = null, typeLabel = '', success = false, retried = false } = {}) {
+    if (!hasTalent(talents, 'Iron Resolve') || success || retried || charKey !== 'willpower') return null;
+    const label = String(typeLabel ?? '');
+    const fear = /^fear/i.test(label);
+    if (!fear && !/^characteristic$/i.test(label) && label !== '') return null;
+    return { label: 'Iron Resolve', modifier: -10, text: fear ? 'Iron Resolve: roll the failed Fear test again with -10?' : 'Iron Resolve: roll this Willpower test again with -10? Only allowed for a Fear or Pinning test.' };
+}

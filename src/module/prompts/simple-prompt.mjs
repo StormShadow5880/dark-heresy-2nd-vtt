@@ -15,6 +15,7 @@ import { describeSpend } from '../rules/fate.mjs';
 import { getDefaults as itemEffectDefaults, testBonuses } from '../rules/item-effects.mjs';
 import { applicableItemBonuses, autoSuccess, itemBonusModifiers, itemNotes } from '../rules/item-bonuses.mjs';
 import { hotshotOffer } from '../rules/action-offers.mjs';
+import { ironResolveOffer } from '../rules/reroll-offers.mjs';
 import { flagellantOffer } from '../rules/flagellant.mjs';
 import { flagellantOn } from '../combat/flagellant.mjs';
 import { consumeInspired, inspiredOn } from '../combat/inspire.mjs';
@@ -221,8 +222,8 @@ export async function prepareSimpleRoll(simpleSkillData) {
                 if (extra.length) rollData.originNotes = [...(rollData.originNotes ?? []), ...extra];
                 const message = await sendActionDataToChat(simpleSkillData, simpleSkillData.repair ? { [SYSTEM_ID]: { repair: { itemUuid: simpleSkillData.repair.itemUuid, target: rollData.modifiedTarget, modifier: simpleSkillData.repair.modifier, helperActorId: simpleSkillData.repair.helperActorId ?? null, applied: false } } } : undefined);
                 if (simpleSkillData.repair) (await import('../combat/repair-service.mjs')).submitRepair(message);
-                await offerRetry(actor, simpleSkillData, rollData);
-                try { await simpleSkillData.onResult?.({ success: !!rollData.success, dos: Number(rollData.dos) || 0, dof: Number(rollData.dof) || 0, ruleDof: Number(rollData.ruleDof) || toRuleDegrees(Number(rollData.dof) || 0), roll: Number(rollData.roll?.total) || 0 }); } catch (error) { console.warn('Dark Heresy 2e | result handler failed', error); }
+                const retried = await offerRetry(actor, simpleSkillData, rollData);
+                try { await simpleSkillData.onResult?.(retried ?? { success: !!rollData.success, dos: Number(rollData.dos) || 0, dof: Number(rollData.dof) || 0, ruleDof: Number(rollData.ruleDof) || toRuleDegrees(Number(rollData.dof) || 0), roll: Number(rollData.roll?.total) || 0 }); } catch (error) { console.warn('Dark Heresy 2e | result handler failed', error); }
             },
         },
     });
@@ -277,6 +278,17 @@ function originSectionHtml({ modifiers, fate }, fatePoints) {
 
 /** After a failed test: a retry of a talent (Keen Intuition: once at -10, Clues from the Crowds: once per day), asked once (rules/rule-gaps.mjs) */
 async function offerRetry(actor, simpleSkillData, rollData) {
+    if (actor && !simpleSkillData.skillKey && !simpleSkillData.isRetry) {
+        // Iron Resolve: the retry of a failed Willpower test; the handler of the first test gets the result of the retry (the card shows one outcome)
+        const iron = ironResolveOffer({ talents: talentsOf(actor.items), charKey: simpleSkillData.charKey, typeLabel: rollData.type, success: !!rollData.success, retried: false });
+        if (!iron) return;
+        if ((await foundry.applications.api.DialogV2.confirm({ classes: ['dh-ui', 'dh-dialog'], window: { title: iron.label }, content: `<p>${foundry.utils.escapeHTML(iron.text)}</p>`, rejectClose: false, modal: false })) !== true) return;
+        const handler = simpleSkillData.onResult;
+        simpleSkillData.onResult = null;
+        return new Promise((resolve) => {
+            actor.rollCharacteristic(simpleSkillData.charKey, rollData.type === 'Characteristic' ? null : rollData.type, { presetModifier: iron.modifier, retry: true, onResult: async (res) => resolve(res) }).then((started) => { if (started === false) resolve(undefined); }).catch(() => resolve(undefined));
+        }).finally(() => { simpleSkillData.onResult = handler; });
+    }
     if (!actor || !simpleSkillData.skillKey || simpleSkillData.isRetry) return;
     const FLAG = 'cluesFromTheCrowds';
     const now = Number(game.time?.worldTime ?? 0);

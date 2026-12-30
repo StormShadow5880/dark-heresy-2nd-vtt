@@ -77,3 +77,15 @@ test('Daemonologist: +10 only with the talent, a Daemon as target and the tick o
     assert.equal(daemonologistOffered({ talents: t, daemonTarget: true }), true);
     assert.equal(daemonologistOffered({ talents: t, daemonTarget: false }), false);
 });
+
+import { ironResolveOffer } from '../src/module/rules/reroll-offers.mjs';
+import { talentsOf as talentsIR } from '../src/module/rules/talent-query.mjs';
+test('Iron Resolve: retry of a failed Willpower test (Fear, plain) at -10, once, not on success or other tests', () => {
+    const t = talentsIR([{ type: 'talent', name: 'Iron Resolve' }]);
+    assert.equal(ironResolveOffer({ talents: t, charKey: 'willpower', typeLabel: 'Fear (2)', success: false })?.modifier, -10);
+    assert.ok(ironResolveOffer({ talents: t, charKey: 'willpower', typeLabel: 'Characteristic' }));
+    assert.equal(ironResolveOffer({ talents: t, charKey: 'willpower', typeLabel: 'Fear (2)', success: true }), null);
+    assert.equal(ironResolveOffer({ talents: t, charKey: 'willpower', typeLabel: 'Fear (2)', retried: true }), null);
+    assert.equal(ironResolveOffer({ talents: t, charKey: 'strength', typeLabel: 'Characteristic' }), null);
+    assert.equal(ironResolveOffer({ talents: talentsIR([]), charKey: 'willpower', typeLabel: 'Fear (1)' }), null);
+});

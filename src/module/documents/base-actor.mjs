@@ -66,6 +66,7 @@ export class DarkHeresyBaseActor extends Actor {
         rollData.baseTarget = characteristic.total;
         rollData.modifiers.modifier = options.presetModifier ?? 0;
         simpleSkillData.onResult = options.onResult ?? null;
+        simpleSkillData.isRetry = !!options.retry;
         await prepareSimpleRoll(simpleSkillData);
     }
 
