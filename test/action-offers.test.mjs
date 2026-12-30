@@ -41,3 +41,15 @@ test('Thunder Charge: the loser of the Strength test falls, a double failure goe
     assert.equal(thunderChargeResult(weak, win).loser, 'charger');
     assert.equal(thunderChargeResult({ success: false }, { success: false }).needsGm, true);
 });
+
+import { reloadCost } from '../src/module/rules/action-offers.mjs';
+test('Rapid Reload: the reload time is halved, rounded down', () => {
+    assert.equal(reloadCost({ text: 'Full Action' }), 2);
+    assert.equal(reloadCost({ text: 'Full Action', rapid: true }), 1);
+    assert.equal(reloadCost({ text: 'Half Action', rapid: true }), 0);
+    assert.equal(reloadCost({ text: '2 Full Actions' }), 4);
+    assert.equal(reloadCost({ text: '2 Full', rapid: true }), 2);
+    assert.equal(reloadCost({ text: '5 Full', rapid: true }), 5);
+    assert.equal(reloadCost({ text: '' }), null);
+    assert.equal(reloadCost({ text: 'N/A', rapid: true }), null);
+});

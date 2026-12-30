@@ -47,3 +47,16 @@ export function secondTargetCheck({ sameTarget = false, distance = NaN, talents 
     if (hasTalent(talents, 'Independent Targeting')) return { ok: true, note: `Independent Targeting: the second target is ${Math.round(distance)} m from the first.` };
     return { ok: false, note: `The second target is ${Math.round(distance)} m from the first: more than ${SECOND_TARGET_RANGE} m needs Independent Targeting.` };
 }
+
+/**
+ * Reload time in Half Actions from the weapon's text ("Full Action" 2, "2 Full" 4, "Half Action" 1), halved by Rapid Reload (rounded down:
+ * a Full Action becomes a Half Action, a Half Action becomes free). null when the weapon names no time.
+ */
+export function reloadCost({ text, rapid = false } = {}) {
+    const t = String(text ?? '').trim().toLowerCase();
+    if (!t || t === 'n/a' || t === 'special') return null;
+    const multi = t.match(/^(\d+)\s*full/);
+    const base = multi ? Number(multi[1]) * 2 : t.startsWith('full') ? 2 : t.startsWith('half') ? 1 : t.startsWith('free') ? 0 : null;
+    if (base === null) return null;
+    return rapid ? Math.floor(base / 2) : base;
+}

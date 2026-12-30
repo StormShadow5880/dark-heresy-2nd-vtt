@@ -16,6 +16,7 @@ import { assignHand, describeWeapon, HANDS_FLAG, handForNewWeapon, handsOfActor 
 import { isOneHanded } from '../rules/combat-talents.mjs';
 import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
 import { costFromActionText } from '../rules/action-account.mjs';
+import { reloadCost } from '../rules/action-offers.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { groupActions } from '../rules/hud-actions.mjs';
 import { effectiveMovement } from '../tactical/servo.mjs';
@@ -116,7 +117,8 @@ export const hudApi = {
     async reload(actor, weaponId) {
         const weapon = actor?.items.get(weaponId);
         if (!weapon?.usesAmmo || warnIfBlocked(weapon)) return false;
-        const cost = costFromActionText(weapon.system?.reload);
+        // Rapid Reload halves the reload time (rules/action-offers.mjs)
+        const cost = reloadCost({ text: weapon.system?.reload, rapid: hasTalent(talentsOf(actor.items), 'Rapid Reload') });
         if (cost !== null && !(await guardAction(actor, { name: `Reload ${weapon.name}`, cost }))) return false;
         await reloadWeapon(actor, weapon);
         await announce(actor, 'reload', { weapon: weapon.name });

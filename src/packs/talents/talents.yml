@@ -264,7 +264,7 @@ type: talent
 ---
 data:
     aptitudes: Agility, Fieldcraft
-    benefit: Reduce reload time by half time.
+    benefit: 'Reduce reload time by half: a Full Action becomes a Half Action, a Half Action becomes a Free Action, longer reloads are halved.'
     cost: 0
     prerequisites: ''
     source: PG 131 CB
