@@ -86,11 +86,11 @@ async function runDecide({ type, requestId, modifier = 0, userId }) {
     const ease = availabilityEase({ background: actor.system?.bio?.background, backgroundId: actor.system?.bio?.backgroundId, type: source.type });
     const target = acquisitionTarget({ influence: actor.characteristics?.influence?.total, availability: easierAvailability(source.system?.availability, ease), craftsmanship: qualityText(rec.quality ?? 'common'), gmModifier: modifier });
     if (target === null) return card([T('NoItemData')], { whisper: [userId] });
-    const check = await actor.rollCheck(target);
+    // no dice animation (neither of its own nor through the chat message): the card shows the numbers
+    const check = await actor.rollCheck(target, { show: false });
     if (check.success) await releaseItem(rec.key, { actorId: rec.actorId, once: true, quality: rec.quality ?? 'common', qty: rec.qty ?? 1, visitId: rec.visitId });
     await save(updateRequest(requests, requestId, { status: check.success ? 'success' : 'failed', roll: check.roll.total, target, dos: check.dos, dof: check.dof }));
     await ChatMessage.create({
-        rolls: [check.roll],
         speaker: ChatMessage.getSpeaker({ actor }),
         content: `<div class="dh-ui dh-card dh-card--ornate ${check.success ? 'is-success' : 'is-failure'}"><div class="dh-card__eyebrow">${esc(T('Acquisition'))}</div><p class="dh-note">${esc(rec.name)}: ${esc(check.success ? T('AcqSuccess') : T('AcqFailed'))}</p><p class="dh-note">${esc(T('AcqRoll', { roll: check.roll.total, target, degrees: check.success ? check.dos : check.dof }))}</p>${ease ? `<p class="dh-note">Replace the Weak Flesh: availability counts ${ease} levels easier (${esc(source.system?.availability)} as ${esc(easierAvailability(source.system?.availability, ease))}).</p>` : ''}</div>`,
     });
