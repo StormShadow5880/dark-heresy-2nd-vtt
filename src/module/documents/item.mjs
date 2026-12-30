@@ -109,6 +109,11 @@ export class DarkHeresyItem extends DarkHeresyItemContainer {
         return !!this.getFlag?.('dark-heresy-2nd', 'unarmedAttack');
     }
 
+    /** Luminen Shock / Blast of the talents (a virtual weapon, never stored, rules/luminen.mjs) */
+    get isLuminen() {
+        return !!this.getFlag?.('dark-heresy-2nd', 'luminen');
+    }
+
     /** The derived Weapon Butt profile of a Basic weapon (a virtual weapon, never stored) */
     get isWeaponButt() {
         return !!this.getFlag?.('dark-heresy-2nd', 'weaponButt');

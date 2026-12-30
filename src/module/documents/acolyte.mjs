@@ -19,6 +19,9 @@ import { eliteAdvances } from '../rules/elite-advances.mjs';
 import { fieldMatch } from '../rules/config.mjs';
 import { num, sumSpentXp } from '../rules/advancement.mjs';
 import { isPsychicPowerActive } from '../actions/psychic-effect-manager.mjs';
+import { LUMINEN_FLAG, LUMINEN_ID, luminenProfiles } from '../rules/luminen.mjs';
+import { talentsOf } from '../rules/talent-query.mjs';
+import { initiativeFor } from '../rules/initiative.mjs';
 import { UNARMED_FLAG, UNARMED_ID, UNARMED_NAME, unarmedProfile } from '../rules/unarmed.mjs';
 import { ELITE_FLAG, isUntouchable, untouchableFellowship } from '../rules/elite-purchase.mjs';
 import { characteristicChoices } from '../rules/skill-characteristic.mjs';
@@ -208,6 +211,33 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         );
         item.unarmedProfile = profile;
         return item;
+    }
+
+    /** Constant Vigilance (rules/initiative.mjs): two dice and a better characteristic for the initiative of this actor; the stored base stays */
+    _constantVigilance() {
+        const r = initiativeFor({ items: this.items, characteristics: this.characteristics, characteristic: this.initiative.characteristic, base: this.initiative.base });
+        if (!r.note) return;
+        this.initiative.base = r.base;
+        this.initiative.bonus = r.bonus;
+        this.initiative.vigilance = r.note;
+    }
+
+    /** Luminen Shock and Blast as virtual weapons (rules/luminen.mjs): built from the talents and the Willpower Bonus every time, never stored */
+    get luminenWeapons() {
+        return luminenProfiles({ talents: talentsOf(this.items), willpowerBonus: this.characteristics?.willpower?.bonus }).map((p) => new CONFIG.Item.documentClass(
+            {
+                _id: LUMINEN_ID[p.kind],
+                name: p.name,
+                type: 'weapon',
+                img: 'icons/svg/lightning.svg',
+                system: {
+                    class: p.class, type: 'Luminen', damage: p.damage, damageType: p.damageType, penetration: p.penetration, attackBonus: 0, range: p.range,
+                    weight: 0, equipped: true, reload: '', clip: { max: 0, value: 0 }, rateOfFire: p.rateOfFire, source: 'Talent',
+                },
+                flags: { [SYSTEM_ID]: { [LUMINEN_FLAG]: { kind: p.kind, bonus: p.bonus }, nested: p.specials.map((sp, i) => ({ _id: `Lumi${p.kind}${i}`.padEnd(16, '0').slice(0, 16), name: sp.name, type: 'attackSpecial', system: { hasLevel: !!sp.hasLevel, level: 0, enabled: true } })) } },
+            },
+            { parent: this },
+        ));
     }
 
     /**
@@ -406,6 +436,7 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         this.system.corruptionBonus = Math.floor(this.corruption / 10);
         this.psy.currentRating = this.psy.rating - this.psy.sustained;
         this.initiative.bonus = this.characteristics[this.initiative.characteristic].bonus;
+        this._constantVigilance();
         // the limit comes from the bonuses before fatigue (see rules/fatigue.mjs), otherwise it would shrink while the fatigue rises
         this.fatigue.max = fatigueMax(this.characteristics, { toughnessExtra: fatigueOrigin(this.bio).thresholdToughnessExtra });
     }

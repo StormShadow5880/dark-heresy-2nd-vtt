@@ -187,3 +187,14 @@ Nicht in Foundry geprüft. Tests: `test/condition-offers.test.mjs`. `test/healin
 | T107 | Mastery | 🟡 Talent „Mastery (Fertigkeit)“: bei Rang 4 in dieser Fertigkeit erscheint im Fertigkeits-Dialog unter den Schicksalspunkt-Optionen „automatischer Erfolg, Grade = Eigenschaftsbonus“ (1 Schicksalspunkt). Ist der Gesamtmodifikator unter ±0, wird der Punkt nicht ausgegeben und normal gewürfelt. Ohne Klammerzusatz am Talent gilt es für jede Fertigkeit auf Rang 4 |
 
 Nicht in Foundry geprüft. Tests: `test/reroll-offers.test.mjs`.
+
+### Kampfangebote
+
+| ID | Fall | Stand |
+|---|---|---|
+| T039 | Constant Vigilance | 🟡 Initiative: zwei Würfel (`2d10kh`), der höhere zählt; der Initiativebonus ist der bessere aus Agilität und der im Talent genannten Eigenschaft („Constant Vigilance (Intelligence)“ oder „(Perception)“; ohne Klammer der bessere von beiden), nie schlechter als Agilität. Gilt nur für Akolythen (nicht für NPCs). Die Initiativeanzeige des Bogens zeigt weiter das gespeicherte Kürzel (AG) und den neuen Bonus; ein Hinweis auf dem Bogen fehlt |
+| T058 | Independent Targeting | 🟡 Zweiter Angriff eines Zwei-Waffen-Angriffs auf ein Ziel mehr als 10 m vom ersten: ohne das Talent wird er mit Hinweis abgelehnt, mit dem Talent erlaubt. Gleiches Ziel oder unbekannte Position blockiert nie. **Die Regel „höchstens 10 m“ ohne Talent war vorher gar nicht geprüft und ist neu**; sie beruht auf meiner Lesart des Talenttextes, bitte gegen das Regelbuch prüfen |
+| T064 | Luminen Shock | 🟡 Erscheint mit dem Talent als zusätzliche Waffe im Angriffsdialog (nie gespeichert): Nahkampf, 1W10 + WPB Energie, DS 0, Shocking, ohne Stärkebonus, ohne Ausbildungsabzug. Nach dem Angriff automatisch eine Zähigkeitsprobe, bei Fehlschlag 1 Fatigue. Die Implantate werden nicht geprüft |
+| T106 | Luminen Blast | 🟡 Wie Shock als Pistole, Reichweite 10 m, Einzelschuss, 1W10 + 2×WPB Energie, DS 0, Shocking. Ladehemmung/Überhitzung wird für diese virtuelle Waffe nicht gespeichert |
+
+Nicht in Foundry geprüft. Tests: `test/combat-offers.test.mjs`.

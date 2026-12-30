@@ -32,3 +32,15 @@ export function thunderChargeResult(a, b) {
     if (r.needsGm || !r.winner) return { loser: null, needsGm: true };
     return { loser: r.winner === 'a' ? 'blocker' : 'charger', needsGm: false };
 }
+
+/**
+ * Two-Weapon Attack against two targets: the second target has to be within 10 m of the first, unless Independent Targeting.
+ * @param p { sameTarget, distance (m, NaN when unknown), talents }
+ * @returns {{ ok: boolean, note: string }}  an unknown distance is never a block
+ */
+export const SECOND_TARGET_RANGE = 10;
+export function secondTargetCheck({ sameTarget = false, distance = NaN, talents = [] } = {}) {
+    if (sameTarget || !Number.isFinite(Number(distance)) || Number(distance) <= SECOND_TARGET_RANGE) return { ok: true, note: '' };
+    if (hasTalent(talents, 'Independent Targeting')) return { ok: true, note: `Independent Targeting: the second target is ${Math.round(distance)} m from the first.` };
+    return { ok: false, note: `The second target is ${Math.round(distance)} m from the first: more than ${SECOND_TARGET_RANGE} m needs Independent Targeting.` };
+}

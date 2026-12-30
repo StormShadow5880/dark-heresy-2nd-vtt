@@ -168,7 +168,7 @@ export class TargetedActionManager {
             weapons = withButt([weapon]);
         } else {
             // a damaged or destroyed weapon is not offered (house rule); unarmed stays
-            weapons = [...withButt(rollData.actor.items.filter((item) => item.type === 'weapon').filter((item) => item.system.equipped && isUsable(item))), ...(rollData.actor.unarmedWeapon ? [rollData.actor.unarmedWeapon] : [])];
+            weapons = [...withButt(rollData.actor.items.filter((item) => item.type === 'weapon').filter((item) => item.system.equipped && isUsable(item))), ...(rollData.actor.unarmedWeapon ? [rollData.actor.unarmedWeapon] : []), ...(rollData.actor.luminenWeapons ?? [])];
         }
         if (!weapons || weapons.length === 0) {
             ui.notifications.warn('Draw a weapon first.');

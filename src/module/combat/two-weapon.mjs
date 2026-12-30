@@ -4,6 +4,7 @@
  * Combat tab and rolled separately: own target, own roll, own defence and damage, no further action of the account. It expires with the turn.
  */
 import { SYSTEM_ID } from '../system-id.mjs';
+import { secondTargetCheck } from '../rules/action-offers.mjs';
 import { talentsOf } from '../rules/talent-query.mjs';
 import { TWO_WEAPON_ACTIONS, actionAvailability, twoWeaponStatus } from '../rules/combat-talents.mjs';
 import { describeWeapon, handsOfActor, otherHand } from '../rules/hands.mjs';
@@ -19,8 +20,8 @@ export const currentKey = () => turnKeyOf(game.combat);
 export const pendingOf = (actor) => readPending(actor?.getFlag(SYSTEM_ID, FLAG), currentKey());
 
 /** After the first attack: the second one is prepared (stored once; a new Two-Weapon Attack replaces an older leftover) */
-export async function storePending(actor, { firstWeaponId, weaponId, action, plan, doubleTap = null }) {
-    const pending = { ...makePending({ firstWeaponId, weaponId, action, penalty: plan.penalty, penaltyFrom: plan.penaltyFrom, key: currentKey() }), doubleTap };
+export async function storePending(actor, { firstWeaponId, weaponId, action, plan, doubleTap = null, firstTargetUuid = null }) {
+    const pending = { ...makePending({ firstWeaponId, weaponId, action, penalty: plan.penalty, penaltyFrom: plan.penaltyFrom, key: currentKey() }), doubleTap, firstTargetUuid };
     await actor.setFlag(SYSTEM_ID, FLAG, pending);
     return pending;
 }
@@ -79,4 +80,17 @@ export function pendingView(actor) {
     if (!pending) return null;
     const check = checkPending(actor, pending);
     return { id: pending.id, weapon: actor.items.get(pending.weaponId)?.name ?? '?', action: pending.action, penalty: pending.penalty, penaltyFrom: pending.penaltyFrom, ok: check.ok, reasons: check.reasons };
+}
+
+/** The second target of a Two-Weapon Attack: within 10 m of the first, unless Independent Targeting (rules/action-offers.mjs). An unknown position never blocks. */
+export function secondTargetProblem(actor, stored, targetUuid) {
+    if (!stored?.firstTargetUuid || !targetUuid) return null;
+    let distance = NaN;
+    try {
+        const a = fromUuidSync(stored.firstTargetUuid)?.object?.center;
+        const b = fromUuidSync(targetUuid)?.object?.center;
+        if (a && b && canvas?.grid) distance = canvas.grid.measurePath([a, b]).distance;
+    } catch (error) { distance = NaN; }
+    const r = secondTargetCheck({ sameTarget: stored.firstTargetUuid === targetUuid, distance, talents: talentsOf(actor.items) });
+    return r.ok ? null : r.note;
 }

@@ -31,7 +31,7 @@ export function blockOf(weapon) {
 
 /** The weapon jams or overheats (once per event; `source` is the id of the attack). Returns whether this event set the state. */
 export async function markWeapon(weapon, kind, source = null) {
-    if (!weapon?.setFlag) return false;
+    if (!weapon?.setFlag || weapon.isLuminen) return false; // a virtual weapon has no document to carry the state
     const { state, set } = markState(stateOf(weapon), kind, { ...nowOf(), source });
     if (set) await weapon.setFlag(SYSTEM_ID, FLAG, state);
     return set;

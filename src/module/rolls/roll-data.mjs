@@ -435,7 +435,7 @@ export class WeaponRollData extends RollData {
             else delete this.modifiers['double tap'];
             return;
         }
-        if (!actor || !this.weapon || this.weapon.isUnarmedAttack || this.weapon.isWeaponButt) return;
+        if (!actor || !this.weapon || this.weapon.isUnarmedAttack || this.weapon.isWeaponButt || this.weapon.isLuminen) return;
         const talents = talentsOf(actor.items);
         if (!hasTalent(talents, 'Two-Weapon Wielder')) return;
         const describe = describeWeapon;

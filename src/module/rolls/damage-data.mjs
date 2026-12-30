@@ -218,7 +218,9 @@ export class Hit {
             }
         }
 
-        if (actionItem.isMelee) {
+        // Luminen Shock / Blast: Willpower Bonus (twice for the Blast) instead of the Strength Bonus (rules/luminen.mjs)
+        if (actionItem.isLuminen) this.modifiers['luminen'] = Number(actionItem.getFlag('dark-heresy-2nd', 'luminen')?.bonus) || 0;
+        if (actionItem.isMelee && !actionItem.isLuminen) {
             this.modifiers['strength bonus'] = sourceActor.getCharacteristicFuzzy('Strength').bonus;
 
             // Brutal Charge (X): +X damage per hit of a Charge
