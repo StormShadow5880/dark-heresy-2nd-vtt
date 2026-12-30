@@ -78,6 +78,13 @@ export class ActionData {
                     talentReroll: rd.power ? strongMindedReroll(rd.targetActor.items) : null },
                 consequence: rd.power ? { win: 'The power takes effect.', lose: 'The target resists the power.' } : rd.isFeint ? { win: 'The feint succeeds.', lose: 'The feint fails.' } : rd.isDisarm ? { win: 'The foe drops the weapon.', lose: 'The foe keeps the weapon.' } : null,
             };
+            // Penitent Psyker: Fatigue of a Penitent Psyker for +10 per level on the resisting side of a psychic power
+            const support = rd.power ? await (await import('../combat/penitent.mjs')).offerPenitent(rd.targetActor) : null;
+            if (support) {
+                rd.opposedTarget = Number(rd.opposedTarget) + support.bonus;
+                spec.opponent.target = rd.opposedTarget;
+                spec.opponent.modifiers = [...(spec.opponent.modifiers ?? []), `Penitent Psyker +${support.bonus}`];
+            }
             let rollCheck = null;
             let verdict = null;
             // the player of the target rolls the opposed test on the card (roll button, Fate re-roll, confirmation); no active player: rolled at once
@@ -96,6 +103,7 @@ export class ActionData {
                 ex = applyRoll(ex, 'opponent', rollRecord({ ...rollCheck, total: rollCheck.roll.total }, { target: rd.opposedTarget }));
                 verdict = evaluate(applyConfirm(ex, 'opponent'));
             }
+            if (support) await (await import('../combat/penitent.mjs')).penitentAfter(support, rollCheck.roll?.total);
             rd.opposedRoll = rollCheck.roll;
             rd.opposedDos = rollCheck.dos;
             rd.opposedDof = rollCheck.dof;

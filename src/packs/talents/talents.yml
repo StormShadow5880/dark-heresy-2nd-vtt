@@ -813,10 +813,13 @@ type: talent
 ---
 data:
     aptitudes: Psyker, Defence
-    benefit: psyker or ally within 10 metres target of a psychic power suffer any number
-        of levels of Fatigue, each level grants +10 to opposed test to resist or avoid.
+    benefit: When a psyker or an ally within 10 metres is the target of a psychic power,
+        the Penitent Psyker may suffer any number of levels of Fatigue. Each level grants
+        the target +10 on the opposed test to resist or avoid the power. If the protected
+        target rolls doubles on this test, the Penitent Psyker causes Psychic Phenomena
+        as if he had taken a Focus Power action, whether the test succeeds or not.
     cost: 0
-    prerequisites: ''
+    prerequisites: 'Psy rating, Strong Minded, Willpower 40'
     source: PG 58 EI
     tier: '2'
 img: systems/dark-heresy-2nd/icons/talents/blue/b_18.png

@@ -425,10 +425,14 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
         // optional mode: the choice is checked against the CURRENT state (weapon put away, Reaction given up meanwhile) and the number is the current one
         const current = freshChoice(target, entry, choice, weaponId, { forfeited: reactionForfeited(target) });
         if (!current) return ui.notifications.warn(`${target.name} can no longer ${choice}: things have changed.`);
-        const targetNumber = Number(current.target ?? target.skills?.[choice]?.current);
+        let targetNumber = Number(current.target ?? target.skills?.[choice]?.current);
         if (!Number.isFinite(targetNumber)) return ui.notifications.warn(`${target.name} has no skill for that.`);
+        // Penitent Psyker: a psychic power that is resisted or avoided may be helped with Fatigue of the Penitent Psyker (+10 per level)
+        const support = entry.psychic && (choice === 'dodge' || choice === 'witch') ? await (await import('../combat/penitent.mjs')).offerPenitent(target) : null;
+        if (support) targetNumber += support.bonus;
         const defSkill = choice === 'witch' ? null : target.skills?.[choice];
         const check = await target.rollCheck(targetNumber, { unnaturalKey: choice === 'witch' ? 'willpower' : keyOfShort(target, defSkill?.characteristic || defSkill?.characteristics?.[0]) });
+        if (support) await (await import('../combat/penitent.mjs')).penitentAfter(support, check.roll.total);
         // the RULE degrees: a plain success is one degree and prevents one hit
         const resolved = resolveRow(entry, choice, check, targetNumber);
         outcome = resolved.outcome;
