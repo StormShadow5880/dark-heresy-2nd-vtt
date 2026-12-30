@@ -85,6 +85,11 @@ const PAIRS = [
     ['Haywire Dead Zone: technology does not work here. The GM rules on the roll.', 'Haywire Tote Zone: Technik funktioniert hier nicht. Die SL entscheidet über den Wurf.'],
     ['is active here. Whether this technology is affected is for the GM to decide; nothing was applied.', 'ist hier aktiv. Ob diese Technik betroffen ist, entscheidet die SL; nichts wurde angewendet.'],
     ['on technology tests (one malus per roll).', 'auf Technikproben (ein Malus pro Wurf).'],
+    // Haywire weapons
+    ['The attack missed: no Haywire field is placed. If the weapon strays (a thrown grenade), the GM places the field by hand.', 'Der Angriff hat verfehlt: Es wird kein Haywire-Feld gesetzt. Streut die Waffe (geworfene Granate), setzt die SL das Feld von Hand.'],
+    ['Haywire without a radius: the GM places the field by hand.', 'Haywire ohne Radius: Die SL setzt das Feld von Hand.'], ['No target point: the GM places the field by hand.', 'Kein Zielpunkt: Die SL setzt das Feld von Hand.'],
+    ['Haywire field of', 'Haywire-Feld mit'], ['m. d10:', 'm Radius. d10:'],
+    ['A second field in the same place does not add: only the strongest level counts. The field weakens one step each round (counted on the turn of the attacker).', 'Ein zweites Feld am selben Ort addiert sich nicht: Es zählt nur die stärkste Stufe. Das Feld wird jede Runde um eine Stufe schwächer (gezählt am Zug des Angreifers).'],
     // Unnatural
     ['Unnatural characteristic', 'Unnatürliche Eigenschaft'],
     ['degrees of success on a successful test.', 'Erfolgsgrade bei einer erfolgreichen Probe.'], ['degree of success on a successful test.', 'Erfolgsgrad bei einer erfolgreichen Probe.'],

@@ -99,6 +99,26 @@ async function applyScreech(p) {
     await chat({ speaker: ChatMessage.getSpeaker({ actor: source.actor }), content: `<div class="dh-ui dh-card"><h3>Binaric Screech</h3>${lines.map((l) => `<p>${esc(l)}</p>`).join('')}${buttons}</div>` });
 }
 
+/** A Haywire weapon or grenade (tactical/haywire-weapon.mjs): the same field, the same decay, anchored on the initiative place of the attacker */
+export async function applyHaywireWeapon(p) {
+    const combat = game.combat;
+    if (!combat?.started) return;
+    const roll = (await new Roll('1d10').evaluate()).total;
+    const d5 = roll >= 9 ? (await new Roll('1d5').evaluate()).total : null;
+    const field = newField({ id: foundry.utils.randomID(16), combatUuid: combat.uuid, sceneId: p.sceneId, center: p.point, radiusM: p.radiusM, roll, d5, round: combat.round, anchorCombatantId: p.anchorCombatantId, sourceTokenUuid: p.sourceTokenUuid });
+    const lines = [`${p.weapon}: Haywire field of ${p.radiusM} m. d10: ${roll}${d5 ? `, prolonged: d5 ${d5}` : ''}. ${field.steps.length ? `Field: ${field.steps.map((s) => LEVEL_NAME[s]).join(' → ')}.` : 'No effect.'}`];
+    if (field.steps.length) {
+        await change((state) => { state.fields.push(field); return state; }, combat);
+        const scene = game.scenes.get(p.sceneId);
+        const px = scene.grid.size / scene.grid.distance;
+        const [region] = await scene.createEmbeddedDocuments('Region', [{ name: 'Haywire', color: '#8a2be2', shapes: [{ type: 'circle', x: p.point.x, y: p.point.y, radius: p.radiusM * px }], visibility: 2, flags: { [SYSTEM_ID]: { tacticalField: field.id } } }]).catch(() => []);
+        if (region) await change((s) => { const f = s.fields.find((x) => x.id === field.id); if (f) f.regionUuid = region.uuid; return s; }, combat);
+        lines.push('A second field in the same place does not add: only the strongest level counts. The field weakens one step each round (counted on the turn of the attacker).');
+    }
+    const buttons = field.steps.length ? `<p>${['check:Check affected', 'level:Correct level', 'end:End field'].map((b) => { const [a, l] = b.split(':'); return `<button type="button" data-tactical-field="${field.id}" data-act="${a}">${l}</button>`; }).join(' ')}</p>` : '';
+    await chat({ content: `<div class="dh-ui dh-card"><h3>Haywire</h3>${lines.map((l) => `<p>${esc(l)}</p>`).join('')}${buttons}</div>` });
+}
+
 export { testMalus, servoMovement, fieldAt, haywireLevelFor };
 
 /** Turn start (the active GM window): the field decays when the turn of its anchor begins in a later round; an ended field loses its Region */
@@ -123,6 +143,7 @@ export function registerScreech(api) {
     executorApi = api;
     game.socket.on(SOCKET, (data) => {
         if (data?.type === 'tactical-screech' && api.isExecutor()) api.runOnce({ id: data.opId, kind: data.type, label: 'screech' }, () => applyScreech(data));
+        if (data?.type === 'tactical-haywire' && api.isExecutor()) api.runOnce({ id: data.opId, kind: data.type, label: 'haywire' }, () => applyHaywireWeapon(data));
     });
     // the GM buttons of the field card
     Hooks.on('renderChatMessageHTML', (message, html) => {

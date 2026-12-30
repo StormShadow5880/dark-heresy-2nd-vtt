@@ -513,6 +513,9 @@ export class ActionData {
         // Send to Chat
         await sendActionDataToChat(this);
 
+        // Haywire (X): a hit places the field (the same resolver as Binaric Screech)
+        (await import('../tactical/haywire-weapon.mjs')).haywireOfAttack(this.rollData).catch((e) => console.warn('Dark Heresy 2e | haywire', e));
+
         // Attack on a targeted token: the target answers in the chat, then the damage is applied
         if (this.rollData.action !== 'Stun' || this.rollData.success) {
             // A hit with an attack card plays its shot when the target has answered (shot, wait, result).

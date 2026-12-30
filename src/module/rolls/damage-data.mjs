@@ -413,7 +413,7 @@ export class Hit {
                     this.addEffect(special.name, `A creature stuck by this much make a toughness test with ${special.level * -10} or suffer a delusion!`);
                     break;
                 case 'haywire':
-                    this.addEffect(special.name, `Everything within ${special.level * -10}m suffers the Haywire Field at strength [[1d10]]!`);
+                    this.addEffect(special.name, `A hit creates a Haywire field of ${special.level} m radius (strength by 1d10, weakening each round; the strongest field counts). It is placed by the system when the scene is in metres, otherwise by the GM.`);
                     break;
                 case 'indirect':
                     const bs = sourceActor.getCharacteristicFuzzy('ballisticSkill').bonus;
