@@ -21,4 +21,10 @@ Punktwahl per Klick (≤ 30 m, Sichtlinie, Szeneneinheit muss Meter sein, sonst 
 - Argon-HUD-Adapter nicht im Repo: die API liefert die Einträge, der Adapter muss `actions(actor)` und `takeAction` nutzen.
 - Haywire-Malus auf Tests/Bewegung und Fatigue werden über `fieldAt()` angeboten, aber **nicht** in alle Würfe eingehängt; bestehende Haywire-Waffen sind nicht auf den gemeinsamen Resolver umgestellt.
 - Die 37 Erweiterungstalente sind unverändert gesperrt.
-- Weitere Kernregel-Einträge der v3-Matrix (Takedown, Killing Strike, Whirlwind …) sind in dieser Version **nicht** umgesetzt.
+
+## Phase 3 (Kernregel-Korrekturen) – Stand
+- **Killing Strike:** umgesetzt. Im Kampf wird es einmal am Zugbeginn deklariert (1 Fate, nur solange noch keine Aktion gebucht ist), gilt dann für alle eigenen Nahkampfangriffe der Runde ohne weiteres Kästchen und ohne weiteres Fate (Flag `killingStrike` am Combatant, Re-Roll gibt Fate und Flag zurück). Schutzfelder bleiben wirksam. Außerhalb eines Kampfes verhält es sich wie bisher.
+- **True Grit, Hammer Blow:** gegen den Code geprüft, entsprechen bereits der v3-Vorgabe (nur neuer kritischer Schaden um TB, min. 1; halber StB aufgerundet als Durchschlag plus Concussive 2). Keine Änderung.
+- **Combat Master:** im Code gibt es keine Überzahlboni, die man unterdrücken könnte; nichts zu ändern, bis solche Boni existieren.
+- **Takedown, Whirlwind of Death:** nur als reine, getestete Regelmodule (`rules/tactical/melee-talents.mjs`), **nicht** an Dialoge angeschlossen.
+- **Nicht umgesetzt:** allgemeine Waffenausbildung (−20 einmalig, Heavy/Exotic), Frenzy-Details, Daemonic/Undying, Warp Lock, Unnatural global in `rollCheck`, Sheet-Ableitungen. Grund: Für die Waffenausbildung gibt es heute keine allgemeine Prüfung; sie würde bestehende Charaktere ohne Ausbildungsdaten rückwirkend belasten und braucht eine Entscheidung. Die 37 Erweiterungstalente sind unverändert.

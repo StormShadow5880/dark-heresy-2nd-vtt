@@ -26,6 +26,8 @@ import { TWO_WEAPON_ACTIONS, actionAvailability, twoWeaponPlan, twoWeaponStatus 
 import { talentGatingEnabled } from '../combat/talent-gating.mjs';
 import { evaluateTalentRules } from '../rules/talent-rules.mjs';
 import { hasTalent, talentsOf, traitSet } from '../rules/talent-query.mjs';
+import { killingStrikeState } from '../rules/tactical/killing-strike.mjs';
+import { accountOf } from '../combat/action-account.mjs';
 import { choiceNote, tacticalModifier } from '../tactical/tactical-modifiers.mjs';
 import { meleeRulesMode } from '../melee-mode.mjs';
 import { armedStateText, fighterOf, targetArmedState, unarmedAttackMalus } from '../rules/unarmed.mjs';
@@ -406,6 +408,28 @@ export class WeaponRollData extends RollData {
     }
 
     /** The combat talents of the character for this weapon, action and target (the named boxes of the dialog and what they do) */
+    /** Killing Strike: in a combat it is declared once at the start of the turn (1 Fate) and then covers every own melee attack of the round (rules/tactical/killing-strike.mjs) */
+    applyKillingStrike(actor) {
+        const plan = this.talentPlan;
+        const option = plan?.options.find((o) => o.tick === 'killing-strike');
+        const combat = game.combat;
+        if (!option || !combat?.started) return;
+        const combatant = combat.combatants.find((c) => c.actorId === actor.id && c.id === combat.combatant?.id);
+        if (!combatant) return;
+        const state = killingStrikeState({ flagRound: combatant.getFlag(SYSTEM_ID, 'killingStrike') ?? null, round: combat.round, inCombat: true, actionsBooked: accountOf(combatant).log.length });
+        if (state.active) {
+            Object.assign(option, { checked: true, auto: true, label: 'Killing Strike is active this round: the melee attack cannot be avoided (no further Fate Point)' });
+            plan.fate.declare = plan.fate.declare.filter((u) => u.id !== 'killing-strike');
+            if (!plan.applied.some((a) => a.id === 'killing-strike')) plan.applied.push({ id: 'killing-strike', talent: 'Killing Strike', group: '', source: 'PG 129 CB' });
+            plan.effects.unavoidable = true;
+        } else if (!state.canStart) {
+            Object.assign(option, { checked: false, disabled: state.reason });
+            plan.fate.declare = plan.fate.declare.filter((u) => u.id !== 'killing-strike');
+            plan.applied = plan.applied.filter((a) => a.id !== 'killing-strike');
+            plan.effects.unavoidable = plan.applied.some((a) => a.id === 'inescapable-attack') ? plan.effects.unavoidable : false;
+        }
+    }
+
     evaluateTalents() {
         const actor = this.sourceActor;
         if (!actor || !this.weapon) return;
@@ -419,6 +443,7 @@ export class WeaponRollData extends RollData {
             selected: this.talentSelected,
             fate: Number(actor.system?.fate?.value ?? 0),
         });
+        this.applyKillingStrike(actor);
         this.talentOptions = this.talentPlan.options;
         for (const key of this.talentAttackKeys) delete this.modifiers[key];
         this.talentAttackKeys = [];

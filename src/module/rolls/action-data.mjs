@@ -408,6 +408,15 @@ export class ActionData {
         }
     }
 
+    /** The Fate Point of Killing Strike is spent: the round is noted on the combatant, the next melee attacks of this round need no further box */
+    async markKillingStrike(round = null) {
+        const combat = game.combat;
+        const combatant = combat?.combatants.find((c) => c.actorId === this.rollData.sourceActor?.id && c.id === combat.combatant?.id);
+        if (!combatant) return;
+        if (round === null) await combatant.setFlag(SYSTEM_ID, 'killingStrike', combat.round);
+        else await combatant.unsetFlag(SYSTEM_ID, 'killingStrike');
+    }
+
     async spendTalentFate() {
         this.talentFateSpent = [];
         if (!this.rollData.sourceActor) return;
@@ -420,6 +429,7 @@ export class ActionData {
         for (const { use, result } of results) {
             if (result.ok) {
                 this.talentFateSpent.push({ id: use.id, cost: result.cost });
+                if (use.id === 'killing-strike') await this.markKillingStrike();
                 this.addEffect(use.label, result.cost ? 'Fate Point spent.' : 'Fate Point not spent (Faith in the Creed).');
             } else ui.notifications.warn(`${use.label}: ${result.reason}`);
         }
@@ -432,6 +442,7 @@ export class ActionData {
         // a re-roll gives the Fate Points of the talents back (they are spent again with the new attack)
         const back = (this.talentFateSpent ?? []).reduce((a, f) => a + f.cost, 0);
         if (back > 0 && this.rollData.sourceActor) await this.rollData.sourceActor.update({ 'system.fate.value': this.rollData.sourceActor.system.fate.value + back });
+        if ((this.talentFateSpent ?? []).some((f) => f.id === 'killing-strike')) await this.markKillingStrike(-1);
         this.talentFateSpent = [];
         // Refund Ammo
         await refundAmmo(this);

@@ -258,3 +258,30 @@ test('Binaric Screech is one ability for NPC entry and PC talent (name match on 
     assert.equal(hasAbility(['Binaric Screech']), true);
     assert.equal(hasAbility(['Binary Screech Fan']), false);
 });
+
+import { takedownOutcome, whirlwindPlan } from '../src/module/rules/tactical/melee-talents.mjs';
+import { killingStrikeState } from '../src/module/rules/tactical/killing-strike.mjs';
+
+test('K06: Takedown needs a test only with 1 or more hypothetical damage left; never wounds', () => {
+    assert.equal(takedownOutcome({ remainingDamage: 0 }).needsTest, false);
+    assert.equal(takedownOutcome({ remainingDamage: 1 }).needsTest, true);
+    const lost = takedownOutcome({ remainingDamage: 1, toughnessTestPassed: false });
+    assert.deepEqual([lost.wounds, lost.stunned, lost.prone], [false, true, true]);
+    assert.equal(takedownOutcome({ remainingDamage: 4, toughnessTestPassed: true }).stunned, false);
+});
+
+test('K11: Whirlwind of Death with five bound enemies and WSB 3 allows at most three, one each', () => {
+    const five = ['a', 'b', 'c', 'd', 'e'];
+    assert.equal(whirlwindPlan({ bound: five, weaponSkillBonus: 3 }).needsChoice, true);
+    assert.deepEqual(whirlwindPlan({ bound: five, weaponSkillBonus: 3, chosen: ['a', 'b', 'c'] }).targets, ['a', 'b', 'c']);
+    assert.equal(whirlwindPlan({ bound: five, weaponSkillBonus: 3, chosen: ['a', 'b', 'c', 'd'] }).ok, false);
+    assert.equal(whirlwindPlan({ bound: ['a', 'a'], weaponSkillBonus: 3 }).targets.length, 1);
+});
+
+test('K08: Killing Strike is declared once at the start of the turn and then covers the whole round', () => {
+    assert.equal(killingStrikeState({ inCombat: true, round: 2, actionsBooked: 0 }).canStart, true);
+    assert.equal(killingStrikeState({ inCombat: true, round: 2, actionsBooked: 1 }).canStart, false);
+    assert.equal(killingStrikeState({ inCombat: true, round: 2, actionsBooked: 1, flagRound: 2 }).active, true);
+    assert.equal(killingStrikeState({ inCombat: true, round: 3, actionsBooked: 0, flagRound: 2 }).active, false);
+    assert.equal(killingStrikeState({ inCombat: false }).canStart, true);
+});
