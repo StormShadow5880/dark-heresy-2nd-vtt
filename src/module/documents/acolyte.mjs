@@ -1,3 +1,4 @@
+import { armorMongerPlan } from '../rules/armor-monger.mjs';
 import { unnaturalDegrees } from '../rules/tactical/degrees.mjs';
 import { armourPointsBonus } from '../rules/quality-effects.mjs';
 import { carried, containerLoad } from '../combat/container-state.mjs';
@@ -551,6 +552,15 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
                 });
                 return acc;
             }, maxArmour);
+
+        // Armor-Monger: the extra points the player distributed (rules/armor-monger.mjs), only on covered zones, only with care today
+        this.system.armorMonger = { has: false };
+        if (this.items.some((i) => i.type === 'talent' && /^armou?r-monger$/i.test(i.name))) {
+            const stored = this.getFlag?.(SYSTEM_ID, 'armorMonger') ?? {};
+            const plan = armorMongerPlan({ requested: stored.zones ?? {}, covered: maxArmour, intBonus: this.characteristics.intelligence?.bonus ?? 0, careToday: !!stored.today });
+            this.system.armorMonger = { has: true, ...plan, zones: stored.zones ?? {}, today: !!stored.today };
+            for (const [z, v] of Object.entries(plan.applied)) { maxArmour[z] += v; this.armour[z].monger = v; }
+        }
 
         this.armour.head.value = maxArmour['head'];
         this.armour.leftArm.value = maxArmour['leftArm'];

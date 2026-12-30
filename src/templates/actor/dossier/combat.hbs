@@ -89,6 +89,14 @@
                     </div>
                 {{/each}}
             </div>
+            {{#if dossier.armorMonger}}
+                <div class="armour-monger" data-tooltip="{{dossier.armorMonger.tooltip}}">
+                    <small>Armor-Monger ({{dossier.armorMonger.total}} / {{dossier.armorMonger.limit}})</small>
+                    {{#each dossier.armorMonger.zones as |z|}}<label><small>{{z.label}}</small> <input type="number" min="0" data-dtype="Number" name="{{z.name}}" value="{{z.value}}" /></label>{{/each}}
+                    <label><input type="checkbox" name="{{dossier.armorMonger.todayName}}" {{#if dossier.armorMonger.today}}checked{{/if}} /> Care today</label>
+                    {{#each dossier.armorMonger.notes as |n|}}<small class="dh-note">{{n}}</small>{{/each}}
+                </div>
+            {{/if}}
             <ul class="rows rows--compact">
                 {{#each dossier.equippedArmour as |a|}}
                     <li class="item-drag" data-item-id="{{a.id}}">

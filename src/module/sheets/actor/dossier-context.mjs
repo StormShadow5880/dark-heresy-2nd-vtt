@@ -423,8 +423,24 @@ export function buildArmour(actor) {
             toughnessBonus: zone.toughnessBonus,
             traitBonus: zone.traitBonus,
             total: zone.total,
+            monger: zone.monger ?? 0,
         };
     });
+}
+
+/** Armor-Monger on the armour panel: the inputs (names point at the flag, the sheet form saves them) and the origin text */
+export function buildArmorMonger(actor) {
+    const m = actor.system?.armorMonger;
+    if (!m?.has) return null;
+    return {
+        today: m.today,
+        limit: m.limit,
+        total: m.total,
+        notes: m.notes,
+        zones: ARMOUR_ZONES.map(([key, enLabel]) => ({ key, label: st(`Zones.${zoneKey(key)}`, enLabel), value: Number(m.zones?.[key]) || 0, applied: m.applied?.[key] ?? 0, name: `flags.${SYSTEM_ID}.armorMonger.zones.${key}` })),
+        todayName: `flags.${SYSTEM_ID}.armorMonger.today`,
+        tooltip: `Armor-Monger: up to Intelligence Bonus (${m.limit}) extra armour points on zones the armour covers; only after cleaning and repairing it today. Applied: ${m.total}.`,
+    };
 }
 
 /** Worn armour as list entries: name and the armour points per body part */

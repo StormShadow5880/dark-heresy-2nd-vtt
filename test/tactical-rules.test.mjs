@@ -431,3 +431,13 @@ test('Sound Constitution: only the difference to the applied count, capped at 2 
     assert.equal(over.over, true);
     assert.equal(soundConstitution({ purchases: 0, applied: 0, toughnessBonus: 3 }).note, '');
 });
+
+import { armorMongerPlan } from '../src/module/rules/armor-monger.mjs';
+test('Armor-Monger: only covered zones, at most the Intelligence Bonus, only with care today', () => {
+    const covered = { head: 4, body: 6, leftArm: 0 };
+    const p = armorMongerPlan({ requested: { head: 2, body: 3, leftArm: 1 }, covered, intBonus: 4, careToday: true });
+    assert.deepEqual(p.applied, { head: 2, body: 2 });
+    assert.equal(p.total, 4);
+    assert.ok(p.notes.length >= 2);
+    assert.equal(armorMongerPlan({ requested: { head: 2 }, covered, intBonus: 4, careToday: false }).total, 0);
+});

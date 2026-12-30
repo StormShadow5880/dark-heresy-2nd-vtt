@@ -49,6 +49,7 @@ import {
     TRAINING_LEVELS,
     st,
     soundOf,
+    buildArmorMonger,
 } from './dossier-context.mjs';
 import { removeLogEntry } from '../../rules/experience.mjs';
 import { MAX_CRITICAL, adjustDamage, applyTypedDamage } from '../../rules/wounds.mjs';
@@ -242,6 +243,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             specialistGroups: buildSpecialistGroups(actor),
             combat: buildCombatProfile(actor, skills),
             armour: buildArmour(actor),
+            armorMonger: buildArmorMonger(actor),
             weapons,
             hands: buildHands(actor, weapons),
             hasEquippedWeapon: weapons.some((w) => w.equipped),
