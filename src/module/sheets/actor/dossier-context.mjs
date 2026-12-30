@@ -32,6 +32,14 @@ import { pendingView } from '../../combat/two-weapon.mjs';
 import { SKILL_DESCRIPTIONS } from '../../rules/skill-descriptions.mjs';
 import { buildQuotes, describeQuote, skillQuote } from '../../rules/advancement.mjs';
 import { woundBar } from '../../rules/wounds.mjs';
+import { soundConstitution } from '../../rules/sound-constitution.mjs';
+
+/** Sound Constitution of an actor: purchases = talent items of that name; applied = the stored count */
+export function soundOf(actor) {
+    const purchases = [...(actor.items ?? [])].filter((i) => i.type === 'talent' && /^sound constitution$/i.test(i.name)).length;
+    const tb = actor.characteristics?.toughness?.woundBonus ?? actor.characteristics?.toughness?.bonus ?? 0;
+    return soundConstitution({ purchases, applied: actor.getFlag?.(SYSTEM_ID, 'soundConstitution') ?? 0, toughnessBonus: tb });
+}
 import { isDeadByCritical, roleOfActor } from '../../rules/npc-critical.mjs';
 import { critSettings } from '../../combat/death-service.mjs';
 
@@ -168,6 +176,7 @@ export function buildResources(actor) {
             maxPath: 'system.wounds.max',
             max: s.wounds.max,
             derived: !!s.wounds.derived,
+            sound: soundOf(actor),
             breakdown: s.wounds.breakdown ?? '',
             modifier: Number(s.wounds.modifier) || 0,
             pct: percent(s.wounds.value, s.wounds.max),

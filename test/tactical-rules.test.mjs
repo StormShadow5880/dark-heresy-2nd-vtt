@@ -420,3 +420,14 @@ test('Size table 4-6: hit and stealth per step; Crawler halves the base movement
     assert.ok(c.note.includes('Crawler'));
     assert.deepEqual(crawlerMovement({ half: 5 }, false).movement, { half: 5 });
 });
+
+import { soundConstitution } from '../src/module/rules/sound-constitution.mjs';
+test('Sound Constitution: only the difference to the applied count, capped at 2 x TB', () => {
+    assert.equal(soundConstitution({ purchases: 2, applied: 0, toughnessBonus: 4 }).delta, 2);
+    assert.equal(soundConstitution({ purchases: 2, applied: 2, toughnessBonus: 4 }).delta, 0);
+    assert.equal(soundConstitution({ purchases: 3, applied: 1, toughnessBonus: 4 }).delta, 2);
+    const over = soundConstitution({ purchases: 9, applied: 0, toughnessBonus: 3 });
+    assert.equal(over.count, 6);
+    assert.equal(over.over, true);
+    assert.equal(soundConstitution({ purchases: 0, applied: 0, toughnessBonus: 3 }).note, '');
+});

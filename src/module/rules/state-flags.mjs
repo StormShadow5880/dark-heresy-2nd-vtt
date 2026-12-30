@@ -29,6 +29,7 @@ export const STATE_FLAGS = [
     { key: 'actionAccount', on: 'combatant', label: 'Action account', resettable: true, note: 'Actions spent in the current turn.' },
     { key: 'reactionState', on: 'combatant', label: 'Reaction', resettable: true, note: 'Reaction used in the current round.' },
     { key: 'whirlwind', on: 'combatant', label: 'Whirlwind of Death', resettable: true, note: 'The enemies that may still be attacked without a new charge this turn.' },
+    { key: 'soundConstitution', on: 'actor', label: 'Sound Constitution applied', resettable: true, note: 'How many purchases of Sound Constitution are already part of the maximum wounds.' },
     { key: 'frenzy', on: 'actor', label: 'Frenzy', resettable: true, note: 'State of the frenzy (preparing / active round).' },
     { key: 'frenzyLockedUntil', on: 'actor', label: 'Frenzy lock', resettable: true, note: 'World time until which no new frenzy can be prepared.' },
     { key: 'warpLockSession', on: 'actor', label: 'Warp Lock session', resettable: true, note: 'The game session in which Warp Lock was used last.' },

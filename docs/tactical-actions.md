@@ -26,7 +26,8 @@ Punktwahl per Klick (≤ 30 m, Sichtlinie, Szeneneinheit muss Meter sein, sonst 
 - **Charakterbogen-Ableitungen (Teilstand):**
   - **Size (Tabelle 4-6):** Angriffe mit Waffen gegen ein Ziel erhalten je Größenstufe über/unter 4 ±10 auf den Treffer (Zeile „target size“ im Dialog); Stealth-Proben des Actors ±10 gegenläufig (Hinweiszeile). Die Grundbewegung folgte der Größe schon vorher. Hat die SL die Größe bisher von Hand im Modifikator ausgeglichen, jetzt nicht mehr doppelt eintragen.
   - **Crawler:** Grundbewegung halbiert (aufgerundet), Herkunft im Tooltip der Bewegung (Bogen, Kampfreiter und Bewegungspanel). „Kein Abzug im schwierigen Gelände“ ist nicht umgesetzt (kein Geländemodell).
-  - **Nicht umgesetzt:** Sound Constitution (Differenz/„Übernehmen“) und Armor-Monger (Feld „Zusätzliche AP“): sie ändern Bogenwerte, die Spieler von Hand pflegen; ohne Foundry-Prüfung zu riskant.
+  - **Sound Constitution (Anzeige mit „Übernehmen“):** Käufe = Talent-Items dieses Namens am Charakter, höchstens 2 × Wundenbonus. Am Wundenfeld im Kopf des Bogens erscheint ein Knopf mit der Differenz zum zuletzt übernommenen Stand (Tooltip mit Herkunft). Nichts wird still geändert: „Übernehmen“ addiert nur die Differenz zum Maximum (bei berechnetem Maximum zum Modifikator) und merkt sich den Stand (Flag `soundConstitution`). Von Hand eingetragene Wunden zählt der Spieler selbst ab. Kauf-Items zählen als ein Kauf je Item (kein Stufenfeld).
+  - **Nicht umgesetzt:** Armor-Monger (Feld „Zusätzliche AP“): ändert Rüstungswerte, die Spieler von Hand pflegen.
 - **Deutsche Texte:** `tactical/texts.mjs` übersetzt bei deutscher Oberfläche alle Ausgaben der taktischen Aktionen (Einstellungen, Dialoge, Chat, Hinweise); unbekannter Text bleibt englisch. Die Namen der Aktionen in den Listen (z. B. „Analysis“) bleiben als Schlüssel englisch.
 - Die 37 Erweiterungstalente sind unverändert gesperrt.
 
