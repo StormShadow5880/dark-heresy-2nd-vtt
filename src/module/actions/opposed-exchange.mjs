@@ -5,7 +5,7 @@
  */
 import { isExecutor } from './gm-executor.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
-import { applyApplied, applyConfirm, applyGm, applyRoll, can, createExchange, exchangeView, isFinal, rollRecord, statusOf, timeoutStep, validRoll } from '../rules/opposed-exchange.mjs';
+import { applyApplied, applyConfirm, applyGm, applyRoll, applyTalentReroll, can, createExchange, exchangeView, isFinal, rollRecord, statusOf, timeoutStep, validRoll } from '../rules/opposed-exchange.mjs';
 
 const FLAG = 'exchange';
 const SOCKET = `system.${SYSTEM_ID}`;
@@ -72,7 +72,8 @@ export async function processExchangeRequest({ messageId, act, side, rev, userId
         const spent = await actors[side].spendFate({ label: 'Opposed test re-roll', requestId: `${ex.id}:${ex.rev}` });
         if (!spent.ok) return local(spent.reason);
         ex = applyRoll(ex, side, await rollFor(actors[side], ex.sides[side]), now, 'fate');
-    } else if (act === 'confirm') ex = applyConfirm(ex, side, now);
+    } else if (act === 'talent') ex = applyTalentReroll(ex, side, await rollFor(actors[side], ex.sides[side]), now);
+    else if (act === 'confirm') ex = applyConfirm(ex, side, now);
     else if (act === 'gm') ex = applyGm(ex, decision, now);
     else if (act === 'applied') {
         if (ex.consequence?.applied) return;

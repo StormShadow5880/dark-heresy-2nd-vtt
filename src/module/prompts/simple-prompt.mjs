@@ -14,6 +14,7 @@ import { applicableOriginBonuses, applyOriginResult, planOriginRoll } from '../r
 import { describeSpend } from '../rules/fate.mjs';
 import { getDefaults as itemEffectDefaults, testBonuses } from '../rules/item-effects.mjs';
 import { applicableItemBonuses, autoSuccess, itemBonusModifiers, itemNotes } from '../rules/item-bonuses.mjs';
+import { adamantiumFaith, adamantiumOffer, masteryFateOption } from '../rules/reroll-offers.mjs';
 import { banefulOffers, namedTalents, talentTestOffers } from '../rules/test-offers.mjs';
 import { banefulCreaturesNear } from '../combat/baneful.mjs';
 import { toRuleDegrees } from '../rules/degrees.mjs';
@@ -82,6 +83,9 @@ export async function prepareSimpleRoll(simpleSkillData) {
     const bio = actor?.system?.bio;
     const speciality = simpleSkillData.specKey;
     const avail = bio ? applicableOriginBonuses(bio, skillKey, speciality) : { modifiers: [], fate: [] };
+    // Mastery (skill): an automatic success for one Fate Point (rules/reroll-offers.mjs)
+    const mastery = actor && skillKey ? masteryFateOption({ talents: namedTalents(actor.items), skillKey, specKey: speciality, skillLabel: simpleSkillData.plainLabel, advance: (speciality ? actor.skills?.[skillKey]?.specialities?.[speciality] : actor.skills?.[skillKey])?.advance, characteristic: simpleSkillData.charKey ?? simpleSkillData.charChoices?.options?.find((o) => o.selected)?.key }) : null;
+    if (mastery) avail.fate.push(mastery);
     const fatePoints = Number(actor?.system?.fate?.value ?? 0);
     if (avail.modifiers.length || avail.fate.length) content = content.replace(/<\/div>\s*$/, `${originSectionHtml(avail, fatePoints)}</div>`);
     // passive bonuses of carried equipment (rules/item-bonuses.mjs): chosen by hand, a condition needs human judgement
@@ -94,6 +98,7 @@ export async function prepareSimpleRoll(simpleSkillData) {
     itemBonuses.push(
         ...talentTestOffers({ talents: namedTalents(actor?.items), skillKey, charKey: simpleSkillData.charKey }),
         ...banefulOffers({ creatures: banefulCreaturesNear(actor), skillKey, charKey: simpleSkillData.charKey }),
+        ...adamantiumOffer({ talents: namedTalents(actor?.items), skillKey, charKey: simpleSkillData.charKey }),
     );
     if (itemBonuses.length) content = content.replace(/<\/div>\s*$/, `${itemBonusHtml(itemBonuses)}</div>`);
     if (simpleSkillData.repair) {
@@ -158,6 +163,11 @@ export async function prepareSimpleRoll(simpleSkillData) {
                 Object.assign(rollData.modifiers, plan.modifiers);
                 Object.assign(rollData.modifiers, itemBonusModifiers([...element.querySelectorAll('input[data-item-bonus]:checked')].map((e) => e.dataset.itemBonus), itemBonuses));
                 await rollData.calculateTotalModifiers();
+                // Mastery needs a final modifier of +0 or better; otherwise the Fate Point stays unspent and the test is rolled as it is
+                if (plan.fate?.minModifier !== undefined && Number(rollData.modifierTotal) < plan.fate.minModifier) {
+                    ui.notifications.warn(`${plan.fate.name}: the final modifier is below +0, the Fate Point is not spent.`);
+                    plan.fate = null;
+                }
                 await simpleSkillData.calculateSuccessOrFailure();
                 if (plan.fate || plan.degrees.length) {
                     const bonus = plan.fate?.characteristic ? Number(actor.system.characteristics?.[plan.fate.characteristic]?.bonus ?? 0) : 0;
@@ -177,6 +187,16 @@ export async function prepareSimpleRoll(simpleSkillData) {
                 if (auto.applies) {
                     Object.assign(rollData, { success: true, dof: 0, dos: Number(rollData.success ? rollData.dos : 0) || 0 });
                     rollData.ruleDos = toRuleDegrees(rollData.dos);
+                }
+                // Adamantium Faith (ticked): the Willpower Bonus is taken from the degrees of failure of a failed Fear or Pinning test
+                if (chosenIds.includes('talent:adamantium') && !rollData.success) {
+                    const af = adamantiumFaith({ ruleDof: rollData.ruleDof, willpowerBonus: actor?.system?.characteristics?.willpower?.bonus });
+                    if (af.passes) {
+                        Object.assign(rollData, { success: true, dof: 0, dos: 0, ruleDof: 0, ruleDos: 1 });
+                    } else if (af.text) {
+                        rollData.ruleDof = af.ruleDof;
+                    }
+                    if (af.text) rollData.originNotes = [...(rollData.originNotes ?? []), af.text];
                 }
                 const extra = [...(auto.applies ? [auto.note] : []), ...itemNotes(noteIds, itemBonuses)];
                 if (extra.length) rollData.originNotes = [...(rollData.originNotes ?? []), ...extra];

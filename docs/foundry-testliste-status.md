@@ -177,3 +177,13 @@ Nicht in Foundry geprüft. Tests: `test/action-offers.test.mjs`.
 | Never Die | Never Die | 🟡 Eintrag „Never Die“: 1 Schicksalspunkt, nur im laufenden Kampf, einmal je Kampf; bis zum Ende dieses Kampfes werden die Ermüdungsabzüge auf die Werte nicht angewandt (gespeicherte Ermüdung bleibt, danach zählt sie wieder). **Bewusstlosigkeit/Tod durch Ermüdung und plötzlicher Tod werden nicht verhindert**; „Kritischer Schaden“ hat im System keine Abzüge, die man ignorieren könnte, daher nur die Ermüdungsseite |
 
 Nicht in Foundry geprüft. Tests: `test/condition-offers.test.mjs`. `test/healing.test.mjs` gehört zu den 25 bekannten Fehlern (Pack-Modul fehlt).
+
+### Proben mit Wiederholung
+
+| ID | Fall | Stand |
+|---|---|---|
+| T074 | Strong Minded | ✅ Hat der Verteidiger einer Psikraft (vergleichende WP-Probe auf der Karte) das Talent, erscheint nach einem Fehlschlag der Knopf „Strong Minded: roll again“: einmal kostenlos neu würfeln, der neue Wurf ersetzt den alten (der alte bleibt durchgestrichen sichtbar). Kein zweites Mal, nicht nach einem Erfolg. Nur bei Psikräften mit vergleichender Probe, also nicht bei rein körperlichen Angriffen |
+| T083 | Adamantium Faith | 🟡 In einem reinen Willenskraft-Test (ohne Fertigkeit) erscheint das Häkchen „Adamantium Faith“: bei einem Fehlschlag wird der WP-Bonus von den Fehlschlaggraden abgezogen; null oder weniger = bestanden mit 1 Grad. **Das System erkennt Fear/Pinning-Proben nicht selbst** (es gibt keinen Furchtauslöser), ob es eine solche Probe ist, entscheidet der Spieler beim Häkchen |
+| T107 | Mastery | 🟡 Talent „Mastery (Fertigkeit)“: bei Rang 4 in dieser Fertigkeit erscheint im Fertigkeits-Dialog unter den Schicksalspunkt-Optionen „automatischer Erfolg, Grade = Eigenschaftsbonus“ (1 Schicksalspunkt). Ist der Gesamtmodifikator unter ±0, wird der Punkt nicht ausgegeben und normal gewürfelt. Ohne Klammerzusatz am Talent gilt es für jede Fertigkeit auf Rang 4 |
+
+Nicht in Foundry geprüft. Tests: `test/reroll-offers.test.mjs`.

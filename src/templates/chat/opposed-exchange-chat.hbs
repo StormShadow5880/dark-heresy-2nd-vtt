@@ -22,6 +22,7 @@
                 <div class="dh-ex__buttons">
                     {{#if canRoll}}<button type="button" class="dh-btn" data-ex-act="roll" data-ex-side="{{key}}"><i class="fa-solid fa-dice-d20"></i><span>Roll the dice: {{label}}</span></button>{{/if}}
                     {{#if canFate}}<button type="button" class="dh-btn dh-btn--quiet" data-ex-act="fate" data-ex-side="{{key}}"><i class="fa-solid fa-star"></i><span>Burn Fate to roll again</span></button>{{/if}}
+                    {{#if canTalent}}<button type="button" class="dh-btn dh-btn--quiet" data-ex-act="talent" data-ex-side="{{key}}"><i class="fa-solid fa-rotate"></i><span>{{talentLabel}}: roll again</span></button>{{/if}}
                     {{#if canDecide}}<button type="button" class="dh-btn" data-ex-act="confirm" data-ex-side="{{key}}"><i class="fa-solid fa-check"></i><span>Stand by it</span></button>{{/if}}
                 </div>
             </section>

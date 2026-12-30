@@ -1,3 +1,4 @@
+import { strongMindedReroll } from '../rules/reroll-offers.mjs';
 import { disarmOutcome } from '../rules/action-offers.mjs';
 import { effectiveSpecials } from '../rules/quality-effects.mjs';
 import { meleeCap } from '../rules/multi-hit.mjs';
@@ -72,7 +73,9 @@ export class ActionData {
                 initiator: { uuid: rd.sourceActor?.uuid, name: rd.sourceActor?.name ?? 'Attacker', label: rd.baseChar || 'Test', target: rd.modifiedTarget, bonus: rd.baseBonus,
                     modifiers: Object.entries(rd.activeModifiers ?? {}).map(([k, v]) => `${k} ${v}`),
                     check: { total: rd.roll?.total, target: rd.modifiedTarget, success: !!rd.success, dos: rd.dos, dof: rd.dof, ruleDos: rd.ruleDos, ruleDof: rd.ruleDof, json: rd.roll?.toJSON?.() } },
-                opponent: { unnaturalKey: rd.opposedKey ?? null, uuid: rd.targetActor.uuid, name: rd.targetActor.name, label: rd.opposedChar || 'Test', target: rd.opposedTarget, bonus: rd.opposedBonus },
+                opponent: { unnaturalKey: rd.opposedKey ?? null, uuid: rd.targetActor.uuid, name: rd.targetActor.name, label: rd.opposedChar || 'Test', target: rd.opposedTarget, bonus: rd.opposedBonus,
+                    // Strong Minded: the defender of a psychic power may roll a failed resistance test again once
+                    talentReroll: rd.power ? strongMindedReroll(rd.targetActor.items) : null },
                 consequence: rd.power ? { win: 'The power takes effect.', lose: 'The target resists the power.' } : rd.isFeint ? { win: 'The feint succeeds.', lose: 'The feint fails.' } : rd.isDisarm ? { win: 'The foe drops the weapon.', lose: 'The foe keeps the weapon.' } : null,
             };
             let rollCheck = null;
