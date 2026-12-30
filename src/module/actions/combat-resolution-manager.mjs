@@ -331,7 +331,7 @@ export async function resolveRequest({ kind, messageId, userId, payload }) {
                 attacker,
                 weaponName: flags.powerName,
                 label: flags.attackType,
-                targets: groups.map((g) => ({ target: actors.get(g.targetId), hits: g.hits, melee: false, storm })),
+                targets: groups.map((g) => ({ target: actors.get(g.targetId), hits: g.hits, melee: false, storm, psychic: true })),
                 death: flags.death ?? null,
                 extraFlags: { [SPREAD_RESOLVES]: messageId, ...origin },
             });
@@ -343,7 +343,7 @@ export async function resolveRequest({ kind, messageId, userId, payload }) {
                 if (!actor) continue;
                 const distance = Number(payload.distances?.[uuid]) || 0;
                 const area = { ...blastDodge({ distanceFromCentre: distance, radius, agilityBonus: actor.characteristics?.agility?.bonus, blocked: (payload.blocked ?? []).includes(uuid) }), distance, tokenUuid: uuid };
-                targets.push({ target: actor, hits: [flags.hit], melee: false, area });
+                targets.push({ target: actor, hits: [flags.hit], melee: false, area, psychic: !!flags.psychic });
             }
             if (!targets.length) throw new Error('Nobody is hit.');
             await createAttackCard({ attacker, weaponName: flags.powerName, label: flags.label, template: payload?.template ?? flags.template ?? null, targets, death: flags.death ?? null, extraFlags: { [BLAST_RESOLVES]: messageId, ...origin } });
@@ -399,7 +399,7 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
     if (entry.mode === 'opposed' && isLocked(entry.locks, choice)) return ui.notifications.warn(entry.locks.reasons?.[choice] ?? 'This defence is locked for this attack.');
 
     // Take the Hit is settled here; a Dodge or Parry gets its outcome from the evasion test below
-    let outcome = choice === 'dodge' || choice === 'parry' || choice === 'avoid' ? null : resolveRow(entry, choice, null, null).outcome;
+    let outcome = choice === 'dodge' || choice === 'parry' || choice === 'avoid' || choice === 'witch' ? null : resolveRow(entry, choice, null, null).outcome;
     let evasion = null;
     if (choice === 'avoid') {
         // Spray: the free Agility test (Dodge with Leaping Dodge), no Reaction. Success: every hit is avoided. Failure: the row stays open, the usual Dodge (Reaction) follows.
@@ -413,11 +413,11 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
             return;
         }
         outcome = sprayAvoidOutcome(entry.hits.length);
-    } else if (choice === 'dodge' || choice === 'parry') {
+    } else if (choice === 'dodge' || choice === 'parry' || choice === 'witch') {
         if (!usesReaction({ mode: entry.mode, choice })) {
             // Opposed Melee: the defence is free (no Reaction used), but a character that gave up its Reaction (All Out Attack) cannot evade
             if (reactionForfeited(target)) return ui.notifications.warn(`${target.name} has given up the Reaction this round: no Evasion.`);
-        } else if (!(await useReactionFor(target, `${messageId}:${targetUuid}`, choice === 'dodge' ? 'a Dodge' : 'a Parry'))) {
+        } else if (!(await useReactionFor(target, `${messageId}:${targetUuid}`, choice === 'dodge' ? 'a Dodge' : choice === 'witch' ? 'Deny the Witch' : 'a Parry'))) {
             // a Dodge or Parry uses the Reaction of the round (once per attack and target: a repeated answer does not use a second one)
             return;
         }
@@ -427,13 +427,13 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
         if (!current) return ui.notifications.warn(`${target.name} can no longer ${choice}: things have changed.`);
         const targetNumber = Number(current.target ?? target.skills?.[choice]?.current);
         if (!Number.isFinite(targetNumber)) return ui.notifications.warn(`${target.name} has no skill for that.`);
-        const defSkill = target.skills?.[choice];
-        const check = await target.rollCheck(targetNumber, { unnaturalKey: keyOfShort(target, defSkill?.characteristic || defSkill?.characteristics?.[0]) });
+        const defSkill = choice === 'witch' ? null : target.skills?.[choice];
+        const check = await target.rollCheck(targetNumber, { unnaturalKey: choice === 'witch' ? 'willpower' : keyOfShort(target, defSkill?.characteristic || defSkill?.characteristics?.[0]) });
         // the RULE degrees: a plain success is one degree and prevents one hit
         const resolved = resolveRow(entry, choice, check, targetNumber);
         outcome = resolved.outcome;
         if (resolved.compare) entry.compare = resolved.compare;
-        evasion = { label: choice === 'dodge' ? 'Dodge' : current.weaponName && entry.choices.filter((c) => c.id === 'parry').length > 1 ? `Parry (${current.weaponName})` : 'Parry', roll: check.roll.total, target: targetNumber, success: check.success, degrees: check.ruleDos, failedBy: check.ruleDof ?? 0 };
+        evasion = { label: choice === 'dodge' ? 'Dodge' : choice === 'witch' ? 'Deny the Witch' : current.weaponName && entry.choices.filter((c) => c.id === 'parry').length > 1 ? `Parry (${current.weaponName})` : 'Parry', roll: check.roll.total, target: targetNumber, success: check.success, degrees: check.ruleDos, failedBy: check.ruleDof ?? 0 };
     }
     // Counter Attack: a successful Parry opens one free Standard Attack on the attacker (stored on the defender, combat/follow-up.mjs)
     if (choice === 'parry' && evasion?.success) {
@@ -653,6 +653,7 @@ export async function requestDefence(actionData) {
             {
                 target: rd.targetActor,
                 tokenUuid: rd.targetTokenUuid ?? null,
+                psychic: !rd.weapon,
                 hits,
                 melee: kind.melee,
                 storm,
@@ -853,6 +854,7 @@ async function requestBlast({ rd, hits, radius, label }) {
         // a blast on a point of the map: the centre is stored with the card (reload, other clients)
         centrePoint: point ? { x: point.x, y: point.y } : null,
         powerName: rd.name,
+        psychic: !rd.weapon,
         label,
         radius,
         hit: serializeHit(hits[0]),
