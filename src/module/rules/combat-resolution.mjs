@@ -370,7 +370,7 @@ export function targetNotes({ name, hits, storm = false, area = null }) {
  * One row of the attack card.
  * @param target {{uuid: string, name: string, skills?: object}} the target actor
  */
-export function newTargetEntry({ tokenUuid = null, stun = null, target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false, meleeMode = 'dh2', attackerSpecials = [], attackRoll = null, blockedReason = '', feint = false, stance = false, evasionPenalty = 0, unavoidable = false }) {
+export function newTargetEntry({ tacticalNote = '', inescapable = null, tokenUuid = null, stun = null, target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false, meleeMode = 'dh2', attackerSpecials = [], attackRoll = null, blockedReason = '', feint = false, stance = false, evasionPenalty = 0, unavoidable = false }) {
     const parry = melee ? parryMalus(fighterOf(target), attackerArmed) : { malus: 0, note: '' };
     // the mode of THIS row is fixed when the card is made (a later change of the setting does not touch a running card)
     const mode = rowMode({ mode: meleeMode, melee });
@@ -400,7 +400,7 @@ export function newTargetEntry({ tokenUuid = null, stun = null, target, hits, me
         storm,
         area,
         choices: defenceChoices(target, { melee, noDodge: !!area && !area.canDodge, attackerArmed, opposed: opposedCtx, evasionPenalty, unavoidable }),
-        notes: [...targetNotes({ name: target.name, hits, storm, area }), ...(parry.note ? [parry.note] : []), ...modeNotes, ...(evasionPenalty > 0 ? [`Inescapable Attack: every Dodge or Parry against this attack is −${evasionPenalty}.`] : []), ...(unavoidable && mode !== 'opposed' ? ['Killing Strike: this attack cannot be avoided.'] : [])],
+        notes: [...targetNotes({ name: target.name, hits, storm, area }), ...(tacticalNote ? [tacticalNote] : []), ...(parry.note ? [parry.note] : []), ...modeNotes, ...((inescapable ?? evasionPenalty) > 0 ? [`Inescapable Attack: every Dodge or Parry against this attack is −${inescapable ?? evasionPenalty}.`] : []), ...(unavoidable && mode !== 'opposed' ? ['Killing Strike: this attack cannot be avoided.'] : [])],
         mode,
         attackerArmed,
         attackerSpecials: mode === 'opposed' ? attackerSpecials.map((x) => x.name ?? x) : [],

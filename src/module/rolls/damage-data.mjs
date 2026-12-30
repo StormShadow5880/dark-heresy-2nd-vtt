@@ -1,3 +1,4 @@
+import { tacticalModifier } from '../tactical/tactical-modifiers.mjs';
 import { damageBonus as qualityDamage } from '../rules/quality-effects.mjs';
 import { showDice } from './dice-animation.mjs';
 import { additionalHitLocations, getHitLocationForRoll } from '../rules/hit-locations.mjs';
@@ -65,6 +66,7 @@ export class Hit {
         hit._totalDamage();
         await hit._calculatePenetration(attackData);
         hit._applyTalentPenetration(attackData);
+        hit._applyTacticalPenetration(attackData);
         hit._totalPenetration();
         await hit._calculateSpecials(attackData);
 
@@ -102,6 +104,16 @@ export class Hit {
         const plan = attackData.rollData.talentPlan;
         if (!plan) return;
         for (const [label, value] of Object.entries(plan.effects.penetration)) this.penetrationModifiers[label.toLowerCase()] = value;
+    }
+
+    /** Analyse Armour: a flat penetration bonus per hit of a recipient against the marked enemy; it enters the penetration of the hit, never the damage, one contribution per hit */
+    _applyTacticalPenetration(attackData) {
+        const rd = attackData.rollData;
+        if (!rd?.weapon || !rd.sourceActor) return;
+        const m = tacticalModifier('penetration', { actor: rd.sourceActor, tokenUuid: rd.sourceTokenUuid ?? null }, { actor: rd.targetActor, tokenUuid: rd.targetTokenUuid ?? null });
+        if (!m.applied || m.value <= 0) return;
+        this.penetrationModifiers['tactical: analyse armour'] = m.value;
+        this.addEffect('Analyse Armour', `+${m.value} penetration against this enemy (Analysis, level ${m.applied.tier}).`);
     }
 
     _totalDamage() {

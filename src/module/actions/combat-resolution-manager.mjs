@@ -14,6 +14,16 @@
 import { isExecutor } from './gm-executor.mjs';
 import { showDice } from '../rolls/dice-animation.mjs';
 import { evasionPenalty } from '../rules/talent-rules.mjs';
+import { tacticalModifier, choiceNote } from '../tactical/tactical-modifiers.mjs';
+
+/** Predict Attack: Dodge and Parry of the target against THIS attacker are better by the level (the attack card knows only a penalty, so it is a negative penalty) */
+function tacticalDefence(rd) {
+    if (!rd.targetActor || !rd.sourceActor) return { penalty: 0, note: '' };
+    const m = tacticalModifier('defence', { actor: rd.targetActor, tokenUuid: rd.targetTokenUuid ?? null }, { actor: rd.sourceActor, tokenUuid: rd.sourceTokenUuid ?? null });
+    if (m.needsChoice) return { penalty: 0, note: choiceNote(m) };
+    if (!m.applied) return { penalty: 0, note: '' };
+    return { penalty: -m.value, note: `Predict Attack (Analysis, level ${m.applied.tier}): Dodge and Parry of this target against this attacker +${m.value}.` };
+}
 import { STUN_HIT, stunDefence, stunOutcome } from '../rules/stun.mjs';
 import { canUndoRow, deltaOf, mayUndo, undoPatch, undoText } from '../rules/damage-undo.mjs';
 import { confirmDialog } from '../prompts/dialog-helpers.mjs';
@@ -574,7 +584,9 @@ export async function requestDefence(actionData) {
                 // Stun Attack: the card asks only 'parried, dodged or struck'; the stun roll follows a blow that was not turned away
                 stun: rd.isStun ? { bonus: Number(rd.sourceActor?.getCharacteristicFuzzy?.('Strength')?.bonus) || 0 } : null,
                 // combat talents: Inescapable Attack (-10 per degree of a successful attack to every evasion), Killing Strike (cannot be avoided)
-                evasionPenalty: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }),
+                evasionPenalty: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }) + tacticalDefence(rd).penalty,
+                tacticalNote: tacticalDefence(rd).note,
+                inescapable: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }),
                 unavoidable: !!(rd.weapon?.isMelee && rd.talentPlan?.effects.unavoidable),
                 stance: kind.melee && rd.weapon && meleeRulesMode() === 'opposed' && inStance(rd.targetActor),
                 reroll: !!rd.weapon?.unarmedProfile?.reroll,

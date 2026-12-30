@@ -26,6 +26,7 @@ import { TWO_WEAPON_ACTIONS, actionAvailability, twoWeaponPlan, twoWeaponStatus 
 import { talentGatingEnabled } from '../combat/talent-gating.mjs';
 import { evaluateTalentRules } from '../rules/talent-rules.mjs';
 import { hasTalent, talentsOf, traitSet } from '../rules/talent-query.mjs';
+import { choiceNote, tacticalModifier } from '../tactical/tactical-modifiers.mjs';
 import { meleeRulesMode } from '../melee-mode.mjs';
 import { armedStateText, fighterOf, targetArmedState, unarmedAttackMalus } from '../rules/unarmed.mjs';
 import { toFormula } from '../rules/formula.mjs';
@@ -250,6 +251,7 @@ export class WeaponRollData extends RollData {
     /** Combat talents (rules/talent-rules.mjs): the boxes the player ticked and the evaluated plan */
     talentSelected = {};
     talentPlan = null;
+    tacticalKeys = [];
     talentOptions = [];
     talentAttackKeys = [];
     /** Two-weapon combat (rules/combat-talents.mjs): the choices of the dialog and the plan */
@@ -344,6 +346,7 @@ export class WeaponRollData extends RollData {
         }
 
         this.evaluateTalents();
+        this.evaluateTactical();
         this.evaluateTwoWeapon();
         await updateWeaponModifiers(this);
         await updateAttackSpecials(this);
@@ -424,6 +427,18 @@ export class WeaponRollData extends RollData {
             this.modifiers[key] = value;
             this.talentAttackKeys.push(key);
         }
+    }
+
+    /** Interaction Attack (Hinder) and Analysis (Weak Point) change the WS/BS attack of the dialog and of the roll alike (tactical/tactical-modifiers.mjs) */
+    evaluateTactical() {
+        for (const key of this.tacticalKeys) delete this.modifiers[key];
+        this.tacticalKeys = [];
+        if (!this.weapon || !this.sourceActor) return;
+        const m = tacticalModifier('attack', { actor: this.sourceActor, tokenUuid: this.sourceTokenUuid ?? null }, { actor: this.targetActor, tokenUuid: this.targetTokenUuid ?? null });
+        const key = m.needsChoice ? `tactical: ${choiceNote(m)}` : m.applied ? `tactical: ${m.label}` : null;
+        if (!key) return;
+        this.modifiers[key] = m.value;
+        this.tacticalKeys.push(key);
     }
 
     initialize() {

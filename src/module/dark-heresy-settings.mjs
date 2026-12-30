@@ -1,6 +1,7 @@
 import { registerMigration2Setting } from './market/migration2-service.mjs';
 import { registerMerchantSettings } from './market/merchant-service.mjs';
 import { registerOrderSettings } from './market/orders-service.mjs';
+import { registerTacticalSettings } from './tactical/tactical-settings.mjs';
 import { SYSTEM_ID } from './hooks-manager.mjs';
 import { registerClockSettings } from './ui/world-clock.mjs';
 import { registerMarketSettings } from './market/location-store.mjs';
@@ -93,6 +94,7 @@ export class DarkHeresySettings {
             type: Boolean,
         });
         registerClockSettings();
+        registerTacticalSettings();
         registerTimeSettings();
         registerFactionSettings();
         for (const { key, name } of Object.values(SOUND_SETTINGS)) {

@@ -98,16 +98,15 @@ export function resolveModifier(effects, ctx, chosenId = null) {
 }
 
 /**
- * Does the effect end now? At the start of the next turn of its SOURCE combatant (not in the turn it was applied), or when source or target left the
- * combat. `turn` is the turn that just started: { combatantId, round, turn }. Pure and idempotent: it only decides.
+ * Does the effect end now? At the start of the next turn of its SOURCE combatant (a later round than the one it was applied in), or when source or target
+ * left the combat. `started` is the turn that just started: { combatantId, round }. Pure and idempotent: it only decides.
  */
 export function endsAt(effect, started, present = null) {
     if (present && (!present.has(effect.sourceCombatantId) || !present.has(effect.targetCombatantId))) return 'removed';
     if (!started) return null;
     if (started.combatantId !== effect.sourceCombatantId) return null;
-    if (started.round === effect.startRound && started.turn === effect.startTurn) return null;
-    const later = started.round > effect.startRound || (started.round === effect.startRound && started.turn > effect.startTurn);
-    return later ? 'expired' : null;
+    // bound to the identity of the source, not to a turn index (an initiative change must not end it early): the first start of its turn in a LATER round
+    return started.round > effect.startRound ? 'expired' : null;
 }
 
 /** The effects that stay after a turn start / a roster change, and the ended ones with the reason */

@@ -107,7 +107,7 @@ test('A13/K: one effect per enemy; two marked tokens in one roll never add up an
 
 test('A14: expiry only at the next turn start of the SOURCE, once; removal of source or target ends it', () => {
     const e = rec('weakness', 1, 'A', ['P1'], 'P1');
-    assert.equal(endsAt(e, { combatantId: 'P1', round: 1, turn: 0 }), null);
+    assert.equal(endsAt(e, { combatantId: 'P1', round: 1, turn: 3 }), null); // same round, even after an initiative change
     assert.equal(endsAt(e, { combatantId: 'A', round: 2, turn: 3 }), null);
     assert.equal(endsAt(e, { combatantId: 'P1', round: 2, turn: 0 }), 'expired');
     assert.equal(endsAt(e, null, new Set(['P1'])), 'removed');
@@ -213,4 +213,35 @@ test('geometry: a circle touching the token edge counts, large tokens once', () 
 test('the five effects exist with the table values', () => {
     assert.deepEqual(Object.keys(EFFECTS), ['distract', 'hinder', 'weakness', 'predict', 'armour']);
     assert.equal(candidatesFor([], { kind: 'attack', roller: {}, opponent: {} }).length, 0);
+});
+
+import { analysisOptions, interactionOptions } from '../src/module/rules/tactical/skills.mjs';
+
+const snap = {
+    skills: {
+        scholasticLore: { label: 'Scholastic Lore', advance: 0, current: 15, charTotal: 35, charBonus: 3, unnatural: 0, specs: { tacticaImperialis: { label: 'Tactica Imperialis', advance: 0, current: 15 } } },
+        forbiddenLore: { label: 'Forbidden Lore', advance: 0, current: 15, charTotal: 35, charBonus: 3, unnatural: 0, specs: { xenos: { label: 'Xenos', advance: 2, current: 45 }, daemonology: { label: 'Daemonology', advance: 0, current: 15 } } },
+        logic: { label: 'Logic', advance: 1, current: 35, charTotal: 35, charBonus: 3, unnatural: 0, specs: {} },
+        charm: { label: 'Charm', advance: 0, current: 20, charTotal: 40, charBonus: 4, unnatural: 0, specs: {} },
+        deceive: { label: 'Deceive', advance: 1, current: 40, charTotal: 40, charBonus: 4, unnatural: 0, specs: {} },
+    },
+};
+
+test('Analysis offers learned skills with the concrete specialisation only', () => {
+    const o = analysisOptions(snap);
+    assert.deepEqual(o.map((x) => `${x.key}:${x.spec}`), ['forbiddenLore:xenos', 'logic:null']);
+});
+
+test('K05: Infused Knowledge makes Scholastic Lore Known (with +1 degree), Forbidden Lore stays untrained', () => {
+    const o = analysisOptions(snap, { infused: true });
+    const tactica = o.find((x) => x.spec === 'tacticaImperialis');
+    assert.deepEqual([tactica.value, tactica.extra, tactica.derived], [35, 1, true]);
+    assert.equal(o.find((x) => x.spec === 'daemonology'), undefined);
+    assert.equal(o.find((x) => x.spec === 'xenos').extra, 0);
+});
+
+test('Interaction offers only learned skills; Charm untrained is not offered; Deceive is answered by Scrutiny', () => {
+    const o = interactionOptions(snap);
+    assert.deepEqual(o.map((x) => x.key), ['deceive']);
+    assert.deepEqual(o[0].counter, { skill: 'scrutiny' });
 });

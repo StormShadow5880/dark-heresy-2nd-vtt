@@ -55,18 +55,20 @@ export const hudApi = {
     /** Distances in metres: { half, full, charge, run } or null */
     movement: (actor) => movementOf(actor?.system),
     /** { half: [{name, cost}], full: [...] } of the combat actions (empty when the action account is switched off) */
-    actions: () => (moduleOn('combat') ? groupActions(actionChoices()) : { half: [], full: [] }),
+    actions: (actor = null) => (moduleOn('combat') ? groupActions(actionChoices(actor)) : { half: [], full: [] }),
     /** The state of the turn: { enabled, active, text, remaining, size, pips, reaction: { inCombat, left, total, text } } */
     account: (actor) => viewFor(actor),
     /** Takes an action of this turn from the account (asks when it does not fit). Returns true when it was taken. */
     async takeAction(actor, name) {
-        const choice = actionChoices().find((c) => c.value === name);
+        const choice = actionChoices(actor).find((c) => c.value === name);
         if (!choice) return false;
         if (!activeCombatantFor(actor)) {
             ui.notifications.info(tr('DH2.Hud.NotYourTurn'));
             return false;
         }
-        const ok = await guardAction(actor, { name: choice.value, cost: choice.cost });
+        // a tactical action opens its own dialog (request, roll, effect); it books the action itself
+        if (choice.tactical) return !!(await (await import('../tactical/tactical-actions.mjs')).startTactical(actor, choice.value));
+        const ok = await guardAction(actor, { name: choice.value, cost: choice.cost, subtypes: choice.subtypes });
         if (ok && choice.value === 'Defensive Stance') await announce(actor, 'defensive');
         return ok;
     },
@@ -76,7 +78,7 @@ export const hudApi = {
     async aim(actor, kind) {
         const bonus = aimBonusFor(kind);
         if (!bonus) return false;
-        if (!(await guardAction(actor, { name: `Aim (+${bonus})`, cost: kind === 'full' ? 2 : 1 }))) return false;
+        if (!(await guardAction(actor, { name: `Aim (+${bonus})`, cost: kind === 'full' ? 2 : 1, subtypes: ['Concentration'] }))) return false;
         const total = combineAim(storedAim(actor.getFlag(SYSTEM_ID, AIM_FLAG)), bonus);
         await actor.setFlag(SYSTEM_ID, AIM_FLAG, { bonus: total });
         ui.notifications.info(tr('DH2.Hud.AimNoted', { bonus: total }));
