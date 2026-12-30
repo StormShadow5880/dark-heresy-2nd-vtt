@@ -26,6 +26,7 @@ import { TWO_WEAPON_ACTIONS, actionAvailability, twoWeaponPlan, twoWeaponStatus 
 import { talentGatingEnabled } from '../combat/talent-gating.mjs';
 import { evaluateTalentRules } from '../rules/talent-rules.mjs';
 import { hasTalent, talentsOf, traitSet } from '../rules/talent-query.mjs';
+import { trainingHint } from '../rules/weapon-training.mjs';
 import { killingStrikeState } from '../rules/tactical/killing-strike.mjs';
 import { accountOf } from '../combat/action-account.mjs';
 import { choiceNote, tacticalModifier } from '../tactical/tactical-modifiers.mjs';
@@ -254,6 +255,7 @@ export class WeaponRollData extends RollData {
     talentSelected = {};
     talentPlan = null;
     tacticalKeys = [];
+    trainingNote = '';
     talentOptions = [];
     talentAttackKeys = [];
     /** Two-weapon combat (rules/combat-talents.mjs): the choices of the dialog and the plan */
@@ -444,6 +446,7 @@ export class WeaponRollData extends RollData {
             fate: Number(actor.system?.fate?.value ?? 0),
         });
         this.applyKillingStrike(actor);
+        this.trainingNote = trainingHint({ talents: talentsOf(actor.items), weapon: { type: this.weapon.system?.type, class: this.weapon.system?.class, name: this.weapon.name, unarmed: !!this.weapon.isUnarmedAttack } })?.text ?? '';
         this.talentOptions = this.talentPlan.options;
         for (const key of this.talentAttackKeys) delete this.modifiers[key];
         this.talentAttackKeys = [];

@@ -285,3 +285,17 @@ test('K08: Killing Strike is declared once at the start of the turn and then cov
     assert.equal(killingStrikeState({ inCombat: true, round: 3, actionsBooked: 0, flagRound: 2 }).active, false);
     assert.equal(killingStrikeState({ inCombat: false }).canStart, true);
 });
+
+import { trainingHint } from '../src/module/rules/weapon-training.mjs';
+import { talentsOf } from '../src/module/rules/talent-query.mjs';
+
+const have = (...names) => talentsOf(names.map((name) => ({ type: 'talent', name })));
+test('Weapon Training is a hint only: shown once for a missing group, never for unknown types or unarmed attacks', () => {
+    const las = { type: 'Las', class: 'Basic', name: 'Lasgun' };
+    assert.match(trainingHint({ talents: have(), weapon: las }).text, /Weapon Training \(Las\).*once/);
+    assert.equal(trainingHint({ talents: have('Weapon Training (Las, Bolt)'), weapon: las }), null);
+    assert.equal(trainingHint({ talents: have(), weapon: { type: 'Mystery', class: 'Basic', name: 'X' } }), null);
+    assert.equal(trainingHint({ talents: have(), weapon: { ...las, unarmed: true } }), null);
+    assert.deepEqual(trainingHint({ talents: have('Weapon Training (Bolt)'), weapon: { type: 'Bolt', class: 'Heavy', name: 'Heavy Bolter' } }).missing, ['Weapon Training (Heavy)']);
+    assert.equal(trainingHint({ talents: have('Exotic Weapon Training (Needle Pistol)'), weapon: { type: 'Exotic', class: 'Pistol', name: 'Needle Pistol' } }), null);
+});
