@@ -64,3 +64,9 @@ test('Field Vivisection: a hint only for a Called Shot with the matching special
     assert.match(vivisectionHint({ named: namedT([{ type: 'talent', name: 'Field Vivisection (Ranged)' }]), calledShot: true, ranged: true }), /Medicae \(BS\)/);
     assert.equal(vivisectionHint({ named: [], calledShot: true, melee: true }), '');
 });
+
+import { MULTIPLE_TALENTS, TALENT_SPECIALISATIONS } from '../src/module/rules/advancement-data.mjs';
+test('Field Vivisection: bought separately for Melee and Ranged, like Inescapable Attack', () => {
+    assert.deepEqual(TALENT_SPECIALISATIONS['Field Vivisection'], ['Melee', 'Ranged']);
+    assert.ok(MULTIPLE_TALENTS.includes('Field Vivisection'));
+});
