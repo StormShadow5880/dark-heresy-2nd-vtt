@@ -208,3 +208,32 @@ Nicht in Foundry geprüft. Tests: `test/combat-offers.test.mjs`.
 | M031 | Soul Bound | 🟡 Beim Wurf auf die Perils-Tabelle eines Charakters mit dem Trait: zusätzlicher W10, der die Zehner- ODER die Einerstelle ersetzen darf (10 zählt als 0, 00 als 100), Auswahlkarte mit den Möglichkeiten (doppelte Ergebnisse nur einmal), keine komplette Neuwürfelung. Die Regel beruht auf dem Testfall; der Traittext im Compendium nennt sie nicht |
 
 Nicht in Foundry geprüft. Tests: `test/probe-offers.test.mjs`.
+
+### Regelprüfungs-Lücken
+
+| ID | Fall | Stand |
+|---|---|---|
+| T004 | Catfall | 🟡 +20 auf Acrobatics als Häkchen im Probendialog („nur beim Springen“, kein allgemeiner Bonus). **Die Verringerung der Fallhöhe um den AgB fehlt, weil das System noch keinen Fallschaden kennt** |
+| T005 | Clues from the Crowds | ✅ Nach einer misslungenen Inquiry-Probe fragt das System, ob neu gewürfelt werden soll; einmal je Spieltag (Weltzeit, 24 h), danach gesperrt. Ob die Probe wirklich „Informationen von einer Gruppe“ war, entscheidet der Spieler |
+| T006 | Die Hard | ✅ Beim Blutungs-Zugbeginn zuerst eine WP-Probe ±0; Erfolg: diese Stufe Fatigue entfällt, die Blutung bleibt; Fehlschlag: die Stufe wird verteilt |
+| T014 | Iron Jaw | ✅ Beim Eintritt von Stunned automatische T-Probe ±0; Erfolg entfernt den Zustand sofort, Fehlschlag lässt ihn. Prone bleibt getrennt |
+| T016 | Keen Intuition | ✅ Nach misslungener Awareness-Probe Rückfrage nach einem einmaligen Neuversuch mit −10; der Neuversuch wird nicht noch einmal angeboten |
+| T020 | Nowhere to Hide | ⬜ Das System kennt keine Deckungspunkte (AP) der Deckung; nichts umgesetzt |
+| T029 | Warp Sense | ✅ Proben kosten im System keine Aktion; Psyniscience ist damit ohnehin frei würfelbar (kein eigener Code nötig) |
+| T041 | Coordinated Interrogation | ✅ Zwei Häkchen bei Interrogation: +10 (Talent) und +5 (Partner mit dem Talent). Normale Hilfe bleibt die getrennte Beziehungshilfe des Dialogs |
+| T046 | Deny the Witch | ⬜ Ausweichen mit WP gegen Psikräfte: die Verteidigungskarte weiß nicht, ob ein Treffer psychisch ist (kein Merkmal im Treffer); nichts umgesetzt |
+| T056 | Hip Shooting | 🟡 Aktion „Hip Shooting“ (Volle Aktion, Fernkampf-Angriff, nur mit dem Talent, auch für den Zwei-Waffen-Angriff). Es ist ein Einzelschuss ohne +10 des Standardangriffs. **Die Bewegung bis zum Full Move macht der Spieler von Hand auf der Karte** |
+| T065 | Maglev Transcendence | ⬜ Nichts umgesetzt (Schweben, Spulenladung, Fallschaden fehlen im System) |
+| T085 | Assassin Strike | 🟡 Eintrag „Assassin Strike“ in der Aktionsliste: Acrobatics ±0, einmal je Runde; Erfolg: Hinweis auf freie Bewegung ohne Gelegenheitsangriff. **Die Bewegung selbst und „nach einem Nahkampfangriff“ prüft das System nicht** |
+| T116 | Superior Chirurgeon | ✅ Medicae +20 als Häkchen im Probendialog; bei Erste Hilfe automatisch +20, kein Abzug für Schwerverletzte, nur −10 bei kritischem Schaden |
+| M015 | From Beyond | 🟡 Der Fear-Test (Eintrag der Aktionsliste) wird für Wesen mit dem Trait übersprungen. **Pinning, Wahnsinnspunkte und geistige Psikräfte prüft das System nicht** |
+| M020 | Mind Lock | ⬜ Nichts umgesetzt (kein Auslöser „Situation außerhalb der Programmierung“; die SL würfelt die Probe von Hand) |
+| M026 | Quadruped | ⬜ Nichts umgesetzt: der Traittext im Compendium („Movement equals AB2 …“) ist für eine Rechenregel zu unklar; bitte den Originaltext oder die gewünschte Formel nennen |
+| M035 | Touched by the Fates | ✅ Trait (X) auf einem Charakter/NSC: Schicksalspunkte-Maximum X, die X Punkte werden einmal beim Hinzufügen des Traits gesetzt (keine Auffüllung später) |
+| M040 | Warp Instability | ⬜ Nichts umgesetzt (braucht die Verfolgung „bis Ende des nächsten Zuges kein Schaden verursacht“) |
+| T023 | Rapid Reload | ⬜ Nichts umgesetzt: Nachladen ist im System eine allgemeine Aktion ohne Zeit je Waffe |
+| M003 | Auto-stabilized | ✅ Der Trait zählt wie eine Abstützung (Brace) für die Heavy-Regel, kein Abstützungsmalus |
+
+Außerdem: vier bisher nicht registrierte Zustandsflags (Assassin Strike, Clues from the Crowds, Prosanguine, Never Die) stehen jetzt in der Liste der Modulzustände.
+
+Nicht in Foundry geprüft. Tests: `test/rule-gaps.test.mjs`.

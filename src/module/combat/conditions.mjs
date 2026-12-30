@@ -4,6 +4,8 @@
  * Duties are claimed once per round and character in a flag of the combat, so a turn that is entered twice, two clients or a double click
  * do not apply anything twice.
  */
+import { conditionResist } from '../rules/rule-gaps.mjs';
+import { talentsOf } from '../rules/talent-query.mjs';
 import { hasGM, isExecutor, runOnce, sendRequest } from '../actions/gm-executor.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { CONDITION_IDS, STATUS_OF, conditionIdOf, expiredByTime, newCondition } from '../rules/conditions.mjs';
@@ -38,6 +40,20 @@ export async function addCondition(actor, { id, source, end }) {
         description: tr(`DH2.Conditions.Hint.${id}`),
         flags: { [SYSTEM_ID]: { condition: made.flag } },
     }]);
+    // Iron Jaw: a free Challenging (+0) Toughness test against Stunning; a success and the stun is gone at once (Prone is separate)
+    if (id === 'stunned') {
+        const resist = conditionResist({ talents: talentsOf(actor.items), kind: 'stun' });
+        if (resist) {
+            try {
+                const target = Number(actor.characteristics?.[resist.characteristic]?.total) + resist.modifier;
+                const check = await actor.rollCheck(target);
+                await chat(actor, `${resist.talent}: ${actor.name}`, [`Toughness ${check.roll.total} against ${target}: ${check.success ? 'the stun does not take hold.' : 'the stun stays.'}`]);
+                if (check.success) await effect.delete();
+            } catch (error) {
+                console.error('Dark Heresy 2e | Iron Jaw', error);
+            }
+        }
+    }
     return { ok: true, effect };
 }
 
@@ -102,6 +118,14 @@ export function processTurnStart(combat) {
             conditions,
             takeClaim: (kind) => store.take(kind, combatant.id),
             bleed: async () => {
+                // Die Hard: a Challenging (+0) Willpower test against the Fatigue of Blood Loss (rules/rule-gaps.mjs)
+                const resist = conditionResist({ talents: talentsOf(actor.items), kind: 'bleed' });
+                if (resist) {
+                    const wp = Number(actor.characteristics?.[resist.characteristic]?.total) + resist.modifier;
+                    const check = await actor.rollCheck(wp);
+                    await chat(actor, `${resist.talent}: ${name}`, [`Willpower ${check.roll.total} against ${wp}: ${check.success ? 'the Blood Loss costs no Fatigue this time (the bleeding goes on).' : 'the Blood Loss takes its Fatigue.'}`]);
+                    if (check.success) return;
+                }
                 await chat(actor, tr('DH2.Conditions.Turn.BleedTitle', { name }), [tr('DH2.Conditions.Turn.BleedLine')]);
                 await applyHit(actor, { damage: 0, fatigue: 1, location: 'Body', damageType: 'Energy' });
             },

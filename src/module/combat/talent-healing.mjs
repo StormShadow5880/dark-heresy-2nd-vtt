@@ -3,6 +3,7 @@
  */
 import { SYSTEM_ID } from '../system-id.mjs';
 import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
+import { touchedByTheFates } from '../rules/rule-gaps.mjs';
 import { neverDieActive, neverDieStart, prosanguineOutcome, prosanguineStatus } from '../rules/condition-offers.mjs';
 import { chat, notify } from '../tactical/texts.mjs';
 
@@ -78,6 +79,12 @@ export async function startNeverDie(actor) {
 
 /** The flag ends with the combat (the penalties are back: the derived data reads the flag again) */
 export function registerNeverDie() {
+    // Touched by the Fates (X): the creature gets its X Fate Points once, when the trait is added (no refill later)
+    Hooks.on('createItem', async (item) => {
+        if (!game.user.isGM || item.type !== 'trait' || !item.parent || item.parent.documentName !== 'Actor') return;
+        const x = touchedByTheFates([{ name: item.name, level: item.system?.level }]);
+        if (x && (Number(item.parent.system?.fate?.value) || 0) < x) await item.parent.update({ 'system.fate.value': x, 'system.fate.max': x });
+    });
     Hooks.on('deleteCombat', async (combat) => {
         if (!game.user.isGM) return;
         for (const actor of game.actors) if (actor.getFlag(SYSTEM_ID, FLAG_NEVER_DIE)?.combatId === combat.id) await actor.unsetFlag(SYSTEM_ID, FLAG_NEVER_DIE);

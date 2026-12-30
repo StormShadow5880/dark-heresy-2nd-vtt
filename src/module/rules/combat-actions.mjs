@@ -176,6 +176,12 @@ export function allCombatActions() {
             description: 'Opposed WS test against an armed foe in melee reach. If you win, the foe drops the weapon; with 3 or more degrees of success you may take it.',
         },
         {
+            name: 'Hip Shooting',
+            type: ['Full'],
+            subtype: ['Attack', 'Ranged'],
+            description: 'Move up to your Full Move and make a single shot with a ranged weapon (one per weapon). The movement is made on the map by hand.',
+        },
+        {
             name: 'Feint',
             type: ['Half'],
             subtype: ['Attack', 'Melee'],

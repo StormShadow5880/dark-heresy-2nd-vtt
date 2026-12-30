@@ -9,6 +9,7 @@
  *  - Face in a Crowd: a Stealth test to shadow someone may use Fellowship instead of Agility.
  */
 import { isSocialSkill } from './relations.mjs';
+import { gapOffers } from './rule-gaps.mjs';
 
 const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -46,6 +47,7 @@ export function talentTestOffers({ talents = [], skillKey = null, charKey = null
     if (!skillKey && charKey === 'willpower' && talents.some((t) => t.base === 'bastionofironwill')) {
         out.push({ id: 'talent:bastion', item: 'Bastion of Iron Will', modifier: 15, condition: 'Only the opposed Willpower defence against a psychic power.', preset: false, label: 'Bastion of Iron Will' });
     }
+    out.push(...gapOffers({ talents, skillKey }));
     return out;
 }
 

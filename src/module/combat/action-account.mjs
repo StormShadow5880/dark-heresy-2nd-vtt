@@ -10,7 +10,7 @@ import { alreadyBooked, chargeAction, checkAction, migrateLog } from '../rules/t
 import { hasWhirlwind } from './whirlwind.mjs';
 import { hasThunderCharge } from './thunder-charge.mjs';
 import { hasDisarm } from './disarm.mjs';
-import { fearOnScene, hasFlashOfInsight } from './probe-actions.mjs';
+import { fearOnScene, hasAssassinStrike, hasFlashOfInsight } from './probe-actions.mjs';
 import { hasNeverDie, hasProsanguine } from './talent-healing.mjs';
 import { hasFrenzy } from './frenzy.mjs';
 import { powersLocked } from './warp-lock.mjs';
@@ -181,6 +181,7 @@ export function actionChoices(actor = null) {
     // talent actions with their own flow (they start a dialog and book themselves)
     if (actor && hasFrenzy(actor)) tactical.push({ name: 'Frenzy', subtypes: [], tactical: true, cost: 2 });
     if (actor && hasFlashOfInsight(actor)) tactical.push({ name: 'Flash of Insight', subtypes: [], tactical: true, cost: 0 });
+    if (actor && hasAssassinStrike(actor)) tactical.push({ name: 'Assassin Strike', subtypes: [], tactical: true, cost: 0 });
     if (actor && fearOnScene()) tactical.push({ name: 'Fear Test', subtypes: [], tactical: true, cost: 0 });
     if (actor && hasProsanguine(actor)) tactical.push({ name: 'Prosanguine', subtypes: [], tactical: true, cost: 0 });
     if (actor && hasNeverDie(actor)) tactical.push({ name: 'Never Die', subtypes: [], tactical: true, cost: 0 });

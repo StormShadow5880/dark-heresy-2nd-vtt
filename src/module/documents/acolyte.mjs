@@ -21,6 +21,7 @@ import { num, sumSpentXp } from '../rules/advancement.mjs';
 import { isPsychicPowerActive } from '../actions/psychic-effect-manager.mjs';
 import { LUMINEN_FLAG, LUMINEN_ID, luminenProfiles } from '../rules/luminen.mjs';
 import { talentsOf } from '../rules/talent-query.mjs';
+import { touchedByTheFates } from '../rules/rule-gaps.mjs';
 import { initiativeFor } from '../rules/initiative.mjs';
 import { UNARMED_FLAG, UNARMED_ID, UNARMED_NAME, unarmedProfile } from '../rules/unarmed.mjs';
 import { ELITE_FLAG, isUntouchable, untouchableFellowship } from '../rules/elite-purchase.mjs';
@@ -165,6 +166,7 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         simpleSkillData.skillKey = skillName;
         simpleSkillData.specKey = specialityName; // the relationship section of the dialog needs to know which skill this is
         simpleSkillData.relationPreset = options.relationPreset;
+        simpleSkillData.isRetry = !!options.retry; // a retry of a talent is not offered again
         simpleSkillData.repair = options.repair ?? null; // Tech-Use test to repair an item (combat/repair-service.mjs)
         const rollData = simpleSkillData.rollData;
         rollData.actor = this;
@@ -437,6 +439,9 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         this.psy.currentRating = this.psy.rating - this.psy.sustained;
         this.initiative.bonus = this.characteristics[this.initiative.characteristic].bonus;
         this._constantVigilance();
+        // Touched by the Fates (X): the maximum of Fate Points of a creature (the points themselves are given once when the trait is added, combat/talent-healing.mjs)
+        const fates = touchedByTheFates([...this.items].filter((i) => i.type === 'trait').map((i) => ({ name: i.name, level: i.system?.level })));
+        if (fates && this.system.fate) this.system.fate.max = Math.max(Number(this.system.fate.max) || 0, fates);
         // the limit comes from the bonuses before fatigue (see rules/fatigue.mjs), otherwise it would shrink while the fatigue rises
         this.fatigue.max = fatigueMax(this.characteristics, { toughnessExtra: fatigueOrigin(this.bio).thresholdToughnessExtra });
     }

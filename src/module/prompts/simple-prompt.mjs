@@ -14,6 +14,7 @@ import { applicableOriginBonuses, applyOriginResult, planOriginRoll } from '../r
 import { describeSpend } from '../rules/fate.mjs';
 import { getDefaults as itemEffectDefaults, testBonuses } from '../rules/item-effects.mjs';
 import { applicableItemBonuses, autoSuccess, itemBonusModifiers, itemNotes } from '../rules/item-bonuses.mjs';
+import { retryOffer } from '../rules/rule-gaps.mjs';
 import { adamantiumFaith, adamantiumOffer, masteryFateOption } from '../rules/reroll-offers.mjs';
 import { banefulOffers, namedTalents, talentTestOffers } from '../rules/test-offers.mjs';
 import { banefulCreaturesNear } from '../combat/baneful.mjs';
@@ -202,6 +203,7 @@ export async function prepareSimpleRoll(simpleSkillData) {
                 if (extra.length) rollData.originNotes = [...(rollData.originNotes ?? []), ...extra];
                 const message = await sendActionDataToChat(simpleSkillData, simpleSkillData.repair ? { [SYSTEM_ID]: { repair: { itemUuid: simpleSkillData.repair.itemUuid, target: rollData.modifiedTarget, modifier: simpleSkillData.repair.modifier, helperActorId: simpleSkillData.repair.helperActorId ?? null, applied: false } } } : undefined);
                 if (simpleSkillData.repair) (await import('../combat/repair-service.mjs')).submitRepair(message);
+                await offerRetry(actor, simpleSkillData, rollData);
                 try { await simpleSkillData.onResult?.({ success: !!rollData.success, dos: Number(rollData.dos) || 0, dof: Number(rollData.dof) || 0, ruleDof: Number(rollData.ruleDof) || toRuleDegrees(Number(rollData.dof) || 0), roll: Number(rollData.roll?.total) || 0 }); } catch (error) { console.warn('Dark Heresy 2e | result handler failed', error); }
             },
         },
@@ -253,4 +255,17 @@ function originSectionHtml({ modifiers, fate }, fatePoints) {
     return `<div class="dh-panel spacer dh-origin"><h1 class="dh-panel__header">Origin bonuses</h1>${rows.join('')}
         <h1 class="dh-panel__header">Fate Point (${fatePoints} available)</h1>
         <label class="dh-origin-row"><input type="radio" name="origin-fate" value="" checked /> No Fate Point</label>${fateRows.join('')}</div>`;
+}
+
+/** After a failed test: a retry of a talent (Keen Intuition: once at -10, Clues from the Crowds: once per day), asked once (rules/rule-gaps.mjs) */
+async function offerRetry(actor, simpleSkillData, rollData) {
+    if (!actor || !simpleSkillData.skillKey || simpleSkillData.isRetry) return;
+    const FLAG = 'cluesFromTheCrowds';
+    const now = Number(game.time?.worldTime ?? 0);
+    const offer = retryOffer({ talents: namedTalents(actor.items), skillKey: simpleSkillData.skillKey, success: !!rollData.success, retried: !!simpleSkillData.isRetry, usedAt: actor.getFlag(SYSTEM_ID, FLAG) ?? null, now });
+    if (!offer) return;
+    const ok = await foundry.applications.api.DialogV2.confirm({ classes: ['dh-ui', 'dh-dialog'], window: { title: offer.label }, content: `<p>${foundry.utils.escapeHTML(offer.label)}?</p>`, rejectClose: false, modal: false });
+    if (ok !== true) return;
+    if (offer.once === 'day') await actor.setFlag(SYSTEM_ID, FLAG, now);
+    await actor.rollSkill(simpleSkillData.skillKey, simpleSkillData.specKey ?? null, { presetModifier: offer.modifier, retry: true });
 }

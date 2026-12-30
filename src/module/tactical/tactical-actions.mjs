@@ -61,6 +61,7 @@ function askGm(payload) {
 export async function startTactical(actor, name) {
     if (name === 'Frenzy') return (await import('../combat/frenzy.mjs')).startFrenzy(actor);
     if (name === 'Flash of Insight') return (await import('../combat/probe-actions.mjs')).startFlashOfInsight(actor);
+    if (name === 'Assassin Strike') return (await import('../combat/probe-actions.mjs')).startAssassinStrike(actor);
     if (name === 'Fear Test') return (await import('../combat/probe-actions.mjs')).startFearTest(actor);
     if (name === 'Prosanguine') return (await import('../combat/talent-healing.mjs')).startProsanguine(actor);
     if (name === 'Never Die') return (await import('../combat/talent-healing.mjs')).startNeverDie(actor);

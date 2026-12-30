@@ -18,6 +18,10 @@ export const STATE_FLAGS = [
     { key: 'eliteRequests', on: 'actor', label: 'Elite Advance requests', resettable: false, note: 'Requests for Elite Advances with their status and the stored corruption roll. Cannot be rebuilt.' },
     { key: 'originUnlocked', on: 'actor', label: 'Origin unlocked', resettable: true, note: 'The GM lifted the lock of home world, background and role.' },
     { key: 'favoriteSkills', on: 'actor', label: 'Favourite skills', resettable: true, note: 'The key skills of the overview.' },
+    { key: 'assassinStrike', on: 'actor', label: 'Assassin Strike used', resettable: true, note: 'The combat and round in which the character used Assassin Strike (once per round).' },
+    { key: 'cluesFromTheCrowds', on: 'actor', label: 'Clues from the Crowds used', resettable: true, note: 'The world time of the last re-roll of Clues from the Crowds (once per day). Reset it to allow another.' },
+    { key: 'prosanguineLock', on: 'actor', label: 'Prosanguine lost', resettable: true, note: 'World time until which Prosanguine is lost after a roll of 96 or more.' },
+    { key: 'neverDie', on: 'actor', label: 'Never Die active', resettable: true, note: 'The combat in which Never Die ignores the penalties of fatigue; it ends with that combat.' },
     // time based
     { key: 'healingTimers', on: 'actor', label: 'Healing timers', resettable: true, note: 'Endurance and Invigourate recovery limits (world time). Older First Aid timestamps are ignored.' },
     { key: 'healingAttempts', on: 'actor', label: 'Healing attempts', resettable: true, note: 'First Aid and Seal Wounds: the long rest in which this character was last treated, by whom and with what result. Reset it to allow another try.' },

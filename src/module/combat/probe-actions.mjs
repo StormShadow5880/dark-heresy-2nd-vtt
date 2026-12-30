@@ -3,6 +3,7 @@
  */
 import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
 import { fearModifier, fearTableBonus, flashOfInsightStart, strongestFear } from '../rules/probe-offers.mjs';
+import { assassinStrikeStatus, immuneToMind } from '../rules/rule-gaps.mjs';
 import { toRuleDegrees } from '../rules/degrees.mjs';
 import { chat, notify } from '../tactical/texts.mjs';
 
@@ -16,6 +17,25 @@ function fearCreatures(tokens) {
 }
 /** Is a creature with Fear on the scene? (the entry of the list only shows then) */
 export const fearOnScene = () => !!strongestFear(fearCreatures(canvas?.tokens?.placeables));
+
+export const hasAssassinStrike = (actor) => hasTalent(talentsOf(actor?.items), 'Assassin Strike');
+
+/** Assassin Strike: after a melee attack a Challenging (+0) Acrobatics test; a success is a free half move with no free attack of the opponent, once per round */
+export async function startAssassinStrike(actor) {
+    const { SYSTEM_ID } = await import('../system-id.mjs');
+    const round = game.combat?.started ? game.combat.round : 0;
+    const used = actor.getFlag(SYSTEM_ID, 'assassinStrike');
+    const status = assassinStrikeStatus({ talents: talentsOf(actor.items), usedRound: used?.combatId === game.combat?.id ? used.round : null, round });
+    if (!status.ok) return notify.warn(`Assassin Strike: ${status.reason}.`), false;
+    await actor.setFlag(SYSTEM_ID, 'assassinStrike', { combatId: game.combat?.id ?? null, round });
+    await actor.rollSkill('acrobatics', null, {
+        presetModifier: 0,
+        onResult: async ({ success }) => {
+            await chat({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="dh-ui dh-card"><h3>Assassin Strike</h3><p>${esc(success ? `${actor.name} slips away: a free move up to a half move, the opponent gets no free attack. Move the token by hand.` : `${actor.name} stays where they are.`)}</p></div>` });
+        },
+    });
+    return true;
+}
 
 export async function startFlashOfInsight(actor) {
     const fate = Number(actor.system?.fate?.value ?? 0);
@@ -43,6 +63,8 @@ export async function startFearTest(actor) {
     const pool = targeted.length ? targeted : (canvas?.tokens?.placeables ?? []);
     const fear = strongestFear(fearCreatures(pool));
     if (!fear) return notify.warn('Fear test: target the creature that causes Fear first.'), false;
+    // From Beyond: immune to Fear (rules/rule-gaps.mjs)
+    if (immuneToMind([...actor.items].filter((i) => i.type === 'trait'), 'fear')) return notify.info(`${actor.name} has From Beyond: immune to Fear.`), false;
     const modifier = fearModifier(fear.level);
     await actor.rollCharacteristic('willpower', `Fear (${fear.level})`, {
         presetModifier: modifier,
