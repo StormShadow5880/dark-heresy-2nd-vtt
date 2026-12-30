@@ -21,6 +21,7 @@ export const STATE_FLAGS = [
     { key: 'assassinStrike', on: 'actor', label: 'Assassin Strike used', resettable: true, note: 'The combat and round in which the character used Assassin Strike (once per round).' },
     { key: 'cluesFromTheCrowds', on: 'actor', label: 'Clues from the Crowds used', resettable: true, note: 'The world time of the last re-roll of Clues from the Crowds (once per day). Reset it to allow another.' },
     { key: 'ambassadorImperialis', on: 'actor', label: 'Ambassador Imperialis used', resettable: true, note: 'The once per encounter re-roll of Ambassador Imperialis was used. Reset it at the start of a new encounter.' },
+    { key: 'banishment', on: 'actor', label: 'Rites of Banishment', resettable: true, note: 'The litanies are spoken: Daemons within the radius get -10 on Willpower tests until the beginning of the next turn of the speaker (it ends by itself). Reset it to end the effect.' },
     { key: 'inspired', on: 'actor', label: 'Inspired (Command)', resettable: true, note: 'Inspire: +10 on the next skill or characteristic test, then it is used up. Reset it to take the bonus away.' },
     { key: 'fearShield', on: 'actor', label: 'Terrify protection', resettable: true, note: 'Sources of Fear this character ignores after a Terrify success, per combat. Ends with that combat; reset it to remove it.' },
     { key: 'flagellant', on: 'actor', label: 'Flagellant active', resettable: true, note: 'Until when (world time) and in which combat the +10 of Flagellant runs. It ends by itself; reset it to end it now.' },

@@ -18,6 +18,7 @@ import { hotshotOffer } from '../rules/action-offers.mjs';
 import { ironResolveOffer } from '../rules/reroll-offers.mjs';
 import { flagellantOffer } from '../rules/flagellant.mjs';
 import { flagellantOn } from '../combat/flagellant.mjs';
+import { banishmentFor } from '../combat/banishment.mjs';
 import { consumeInspired, inspiredOn } from '../combat/inspire.mjs';
 import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
 import { jawsOfHellOffer, retryOffer } from '../rules/rule-gaps.mjs';
@@ -105,6 +106,7 @@ export async function prepareSimpleRoll(simpleSkillData) {
     itemBonuses.push(
         ...talentTestOffers({ talents: namedTalents(actor?.items), skillKey, charKey: simpleSkillData.charKey }),
         ...banefulOffers({ creatures: banefulCreaturesNear(actor), skillKey, charKey: simpleSkillData.charKey, immune: hasTalent(talentsOf(actor?.items), 'Iron Faith') }),
+        ...(banishmentFor(actor, simpleSkillData.charKey) ? [{ id: 'talent:banishment', item: 'Rites of Banishment', modifier: -10, condition: 'A Daemon within the reach of the litanies.', preset: true, label: 'Rites of Banishment' }] : []),
         ...(inspiredOn(actor) ? [{ id: 'talent:inspired', item: 'Inspired', modifier: 10, condition: 'Inspire (Command): the next test only, then the bonus is used up.', preset: true, label: 'Inspired' }] : []),
         ...flagellantOffer({ active: flagellantOn(actor), skillKey, charKey: simpleSkillData.charKey }),
         ...jawsOfHellOffer({ talents: namedTalents(actor?.items), skillKey, charKey: simpleSkillData.charKey }),

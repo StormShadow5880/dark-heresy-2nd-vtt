@@ -13,6 +13,7 @@ import { hasDisarm } from './disarm.mjs';
 import { hasCoverUp } from './cover-up.mjs';
 import { fearLevelOf } from './fear-request.mjs';
 import { isProne, standUpCostOf } from './stand-up.mjs';
+import { hasBanishment } from './banishment.mjs';
 import { flagellantOn, hasFlagellant } from './flagellant.mjs';
 import { frenzyCost } from '../rules/flagellant.mjs';
 import { fearOnScene, hasAssassinStrike, hasFlashOfInsight } from './probe-actions.mjs';
@@ -187,6 +188,7 @@ export function actionChoices(actor = null) {
     if (actor && hasCoverUp(actor)) tactical.push({ name: 'Cover-Up', subtypes: [], tactical: true, cost: 0 });
     if (actor && isProne(actor)) tactical.push({ name: 'Stand Up', subtypes: [], tactical: true, cost: standUpCostOf(actor) });
     if (actor) tactical.push({ name: 'Inspire', subtypes: [], tactical: true, cost: 2 });
+    if (actor && hasBanishment(actor)) tactical.push({ name: 'Rites of Banishment', subtypes: [], tactical: true, cost: 1 });
     if (actor && hasFlagellant(actor)) tactical.push({ name: 'Flagellant', subtypes: [], tactical: true, cost: 2 });
     if (actor && hasFrenzy(actor)) tactical.push({ name: 'Frenzy', subtypes: [], tactical: true, cost: frenzyCost({ flagellant: flagellantOn(actor) }) });
     if (actor && hasFlashOfInsight(actor)) tactical.push({ name: 'Flash of Insight', subtypes: [], tactical: true, cost: 0 });
