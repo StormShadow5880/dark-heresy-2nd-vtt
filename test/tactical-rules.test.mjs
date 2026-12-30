@@ -299,3 +299,26 @@ test('Weapon Training is a hint only: shown once for a missing group, never for 
     assert.deepEqual(trainingHint({ talents: have('Weapon Training (Bolt)'), weapon: { type: 'Bolt', class: 'Heavy', name: 'Heavy Bolter' } }).missing, ['Weapon Training (Heavy)']);
     assert.equal(trainingHint({ talents: have('Exotic Weapon Training (Needle Pistol)'), weapon: { type: 'Exotic', class: 'Pistol', name: 'Needle Pistol' } }), null);
 });
+
+import { effectOnTest } from '../src/module/rules/tactical/haywire.mjs';
+test('Haywire on a roll: one malus, nothing for unaffected tech, a line (no malus) for unknown tech and the Dead Zone', () => {
+    assert.deepEqual([effectOnTest('minor', 'affected').modifier, effectOnTest('major', 'affected').modifier], [-10, -20]);
+    assert.equal(effectOnTest('major', 'unaffected').note, '');
+    assert.equal(effectOnTest(null, 'affected').note, '');
+    const unknown = effectOnTest('major', 'unknown');
+    assert.deepEqual([unknown.modifier, /GM/.test(unknown.note)], [0, true]);
+    assert.deepEqual([effectOnTest('dead', 'affected').modifier, /Dead Zone/.test(effectOnTest('dead', 'affected').note)], [0, true]);
+});
+
+import { L, PAIRS } from '../src/module/tactical/texts.mjs';
+test('German texts: only with the German interface; no phrase turns an HTML attribute or a key into German', () => {
+    assert.equal(L('Draw: no effect.'), 'Draw: no effect.');
+    globalThis.game = { i18n: { lang: 'de' } };
+    try {
+        assert.equal(L('Draw: no effect.'), 'Unentschieden: keine Wirkung.');
+        const html = '<button data-act="level" name="skill" value="allow">x</button>';
+        assert.equal(L(html), html);
+        assert.match(L('Cooldown: Ready from round 3'), /Abklingzeit: Bereit ab Runde 3/);
+        for (const [en, de] of PAIRS) assert.ok(en && de, en);
+    } finally { delete globalThis.game; }
+});

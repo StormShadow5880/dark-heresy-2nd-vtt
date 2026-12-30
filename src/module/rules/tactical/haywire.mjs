@@ -81,3 +81,14 @@ export function techOf(item) {
     // Force and Exotic weapons are not classed by their type: "Force" is not "Power Field", the GM (or a local override) decides
     return AFFECTED_TYPES.has(type) ? 'affected' : 'unknown';
 }
+
+/**
+ * What a Haywire level does to ONE roll that uses technology (pure). `tech`: 'affected' | 'unaffected' | 'unknown' (techOf). Never two maluses for one roll.
+ * @returns {{ modifier: number, level: string|null, note: string }} note '' when nothing applies
+ */
+export function effectOnTest(level, tech) {
+    if (!level || tech === 'unaffected') return { modifier: 0, level: null, note: '' };
+    if (tech === 'unknown') return { modifier: 0, level, note: `Haywire (${level}) is active here. Whether this technology is affected is for the GM to decide; nothing was applied.` };
+    if (level === 'dead') return { modifier: 0, level, note: 'Haywire Dead Zone: technology does not work here. The GM rules on the roll.' };
+    return { modifier: testMalus(level, true), level, note: `Haywire ${level}: ${testMalus(level, true)} on technology tests (one malus per roll).` };
+}

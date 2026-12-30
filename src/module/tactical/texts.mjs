@@ -1,0 +1,114 @@
+/**
+ * German texts of the tactical actions. The module is written in English (like the older settings of the system); with the German interface language every output
+ * point (notification, chat card, dialog, setting) runs through `L`, which replaces the known English phrases by German ones. Unknown text stays English.
+ * Longest phrases first; names of characters and values are not touched because only fixed phrases are listed.
+ */
+const PAIRS = [
+    ['Tactical Actions: Interaction Attack', 'Taktische Aktionen: Interaktion'],
+    ['Tactical Actions: Analysis', 'Taktische Aktionen: Analyse'],
+    ['Tactical Actions: Binaric Screech for player characters (talent)', 'Taktische Aktionen: Binaric Screech für Spielercharaktere (Talent)'],
+    ['Tactical Actions: the GM checks the plausibility of every use', 'Taktische Aktionen: SL prüft jede Verwendung auf Plausibilität'],
+    ['House rule: a Half Action (Attack and Concentration) that compares an influence with the target and can distract or hinder it. Turning it off blocks new uses; running effects end after a confirmation.', 'Hausregel: Halbe Aktion (Angriff und Konzentration), die einen Einfluss mit dem Ziel vergleicht und es ablenken oder behindern kann. Ausgeschaltet sind neue Verwendungen gesperrt.'],
+    ['House rule: a Half Action (Attack and Concentration), one test against a difficulty of the GM, that helps the group against one enemy.', 'Hausregel: Halbe Aktion (Angriff und Konzentration), eine Probe gegen eine Schwierigkeit der SL, die der Gruppe gegen einen Feind hilft.'],
+    ['House rule: player characters may buy the talent Binaric Screech. An NPC with the ability always has it, whatever this switch says.', 'Hausregel: Spielercharaktere dürfen das Talent Binaric Screech kaufen. Ein NSC mit der Fähigkeit hat sie immer, unabhängig von diesem Schalter.'],
+    ['On: every use of Interaction Attack and Analysis is sent to the GM (Allow, Adjust, Refuse) before the first roll. Off: valid defaults are used without asking.', 'An: jede Verwendung von Interaktion und Analyse geht vor dem ersten Wurf an die SL (Zulassen, Anpassen, Ablehnen). Aus: gültige Standardwerte werden ohne Rückfrage verwendet.'],
+    // actions and effects
+    ['Interaction Attack needs a learned skill: Charm, Deceive, Intimidate, Command, Tech-Use or Sleight of Hand.', 'Die Interaktion braucht eine erlernte Fertigkeit: Charm, Deceive, Intimidate, Command, Tech-Use oder Sleight of Hand.'],
+    ['Analysis needs a learned skill: Forbidden Lore (Daemonology or Xenos), Scholastic Lore (Tactica Imperialis), Logic, Tech-Use, Medicae or Trade (Armourer).', 'Die Analyse braucht eine erlernte Fertigkeit: Forbidden Lore (Daemonology oder Xenos), Scholastic Lore (Tactica Imperialis), Logic, Tech-Use, Medicae oder Trade (Armourer).'],
+    ['Dodge and Parry of the marked enemy are worse by the level (−10 / −15 / −20) until your next turn begins.', 'Dodge und Parry des markierten Feindes sind um die Stufe schlechter (−10 / −15 / −20), bis dein nächster Zug beginnt.'],
+    ['Weapon Skill and Ballistic Skill attacks of the marked enemy are worse by the level (−10 / −15 / −20) until your next turn begins.', 'Nah- und Fernkampfangriffe des markierten Feindes sind um die Stufe schlechter (−10 / −15 / −20), bis dein nächster Zug beginnt.'],
+    ['Weapon Skill and Ballistic Skill attacks of the recipients against the marked enemy are better by +10 / +15 / +20 until your next turn begins.', 'Nah- und Fernkampfangriffe der Empfänger gegen den markierten Feind sind um +10 / +15 / +20 besser, bis dein nächster Zug beginnt.'],
+    ['Dodge and Parry of the recipients against attacks of the marked enemy are better by +10 / +15 / +20 until your next turn begins.', 'Dodge und Parry der Empfänger gegen Angriffe des markierten Feindes sind um +10 / +15 / +20 besser, bis dein nächster Zug beginnt.'],
+    ['Every hit of a recipient against the marked enemy has +1 / +2 / +3 flat penetration (not multiplied, no effect against armour bypass) until your next turn begins.', 'Jeder Treffer eines Empfängers gegen den markierten Feind hat +1 / +2 / +3 Durchschlag (nicht multipliziert, wirkt nicht gegen ignorierte Rüstung), bis dein nächster Zug beginnt.'],
+    ['is switched off by the GM.', 'ist von der SL abgeschaltet.'],
+    ['is only available on your turn in a running combat. Ask the GM if the situation needs an exception.', 'ist nur in deinem Zug in einem laufenden Kampf möglich. Frag die SL, wenn die Lage eine Ausnahme braucht.'],
+    ['No GM is connected: the action cannot be executed.', 'Keine SL verbunden: Die Aktion kann nicht ausgeführt werden.'],
+    ['No GM is connected.', 'Keine SL verbunden.'],
+    ['The target is not part of the combat.', 'Das Ziel ist nicht Teil des Kampfes.'],
+    ['already carries', 'trägt bereits'],
+    ['One enemy can carry only one effect; Interaction Attack and Analysis against it are locked until it ends.', 'Ein Feind kann nur einen Effekt tragen; Interaktion und Analyse gegen ihn sind gesperrt, bis er endet.'],
+    ['The GM refused the Analysis', 'Die SL hat die Analyse abgelehnt'],
+    ['The GM refused the Interaction Attack', 'Die SL hat die Interaktion abgelehnt'],
+    ['The GM did not answer. No action was spent.', 'Die SL hat nicht geantwortet. Keine Aktion verbraucht.'],
+    ['No action was spent.', 'Keine Aktion verbraucht.'],
+    ['Interaction Attack: lost', 'Interaktion: verloren'],
+    ['Interaction Attack', 'Interaktion'],
+    ['Analysis failed', 'Analyse fehlgeschlagen'],
+    ['Analysis', 'Analyse'],
+    ['Weak Point', 'Schwachpunkt'], ['Predict Attack', 'Angriff vorhersehen'], ['Analyse Armour', 'Rüstung analysieren'],
+    ['Distract', 'Ablenken'], ['Hinder', 'Behindern'],
+    ['The Half Action is spent. No effect.', 'Die Halbe Aktion ist verbraucht. Keine Wirkung.'],
+    ['One Half Action (Attack and Concentration). One test; the GM names the difficulty. A success lets you choose one effect against', 'Eine Halbe Aktion (Angriff und Konzentration). Eine Probe; die SL nennt die Schwierigkeit. Bei Erfolg wählst du einen Effekt gegen'],
+    ['One Half Action (Attack and Concentration). Your test is compared with the answer of', 'Eine Halbe Aktion (Angriff und Konzentration). Deine Probe wird mit der Antwort von'],
+    ['(Core Rulebook p. 24). On a win you choose one effect; its level is your net degrees.', 'verglichen (Grundregelwerk S. 24). Bei einem Sieg wählst du einen Effekt; die Stufe sind deine Netto-Grade.'],
+    ['Effect on success', 'Effekt bei Erfolg'], ['Effect on a win', 'Effekt bei Sieg'],
+    ['Recipients (stored as these combatants; you are included)', 'Empfänger (werden als diese Kämpfer gespeichert; du bist dabei)'],
+    ['Recipients:', 'Empfänger:'],
+    ['<label>Skill</label>', '<label>Fertigkeit</label>'], ['Continue?', 'Fortfahren?'], ['Continue', 'Weiter'],
+    ['Infused Knowledge +1 degree', 'Infused Knowledge +1 Grad'], ['Known by Infused Knowledge', 'durch Infused Knowledge bekannt'],
+    ['Infused Knowledge: +1 rule degree.', 'Infused Knowledge: +1 Regelgrad.'],
+    ['Unnatural characteristic', 'Unnatürliche Eigenschaft'], ['extra degree(s) on a success.', 'Zusatzgrad/-grade bei Erfolg.'],
+    ['answered by', 'beantwortet durch'], ['answers with', 'antwortet mit'], ['; rolled ', '; gewürfelt '], [': success', ': Erfolg'], [': failure', ': Fehlschlag'], [', success.', ', Erfolg.'], [', failure.', ', Fehlschlag.'],
+    ['rule degrees', 'Regelgrade'],
+    ['Tactical action: request', 'Taktische Aktion: Anfrage'],
+    [' uses ', ' nutzt '], [' against ', ' gegen '], ['Answered by:', 'Beantwortet durch:'], ['(or set by the GM)', '(oder von der SL festgelegt)'], ['GM decides', 'SL entscheidet'],
+    ['<label>Difficulty</label>', '<label>Schwierigkeit</label>'], ["Modifier to the attacker's test", 'Modifikator auf die Probe des Angreifers'], ['Reason (shown to the player)', 'Begründung (wird dem Spieler gezeigt)'],
+    ['Allow', 'Zulassen'], ['Adjust', 'Anpassen'], ['Refuse', 'Ablehnen'], ['no decision', 'keine Entscheidung'],
+    ['Obvious weakness', 'Offensichtliche Schwäche'], ['Ordinary enemy', 'Gewöhnlicher Feind'], ['Complex', 'Komplex'], ['Rare', 'Selten'], ['Almost unknown', 'Fast unbekannt'],
+    ['Comparison undecided', 'Vergleich unentschieden'],
+    ['Both failed or everything is equal', 'Beide gescheitert oder alles gleich'], ['Core Rulebook p. 24: the GM decides.', 'Grundregelwerk S. 24: Die SL entscheidet.'],
+    ['Draw (no effect)', 'Unentschieden (keine Wirkung)'], ['Repeat both (no second action)', 'Beide wiederholen (keine zweite Aktion)'],
+    ['The GM orders a repeat of both tests; it costs no second action. Use the same action again from the sheet after the GM resolved it.', 'Die SL ordnet eine Wiederholung beider Proben an; sie kostet keine zweite Aktion. Nutze die Aktion danach noch einmal vom Bogen.'],
+    ['Draw: no effect.', 'Unentschieden: keine Wirkung.'],
+    ['wins the comparison. No effect.', 'gewinnt den Vergleich. Keine Wirkung.'],
+    ['Won: net rule degrees', 'Gewonnen: Netto-Regelgrade'], ['(the winner\'s degrees minus those of a successful loser; at least 1)', '(Grade des Siegers minus die eines erfolgreichen Verlierers; mindestens 1)'], [' → level ', ' → Stufe '],
+    ['already carries an effect. Nothing was applied.', 'trägt bereits einen Effekt. Nichts wurde angewendet.'],
+    [' penetration', ' Durchschlag'],
+    ['ends (the next turn of', 'endet (der nächste Zug von'], ['begins)', 'beginnt)'], ['a participant left the combat', 'ein Beteiligter hat den Kampf verlassen'], ['a removed combatant', 'ein entfernter Kämpfer'], ['its source', 'seiner Quelle'],
+    // Binaric Screech and Haywire
+    ['Minor Haywire (−10)', 'Leichtes Haywire (−10)'], ['Major Haywire (−20)', 'Starkes Haywire (−20)'], ['Dead Zone', 'Tote Zone'],
+    ['Click the centre of the field on the map (Escape cancels).', 'Klicke auf der Karte den Mittelpunkt des Feldes an (Esc bricht ab).'],
+    ['Binaric Screech is only available on your turn in a running combat.', 'Binaric Screech ist nur in deinem Zug in einem laufenden Kampf möglich.'],
+    ['The character has no token on this scene.', 'Der Charakter hat keinen Token auf dieser Szene.'],
+    ['is not metres: the GM places the field by hand.', 'ist nicht Meter: Die SL setzt das Feld von Hand.'],
+    ['The point is', 'Der Punkt ist'], ['m away; the limit is', 'm entfernt; die Grenze ist'],
+    ['You have no line of sight to that point.', 'Du hast keine Sichtlinie zu diesem Punkt.'],
+    ['Half Action (Attack and Concentration). Tech-Use test at +10', 'Halbe Aktion (Angriff und Konzentration). Tech-Use-Probe mit +10'],
+    ['away, radius', 'entfernt, Radius'], ['(Intelligence bonus). The cooldown of 1d5 rounds starts with this attempt, even if the test fails.', '(Intelligenzbonus). Die Abklingzeit von 1d5 Runden beginnt mit diesem Versuch, auch bei einem Fehlschlag.'],
+    ['Tech-Use test at', 'Tech-Use-Probe auf'], ['prolonged: d5', 'verlängert: d5'], ['No effect.', 'Keine Wirkung.'], ['Field:', 'Feld:'],
+    ['Cooldown:', 'Abklingzeit:'], ['Ready from round', 'Bereit ab Runde'], ['Ready', 'Bereit'],
+    ['Within the field only the strongest level applies; levels never add. Technology-dependent tests suffer the malus, a Dead Zone shuts the technology down; creatures with organs of the machine take Fatigue (at most 1 per round).', 'Im Feld gilt nur die stärkste Stufe; Stufen addieren sich nie. Technikabhängige Proben erhalten den Malus, eine Tote Zone legt die Technik lahm; Wesen mit Maschinenorganen erleiden Erschöpfung (höchstens 1 pro Runde).'],
+    ['Check affected', 'Betroffene prüfen'], ['Correct level', 'Stufe korrigieren'], ['End field', 'Feld beenden'], ['Set the current level of this field.', 'Setze die aktuelle Stufe dieses Feldes.'],
+    ['field: it ends', 'Feld: es endet'], ['The field no longer exists.', 'Das Feld existiert nicht mehr.'],
+    ['Touched by the field now', 'Vom Feld jetzt berührt'], ['nobody', 'niemand'], ['Technology classification of their items is yours to confirm.', 'Die Technikeinstufung ihrer Gegenstände bestätigst du.'],
+    ['Haywire Dead Zone, 1 Fatigue (cybernetics, once per round).', 'Haywire Tote Zone, 1 Erschöpfung (Kybernetik, einmal pro Runde).'],
+    ['Haywire Dead Zone: technology does not work here. The GM rules on the roll.', 'Haywire Tote Zone: Technik funktioniert hier nicht. Die SL entscheidet über den Wurf.'],
+    ['is active here. Whether this technology is affected is for the GM to decide; nothing was applied.', 'ist hier aktiv. Ob diese Technik betroffen ist, entscheidet die SL; nichts wurde angewendet.'],
+    ['on technology tests (one malus per roll).', 'auf Technikproben (ein Malus pro Wurf).'],
+    // account
+    [' is a Attack action, but this turn already contains one (', ' ist eine Angriffsaktion, aber dieser Zug enthält schon eine ('],
+    [' is a Concentration action, but this turn already contains one (', ' ist eine Konzentrationsaktion, aber dieser Zug enthält schon eine ('],
+    ['). Normally only one Attack action is allowed per turn.', '). Normalerweise ist nur eine Angriffsaktion pro Zug erlaubt.'],
+    ['). Normally only one Concentration action is allowed per turn.', '). Normalerweise ist nur eine Konzentrationsaktion pro Zug erlaubt.'],
+    ['GM exception', 'SL-Ausnahme'], ['<label>Reason <input', '<label>Grund <input'], ['Not enough actions', 'Nicht genug Aktionen'], ['Do it anyway?', 'Trotzdem ausführen?'],
+    // training
+    ['Untrained weapon:', 'Waffe ohne Ausbildung:'], ['not found. The rules give −20 once on the attack (not −40). Nothing was applied; the GM or you decide.', 'nicht gefunden. Die Regeln geben einmalig −20 auf den Angriff (nicht −40). Nichts wurde angewendet; die SL oder du entscheidest.'],
+    ['Killing Strike is active this round: the melee attack cannot be avoided (no further Fate Point)', 'Killing Strike ist in dieser Runde aktiv: Der Nahkampfangriff kann nicht vermieden werden (kein weiterer Schicksalspunkt)'],
+];
+const SORTED = PAIRS.slice().sort((a, b) => b[0].length - a[0].length);
+const german = () => globalThis.game?.i18n?.lang === 'de';
+
+/** Replaces the known English phrases by German ones (only with the German interface; otherwise the text is returned as it is) */
+export function L(text) {
+    if (typeof text !== 'string' || !german()) return text;
+    let out = text;
+    for (const [en, de] of SORTED) if (out.includes(en)) out = out.split(en).join(de);
+    return out;
+}
+export { PAIRS };
+export const notify = { warn: (t) => ui.notifications.warn(L(t)), info: (t) => ui.notifications.info(L(t)) };
+export const chat = (data) => ChatMessage.create({ ...data, content: L(data.content) });
+export const localisedDialog = (D) => {
+    const fix = (c) => ({ ...c, window: c.window ? { ...c.window, title: L(c.window.title) } : c.window, content: L(c.content), ok: c.ok ? { ...c.ok, label: L(c.ok.label) } : c.ok, buttons: c.buttons?.map((b) => ({ ...b, label: L(b.label) })) });
+    return { prompt: (c) => D.prompt(fix(c)), confirm: (c) => D.confirm(fix(c)), wait: (c) => D.wait(fix(c)) };
+};

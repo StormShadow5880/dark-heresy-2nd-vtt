@@ -19,7 +19,8 @@ Punktwahl per Klick (≤ 30 m, Sichtlinie, Szeneneinheit muss Meter sein, sonst 
 
 ## Bekannt offen / nicht verifiziert
 - Argon-HUD-Adapter nicht im Repo: die API liefert die Einträge, der Adapter muss `actions(actor)` und `takeAction` nutzen.
-- Haywire-Malus auf Tests/Bewegung und Fatigue werden über `fieldAt()` angeboten, aber **nicht** in alle Würfe eingehängt; bestehende Haywire-Waffen sind nicht auf den gemeinsamen Resolver umgestellt.
+- **Haywire (angebunden):** Im Feld erhalten Waffenangriffe mit klar technischer Waffe (Las, Bolt, Plasma, Melta, Power, Chain, Shock, Flame, Launcher, Solid Projectile) und Tech-Use-Proben −10 (leicht) bzw. −20 (stark), einmal je Wurf, als eigene Zeile `haywire`. Tote Zone: nur ein Hinweis, die SL entscheidet. Unbekannte Waffentypen (Force, Exotic …) zeigen nur eine Zeile; Primitive/Low-Tech/Granaten/Sprengstoff sind unberührt; ein Flag `haywire` (`affected`/`unaffected`) am Item überschreibt die Einstufung. Fatigue: In der Toten Zone erhält ein Träger von Kybernetik zu Beginn seines Zuges 1 Fatigue, höchstens einmal je Runde. **Offen:** Servo-Bewegung (−1/−3/1) ist als Regel vorhanden, aber nicht an die Bewegung angeschlossen; bestehende Haywire-(X)-Waffen und Granaten erzeugen noch kein Feld (nur ihren bisherigen Chattext).
+- **Deutsche Texte:** `tactical/texts.mjs` übersetzt bei deutscher Oberfläche alle Ausgaben der taktischen Aktionen (Einstellungen, Dialoge, Chat, Hinweise); unbekannter Text bleibt englisch. Die Namen der Aktionen in den Listen (z. B. „Analysis“) bleiben als Schlüssel englisch.
 - Die 37 Erweiterungstalente sind unverändert gesperrt.
 
 ## Phase 3 (Kernregel-Korrekturen) – Stand

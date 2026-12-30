@@ -4,6 +4,7 @@ import { SYSTEM_ID } from '../system-id.mjs';
 import { accountKey, accountView, attackUsed, canAfford, chargeAccount, cappedCost, costFromActionText, costFromTypes, costLabel, lastPaidEntry, readAccount, refundLast, shortage } from '../rules/action-account.mjs';
 import { allCombatActions } from '../rules/combat-actions.mjs';
 import { alreadyBooked, chargeAction, checkAction, migrateLog } from '../rules/tactical/account-rules.mjs';
+import { L, localisedDialog } from '../tactical/texts.mjs';
 import { tacticalFor, tacticalOn } from '../tactical/tactical-settings.mjs';
 import { TACTICAL_ACTIONS } from '../rules/tactical/actions.mjs';
 import { combatantIsActor } from '../rules/combatant-match.mjs';
@@ -74,12 +75,12 @@ export async function guardAction(actor, { name, cost, variable = false, attack 
     let override = null;
     if (!check.ok) {
         if (check.hard && !game.user.isGM) {
-            ui.notifications.warn(check.problems.map((p) => p.text).join(' '));
+            ui.notifications.warn(L(check.problems.map((p) => p.text).join(' ')));
             return false;
         }
         if (check.hard) {
             // the GM may make an exception, with a reason that is logged on the entry
-            override = await foundry.applications.api.DialogV2.prompt({
+            override = await localisedDialog(foundry.applications.api.DialogV2).prompt({
                 classes: ['dh-ui', 'dh-dialog'],
                 window: { title: 'GM exception' },
                 content: `${check.problems.map((p) => `<p>${foundry.utils.escapeHTML(p.text)}</p>`).join('')}<label>Reason <input type="text" name="reason" required></label>`,
@@ -89,7 +90,7 @@ export async function guardAction(actor, { name, cost, variable = false, attack 
             });
             if (!override) return false;
         } else {
-            const ok = await foundry.applications.api.DialogV2.confirm({
+            const ok = await localisedDialog(foundry.applications.api.DialogV2).confirm({
                 classes: ['dh-ui', 'dh-dialog'],
                 window: { title: 'Not enough actions' },
                 content: `${check.problems.map((p) => `<p>${foundry.utils.escapeHTML(p.text)}</p>`).join('')}<p>Do it anyway?</p>`,
@@ -268,7 +269,7 @@ export async function useReactionFor(actor, key, label = 'a reaction') {
     if (!combatant) return true;
     let result = useReaction(reactionOf(combatant), key);
     if (result.status === 'none-left') {
-        const ok = await foundry.applications.api.DialogV2.confirm({
+        const ok = await localisedDialog(foundry.applications.api.DialogV2).confirm({
             classes: ['dh-ui', 'dh-dialog'],
             window: { title: 'No Reaction left' },
             content: `<p>${foundry.utils.escapeHTML(actor.name)} has no Reaction left this round. Allow ${foundry.utils.escapeHTML(label)} anyway?</p>`,

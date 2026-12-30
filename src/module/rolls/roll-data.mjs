@@ -26,6 +26,9 @@ import { TWO_WEAPON_ACTIONS, actionAvailability, twoWeaponPlan, twoWeaponStatus 
 import { talentGatingEnabled } from '../combat/talent-gating.mjs';
 import { evaluateTalentRules } from '../rules/talent-rules.mjs';
 import { hasTalent, talentsOf, traitSet } from '../rules/talent-query.mjs';
+import { effectOnTest, techOf } from '../rules/tactical/haywire.mjs';
+import { haywireLevelFor } from '../tactical/haywire-lookup.mjs';
+import { L } from '../tactical/texts.mjs';
 import { trainingHint } from '../rules/weapon-training.mjs';
 import { killingStrikeState } from '../rules/tactical/killing-strike.mjs';
 import { accountOf } from '../combat/action-account.mjs';
@@ -256,6 +259,7 @@ export class WeaponRollData extends RollData {
     talentPlan = null;
     tacticalKeys = [];
     trainingNote = '';
+    haywireNote = '';
     talentOptions = [];
     talentAttackKeys = [];
     /** Two-weapon combat (rules/combat-talents.mjs): the choices of the dialog and the plan */
@@ -420,7 +424,7 @@ export class WeaponRollData extends RollData {
         if (!combatant) return;
         const state = killingStrikeState({ flagRound: combatant.getFlag(SYSTEM_ID, 'killingStrike') ?? null, round: combat.round, inCombat: true, actionsBooked: accountOf(combatant).log.length });
         if (state.active) {
-            Object.assign(option, { checked: true, auto: true, label: 'Killing Strike is active this round: the melee attack cannot be avoided (no further Fate Point)' });
+            Object.assign(option, { checked: true, auto: true, label: L('Killing Strike is active this round: the melee attack cannot be avoided (no further Fate Point)') });
             plan.fate.declare = plan.fate.declare.filter((u) => u.id !== 'killing-strike');
             if (!plan.applied.some((a) => a.id === 'killing-strike')) plan.applied.push({ id: 'killing-strike', talent: 'Killing Strike', group: '', source: 'PG 129 CB' });
             plan.effects.unavoidable = true;
@@ -447,6 +451,7 @@ export class WeaponRollData extends RollData {
         });
         this.applyKillingStrike(actor);
         this.trainingNote = trainingHint({ talents: talentsOf(actor.items), weapon: { type: this.weapon.system?.type, class: this.weapon.system?.class, name: this.weapon.name, unarmed: !!this.weapon.isUnarmedAttack } })?.text ?? '';
+        this.trainingNote = L(this.trainingNote);
         this.talentOptions = this.talentPlan.options;
         for (const key of this.talentAttackKeys) delete this.modifiers[key];
         this.talentAttackKeys = [];
@@ -458,10 +463,21 @@ export class WeaponRollData extends RollData {
     }
 
     /** Interaction Attack (Hinder) and Analysis (Weak Point) change the WS/BS attack of the dialog and of the roll alike (tactical/tactical-modifiers.mjs) */
+    /** A Haywire field at the attacker: technology weapons suffer the malus once (rules/tactical/haywire.mjs); an unknown weapon only gets a line */
+    evaluateHaywire() {
+        this.haywireNote = '';
+        const level = haywireLevelFor(this.sourceActor, this.sourceTokenUuid ?? null);
+        const tech = techOf({ kind: 'weapon', type: this.weapon.system?.type, qualities: Object.values(this.weapon.system?.special ?? {}).map((q) => q?.name ?? q?.label ?? ''), override: this.weapon.getFlag?.(SYSTEM_ID, 'haywire') ?? null });
+        const r = effectOnTest(level, this.weapon.isMelee && !this.weapon.isUnarmedAttack && tech === 'unknown' ? 'unknown' : tech);
+        this.haywireNote = L(r.note);
+        if (r.modifier) { this.modifiers['haywire'] = r.modifier; this.tacticalKeys.push('haywire'); }
+    }
+
     evaluateTactical() {
         for (const key of this.tacticalKeys) delete this.modifiers[key];
         this.tacticalKeys = [];
         if (!this.weapon || !this.sourceActor) return;
+        this.evaluateHaywire();
         const m = tacticalModifier('attack', { actor: this.sourceActor, tokenUuid: this.sourceTokenUuid ?? null }, { actor: this.targetActor, tokenUuid: this.targetTokenUuid ?? null });
         const key = m.needsChoice ? `tactical: ${choiceNote(m)}` : m.applied ? `tactical: ${m.label}` : null;
         if (!key) return;

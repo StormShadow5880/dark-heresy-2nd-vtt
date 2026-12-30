@@ -1,3 +1,6 @@
+import { L } from '../tactical/texts.mjs';
+import { effectOnTest } from '../rules/tactical/haywire.mjs';
+import { haywireLevelFor } from '../tactical/haywire-lookup.mjs';
 import { carried } from '../combat/container-state.mjs';
 import { armourModifier, armourStatus, statusText } from '../combat/heavy-state.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
@@ -43,6 +46,12 @@ export async function prepareSimpleRoll(simpleSkillData) {
         else delete simpleSkillData.rollData.modifiers['heavy'];
         return m;
     };
+    // Haywire: a Tech-Use test inside a field suffers the malus (rules/tactical/haywire.mjs); shown as its own modifier
+    if (simpleSkillData.skillKey === 'techUse' && actor) {
+        const r = effectOnTest(haywireLevelFor(actor), 'affected');
+        if (r.modifier) simpleSkillData.rollData.modifiers['haywire'] = r.modifier;
+        if (r.note) content = content.replace(/<\/div>\s*$/, `<p class="dh-note">${foundry.utils.escapeHTML(L(r.note))}</p></div>`);
+    }
     {
         const preset = simpleSkillData.charChoices?.options?.find((o) => o.selected)?.key;
         const m = applyHeavy(simpleSkillData.charKey ?? preset);

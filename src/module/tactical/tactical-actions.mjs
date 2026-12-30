@@ -5,6 +5,7 @@
  * Nothing here is verified in a real Foundry session; see docs/tactical-actions.md.
  */
 import { SYSTEM_ID } from '../system-id.mjs';
+import { L, chat, localisedDialog, notify } from './texts.mjs';
 import { isExecutor, runOnce, sendRequest, hasGM } from '../actions/gm-executor.mjs';
 import { bookAction, previewAction } from '../combat/action-account.mjs';
 import { pickTarget } from '../actions/target-picker.mjs';
@@ -15,9 +16,10 @@ import { compareTests } from '../rules/tactical/compare.mjs';
 import { EFFECTS, effectsOfAction, newEffectRecord, targetFree, valueOf } from '../rules/tactical/effects.mjs';
 import { change, stateOf } from './tactical-store.mjs';
 import { plausibilityOn, tacticalOn, tacticalFor } from './tactical-settings.mjs';
-import { startScreech, registerScreech, sweepFields } from './binaric-screech.mjs';
+import { applyFatigue } from '../combat/conditions.mjs';
+import { startScreech, registerScreech, sweepFields, deadZoneFatigue } from './binaric-screech.mjs';
 
-const { DialogV2 } = foundry.applications.api;
+const DialogV2 = localisedDialog(foundry.applications.api.DialogV2);
 const SOCKET = `system.${SYSTEM_ID}`;
 const esc = (t) => foundry.utils.escapeHTML(String(t ?? ''));
 const ID = () => foundry.utils.randomID(16);
@@ -62,11 +64,11 @@ export async function startTactical(actor, name) {
     if (action.id === 'screech') return startScreech(actor);
     const combat = game.combat;
     const combatant = combat?.combatants.find((c) => c.actorId === actor.id && c.id === combat.combatant?.id);
-    if (!tacticalOn(action.id)) return ui.notifications.warn(`${action.name} is switched off by the GM.`), false;
-    if (!combat?.started || !combatant) return ui.notifications.warn(`${action.name} is only available on your turn in a running combat. Ask the GM if the situation needs an exception.`), false;
-    if (!game.users.activeGM) return ui.notifications.warn('No GM is connected: the action cannot be executed.'), false;
+    if (!tacticalOn(action.id)) return notify.warn(`${action.name} is switched off by the GM.`), false;
+    if (!combat?.started || !combatant) return notify.warn(`${action.name} is only available on your turn in a running combat. Ask the GM if the situation needs an exception.`), false;
+    if (!game.users.activeGM) return notify.warn('No GM is connected: the action cannot be executed.'), false;
     const check = previewAction(combatant, { name: action.name, cost: 1, subtypes: action.subtype, tactical: true });
-    if (!check.ok) return ui.notifications.warn(check.problems.map((p) => p.text).join(' ')), false;
+    if (!check.ok) return notify.warn(check.problems.map((p) => p.text).join(' ')), false;
     return action.id === 'analysis' ? runAnalysis(actor, combat, combatant, action) : runInteraction(actor, combat, combatant, action);
 }
 
@@ -74,16 +76,16 @@ async function chooseTarget(actor, combat, action) {
     const picked = await pickTarget({ title: action.name, exclude: actor });
     if (!picked) return null;
     const targetCombatant = combatantOfToken(combat, picked.token);
-    if (!targetCombatant) return ui.notifications.warn('The target is not part of the combat.'), null;
+    if (!targetCombatant) return notify.warn('The target is not part of the combat.'), null;
     const free = targetFree(stateOf(combat).effects, refOf(targetCombatant));
-    if (!free.ok) return ui.notifications.warn(`${targetCombatant.name} already carries ${EFFECT_NAMES[free.blockedBy.effect]}. One enemy can carry only one effect; Interaction Attack and Analysis against it are locked until it ends.`), null;
+    if (!free.ok) return notify.warn(`${targetCombatant.name} already carries ${EFFECT_NAMES[free.blockedBy.effect]}. One enemy can carry only one effect; Interaction Attack and Analysis against it are locked until it ends.`), null;
     return { picked, targetCombatant };
 }
 
 async function runAnalysis(actor, combat, combatant, action) {
     const infused = actor.items.some((i) => i.type === 'talent' && /^infused knowledge$/i.test(i.name));
     const options = analysisOptions(snapshotOf(actor), { infused });
-    if (!options.length) return ui.notifications.warn('Analysis needs a learned skill: Forbidden Lore (Daemonology or Xenos), Scholastic Lore (Tactica Imperialis), Logic, Tech-Use, Medicae or Trade (Armourer).'), false;
+    if (!options.length) return notify.warn('Analysis needs a learned skill: Forbidden Lore (Daemonology or Xenos), Scholastic Lore (Tactica Imperialis), Logic, Tech-Use, Medicae or Trade (Armourer).'), false;
     const t = await chooseTarget(actor, combat, action);
     if (!t) return false;
     const friends = combat.combatants.filter((c) => c.id !== t.targetCombatant.id && c.actor?.hasPlayerOwner);
@@ -106,11 +108,11 @@ async function runAnalysis(actor, combat, combatant, action) {
     let difficulty = 0;
     if (plausibilityOn()) {
         const answer = await askGm({ opId, kind: 'analysis', userId: game.user.id, actorName: actor.name, targetName: t.targetCombatant.name, skill: skill.label, context: skill.context, effect: form.effect, difficulties: SUGGESTED_DIFFICULTY });
-        if (!answer || answer.decision === 'refuse') return ui.notifications.warn(answer ? `The GM refused the Analysis${answer.reason ? `: ${answer.reason}` : ''}. No action was spent.` : 'The GM did not answer. No action was spent.'), false;
+        if (!answer || answer.decision === 'refuse') return notify.warn(answer ? `The GM refused the Analysis${answer.reason ? `: ${answer.reason}` : ''}. No action was spent.` : 'The GM did not answer. No action was spent.'), false;
         difficulty = Number(answer.modifier) || 0;
     }
     const booked = await bookAction(combatant, { id: opId, name: action.name, cost: 1, subtypes: action.subtype, tactical: true }, combat);
-    if (!booked.ok) return ui.notifications.warn(booked.problems.join(' ')), false;
+    if (!booked.ok) return notify.warn(booked.problems.join(' ')), false;
     if (booked.replay) return false;
     const check = await actor.rollCheck(skill.value + difficulty);
     const d = ruleDegreesOf(check, { unnatural: skill.unnatural, extra: skill.extra });
@@ -126,7 +128,7 @@ async function runAnalysis(actor, combat, combatant, action) {
 
 async function runInteraction(actor, combat, combatant, action) {
     const options = interactionOptions(snapshotOf(actor));
-    if (!options.length) return ui.notifications.warn('Interaction Attack needs a learned skill: Charm, Deceive, Intimidate, Command, Tech-Use or Sleight of Hand.'), false;
+    if (!options.length) return notify.warn('Interaction Attack needs a learned skill: Charm, Deceive, Intimidate, Command, Tech-Use or Sleight of Hand.'), false;
     const t = await chooseTarget(actor, combat, action);
     if (!t) return false;
     const form = await DialogV2.prompt({
@@ -147,12 +149,12 @@ async function runInteraction(actor, combat, combatant, action) {
     let reason = '';
     if (plausibilityOn() || skill.needsReason) {
         const answer = await askGm({ opId, kind: 'interaction', userId: game.user.id, actorName: actor.name, targetName: t.targetCombatant.name, skill: skill.label, context: skill.context, effect: form.effect, counter: skill.counter, difficulties: [] });
-        if (!answer || answer.decision === 'refuse') return ui.notifications.warn(answer ? `The GM refused the Interaction Attack${answer.reason ? `: ${answer.reason}` : ''}. No action was spent.` : 'The GM did not answer. No action was spent.'), false;
+        if (!answer || answer.decision === 'refuse') return notify.warn(answer ? `The GM refused the Interaction Attack${answer.reason ? `: ${answer.reason}` : ''}. No action was spent.` : 'The GM did not answer. No action was spent.'), false;
         modifier = Number(answer.modifier) || 0;
         reason = answer.reason ?? '';
     }
     const booked = await bookAction(combatant, { id: opId, name: action.name, cost: 1, subtypes: action.subtype, tactical: true }, combat);
-    if (!booked.ok) return ui.notifications.warn(booked.problems.join(' ')), false;
+    if (!booked.ok) return notify.warn(booked.problems.join(' ')), false;
     if (booked.replay) return false;
     const check = await actor.rollCheck(skill.value + modifier);
     const d = ruleDegreesOf(check, { unnatural: skill.unnatural, extra: skill.extra });
@@ -161,10 +163,10 @@ async function runInteraction(actor, combat, combatant, action) {
     return send({ type: 'tactical-apply', opId: `${opId}-apply`, userId: game.user.id, action: 'interaction', effect: form.effect, source: refOf(combatant), target: refOf(t.targetCombatant), skill: { key: skill.key, label: skill.label, counter: skill.counter }, attacker: { success: check.success, rule: d.rule, bonus: skill.charBonus, roll: check.roll.total }, counterModifier: modifier ? 0 : 0, lines, reason, actorName: actor.name });
 }
 
-const post = (actor, title, lines) => ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="dh-ui dh-card"><h3>${esc(title)}</h3>${lines.map((l) => `<p>${esc(l)}</p>`).join('')}</div>` });
+const post = (actor, title, lines) => chat({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="dh-ui dh-card"><h3>${esc(title)}</h3>${lines.map((l) => `<p>${esc(l)}</p>`).join('')}</div>` });
 const send = async (payload) => {
     if (isExecutor()) return (await runOnce({ id: payload.opId, kind: payload.type, label: payload.action }, () => apply(payload)), true);
-    if (!hasGM()) return ui.notifications.warn('No GM is connected.'), false;
+    if (!hasGM()) return notify.warn('No GM is connected.'), false;
     await sendRequest(payload);
     return true;
 };
@@ -255,10 +257,11 @@ export async function sweepTactical(combat) {
         return state;
     }, combat);
     await sweepFields(combat);
+    await deadZoneFatigue(combat, applyFatigue);
     for (const { e, why } of ended) {
         const src = combat.combatants.get(e.sourceCombatantId);
         const tgt = combat.combatants.get(e.targetCombatantId);
-        await ChatMessage.create({ content: `<div class="dh-ui dh-card"><p>${esc(EFFECT_NAMES[e.effect])} on ${esc(tgt?.name ?? 'a removed combatant')} ends (${why === 'expired' ? `the next turn of ${esc(src?.name ?? 'its source')} begins` : 'a participant left the combat'}).</p></div>` });
+        await chat({ content: `<div class="dh-ui dh-card"><p>${esc(EFFECT_NAMES[e.effect])} on ${esc(tgt?.name ?? 'a removed combatant')} ends (${why === 'expired' ? `the next turn of ${esc(src?.name ?? 'its source')} begins` : 'a participant left the combat'}).</p></div>` });
     }
 }
 

@@ -1,11 +1,12 @@
 /** World switches of the tactical actions (house rules): each one on its own, on by default for this campaign. The NPC ability does not depend on the PC switch. */
 import { SYSTEM_ID } from '../system-id.mjs';
+import { L } from './texts.mjs';
 import { TACTICAL_ACTIONS, hasAbility } from '../rules/tactical/actions.mjs';
 
 const KEYS = { interaction: 'tactical-interaction', analysis: 'tactical-analysis', screech: 'tactical-screech-pc', plausibility: 'tactical-plausibility' };
 
 export function registerTacticalSettings() {
-    const reg = (key, name, hint, def = true) => game.settings.register(SYSTEM_ID, key, { name, hint, scope: 'world', config: true, type: Boolean, default: def });
+    const reg = (key, name, hint, def = true) => game.settings.register(SYSTEM_ID, key, { name: L(name), hint: L(hint), scope: 'world', config: true, type: Boolean, default: def });
     reg(KEYS.interaction, 'Tactical Actions: Interaction Attack', 'House rule: a Half Action (Attack and Concentration) that compares an influence with the target and can distract or hinder it. Turning it off blocks new uses; running effects end after a confirmation.');
     reg(KEYS.analysis, 'Tactical Actions: Analysis', 'House rule: a Half Action (Attack and Concentration), one test against a difficulty of the GM, that helps the group against one enemy.');
     reg(KEYS.screech, 'Tactical Actions: Binaric Screech for player characters (talent)', 'House rule: player characters may buy the talent Binaric Screech. An NPC with the ability always has it, whatever this switch says.');
