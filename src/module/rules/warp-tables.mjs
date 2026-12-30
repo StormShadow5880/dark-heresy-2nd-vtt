@@ -55,5 +55,5 @@ export const hasFavoredByTheWarp = (itemNames = []) => itemNames.some((n) => /fa
 /** The two rolls of the talent: both are kept, the player takes one of them (index 0 or 1); anything else is refused */
 export function chooseOne(options, index) {
     const i = Number(index);
-    return Array.isArray(options) && options.length === 2 && (i === 0 || i === 1) ? options[i] : null;
+    return Array.isArray(options) && options.length >= 2 && Number.isInteger(i) && i >= 0 && i < options.length ? options[i] : null;
 }

@@ -198,3 +198,13 @@ Nicht in Foundry geprüft. Tests: `test/reroll-offers.test.mjs`.
 | T106 | Luminen Blast | 🟡 Wie Shock als Pistole, Reichweite 10 m, Einzelschuss, 1W10 + 2×WPB Energie, DS 0, Shocking. Ladehemmung/Überhitzung wird für diese virtuelle Waffe nicht gespeichert |
 
 Nicht in Foundry geprüft. Tests: `test/combat-offers.test.mjs`.
+
+### Proben-Angebote: Flash of Insight, Fear, Soul Bound
+
+| ID | Fall | Stand |
+|---|---|---|
+| T096 | Flash of Insight | ✅ Eintrag „Flash of Insight“ in der Aktionsliste (nur mit dem Talent): Bestätigungsdialog (Abbruch kostet nichts), dann 1 Schicksalspunkt, Karte im Chat und eine private Nachricht an die SL. **Der Hinweis selbst kommt von der SL**, die Voraussetzungen werden nicht geprüft |
+| M013 | Fear | 🟡 Eintrag „Fear Test“ (erscheint, solange ein Token mit Fear (X) auf der Szene steht; wirkt auf das anvisierte Token, sonst das stärkste auf der Szene): Willenskraftprobe mit −10 je Stufe über 1 (Fear 1 ±0, 3 = −20), im üblichen Probendialog (Resistance (Fear) und Adamantium Faith sind dort wählbar). Bei Fehlschlag wird die Tabelle „Fear“ mit +10 je Fehlschlaggrad nach dem ersten gewürfelt und das Ergebnis in den Chat gelegt; die Folgen setzt die SL. **Es gibt keinen automatischen Auslöser** (Fear wird nicht von selbst bei Sichtkontakt gefordert) und der Vergleich mit einer eigenen Fear-Stufe fehlt |
+| M031 | Soul Bound | 🟡 Beim Wurf auf die Perils-Tabelle eines Charakters mit dem Trait: zusätzlicher W10, der die Zehner- ODER die Einerstelle ersetzen darf (10 zählt als 0, 00 als 100), Auswahlkarte mit den Möglichkeiten (doppelte Ergebnisse nur einmal), keine komplette Neuwürfelung. Die Regel beruht auf dem Testfall; der Traittext im Compendium nennt sie nicht |
+
+Nicht in Foundry geprüft. Tests: `test/probe-offers.test.mjs`.

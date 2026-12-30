@@ -5,6 +5,7 @@
  * the card shows the text with the dice as inline rolls.
  */
 import { SYSTEM_ID } from '../system-id.mjs';
+import { hasSoulBound, soulBoundOptions } from '../rules/probe-offers.mjs';
 import { evaluate, planFor } from '../rules/perils-eval.mjs';
 import { PERILS, PHENOMENA, TABLES, chooseOne, detectTests, hasFavoredByTheWarp, isPerils, parseResult, pickResult, tableTotal, withInlineRolls } from '../rules/warp-tables.mjs';
 
@@ -116,7 +117,7 @@ export async function evaluatePerils(actor, text) {
     });
 }
 
-const dieCard = (o, i) => { const { title, body } = parseResult(o.text); return `<div class="dh-prose dh-prose--center"><b>${esc(title || PHENOMENA)}</b> <small>(d100 ${esc(o.roll)}${o.total !== o.roll ? ` → ${esc(o.total)}` : ''})</small><br>${esc(body.length > 160 ? `${body.slice(0, 160)}…` : body)}${isPerils(o.text) ? ' <b>→ Perils of the Warp</b>' : ''}</div><footer class="dh-card__foot dh-card__foot--center"><button type="button" class="dh-btn dh-btn--primary" data-warp-choice="${i}"><i class="fa-solid fa-hand-pointer"></i><span>Take this result</span></button></footer>`; };
+const dieCard = (o, i) => { const { title, body } = parseResult(o.text); return `<div class="dh-prose dh-prose--center"><b>${esc(title || PHENOMENA)}</b> ${o.label ? `<i>${esc(o.label)}</i> ` : ''}<small>(d100 ${esc(o.roll)}${o.total !== o.roll ? ` → ${esc(o.total)}` : ''})</small><br>${esc(body.length > 160 ? `${body.slice(0, 160)}…` : body)}${isPerils(o.text) ? ' <b>→ Perils of the Warp</b>' : ''}</div><footer class="dh-card__foot dh-card__foot--center"><button type="button" class="dh-btn dh-btn--primary" data-warp-choice="${i}"><i class="fa-solid fa-hand-pointer"></i><span>Take this result</span></button></footer>`; };
 
 /** Draws a result and posts the card. With Favored by the Warp the Phenomena are rolled twice and the player chooses. */
 export async function rollWarpTable(kind, { actor = null, modifier = 0 } = {}) {
@@ -124,6 +125,20 @@ export async function rollWarpTable(kind, { actor = null, modifier = 0 } = {}) {
     if (!results) return ui.notifications.warn(`Table "${TABLES[kind]}" could not be found.`);
     const favored = kind === 'phenomena' && actor && hasFavoredByTheWarp([...actor.items.map((i) => i.name), ...(actor.baseActor?.items?.map((i) => i.name) ?? [])]);
     const rolls = [await new Roll('1d100').evaluate()];
+    // Soul Bound: an extra d10 may replace the tens or the units digit of the Perils roll (rules/probe-offers.mjs)
+    if (kind === 'perils' && actor && hasSoulBound([...actor.items, ...(actor.baseActor?.items ?? [])])) {
+        const extra = await new Roll('1d10').evaluate();
+        const alt = soulBoundOptions(rolls[0].total, extra.total);
+        const options = alt.map((o) => ({ roll: o.roll, total: tableTotal(o.roll, modifier), text: pickResult(results, tableTotal(o.roll, modifier))?.text ?? '', label: o.label }));
+        if (options.some((o) => !o.text)) return;
+        if (options.length === 1) return postResult(kind, { actor, ...options[0], modifier, rolls: [rolls[0], extra] });
+        return ChatMessage.create({
+            speaker: ChatMessage.getSpeaker({ actor }),
+            rolls: [rolls[0], extra],
+            content: `<div class="dh-ui dh-card dh-card--ornate"><div class="dh-card__eyebrow">${esc(PERILS)}</div><h2 class="dh-card__name">Soul Bound</h2><div class="dh-card__sub">d100 ${esc(rolls[0].total)}, extra d10 ${esc(extra.total)}: the extra die may replace one digit</div><div class="dh-rule"></div>${options.map(dieCard).join('<div class="dh-rule"></div>')}</div>`,
+            flags: { [SYSTEM_ID]: { [FLAG]: { kind: 'choice', tableKind: 'perils', options, modifier, tests: [], actorUuid: actor.uuid } } },
+        });
+    }
     if (favored) rolls.push(await new Roll('1d100').evaluate());
     const options = rolls.map((r) => {
         const total = tableTotal(r.total, modifier);
@@ -154,7 +169,7 @@ export function bindWarpChoice(message, html) {
         if (!picked) return;
         buttons.forEach((b) => { b.disabled = true; });
         await message.setFlag(SYSTEM_ID, 'warpChosen', Number(button.dataset.warpChoice));
-        await postResult('phenomena', { actor, ...picked, modifier: data.modifier ?? 0, rolls: [] });
+        await postResult(data.tableKind ?? 'phenomena', { actor, ...picked, modifier: data.modifier ?? 0, rolls: [] });
     }));
 }
 
