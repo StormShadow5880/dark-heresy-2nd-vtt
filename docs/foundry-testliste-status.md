@@ -265,7 +265,7 @@ Wichtig: Bei den A-Fällen (Testfall-Art „Anzeige“ oder „SL“) erwartet d
 | ID | Fall | Art | Grund | Frage an dich |
 |---|---|---|---|---|
 | T003 | Bodyguard | ✅/🟡 | ENTSCHIEDEN und gebaut (Variante 1 mit Reaktionsbuchung): Rechtsklick auf die Angriffskarte → „Bodyguard: step in“ (nur für Besitzer eines Charakters mit dem Talent auf der Szene, nur bei offener Trefferzeile). Auswahl des Bodyguards und des Ziels, Warnung (keine Sperre) bei Entfernung über der halben Bewegung, Reaktion wird gebucht (Dialog, wenn keine übrig), Vermerk in der Zielzeile. **Token ziehen und Schaden dem Bodyguard zuweisen bleibt Handarbeit.** Nicht in Foundry geprüft; die Menü-Schnittstelle `getChatMessageContextOptions` ist ungetestet. Tests: `test/bodyguard.test.mjs` | |
-| T010 | Ferric Summons | A | Testfall erwartet nur den Regeltext (Metall, Gewichtsgrenze, 40 m); keine Teleportation |  |
+| T010 | Ferric Summons | ✅ | ENTSCHIEDEN: Das Talent ist nicht von Relevanz, der reine Text in der Talentbeschreibung genügt; nichts zu bauen | |
 | T011 | Flagellant | C | Datentext ist abgeschnitten („a Full Action, suffering 1d5-2 for +10 WP“): unklar, ob Wunden oder Fatigue, und wie lange das +10 gilt | Welcher Schaden, wie lange das +10? |
 | T015 | Jaded | C | „Mundane horrors“ ist nicht definiert; das System unterscheidet bei Furcht nicht zwischen banal und übernatürlich | Woran erkennt man „banalen“ Schrecken (Flag am Fear-Auslöser)? |
 | T017 | Leap Up | B | Es gibt keine Aktion „Aufstehen“; das Ende von Prone wird nirgends gebucht |  |
