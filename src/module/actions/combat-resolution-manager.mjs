@@ -14,6 +14,8 @@
 import { isExecutor } from './gm-executor.mjs';
 import { showDice } from '../rolls/dice-animation.mjs';
 import { evasionPenalty } from '../rules/talent-rules.mjs';
+import { sturdyDefence } from '../rules/defence-offers.mjs';
+import { traitSet } from '../rules/talent-query.mjs';
 import { keyOfShort } from '../rolls/roll-data.mjs';
 import { tacticalModifier, choiceNote } from '../tactical/tactical-modifiers.mjs';
 
@@ -602,8 +604,8 @@ export async function requestDefence(actionData) {
                 // Stun Attack: the card asks only 'parried, dodged or struck'; the stun roll follows a blow that was not turned away
                 stun: rd.isStun ? { bonus: Number(rd.sourceActor?.getCharacteristicFuzzy?.('Strength')?.bonus) || 0 } : null,
                 // combat talents: Inescapable Attack (-10 per degree of a successful attack to every evasion), Killing Strike (cannot be avoided)
-                evasionPenalty: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }) + tacticalDefence(rd).penalty,
-                tacticalNote: tacticalDefence(rd).note,
+                evasionPenalty: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }) + tacticalDefence(rd).penalty - sturdyOf(rd).value,
+                tacticalNote: [tacticalDefence(rd).note, sturdyOf(rd).note].filter(Boolean).join(' '),
                 takedown: !!rd.talentPlan?.applied?.some((a) => a.id === 'takedown'),
                 inescapable: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }),
                 unavoidable: !!(rd.weapon?.isMelee && rd.talentPlan?.effects.unavoidable),
@@ -621,6 +623,9 @@ export async function requestDefence(actionData) {
     });
     return true;
 }
+
+/** Sturdy of the target against Grapple, Knock Down and Takedown (rules/defence-offers.mjs) */
+const sturdyOf = (rd) => sturdyDefence({ traits: traitSet(rd.targetActor?.items), action: rd.action, takedown: !!rd.talentPlan?.applied?.some((a) => a.id === 'takedown') });
 
 /** When a card that answers a request arrives, the request card is drawn again (its button disappears on every client) */
 export function refreshAnsweredRequest(message) {

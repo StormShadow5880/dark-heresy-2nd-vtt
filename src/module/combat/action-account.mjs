@@ -1,4 +1,7 @@
 import { recordStance } from './feint.mjs';
+import { noteMovementAction } from './defence-state.mjs';
+import { stepAsideReactions } from '../rules/defence-offers.mjs';
+import { talentsOf } from '../rules/talent-query.mjs';
 import { AIM_FLAG } from '../rules/hud-handling.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { accountKey, accountView, attackUsed, canAfford, chargeAccount, cappedCost, costFromActionText, costFromTypes, costLabel, lastPaidEntry, readAccount, refundLast, shortage } from '../rules/action-account.mjs';
@@ -112,6 +115,7 @@ export async function guardAction(actor, { name, cost, variable = false, attack 
         await recordStance(actor);
     }
     if (name === 'All Out Attack') await giveUpReaction(actor);
+    await noteMovementAction(actor, name);
     if (variable) ui.notifications.info(`${name} takes a Half or a Full Action. A Half Action was noted; take the rest on the sheet if it needs more.`);
     return true;
 }
@@ -259,7 +263,13 @@ export function combatantOfActor(actor, combat = game.combat) {
     return combat.combatants.find((c) => !c.isDefeated && combatantIsActor(c, actor)) ?? null;
 }
 
-const reactionOf = (combatant, combat = game.combat) => readReaction(combatant.getFlag(SYSTEM_ID, REACTION_FLAG), combat.round);
+/** The Reaction state of the round. Step Aside adds one Reaction on reading; it is never stored (`bonus` is taken off again by `persist`) */
+const reactionOf = (combatant, combat = game.combat) => {
+    const state = readReaction(combatant.getFlag(SYSTEM_ID, REACTION_FLAG), combat.round);
+    const bonus = stepAsideReactions(talentsOf(combatant.actor?.items));
+    return bonus ? { ...state, extra: state.extra + bonus, bonus } : state;
+};
+const persist = ({ bonus = 0, ...state }) => ({ ...state, extra: state.extra - bonus });
 
 /** Data for the sheet: null outside of a combat */
 export function reactionViewFor(actor) {
@@ -287,7 +297,7 @@ export async function useReactionFor(actor, key, label = 'a reaction') {
         if (ok !== true) return false;
         result = forceReaction(reactionOf(combatant), key);
     }
-    if (result.used) await combatant.setFlag(SYSTEM_ID, REACTION_FLAG, result.state);
+    if (result.used) await combatant.setFlag(SYSTEM_ID, REACTION_FLAG, persist(result.state));
     // a Reaction ends the aim of an earlier Aim action
     if (actor.getFlag?.(SYSTEM_ID, AIM_FLAG)) await actor.unsetFlag(SYSTEM_ID, AIM_FLAG);
     return true;
@@ -296,7 +306,7 @@ export async function useReactionFor(actor, key, label = 'a reaction') {
 async function changeReaction(actor, fn) {
     const combatant = combatantOfActor(actor);
     if (!combatant) return false;
-    await combatant.setFlag(SYSTEM_ID, REACTION_FLAG, fn(reactionOf(combatant)));
+    await combatant.setFlag(SYSTEM_ID, REACTION_FLAG, persist(fn(reactionOf(combatant))));
     return true;
 }
 
@@ -321,6 +331,7 @@ export async function bookAction(combatant, { id, name, cost, subtypes, tactical
     const check = checkAction(account, { name, cost, subtypes, tactical });
     if (!check.ok && (check.hard || tactical)) return { ok: false, problems: check.problems.map((p) => p.text) };
     await store(combatant, chargeAction(account, { id, name, cost, subtypes, tactical }));
+    await noteMovementAction(combatant.actor, name);
     return { ok: true, problems: [] };
 }
 

@@ -117,3 +117,14 @@ Die Zahlen der Sichtliste (−10 / −20) sind die Festlegung des Systems, das R
 | M034 | Sturdy | ⬜ offen: gehört in die Verteidigungsprobe gegen Ringen/Knock Down/Takedown, nicht in den Schadensdialog |
 
 Nicht in Foundry geprüft. Tests: `test/trait-damage.test.mjs`.
+
+### Verteidigung
+
+| ID | Fall | Stand |
+|---|---|---|
+| M034 | Sturdy | ✅ +20 auf Dodge/Parry auf der Angriffskarte gegen Takedown (und Grapple/Knock Down, soweit sie über diese Karte laufen); Zeile auf der Karte. Knock Down/Grapple mit eigenem Vergleichswurf nicht angefasst |
+| T052 | Hard Target | ✅ Nach der gebuchten Aktion Charge merkt sich der Combatant den Zustand; Fernkampfangriffe gegen ihn zeigen −20 („hard target“) bis zum Beginn seines nächsten Zuges, Nahkampf unverändert. **Run gibt es im System nicht als buchbare Aktion**, nur Charge löst es aus |
+| T115 | Step Aside | ✅ Eine zusätzliche Reaktion je Runde (Anzeige und Zählung), nie dieselbe Attacke doppelt, keine dritte |
+| T042 | Counter Attack | ⬜ offen: braucht Knopf auf der Karte nach erfolgreichem Parieren und einen freien Angriff ohne Aktionsbuchung |
+
+Nicht in Foundry geprüft. Tests: `test/defence-offers.test.mjs`.

@@ -26,6 +26,8 @@ import { AIM_FLAG, storedAim } from '../rules/hud-handling.mjs';
 import { TWO_WEAPON_ACTIONS, actionAvailability, twoWeaponPlan, twoWeaponStatus } from '../rules/combat-talents.mjs';
 import { talentGatingEnabled } from '../combat/talent-gating.mjs';
 import { evaluateTalentRules } from '../rules/talent-rules.mjs';
+import { hardTargetModifier } from '../rules/defence-offers.mjs';
+import { hardTargetOn } from '../combat/defence-state.mjs';
 import { SIGHT_OPTIONS, sightModifier } from '../rules/sight.mjs';
 import { hasTalent, talentsOf, traitSet } from '../rules/talent-query.mjs';
 import { effectOnTest, techOf } from '../rules/tactical/haywire.mjs';
@@ -319,6 +321,12 @@ export class WeaponRollData extends RollData {
             else delete this.modifiers['shooting into melee'];
         } else {
             delete this.modifiers['shooting into melee'];
+        }
+        // Hard Target: after a Run or a Charge, ranged attacks against the target are -20 until its next turn (rules/defence-offers.mjs)
+        {
+            const m = this.targetActor ? hardTargetModifier({ talents: talentsOf(this.targetActor.items), melee: !!this.weapon.isMelee, ranged: !!this.weapon.isRanged, active: hardTargetOn(this.targetActor) }) : 0;
+            if (m) this.modifiers['hard target'] = m;
+            else delete this.modifiers['hard target'];
         }
         // Sight: darkness, smoke, the Blind trait; Blind Fighting and Dark-sight lift the penalty (rules/sight.mjs)
         {
