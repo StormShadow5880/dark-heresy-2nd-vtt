@@ -70,3 +70,18 @@ test('Field Vivisection: bought separately for Melee and Ranged, like Inescapabl
     assert.deepEqual(TALENT_SPECIALISATIONS['Field Vivisection'], ['Melee', 'Ranged']);
     assert.ok(MULTIPLE_TALENTS.includes('Field Vivisection'));
 });
+
+import { hotshotOffer } from '../src/module/rules/action-offers.mjs';
+import { talentsOf as talentsH } from '../src/module/rules/talent-query.mjs';
+test('Hotshot Pilot: half the Agility Bonus on a success, the Agility Bonus off a failure (at least 1), only for Operate', () => {
+    const t = talentsH([{ type: 'talent', name: 'Hotshot Pilot' }]);
+    const win = hotshotOffer({ talents: t, skillKey: 'operate', success: true, agilityBonus: 5 });
+    assert.equal(win.offered, true);
+    assert.equal(win.gain, 2);
+    const lose = hotshotOffer({ talents: t, skillKey: 'operate', success: false, ruleDof: 4, agilityBonus: 3 });
+    assert.equal(lose.newDof, 1);
+    assert.equal(hotshotOffer({ talents: t, skillKey: 'operate', success: false, ruleDof: 1, agilityBonus: 3 }).offered, false);
+    assert.equal(hotshotOffer({ talents: t, skillKey: 'stealth', success: true, agilityBonus: 5 }).offered, false);
+    assert.equal(hotshotOffer({ talents: talentsH([]), skillKey: 'operate', success: true, agilityBonus: 5 }).offered, false);
+    assert.equal(hotshotOffer({ talents: t, skillKey: 'operate', success: true, agilityBonus: 1 }).offered, false);
+});

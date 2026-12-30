@@ -14,6 +14,7 @@ import { applicableOriginBonuses, applyOriginResult, planOriginRoll } from '../r
 import { describeSpend } from '../rules/fate.mjs';
 import { getDefaults as itemEffectDefaults, testBonuses } from '../rules/item-effects.mjs';
 import { applicableItemBonuses, autoSuccess, itemBonusModifiers, itemNotes } from '../rules/item-bonuses.mjs';
+import { hotshotOffer } from '../rules/action-offers.mjs';
 import { flagellantOffer } from '../rules/flagellant.mjs';
 import { flagellantOn } from '../combat/flagellant.mjs';
 import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
@@ -202,6 +203,16 @@ export async function prepareSimpleRoll(simpleSkillData) {
                     if (af.passes) Object.assign(rollData, { success: true, dof: 0, dos: 0, ruleDof: 0, ruleDos: 1 });
                     else if (af.text) rollData.ruleDof = af.ruleDof;
                     if (text) rollData.originNotes = [...(rollData.originNotes ?? []), text];
+                }
+                // Hotshot Pilot: after the roll the player may take 1 Fatigue for degrees (nothing happens unless he says yes)
+                {
+                    const hot = hotshotOffer({ talents: talentsOf(actor?.items), skillKey: simpleSkillData.skillKey ?? '', success: !!rollData.success, ruleDof: rollData.ruleDof ?? toRuleDegrees(Number(rollData.dof) || 0), agilityBonus: actor?.system?.characteristics?.agility?.bonus });
+                    if (hot.offered && (await foundry.applications.api.DialogV2.confirm({ classes: ['dh-ui', 'dh-dialog'], window: { title: 'Hotshot Pilot' }, content: `<p>${hot.text}</p>`, rejectClose: false, modal: false })) === true) {
+                        await (await import('../combat/conditions.mjs')).applyFatigue(actor, 1);
+                        if (rollData.success) Object.assign(rollData, { dos: (Number(rollData.dos) || 0) + hot.gain * 1, ruleDos: (Number(rollData.ruleDos) || toRuleDegrees(Number(rollData.dos) || 0)) + hot.gain });
+                        else Object.assign(rollData, { ruleDof: hot.newDof });
+                        rollData.originNotes = [...(rollData.originNotes ?? []), `Hotshot Pilot: 1 level of Fatigue, ${rollData.success ? `+${hot.gain} degree${hot.gain === 1 ? '' : 's'} of success` : `degrees of failure lowered to ${hot.newDof}`}.`];
+                    }
                 }
                 const extra = [...(auto.applies ? [auto.note] : []), ...itemNotes(noteIds, itemBonuses)];
                 if (extra.length) rollData.originNotes = [...(rollData.originNotes ?? []), ...extra];

@@ -72,3 +72,21 @@ export function vivisectionHint({ named = [], calledShot = false, melee = false,
     const fits = mine.some((t) => (melee && /^melee$/i.test(t.spec)) || (ranged && /^ranged$/i.test(t.spec)));
     return fits ? 'Field Vivisection: with the Forbidden Lore (Xenos) that fits this target, roll this Called Shot with Medicae (' + (melee ? 'WS' : 'BS') + ') instead. Roll it by hand.' : '';
 }
+
+/**
+ * Hotshot Pilot (pure): on an Operate test the pilot may take 1 level of Fatigue voluntarily. A success gains degrees equal to half the Agility Bonus
+ * (rounded down); a failure loses degrees of failure equal to the Agility Bonus, to a minimum of 1. Offered after the roll, taken only when the player says so.
+ * @returns {{ offered: boolean, gain: number, newDof: number|null, text: string }}
+ */
+export function hotshotOffer({ talents = [], skillKey = '', success = false, ruleDof = 0, agilityBonus = 0 } = {}) {
+    const none = { offered: false, gain: 0, newDof: null, text: '' };
+    if (!hasTalent(talents, 'Hotshot Pilot') || !/^operate/i.test(String(skillKey))) return none;
+    const ab = Math.max(0, Math.trunc(Number(agilityBonus)) || 0);
+    if (success) {
+        const gain = Math.floor(ab / 2);
+        return gain > 0 ? { offered: true, gain, newDof: null, text: `Hotshot Pilot: 1 level of Fatigue for +${gain} degree${gain === 1 ? '' : 's'} of success?` } : none;
+    }
+    const dof = Math.max(1, Math.trunc(Number(ruleDof)) || 1);
+    const newDof = Math.max(1, dof - ab);
+    return newDof < dof ? { offered: true, gain: 0, newDof, text: `Hotshot Pilot: 1 level of Fatigue to lower the degrees of failure from ${dof} to ${newDof}?` } : none;
+}
