@@ -255,3 +255,66 @@ Von den 52 Fällen „bewusst nur Text“ sind die klar beschriebenen mit kleine
 Bleiben bewusst Text, weil entweder der Textinhalt für eine Rechenregel nicht eindeutig ist (T061 Iron Resolve: „10 modifier“ ohne Vorzeichen; T122 Weapon Intuition: der Ausbildungsabzug wird heute nur als Hinweis gezeigt), das System die Grundlage nicht kennt (Fahrzeug- und Reitregeln T019, T025, T057, T099, T111; Korruptions-/Wahnsinnszuwachs mit Abfang T053, T084, T090, T100; Subtlety/Influence T043, T092; Psi-Zusätze T045, T069, T076, T112; Bewegungsarten der Kreaturen M001, M008, M014, M016, M024, M030, M032, M039; Aktion „Aufstehen“ gibt es nicht, deshalb nicht für T017 Leap Up) oder der Fall eine reine Beschreibung ist (T015 Jaded, M002 Amphibious, M005 Bestial, M019 Mechanicus Implants, T060, T097, T063, T082, T067, T010, T011, T018, T037, T051, T073, T089, T093, T003 Bodyguard, T113 Shield Wall). Jeder dieser Punkte ist ein eigener, größerer Baustein und kann auf Wunsch einzeln gebaut werden.
 
 Nicht in Foundry geprüft. Tests: `test/rule-gaps.test.mjs`.
+
+### Die 52 offenen Fälle einzeln
+
+Stand: 17 nur Text/SL-Hinweis (A), 21 Grundlage fehlt (B), 4 Regeltext unklar (C), 10 baubar (D). Die Spalte „Art“ nennt den Buchstaben.
+
+Wichtig: Bei den A-Fällen (Testfall-Art „Anzeige“ oder „SL“) erwartet die Testliste selbst nur, dass der Text sichtbar ist oder die SL ihn auslegt. Ob der Text im Foundry-Bogen wirklich sichtbar ist, habe ich nicht geprüft; ein Baustein ist dafür nicht nötig.
+
+| ID | Fall | Art | Grund | Frage an dich |
+|---|---|---|---|---|
+| T003 | Bodyguard | B | Die Angriffskarte kann einen Treffer nicht auf eine andere Figur umleiten; der Testfall verlangt ausdrücklich kein eigenmächtiges Umbuchen von Treffer und Bewegung |  |
+| T010 | Ferric Summons | A | Testfall erwartet nur den Regeltext (Metall, Gewichtsgrenze, 40 m); keine Teleportation |  |
+| T011 | Flagellant | C | Datentext ist abgeschnitten („a Full Action, suffering 1d5-2 for +10 WP“): unklar, ob Wunden oder Fatigue, und wie lange das +10 gilt | Welcher Schaden, wie lange das +10? |
+| T015 | Jaded | C | „Mundane horrors“ ist nicht definiert; das System unterscheidet bei Furcht nicht zwischen banal und übernatürlich | Woran erkennt man „banalen“ Schrecken (Flag am Fear-Auslöser)? |
+| T017 | Leap Up | B | Es gibt keine Aktion „Aufstehen“; das Ende von Prone wird nirgends gebucht |  |
+| T018 | Leaping Dodge | B | Die Ausweichprobe gegen Spray ist nur ein Hinweis auf der Karte, keine gewürfelte Probe |  |
+| T019 | Mounted Warrior | B | Reittiere und fahrende Fahrzeuge als Angriffsquelle gibt es im System nicht |  |
+| T020 | Nowhere to Hide | B | Deckungspunkte (AP) einer Deckung gibt es nicht |  |
+| T023 | Rapid Reload | B | Nachladen ist eine allgemeine Aktion ohne Zeit je Waffe |  |
+| T025 | Skilled Rider | B | Fahrzeug- und Reitregeln fehlen (Abwurf, Auf-/Absteigen) |  |
+| T037 | Bulwark of Faith | D | Baubar mit dem neuen „Fear Test“ (Erfolgsgrade als Energieschaden an den Dämon); Testfall verlangt keinen automatischen Schaden | Soll der Schaden automatisch oder nur als Knopf auf der Fear-Karte kommen? |
+| T043 | Cover-Up | A | Testfall: SL-Hinweis genügt; ob das System Subtlety/Influence führt, ist nicht geprüft |  |
+| T045 | Daemonologist | D | Baubar als Häkchen +10 auf Focus-Power-Proben gegen Dämonen; der Testfall verlangt keine pauschale Erhöhung | Soll das Häkchen nur bei Ziel mit Daemonic-Trait erscheinen? |
+| T046 | Deny the Witch | B | Treffer tragen kein Merkmal „psychisch“; die Verteidigungskarte kann Ausweichen mit WP nicht gezielt anbieten |  |
+| T051 | Field Vivisection | C | Spezialisierung (Nahkampf/Fernkampf) und Zusammenspiel mit dem Called Shot sind im Text nicht eindeutig; die Probe wechselt von WS/BF auf Medicae | Wie wird die Spezialisierung am Talent geführt, und gilt der Medicae-Wert direkt? |
+| T053 | Harden Soul | B | Korruptionszuwachs hat keinen Eingriffspunkt, an dem man tauschen könnte |  |
+| T057 | Hotshot Pilot | D | Baubar wie die Origin-Fate-Optionen (Fatigue gegen Grade bei Operate); Fahrzeuge selbst sind dafür nicht nötig | Als Häkchen im Operate-Dialog umsetzen? |
+| T060 | Inspiring Aura | A | Das Terrify-Sonderverfahren der Fertigkeit Command gibt es im System nicht; Testfall verlangt keine Automatik |  |
+| T061 | Iron Resolve | D | Der Testfall nennt −10 für die Wiederholung: damit eindeutig. Baubar wie Keen Intuition, nur bei Fear/Pinning (dafür gibt es jetzt den Fear-Test) | Auch beim Pinning? Das System würfelt Pinning nicht von selbst |
+| T063 | Lexographer | B | Spezialistenfertigkeiten werden bei Ungeübten nicht als eigene ungeübte Probe behandelt; eine Freischaltung ist ausdrücklich nicht gewünscht |  |
+| T065 | Maglev Transcendence | B | Schweben, Spulenladung und Fallschaden fehlen |  |
+| T067 | Mechadendrite Use | A | Testfall: nur die Berechtigung erkennbar; keine Berechnung nötig |  |
+| T069 | Penitent Psyker | D | Baubar als Zusatzfeld „Fatigue opfern“ im Psi-Dialog (+10 je Stufe auf die vergleichende Probe); Testfall: kein ungefragtes Buchen | Wie viele Stufen höchstens, und trägt der Verbündete (10 m) sie? |
+| T073 | Rites of Banishment | B | Ein Halbaktions-Gebietseffekt, der fremde Willenskraftproben um −10 senkt, hat im System keinen Träger |  |
+| T076 | Tainted Psyker | D | Baubar als Zusatzfeld im Psi-Dialog (Verderbnis bis Psychic Rating gegen +10 und +5 auf die Phänomene); Testfall: nichts automatisch buchen | Verderbnis automatisch auf dem Bogen buchen oder nur anzeigen? |
+| T082 | Xenosavant | B | Wie Lexographer: ungeübte Probe eines Spezialisten-Skills wird nicht behandelt |  |
+| T084 | Aegis of Contempt | B | Korruptionszuwachs hat keinen Eingriffspunkt; dazu Verbündete im 10-m-Umkreis |  |
+| T089 | Daemonic Disruption | B | Setzt Warp Instability (M040) voraus, das es nicht gibt |  |
+| T090 | Dark Soul | B | Mutationsprobe bei Korruption und Malignancies gibt es nicht als Ablauf |  |
+| T092 | Delicate Interrogation | A | Testfall: SL-Hinweis genügt bei manueller Führung |  |
+| T093 | Divine Protection | B | Die Spray-Wirkung wählt Betroffene nicht selbst aus (nur Karte und Hinweis) |  |
+| T097 | Halo of Command | A | Testfall: nur ein Reichweitenhinweis (100 × FelB m) |  |
+| T099 | Hull Down | B | Fahrzeug- und Reittieraktionen und deren Größenabzug fehlen |  |
+| T100 | Indomitable Conviction | B | Wahnsinnszuwachs hat keinen Eingriffspunkt; Verbündete im 10-m-Umkreis |  |
+| T111 | Push the Limit | B | Fahrzeugkritiken (Tabellen 732, 718) und Operate-Fehlschlaggrad-Folgen fehlen |  |
+| T112 | Sanctic Purity | D | Baubar als Knopf auf der Phänomen-Karte (Fate-Punkt gegen das Ergebnis); die Disziplin der Kraft muss erkennbar sein | Führt die Psikraft ihre Disziplin als Datenfeld (Sanctic Daemonology)? |
+| T113 | Shield Wall | D | Baubar als einmalige Wiederholung einer misslungenen Parade je Runde mit Schild; die Verteidigungskarte hat bereits eine Wiederholung per Fate | Wie wird „mit Schild bewaffnet“ erkannt (Schild als Waffe oder Rüstungsobjekt)? |
+| T122 | Weapon Intuition | D | Der Ausbildungsabzug (−20) wird bisher nur als Hinweistext gezeigt, nie angewendet; baubar als geänderter Hinweis „−10 statt −20“ | Soll der Abzug künftig wirklich auf die Probe wirken? |
+| M001 | Amorphous | A | Testfall: Größe ändert sich, Bewegung nicht; Textprüfung |  |
+| M002 | Amphibious | A | Testfall: Textprüfung genügt |  |
+| M005 | Bestial | A | Testfall: SL-Hinweis genügt (Survival automatisch, WP ±0 bei Verletzung) |  |
+| M008 | Burrower | A | Testfall: manuelle SL-Abwicklung genügt (Grabtempo, Einsturz bei W10 ≤ 5) |  |
+| M014 | Flyer | A | Testfall: Textprüfung genügt; keine Flugbewegung im System |  |
+| M016 | Hoverer | A | Testfall: Textprüfung genügt |  |
+| M019 | Mechanicus Implants | A | Testfall: nur als Voraussetzung erkennbar |  |
+| M020 | Mind Lock | D | Baubar als SL-Knopf „Int-Probe +20, bei Fehlschlag eine Runde Stunned“; der Auslöser („außerhalb der Programmierung, kein Befehlsgeber“) bleibt SL-Urteil | Soll es ein Knopf am NSC-Bogen oder in der Aktionsliste sein? |
+| M024 | Phase | A | Testfall: Incorporeal manuell setzen genügt |  |
+| M026 | Quadruped | C | Textformel „Movement equals AB2 … additional 2“ ist nicht lesbar; der Testfall nennt 8 (vier Beine) und 10 (sechs Beine) bei AgB 4 | Formel: Bewegung = 2 × AgB + 2 je Bein über vier? |
+| M030 | Sonar Sense | A | Testfall: Textprüfung genügt (Objekte in 25 m, Awareness −10) |  |
+| M032 | Stampede | A | Testfall: SL-Abwicklung (gerade Bewegung, Treffer je Opfer, Kettenreaktion) |  |
+| M039 | Unnatural Senses | A | Testfall: SL-Prüfung genügt |  |
+| M040 | Warp Instability | B | Verfolgung „bis Ende des nächsten Zuges keinen Schaden verursacht“ fehlt |  |
+
+Legende: A = Testfall verlangt nur sichtbaren Text oder einen SL-Hinweis (kein Baustein nötig); B = Grundlage im System fehlt; C = Regeltext unklar: Entscheidung nötig; D = Baubar, nur noch nicht gebaut.
