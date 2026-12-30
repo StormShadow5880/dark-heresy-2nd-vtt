@@ -1,0 +1,216 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ruleDegreesOf, tierOf, unnaturalDegrees } from '../src/module/rules/tactical/degrees.mjs';
+import { compareTests } from '../src/module/rules/tactical/compare.mjs';
+import { EFFECTS, newEffectRecord, targetFree, candidatesFor, resolveModifier, endsAt, sweep, valueOf } from '../src/module/rules/tactical/effects.mjs';
+import { checkAction, chargeAction, undoAction, alreadyBooked, migrateLog } from '../src/module/rules/tactical/account-rules.mjs';
+import { degreesOfSuccess, toRuleDegrees } from '../src/module/rules/degrees.mjs';
+import * as hw from '../src/module/rules/tactical/haywire.mjs';
+import * as sc from '../src/module/rules/tactical/screech.mjs';
+
+const test1 = (target, roll) => {
+    const success = roll === 1 || (roll <= target && roll !== 100);
+    const dos = success ? degreesOfSuccess(roll, target) : 0;
+    return { success, dos, ruleDos: success ? toRuleDegrees(dos) : 0 };
+};
+
+test('A04: target 45, roll 44: shown 0, rule 1, level 1; roll 46 fails', () => {
+    const ok = ruleDegreesOf(test1(45, 44));
+    assert.deepEqual([ok.shown, ok.rule, tierOf(ok.rule)], [0, 1, 1]);
+    const bad = ruleDegreesOf(test1(45, 46));
+    assert.deepEqual([bad.success, bad.rule, tierOf(bad.rule)], [false, 0, 0]);
+});
+
+test('A05: rule degrees 1,2,3,4,5,8 give 10,10,15,15,20,20 and 1,1,2,2,3,3', () => {
+    const l = [1, 2, 3, 4, 5, 8];
+    assert.deepEqual(l.map((d) => Math.abs(valueOf('weakness', tierOf(d)))), [10, 10, 15, 15, 20, 20]);
+    assert.deepEqual(l.map((d) => valueOf('armour', tierOf(d))), [1, 1, 2, 2, 3, 3]);
+    assert.deepEqual(l.map((d) => valueOf('distract', tierOf(d))), [-10, -10, -15, -15, -20, -20]);
+});
+
+test('K04: Unnatural (3) with 1 rule degree gives 3; X=1/3/4 add 1/2/2; a failure stays a failure', () => {
+    assert.equal(ruleDegreesOf({ success: true, dos: 0, ruleDos: 1 }, { unnatural: 3 }).rule, 3);
+    assert.deepEqual([1, 3, 4].map(unnaturalDegrees), [1, 2, 2]);
+    assert.equal(ruleDegreesOf({ success: false, dos: 0 }, { unnatural: 3 }).rule, 0);
+});
+
+test('K05: Scholastic Lore with 2 rule degrees and Infused Knowledge: 3 and level 2; Forbidden Lore stays 2', () => {
+    assert.equal(tierOf(ruleDegreesOf({ success: true, dos: 1, ruleDos: 2 }, { extra: 1 }).rule), 2);
+    assert.equal(tierOf(ruleDegreesOf({ success: true, dos: 1, ruleDos: 2 }).rule), 1);
+});
+
+test('A06: comparison 5 against 2 successful rule degrees: net 3, level 2', () => {
+    const r = compareTests({ success: true, ruleDos: 5, bonus: 4, roll: 10 }, { success: true, ruleDos: 2, bonus: 4, roll: 30 });
+    assert.deepEqual([r.winner, r.net, tierOf(r.net)], ['a', 3, 2]);
+});
+
+test('K03: both fail -> GM decides; two equal successes: bonus, then the lower roll; all equal -> GM', () => {
+    assert.deepEqual(compareTests({ success: false }, { success: false }).options, ['draw', 'repeat']);
+    assert.equal(compareTests({ success: true, ruleDos: 2, bonus: 3, roll: 40 }, { success: true, ruleDos: 2, bonus: 5, roll: 10 }).winner, 'b');
+    const low = compareTests({ success: true, ruleDos: 2, bonus: 4, roll: 40 }, { success: true, ruleDos: 2, bonus: 4, roll: 31 });
+    assert.deepEqual([low.winner, low.reason, low.net], ['b', 'lower-roll', 1]);
+    assert.equal(compareTests({ success: true, ruleDos: 2, bonus: 4, roll: 31 }, { success: true, ruleDos: 2, bonus: 4, roll: 31 }).needsGm, true);
+    // a winner against a failure counts the failure 0; at least 1
+    assert.equal(compareTests({ success: true, ruleDos: 1, bonus: 3, roll: 5 }, { success: false }).net, 1);
+});
+
+const rec = (effect, tier, target = 'A', recipients = ['P1', 'P2'], source = 'P1') => newEffectRecord({ id: `${effect}-${target}`, combatUuid: 'C', effect, tier, source: { combatantId: source }, target: { combatantId: target }, recipients: recipients.map((c) => ({ combatantId: c })), round: 1, turn: 0 });
+
+test('A07: A is distracted: Dodge and Parry of A -level; no malus for B or for A at the attack', () => {
+    const e = [rec('distract', 2, 'A', [])];
+    assert.equal(resolveModifier(e, { kind: 'defence', roller: { combatantId: 'A' }, opponent: { combatantId: 'P1' } }).value, -15);
+    assert.equal(resolveModifier(e, { kind: 'defence', roller: { combatantId: 'B' }, opponent: { combatantId: 'P1' } }).value, 0);
+    assert.equal(resolveModifier(e, { kind: 'attack', roller: { combatantId: 'A' }, opponent: { combatantId: 'P1' } }).value, 0);
+});
+
+test('A08: A hindered: its attacks (WS and BS alike) -level, nothing on other kinds of tests', () => {
+    const e = [rec('hinder', 1, 'A', [])];
+    assert.equal(resolveModifier(e, { kind: 'attack', roller: { combatantId: 'A' }, opponent: { combatantId: 'P1' } }).value, -10);
+    assert.equal(resolveModifier(e, { kind: 'penetration', roller: { combatantId: 'A' }, opponent: { combatantId: 'P1' } }).value, 0);
+});
+
+test('A09: analysis for two characters: only the recipients profit against A; no bonus against B', () => {
+    const e = [rec('weakness', 2, 'A', ['P1', 'P2'])];
+    const atk = (who, vs) => resolveModifier(e, { kind: 'attack', roller: { combatantId: who }, opponent: { combatantId: vs } }).value;
+    assert.deepEqual([atk('P1', 'A'), atk('P2', 'A'), atk('P3', 'A'), atk('P1', 'B')], [15, 15, 0, 0]);
+});
+
+test('A10: predict: Dodge and Parry only against A, whoever is selected in the UI', () => {
+    const e = [rec('predict', 3, 'A', ['P1'])];
+    const def = (vs) => resolveModifier(e, { kind: 'defence', roller: { combatantId: 'P1' }, opponent: { combatantId: vs } }).value;
+    assert.deepEqual([def('A'), def('B')], [20, 0]);
+});
+
+test('A11: armour analysis +2 against Base-DS 3, AP 4, TB 3, damage 10: penetration 5, rest AP 0, 7 wounds; no leak to a second target', () => {
+    const e = [rec('armour', 3, 'A', ['P1'])];
+    const pen = resolveModifier(e, { kind: 'penetration', roller: { combatantId: 'P1' }, opponent: { combatantId: 'A' } }).value;
+    assert.equal(pen, 3);
+    const e2 = [rec('armour', 2, 'A', ['P1'])];
+    const p2 = resolveModifier(e2, { kind: 'penetration', roller: { combatantId: 'P1' }, opponent: { combatantId: 'A' } }).value;
+    assert.equal(p2, 2);
+    const ap = Math.max(0, 4 - (3 + p2));
+    assert.equal(ap, 0);
+    assert.equal(10 - ap - 3, 7);
+    assert.equal(resolveModifier(e2, { kind: 'penetration', roller: { combatantId: 'P1' }, opponent: { combatantId: 'B' } }).value, 0);
+});
+
+test('A13/K: one effect per enemy; two marked tokens in one roll never add up and need a choice', () => {
+    const one = [rec('weakness', 1, 'A')];
+    assert.equal(targetFree(one, { combatantId: 'A' }).ok, false);
+    assert.equal(targetFree(one, { combatantId: 'B' }).ok, true);
+    const both = [rec('hinder', 1, 'P1', []), rec('weakness', 3, 'A', ['P1'])];
+    const ctx = { kind: 'attack', roller: { combatantId: 'P1' }, opponent: { combatantId: 'A' } };
+    const r = resolveModifier(both, ctx);
+    assert.deepEqual([r.needsChoice, r.value, r.candidates.length], [true, 0, 2]);
+    assert.equal(resolveModifier(both, ctx, 'weakness-A').value, 20);
+});
+
+test('A14: expiry only at the next turn start of the SOURCE, once; removal of source or target ends it', () => {
+    const e = rec('weakness', 1, 'A', ['P1'], 'P1');
+    assert.equal(endsAt(e, { combatantId: 'P1', round: 1, turn: 0 }), null);
+    assert.equal(endsAt(e, { combatantId: 'A', round: 2, turn: 3 }), null);
+    assert.equal(endsAt(e, { combatantId: 'P1', round: 2, turn: 0 }), 'expired');
+    assert.equal(endsAt(e, null, new Set(['P1'])), 'removed');
+    const s = sweep([e], { combatantId: 'P1', round: 2, turn: 0 });
+    assert.deepEqual([s.keep.length, s.ended.length], [0, 1]);
+});
+
+test('A01/A02/K01: the tactical action blocks Attack and Concentration both ways; Standard Attack + Aim stay compatible', () => {
+    const tactical = { id: 'op1', name: 'Analysis', cost: 1, subtypes: ['Attack', 'Concentration'], tactical: true };
+    let acc = { spent: 0, log: [] };
+    assert.equal(checkAction(acc, tactical).ok, true);
+    acc = chargeAction(acc, tactical);
+    assert.deepEqual([acc.spent, acc.log[0].subtypes, acc.log[0].attack], [1, ['Attack', 'Concentration'], true]);
+    const aim = checkAction(acc, { name: 'Aim', cost: 1, subtypes: ['Concentration'] });
+    const std = checkAction(acc, { name: 'Standard Attack', cost: 1, subtypes: ['Attack'] });
+    assert.deepEqual([aim.ok, aim.hard, std.ok, std.hard], [false, true, false, true]);
+    // reverse: Aim first, then the tactical action
+    let a2 = chargeAction({ spent: 0, log: [] }, { name: 'Aim', cost: 1, subtypes: ['Concentration'] });
+    assert.equal(checkAction(a2, tactical).hard, true);
+    // normal combination
+    const a3 = chargeAction({ spent: 0, log: [] }, { name: 'Aim', cost: 1, subtypes: ['Concentration'] });
+    assert.equal(checkAction(a3, { name: 'Standard Attack', cost: 1, subtypes: ['Attack'] }).ok, true);
+    // a plain second Attack action stays a soft problem (the old "do it anyway")
+    const a4 = chargeAction({ spent: 0, log: [] }, { name: 'Standard Attack', cost: 1, subtypes: ['Attack'] });
+    const second = checkAction(a4, { name: 'Standard Attack', cost: 1, subtypes: ['Attack'] });
+    assert.deepEqual([second.ok, second.hard], [false, false]);
+});
+
+test('K02: a replay of the same operation id is not booked twice; undo takes exactly that entry', () => {
+    const t = { id: 'op1', name: 'Analysis', cost: 1, subtypes: ['Attack', 'Concentration'], tactical: true };
+    let acc = chargeAction({ spent: 1, log: [{ name: 'Move', cost: 1 }] }, t);
+    assert.equal(alreadyBooked(acc, 'op1'), true);
+    acc = undoAction(acc, 'op1');
+    assert.deepEqual([acc.spent, acc.log.map((l) => l.name)], [1, ['Move']]);
+});
+
+test('old log entries: only a clear match gets subtypes', () => {
+    const lookup = (n) => ({ 'Standard Attack': ['Attack', 'Melee'], Aim: ['Concentration'] }[n] ?? null);
+    const m = migrateLog([{ name: 'Standard Attack', cost: 1, attack: true }, { name: 'Aim', cost: 1 }, { name: 'Unknown', cost: 1 }], lookup);
+    assert.deepEqual(m.map((e) => e.subtypes ?? null), [['Attack'], ['Concentration'], null]);
+});
+
+test('B03: every d10 gives its level; none for 1-2', () => {
+    assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => hw.levelOfRoll(n).level), [null, null, 'minor', 'minor', 'major', 'major', 'dead', 'dead', 'dead', 'dead']);
+    assert.deepEqual(hw.timeline({ roll: 1 }), []);
+});
+
+test('B04: roll 10 with duration 2: dead, dead, major, minor, end; roll 8: dead, major, minor', () => {
+    assert.deepEqual(hw.timeline({ roll: 10, d5: 2 }), ['dead', 'dead', 'major', 'minor']);
+    assert.deepEqual(hw.timeline({ roll: 8 }), ['dead', 'major', 'minor']);
+    let f = hw.newField({ id: 'f', roll: 10, d5: 2, round: 2 });
+    const seen = [hw.currentLevel(f)];
+    for (const round of [3, 3, 4, 5, 6]) { f = hw.advance(f, round); seen.push(hw.currentLevel(f)); }
+    // the repeated round 3 is ignored (idempotent)
+    assert.deepEqual(seen, ['dead', 'dead', 'dead', 'major', 'minor', null]);
+});
+
+test('B05: minor: only -10 once and base movement -1; major -20 and -3; dead zone movement 1', () => {
+    assert.deepEqual([hw.testMalus('minor', true), hw.testMalus('major', true), hw.testMalus('major', false), hw.testMalus(null, true)], [-10, -20, 0, 0]);
+    assert.deepEqual([hw.servoMovement(6, 'minor'), hw.servoMovement(6, 'major'), hw.servoMovement(6, 'dead'), hw.servoMovement(2, 'major')], [5, 3, 1, 1]);
+});
+
+test('B06/B07: one Fatigue per organ bearer and round; the strongest level wins; no addition', () => {
+    let r = hw.bookFatigue([], 'actor1', 3);
+    assert.equal(r.fatigue, 1);
+    r = hw.bookFatigue(r.booked, 'actor1', 3);
+    assert.equal(r.fatigue, 0);
+    assert.equal(hw.bookFatigue(r.booked, 'actor1', 4).fatigue, 1);
+    assert.equal(hw.strongest(['minor', 'major', 'minor']), 'major');
+    assert.equal(hw.strongest([null]), null);
+});
+
+test('B08: technology from structured data; Force and unknown types are the GMs call, overrides win', () => {
+    assert.equal(hw.techOf({ kind: 'weapon', type: 'Las', class: 'Basic' }), 'affected');
+    assert.equal(hw.techOf({ kind: 'weapon', type: 'Low-Tech', class: 'Melee' }), 'unaffected');
+    assert.equal(hw.techOf({ kind: 'weapon', type: 'Solid Projectile', class: 'Basic', qualities: ['Primitive (7)'] }), 'unaffected');
+    assert.equal(hw.techOf({ kind: 'weapon', type: 'Force', class: 'Melee' }), 'unknown');
+    assert.equal(hw.techOf({ kind: 'weapon', type: 'Force', override: 'affected' }), 'affected');
+    assert.equal(hw.techOf({ kind: 'armour' }), 'unknown');
+});
+
+test('B02: INT 50 gives radius 5; 30 m is valid, 30.1 m is not, no sight is not; a scene unit that is no length asks the GM', () => {
+    assert.equal(sc.radiusOf(5), 5);
+    assert.equal(sc.pointCheck({ distanceM: 30, visible: true }).ok, true);
+    assert.equal(sc.pointCheck({ distanceM: 30.1, visible: true }).reason, 'range');
+    assert.equal(sc.pointCheck({ distanceM: 10, visible: false }).reason, 'sight');
+    assert.equal(sc.pointCheck({ distanceM: sc.metres(10, 'parsecs'), visible: true }).reason, 'unit');
+    assert.ok(Math.abs(sc.metres(100, 'ft') - 30.48) < 1e-9);
+});
+
+test('cooldown: drawn once, ready from round R+N; a repeat roll makes no second one', () => {
+    const c = sc.startCooldown(null, { round: 3, roll: 2 });
+    assert.deepEqual([c.readyRound, sc.cooldownText(c), sc.readyIn(c, 4)], [5, 'Ready from round 5', 1]);
+    assert.deepEqual(sc.startCooldown(c, { round: 3, roll: 5 }), c);
+});
+
+test('geometry: a circle touching the token edge counts, large tokens once', () => {
+    const rect = { x: 10, y: 0, w: 2, h: 2 };
+    assert.equal(sc.circleTouchesRect({ x: 5, y: 1 }, 5, rect), true);
+    assert.equal(sc.circleTouchesRect({ x: 5, y: 1 }, 4.9, rect), false);
+});
+
+test('the five effects exist with the table values', () => {
+    assert.deepEqual(Object.keys(EFFECTS), ['distract', 'hinder', 'weakness', 'predict', 'armour']);
+    assert.equal(candidatesFor([], { kind: 'attack', roller: {}, opponent: {} }).length, 0);
+});
