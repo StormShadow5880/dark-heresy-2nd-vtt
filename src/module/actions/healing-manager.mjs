@@ -266,7 +266,7 @@ export function bindHealingMessage(message, html) {
 }
 
 /** The client that created a card asks for the application at once */
-async function createAndApply(card) {
+export async function createAndApply(card) {
     const message = await createHealingCard(card);
     if (message && message.getFlag(SYSTEM_ID, HEALING)?.state === 'pending') await requestApply(message);
     return message;

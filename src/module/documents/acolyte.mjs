@@ -1,3 +1,4 @@
+import { neverDieOn } from '../combat/talent-healing.mjs';
 import { namedTalents, talentCharAlternatives } from '../rules/test-offers.mjs';
 import { armorMongerPlan } from '../rules/armor-monger.mjs';
 import { unnaturalDegrees } from '../rules/tactical/degrees.mjs';
@@ -373,6 +374,7 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
     }
 
     _computeCharacteristics() {
+        const neverDie = neverDieOn(this);
         for (const [name, characteristic] of Object.entries(this.characteristics)) {
             characteristic.total = characteristic.base + characteristic.advance * 5 + characteristic.modifier;
             characteristic.bonus = Math.floor(characteristic.total / 10) + characteristic.unnatural;
@@ -396,7 +398,8 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
                 characteristic.bonus = Math.floor(characteristic.total / 10) + characteristic.unnatural;
             }
 
-            applyFatigue(characteristic, effectiveFatigue(this.fatigue.value, fatigueOrigin(this.bio).ignoredLevels));
+            // Never Die: the penalties of fatigue are ignored until the combat ends (the stored value stays, combat/talent-healing.mjs)
+            applyFatigue(characteristic, effectiveFatigue(this.fatigue.value, neverDie ? Infinity : fatigueOrigin(this.bio).ignoredLevels));
         }
 
         this.system.insanityBonus = Math.floor(this.insanity / 10);

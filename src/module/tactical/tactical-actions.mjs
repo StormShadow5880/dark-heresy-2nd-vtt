@@ -60,6 +60,8 @@ function askGm(payload) {
 
 export async function startTactical(actor, name) {
     if (name === 'Frenzy') return (await import('../combat/frenzy.mjs')).startFrenzy(actor);
+    if (name === 'Prosanguine') return (await import('../combat/talent-healing.mjs')).startProsanguine(actor);
+    if (name === 'Never Die') return (await import('../combat/talent-healing.mjs')).startNeverDie(actor);
     if (name === 'Disarm') return (await import('../combat/disarm.mjs')).startDisarm(actor);
     if (name === 'Thunder Charge') return (await import('../combat/thunder-charge.mjs')).startThunderCharge(actor);
     if (name === 'Whirlwind of Death') return (await import('../combat/whirlwind.mjs')).startWhirlwind(actor);
@@ -281,5 +283,6 @@ export function registerTactical() {
     });
     registerScreech({ isExecutor, runOnce });
     import('../combat/frenzy.mjs').then((m) => m.registerFrenzy());
+    import('../combat/talent-healing.mjs').then((m) => m.registerNeverDie());
 }
 export { tacticalFor, tacticalById };

@@ -168,3 +168,12 @@ Offen: Independent Targeting (T058) und die übrigen Angebote. Nicht in Foundry 
 | T114 | Sprint | 🟡 Voller Zug (Full Move) +AgB in der Bewegungsberechnung. **Die Fatigue bei zwei Läufen in Folge wird nicht gezählt**, und „Run“ ist im System keine Aktion |
 
 Nicht in Foundry geprüft. Tests: `test/action-offers.test.mjs`.
+
+### Heilung und Zustände
+
+| ID | Fall | Stand |
+|---|---|---|
+| Prosanguine | Prosanguine | 🟡 Eintrag „Prosanguine“ in der Aktionsliste (nur mit dem Talent, bucht keine Aktion): Tech-Use-Probe, bei Erfolg Heilkarte 1d5 (über die normale Heilungskarte, GM-Client wendet an). Wurf ab 96 sperrt die Fähigkeit eine Woche Spielzeit (Flag am Actor). **Die 10 Minuten werden nicht auf der Uhr vorgespult**, Voraussetzungen (Implantate) werden nicht geprüft |
+| Never Die | Never Die | 🟡 Eintrag „Never Die“: 1 Schicksalspunkt, nur im laufenden Kampf, einmal je Kampf; bis zum Ende dieses Kampfes werden die Ermüdungsabzüge auf die Werte nicht angewandt (gespeicherte Ermüdung bleibt, danach zählt sie wieder). **Bewusstlosigkeit/Tod durch Ermüdung und plötzlicher Tod werden nicht verhindert**; „Kritischer Schaden“ hat im System keine Abzüge, die man ignorieren könnte, daher nur die Ermüdungsseite |
+
+Nicht in Foundry geprüft. Tests: `test/condition-offers.test.mjs`. `test/healing.test.mjs` gehört zu den 25 bekannten Fehlern (Pack-Modul fehlt).
