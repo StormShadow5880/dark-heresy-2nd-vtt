@@ -397,3 +397,13 @@ test('servo armour under Haywire: base movement -1 / -3 / 1, multiples kept, onl
     assert.equal(servoDistances(m, 'minor', false), m);
     assert.equal(servoDistances(m, null, true), m);
 });
+
+import { nightmareIgnores } from '../src/module/rules/tactical/daemonic.mjs';
+test('Stuff of Nightmares ignores non-destroying critical effects, but not against psychic, Force or holy attacks', () => {
+    const t = [{ name: 'Stuff of Nightmares', level: 0 }];
+    assert.equal(nightmareIgnores({ traits: t }).ignores, true);
+    assert.equal(nightmareIgnores({ traits: t, psychic: true }).ignores, false);
+    assert.equal(nightmareIgnores({ traits: t, forceWeapon: true }).ignores, false);
+    assert.equal(nightmareIgnores({ traits: t, sanctified: true }).ignores, false);
+    assert.equal(nightmareIgnores({ traits: [] }).ignores, false);
+});

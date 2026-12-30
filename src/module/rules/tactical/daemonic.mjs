@@ -31,6 +31,18 @@ export function daemonicNegated(p = {}) {
     return { negated: reasons.length > 0, reason: reasons.join(', ') };
 }
 
+/**
+ * Stuff of Nightmares: critical effects that do not destroy the creature directly are ignored (no Blood Loss, no Stunning, no Fatigue offer), except against
+ * psychic powers, Force weapons and holy (Sanctified) attacks. The critical DAMAGE still counts; the table text stays visible, because whether an entry destroys the
+ * creature directly is not decided by the system (the GM rules on it).
+ */
+export function nightmareIgnores({ traits, forceWeapon = false, psychic = false, sanctified = false } = {}) {
+    if (!hasTrait(traits, 'Stuff of Nightmares')) return { ignores: false, note: '' };
+    const reasons = [forceWeapon && 'a Force weapon', psychic && 'a psychic power', sanctified && 'a holy (Sanctified) attack'].filter(Boolean);
+    if (reasons.length) return { ignores: false, note: `Stuff of Nightmares does not protect against ${reasons.join(', ')}.` };
+    return { ignores: true, note: 'Stuff of Nightmares: effects that do not destroy it directly are ignored (no Blood Loss, Stunning or Fatigue from this critical hit); the critical damage still counts. If the entry destroys it outright, the GM rules.' };
+}
+
 /** The bonus the hit uses: `tb` (with Unnatural) + X, unless negated */
 export function daemonicToughness({ tb, x, negated }) {
     const base = Number(tb) || 0;

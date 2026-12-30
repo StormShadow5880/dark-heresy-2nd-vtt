@@ -90,6 +90,8 @@ const PAIRS = [
     ['Haywire without a radius: the GM places the field by hand.', 'Haywire ohne Radius: Die SL setzt das Feld von Hand.'], ['No target point: the GM places the field by hand.', 'Kein Zielpunkt: Die SL setzt das Feld von Hand.'],
     ['Haywire field of', 'Haywire-Feld mit'], ['m. d10:', 'm Radius. d10:'],
     ['A second field in the same place does not add: only the strongest level counts. The field weakens one step each round (counted on the turn of the attacker).', 'Ein zweites Feld am selben Ort addiert sich nicht: Es zählt nur die stärkste Stufe. Das Feld wird jede Runde um eine Stufe schwächer (gezählt am Zug des Angreifers).'],
+    ['Stuff of Nightmares: effects that do not destroy it directly are ignored (no Blood Loss, Stunning or Fatigue from this critical hit); the critical damage still counts. If the entry destroys it outright, the GM rules.', 'Stuff of Nightmares: Effekte, die es nicht unmittelbar vernichten, werden ignoriert (kein Blutverlust, keine Betäubung, keine Erschöpfung aus diesem kritischen Treffer); der kritische Schaden zählt weiter. Vernichtet der Eintrag es sofort, entscheidet die SL.'],
+    ['Stuff of Nightmares does not protect against this attack (Force weapon, psychic power or holy attack).', 'Stuff of Nightmares schützt nicht gegen diesen Angriff (Kraftwaffe, psionische Kraft oder heiliger Angriff).'],
     // Unnatural
     ['Unnatural characteristic', 'Unnatürliche Eigenschaft'],
     ['degrees of success on a successful test.', 'Erfolgsgrade bei einer erfolgreichen Probe.'], ['degree of success on a successful test.', 'Erfolgsgrad bei einer erfolgreichen Probe.'],

@@ -2,7 +2,7 @@ import { assignFlag } from '../actions/damage-undo.mjs';
 import { hitDropdown } from '../rules/hit-locations.mjs';
 import { criticalEntryId, getCriticalDamage } from '../rules/critical-damage.mjs';
 import { unarmedFatigue } from '../rules/unarmed.mjs';
-import { daemonicToughness, traitLevel } from '../rules/tactical/daemonic.mjs';
+import { daemonicToughness, nightmareIgnores, traitLevel } from '../rules/tactical/daemonic.mjs';
 import { damageTypeDropdown } from '../rules/damage-type.mjs';
 import { resolveCritical, roleOfActor, DEFAULT_SETTINGS } from '../rules/npc-critical.mjs';
 
@@ -121,6 +121,12 @@ export class AssignDamageData {
         if (step.criticalRaw > 0 && !step.troopDeath) {
             this.criticalEffect = getCriticalDamage(this.hit.damageType, this.hit.location, step.criticalTotal);
             this.criticalId = criticalEntryId(this.hit.damageType, this.hit.location, step.criticalTotal);
+            // Stuff of Nightmares: no structured consequence (Blood Loss, Stunning, Fatigue) is offered; the text and the critical damage stay
+            const traits = [...(this.actor?.items ?? [])].filter((i) => i.type === 'trait').map((i) => ({ name: i.name, level: i.system?.level }));
+            const n = nightmareIgnores({ traits, forceWeapon: false, psychic: false, sanctified: false });
+            const negated = !!this.hit?.negatesNightmare;
+            this.nightmareNote = n.note && !negated ? n.note : (n.note && negated ? 'Stuff of Nightmares does not protect against this attack (Force weapon, psychic power or holy attack).' : '');
+            if (n.ignores && !negated) this.criticalId = null;
         }
 
         if(this.hit.totalFatigue > 0) {

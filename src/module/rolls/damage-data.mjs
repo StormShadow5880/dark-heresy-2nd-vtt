@@ -120,6 +120,7 @@ export class Hit {
             sanctified: !!rd.hasAttackSpecial?.('Sanctified') || Object.values(rd.weapon?.system?.special ?? {}).some((q) => /^sanctified/i.test(q?.name ?? q?.label ?? '')),
             attackerDaemonic: hasTrait(traits, 'Daemonic'),
         });
+        this.negatesNightmare = !!(rd.weapon && String(rd.weapon.system?.type ?? '').toLowerCase() === 'force') || !!rd.power || !!rd.hasAttackSpecial?.('Sanctified') || Object.values(rd.weapon?.system?.special ?? {}).some((q) => /^sanctified/i.test(q?.name ?? q?.label ?? ''));
         this.negatesDaemonic = n.negated;
         this.negatesDaemonicReason = n.reason;
         if (!item) this.negatesDaemonic = false;

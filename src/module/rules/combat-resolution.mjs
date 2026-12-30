@@ -95,6 +95,7 @@ export function serializeHit(hit) {
         conditionalFatigue: Number(hit.conditionalFatigue) || 0,
         directDamage: Number(hit.directDamage) || 0,
         negatesDaemonic: !!hit.negatesDaemonic,
+        negatesNightmare: !!hit.negatesNightmare,
         negatesDaemonicReason: hit.negatesDaemonicReason ?? '',
         damageType: hit.damageType ?? 'Impact',
         fury: (hit.righteousFury ?? []).map((r) => r.effect).filter(Boolean),
@@ -166,6 +167,7 @@ export async function applyHits(actor, hits, ctx = {}) {
             usableArmour: data.usableArmour,
             toughnessBonus: data.tb,
             daemonicNote: data.daemonicNote ?? '',
+            nightmareNote: data.nightmareNote ?? '',
             reduction: data.reduction,
             wounds: data.damageTaken,
             critical: data.criticalDamageTaken,
@@ -475,6 +477,7 @@ export function resultStory(t, attack) {
         for (const f of h.fury ?? []) notices.push({ title: 'Righteous Fury', text: f });
         if (h.criticalEffect) notices.push({ title: 'Critical', text: h.criticalEffect });
     });
+    for (const note of new Set(hits.map((h) => h.nightmareNote).filter(Boolean))) notices.push({ title: 'Stuff of Nightmares', text: note });
     for (const note of new Set(hits.map((h) => h.daemonicNote).filter(Boolean))) notices.push({ title: 'Daemonic', text: note });
     // Takedown: why there are no wounds, the test and its result stay visible
     if (hits.some((h) => h.takedown)) {
