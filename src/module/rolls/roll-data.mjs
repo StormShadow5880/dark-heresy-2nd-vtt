@@ -31,6 +31,7 @@ import { hardTargetModifier } from '../rules/defence-offers.mjs';
 import { hardTargetOn } from '../combat/defence-state.mjs';
 import { SIGHT_OPTIONS, sightModifier } from '../rules/sight.mjs';
 import { hasTalent, talentsOf, traitSet } from '../rules/talent-query.mjs';
+import { taintedBonus, taintedOffered, taintedPoints } from '../rules/tainted-psyker.mjs';
 import { inspiredOn } from '../combat/inspire.mjs';
 import { daemonologistBonus, daemonologistOffered } from '../rules/reroll-offers.mjs';
 import { effectOnTest, techOf } from '../rules/tactical/haywire.mjs';
@@ -647,6 +648,9 @@ export class PsychicRollData extends RollData {
     offerDaemonologist = false;
     useDaemonologist = true;
     conduitRoll = null;
+    /** Tainted Psyker (rules/tainted-psyker.mjs): the field is offered with the talent; the points give +10 each on the test and +5 each on the Phenomena roll */
+    offerTainted = false;
+    taintedPoints = 0;
     /** Pushing information for the dialog (rules/psychic-push.mjs) */
     push = null;
 
@@ -693,6 +697,9 @@ export class PsychicRollData extends RollData {
         const talents = talentsOf(this.sourceActor.items ?? []);
         this.offerDaemonologist = daemonologistOffered({ talents, daemonTarget });
         this.modifiers['daemonologist'] = daemonologistBonus({ talents, daemonTarget, use: this.useDaemonologist });
+        this.offerTainted = taintedOffered({ talents });
+        this.taintedPoints = taintedPoints({ talents, points: this.taintedPoints, psyRating: psy.rating });
+        this.modifiers['tainted'] = taintedBonus(this.taintedPoints);
         this.modifiers['power'] = this.power.system.target.bonus ?? 0;
         this.hasDamage = this.power.system.subtype.includes('Attack') && !isUnconfirmed(this.power);
         await updateAttackSpecials(this);

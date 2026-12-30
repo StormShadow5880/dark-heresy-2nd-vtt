@@ -10,6 +10,7 @@ import { prettifyDescription } from '../rules/psy-text.mjs';
 import { applyConfirm, applyRoll, createExchange, evaluate, rollRecord, statusOf, validRoll } from '../rules/opposed-exchange.mjs';
 import { checkOfRecord, markApplied, shouldAsk, startExchange } from '../actions/opposed-exchange.mjs';
 import { UNCONFIRMED_NOTE, isUnconfirmed } from '../rules/source-status.mjs';
+import { taintedPhenomena } from '../rules/tainted-psyker.mjs';
 import { PHENOMENA_BONUS, phenomenaModifier } from '../rules/warp-conduit.mjs';
 import { phenomenaTriggered, targetingNotes } from '../rules/psychic-targeting.mjs';
 import { requestHealingPower } from '../actions/healing-manager.mjs';
@@ -53,9 +54,14 @@ export class ActionData {
         if (this.rollData.power && isUnconfirmed(this.rollData.power)) this.addEffect('Unconfirmed source', UNCONFIRMED_NOTE);
         const rd0 = this.rollData;
         if (rd0.power && rd0.conduitRoll) this.addEffect('Warp Conduit', `Psy Rating +1d5 (${rd0.conduitRoll}): the rating used is ${rd0.pr}. The d5 adds no difficulty to the test. The Psychic Phenomena roll gets +${PHENOMENA_BONUS}.`);
+        // Tainted Psyker: the Corruption is booked after the roll (Harden Soul asks, the log shows the cause)
+        if (rd0.power && rd0.taintedPoints > 0) {
+            this.addEffect('Tainted Psyker', `${rd0.taintedPoints} Corruption point${rd0.taintedPoints === 1 ? '' : 's'}: +${rd0.taintedPoints * 10} on the test, +${rd0.taintedPoints * 5} on the Psychic Phenomena roll.`);
+            await (await import('../combat/taint.mjs')).sheetChange(rd0.sourceActor, 'corruption', rd0.taintedPoints, 'Tainted Psyker');
+        }
         // Psychic Phenomena do not depend on the success of the test (rules/psychic-targeting.mjs)
         if (this.rollData.power && phenomenaTriggered({ available: this.rollData.availableRating(), pr: this.rollData.pr, rollTotal: this.rollData.roll.total })) {
-            this.addEffect('Psychic Phenomena', 'The Warp convulses!', null, 'phenomena', phenomenaModifier(!!this.rollData.conduitRoll), this.rollData.sourceActor?.uuid ?? null);
+            this.addEffect('Psychic Phenomena', 'The Warp convulses!', null, 'phenomena', phenomenaModifier(!!this.rollData.conduitRoll) + taintedPhenomena(this.rollData.taintedPoints), this.rollData.sourceActor?.uuid ?? null);
         }
     }
 

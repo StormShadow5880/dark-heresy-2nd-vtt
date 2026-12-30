@@ -118,7 +118,7 @@ export async function showTaintLog(actor) {
 }
 
 /** The +/- button of the sheet: a gain asks about Harden Soul, every change is logged */
-export async function sheetChange(actor, kind, delta) {
+export async function sheetChange(actor, kind, delta, cause = 'Manual (sheet)') {
     if (delta < 0) return awardTaint(actor, { [kind]: delta, cause: 'Manual correction (sheet)' });
     if (kind === 'corruption' && hasTalent(talentsOf(actor.items), 'Harden Soul')) {
         const plain = resolveGain({ corruption: delta });
@@ -130,7 +130,7 @@ export async function sheetChange(actor, kind, delta) {
         });
         if (!pick) return null;
         const r = pick === 'hard' ? hard : plain;
-        return awardTaint(actor, { corruption: r.corruption, insanity: r.insanity, cause: 'Manual (sheet)', notes: r.notes });
+        return awardTaint(actor, { corruption: r.corruption, insanity: r.insanity, cause, notes: r.notes });
     }
-    return awardTaint(actor, { [kind]: delta, cause: 'Manual (sheet)' });
+    return awardTaint(actor, { [kind]: delta, cause });
 }
