@@ -10,6 +10,7 @@ import { alreadyBooked, chargeAction, checkAction, migrateLog } from '../rules/t
 import { hasWhirlwind } from './whirlwind.mjs';
 import { hasThunderCharge } from './thunder-charge.mjs';
 import { hasDisarm } from './disarm.mjs';
+import { hasCoverUp } from './cover-up.mjs';
 import { fearLevelOf } from './fear-request.mjs';
 import { isProne, standUpCostOf } from './stand-up.mjs';
 import { flagellantOn, hasFlagellant } from './flagellant.mjs';
@@ -183,6 +184,7 @@ export function actionChoices(actor = null) {
     // the tactical actions (house rules): only those the actor may take; without an actor (old callers) only the world switches count
     const tactical = (actor ? tacticalFor(actor) : TACTICAL_ACTIONS.filter((a) => a.id !== 'screech' && tacticalOn(a.id))).map((a) => ({ name: a.name, subtypes: a.subtype, tactical: true, ...costFromTypes(a.type) }));
     // talent actions with their own flow (they start a dialog and book themselves)
+    if (actor && hasCoverUp(actor)) tactical.push({ name: 'Cover-Up', subtypes: [], tactical: true, cost: 0 });
     if (actor && isProne(actor)) tactical.push({ name: 'Stand Up', subtypes: [], tactical: true, cost: standUpCostOf(actor) });
     if (actor && hasFlagellant(actor)) tactical.push({ name: 'Flagellant', subtypes: [], tactical: true, cost: 2 });
     if (actor && hasFrenzy(actor)) tactical.push({ name: 'Frenzy', subtypes: [], tactical: true, cost: frenzyCost({ flagellant: flagellantOn(actor) }) });

@@ -16,6 +16,7 @@ import { clockLine, publicView, byIdOf } from '../rules/market/location-model.mj
 import { currentLocation, marketState, onMarketChanged } from '../market/location-store.mjs';
 import { ROLEPLAY_FACTOR, clockStatus, command, currentRest, decide, lastRunningMode, publicRest, roleplayFactor, setClockMode } from '../actions/time-runner.mjs';
 import { DEFAULT_CLOCK, JUMPS, clockParts, normalizeClock, parseTime, timersInFuture } from '../rules/world-clock.mjs';
+import { clockLabel as subtletyLabel } from './subtlety-panel.mjs';
 import { FADE_MS, prefersReducedMotion } from './fade.mjs';
 
 const ID = 'dh-clock';
@@ -311,6 +312,7 @@ export function renderClock() {
             ${missionText ? `<span class="dh-clock__sep" aria-hidden="true"></span>${btn(`data-menu="context" aria-haspopup="dialog" title="${esc(L('DayTip'))}"`, `<span class="dh-clock__day">${esc(missionText)}</span>`, 'dh-clock__btn dh-clock__btn--text')}` : ''}
         </div>`;
     const where = marketOn() ? locationButton(gm) : '';
+    const subtlety = gm ? `<div class="dh-clock__sub">${btn('data-subtlety="1" title="Subtlety of the warband (GM only)"', `<i class="fa-solid fa-user-secret" aria-hidden="true"></i> <span>${esc(subtletyLabel())}</span>`, 'dh-clock__btn')}</div>` : '';
     el.innerHTML = `
         <div class="dh-clock__row">
             <i class="fa-solid fa-hourglass-half dh-clock__icon" aria-hidden="true"></i>
@@ -319,7 +321,7 @@ export function renderClock() {
             <span class="dh-clock__sep" aria-hidden="true"></span>
             ${btn(`data-collapse="1" title="${esc(isCompact() ? L('Expand') : L('Collapse'))}" aria-label="${esc(isCompact() ? L('Expand') : L('Collapse'))}"`, `<i class="fa-solid ${isCompact() ? 'fa-angles-right' : 'fa-angles-left'}" aria-hidden="true"></i>`, 'dh-clock__btn dh-clock__btn--icon')}
             ${btn(`data-close="1" title="${esc(L('Close'))}" aria-label="${esc(L('Close'))}"`, '<i class="fa-solid fa-xmark" aria-hidden="true"></i>', 'dh-clock__btn dh-clock__btn--icon')}
-        </div>${sub}${where}
+        </div>${sub}${where}${subtlety}
         ${rest ? `<span class="dh-clock__progress" aria-hidden="true"><i style="width:${progressPct(rest)}%"></i></span>` : ''}`;
     closeMenu({ instant: true });
     applyDockLayout();
@@ -467,6 +469,7 @@ async function onMenuClick(event) {
 async function onClick(event) {
     const b = event.target.closest('button');
     if (!b) return;
+    if (b.dataset.subtlety) return game.user.isGM ? (await import('./subtlety-panel.mjs')).openSubtletyPanel() : null;
     if (b.dataset.admin) return game.user.isGM ? (await import('../market/market-admin.mjs')).MarketAdmin.open() : null;
     if (b.dataset.market) return game.user.isGM ? (await import('../market/location-window.mjs')).LocationWindow.open() : null;
     if (b.dataset.collapse) return toggleCompact();
@@ -608,6 +611,7 @@ export function initWorldClock() {
     window.addEventListener('dh-clock-changed', () => updateClock());
     onMarketChanged(() => updateClock(true));
     if (game.user.isGM) onOrdersChanged(() => updateClock(true));
+    if (game.user.isGM) Hooks.on('updateJournalEntry', (doc) => { if (doc.getFlag(SYSTEM_ID, 'subtlety')) updateClock(true); });
     // while a rest runs the texts are repainted ~5 times per second with the predicted time (minute by minute); nothing in a hidden tab
     setInterval(() => {
         if (document.hidden) return;

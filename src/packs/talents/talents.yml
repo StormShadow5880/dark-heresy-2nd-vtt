@@ -499,7 +499,7 @@ type: talent
 ---
 data:
     aptitudes: Intelligence, Knowledge
-    benefit: Can reduce Influence by 1 to gain 1d5 Subtlety.
+    benefit: 'Can spend points of Influence voluntarily: for each point the warband gains 1d5 Subtlety. The Game Master approves it; nothing is spent when the warband cannot gain any more.'
     cost: 0
     prerequisites: 'Intelligence 35'
     source: PG 125 CB
