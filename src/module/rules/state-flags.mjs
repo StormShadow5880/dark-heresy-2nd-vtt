@@ -23,6 +23,7 @@ export const STATE_FLAGS = [
     { key: 'ambassadorImperialis', on: 'actor', label: 'Ambassador Imperialis used', resettable: true, note: 'The once per encounter re-roll of Ambassador Imperialis was used. Reset it at the start of a new encounter.' },
     { key: 'flagellant', on: 'actor', label: 'Flagellant active', resettable: true, note: 'Until when (world time) and in which combat the +10 of Flagellant runs. It ends by itself; reset it to end it now.' },
     { key: 'subtlety', on: 'journal', label: 'Warband Subtlety', resettable: false, note: 'The value, the log and the finished operations of the warband\'s Subtlety, in a Journal Entry that only the GM owns. Cannot be rebuilt.' },
+    { key: 'taintLog', on: 'actor', label: 'Corruption and Insanity log', resettable: false, note: 'Every gain and correction of Corruption and Insanity with its cause, the talents that changed it and the finished operations. Visible to the player. Cannot be rebuilt.' },
     { key: 'prosanguineLock', on: 'actor', label: 'Prosanguine lost', resettable: true, note: 'World time until which Prosanguine is lost after a roll of 96 or more.' },
     { key: 'neverDie', on: 'actor', label: 'Never Die active', resettable: true, note: 'The combat in which Never Die ignores the penalties of fatigue; it ends with that combat.' },
     // time based

@@ -159,6 +159,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             toggleOriginLock: AcolyteDossierSheet.#onToggleOriginLock,
             fateFatigue: AcolyteDossierSheet.#onFateFatigue,
             removeInsanity: AcolyteDossierSheet.#onRemoveInsanity,
+            taintLog: AcolyteDossierSheet.#onTaintLog,
             eliteAction: AcolyteDossierSheet.#onEliteAction,
             refundAction: AcolyteDossierSheet.#onRefundAction,
             resetAccount: AcolyteDossierSheet.#onResetAccount,
@@ -959,7 +960,17 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         if (path === 'system.corruption' && sororitasOffer(this.actor.system.bio?.background, next - current)) {
             return this.#sororitasCorruption(current, next);
         }
+        // Corruption and Insanity: every change goes through the log (combat/taint.mjs); a gain of Corruption asks about Harden Soul
+        if (path === 'system.corruption' || path === 'system.insanity') {
+            const { sheetChange } = await import('../../combat/taint.mjs');
+            return sheetChange(this.actor, path === 'system.corruption' ? 'corruption' : 'insanity', next - current);
+        }
         await this.actor.update({ [path]: next });
+    }
+
+    /** The personal log of Corruption and Insanity (the player sees his own) */
+    static async #onTaintLog() {
+        (await import('../../combat/taint.mjs')).showTaintLog(this.actor);
     }
 
     /**
@@ -985,11 +996,11 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         });
         if (!choice) return;
         if (choice === 'insanity') {
-            if (insanity > 0) await this.actor.update({ 'system.insanity': Number(this.actor.system.insanity ?? 0) + insanity });
+            if (insanity > 0) await (await import('../../combat/taint.mjs')).awardTaint(this.actor, { insanity, cause: 'Adepta Sororitas: Corruption replaced by Insanity' });
             ui.notifications.info(`Adepta Sororitas: ${gain} Corruption replaced by ${insanity} Insanity.`);
             return;
         }
-        await this.actor.update({ 'system.corruption': next });
+        await (await import('../../combat/taint.mjs')).awardTaint(this.actor, { corruption: gain, cause: 'Manual (sheet)' });
     }
 
     /** Garden World: asks how many points, then the GM decides (actions/origin-actions.mjs) */

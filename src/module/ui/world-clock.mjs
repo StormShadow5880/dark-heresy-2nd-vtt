@@ -313,7 +313,7 @@ export function renderClock() {
         </div>`;
     const where = marketOn() ? locationButton(gm) : '';
     const st = gm ? subtletyLabel() : null;
-    const subtlety = gm ? `<div class="dh-clock__sub">${btn(`data-subtlety="1" title="${esc(st.tip)}"`, `<i class="fa-solid fa-user-secret" aria-hidden="true"></i> <span>${esc(st.label)}</span>`, 'dh-clock__btn')}</div>` : '';
+    const subtlety = gm ? `<div class="dh-clock__sub">${btn(`data-subtlety="1" title="${esc(st.tip)}"`, `<i class="fa-solid fa-user-secret" aria-hidden="true"></i> <span>${esc(st.label)}</span>`, 'dh-clock__btn')} ${btn('data-taint="1" title="Insanity &amp; Corruption for the selected tokens (GM only)"', '<i class="fa-solid fa-skull" aria-hidden="true"></i> <span>Insanity &amp; Corruption</span>', 'dh-clock__btn')}</div>` : '';
     el.innerHTML = `
         <div class="dh-clock__row">
             <i class="fa-solid fa-hourglass-half dh-clock__icon" aria-hidden="true"></i>
@@ -470,6 +470,7 @@ async function onMenuClick(event) {
 async function onClick(event) {
     const b = event.target.closest('button');
     if (!b) return;
+    if (b.dataset.taint) return game.user.isGM ? (await import('../combat/taint.mjs')).openTaintDialog() : null;
     if (b.dataset.subtlety) return game.user.isGM ? (await import('./subtlety-panel.mjs')).openSubtletyPanel() : null;
     if (b.dataset.admin) return game.user.isGM ? (await import('../market/market-admin.mjs')).MarketAdmin.open() : null;
     if (b.dataset.market) return game.user.isGM ? (await import('../market/location-window.mjs')).LocationWindow.open() : null;
