@@ -65,3 +65,15 @@ test('Mastery: only at Rank 4 in the named skill; a Fate Point gives an automati
     const out = applyOriginResult({ success: false, dos: 0, dof: 2 }, mine, 4);
     assert.deepEqual([out.success, out.dos, out.dof, out.spendFate], [true, 4, 0, true]);
 });
+
+import { daemonologistBonus, daemonologistOffered } from '../src/module/rules/reroll-offers.mjs';
+import { talentsOf as talentsOfD } from '../src/module/rules/talent-query.mjs';
+test('Daemonologist: +10 only with the talent, a Daemon as target and the tick on', () => {
+    const t = talentsOfD([{ type: 'talent', name: 'Daemonologist' }]);
+    assert.equal(daemonologistBonus({ talents: t, daemonTarget: true }), 10);
+    assert.equal(daemonologistBonus({ talents: t, daemonTarget: true, use: false }), 0);
+    assert.equal(daemonologistBonus({ talents: t, daemonTarget: false }), 0);
+    assert.equal(daemonologistBonus({ talents: talentsOfD([]), daemonTarget: true }), 0);
+    assert.equal(daemonologistOffered({ talents: t, daemonTarget: true }), true);
+    assert.equal(daemonologistOffered({ talents: t, daemonTarget: false }), false);
+});

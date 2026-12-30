@@ -6,6 +6,7 @@
  *    with as many degrees as the characteristic bonus (the existing "automatic success" Fate option of the roll dialog, rules/origin-bonuses.mjs).
  */
 import { namedTalents } from './test-offers.mjs';
+import { hasTalent } from './talent-query.mjs';
 
 const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -47,3 +48,7 @@ export function masteryFateOption({ talents = [], skillKey = null, specKey = nul
     if (!hit || Number(advance) < 4) return null;
     return { id: 'mastery', from: null, name: hit.name, kind: 'auto', characteristic, skills: 'any', minModifier: 0, condition: 'Rank 4 in this skill and a final modifier of +0 or better; automatic success, degrees = characteristic bonus' };
 }
+
+/** Daemonologist: +10 to the Focus Power test when the target of the power is a Daemon (the tick is offered then and on by default) */
+export const daemonologistBonus = ({ talents = [], daemonTarget = false, use = true } = {}) => (hasTalent(talents, 'Daemonologist') && daemonTarget && use ? 10 : 0);
+export const daemonologistOffered = ({ talents = [], daemonTarget = false } = {}) => hasTalent(talents, 'Daemonologist') && !!daemonTarget;

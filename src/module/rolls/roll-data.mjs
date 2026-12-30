@@ -31,6 +31,7 @@ import { hardTargetModifier } from '../rules/defence-offers.mjs';
 import { hardTargetOn } from '../combat/defence-state.mjs';
 import { SIGHT_OPTIONS, sightModifier } from '../rules/sight.mjs';
 import { hasTalent, talentsOf, traitSet } from '../rules/talent-query.mjs';
+import { daemonologistBonus, daemonologistOffered } from '../rules/reroll-offers.mjs';
 import { effectOnTest, techOf } from '../rules/tactical/haywire.mjs';
 import { haywireLevelFor } from '../tactical/haywire-lookup.mjs';
 import { L } from '../tactical/texts.mjs';
@@ -636,6 +637,9 @@ export class PsychicRollData extends RollData {
     /** Warp Conduit (rules/warp-conduit.mjs): the talent is there, the player wants it, the d5 that was rolled */
     hasConduit = false;
     useConduit = false;
+    /** Daemonologist (rules/reroll-offers.mjs): offered while the target is a Daemon; on by default */
+    offerDaemonologist = false;
+    useDaemonologist = true;
     conduitRoll = null;
     /** Pushing information for the dialog (rules/psychic-push.mjs) */
     push = null;
@@ -678,6 +682,11 @@ export class PsychicRollData extends RollData {
         // Warp Conduit: the d5 raises the rating that is USED (effect, push level, Phenomena) but is no extra difficulty: the penalty comes from the CHOSEN rating only
         this.modifiers['bonus'] = ratingBonus({ available: this.availableRating(), used: this.pr, d5: this.conduitRoll });
         this.modifiers['focus'] = this.hasFocus ? 10 : 0;
+        // Daemonologist: the first targeted token is a Daemon (the tick is shown only then)
+        const daemonTarget = [...(game.user?.targets ?? [])].some((t) => [...(t.actor?.items ?? [])].some((i) => i.type === 'trait' && /^daemonic\b/i.test(i.name)));
+        const talents = talentsOf(this.sourceActor.items ?? []);
+        this.offerDaemonologist = daemonologistOffered({ talents, daemonTarget });
+        this.modifiers['daemonologist'] = daemonologistBonus({ talents, daemonTarget, use: this.useDaemonologist });
         this.modifiers['power'] = this.power.system.target.bonus ?? 0;
         this.hasDamage = this.power.system.subtype.includes('Attack') && !isUnconfirmed(this.power);
         await updateAttackSpecials(this);

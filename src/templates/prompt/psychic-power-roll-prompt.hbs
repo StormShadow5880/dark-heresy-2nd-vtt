@@ -102,6 +102,14 @@
                             </span>
                         </div>
                     {{/if}}
+                    {{#if offerDaemonologist}}
+                        <div class="dh-field__wrapper" data-tooltip="Daemonologist: +10 to the Focus Power test when the target of the power is a Daemon.">
+                            <span class="dh-field__span">Daemonologist (+10 vs Daemon)</span>
+                            <span class="dh-field__input check">
+                                <input type="checkbox" data-dtype="Boolean" {{checked useDaemonologist}} name="useDaemonologist" />
+                            </span>
+                        </div>
+                    {{/if}}
                     <div class="dh-field__wrapper">
                         <span class="dh-field__span">Has Focus</span>
                         <span class="dh-field__input check">
