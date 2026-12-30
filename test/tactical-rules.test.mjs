@@ -387,3 +387,13 @@ test('an opposed side carries the key of its characteristic, so the roll for it 
     assert.equal(makeSide({ uuid: 'u', name: 'n', label: 'WP', target: 40, unnaturalKey: 'willpower' }).unnaturalKey, 'willpower');
     assert.equal(makeSide({ uuid: 'u', name: 'n', label: 'WP', target: 40 }).unnaturalKey, null);
 });
+
+import { servoDistances } from '../src/module/tactical/servo.mjs';
+test('servo armour under Haywire: base movement -1 / -3 / 1, multiples kept, only for the wearer', () => {
+    const m = { half: 3, full: 6, charge: 9, run: 18 };
+    assert.deepEqual(servoDistances(m, 'minor', true), { half: 2, full: 4, charge: 6, run: 12 });
+    assert.deepEqual(servoDistances(m, 'major', true), { half: 1, full: 2, charge: 3, run: 6 });
+    assert.equal(servoDistances(m, 'dead', true).half, 1);
+    assert.equal(servoDistances(m, 'minor', false), m);
+    assert.equal(servoDistances(m, null, true), m);
+});

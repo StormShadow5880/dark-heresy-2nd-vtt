@@ -12,7 +12,7 @@ import { tacticalFor, tacticalOn } from '../tactical/tactical-settings.mjs';
 import { TACTICAL_ACTIONS } from '../rules/tactical/actions.mjs';
 import { combatantIsActor } from '../rules/combatant-match.mjs';
 import { trimTrack } from '../rules/movement-track.mjs';
-import { movementOf } from '../rules/hud-actions.mjs';
+import { effectiveMovement } from '../tactical/servo.mjs';
 
 const FLAG = 'actionAccount';
 
@@ -149,7 +149,7 @@ async function trimMovement(actor, combatant, refundedCost) {
     const FLAG_MOVE = 'moveTrack';
     const stored = combatant.getFlag(SYSTEM_ID, FLAG_MOVE);
     if (!stored || stored.key !== accountKey(game.combat.round, game.combat.turn)) return;
-    const m = movementOf(actor?.system);
+    const m = effectiveMovement(actor);
     const track = m && m.full > 0 ? trimTrack({ distance: stored.distance, cost: stored.cost }, refundedCost, { half: m.half, full: m.full }) : null;
     if (track) await combatant.setFlag(SYSTEM_ID, FLAG_MOVE, { key: stored.key, ...track });
     else await combatant.unsetFlag(SYSTEM_ID, FLAG_MOVE);

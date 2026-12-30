@@ -17,7 +17,8 @@ import { isOneHanded } from '../rules/combat-talents.mjs';
 import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
 import { costFromActionText } from '../rules/action-account.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
-import { groupActions, movementOf } from '../rules/hud-actions.mjs';
+import { groupActions } from '../rules/hud-actions.mjs';
+import { effectiveMovement } from '../tactical/servo.mjs';
 import { moduleOn } from '../modules.mjs';
 import { tr } from '../i18n.mjs';
 import { armourStatus, isBraced, statusText, weaponStatus, weaponSupport } from '../combat/heavy-state.mjs';
@@ -53,7 +54,7 @@ export const hudApi = {
     /** A flavour line in the chat for an action the module handles itself (e.g. 'endTurn') */
     announce,
     /** Distances in metres: { half, full, charge, run } or null */
-    movement: (actor) => movementOf(actor?.system),
+    movement: (actor) => effectiveMovement(actor),
     /** { half: [{name, cost}], full: [...] } of the combat actions (empty when the action account is switched off) */
     actions: (actor = null) => (moduleOn('combat') ? groupActions(actionChoices(actor)) : { half: [], full: [] }),
     /** The state of the turn: { enabled, active, text, remaining, size, pips, reaction: { inCombat, left, total, text } } */
