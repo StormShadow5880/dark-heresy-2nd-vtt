@@ -16,8 +16,8 @@ export const VARIANT_TEXT = Object.freeze({ dh2: 'DH2 core rules, opposed test (
 const other = (side) => (side === 'initiator' ? 'opponent' : 'initiator');
 
 /** A side. `check` (optional) is a roll that was made already (the test of the power, the feint): it is shown at once and confirmed. */
-export function makeSide({ uuid, name, label, target, bonus = 0, modifiers = [], check = null }) {
-    const side = { uuid, name, label, target: Number(target) || 0, bonus: Number(bonus) || 0, modifiers: [...modifiers], rolls: [], confirmed: false, preset: false };
+export function makeSide({ uuid, name, label, target, bonus = 0, modifiers = [], check = null, unnaturalKey = null }) {
+    const side = { unnaturalKey, uuid, name, label, target: Number(target) || 0, bonus: Number(bonus) || 0, modifiers: [...modifiers], rolls: [], confirmed: false, preset: false };
     if (check) {
         side.rolls.push(rollRecord(check, { round: 1, source: 'preset', target: side.target }));
         side.confirmed = true;

@@ -381,3 +381,9 @@ test('K12: Undying comes from Daemonic, Stuff of Nightmares or Undying (also wit
     assert.equal(isUndying([{ name: 'Machine (3)' }]), false);
     assert.equal(hasTrait([{ name: 'Daemonic (3)' }], 'daemonic'), true);
 });
+
+import { makeSide } from '../src/module/rules/opposed-exchange.mjs';
+test('an opposed side carries the key of its characteristic, so the roll for it can add the Unnatural degrees', () => {
+    assert.equal(makeSide({ uuid: 'u', name: 'n', label: 'WP', target: 40, unnaturalKey: 'willpower' }).unnaturalKey, 'willpower');
+    assert.equal(makeSide({ uuid: 'u', name: 'n', label: 'WP', target: 40 }).unnaturalKey, null);
+});

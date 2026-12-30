@@ -14,6 +14,7 @@
 import { isExecutor } from './gm-executor.mjs';
 import { showDice } from '../rolls/dice-animation.mjs';
 import { evasionPenalty } from '../rules/talent-rules.mjs';
+import { keyOfShort } from '../rolls/roll-data.mjs';
 import { tacticalModifier, choiceNote } from '../tactical/tactical-modifiers.mjs';
 
 /** Predict Attack: Dodge and Parry of the target against THIS attacker are better by the level (the attack card knows only a penalty, so it is a negative penalty) */
@@ -375,7 +376,8 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
         if (!current) return ui.notifications.warn(`${target.name} can no longer ${choice}: things have changed.`);
         const targetNumber = Number(current.target ?? target.skills?.[choice]?.current);
         if (!Number.isFinite(targetNumber)) return ui.notifications.warn(`${target.name} has no skill for that.`);
-        const check = await target.rollCheck(targetNumber);
+        const defSkill = target.skills?.[choice];
+        const check = await target.rollCheck(targetNumber, { unnaturalKey: keyOfShort(target, defSkill?.characteristic || defSkill?.characteristics?.[0]) });
         // the RULE degrees: a plain success is one degree and prevents one hit
         const resolved = resolveRow(entry, choice, check, targetNumber);
         outcome = resolved.outcome;

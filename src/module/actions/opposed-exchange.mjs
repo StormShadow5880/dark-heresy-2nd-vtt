@@ -43,7 +43,7 @@ async function save(message, ex) {
 }
 
 async function rollFor(actor, side) {
-    const check = await actor.rollCheck(side.target);
+    const check = await actor.rollCheck(side.target, { unnaturalKey: side.unnaturalKey ?? null });
     return rollRecord({ ...check, total: check.roll.total, json: check.roll.toJSON() }, { target: side.target });
 }
 

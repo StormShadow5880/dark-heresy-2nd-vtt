@@ -213,7 +213,8 @@ async function apply(p) {
         let bonus = 0;
         if (counter.char) { const c = answerer?.getCharacteristicFuzzy?.(counter.char); value = c?.total ?? 0; bonus = c?.bonus ?? 0; }
         else { const s = answerer?.skills?.[counter.skill]; value = s?.current ?? 0; bonus = answerer?.skillBonus?.(s) ?? 0; }
-        const check = await answerer.rollCheck(value);
+        const key = counter.char ? Object.keys(answerer?.characteristics ?? {}).find((k) => k.toLowerCase() === String(counter.char).toLowerCase()) : null;
+        const check = await answerer.rollCheck(value, { unnaturalKey: key ?? (counter.skill ? Object.entries(answerer?.characteristics ?? {}).find(([, c]) => c.short?.toLowerCase() === String(answerer.skills?.[counter.skill]?.characteristic || answerer.skills?.[counter.skill]?.characteristics?.[0]).toLowerCase())?.[0] : null) });
         const d = ruleDegreesOf(check, { unnatural: 0 });
         lines.push(`${target.name} answers with ${counter.char ?? counter.skill} ${value}; rolled ${check.roll.total}: ${check.success ? 'success' : 'failure'}${check.success ? `, rule degrees ${d.rule}` : ''}.`);
         let result = compareTests(p.attacker, { success: check.success, rule: d.rule, bonus, roll: check.roll.total });

@@ -1,3 +1,4 @@
+import { unnaturalDegrees } from '../rules/tactical/degrees.mjs';
 import { armourPointsBonus } from '../rules/quality-effects.mjs';
 import { carried, containerLoad } from '../combat/container-state.mjs';
 import { carryBonus, getDefaults as getItemEffectDefaults } from '../rules/item-effects.mjs';
@@ -689,7 +690,7 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
             game.dh.error('Unable to perform characteristic test. Could now find provided characteristic.', char);
             return null;
         }
-        return await this.rollCheck(char.total);
+        return await this.rollCheck(char.total, { unnaturalKey: Object.entries(this.characteristics).find(([, c]) => c === char)?.[0] ?? null });
     }
 
     async opposedCharacteristicTest(targetActor, characteristic) {
@@ -699,18 +700,23 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
     }
 
     /** @param options.show false: no dice animation of its own (the roll goes to a chat message that carries it, e.g. a hidden group test) */
-    async rollCheck(targetNumber, { show = true } = {}) {
+    /** @param options.unnaturalKey key of the characteristic of this test: a SUCCESS gets ceil(X/2) extra degrees of its Unnatural (X) (rules/tactical/degrees.mjs) */
+    async rollCheck(targetNumber, { show = true, unnaturalKey = null } = {}) {
         const roll = await roll1d100();
         if (show) showDice(roll);
         const success = roll.total === 1 || (roll.total <= targetNumber && roll.total !== 100);
         let dos = 0;
         let dof = 0;
         let ruleDos = 0;
+        let unnaturalBonus = 0;
         let ruleDof = 0;
 
         if(success) {
             dos = degreesOfSuccess(roll.total, targetNumber);
             ruleDos = toRuleDegrees(dos);
+            unnaturalBonus = unnaturalDegrees(Number(this.characteristics?.[unnaturalKey]?.unnatural) || 0);
+            dos += unnaturalBonus;
+            ruleDos += unnaturalBonus;
         } else {
             dof = degreesOfFailure(roll.total, targetNumber);
             ruleDof = toRuleDegrees(dof);
@@ -722,6 +728,7 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
             success: success,
             dos: dos,
             dof: dof,
+            unnaturalBonus,
             ruleDos: ruleDos,
             ruleDof: ruleDof
         }

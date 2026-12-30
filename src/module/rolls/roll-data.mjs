@@ -75,6 +75,7 @@ export class RollData {
     isOpposed = false;
     opposedTarget = 0;
     opposedChar = '';
+    opposedKey = null;
     baseBonus = 0; // characteristic bonus of the characteristic used (opposed psychic tests)
     opposedBonus = 0;
     opposedSuccess = false;
@@ -355,9 +356,11 @@ export class WeaponRollData extends RollData {
             if(this.isFeint) {
                 this.opposedTarget = this.targetActor?.characteristics?.weaponSkill?.total ?? 0;
                 this.opposedChar = 'WS';
+                this.opposedKey = 'weaponSkill';
             } else if (this.isKnockDown) {
                 this.opposedTarget = this.targetActor?.characteristics?.strength?.total ?? 0;
                 this.opposedChar = 'S';
+                this.opposedKey = 'strength';
             }
         }
 
@@ -666,12 +669,14 @@ export class PsychicRollData extends RollData {
                 this.opposedTarget = actorSkill.current;
                 this.opposedChar = actorSkill.label;
                 this.opposedBonus = this.targetActor.skillBonus(actorSkill);
+                this.opposedKey = keyOfShort(this.targetActor, actorSkill.characteristic || actorSkill.characteristics?.[0]);
             } else {
                 const characteristic = target.opposed;
                 const actorCharacteristic = this.targetActor.getCharacteristicFuzzy(characteristic);
                 this.opposedTarget = actorCharacteristic.total;
                 this.opposedChar = actorCharacteristic.short;
                 this.opposedBonus = actorCharacteristic.bonus ?? Math.floor(actorCharacteristic.total / 10);
+                this.opposedKey = keyOfShort(this.targetActor, actorCharacteristic.short);
             }
         }
     }
