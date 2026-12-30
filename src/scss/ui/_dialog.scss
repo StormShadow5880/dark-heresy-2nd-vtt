@@ -593,6 +593,17 @@
     cursor: not-allowed;
 }
 
+// small info symbol: the long explanation sits in the tooltip instead of the dialog
+.dh-info {
+    opacity: 0.55;
+    font-size: 0.85em;
+    cursor: help;
+    &:hover,
+    &:focus {
+        opacity: 1;
+    }
+}
+
 // named boxes of the combat talents in the attack dialog
 .dh-talents {
     display: grid;

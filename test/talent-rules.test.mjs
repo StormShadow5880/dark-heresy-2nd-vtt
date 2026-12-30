@@ -219,3 +219,12 @@ test('Fate: no Fate Point left is reported, not ignored; Shrine World style free
     const r = await tr.spendTalentFate({ plan: both(), success: true, spend: w.spend, prefix: 'a4' });
     assert.ok(r.every((x) => x.result.ok === false));
 });
+
+test('attack dialog: each option carries a short name and the long rule text as a tooltip', () => {
+    const [o] = ev(['One-on-One']).options;
+    assert.equal(o.name, 'One-on-One');
+    assert.match(o.tip, /half the Weapon Skill Bonus/);
+    const [h] = ev(['Hatred (Mutants)']).options;
+    assert.equal(h.name, 'Hatred (mutants)');
+    assert.match(h.tip, /Hatred group/);
+});
