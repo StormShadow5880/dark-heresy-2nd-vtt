@@ -26,6 +26,7 @@ import { AIM_FLAG, storedAim } from '../rules/hud-handling.mjs';
 import { TWO_WEAPON_ACTIONS, actionAvailability, twoWeaponPlan, twoWeaponStatus } from '../rules/combat-talents.mjs';
 import { talentGatingEnabled } from '../combat/talent-gating.mjs';
 import { evaluateTalentRules } from '../rules/talent-rules.mjs';
+import { SIGHT_OPTIONS, sightModifier } from '../rules/sight.mjs';
 import { hasTalent, talentsOf, traitSet } from '../rules/talent-query.mjs';
 import { effectOnTest, techOf } from '../rules/tactical/haywire.mjs';
 import { haywireLevelFor } from '../tactical/haywire-lookup.mjs';
@@ -259,6 +260,10 @@ export class WeaponRollData extends RollData {
     stunned = { value: 0, source: null, text: '' };
     /** the shot goes into a melee (−20, unless Target Selection): chosen in the dialog */
     intoMelee = false;
+    /** how well the attacker sees the target (rules/sight.mjs): chosen in the dialog, never guessed */
+    visibility = 'none';
+    sightOptions = SIGHT_OPTIONS;
+    sightNote = '';
     /** Heavy (X): the weapon is braced (a choice of the dialog, only for a ranged weapon); the status as shown in the dialog */
     braced = false;
     heavy = null;
@@ -314,6 +319,14 @@ export class WeaponRollData extends RollData {
             else delete this.modifiers['shooting into melee'];
         } else {
             delete this.modifiers['shooting into melee'];
+        }
+        // Sight: darkness, smoke, the Blind trait; Blind Fighting and Dark-sight lift the penalty (rules/sight.mjs)
+        {
+            const sight = sightModifier({ choice: this.visibility, melee: !!this.weapon.isMelee, ranged: !!this.weapon.isRanged, talents: talentsOf(this.sourceActor?.items), traits: traitSet(this.sourceActor?.items) });
+            if (sight.value) this.modifiers['sight'] = sight.value;
+            else delete this.modifiers['sight'];
+            this.sightNote = L(sight.note);
+            this.sightBlocked = sight.blocked;
         }
         // Target is stunned: +20 for Weapon Skill / Ballistic Skill attacks; one modifier, detected by the condition id of THIS attack's target
         {

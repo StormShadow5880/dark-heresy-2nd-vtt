@@ -96,3 +96,14 @@ T003 Bodyguard, T010 Ferric Summons, T011 Flagellant, T013 Grenadier, T015 Jaded
 
 ## Anmerkung
 Die Erweiterungstalente (Art „Text offen“) sind im Umsetzungsplan v3 gesperrt, bis ein Beleg aus EB/EI/EO vorliegt. Der Plan nennt sich selbst „Arbeitsauftrag, kein Bericht über abgeschlossene Programmierung“. Die Testliste prüft also überwiegend Soll-Verhalten, das noch nicht gebaut ist.
+
+## Fortschritt Dialog-Angebote
+
+| ID | Fall | Stand |
+|---|---|---|
+| T008 | Double Team | ✅ Kästchen im Angriffsdialog (+10 Überzahl, +10 mehr mit Talentträger als Verbündetem), nur Nahkampf |
+| T002 | Blind Fighting | ✅ Auswahl „Visibility“ im Angriffsdialog; Sichtabzug entfällt im Nahkampf |
+| M011 | Dark-sight | ✅ gleiche Auswahl; Dunkelheit entfällt, Rauch bleibt |
+| M006 | Blind | ✅ Nahkampf WS −30 (−15 mit Blind Fighting), Fernkampf als „misslingt automatisch“ gemeldet (der Wurf selbst wird nicht gesperrt) |
+
+Die Zahlen der Sichtliste (−10 / −20) sind die Festlegung des Systems, das Regelbuch nennt keinen Einzelwert. Nicht in Foundry geprüft. Tests: `test/sight.test.mjs`, `test/talent-rules.test.mjs`.

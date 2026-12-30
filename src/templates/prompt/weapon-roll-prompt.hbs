@@ -135,6 +135,12 @@
                         </div>
                     {{/if}}
                     <div class="dh-field__wrapper">
+                        <span class="dh-field__span">Visibility{{#if this.sightNote}} <i class="fa-solid fa-circle-info dh-info" tabindex="0" data-tooltip="{{this.sightNote}}"></i>{{/if}}</span>
+                        <select class="dh-field__input" name="visibility" id="visibility">
+                            {{#each sightOptions as |o|}}<option value="{{o.value}}" {{#if (eq o.value @root.visibility)}}selected{{/if}}>{{o.label}}</option>{{/each}}
+                        </select>
+                    </div>
+                    <div class="dh-field__wrapper">
                         <span class="dh-field__span">{{localize "DH2.Stunned.Switch"}}</span>
                         <span class="dh-field__input check">
                             {{#if (eq this.stunned.source "auto")}}<input type="checkbox" checked disabled title="{{localize 'DH2.Stunned.Detected'}}" /> <small>{{localize "DH2.Stunned.Detected"}}</small>

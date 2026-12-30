@@ -228,3 +228,12 @@ test('attack dialog: each option carries a short name and the long rule text as 
     assert.equal(h.name, 'Hatred (mutants)');
     assert.match(h.tip, /Hatred group/);
 });
+
+test('Double Team: +10 for outnumbering, +10 more when an ally with the talent attacks too, melee only, never ticked by default', () => {
+    assert.deepEqual(ev(['Double Team']).options.map((o) => [o.tick, o.checked]), [['double-team', false]]);
+    assert.deepEqual(ev(['Double Team']).effects.attack, {});
+    assert.deepEqual(ev(['Double Team'], { selected: { 'double-team': true } }).effects.attack, { 'Double Team': 10 });
+    const both = ev(['Double Team'], { selected: { 'double-team': true, 'double-team-ally': true } });
+    assert.equal(Object.values(both.effects.attack).reduce((a, b) => a + b, 0), 20);
+    assert.deepEqual(ev(['Double Team'], { weapon: ranged, selected: { 'double-team': true } }).options, []);
+});
