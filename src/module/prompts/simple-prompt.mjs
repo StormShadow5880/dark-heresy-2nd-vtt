@@ -14,6 +14,8 @@ import { applicableOriginBonuses, applyOriginResult, planOriginRoll } from '../r
 import { describeSpend } from '../rules/fate.mjs';
 import { getDefaults as itemEffectDefaults, testBonuses } from '../rules/item-effects.mjs';
 import { applicableItemBonuses, autoSuccess, itemBonusModifiers, itemNotes } from '../rules/item-bonuses.mjs';
+import { flagellantOffer } from '../rules/flagellant.mjs';
+import { flagellantOn } from '../combat/flagellant.mjs';
 import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
 import { jawsOfHellOffer, retryOffer } from '../rules/rule-gaps.mjs';
 import { adamantiumFaith, adamantiumOffer, masteryFateOption } from '../rules/reroll-offers.mjs';
@@ -100,6 +102,7 @@ export async function prepareSimpleRoll(simpleSkillData) {
     itemBonuses.push(
         ...talentTestOffers({ talents: namedTalents(actor?.items), skillKey, charKey: simpleSkillData.charKey }),
         ...banefulOffers({ creatures: banefulCreaturesNear(actor), skillKey, charKey: simpleSkillData.charKey, immune: hasTalent(talentsOf(actor?.items), 'Iron Faith') }),
+        ...flagellantOffer({ active: flagellantOn(actor), skillKey, charKey: simpleSkillData.charKey }),
         ...jawsOfHellOffer({ talents: namedTalents(actor?.items), skillKey, charKey: simpleSkillData.charKey }),
         ...adamantiumOffer({ talents: namedTalents(actor?.items), skillKey, charKey: simpleSkillData.charKey }),
     );

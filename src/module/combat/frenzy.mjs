@@ -7,6 +7,8 @@
 import { SYSTEM_ID } from '../system-id.mjs';
 import { RAISED, LOWERED, atTurnStart, frenzyModifiers, lockAfterEnd, mayPrepare, prepare } from '../rules/tactical/frenzy.mjs';
 import { bookAction, previewAction } from './action-account.mjs';
+import { flagellantOn } from './flagellant.mjs';
+import { frenzyCost } from '../rules/flagellant.mjs';
 import { chat, localisedDialog, notify } from '../tactical/texts.mjs';
 
 const FLAG = 'frenzy';
@@ -31,12 +33,16 @@ export async function startFrenzy(actor) {
     if (!combat?.started || !combatant) return notify.warn('Frenzy can only be prepared on your turn in a running combat.'), false;
     const may = mayPrepare({ state: combatant.getFlag(SYSTEM_ID, FLAG) ?? actor.getFlag(SYSTEM_ID, FLAG) ?? null, lockedUntil: actor.getFlag(SYSTEM_ID, LOCK) ?? null, worldTime: game.time.worldTime });
     if (!may.ok) return notify.warn(may.reason), false;
-    const check = previewAction(combatant, { name: 'Frenzy (preparation)', cost: 2, subtypes: [], tactical: false });
-    if (!check.ok) return notify.warn(check.problems.map((p) => p.text).join(' ')), false;
-    const opId = foundry.utils.randomID(16);
-    const booked = await bookAction(combatant, { id: opId, name: 'Frenzy (preparation)', cost: 2, subtypes: [] }, combat);
-    if (!booked.ok) return notify.warn(booked.problems.join(' ')), false;
-    if (booked.replay) return false;
+    // while Flagellant is active the preparation is a Free Action (rules/flagellant.mjs): nothing is booked
+    const free = frenzyCost({ flagellant: flagellantOn(actor) }) === 0;
+    if (!free) {
+        const check = previewAction(combatant, { name: 'Frenzy (preparation)', cost: 2, subtypes: [], tactical: false });
+        if (!check.ok) return notify.warn(check.problems.map((p) => p.text).join(' ')), false;
+        const opId = foundry.utils.randomID(16);
+        const booked = await bookAction(combatant, { id: opId, name: 'Frenzy (preparation)', cost: 2, subtypes: [] }, combat);
+        if (!booked.ok) return notify.warn(booked.problems.join(' ')), false;
+        if (booked.replay) return false;
+    }
     await actor.setFlag(SYSTEM_ID, FLAG, prepare(null, combat.round));
     await chat({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="dh-ui dh-card"><h3>${NAME}</h3><p>${esc(`${actor.name} prepares the frenzy (Full Action). It becomes active at the start of the next round.`)}</p></div>` });
     return true;

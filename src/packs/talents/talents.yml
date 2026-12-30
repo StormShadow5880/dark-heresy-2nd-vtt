@@ -121,9 +121,9 @@ type: talent
 ---
 data:
     aptitudes: Offence, Toughness
-    benefit: a Full Action, suffering 1d5-2 for +10 WP.
+    benefit: 'As a Full Action the character suffers 1d5-2 levels of Fatigue (minimum 1, never wounds) and gains +10 on Willpower tests to resist Fear, Pinning, psychic powers and Corruption for one hour or until the end of the current encounter. It does not stack. While it is active the character may fall into a Frenzy as a Free Action.'
     cost: 0
-    prerequisites: ''
+    prerequisites: Willpower 30
     source: PG 57 EI
     tier: '1'
 img: systems/dark-heresy-2nd/icons/items/flail/flail_03_t.PNG
