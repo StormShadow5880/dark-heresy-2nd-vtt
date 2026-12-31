@@ -347,3 +347,9 @@ Gebaut nach dem Compendium-Text der Qualität „Force“ (`rules/force-weapon.m
 - **T007 Disarm:** Knopf (Hand) in der Waffenzeile des Kampf-Reiters für Nahkampfwaffen, wenn das Talent vorhanden ist.
 - **T047 Devastating Assault:** Ohne Token-Ziel wird der Akteur gemerkt; fehlt beides, erscheint eine Meldung statt Stille. Ursache beim Test nicht sicher belegt.
 - **T002 Blind Fighting:** Regel und Test sind korrekt; Ursache im Spiel nicht gefunden, Rückfrage offen.
+
+## Neuer Angriffsdialog (kompakte Ansicht, erste Stufe)
+
+- Gleiches Formular, gleiche Felder und gleicher Wurf-Weg. Neu: Waffenkarte, Angriffsart-Kacheln (nur Auswahl im Originalfeld), Zifferblatt mit Zielwert (aus `result`), Knopf „Würfeln · Zielwert“, ausfahrbares Panel rechts mit allen Originalfeldern und der Ergebnisliste.
+- Rückkehr zur alten Ansicht: Einstellung „Classic attack window“ (nur lokal).
+- Noch nicht umgesetzt: Schnellleiste für Zielen, Sicht, Talente und häufige Zustände im Hauptbereich, Reiter im Panel, Filter, gespeicherte Panelbreite, Tooltips der Mod-Tags, Fernkampf-Waffenkarte mit Magazin/Entfernung getrennt. Nichts davon in Foundry geprüft.

@@ -10,6 +10,9 @@ import { guardAction, guardCombatAction } from '../combat/action-account.mjs';
 import { blockOf } from '../combat/weapon-state.mjs';
 import { consumeInspired } from '../combat/inspire.mjs';
 import { forgetAttack, rememberAttack } from '../rolls/dialog-memory-store.mjs';
+import { attackTiles, dialFill } from '../rules/attack-view.mjs';
+import { DarkHeresySettings } from '../dark-heresy-settings.mjs';
+import { SYSTEM_ID } from '../system-id.mjs';
 import { DHPromptApplication } from './dh-prompt-base.mjs';
 
 export class WeaponAttackDialog extends DHPromptApplication {
@@ -34,6 +37,18 @@ export class WeaponAttackDialog extends DHPromptApplication {
     }
 
     _activateListeners(html) {
+        // compact window: the tiles only choose the action in the one original field, the panel only shows the original fields
+        html.find('.dm-mode').click((ev) => {
+            ev.preventDefault();
+            const select = this.element.querySelector('select[name="action"]');
+            if (!select || ev.currentTarget.disabled) return;
+            select.value = ev.currentTarget.dataset.actionName;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        html.find('[data-dm-panel]').click((ev) => {
+            ev.preventDefault();
+            this._setPanel(ev.currentTarget.dataset.dmPanel === 'open' ? true : !this._panelOpen);
+        });
         html.find('.weapon-select').change(async (ev) => await this._updateWeapon(ev));
         html.find('#attack-roll').click(async (ev) => await this._rollAttack(ev));
         html.find('#attack-cancel').click(async (ev) => await this._cancelAttack(ev));
@@ -49,6 +64,19 @@ export class WeaponAttackDialog extends DHPromptApplication {
         });
     }
 
+    _setPanel(open) {
+        this._panelOpen = !!open;
+        const root = this.element?.querySelector('.dm-attack');
+        if (root) root.dataset.open = String(this._panelOpen);
+        this.setPosition({ width: this._panelOpen ? 860 : 520 });
+        this.element?.querySelector('[data-dm-panel="toggle"]')?.setAttribute('aria-expanded', String(this._panelOpen));
+    }
+
+    async _onRender(context, options) {
+        await super._onRender(context, options);
+        if (this.data.ui?.compact) this.setPosition({ width: this._panelOpen ? 860 : 520 });
+    }
+
     async _updateWeapon(event) {
         this.data.selectWeapon(event.target.name);
         await this.data.update();
@@ -61,7 +89,20 @@ export class WeaponAttackDialog extends DHPromptApplication {
             this.data.initialize();
             this.initialized = true;
         }
-        return super._prepareContext(options);
+        const context = await super._prepareContext(options);
+        const compact = !game.settings.get(SYSTEM_ID, DarkHeresySettings.SETTINGS.classicAttackDialog);
+        const { tiles, more } = attackTiles(this.data.actionOptions ?? [], this.data.action, !!this.data.weapon?.isRanged);
+        this.data.ui = {
+            compact,
+            open: !!this._panelOpen || !!this.data.weaponSelect,
+            icons: `systems/${SYSTEM_ID}/icons/attack`,
+            tiles,
+            more,
+            fill: dialFill(this.data.result?.target),
+            count: this.data.result?.lines?.length ?? 0,
+        };
+        if (this.data.weaponSelect) this._panelOpen = true;
+        return context;
     }
 
     async _cancelAttack(event) {

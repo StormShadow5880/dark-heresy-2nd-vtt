@@ -1,9 +1,47 @@
 {{dhlog this}}
-<div class="dh-prompt-body">
+<div class="dh-prompt-body{{#if ui.compact}} dm-attack{{/if}}" {{#if ui.compact}}data-open="{{ui.open}}"{{/if}}>
     <div class="dialog-content">
+        {{#if ui.compact}}
+        <div class="dm-top">
+            <div class="dm-card">
+                <img class="dm-card__img" alt="" src="{{#if weapon.img}}{{weapon.img}}{{else}}{{ui.icons}}/{{#if weapon.isRanged}}range{{else}}standard{{/if}}.svg{{/if}}" />
+                <div class="dm-card__text">
+                    <b class="dm-card__name" title="{{weapon.name}}">{{weapon.name}}</b>
+                    <span class="dm-card__line">{{weapon.system.damage}} {{weapon.system.damageType}} · PEN {{#if weapon.system.penetration}}{{weapon.system.penetration}}{{else}}0{{/if}}{{#if weapon.usesAmmo}} · {{ammoText}}{{/if}}</span>
+                </div>
+            </div>
+            {{#if weaponSelect}}<p class="hint dh-rule-line dh-warn">Choose the weapon in "Options" first.</p>{{/if}}
+            <div class="dm-modes" role="group" aria-label="Attack type">
+                {{#each ui.tiles as |t|}}
+                    <button type="button" class="dm-mode" data-action-name="{{t.name}}" aria-pressed="{{t.selected}}" {{#if t.disabled}}disabled title="{{t.reason}}"{{/if}}>
+                        <img alt="" src="{{@root.ui.icons}}/{{t.icon}}.svg" /><span>{{t.label}}</span>
+                    </button>
+                {{/each}}
+            </div>
+            {{#if ui.more}}<button type="button" class="dm-link" data-dm-panel="open">More attack types ({{ui.more}}) ›</button>{{/if}}
+            <div class="dm-dial">
+                <div class="dm-gauge">
+                    <img alt="" class="dm-gauge__scale" src="{{ui.icons}}/dial.svg" />
+                    <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="77" fill="none" stroke="#382d23" stroke-width="9" /><circle class="dm-arc" cx="100" cy="100" r="77" pathLength="100" stroke-dasharray="{{ui.fill}} 100" transform="rotate(-90 100 100)" fill="none" stroke="#ffbb50" stroke-width="8" /></svg>
+                    <div class="dm-gauge__num"><strong>{{result.target}}</strong><small>Target number</small></div>
+                </div>
+                <div class="dm-sum">
+                    <div class="dm-sum__row"><span>{{baseChar}}</span><b>{{result.base}}</b></div>
+                    <div class="dm-sum__row"><span>Modifiers</span><b>{{signed result.applied}}</b></div>
+                    <div class="dm-sum__row"><span>Target number</span><b>{{result.target}}</b></div>
+                    {{#if result.capped}}<div class="dm-sum__row dh-warn"><span>Limit ±60</span><b>{{signed result.applied}}</b></div>{{/if}}
+                    <button type="button" class="dm-link" data-dm-panel="toggle" aria-expanded="{{ui.open}}">{{ui.count}} modifiers, options {{#if ui.open}}‹{{else}}›{{/if}}</button>
+                </div>
+            </div>
+            {{#if this.trainingMissing}}<p class="hint dh-rule-line dh-warn">Weapon training: {{this.trainingMissing}} missing</p>{{/if}}
+            {{#if this.reachNote}}<p class="hint dh-rule-line dh-warn">{{this.reachNote}}</p>{{/if}}
+            {{#if this.sightNote}}<p class="hint dh-rule-line">{{this.sightNote}}</p>{{/if}}
+        </div>
+        {{/if}}
         <div class="dh-dialog-body">
             <div class="dh-attack">
                 <!-- Header -->
+                {{#unless ui.compact}}
                 <div class="dh-panel dh-grid-col-6">
                     <div class="dh-header">
                         <div class="dh-header__prompt dh-header__logo">
@@ -15,6 +53,7 @@
                     </div>
                 </div>
 
+                {{/unless}}
                 <!-- Weapon Select -->
                 {{#if weaponSelect}}
                     <div class="dh-panel dh-grid-col-6">
@@ -324,7 +363,7 @@
     <div class="dialog-buttons">
         <button type="button" class="dialog-button roll default" data-button="roll" id="attack-roll">
             <i class="fa-solid fa-dice-d20"></i>
-            Roll
+            {{#if ui.compact}}Roll attack · {{result.target}}{{else}}Roll{{/if}}
         </button>
         <button type="button" class="dialog-button cancel" data-button="cancel" id="attack-cancel">
             <i class="fa-solid fa-xmark"></i>

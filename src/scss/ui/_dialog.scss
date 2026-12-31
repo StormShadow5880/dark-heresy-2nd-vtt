@@ -692,3 +692,187 @@
         }
     }
 }
+
+// Compact attack window (template weapon-roll-prompt.hbs, only with .dm-attack; the old window is switched back in the settings).
+// One form: the tiles and the dial only show and set the original fields, the panel on the right holds the original fields.
+.dm-attack {
+    --dm-brass: #e9c68a;
+    --dm-edge: #79603d;
+    --dm-wine: linear-gradient(#852124, #420c10);
+
+    .dialog-content {
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+    }
+    .dm-top {
+        flex: 0 0 480px;
+        max-width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 4px 8px 4px 0;
+    }
+    .dh-dialog-body {
+        flex: 1 1 320px;
+        min-width: 0;
+        max-height: 640px;
+        overflow: auto;
+        border-left: 1px solid var(--dm-edge);
+    }
+    &[data-open='false'] .dh-dialog-body {
+        display: none;
+    }
+    &[data-open='true'] .dh-dialog-body {
+        animation: dm-attack-slide 0.2s ease-out;
+    }
+    .dm-card {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 8px;
+        background: rgba(14, 14, 14, 0.8);
+        border: 1px solid #554833;
+        border-radius: 4px;
+    }
+    .dm-card__img {
+        width: 46px;
+        height: 46px;
+        object-fit: contain;
+    }
+    .dm-card__text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+    .dm-card__name {
+        font-size: 1.1rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .dm-card__line {
+        color: var(--dm-brass);
+        font-size: 0.85rem;
+    }
+    .dm-modes {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+    }
+    .dm-mode {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        padding: 6px 2px;
+        min-height: 58px;
+        background: linear-gradient(#282625, #151414);
+        border: 1px solid var(--dm-edge);
+        border-radius: 4px;
+        color: inherit;
+        cursor: pointer;
+        transition: border-color 0.12s;
+        img {
+            width: 28px;
+            height: 28px;
+        }
+        span {
+            font-size: 0.8rem;
+            text-align: center;
+            line-height: 1.1;
+        }
+        &[aria-pressed='true'] {
+            background: var(--dm-wine);
+            border-color: #f3be66;
+        }
+        &:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        &:focus-visible {
+            outline: 2px solid #ffdb82;
+            outline-offset: -3px;
+        }
+    }
+    .dm-link {
+        align-self: flex-start;
+        background: none;
+        border: 0;
+        color: var(--dm-brass);
+        cursor: pointer;
+        padding: 2px 0;
+        text-align: left;
+    }
+    .dm-dial {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 8px;
+        background: rgba(14, 14, 14, 0.8);
+        border: 1px solid #554833;
+        border-radius: 4px;
+    }
+    .dm-gauge {
+        position: relative;
+        width: 38%;
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        > * {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+    }
+    .dm-arc {
+        transition: stroke-dasharray 0.3s ease-out;
+    }
+    .dm-gauge__num {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        strong {
+            font-size: 2.1rem;
+            color: #ffe1a0;
+        }
+        small {
+            color: var(--dm-brass);
+            font-size: 0.65rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+    }
+    .dm-sum {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    .dm-sum__row {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px dotted #564936;
+        padding: 3px 0;
+    }
+    .dialog-buttons {
+        .roll {
+            font-weight: bold;
+            letter-spacing: 0.04em;
+        }
+    }
+}
+@keyframes dm-attack-slide {
+    from {
+        transform: translateX(15px);
+        opacity: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dm-attack * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
