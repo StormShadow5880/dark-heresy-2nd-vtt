@@ -593,6 +593,52 @@
     cursor: not-allowed;
 }
 
+// info toggle: a triangle that slides the explanation out below the row (src/module/ui/info-toggle.mjs)
+.dh-info-toggle {
+    background: none;
+    border: 0;
+    padding: 0 4px;
+    cursor: pointer;
+    color: inherit;
+    opacity: 0.6;
+    line-height: 1;
+    &:hover,
+    &:focus-visible {
+        opacity: 1;
+    }
+    i {
+        transition: transform 0.15s ease;
+    }
+    &[aria-expanded='true'] i {
+        transform: rotate(90deg);
+    }
+}
+.dh-info-text {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.2s ease;
+    > div {
+        overflow: hidden;
+        font-size: 0.85em;
+        opacity: 0.85;
+        padding: 0 8px;
+    }
+    &.is-open {
+        grid-template-rows: 1fr;
+        > div {
+            padding: 4px 8px 6px;
+            border-left: 2px solid var(--ds-gold, #b69a62);
+            margin: 2px 0 4px 6px;
+        }
+    }
+}
+
+// weapon training and remembered values: one row instead of a loose line of text
+.dh-warn {
+    color: #e0b04a;
+}
+
 // small info symbol: the long explanation sits in the tooltip instead of the dialog
 .dh-info {
     opacity: 0.55;

@@ -214,7 +214,10 @@
                         <p class="hint dh-rule-line">{{this.vivisectionNote}}</p>
                     {{/if}}
                     {{#if this.trainingNote}}
-                        <p class="hint dh-rule-line">{{this.trainingNote}}</p>
+                        <div class="dh-field__wrapper">
+                            <span class="dh-field__span">Weapon training <i class="fa-solid fa-circle-info dh-info" tabindex="0" data-tooltip="{{this.trainingNote}}"></i></span>
+                            <span class="dh-field__span dh-warn"><i class="fa-solid fa-triangle-exclamation"></i> {{this.trainingMissing}} missing</span>
+                        </div>
                     {{/if}}
                     {{#if this.talentPlan.applied.length}}
                         <div class="dh-field__wrapper">
@@ -237,6 +240,12 @@
                             </div>
                         </div>
                     </div>
+                    {{#if this.remembered}}
+                        <div class="dh-field__wrapper">
+                            <span class="dh-field__span dh-warn"><i class="fa-solid fa-clock-rotate-left"></i> Visibility, difficulty and modifier are taken over from your last attack</span>
+                            <button type="button" class="dh-btn" id="forget-memory">Reset</button>
+                        </div>
+                    {{/if}}
                     {{#with this.modifiers}}
                         <div class="dh-field__wrapper">
                             <span class="dh-field__span">Difficulty</span>
@@ -267,6 +276,36 @@
                             <span class="dh-field__span">{{rangeBonus}}</span>
                         </div>
                     {{/if}}
+                </div>
+                <!-- Result: the calculation that is really rolled -->
+                <div class="dh-panel spacer dh-grid-col-6">
+                    <div class="dh-header">
+                        <div class="dh-header__info">
+                            <div class="dh-header__item-wrapper--span-4 dh-header__borderless">
+                                <span class="dh-header__subtitle">Result</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dh-field__wrapper">
+                        <span class="dh-field__span">Base ({{baseChar}})</span>
+                        <span class="dh-field__span">{{result.base}}</span>
+                    </div>
+                    {{#each result.lines as |line|}}
+                        <div class="dh-field__wrapper">
+                            <span class="dh-field__span">{{line.label}}</span>
+                            <span class="dh-field__span">{{line.text}}</span>
+                        </div>
+                    {{/each}}
+                    {{#if result.capped}}
+                        <div class="dh-field__wrapper">
+                            <span class="dh-field__span">Limit (±60)</span>
+                            <span class="dh-field__span">{{signed result.applied}} counts</span>
+                        </div>
+                    {{/if}}
+                    <div class="dh-field__wrapper dh-rollsum__total">
+                        <span class="dh-field__span"><b>Target number</b></span>
+                        <span class="dh-field__span"><b>{{result.target}}</b></span>
+                    </div>
                 </div>
             </div>
         </div>

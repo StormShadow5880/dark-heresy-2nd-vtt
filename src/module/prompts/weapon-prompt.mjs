@@ -9,6 +9,7 @@ import { claimWhirlwind } from '../combat/whirlwind.mjs';
 import { guardAction, guardCombatAction } from '../combat/action-account.mjs';
 import { blockOf } from '../combat/weapon-state.mjs';
 import { consumeInspired } from '../combat/inspire.mjs';
+import { forgetAttack, rememberAttack } from '../rolls/dialog-memory-store.mjs';
 import { DHPromptApplication } from './dh-prompt-base.mjs';
 
 export class WeaponAttackDialog extends DHPromptApplication {
@@ -36,6 +37,16 @@ export class WeaponAttackDialog extends DHPromptApplication {
         html.find('.weapon-select').change(async (ev) => await this._updateWeapon(ev));
         html.find('#attack-roll').click(async (ev) => await this._rollAttack(ev));
         html.find('#attack-cancel').click(async (ev) => await this._cancelAttack(ev));
+        html.find('#forget-memory').click(async (ev) => {
+            ev.preventDefault();
+            forgetAttack(this.data.sourceActor);
+            this.data.visibility = 'none';
+            this.data.modifiers.difficulty = 0;
+            this.data.modifiers.modifier = 0;
+            this.data.remembered = false;
+            await this.data.update();
+            await this.render();
+        });
     }
 
     async _updateWeapon(event) {
@@ -106,6 +117,7 @@ export class WeaponAttackDialog extends DHPromptApplication {
             return;
         }
         const actor = this.data.sourceActor;
+        rememberAttack(actor, this.data);
         // a damaged or destroyed weapon cannot attack (house rule): checked here, where every attack ends
         const damaged = blockMessage(this.data.weapon);
         if (damaged) return ui.notifications.warn(damaged);

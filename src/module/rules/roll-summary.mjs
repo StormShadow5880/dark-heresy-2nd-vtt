@@ -28,3 +28,21 @@ export function summariseModifiers(base, modifiers = {}) {
     const parts = [`${b}`, ...lines.map((l) => `${l.text} ${l.label}`)];
     return { lines, sum, applied, capped: applied !== sum, target, text: `${parts.join(' ')} = ${target}` };
 }
+
+/**
+ * The result of a dialog as it is really rolled: the lines of the modifiers, the adjustment that other rules make (a penalty reduced by a weapon
+ * modification: `modifierTotal` is the authoritative sum) and the target number. `modifierTotal` already respects the limit of ±60.
+ */
+export function resultSummary(base, modifiers = {}, modifierTotal = null) {
+    const s = summariseModifiers(base, modifiers);
+    const lines = [...s.lines];
+    let applied = s.applied;
+    if (modifierTotal !== null && Number.isFinite(Number(modifierTotal)) && Number(modifierTotal) !== s.applied) {
+        const delta = Number(modifierTotal) - s.applied;
+        lines.push({ label: 'Adjustment (weapon modification)', value: delta, text: signed(delta) });
+        applied = Number(modifierTotal);
+    }
+    const b = Number(base) || 0;
+    const target = b + applied;
+    return { base: b, lines, applied, capped: s.capped, target, text: `${[`${b}`, ...lines.map((l) => `${l.text} ${l.label}`)].join(' ')} = ${target}` };
+}

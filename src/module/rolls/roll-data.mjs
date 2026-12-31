@@ -1,4 +1,5 @@
 import { hitModifierAgainst } from '../rules/size.mjs';
+import { recallAttack } from './dialog-memory-store.mjs';
 import { weaponSkillModifier } from '../rules/quality-effects.mjs';
 import { effectsOfWeapon, reducePenalty } from '../rules/weapon-mod-model.mjs';
 import { hasTalent as hasConduitTalent, ratingBonus } from '../rules/warp-conduit.mjs';
@@ -46,7 +47,7 @@ import { choiceNote, tacticalModifier } from '../tactical/tactical-modifiers.mjs
 import { meleeRulesMode } from '../melee-mode.mjs';
 import { armedStateText, fighterOf, targetArmedState, unarmedAttackMalus } from '../rules/unarmed.mjs';
 import { toFormula } from '../rules/formula.mjs';
-import { summariseModifiers } from '../rules/roll-summary.mjs';
+import { resultSummary, summariseModifiers } from '../rules/roll-summary.mjs';
 
 /** The key of a characteristic from its short name or key ("Per", "weaponSkill") */
 export function keyOfShort(actor, short) {
@@ -166,6 +167,11 @@ export class RollData {
         return summariseModifiers(this.baseTarget, this.modifiers);
     }
 
+    /** The calculation at the end of the dialog: base, every modifier and the target number that is really rolled against */
+    get result() {
+        return resultSummary(this.baseTarget, this.modifiers, this.modifierTotal);
+    }
+
     get modifiedTarget() {
         return this.baseTarget + this.modifierTotal;
     }
@@ -281,6 +287,8 @@ export class WeaponRollData extends RollData {
     talentPlan = null;
     tacticalKeys = [];
     trainingNote = '';
+    trainingMissing = '';
+    remembered = false;
     vivisectionNote = '';
     unnaturalKey = null;
     unnaturalBonus = 0;
@@ -510,8 +518,9 @@ export class WeaponRollData extends RollData {
             fate: Number(actor.system?.fate?.value ?? 0),
         });
         this.applyKillingStrike(actor);
-        this.trainingNote = trainingHint({ talents: talentsOf(actor.items), weapon: { type: this.weapon.system?.type, class: this.weapon.system?.class, name: this.weapon.name, unarmed: !!this.weapon.isUnarmedAttack } })?.text ?? '';
-        this.trainingNote = L(this.trainingNote);
+        const training = trainingHint({ talents: talentsOf(actor.items), weapon: { type: this.weapon.system?.type, class: this.weapon.system?.class, name: this.weapon.name, unarmed: !!this.weapon.isUnarmedAttack } });
+        this.trainingNote = L(training?.text ?? '');
+        this.trainingMissing = (training?.missing ?? []).map((m) => m.replace(/^(Exotic )?Weapon Training \(|\)$/g, '')).join(', ');
         this.vivisectionNote = vivisectionHint({ named: namedTalents(actor.items), calledShot: !!this.isCalledShot, melee: !!this.weapon.isMelee, ranged: !!this.weapon.isRanged });
         this.talentOptions = this.talentPlan.options;
         for (const key of this.talentAttackKeys) delete this.modifiers[key];
@@ -554,6 +563,14 @@ export class WeaponRollData extends RollData {
         // an Aim action taken before (HUD): its bonus is pre-filled and used up with the attack
         this.modifiers['aim'] = storedAim(this.sourceActor?.getFlag?.(SYSTEM_ID, AIM_FLAG));
         this.modifiers['modifier'] = 0;
+        // what rarely changes in a fight (visibility, difficulty, free modifier) is taken over from the last attack of this character in this combat
+        const remembered = recallAttack(this.sourceActor);
+        this.remembered = !!remembered;
+        if (remembered) {
+            this.visibility = remembered.visibility;
+            this.modifiers['difficulty'] = remembered.difficulty;
+            this.modifiers['modifier'] = remembered.modifier;
+        }
         // Devastating Assault: the manual choices of the first All Out Attack carry over
         if (this.secondAttack?.manual) Object.assign(this.modifiers, this.secondAttack.manual);
 
