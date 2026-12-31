@@ -298,6 +298,7 @@ export function registerTactical() {
     import('../combat/banishment.mjs').then((m) => m.registerBanishment());
     import('../combat/corruption.mjs').then((m) => m.registerCorruption());
     import('../combat/warp-instability.mjs').then((m) => m.registerWarpInstability());
+    import('../combat/force-weapon.mjs').then((m) => m.registerForceWeapon());
     import('../combat/fear-request.mjs').then((m) => m.registerFearRequest());
     import('../combat/cover-up.mjs').then((m) => m.registerCoverUp());
     import('../ui/subtlety-panel.mjs').then((m) => m.registerSubtlety());

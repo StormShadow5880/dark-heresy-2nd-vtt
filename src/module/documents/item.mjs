@@ -3,7 +3,7 @@ import { isStowedItem } from '../combat/container-state.mjs';
 import { effectsOfWeapon, scaled } from '../rules/weapon-mod-model.mjs';
 import { conditionOf } from '../rules/loot/condition.mjs';
 import { DarkHeresyItemContainer } from './item-container.mjs';
-import { capitalize } from '../handlebars/handlebars-helpers.mjs';
+import { specialName as forceSpecialName } from '../rules/force-weapon.mjs';
 
 export class DarkHeresyItem extends DarkHeresyItemContainer {
     /** An item in an own container cannot be equipped or switched on: it has to be taken out first */
@@ -279,7 +279,7 @@ export class DarkHeresyItem extends DarkHeresyItemContainer {
         const index = await attackSpecialPack.getIndex({ fields: ['name', 'img', 'type', 'system'] });
         const specials = [];
         for (const special of Object.keys(specialData)) {
-            const specialName = capitalize(special);
+            const specialName = forceSpecialName(special);
             const attackSpecial = index.find((n) => n.name === specialName);
             if (attackSpecial) {
                 if (attackSpecial.system.hasLevel) {

@@ -323,3 +323,12 @@ Legende: A = Testfall verlangt nur sichtbaren Text oder einen SL-Hinweis (kein B
 ## Berichtigte Ligaturfehler im Compendium (Stand dieser Sitzung)
 
 Die Compendium-Texte stammen aus einem PDF, bei dem Buchstabenverbindungen verloren gingen. Eindeutige Fälle wurden eigenständig berichtigt: flees, difficult/Difficult, fighting, suffer/suffers, flying, field/fields, effect/effects/ineffectually, influencing, first, Potentia. Weitere Fälle werden künftig, sobald eindeutig, ohne Rückfrage berichtigt; Minuszeichen, die ebenfalls fehlen (zum Beispiel „20 penalty“ statt „−20“), sind **nicht** angefasst, weil dort der Wert nicht eindeutig ist.
+
+## Force-Waffen (Hinweis aus dem Test)
+
+Gebaut nach dem Compendium-Text der Qualität „Force“ (`rules/force-weapon.mjs`, `combat/force-weapon.mjs`, Test `test/force-weapon.test.mjs`):
+
+- **Schaden und Durchschlag:** Hat der Träger Psi-Stufe 1 oder mehr, steigen Schaden (Zeile „force“) und Durchschlag je Treffer um seine **Basis-Psi-Stufe**, und der Schadenstyp wird Energy. Ohne Psi-Stufe gilt die Waffe unverändert. Eine Force-Waffe ist erkannt an der Qualität „Force“ oder am Waffentyp „Force“.
+- **Focus-Power-Knopf:** Nach einem Angriff mit einer Force-Waffe eines Psykers erscheint je getroffenem Ziel eine Karte mit dem Knopf „Focus Power (Half Action)“. Er würfelt Willenskraft des Wirkers gegen Willenskraft des Ziels (vergleichend); bei Sieg gibt es je Netto-Grad 1W10 Energy-Schaden ohne Rüstung und Zähigkeitsbonus (Direktschaden), ohne Psychic Phenomena. Unentschieden oder zwei Fehlschläge: die SL entscheidet. Die Karte erscheint nach dem Angriffswurf, **bevor** der Schaden bestätigt ist; „nur nach Schaden“ prüft das System nicht.
+- **Anlegen der Qualitäten:** Beim Anlegen der Qualitäten aus der Waffenvorlage wurden Schlüssel wie `power-field` und `razor-sharp` nicht gefunden („Power-field“ statt „Power Field“); jetzt werden sie über eine Zuordnung gefunden (Power Field, Razor Sharp, Twin-Linked). Das betraf 16 Waffen mit Power Field und 3 mit Razor Sharp, darunter vier Force-Waffen.
+- **Nicht umgesetzt:** „zählt als Mono-Variante bester Qualität der entsprechenden Low-Tech-Waffe“ (bleibt Text); „von Power-Field-Waffen nicht zerstörbar“. Nicht in Foundry geprüft.

@@ -154,6 +154,8 @@ async function createAttackCard({ attacker, weaponName, label, template = null, 
     });
     // Daemonic Disruption: an unstable creature that hits the owner of the talent has to test (a card with a button)
     await (await import('../combat/warp-instability.mjs')).offerDisruption({ attacker, targets: attack.targets }).catch((e) => console.warn('Dark Heresy 2e | disruption', e));
+    // Force weapon of a psyker: after a hit the Focus Power button (Half Action, opposed Willpower)
+    await (await import('../combat/force-weapon.mjs')).offerForce({ attacker, weapon: attacker.items?.find((i) => i.type === 'weapon' && i.name === attack.weaponName), targets: attack.targets }).catch((e) => console.warn('Dark Heresy 2e | force weapon', e));
 }
 
 /* -------------------------------------------------------------------------- */
