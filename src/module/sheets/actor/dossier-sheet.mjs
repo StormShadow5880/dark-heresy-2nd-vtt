@@ -124,6 +124,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             startSecondAttack: AcolyteDossierSheet.#onStartSecondAttack,
             discardSecondAttack: AcolyteDossierSheet.#onDiscardSecondAttack,
             startFollowUp: AcolyteDossierSheet.#onStartFollowUp,
+            startDisarm: AcolyteDossierSheet.#onStartDisarm,
             discardFollowUp: AcolyteDossierSheet.#onDiscardFollowUp,
             reloadWeapon: AcolyteDossierSheet.#onReloadWeapon,
             weaponMods: AcolyteDossierSheet.#onWeaponMods,
@@ -690,6 +691,11 @@ export class AcolyteDossierSheet extends AcolyteSheet {
 
     static async #onStartSecondAttack() {
         await startSecondAttack(this.actor);
+    }
+
+    static async #onStartDisarm() {
+        const { startDisarm } = await import('../../combat/disarm.mjs');
+        await startDisarm(this.actor);
     }
 
     static async #onStartFollowUp(event, target) {

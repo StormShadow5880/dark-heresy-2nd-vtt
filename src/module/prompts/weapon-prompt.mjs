@@ -105,9 +105,12 @@ export class WeaponAttackDialog extends DHPromptApplication {
     async _offerFollowUps(actor) {
         const rd = this.data;
         const offer = devastatingOffer({ talents: talentsOf(actor.items), action: rd.action, melee: !!rd.weapon?.isMelee, success: !!rd.success, isFollowUp: !!rd.secondAttack?.followUp });
-        if (!offer.ok || !rd.targetTokenUuid || !rd.weapon?.id) return;
+        if (!offer.ok) return;
+        // a target without a token on the map is remembered by its actor; with neither the blow cannot be offered, and the player is told why
+        const targetUuid = rd.targetTokenUuid ?? rd.targetActor?.uuid ?? null;
+        if (!targetUuid || !rd.weapon?.id) return ui.notifications.warn('Devastating Assault: the free All Out Attack cannot be offered, no target or weapon is known.');
         const manual = carryOver(rd.modifiers);
-        const entry = await addFollowUp(actor, { kind: 'devastating', weaponId: rd.weapon.id, targetUuid: rd.targetTokenUuid, targetName: rd.targetActor?.name ?? '', manual });
+        const entry = await addFollowUp(actor, { kind: 'devastating', weaponId: rd.weapon.id, targetUuid, targetName: rd.targetActor?.name ?? '', manual });
         if (entry) ui.notifications.info('Devastating Assault: a free All Out Attack waits in the Combat tab.');
     }
 

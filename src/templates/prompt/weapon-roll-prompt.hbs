@@ -169,6 +169,15 @@
                             </span>
                         </div>
                     {{/if}}
+                    {{#if this.weapon.isMelee}}
+                        <div class="dh-field__wrapper">
+                            <span class="dh-field__span">Outnumbering the enemy (+10)</span>
+                            <span class="dh-field__input check">
+                                <input data-dtype="Boolean" type="checkbox" name="outnumbering" {{checked this.outnumbering}} title="Melee: more attackers than defenders on the target gives +10 Weapon Skill. Double Team adds to it (see Talents)." />
+                            </span>
+                        </div>
+                    {{/if}}
+                    {{#if this.reachNote}}<p class="hint dh-rule-line dh-warn">{{this.reachNote}}</p>{{/if}}
                     {{#if this.twoWeaponOptions.length}}
                         <div class="dh-talents dh-twoweapon">
                             <label class="dh-talents__row">

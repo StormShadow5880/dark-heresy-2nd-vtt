@@ -339,3 +339,11 @@ Gebaut nach dem Compendium-Text der Qualität „Force“ (`rules/force-weapon.m
 - **Info-Symbole:** In den Würfel- und Schadensdialogen öffnet ein Klick auf das Dreieck den Infotext unter der Zeile (kein Hover-Tooltip mehr); geöffnete Texte bleiben beim Neuzeichnen offen (`ui/info-toggle.mjs`).
 - **Fehlende Waffenausbildung:** eigene Zeile „Weapon training“ mit „<Gruppe> missing“; die Regelerklärung klappt per Dreieck aus.
 - **Übernommene Werte:** Sicht, Schwierigkeit und freier Modifikator des letzten Angriffs derselben Figur gelten im selben Kampf wieder (nur im Arbeitsspeicher, weg bei Neuladen und neuem Kampf; Knopf „Reset“). Ziel, Angriffsart, Zielen und Häkchen werden nie übernommen. Nur der Angriffsdialog, nicht der einfache Probendialog.
+
+## Fehlerbericht 2 (erste Unittests, 31.12.)
+
+- **T008 Double Team:** Neues Feld „Outnumbering the enemy (+10)“ im Nahkampf-Angriffsdialog; Double Team (+10) und der Verbündete (+10) kommen darauf.
+- **T001:** Nahkampf auf mehr als 3 m zeigt eine Warnung im Dialog (sperrt nicht). Der zweite Angriff erscheint wie geplant im Kampf-Reiter, wird nicht automatisch gewürfelt.
+- **T007 Disarm:** Knopf (Hand) in der Waffenzeile des Kampf-Reiters für Nahkampfwaffen, wenn das Talent vorhanden ist.
+- **T047 Devastating Assault:** Ohne Token-Ziel wird der Akteur gemerkt; fehlt beides, erscheint eine Meldung statt Stille. Ursache beim Test nicht sicher belegt.
+- **T002 Blind Fighting:** Regel und Test sind korrekt; Ursache im Spiel nicht gefunden, Rückfrage offen.

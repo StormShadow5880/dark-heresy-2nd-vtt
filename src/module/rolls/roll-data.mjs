@@ -275,6 +275,9 @@ export class WeaponRollData extends RollData {
     stunned = { value: 0, source: null, text: '' };
     /** the shot goes into a melee (−20, unless Target Selection): chosen in the dialog */
     intoMelee = false;
+    /** melee: more attackers than defenders (+10 Weapon Skill); Double Team comes on top of it */
+    outnumbering = false;
+    reachNote = '';
     /** how well the attacker sees the target (rules/sight.mjs): chosen in the dialog, never guessed */
     visibility = 'none';
     sightOptions = SIGHT_OPTIONS;
@@ -330,6 +333,8 @@ export class WeaponRollData extends RollData {
         } else {
             delete this.modifiers['unarmed vs armed'];
         }
+        if (this.weapon.isMelee && this.outnumbering) this.modifiers['outnumbering'] = 10;
+        else delete this.modifiers['outnumbering'];
         // Shooting into a melee: −20 (Target Selection removes it). A choice of the dialog, never guessed.
         if (this.weapon.isRanged && this.intoMelee) {
             const m = shootIntoMeleeModifier({ chosen: true, talents: talentsOf(this.sourceActor?.items) });

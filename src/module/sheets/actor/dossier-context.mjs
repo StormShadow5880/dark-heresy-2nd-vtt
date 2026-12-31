@@ -408,6 +408,7 @@ function buildInventoryWeapons(actor) {
                 mods: [...(item.items ?? [])].filter((n) => n.type === 'weaponModification' && (n.system?.equipped || n.system?.enabled)).map((n) => n.name),
                 equipped: item.equipped,
                 canButt: item.canWeaponButt,
+                canDisarm: item.isMelee && hasDisarm(actor),
                 trouble: item.isRanged ? troubleView(item) : null,
             };
         });
@@ -462,6 +463,7 @@ export function buildEquippedArmour(actor) {
 
 import { solarView } from '../../actions/transfers-view.mjs';
 import { tr } from '../../i18n.mjs';
+import { hasDisarm } from '../../combat/disarm.mjs';
 import { conditionOf } from '../../rules/loot/condition.mjs';
 import { TRANSFERABLE, quantityOf } from '../../rules/item-transfer.mjs';
 
