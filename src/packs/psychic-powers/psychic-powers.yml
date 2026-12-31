@@ -631,7 +631,7 @@ system:
     damage: '1d10+@pr'
     damageType: 'Energy'
     discipline: Biomancy
-    description: 'Drawing on the electric eld of his own body, the psyker projects crackling
+    description: 'Drawing on the electric field of his own body, the psyker projects crackling
         bolts of bio-lightning, transforming his very life force into destructive energy.
         Diviners often claim that one can tell much about the state of a biomancers soul
         from the colour and appearance of this power.'
@@ -3292,7 +3292,7 @@ system:
         (Cold) and Resistance (Poison) Talents for the duration of the ability. Further,
         he expresses a chilling aura that pervades his very being and rips the breath
         from those who strike at him. Whenever any creature would make a Melee Attack
-        against him, that creature must rst make a Challenging (+0) Toughness Test with
+        against him, that creature must first make a Challenging (+0) Toughness Test with
         a 5 Penalty for each Psy Rating. If the creature fails, it suffers a 20 Penalty
         on the attack and gains one level of Fatigue as the cold radiating from the psyker
         saps its strength.

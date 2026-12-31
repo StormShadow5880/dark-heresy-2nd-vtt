@@ -912,7 +912,7 @@ type: talent
 data:
     aptitudes: Weapon Skill/Ballistic Skill, Finesse
     benefit: Attacks with two weapons count as being part of the same Half Action, and
-        both tests made to attack with the weapons suer a 20 penalty.
+        both tests made to attack with the weapons suffer a 20 penalty.
     cost: 0
     prerequisites: ''
     source: PG 132 CB
@@ -950,7 +950,7 @@ data:
     benefit: As a Half Action, may make one Standard Attack action with a melee weapon
         against a foe, plus one additional Standard Attack action with the same weapon
         targeting each other foe also engaged in melee combat with the character beyond
-        the rst (to a maximum number of attacks up to his Weapon Skill bonus).
+        the first (to a maximum number of attacks up to his Weapon Skill bonus).
     cost: 0
     prerequisites: 'Weapon Skill 40'
     source: PG 133 CB
