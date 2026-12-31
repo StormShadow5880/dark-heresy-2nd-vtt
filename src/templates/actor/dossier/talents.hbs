@@ -40,6 +40,7 @@
                                 <summary>
                                     <span class="grow">{{t.name}}{{#if t.derived}} <small>{{localize 'DH2.Sheet.Talents.Effect'}}</small>{{/if}}</span>
                                     {{#if t.level}}<span class="pill">{{#if t.derived}}+{{/if}}{{t.level}}</span>{{/if}}
+                                    {{#if t.mindLock}}<button type="button" class="icon-btn" data-action="mindLock" data-tooltip="Mind Lock test: Intelligence +20, a failure means Stunned for 1 round (GM)" aria-label="Mind Lock"><i class="fa-solid fa-brain"></i></button>{{/if}}
                                     {{#unless t.derived}}
                                     <button type="button" class="icon-btn item-edit" data-item-id="{{t.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Edit'}}"><i class="fa-solid fa-pen"></i></button>
                                     <button type="button" class="icon-btn item-delete" data-item-id="{{t.id}}" data-tooltip="{{localize 'DH2.Sheet.Common.Delete'}}"><i class="fa-solid fa-trash"></i></button>

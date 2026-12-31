@@ -309,7 +309,7 @@ Wichtig: Bei den A-Fällen (Testfall-Art „Anzeige“ oder „SL“) erwartet d
 | M014 | Flyer | A | Testfall: Textprüfung genügt; keine Flugbewegung im System |  |
 | M016 | Hoverer | A | Testfall: Textprüfung genügt |  |
 | M019 | Mechanicus Implants | A | Testfall: nur als Voraussetzung erkennbar |  |
-| M020 | Mind Lock | D | Baubar als SL-Knopf „Int-Probe +20, bei Fehlschlag eine Runde Stunned“; der Auslöser („außerhalb der Programmierung, kein Befehlsgeber“) bleibt SL-Urteil | Soll es ein Knopf am NSC-Bogen oder in der Aktionsliste sein? |
+| M020 | Mind Lock | 🟡 | ENTSCHIEDEN (Weg 3, Knopf am NSC-Bogen) und gebaut: In der Merkmalsliste des Bogens (Reiter Talente, auch NSC-Bogen) trägt die Zeile „Mind Lock“ für die SL einen Gehirn-Knopf. Er fragt, ob die Situation wirklich außerhalb der Programmierung liegt und kein Befehlsgeber da ist (die SL entscheidet), würfelt dann Intelligenz +20 (inklusive Unnatural-Grade) und setzt bei Fehlschlag die Bedingung „Stunned“ für 1 Runde; eine Chatkarte nennt Wurf und Folge. Spieler sehen den Knopf nicht. Nicht in Foundry geprüft. Test: `test/mind-lock.test.mjs` | |
 | M024 | Phase | A | Testfall: Incorporeal manuell setzen genügt |  |
 | M026 | Quadruped | C | Textformel „Movement equals AB2 … additional 2“ ist nicht lesbar; der Testfall nennt 8 (vier Beine) und 10 (sechs Beine) bei AgB 4 | Formel: Bewegung = 2 × AgB + 2 je Bein über vier? |
 | M030 | Sonar Sense | A | Testfall: Textprüfung genügt (Objekte in 25 m, Awareness −10) |  |

@@ -161,6 +161,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             removeInsanity: AcolyteDossierSheet.#onRemoveInsanity,
             taintLog: AcolyteDossierSheet.#onTaintLog,
             corruptionStatus: AcolyteDossierSheet.#onCorruptionStatus,
+            mindLock: AcolyteDossierSheet.#onMindLock,
             eliteAction: AcolyteDossierSheet.#onEliteAction,
             refundAction: AcolyteDossierSheet.#onRefundAction,
             resetAccount: AcolyteDossierSheet.#onResetAccount,
@@ -967,6 +968,11 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             return sheetChange(this.actor, path === 'system.corruption' ? 'corruption' : 'insanity', next - current);
         }
         await this.actor.update({ [path]: next });
+    }
+
+    /** Mind Lock (trait): the GM rolls the test for this creature */
+    static async #onMindLock() {
+        (await import('../../combat/mind-lock.mjs')).rollMindLock(this.actor);
     }
 
     /** The Corruption Track: state, open tests, Malignancies and Mutations */

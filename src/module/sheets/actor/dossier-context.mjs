@@ -704,6 +704,7 @@ export async function buildTalentsAndTraits(actor) {
             id: item.id,
             name: item.name,
             level: item.system.level,
+            mindLock: !!game.user?.isGM && /^mind lock$/i.test(String(item.name ?? '').trim()),
             description: await enrich(item.system.description, item),
         });
     }
