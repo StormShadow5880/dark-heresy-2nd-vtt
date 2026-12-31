@@ -160,6 +160,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             fateFatigue: AcolyteDossierSheet.#onFateFatigue,
             removeInsanity: AcolyteDossierSheet.#onRemoveInsanity,
             taintLog: AcolyteDossierSheet.#onTaintLog,
+            corruptionStatus: AcolyteDossierSheet.#onCorruptionStatus,
             eliteAction: AcolyteDossierSheet.#onEliteAction,
             refundAction: AcolyteDossierSheet.#onRefundAction,
             resetAccount: AcolyteDossierSheet.#onResetAccount,
@@ -966,6 +967,11 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             return sheetChange(this.actor, path === 'system.corruption' ? 'corruption' : 'insanity', next - current);
         }
         await this.actor.update({ [path]: next });
+    }
+
+    /** The Corruption Track: state, open tests, Malignancies and Mutations */
+    static async #onCorruptionStatus() {
+        (await import('../../combat/corruption.mjs')).showCorruption(this.actor);
     }
 
     /** The personal log of Corruption and Insanity (the player sees his own) */

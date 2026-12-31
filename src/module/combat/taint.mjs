@@ -21,6 +21,8 @@ export const awardTaint = (actor, { corruption = 0, insanity = 0, cause = '', no
         const res = book(logOf(actor), { corruption, insanity, current: current(actor), cause, notes, by: game.user.name, opId: opId ?? `taint:${foundry.utils.randomID(10)}`, now: Date.now(), id: foundry.utils.randomID(8) });
         if (res.duplicate) return null;
         await actor.update({ 'system.corruption': res.after.corruption, 'system.insanity': res.after.insanity, [`flags.${SYSTEM_ID}.${FLAG}`]: res.log });
+        // the Corruption Track: open Malignancy and Mutation tests, the traits that follow the Corruption Bonus
+        if (res.after.corruption !== res.entry.before.corruption) await (await import('./corruption.mjs')).onCorruptionChange(actor, res.entry.before.corruption, res.after.corruption);
         return res.entry;
     });
 
