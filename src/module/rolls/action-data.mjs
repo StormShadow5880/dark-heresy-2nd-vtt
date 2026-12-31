@@ -61,7 +61,7 @@ export class ActionData {
         }
         // Psychic Phenomena do not depend on the success of the test (rules/psychic-targeting.mjs)
         if (this.rollData.power && phenomenaTriggered({ available: this.rollData.availableRating(), pr: this.rollData.pr, rollTotal: this.rollData.roll.total })) {
-            this.addEffect('Psychic Phenomena', 'The Warp convulses!', null, 'phenomena', phenomenaModifier(!!this.rollData.conduitRoll) + taintedPhenomena(this.rollData.taintedPoints), this.rollData.sourceActor?.uuid ?? null);
+            this.addEffect('Psychic Phenomena', 'The Warp convulses!', null, 'phenomena', phenomenaModifier(!!this.rollData.conduitRoll) + taintedPhenomena(this.rollData.taintedPoints), this.rollData.sourceActor?.uuid ?? null, this.rollData.power?.system?.discipline ?? null);
         }
     }
 
@@ -399,8 +399,9 @@ export class ActionData {
         }
     }
 
-    addEffect(name, effect, detail = null, action = null, modifier = 0, actorUuid = null) {
+    addEffect(name, effect, detail = null, action = null, modifier = 0, actorUuid = null, discipline = null) {
         this.effectOutput.push({
+            discipline: discipline,
             name: name,
             effect: effect,
             detail: detail,

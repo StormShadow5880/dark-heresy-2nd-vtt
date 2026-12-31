@@ -74,6 +74,7 @@ export const STATE_FLAGS = [
     { key: 'modState', on: 'item', label: 'Weapon modification mode', resettable: true, note: 'Active / charges of an installed weapon modification (Tox Dispenser, Warpleech Canister). Reset switches it off and refills it.' },
     { key: 'rope', on: 'item', label: 'Rope equipment', resettable: true, note: 'The rigged harness (anchor and load) and the grapnel (anchor height, lifted loads, start time). Reset lets everything go.' },
     { key: 'phenomenaDone', on: 'message', label: 'Phenomena rolled', resettable: true, note: 'The psychic power card whose Psychic Phenomena were already rolled (the button is then disabled).' },
+    { key: 'purityDone', on: 'message', label: 'Sanctic Purity answered', resettable: true, note: 'The Phenomena result card whose Sanctic Purity question was answered (the buttons are then disabled).' },
     { key: 'warpChosen', on: 'message', label: 'Phenomena result chosen', resettable: true, note: 'Favored by the Warp: the card whose two results were already chosen from (the buttons are then disabled).' },
     { key: 'xpRequest', on: 'message', label: 'EP request', resettable: false, note: 'An experience request of a player on a chat card (status open, approved or rejected). The EP themselves are in the experience log.' },
     // psychic powers

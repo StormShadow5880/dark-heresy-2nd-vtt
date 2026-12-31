@@ -5,6 +5,8 @@
  * the card shows the text with the dice as inline rolls.
  */
 import { SYSTEM_ID } from '../system-id.mjs';
+import { purityApplies, PURITY_NOTE } from '../rules/sanctic-purity.mjs';
+import { talentsOf } from '../rules/talent-query.mjs';
 import { hasSoulBound, soulBoundOptions } from '../rules/probe-offers.mjs';
 import { evaluate, planFor } from '../rules/perils-eval.mjs';
 import { PERILS, PHENOMENA, TABLES, chooseOne, detectTests, hasFavoredByTheWarp, isPerils, parseResult, pickResult, tableTotal, withInlineRolls } from '../rules/warp-tables.mjs';
@@ -20,10 +22,11 @@ async function tableResults(name) {
     return [...table.results].map((r) => ({ range: r.range, text: r.text ?? r.description ?? '' }));
 }
 
-function card({ kind, title, body, roll, total, modifier, tests }) {
+function card({ kind, title, body, roll, total, modifier, tests, purity = null }) {
     const label = kind === 'perils' ? PERILS : PHENOMENA;
     const rollText = modifier ? `${roll} ${modifier > 0 ? '+' : '−'} ${Math.abs(modifier)} = ${total}` : String(total);
-    const buttons = tests.map((t, i) => `<button type="button" class="dh-btn" data-warp-test="${i}"><i class="fa-solid fa-dice-d20"></i><span>${esc(t.label)}</span></button>`).join('');
+    const purityButtons = purity ? `<button type="button" class="dh-btn dh-btn--primary" data-warp-purity="negate"><i class="fa-solid fa-hand-sparkles"></i><span>Sanctic Purity: spend a Fate point to negate</span></button>${purity.perils ? '<button type="button" class="dh-btn" data-warp-purity="perils"><span>Let it stand: roll Perils of the Warp</span></button>' : ''}` : '';
+    const buttons = purityButtons + tests.map((t, i) => `<button type="button" class="dh-btn" data-warp-test="${i}"><i class="fa-solid fa-dice-d20"></i><span>${esc(t.label)}</span></button>`).join('');
     return `<div class="dh-ui dh-card dh-card--ornate">
         <div class="dh-card__eyebrow">${esc(label)}</div>
         <h2 class="dh-card__name">${esc(title || label)}</h2>
@@ -35,16 +38,19 @@ function card({ kind, title, body, roll, total, modifier, tests }) {
 }
 
 /** Posts the card of one chosen result; a Perils result of the Phenomena table rolls the Perils table at once. */
-async function postResult(kind, { actor, roll, total, modifier, text, rolls }) {
+async function postResult(kind, { actor, roll, total, modifier, text, rolls, discipline = null }) {
     const { title, body } = parseResult(text);
     const tests = detectTests(body);
+    // Sanctic Purity: the player decides after seeing the result, so a Perils result waits for his answer
+    const purityOn = !!actor && purityApplies({ talents: talentsOf([...actor.items]), discipline, kind });
+    const purity = purityOn ? { perils: isPerils(text) } : null;
     await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor }),
         rolls,
-        content: card({ kind, title, body, roll, total, modifier, tests }),
-        flags: { [SYSTEM_ID]: { [FLAG]: { kind, tests, actorUuid: actor?.uuid ?? null } } },
+        content: card({ kind, title, body, roll, total, modifier, tests, purity }),
+        flags: { [SYSTEM_ID]: { [FLAG]: { kind, tests, actorUuid: actor?.uuid ?? null, purity } } },
     });
-    if (kind === 'phenomena' && isPerils(text)) await rollWarpTable('perils', { actor });
+    if (kind === 'phenomena' && isPerils(text) && !purity) await rollWarpTable('perils', { actor });
     if (kind === 'perils') await evaluatePerils(actor, text);
 }
 
@@ -120,7 +126,7 @@ export async function evaluatePerils(actor, text) {
 const dieCard = (o, i) => { const { title, body } = parseResult(o.text); return `<div class="dh-prose dh-prose--center"><b>${esc(title || PHENOMENA)}</b> ${o.label ? `<i>${esc(o.label)}</i> ` : ''}<small>(d100 ${esc(o.roll)}${o.total !== o.roll ? ` → ${esc(o.total)}` : ''})</small><br>${esc(body.length > 160 ? `${body.slice(0, 160)}…` : body)}${isPerils(o.text) ? ' <b>→ Perils of the Warp</b>' : ''}</div><footer class="dh-card__foot dh-card__foot--center"><button type="button" class="dh-btn dh-btn--primary" data-warp-choice="${i}"><i class="fa-solid fa-hand-pointer"></i><span>Take this result</span></button></footer>`; };
 
 /** Draws a result and posts the card. With Favored by the Warp the Phenomena are rolled twice and the player chooses. */
-export async function rollWarpTable(kind, { actor = null, modifier = 0 } = {}) {
+export async function rollWarpTable(kind, { actor = null, modifier = 0, discipline = null } = {}) {
     const results = await tableResults(TABLES[kind]);
     if (!results) return ui.notifications.warn(`Table "${TABLES[kind]}" could not be found.`);
     const favored = kind === 'phenomena' && actor && hasFavoredByTheWarp([...actor.items.map((i) => i.name), ...(actor.baseActor?.items?.map((i) => i.name) ?? [])]);
@@ -145,12 +151,12 @@ export async function rollWarpTable(kind, { actor = null, modifier = 0 } = {}) {
         return { roll: r.total, total, text: pickResult(results, total)?.text ?? '' };
     });
     if (options.some((o) => !o.text)) return;
-    if (!favored) return postResult(kind, { actor, ...options[0], modifier, rolls });
+    if (!favored) return postResult(kind, { actor, ...options[0], modifier, rolls, discipline });
     await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor }),
         rolls,
         content: `<div class="dh-ui dh-card dh-card--ornate"><div class="dh-card__eyebrow">${esc(PHENOMENA)}</div><h2 class="dh-card__name">Favored by the Warp</h2><div class="dh-card__sub">Two rolls: choose one result</div><div class="dh-rule"></div>${options.map(dieCard).join('<div class="dh-rule"></div>')}</div>`,
-        flags: { [SYSTEM_ID]: { [FLAG]: { kind: 'choice', options, modifier, tests: [], actorUuid: actor.uuid } } },
+        flags: { [SYSTEM_ID]: { [FLAG]: { kind: 'choice', options, modifier, tests: [], actorUuid: actor.uuid, discipline } } },
     });
 }
 
@@ -169,7 +175,7 @@ export function bindWarpChoice(message, html) {
         if (!picked) return;
         buttons.forEach((b) => { b.disabled = true; });
         await message.setFlag(SYSTEM_ID, 'warpChosen', Number(button.dataset.warpChoice));
-        await postResult(data.tableKind ?? 'phenomena', { actor, ...picked, modifier: data.modifier ?? 0, rolls: [] });
+        await postResult(data.tableKind ?? 'phenomena', { actor, ...picked, modifier: data.modifier ?? 0, rolls: [], discipline: data.discipline ?? null });
     }));
 }
 
@@ -191,5 +197,27 @@ export function bindWarpMessage(message, html) {
         if (!test || !actor) return ui.notifications.warn('Select a token or open the card of a character first.');
         if (!actor.isOwner && !game.user.isGM) return ui.notifications.warn('The Administratum denies your request: no permission.');
         await actor.rollCharacteristic(test.key, undefined, { presetModifier: test.modifier });
+    }));
+}
+
+/** Sanctic Purity: the buttons of a result card; once, the Fate point is spent only here */
+export function bindSanctic(message, html) {
+    const data = message.getFlag?.(SYSTEM_ID, FLAG);
+    if (!data?.purity) return;
+    const buttons = [...html.querySelectorAll('[data-warp-purity]')];
+    if (message.getFlag(SYSTEM_ID, 'purityDone')) return buttons.forEach((b) => { b.disabled = true; });
+    buttons.forEach((button) => button.addEventListener('click', async (ev) => {
+        ev.preventDefault();
+        const actor = data.actorUuid ? await fromUuid(data.actorUuid) : ChatMessage.getSpeakerActor(message.speaker);
+        if (!actor || (!actor.isOwner && !game.user.isGM)) return ui.notifications.warn('The Administratum denies your request: no permission.');
+        if (message.getFlag(SYSTEM_ID, 'purityDone')) return;
+        if (button.dataset.warpPurity === 'negate' && Number(actor.system.fate?.value ?? 0) < 1) return ui.notifications.warn('Sanctic Purity: no Fate point left.');
+        // marked first: a double click or a second window cannot answer twice
+        await message.setFlag(SYSTEM_ID, 'purityDone', button.dataset.warpPurity);
+        buttons.forEach((b) => { b.disabled = true; });
+        if (button.dataset.warpPurity === 'negate') {
+            const spent = await actor.spendFate({ label: 'Sanctic Purity', requestId: `purity:${message.id}` });
+            await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="dh-ui dh-card"><h3>Sanctic Purity</h3><p>${esc(PURITY_NOTE)}</p>${spent ? '' : '<p><em>The Fate point could not be booked: check the sheet.</em></p>'}</div>` });
+        } else if (data.purity.perils) await rollWarpTable('perils', { actor });
     }));
 }

@@ -19,7 +19,7 @@ import { markTooltips } from '../ui/tooltips.mjs';
 
 import { bindXpRequestMessage } from './xp-request.mjs';
 import { bindWarpLock } from '../combat/warp-lock.mjs';
-import { bindWarpChoice, bindWarpMessage, rollWarpTable } from './warp-manager.mjs';
+import { bindSanctic, bindWarpChoice, bindWarpMessage, rollWarpTable } from './warp-manager.mjs';
 
 /** The button of the psychic power card: rolls the Phenomena of this cast once (the roll of the power card is not repeated) */
 function bindPhenomenaButton(message, html) {
@@ -33,7 +33,7 @@ function bindPhenomenaButton(message, html) {
             if (actor && !actor.isOwner && !game.user.isGM) return ui.notifications.warn('The Administratum denies your request: no permission.');
             button.disabled = true;
             await message.setFlag(SYSTEM_ID, 'phenomenaDone', true);
-            await rollWarpTable('phenomena', { actor, modifier: Number(button.dataset.warpModifier) || 0 });
+            await rollWarpTable('phenomena', { actor, modifier: Number(button.dataset.warpModifier) || 0, discipline: button.dataset.warpDiscipline || null });
         });
     });
 }
@@ -59,6 +59,7 @@ export class BasicActionManager {
             bindHealingMessage(message, html);
             bindRestMessage(message, html);
             bindWarpMessage(message, html);
+            bindSanctic(message, html);
             bindWarpLock(message, html);
             bindWarpChoice(message, html);
             bindXpRequestMessage(message, html);
