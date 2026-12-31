@@ -1,5 +1,5 @@
 {{dhlog this}}
-<div class="dh-prompt-body{{#if ui.compact}} dm-attack{{/if}}" {{#if ui.compact}}data-open="{{ui.open}}"{{/if}}>
+<div class="dh-prompt-body{{#if ui.compact}} dm-attack{{/if}}" {{#if ui.compact}}data-open="{{ui.open}}" data-tab="{{ui.tab}}"{{/if}}>
     <div class="dialog-content">
         {{#if ui.compact}}
         <div class="dm-top">
@@ -19,6 +19,22 @@
                 {{/each}}
             </div>
             {{#if ui.more}}<button type="button" class="dm-link" data-dm-panel="open">More attack types ({{ui.more}}) ›</button>{{/if}}
+            {{#if ui.aim.length}}
+            <div class="dm-quick"><small>Aim</small>
+                <div class="dm-seg" role="group" aria-label="Aim">{{#each ui.aim as |a|}}<button type="button" class="dm-aim" data-value="{{a.value}}" aria-pressed="{{a.selected}}">{{a.label}}</button>{{/each}}</div>
+            </div>
+            {{/if}}
+            <div class="dm-quick"><small>Visibility</small>
+                <select class="dm-sight" aria-label="Visibility">{{#each ui.sights as |o|}}<option value="{{o.value}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
+            </div>
+            {{#if ui.talents.count}}
+            <div class="dm-quick dm-quick--talents"><small>Talents</small>
+                <div class="dm-chips">
+                    {{#each ui.talents.quick as |t|}}<button type="button" class="dm-talent" data-tick="{{t.tick}}" aria-pressed="{{t.checked}}" {{#if t.locked}}aria-disabled="true"{{/if}} title="{{t.name}} · {{t.status}}{{#if t.tip}} · {{t.tip}}{{/if}}">{{t.name}}</button>{{/each}}
+                    {{#if ui.talents.more}}<button type="button" class="dm-tab dm-chip-more" data-tab="talents">+{{ui.talents.more}}</button>{{/if}}
+                </div>
+            </div>
+            {{/if}}
             <div class="dm-dial">
                 <div class="dm-gauge">
                     <img alt="" class="dm-gauge__scale" src="{{ui.icons}}/dial.svg" />
@@ -39,6 +55,32 @@
         </div>
         {{/if}}
         <div class="dh-dialog-body">
+            {{#if ui.compact}}
+            <div class="dm-tabs" role="group" aria-label="Panel">
+                <button type="button" class="dm-tab" data-tab="modifiers" aria-pressed="{{#if (eq ui.tab 'modifiers')}}true{{else}}false{{/if}}">Modifiers ({{ui.count}})</button>
+                <button type="button" class="dm-tab" data-tab="talents" aria-pressed="{{#if (eq ui.tab 'talents')}}true{{else}}false{{/if}}">Talents ({{ui.talents.count}})</button>
+                <button type="button" class="dm-tab" data-tab="options" aria-pressed="{{#if (eq ui.tab 'options')}}true{{else}}false{{/if}}">Options</button>
+                <button type="button" class="dm-close" data-dm-panel="toggle-close" aria-label="Close">×</button>
+            </div>
+            <div class="dm-list dm-list--modifiers">
+                <div class="dm-trow"><span>Base ({{baseChar}})</span><b>{{result.base}}</b></div>
+                {{#each result.lines as |l|}}<div class="dm-trow"><span>{{l.label}}</span><b class="{{#if (gt l.value 0)}}dm-pos{{else}}dm-neg{{/if}}">{{l.text}}</b></div>{{else}}<p class="hint">No modifiers.</p>{{/each}}
+                {{#if result.capped}}<div class="dm-trow dh-warn"><span>Limit ±60</span><b>{{signed result.applied}}</b></div>{{/if}}
+                <div class="dm-trow dm-total"><span>Target number</span><b>{{result.target}}</b></div>
+                <button type="button" class="dm-tab dm-link" data-tab="options">Change in Options ›</button>
+            </div>
+            <div class="dm-list dm-list--talents">
+                <input type="search" class="dm-filter" placeholder="Filter by name" aria-label="Filter talents" />
+                {{#each ui.talents.panel as |t|}}
+                    <div class="dm-trow" data-search="{{lowercase t.name}} {{lowercase t.status}}">
+                        <button type="button" class="dm-talent" data-tick="{{t.tick}}" aria-pressed="{{t.checked}}" {{#if t.locked}}aria-disabled="true"{{/if}}>{{t.name}}</button>
+                        <span class="dm-status dm-status--{{lowercase t.status}}">{{t.status}}</span>
+                        {{#if t.tip}}<small class="dm-tip">{{t.tip}}</small>{{/if}}
+                        {{#if t.reason}}<small class="dm-tip dh-warn">{{t.reason}}</small>{{/if}}
+                    </div>
+                {{else}}<p class="hint">No talents apply to this attack.</p>{{/each}}
+            </div>
+            {{/if}}
             <div class="dh-attack">
                 <!-- Header -->
                 {{#unless ui.compact}}

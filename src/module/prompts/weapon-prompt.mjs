@@ -10,7 +10,7 @@ import { guardAction, guardCombatAction } from '../combat/action-account.mjs';
 import { blockOf } from '../combat/weapon-state.mjs';
 import { consumeInspired } from '../combat/inspire.mjs';
 import { forgetAttack, rememberAttack } from '../rolls/dialog-memory-store.mjs';
-import { attackTiles, dialFill } from '../rules/attack-view.mjs';
+import { aimSegments, attackTiles, dialFill, talentViews } from '../rules/attack-view.mjs';
 import { DarkHeresySettings } from '../dark-heresy-settings.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { DHPromptApplication } from './dh-prompt-base.mjs';
@@ -44,6 +44,33 @@ export class WeaponAttackDialog extends DHPromptApplication {
             if (!select || ev.currentTarget.disabled) return;
             select.value = ev.currentTarget.dataset.actionName;
             select.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        // quick bar: buttons and an unnamed select drive the original fields, they hold no value of their own
+        const fire = (el) => el.dispatchEvent(new Event('change', { bubbles: true }));
+        html.find('.dm-aim').click((ev) => {
+            ev.preventDefault();
+            const el = this.element.querySelector('select[name="modifiers.aim"]');
+            if (el) { el.value = ev.currentTarget.dataset.value; fire(el); }
+        });
+        html.find('.dm-sight').change((ev) => {
+            const el = this.element.querySelector('select[name="visibility"]');
+            if (el) { el.value = ev.currentTarget.value; fire(el); }
+        });
+        html.find('.dm-talent').click((ev) => {
+            ev.preventDefault();
+            const el = [...this.element.querySelectorAll('input[type="checkbox"]')].find((i) => i.name === `talentSelected.${ev.currentTarget.dataset.tick}`);
+            if (el && !el.disabled) { el.checked = !el.checked; fire(el); }
+        });
+        html.find('.dm-tab').click((ev) => {
+            ev.preventDefault();
+            this._panelTab = ev.currentTarget.dataset.tab;
+            this._setPanel(true);
+            this.element.querySelector('.dm-attack').dataset.tab = this._panelTab;
+            this.element.querySelectorAll('.dm-tab').forEach((b) => b.setAttribute('aria-pressed', String(b === ev.currentTarget)));
+        });
+        html.find('.dm-filter').on('input', (ev) => {
+            const q = ev.currentTarget.value.toLowerCase();
+            this.element.querySelectorAll('.dm-trow').forEach((r) => { r.hidden = !!q && !r.dataset.search.includes(q); });
         });
         html.find('[data-dm-panel]').click((ev) => {
             ev.preventDefault();
@@ -100,6 +127,10 @@ export class WeaponAttackDialog extends DHPromptApplication {
             more,
             fill: dialFill(this.data.result?.target),
             count: this.data.result?.lines?.length ?? 0,
+            tab: this._panelTab ?? 'options',
+            aim: this.data.canAim ? aimSegments(this.data.aims, this.data.modifiers?.aim ?? 0) : [],
+            talents: talentViews(this.data.talentOptions ?? []),
+            sights: (this.data.sightOptions ?? []).map((o) => ({ ...o, selected: o.value === this.data.visibility })),
         };
         if (this.data.weaponSelect) this._panelOpen = true;
         return context;

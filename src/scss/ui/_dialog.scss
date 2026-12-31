@@ -857,6 +857,115 @@
         border-bottom: 1px dotted #564936;
         padding: 3px 0;
     }
+    .dm-quick {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        > small {
+            flex: 0 0 64px;
+            color: var(--dm-brass);
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.06em;
+        }
+        select {
+            flex: 1;
+        }
+    }
+    .dm-seg,
+    .dm-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        flex: 1;
+    }
+    .dm-seg button {
+        flex: 1;
+    }
+    .dm-aim,
+    .dm-talent,
+    .dm-tab,
+    .dm-close {
+        background: linear-gradient(#282625, #151414);
+        border: 1px solid var(--dm-edge);
+        border-radius: 4px;
+        color: inherit;
+        cursor: pointer;
+        padding: 4px 8px;
+        &[aria-pressed='true'] {
+            background: var(--dm-wine);
+            border-color: #f3be66;
+        }
+        &[aria-disabled='true'] {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        &:focus-visible {
+            outline: 2px solid #ffdb82;
+            outline-offset: -3px;
+        }
+    }
+    .dm-tabs {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        .dm-tab {
+            flex: 1;
+        }
+        .dm-close {
+            flex: 0 0 auto;
+        }
+    }
+    .dm-list {
+        display: none;
+        padding: 6px;
+        flex-direction: column;
+        gap: 2px;
+    }
+    &[data-tab='modifiers'] .dm-list--modifiers,
+    &[data-tab='talents'] .dm-list--talents {
+        display: flex;
+    }
+    &[data-tab='modifiers'] .dh-attack,
+    &[data-tab='talents'] .dh-attack {
+        display: none;
+    }
+    .dm-trow {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 4px 8px;
+        padding: 5px 0;
+        border-bottom: 1px dotted #564936;
+        &[hidden] {
+            display: none;
+        }
+    }
+    .dm-total {
+        font-weight: bold;
+    }
+    .dm-pos {
+        color: #b4db8b;
+    }
+    .dm-neg {
+        color: #ff857a;
+    }
+    .dm-tip {
+        flex-basis: 100%;
+        color: var(--dm-brass);
+    }
+    .dm-status {
+        font-size: 0.75rem;
+        color: var(--dm-brass);
+    }
+    .dm-status--automatic,
+    .dm-status--active {
+        color: #b4db8b;
+    }
+    .dm-status--locked {
+        color: #ff857a;
+    }
     .dialog-buttons {
         .roll {
             font-weight: bold;

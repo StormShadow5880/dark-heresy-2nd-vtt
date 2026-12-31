@@ -352,4 +352,5 @@ Gebaut nach dem Compendium-Text der Qualität „Force“ (`rules/force-weapon.m
 
 - Gleiches Formular, gleiche Felder und gleicher Wurf-Weg. Neu: Waffenkarte, Angriffsart-Kacheln (nur Auswahl im Originalfeld), Zifferblatt mit Zielwert (aus `result`), Knopf „Würfeln · Zielwert“, ausfahrbares Panel rechts mit allen Originalfeldern und der Ergebnisliste.
 - Rückkehr zur alten Ansicht: Einstellung „Classic attack window“ (nur lokal).
-- Noch nicht umgesetzt: Schnellleiste für Zielen, Sicht, Talente und häufige Zustände im Hauptbereich, Reiter im Panel, Filter, gespeicherte Panelbreite, Tooltips der Mod-Tags, Fernkampf-Waffenkarte mit Magazin/Entfernung getrennt. Nichts davon in Foundry geprüft.
+- Schnellleiste im Hauptbereich: Zielen (Segmente), Sicht (Auswahl), Talente (bis 6 alle, ab 7 fünf und +N, feste Reihenfolge). Sie sind nur Schalter für die Originalfelder, keine eigenen Werte. Panel-Reiter „Modifiers (N)“ (nur Anzeige), „Talents (N)“ (Status Active/Automatic/Available/Locked mit Grund, Filter; Aktive oben) und „Options“ (die Originalfelder).
+- Noch nicht umgesetzt: häufige Zustände als Schalter (z. B. Betäubt) in der Leiste, gespeicherte Panelbreite, Tooltips der Mod-Tags, Fernkampf-Waffenkarte mit Magazin/Entfernung getrennt. Nichts davon in Foundry geprüft.
