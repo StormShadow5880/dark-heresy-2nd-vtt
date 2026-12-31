@@ -444,8 +444,21 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
         const support = entry.psychic && (choice === 'dodge' || choice === 'witch') ? await (await import('../combat/penitent.mjs')).offerPenitent(target) : null;
         if (support) targetNumber += support.bonus;
         const defSkill = choice === 'witch' ? null : target.skills?.[choice];
-        const check = await target.rollCheck(targetNumber, { unnaturalKey: choice === 'witch' ? 'willpower' : keyOfShort(target, defSkill?.characteristic || defSkill?.characteristics?.[0]) });
+        let check = await target.rollCheck(targetNumber, { unnaturalKey: choice === 'witch' ? 'willpower' : keyOfShort(target, defSkill?.characteristic || defSkill?.characteristics?.[0]) });
         if (support) await (await import('../combat/penitent.mjs')).penitentAfter(support, check.roll.total);
+        // Shield Wall: one failed Parry with a shield per round may be rolled again; the new roll replaces the first (asked on this client, before any hit is applied)
+        {
+            const { shieldWallOffer, shieldWallUsed } = await import('../rules/shield-wall.mjs');
+            const { talentsOf: talentsFor } = await import('../rules/talent-query.mjs');
+            const used = shieldWallUsed({ used: target.getFlag?.(SYSTEM_ID, 'shieldWall') ?? null, combatId: game.combat?.id ?? null, round: game.combat?.round ?? 0 });
+            if (shieldWallOffer({ talents: talentsFor(target.items ?? []), choice, weaponName: current.weaponName ?? '', success: check.success, used })
+                && (await foundry.applications.api.DialogV2.confirm({ classes: ['dh-ui', 'dh-dialog'], window: { title: 'Shield Wall' }, content: `<p>${foundry.utils.escapeHTML(`${target.name}'s Parry failed (${check.roll.total} against ${targetNumber}). Shield Wall: roll it again? The new roll replaces the first. Once per round.`)}</p>`, rejectClose: false, modal: false })) === true) {
+                if (game.combat?.started) await target.setFlag(SYSTEM_ID, 'shieldWall', { combatId: game.combat.id, round: game.combat.round });
+                const first = check.roll.total;
+                check = await target.rollCheck(targetNumber, { unnaturalKey: keyOfShort(target, defSkill?.characteristic || defSkill?.characteristics?.[0]) });
+                entry.notes = [...(entry.notes ?? []), `Shield Wall: the Parry (${first}) failed and was rolled again: ${check.roll.total} against ${targetNumber}, ${check.success ? 'passed' : 'failed'}.`];
+            }
+        }
         // the RULE degrees: a plain success is one degree and prevents one hit
         const resolved = resolveRow(entry, choice, check, targetNumber);
         outcome = resolved.outcome;
