@@ -2,6 +2,7 @@
  * The Fear request (rules/fear-request.mjs): the GM names a creature with Fear (X) as the source (entry of its action list), a chat card
  * asks for the test, every player rolls for their characters, the GM for all player characters. The result is written to the card (GM client).
  */
+import { socialReach } from '../rules/halo-of-command.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
 import { immuneToMind } from '../rules/rule-gaps.mjs';
@@ -126,7 +127,7 @@ async function terrify(message) {
     const answer = await foundry.applications.api.DialogV2.prompt({
         classes: ['dh-ui', 'dh-dialog'], window: { title: 'Terrify' }, rejectClose: false, modal: false,
         content: `<p>Reaction: a Command test opposed by the Willpower of ${esc(data.sourceName)}. Both add +10 for each level of Fear they have. With a success the chosen allies ignore the Fear of this creature until the end of the encounter.</p>
-            <label>Who commands <select name="leader">${leaders.map((a) => `<option value="${esc(a.uuid)}">${esc(a.name)}</option>`).join('')}</select></label>
+            <label>Who commands <select name="leader">${leaders.map((a) => `<option value="${esc(a.uuid)}">${esc(a.name)} (reach ${socialReach(talentsOf(a.items), a.characteristics?.fellowship?.bonus)} m)</option>`).join('')}</select></label>
             <p class="dh-note">Without Inspiring Aura only the leader's followers count: the GM confirms who they are. With the talent, allies of any kind.</p>
             ${open.map(([uuid, r]) => `<label><input type="checkbox" name="rows" value="${esc(uuid)}" checked> ${esc(r.name)}</label>`).join('')}`,
         ok: { label: 'Terrify', callback: (event, button) => ({ leader: button.form.elements.leader.value, rows: [...button.form.querySelectorAll('input[name="rows"]:checked')].map((e) => e.value) }) },

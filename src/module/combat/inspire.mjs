@@ -3,6 +3,8 @@
  * carry a flag that gives +10 on their next skill or characteristic test (attacks included). The test uses it up.
  * The flag is written by the GM client (a player may not own the followers).
  */
+import { socialReach } from '../rules/halo-of-command.mjs';
+import { talentsOf } from '../rules/talent-query.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { INSPIRE_MODIFIER, inspiredRecord } from '../rules/command-uses.mjs';
 import { isExecutor } from '../actions/gm-executor.mjs';
@@ -29,7 +31,7 @@ export async function startInspire(actor) {
     if (!others.length) return notify.warn('Inspire: there is nobody on this scene to inspire.'), false;
     const picked = await foundry.applications.api.DialogV2.prompt({
         classes: ['dh-ui', 'dh-dialog'], window: { title: 'Inspire' }, rejectClose: false, modal: false,
-        content: `<p>Challenging (+0) Command test (Full Action). Pick the followers; with a success each gets +10 on the next skill or characteristic test.</p>${others.map((a, i) => `<label><input type="checkbox" name="f${i}" value="${esc(a.uuid)}"> ${esc(a.name)}</label>`).join('')}`,
+        content: `<p>Challenging (+0) Command test (Full Action). Reach: ${socialReach(talentsOf(actor.items), actor.characteristics?.fellowship?.bonus)} m (Fellowship Bonus × 10, × 100 with Halo of Command); the system does not check distances. Pick the followers; with a success each gets +10 on the next skill or characteristic test.</p>${others.map((a, i) => `<label><input type="checkbox" name="f${i}" value="${esc(a.uuid)}"> ${esc(a.name)}</label>`).join('')}`,
         ok: { label: 'Roll Command', callback: (event, button) => [...button.form.querySelectorAll('input:checked')].map((e) => e.value) },
     });
     if (!picked?.length) return false;
