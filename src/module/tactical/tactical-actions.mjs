@@ -296,6 +296,7 @@ export function registerTactical() {
     import('../combat/flagellant.mjs').then((m) => m.registerFlagellant());
     import('../combat/inspire.mjs').then((m) => m.registerInspire());
     import('../combat/banishment.mjs').then((m) => m.registerBanishment());
+    import('../combat/warp-instability.mjs').then((m) => m.registerWarpInstability());
     import('../combat/fear-request.mjs').then((m) => m.registerFearRequest());
     import('../combat/cover-up.mjs').then((m) => m.registerCoverUp());
     import('../ui/subtlety-panel.mjs').then((m) => m.registerSubtlety());

@@ -141,6 +141,8 @@ async function createAttackCard({ attacker, weaponName, label, template = null, 
         style: CONST.CHAT_MESSAGE_STYLES.OTHER,
         flags: { [SYSTEM_ID]: { [ATTACK]: attack, ...extraFlags } },
     });
+    // Daemonic Disruption: an unstable creature that hits the owner of the talent has to test (a card with a button)
+    await (await import('../combat/warp-instability.mjs')).offerDisruption({ attacker, targets: attack.targets }).catch((e) => console.warn('Dark Heresy 2e | disruption', e));
 }
 
 /* -------------------------------------------------------------------------- */
