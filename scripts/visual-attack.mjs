@@ -12,8 +12,9 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import Handlebars from 'handlebars';
-import * as sass from 'sass';
-import { aimSegments, attackTiles, dialFill, rangedFacts, situationToggles, talentViews, weaponTags } from '../src/module/rules/attack-view.mjs';
+import * as sassNs from 'sass';
+const sass = sassNs.default ?? sassNs;
+import { aimSegments, attackTiles, dialFill, dualView, rangedFacts, situationToggles, talentViews, weaponSummary, weaponTags } from '../src/module/rules/attack-view.mjs';
 import { resultSummary } from '../src/module/rules/roll-summary.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,7 +33,10 @@ H.registerHelper({
 });
 const template = H.compile(readFileSync(resolve(root, 'src/templates/prompt/weapon-roll-prompt.hbs'), 'utf8'));
 
-const css = ['ui.scss'].map((f) => sass.compile(resolve(root, 'src/scss', f), { loadPaths: [root], quietDeps: true, logger: sass.Logger.silent }).css).join('\n');
+const compile = (f) => (typeof sass.compile === 'function'
+    ? sass.compile(resolve(root, 'src/scss', f), { loadPaths: [root], quietDeps: true }).css
+    : sass.renderSync({ file: resolve(root, 'src/scss', f), includePaths: [root] }).css.toString()); // the older sass of the build
+const css = ['ui.scss'].map(compile).join('\n');
 const chrome = `
 body{margin:0;min-height:100vh;background:#0b0b0c;display:flex;align-items:flex-start;justify-content:center;padding:16px;box-sizing:border-box}
 .application.dh-dialog{display:flex;flex-direction:column;position:relative;font-size:14px}
@@ -41,7 +45,12 @@ body{margin:0;min-height:100vh;background:#0b0b0c;display:flex;align-items:flex-
 .application.dh-dialog>.window-content{display:flex;flex-direction:column;min-height:0}
 .dh-sidebar-sim{position:fixed;right:0;top:0;bottom:0;background:#222;color:#888;display:grid;place-items:center;writing-mode:vertical-rl;font:12px sans-serif}
 `;
-const script = `
+const layoutSource = readFileSync(resolve(root, 'src/module/ui/attack-layout.mjs'), 'utf8').replace(/^export /gm, '');
+const script = layoutSource + `
+fitTags(document);placeTwoWeapon(document);new ResizeObserver(()=>fitTags(document)).observe(document.querySelector('.dm-card__text'));
+document.querySelectorAll('.dm-tag--more').forEach(b=>b.addEventListener('click',()=>toggleTagDetail(document)));
+if(document.body.dataset.detail)toggleTagDetail(document,true);
+
 // only the window mechanics of this page (Foundry does this in the application class): tabs and the panel
 document.querySelectorAll('.dm-tab[data-tab]').forEach(b=>b.addEventListener('click',()=>{const r=document.querySelector('.dm-attack');r.dataset.tab=b.dataset.tab;r.dataset.open='true';document.querySelectorAll('.dm-tab[data-tab]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))}));
 document.querySelectorAll('[data-dm-panel]').forEach(b=>b.addEventListener('click',()=>{const r=document.querySelector('.dm-attack');r.dataset.open=String(r.dataset.open!=='true')}));
@@ -75,12 +84,15 @@ function scenario(o) {
         result, trainingMissing: o.training ?? '', trainingNote: o.training ? 'Untrained weapon: −20 once on the attack (the penalty is not applied here).' : '', reachNote: o.reach ?? '',
         stunned: { source: o.autoStunned ? 'auto' : 'manual' }, targetStunnedManual: false, outnumbering: false, intoMelee: false, heavyText: ranged && o.heavy ? 'Heavy weapon' : '', braced: false,
         ammoText: ranged ? 'Hellgun Flasks' : '', distance: ranged ? 18 : 2, rangeName: ranged ? 'Short Range' : '', rangeBonus: ranged ? 10 : 0, fireRate: 1,
-        twoWeaponOptions: o.twoWeapon ? [{}] : [], remembered: !!o.remembered,
+        twoWeaponOptions: o.dual ? [{ id: 'w3', name: o.dualName ?? (ranged ? 'Laspistol' : 'Chain Sword'), allowed: true, selected: true }] : [], twoWeaponActions: ['Standard Attack', 'Swift Attack'],
+        twoWeaponChoice: { enabled: o.dual === 'on', weaponId: 'w3', action: 'Standard Attack' }, twoWeaponPlan: o.dual ? { allowed: true, enabled: o.dual === 'on', penalty: -20, penaltyFrom: 'Two-Weapon Attack', reasons: [] } : null,
+        remembered: !!o.remembered,
     };
     const { tiles, more } = attackTiles(data.actionOptions, data.action, ranged);
     data.ui = {
         compact: true, open: !!o.open, tab: o.tab ?? 'options', icons: '../../src/icons/attack', tiles, more, fill: dialFill(result.target), fillFrom: dialFill(result.target), count: modLines.length,
         aim: aimSegments(data.aims, data.modifiers.aim), talents: talentViews(talentOptions), sights: data.sightOptions.map((s) => ({ ...s, selected: s.value === 'none' })),
+        dual: dualView({ options: data.twoWeaponOptions, choice: data.twoWeaponChoice, plan: data.twoWeaponPlan, lookup: () => ({ id: 'w3', name: data.twoWeaponOptions[0]?.name, img: '', isRanged: ranged, usesAmmo: ranged, system: { damage: ranged ? '1d10+2' : '1d10+3', damageType: 'Energy', penetration: ranged ? 3 : 2, clip: { value: 18, max: 30 } } }) }),
         toggles: situationToggles(data), tags: weaponTags(weapon.items), facts: rangedFacts({ weapon, ammoText: data.ammoText, distance: data.distance, rangeName: data.rangeName, rangeBonus: data.rangeBonus, status: o.status ?? '' }),
     };
     return data;
@@ -91,9 +103,9 @@ function page(name, o) {
     let body = template(data);
     // set the panel the way the application class does (data attributes), the rest is the real markup
     body = body.replace('class="dh-prompt-body dm-attack"', `class="dh-prompt-body dm-attack" data-overlay="${o.overlay ? 'true' : 'false'}"`);
-    const width = o.overlay ? 520 : o.open ? 860 : 520;
+    const width = o.width ?? (o.overlay ? 520 : o.open ? 860 : 520);
     const html = `<!doctype html><html><meta charset="utf-8"><title>${name}</title><style>${css}\n${chrome}</style>
-<body class="${o.scale ? '' : ''}" style="${o.scale ? `zoom:${o.scale}` : ''}"><div class="dh-sidebar-sim">sidebar</div>
+<body ${o.detail ? 'data-detail="1"' : ''} style="${o.scale ? `zoom:${o.scale}` : ''}"><div class="dh-sidebar-sim">sidebar</div>
 <form class="application dh-prompt dh-ui dh-dialog" style="width:${width}px"><header class="window-header"><span class="window-title">Weapon Attack</span></header><section class="window-content">${body}</section></form>
 <script>${script}</script></html>`;
     writeFileSync(resolve(out, `${name}.html`), html);
@@ -110,6 +122,11 @@ const SHOTS = [
     ['07-small-screen-overlay', { open: true, tab: 'talents', talents: 12, overlay: true, viewport: [1024, 768] }],
     ['08-many-warnings', { training: 'Power', reach: 'The target is 8.5 m away: a melee attack needs it within reach (about 3 m).', sight: 'Darkness: −20 on the attack, no Blind Fighting', remembered: true, talents: 5, autoStunned: true }],
     ['10-scale-125-1366x768', { talents: 12, lines: 15, scale: 1.25, mods: 5, viewport: [1366, 768] }],
+    ['11-dual-melee', { dual: 'on', talents: 4, mods: 3 }],
+    ['12-dual-ranged', { ranged: true, dual: 'on', talents: 3, mods: 4 }],
+    ['13-dual-switch-off', { dual: 'off', talents: 4 }],
+    ['14-tags-narrow-window', { ranged: true, mods: 9, width: 400, talents: 0 }],
+    ['15-tags-detail-open', { ranged: true, mods: 9, detail: true, talents: 2 }],
     ['09-long-german-names', { talents: 8, weaponName: 'Kettenschwert der Unerschütterlichen Schwesternschaft von Ophelia VII', talentNames: ['Meisterhafter Schwertkämpfer der Schwesternschaft', 'Waffenmeister (Nahkampfwaffen)', 'Unaufhaltsamer Ansturm', 'Beidhändigkeit', 'Zweiwaffenkämpfer (Nahkampf)', 'Blindkampf', 'Rechtschaffener Zorn', 'Eiserne Kiefer'], mods: 6 }],
 ];
 const made = SHOTS.map(([n, o]) => page(n, o));

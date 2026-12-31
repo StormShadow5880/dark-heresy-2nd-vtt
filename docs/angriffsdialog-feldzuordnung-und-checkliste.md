@@ -21,7 +21,7 @@ Jedes Feld hat genau eine Eingabe (das Originalfeld, im Panel-Reiter „Options�
 | `braced` | Ja/Nein | schwere Waffe | – | Options |
 | `intoMelee` | Ja/Nein | Fernkampf | – | Options |
 | `outnumbering` | Ja/Nein | Nahkampf | – | Options |
-| `twoWeaponChoice.enabled` / `.weaponId` / `.action` | Ja/Nein, Text | Zweiwaffenangriff möglich | – | Options |
+| `twoWeaponChoice.enabled` / `.weaponId` / `.action` | Ja/Nein, Text | Zweiwaffenangriff möglich | Der Block steht einmal; in der kompakten Ansicht wird er direkt unter die Waffenkarte verschoben (nicht kopiert), mit zweiter Karte „Off hand“ | unter der Waffenkarte |
 | `talentSelected.<tick>` | Ja/Nein je Talent | passendes Talent | Talent-Schalter (Leiste und Reiter „Talents“) | Options |
 | `modifiers.difficulty` | Zahl | immer | – | Options |
 | `modifiers.aim` | Zahl 0/10/20 | Zielen erlaubt (nicht bei All Out Attack) | Segmente „Aim“ | Options |
@@ -72,6 +72,11 @@ Vorbereitung: Szene mit zwei Tokens (SC und NSC, Ziel mit T anvisiert), SC mit N
 24. Reiter wechseln: „Modifiers“ (nur Anzeige), „Talents“, „Options“. Eingaben in Options bleiben beim Wechsel erhalten.
 25. Escape: aktuell schließt es das Fenster (Unterreiter-Schließen ist noch nicht umgesetzt).
 
+### F2. Tags und Zweiwaffen
+- 31a. Waffe mit 9 Modifikationen: Fenster schmaler/breiter ziehen, Panel öffnen, UI-Skalierung ändern. Soll: so viele Tags nebeneinander wie passen, „+N“ stimmt, keine zweite Zeile; „+N“ anklicken zeigt alle.
+- 31b. Zwei Nahkampfwaffen mit Two-Weapon Wielder: Schalter unter der Karte, an: zweite Karte „Off hand“, Waffe und Angriffsart wählbar, Abzug −20 (−10 mit Ambidextrous). Aus: Layout wie vorher.
+- 31c. Ohne Talent: kein Schalter. Wurf: Hauptangriff sofort, zweiter wartet im Kampf-Reiter wie bisher.
+
 ### F. Wurf und Robustheit
 26. „Roll attack“ einmal klicken: genau ein Wurf, eine Chatkarte, Aktion genau einmal gebucht.
 27. Doppelklick schnell: weiterhin nur ein Wurf.
@@ -96,13 +101,12 @@ Geschlossen (automatisiert geprüft, soweit ohne Foundry möglich; Live-Prüfung
 - Platzierung rechts, nach links versetzt oder Überlagerung: `panelPlacement` (Sidebar-Breite und UI-Skalierung gehen ein).
 - Escape schließt zuerst das Panel und gibt den Fokus an den Auslöser zurück; danach schließt Escape das Fenster.
 - Talentfilter und Scrollposition bleiben beim Neuzeichnen erhalten (Zustand je Fenster).
-- Waffen-Tags (3 sichtbar, dann „+N“ mit allen Namen im Tooltip).
+- Waffen-Tags nach gemessener Breite (ResizeObserver, `fitCount`): so viele wie nebeneinander passen, Platz für „+N“, kein Abschneiden, keine zweite Zeile; „+N" hat Tooltip und klappt die Liste aller Tags auf. Neuberechnung bei Fenstergröße, Panelwechsel und UI-Skalierung.
+- Zweiwaffenkampf: Schalter „Attack with both weapons“ direkt unter der Waffenkarte (nur wenn die bestehende Logik ihn anbietet), bei Aktivierung zweite Karte (Bild, Name, Schaden, PEN, Magazin, Angriffsart, Abzug aus dem bestehenden Plan), Haupt-/Nebenhand-Kennzeichnung, Waffen- und Angriffsartwahl direkt darunter. Eigene Zielwerte je Waffe gibt es im System nicht, deshalb stehen dort nur der Plan-Abzug und ggf. der Grund, warum es nicht geht.
 - Fernkampf-Karte: Magazin, Munitionsart, Waffenstatus, Entfernung, Reichweitenstufe (nur vorhandene Werte).
 - Animationen: Ring läuft vom alten Stand, Panel gleitet ein, geänderte Modifikatorzeile leuchtet einmal, Kacheln/Schalter blenden über, Würfelsymbol kippt beim Klick; `prefers-reduced-motion` schaltet alles ab. Nichts davon wartet der Wurf ab.
 
 Weiter offen / Abweichungen:
-- Das +N der Waffen-Tags richtet sich nach einer festen Zahl (3), nicht nach der gemessenen Breite.
 - „Aktive Kachel“-Animation ist ein Überblenden der Kontur (kein eigener Effekt).
-- Zweiwaffenkampf: die Auswahl steht unverändert in Options.
 - Kein Vergleichstest mit echten Würfen und Foundry-Ereignissen; die Vergleichstests prüfen die erzeugten Formularwerte, die Einmaligkeit des Wurf-Einstiegs und dass die Schnellzugriffe nichts außer dem Originalfeld anfassen.
 - Die Screenshots zeigen die echte Vorlage und das echte `ui.scss`; `dark-heresy-2nd.scss` ist im Harness nicht geladen (die eigenständige Sass-Kompilierung meldet dort einen alten, nicht von dieser Arbeit stammenden Selektorfehler; der Gulp-Build läuft).

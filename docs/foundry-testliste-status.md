@@ -359,3 +359,4 @@ Gebaut nach dem Compendium-Text der Qualität „Force“ (`rules/force-weapon.m
 - Schnellleiste mit Situationsschaltern, gespeicherter Panelzustand (je Benutzer), Platzierung rechts/links/Überlagerung, Escape-Reihenfolge mit Fokusrückgabe, Filter und Scroll bleiben, Waffen-Tags mit +N, Fernkampf-Karte vollständig, Animationen mit Reduced Motion.
 - Sicht außerhalb von Foundry: `node scripts/visual-attack.mjs --shots` (vorher `npm i --no-save handlebars sass`); Ergebnis in `docs/visual/`.
 - Tests: `test/attack-parity.test.mjs`, `test/attack-view.test.mjs`, `test/attack-template-fields.test.mjs`. Live-Tests in Foundry stehen aus (Checkliste).
+- Waffen-Tags nach gemessener Breite (+N mit Detailliste) und Zweiwaffen-Schalter mit zweiter Karte unter der Waffenkarte; Vorschau-Seiten 11–15 in `docs/visual/`; Tests `test/attack-layout.test.mjs`.

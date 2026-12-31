@@ -75,7 +75,7 @@ export function weaponTags(items = [], max = 3) {
     const tags = [...items].filter((i) => i && (i.isWeaponModification || i.isAttackSpecial || i.type === 'weaponModification' || i.type === 'attackSpecial')).map((i) => ({ name: String(i.name ?? ''), kind: i.isWeaponModification || i.type === 'weaponModification' ? 'mod' : 'special' }));
     const shown = tags.slice(0, max);
     const rest = tags.slice(max);
-    return { shown, more: rest.length, moreTitle: rest.map((t) => t.name).join(', ') };
+    return { all: tags, shown, more: rest.length, moreTitle: rest.map((t) => t.name).join(', ') };
 }
 
 /** The facts of the weapon card of a ranged weapon, only what the system already holds (no calculation) */
@@ -125,4 +125,30 @@ export function onceAtATime(fn) {
         busy = true;
         try { return await fn(...args); } finally { busy = false; }
     };
+}
+
+/** The facts of a weapon card (main hand and off hand), only what the item holds */
+export function weaponSummary(weapon) {
+    if (!weapon) return null;
+    const sys = weapon.system ?? {};
+    const clip = sys.clip ?? {};
+    return {
+        id: weapon.id ?? '',
+        name: String(weapon.name ?? ''),
+        img: weapon.img ?? '',
+        damage: sys.damage ?? '',
+        damageType: sys.damageType ?? '',
+        penetration: Number(sys.penetration) || 0,
+        isRanged: !!weapon.isRanged,
+        magazine: weapon.isRanged && weapon.usesAmmo ? `${clip.value ?? 0} / ${clip.max ?? 0}` : '',
+    };
+}
+
+/** Two-weapon view: shown when the character may attack with two weapons and the switch is on; the numbers are the plan the rules already hold */
+export function dualView({ options = [], choice = {}, plan = null, lookup = () => null } = {}) {
+    if (!options.length) return { available: false, on: false, second: null };
+    const on = !!choice.enabled;
+    const item = on ? lookup(choice.weaponId) : null;
+    const second = on && item ? { ...weaponSummary(item), action: choice.action ?? '', penalty: plan?.allowed ? plan.penalty : null, penaltyFrom: plan?.allowed ? plan.penaltyFrom : '', problem: plan && !plan.allowed ? (plan.reasons ?? []).join('; ') : '' } : null;
+    return { available: true, on, second };
 }

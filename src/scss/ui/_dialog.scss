@@ -1002,23 +1002,76 @@
         flex: 0 0 auto;
     }
     .dm-tags {
+        display: block;
+        margin-top: 2px;
+        min-width: 0;
+    }
+    .dm-tags__row {
         display: flex;
         flex-wrap: nowrap;
         gap: 4px;
-        margin-top: 2px;
         overflow: hidden;
+        min-width: 0;
     }
     .dm-tag {
+        flex: none;
         font-size: 0.7rem;
         border: 1px solid #725738;
         border-radius: 3px;
         padding: 1px 5px;
-        max-width: 11em;
-        overflow: hidden;
-        text-overflow: ellipsis;
         white-space: nowrap;
+        background: transparent;
+        color: inherit;
+        &[hidden] {
+            display: none;
+        }
         &:focus-visible {
             outline: 2px solid #ffdb82;
+        }
+    }
+    .dm-tags__detail {
+        position: absolute;
+        left: 6px;
+        right: 6px;
+        top: calc(100% + 2px);
+        z-index: 4;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 6px;
+        background: #151414;
+        border: 1px solid var(--dm-edge);
+        border-radius: 4px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+        &[hidden] {
+            display: none;
+        }
+    }
+    .dm-card {
+        position: relative;
+    }
+    .dm-card__text {
+        flex: 1;
+    }
+    .dm-hand {
+        align-self: flex-start;
+        font-size: 0.65rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--dm-brass);
+        border: 1px solid var(--dm-edge);
+        border-radius: 3px;
+        padding: 0 5px;
+    }
+    .dm-card--off {
+        margin: 4px 0;
+        border-style: dashed;
+    }
+    .dm-twoweapon-slot {
+        display: flex;
+        flex-direction: column;
+        .dh-twoweapon {
+            margin: 0;
         }
     }
     .dm-tag--more {

@@ -10,7 +10,8 @@ import { guardAction, guardCombatAction } from '../combat/action-account.mjs';
 import { blockOf, troubleView } from '../combat/weapon-state.mjs';
 import { consumeInspired } from '../combat/inspire.mjs';
 import { forgetAttack, rememberAttack } from '../rolls/dialog-memory-store.mjs';
-import { PanelState, aimIntent, aimSegments, attackTiles, dialFill, onceAtATime, panelPlacement, rangedFacts, sightIntent, situationToggles, talentIntent, talentViews, tileIntent, toggleIntent, weaponTags } from '../rules/attack-view.mjs';
+import { fitTags, observeTags, placeTwoWeapon, toggleTagDetail } from '../ui/attack-layout.mjs';
+import { PanelState, dualView, aimIntent, aimSegments, attackTiles, dialFill, onceAtATime, panelPlacement, rangedFacts, sightIntent, situationToggles, talentIntent, talentViews, tileIntent, toggleIntent, weaponTags } from '../rules/attack-view.mjs';
 import { DarkHeresySettings } from '../dark-heresy-settings.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { DHPromptApplication } from './dh-prompt-base.mjs';
@@ -71,6 +72,7 @@ export class WeaponAttackDialog extends DHPromptApplication {
             this._panel.setTab(ev.currentTarget.dataset.tab);
             this._setPanel(true, ev.currentTarget);
         });
+        html.find('.dm-tag--more').click((ev) => { ev.preventDefault(); toggleTagDetail(this.element); });
         html.find('.dm-filter').on('input', (ev) => { this._panel.filter = ev.currentTarget.value; this._applyFilter(); });
         html.find('.dh-dialog-body').on('scroll', (ev) => { this._panel.scroll = ev.currentTarget.scrollTop; });
         html.find('[data-dm-panel]').click((ev) => {
@@ -144,12 +146,18 @@ export class WeaponAttackDialog extends DHPromptApplication {
         if (state.open) this.setPosition({ width: place.mode === 'overlay' ? 520 : place.width, left: place.left });
         else this.setPosition({ width: 520 });
         this._base = place;
+        fitTags(this.element);
     }
 
     async _onRender(context, options) {
         await super._onRender(context, options);
         if (!this.data.ui?.compact) return;
+        placeTwoWeapon(this.element);
         this._layout();
+        // the tags that fit; again whenever the card changes its width (window, panel, UI scale)
+        this._tagObserver?.disconnect();
+        fitTags(this.element);
+        this._tagObserver = observeTags(this.element);
         // a redraw keeps the filter and the scroll position of the panel
         const input = this.element.querySelector('.dm-filter');
         if (input) input.value = this._panel.filter;
@@ -204,6 +212,7 @@ export class WeaponAttackDialog extends DHPromptApplication {
             sights: (this.data.sightOptions ?? []).map((o) => ({ ...o, selected: o.value === this.data.visibility })),
             toggles: situationToggles(this.data),
             tags: weaponTags(weapon?.items ?? []),
+            dual: dualView({ options: this.data.twoWeaponOptions ?? [], choice: this.data.twoWeaponChoice, plan: this.data.twoWeaponPlan, lookup: (id) => this.data.sourceActor?.items?.get?.(id) }),
             facts: rangedFacts({ weapon, ammoText: this.data.ammoText, distance: this.data.distance, rangeName: this.data.rangeName, rangeBonus: this.data.rangeBonus, status }),
         };
         if (this.data.weaponSelect) this._panel.open = true;
@@ -212,6 +221,11 @@ export class WeaponAttackDialog extends DHPromptApplication {
 
     async _cancelAttack(event) {
         await this.close();
+    }
+
+    async close(options) {
+        this._tagObserver?.disconnect();
+        return super.close(options);
     }
 
     /** a second click (or Enter and click) while the attack is made does not make another one */
