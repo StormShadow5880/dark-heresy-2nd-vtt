@@ -1,3 +1,4 @@
+import { armourAgainstWarpWeapons } from '../rules/trait-damage.mjs';
 import { assignFlag } from '../actions/damage-undo.mjs';
 import { hitDropdown } from '../rules/hit-locations.mjs';
 import { criticalEntryId, getCriticalDamage } from '../rules/critical-damage.mjs';
@@ -19,6 +20,8 @@ export class AssignDamageData {
     hit;
     damageType = damageTypeDropdown();
     ignoreArmour = false;
+    /** Warp Weapons: the worn armour is warp-protected, so it counts after all (a choice of the dialog) */
+    warpProtected = false;
 
     armour = 0;
     tb = 0;
@@ -81,7 +84,7 @@ export class AssignDamageData {
         let totalPenetration = Number.parseInt(this.hit.totalPenetration);
 
         // Reduce Armour by Penetration
-        let usableArmour = this.armour;
+        let usableArmour = armourAgainstWarpWeapons({ armour: this.armour, warpWeapon: !!this.hit?.warpWeapon, warpProtected: this.warpProtected });
         usableArmour = usableArmour - totalPenetration;
         if (usableArmour < 0) {
             usableArmour = 0;

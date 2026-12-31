@@ -7,6 +7,9 @@ import { isUsable, stateOf } from '../rules/loot/condition.mjs';
 import { tr } from '../i18n.mjs';
 import { compatibility, planLoad, planUnload, reserveFor, roundsOf } from '../rules/ammo-model.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
+import { reloadCost } from '../rules/action-offers.mjs';
+import { costLabel } from '../rules/action-account.mjs';
+import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
 import { SUPPLY_FLAG, ammoOptions, isStack, planRefill, planReturn, stackFits, supplyView } from '../rules/ammo-supply.mjs';
 
 import { effectsOfWeapon, scaled } from '../rules/weapon-mod-model.mjs';
@@ -103,7 +106,7 @@ export async function loadMagazine(actor, weaponItem, magId) {
         if (plan.returned) await createReturned(actor, weaponItem, plan.returned, loadedItem);
         await ChatMessage.create({
             speaker: ChatMessage.getSpeaker({ actor }),
-            content: `<p><strong>${esc(actor.name)}</strong> (${esc(weaponItem.name)}): ${plan.notes.map(esc).join('; ')}.${weaponItem.system.reload ? ` Reload: ${esc(weaponItem.system.reload)}.` : ''}</p>`,
+            content: `<p><strong>${esc(actor.name)}</strong> (${esc(weaponItem.name)}): ${plan.notes.map(esc).join('; ')}.${weaponItem.system.reload ? ` Reload: ${esc(weaponItem.system.reload)}${hasTalent(talentsOf(actor.items), 'Rapid Reload') ? ` (Rapid Reload: ${costLabel(reloadCost({ text: weaponItem.system.reload, rapid: true }))})` : ''}.` : ''}</p>`,
         });
         return { ok: true, plan };
     } finally {

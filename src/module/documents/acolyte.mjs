@@ -1,3 +1,5 @@
+import { neverDieOn } from '../combat/talent-healing.mjs';
+import { namedTalents, talentCharAlternatives } from '../rules/test-offers.mjs';
 import { armorMongerPlan } from '../rules/armor-monger.mjs';
 import { unnaturalDegrees } from '../rules/tactical/degrees.mjs';
 import { armourPointsBonus } from '../rules/quality-effects.mjs';
@@ -17,6 +19,10 @@ import { eliteAdvances } from '../rules/elite-advances.mjs';
 import { fieldMatch } from '../rules/config.mjs';
 import { num, sumSpentXp } from '../rules/advancement.mjs';
 import { isPsychicPowerActive } from '../actions/psychic-effect-manager.mjs';
+import { LUMINEN_FLAG, LUMINEN_ID, luminenProfiles } from '../rules/luminen.mjs';
+import { talentsOf } from '../rules/talent-query.mjs';
+import { touchedByTheFates, witchFinderAdvance } from '../rules/rule-gaps.mjs';
+import { initiativeFor } from '../rules/initiative.mjs';
 import { UNARMED_FLAG, UNARMED_ID, UNARMED_NAME, unarmedProfile } from '../rules/unarmed.mjs';
 import { ELITE_FLAG, isUntouchable, untouchableFellowship } from '../rules/elite-purchase.mjs';
 import { characteristicChoices } from '../rules/skill-characteristic.mjs';
@@ -153,12 +159,14 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         simpleSkillData.charChoices = characteristicChoices(
             this.skills[skillName],
             Object.entries(this.characteristics).map(([key, c]) => ({ key, short: c.short, label: c.label, total: c.total })),
+            talentCharAlternatives({ talents: namedTalents(this.items), skillKey: skillName }),
         );
         simpleSkillData.trainingValue = this._skillAdvanceToValue(skill.advance);
         simpleSkillData.plainLabel = label;
         simpleSkillData.skillKey = skillName;
         simpleSkillData.specKey = specialityName; // the relationship section of the dialog needs to know which skill this is
         simpleSkillData.relationPreset = options.relationPreset;
+        simpleSkillData.isRetry = !!options.retry; // a retry of a talent is not offered again
         simpleSkillData.repair = options.repair ?? null; // Tech-Use test to repair an item (combat/repair-service.mjs)
         const rollData = simpleSkillData.rollData;
         rollData.actor = this;
@@ -205,6 +213,33 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
         );
         item.unarmedProfile = profile;
         return item;
+    }
+
+    /** Constant Vigilance (rules/initiative.mjs): two dice and a better characteristic for the initiative of this actor; the stored base stays */
+    _constantVigilance() {
+        const r = initiativeFor({ items: this.items, characteristics: this.characteristics, characteristic: this.initiative.characteristic, base: this.initiative.base });
+        if (!r.note) return;
+        this.initiative.base = r.base;
+        this.initiative.bonus = r.bonus;
+        this.initiative.vigilance = r.note;
+    }
+
+    /** Luminen Shock and Blast as virtual weapons (rules/luminen.mjs): built from the talents and the Willpower Bonus every time, never stored */
+    get luminenWeapons() {
+        return luminenProfiles({ talents: talentsOf(this.items), willpowerBonus: this.characteristics?.willpower?.bonus }).map((p) => new CONFIG.Item.documentClass(
+            {
+                _id: LUMINEN_ID[p.kind],
+                name: p.name,
+                type: 'weapon',
+                img: 'icons/svg/lightning.svg',
+                system: {
+                    class: p.class, type: 'Luminen', damage: p.damage, damageType: p.damageType, penetration: p.penetration, attackBonus: 0, range: p.range,
+                    weight: 0, equipped: true, reload: '', clip: { max: 0, value: 0 }, rateOfFire: p.rateOfFire, source: 'Talent',
+                },
+                flags: { [SYSTEM_ID]: { [LUMINEN_FLAG]: { kind: p.kind, bonus: p.bonus }, nested: p.specials.map((sp, i) => ({ _id: `Lumi${p.kind}${i}`.padEnd(16, '0').slice(0, 16), name: sp.name, type: 'attackSpecial', system: { hasLevel: !!sp.hasLevel, level: 0, enabled: true } })) } },
+            },
+            { parent: this },
+        ));
     }
 
     /**
@@ -371,6 +406,7 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
     }
 
     _computeCharacteristics() {
+        const neverDie = neverDieOn(this);
         for (const [name, characteristic] of Object.entries(this.characteristics)) {
             characteristic.total = characteristic.base + characteristic.advance * 5 + characteristic.modifier;
             characteristic.bonus = Math.floor(characteristic.total / 10) + characteristic.unnatural;
@@ -394,13 +430,18 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
                 characteristic.bonus = Math.floor(characteristic.total / 10) + characteristic.unnatural;
             }
 
-            applyFatigue(characteristic, effectiveFatigue(this.fatigue.value, fatigueOrigin(this.bio).ignoredLevels));
+            // Never Die: the penalties of fatigue are ignored until the combat ends (the stored value stays, combat/talent-healing.mjs)
+            applyFatigue(characteristic, effectiveFatigue(this.fatigue.value, neverDie ? Infinity : fatigueOrigin(this.bio).ignoredLevels));
         }
 
         this.system.insanityBonus = Math.floor(this.insanity / 10);
         this.system.corruptionBonus = Math.floor(this.corruption / 10);
         this.psy.currentRating = this.psy.rating - this.psy.sustained;
         this.initiative.bonus = this.characteristics[this.initiative.characteristic].bonus;
+        this._constantVigilance();
+        // Touched by the Fates (X): the maximum of Fate Points of a creature (the points themselves are given once when the trait is added, combat/talent-healing.mjs)
+        const fates = touchedByTheFates([...this.items].filter((i) => i.type === 'trait').map((i) => ({ name: i.name, level: i.system?.level })));
+        if (fates && this.system.fate) this.system.fate.max = Math.max(Number(this.system.fate.max) || 0, fates);
         // the limit comes from the bonuses before fatigue (see rules/fatigue.mjs), otherwise it would shrink while the fatigue rises
         this.fatigue.max = fatigueMax(this.characteristics, { toughnessExtra: fatigueOrigin(this.bio).thresholdToughnessExtra });
     }
@@ -421,10 +462,12 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
     }
 
     _computeSkills() {
-        for (let skill of Object.values(this.skills)) {
+        const talents = talentsOf(this.items);
+        for (let [skillKey, skill] of Object.entries(this.skills)) {
             let short = !skill.characteristic || skill.characteristic === '' ? skill.characteristics[0] : skill.characteristic;
             let characteristic = this._findCharacteristic(short);
-            skill.current = characteristic.total + this._skillAdvanceToValue(skill.advance);
+            // Witch Finder counts as Psyniscience Rank 1 (rules/rule-gaps.mjs)
+            skill.current = characteristic.total + this._skillAdvanceToValue(witchFinderAdvance(skillKey, skill.advance, talents));
 
             if (skill.isSpecialist) {
                 for (let speciality of Object.values(skill.specialities)) {

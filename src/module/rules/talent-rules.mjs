@@ -27,6 +27,8 @@ export const TALENT_RULES = [
     { id: 'weapon-tech', talent: 'Weapon-Tech', source: 'PG 133 CB', mode: 'option', tick: 'weapon-tech', label: 'Weapon-Tech: +Intelligence Bonus damage and penetration (once per encounter, until the end of the round: the system does not count it)', when: { weaponTypes: ['Melta', 'Plasma', 'Power', 'Exotic'] }, effects: [{ type: 'damage', stat: 'intelligence', mult: 1 }, { type: 'penetration', stat: 'intelligence', mult: 1 }] },
     { id: 'killing-strike', talent: 'Killing Strike', source: 'PG 129 CB', mode: 'option', tick: 'killing-strike', label: 'Killing Strike: the melee attack cannot be avoided (1 Fate Point)', when: { weapon: 'melee' }, effects: [{ type: 'unavoidable' }], fate: 'declare' },
     { id: 'one-on-one', talent: 'One-on-One', source: 'PG 61 EB', mode: 'option', tick: 'one-on-one', label: 'Fighting a single enemy in melee: extra degrees of success = half the Weapon Skill Bonus (rounded down)', when: { weapon: 'melee' }, effects: [{ type: 'degrees', stat: 'weaponSkill', half: 'down' }] },
+    { id: 'double-team', talent: 'Double Team', source: 'GRW 126', mode: 'option', tick: 'double-team', label: 'Double Team: you outnumber the enemy (+10 Weapon Skill, on top of the normal outnumbering bonus)', when: { weapon: 'melee' }, effects: [{ type: 'attack', value: 10 }] },
+    { id: 'double-team-ally', talent: 'Double Team', source: 'GRW 126', mode: 'option', tick: 'double-team-ally', label: 'Double Team: an ally who also has Double Team attacks the same enemy (+10 more, +20 in all)', when: { weapon: 'melee', requires: 'double-team' }, effects: [{ type: 'attack', value: 10 }] },
     { id: 'takedown', talent: 'Takedown', source: 'Core Rulebook', mode: 'option', tick: 'takedown', label: 'Takedown: the hit causes no wounds if damage is left after armour and Toughness Bonus; the target tests Toughness instead (stunned and prone on a failure)', when: { weapon: 'melee', actions: ['Standard Attack', 'Charge'] }, effects: [] },
     { id: 'inescapable-attack', talent: 'Inescapable Attack', source: 'PG 128 CB', mode: 'auto', spec: true, when: { actions: ['All Out Attack', 'Called Shot', 'Charge', 'Standard Attack', 'Stun'] }, effects: [{ type: 'evasion-penalty', perDegree: 10 }] },
 ];
@@ -60,7 +62,7 @@ export function evaluateTalentRules(ctx) {
         const auto = targetTraits.has('daemonic');
         const checked = auto || !!selected['daemon-target'];
         ticks.set('daemon-target', { checked, auto });
-        options.push({ tick: 'daemon-target', label: 'Target is a Daemon', talent: 'Daemonhunter / Instrument of His Will', source: 'PG 60 / 61 EB', checked, auto, fate: null, disabled: '' });
+        options.push({ tick: 'daemon-target', label: 'Target is a Daemon', name: 'Target is a Daemon', tip: 'Daemonhunter / Instrument of His Will', talent: 'Daemonhunter / Instrument of His Will', source: 'PG 60 / 61 EB', checked, auto, fate: null, disabled: '' });
     }
     const tickOf = (rule, group = '') => `${rule.tick ?? rule.id}${group ? `:${group}` : ''}`;
     const isChecked = (tick) => ticks.get(tick)?.checked ?? !!selected[tick];
@@ -82,7 +84,7 @@ export function evaluateTalentRules(ctx) {
                 const auto = !!state?.auto;
                 const checked = state ? state.checked : !!selected[tick];
                 const cost = rule.fate && ctx.fate < 1 ? 'no Fate Point left' : '';
-                if (!options.some((o) => o.tick === tick)) options.push({ tick, label: group ? `${rule.label} (${group})` : rule.label, talent: rule.talent, source: rule.source, checked: checked && !cost, auto, fate: rule.fate ?? null, disabled: cost });
+                if (!options.some((o) => o.tick === tick)) options.push({ tick, label: group ? `${rule.label} (${group})` : rule.label, name: group ? `${rule.talent} (${group})` : rule.talent, tip: group ? `${rule.label} (${group})` : rule.label, talent: rule.talent, source: rule.source, checked: checked && !cost, auto, fate: rule.fate ?? null, disabled: cost });
                 if (!(checked && !cost)) continue;
             }
             applied.push({ id: rule.id, talent: rule.talent, group, source: rule.source });

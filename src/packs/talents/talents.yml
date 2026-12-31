@@ -121,9 +121,9 @@ type: talent
 ---
 data:
     aptitudes: Offence, Toughness
-    benefit: a Full Action, suffering 1d5-2 for +10 WP.
+    benefit: 'As a Full Action the character suffers 1d5-2 levels of Fatigue (minimum 1, never wounds) and gains +10 on Willpower tests to resist Fear, Pinning, psychic powers and Corruption for one hour or until the end of the current encounter. It does not stack. While it is active the character may fall into a Frenzy as a Free Action.'
     cost: 0
-    prerequisites: ''
+    prerequisites: Willpower 30
     source: PG 57 EI
     tier: '1'
 img: systems/dark-heresy-2nd/icons/items/flail/flail_03_t.PNG
@@ -173,7 +173,7 @@ type: talent
 ---
 data:
     aptitudes: Willpower, Defence
-    benefit: Ignore mundane horrors.
+    benefit: 'Ordinary horrors (corpses, mutilation, bloodshed) cause neither Fear tests nor Insanity Points. Daemons, Warp manifestations and other supernatural horrors remain fully effective. At a Fear test the player says whether the horror is ordinary; the Game Master decides.'
     cost: 0
     prerequisites: 'Willpower 40'
     source: PG 128 CB
@@ -195,7 +195,7 @@ type: talent
 ---
 data:
     aptitudes: Agility, General
-    benefit: Stand as a Free Action.
+    benefit: 'Getting up from Prone is a Free Action instead of a Half Action.'
     cost: 0
     prerequisites: 'Agility 30'
     source: PG 129 CB
@@ -206,8 +206,7 @@ type: talent
 ---
 data:
     aptitudes: Agility, Defence
-    benefit: When he would make an Agility test to avoid attacks from weapons with the
-        Spray quality, he may make the test using his Dodge (Ag) skill instead.
+    benefit: 'When he would make an Agility test to avoid attacks from weapons with the Spray quality, he may make the test using his Dodge (Ag) skill instead. The test is free (no Reaction); after a failure a regular Dodge as a Reaction is still possible.'
     cost: 0
     prerequisites: ''
     source: PG 63 EO
@@ -265,7 +264,7 @@ type: talent
 ---
 data:
     aptitudes: Agility, Fieldcraft
-    benefit: Reduce reload time by half time.
+    benefit: 'Reduce reload time by half: a Full Action becomes a Half Action, a Half Action becomes a Free Action, longer reloads are halved.'
     cost: 0
     prerequisites: ''
     source: PG 131 CB
@@ -500,7 +499,7 @@ type: talent
 ---
 data:
     aptitudes: Intelligence, Knowledge
-    benefit: Can reduce Influence by 1 to gain 1d5 Subtlety.
+    benefit: 'Can spend points of Influence voluntarily: for each point the warband gains 1d5 Subtlety. The Game Master approves it; nothing is spent when the warband cannot gain any more.'
     cost: 0
     prerequisites: 'Intelligence 35'
     source: PG 125 CB
@@ -814,10 +813,13 @@ type: talent
 ---
 data:
     aptitudes: Psyker, Defence
-    benefit: psyker or ally within 10 metres target of a psychic power suffer any number
-        of levels of Fatigue, each level grants +10 to opposed test to resist or avoid.
+    benefit: When a psyker or an ally within 10 metres is the target of a psychic power,
+        the Penitent Psyker may suffer any number of levels of Fatigue. Each level grants
+        the target +10 on the opposed test to resist or avoid the power. If the protected
+        target rolls doubles on this test, the Penitent Psyker causes Psychic Phenomena
+        as if he had taken a Focus Power action, whether the test succeeds or not.
     cost: 0
-    prerequisites: ''
+    prerequisites: 'Psy rating, Strong Minded, Willpower 40'
     source: PG 58 EI
     tier: '2'
 img: systems/dark-heresy-2nd/icons/talents/blue/b_18.png
@@ -910,7 +912,7 @@ type: talent
 data:
     aptitudes: Weapon Skill/Ballistic Skill, Finesse
     benefit: Attacks with two weapons count as being part of the same Half Action, and
-        both tests made to attack with the weapons suer a 20 penalty.
+        both tests made to attack with the weapons suffer a 20 penalty.
     cost: 0
     prerequisites: ''
     source: PG 132 CB
@@ -948,7 +950,7 @@ data:
     benefit: As a Half Action, may make one Standard Attack action with a melee weapon
         against a foe, plus one additional Standard Attack action with the same weapon
         targeting each other foe also engaged in melee combat with the character beyond
-        the rst (to a maximum number of attacks up to his Weapon Skill bonus).
+        the first (to a maximum number of attacks up to his Weapon Skill bonus).
     cost: 0
     prerequisites: 'Weapon Skill 40'
     source: PG 133 CB
@@ -1149,7 +1151,9 @@ type: talent
 ---
 data:
     aptitudes: Fellowship, Leadership
-    benefit: Affect NPCs within 100xFelB metres with Social skills.
+    benefit: When targeting friendly NPCs through skills that have either the Social or
+        Leadership Aptitudes (such as Charm, Command, and Intimidate), he can affect those
+        within 100 times his Fellowship bonus in metres rather than 10 times that number.
     cost: 0
     prerequisites: 'Fellowship 40, Willpower 40'
     source: PG 127 CB

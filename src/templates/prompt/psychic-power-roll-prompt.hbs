@@ -94,11 +94,25 @@
                             <span class="dh-field__span">{{signed modifiers.bonus}}</span>
                         </div>
                     {{/if}}
+                    {{#if offerTainted}}
+                        <div class="dh-field__wrapper" data-tooltip="Tainted Psyker: Corruption points up to the Psy Rating. Each point gives +10 on the test and +5 on the Psychic Phenomena roll. The Corruption is booked after the roll.">
+                            <span class="dh-field__span">Tainted Psyker (Corruption points)</span>
+                            <input class="dh-field__input" type="number" data-dtype="Number" name="taintedPoints" min="0" value="{{taintedPoints}}" />
+                        </div>
+                    {{/if}}
                     {{#if hasConduit}}
                         <div class="dh-field__wrapper" data-tooltip="Spend a Fate Point: the system rolls 1d5 and adds it to the Psy Rating that is used. +30 on the Psychic Phenomena roll.">
                             <span class="dh-field__span">Warp Conduit (Fate Point)</span>
                             <span class="dh-field__input check">
                                 <input type="checkbox" data-dtype="Boolean" {{checked useConduit}} name="useConduit" />
+                            </span>
+                        </div>
+                    {{/if}}
+                    {{#if offerDaemonologist}}
+                        <div class="dh-field__wrapper" data-tooltip="Daemonologist: +10 to the Focus Power test when the target of the power is a Daemon.">
+                            <span class="dh-field__span">Daemonologist (+10 vs Daemon)</span>
+                            <span class="dh-field__input check">
+                                <input type="checkbox" data-dtype="Boolean" {{checked useDaemonologist}} name="useDaemonologist" />
                             </span>
                         </div>
                     {{/if}}

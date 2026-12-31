@@ -7,6 +7,8 @@
  *   -> otherwise every hit is reduced by armour (minus penetration) and toughness bonus and applied: wounds first,
  *      the rest becomes critical damage (AssignDamageData) -> one summary of the damage
  */
+import { sprayAvoid } from './spray.mjs';
+import { hasTalent, talentsOf } from './talent-query.mjs';
 import { armourModifier, weaponStatus } from '../combat/heavy-state.mjs';
 import { AssignDamageData } from '../rolls/assign-damage-data.mjs';
 import { MAX_CRITICAL } from './wounds.mjs';
@@ -96,6 +98,7 @@ export function serializeHit(hit) {
         directDamage: Number(hit.directDamage) || 0,
         negatesDaemonic: !!hit.negatesDaemonic,
         negatesNightmare: !!hit.negatesNightmare,
+        warpWeapon: !!hit.warpWeapon,
         negatesDaemonicReason: hit.negatesDaemonicReason ?? '',
         damageType: hit.damageType ?? 'Impact',
         fury: (hit.righteousFury ?? []).map((r) => r.effect).filter(Boolean),
@@ -293,7 +296,7 @@ export function freshChoice(target, entry, choice, weaponId, { forfeited = false
 }
 
 /** Does this answer use a Reaction? Parry and Dodge do (the opposed melee mode, where a defence was free, is retired). */
-export const usesReaction = ({ choice }) => choice === 'dodge' || choice === 'parry';
+export const usesReaction = ({ choice }) => choice === 'dodge' || choice === 'parry' || choice === 'witch';
 
 /**
  * What an answer of the target does to the hits of one row (the one place where the DH2 evasion and the optional opposed melee are told apart).
@@ -304,7 +307,7 @@ export const usesReaction = ({ choice }) => choice === 'dodge' || choice === 'pa
  */
 export function resolveRow(row, choice, check, targetNumber) {
     const hits = row.hits;
-    if (choice !== 'dodge' && choice !== 'parry') {
+    if (choice !== 'dodge' && choice !== 'parry' && choice !== 'witch') {
         // Take the Hit: no defence. A successful attack stands; a failed attack (optional mode) misses, there is nothing to compare.
         const failed = row.mode === 'opposed' && !!row.attackRoll?.failed;
         return { outcome: { prevented: 0, remaining: failed ? [] : hits, missed: failed || hits.length === 0 }, compare: null };
@@ -379,11 +382,24 @@ export function targetNotes({ name, hits, storm = false, area = null }) {
     return notes;
 }
 
+/** Deny the Witch: the Willpower evasion against a psychic attack (only with the talent) */
+function witchChoices(target, evasionPenalty = 0) {
+    if (!hasTalent(talentsOf(target?.items), 'Deny the Witch')) return [];
+    const base = (Number(target?.characteristics?.willpower?.total) || 0) - (Number(evasionPenalty) || 0);
+    return base > 0 ? [{ id: 'witch', label: 'Deny the Witch (WP)', icon: 'fa-hat-wizard', target: base }] : [];
+}
+
+/** The free Spray test as a choice of the row (no Reaction) */
+function sprayChoices(target) {
+    const avoid = sprayAvoid({ talents: talentsOf(target?.items), agility: target?.characteristics?.agility?.total, dodge: target?.skills?.dodge?.current });
+    return avoid ? [{ id: 'avoid', label: avoid.label, icon: 'fa-person-running', target: avoid.target, free: true }] : [];
+}
+
 /**
  * One row of the attack card.
  * @param target {{uuid: string, name: string, skills?: object}} the target actor
  */
-export function newTargetEntry({ takedown = false, tacticalNote = '', inescapable = null, tokenUuid = null, stun = null, target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false, meleeMode = 'dh2', attackerSpecials = [], attackRoll = null, blockedReason = '', feint = false, stance = false, evasionPenalty = 0, unavoidable = false }) {
+export function newTargetEntry({ psychic = false, spray = false, takedown = false, tacticalNote = '', inescapable = null, tokenUuid = null, stun = null, target, hits, melee = false, storm = false, area = null, attackerArmed = false, reroll = false, meleeMode = 'dh2', attackerSpecials = [], attackRoll = null, blockedReason = '', feint = false, stance = false, evasionPenalty = 0, unavoidable = false }) {
     const parry = melee ? parryMalus(fighterOf(target), attackerArmed) : { malus: 0, note: '' };
     // the mode of THIS row is fixed when the card is made (a later change of the setting does not touch a running card)
     const mode = rowMode({ mode: meleeMode, melee });
@@ -412,7 +428,15 @@ export function newTargetEntry({ takedown = false, tacticalNote = '', inescapabl
         melee,
         storm,
         area,
-        choices: defenceChoices(target, { melee, noDodge: !!area && !area.canDodge, attackerArmed, opposed: opposedCtx, evasionPenalty, unavoidable }),
+        choices: [
+            // Spray: the free Agility test comes first (rules/spray.mjs), then the usual Dodge as a Reaction
+            ...(spray ? sprayChoices(target) : []),
+            // Deny the Witch: against a psychic attack Willpower may be used to evade (a Reaction like the Dodge)
+            ...(psychic ? witchChoices(target, evasionPenalty) : []),
+            ...defenceChoices(target, { melee, noDodge: !!area && !area.canDodge, attackerArmed, opposed: opposedCtx, evasionPenalty, unavoidable }),
+        ],
+        spray: !!spray,
+        psychic: !!psychic,
         notes: [...targetNotes({ name: target.name, hits, storm, area }), ...(tacticalNote ? [tacticalNote] : []), ...(parry.note ? [parry.note] : []), ...modeNotes, ...((inescapable ?? evasionPenalty) > 0 ? [`Inescapable Attack: every Dodge or Parry against this attack is −${inescapable ?? evasionPenalty}.`] : []), ...(unavoidable && mode !== 'opposed' ? ['Killing Strike: this attack cannot be avoided.'] : [])],
         mode,
         attackerArmed,

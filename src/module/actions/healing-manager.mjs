@@ -13,6 +13,8 @@
  *
  * The rules (amounts, order, states, timers) are pure functions in rules/healing.mjs. docs/healing.md lists the readings.
  */
+import { chirurgeonFirstAid } from '../rules/rule-gaps.mjs';
+import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
 import { isExecutor } from './gm-executor.mjs';
 import { conditionsOf } from '../combat/condition-list.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
@@ -266,7 +268,7 @@ export function bindHealingMessage(message, html) {
 }
 
 /** The client that created a card asks for the application at once */
-async function createAndApply(card) {
+export async function createAndApply(card) {
     const message = await createHealingCard(card);
     if (message && message.getFlag(SYSTEM_ID, HEALING)?.state === 'pending') await requestApply(message);
     return message;
@@ -310,7 +312,8 @@ export async function startFirstAid(healer, { self = false } = {}) {
     if (injury.state === 'none') return ui.notifications.info(`${patient.name} is unharmed.`);
     if (!(await attemptAllows(patient, 'firstAid'))) return;
 
-    const mods = firstAidModifiers(injury);
+    // Superior Chirurgeon: +20 Medicae, no penalty for a Heavily Damaged patient, only -10 for a Critically Damaged one
+    const mods = chirurgeonFirstAid(injury, { superior: hasTalent(talentsOf(healer.items), 'Superior Chirurgeon') }) ?? firstAidModifiers(injury);
     const base = Number(medicae.current ?? 0);
     const dialog = await DialogV2.prompt({
         classes: ['dh-ui', 'dh-dialog'],

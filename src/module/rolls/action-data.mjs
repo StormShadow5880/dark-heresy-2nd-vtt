@@ -1,3 +1,5 @@
+import { strongMindedReroll } from '../rules/reroll-offers.mjs';
+import { disarmOutcome } from '../rules/action-offers.mjs';
 import { effectiveSpecials } from '../rules/quality-effects.mjs';
 import { meleeCap } from '../rules/multi-hit.mjs';
 import { bonuses, effectsOfWeapon } from '../rules/weapon-mod-model.mjs';
@@ -8,6 +10,7 @@ import { prettifyDescription } from '../rules/psy-text.mjs';
 import { applyConfirm, applyRoll, createExchange, evaluate, rollRecord, statusOf, validRoll } from '../rules/opposed-exchange.mjs';
 import { checkOfRecord, markApplied, shouldAsk, startExchange } from '../actions/opposed-exchange.mjs';
 import { UNCONFIRMED_NOTE, isUnconfirmed } from '../rules/source-status.mjs';
+import { taintedPhenomena } from '../rules/tainted-psyker.mjs';
 import { PHENOMENA_BONUS, phenomenaModifier } from '../rules/warp-conduit.mjs';
 import { phenomenaTriggered, targetingNotes } from '../rules/psychic-targeting.mjs';
 import { requestHealingPower } from '../actions/healing-manager.mjs';
@@ -51,9 +54,14 @@ export class ActionData {
         if (this.rollData.power && isUnconfirmed(this.rollData.power)) this.addEffect('Unconfirmed source', UNCONFIRMED_NOTE);
         const rd0 = this.rollData;
         if (rd0.power && rd0.conduitRoll) this.addEffect('Warp Conduit', `Psy Rating +1d5 (${rd0.conduitRoll}): the rating used is ${rd0.pr}. The d5 adds no difficulty to the test. The Psychic Phenomena roll gets +${PHENOMENA_BONUS}.`);
+        // Tainted Psyker: the Corruption is booked after the roll (Harden Soul asks, the log shows the cause)
+        if (rd0.power && rd0.taintedPoints > 0) {
+            this.addEffect('Tainted Psyker', `${rd0.taintedPoints} Corruption point${rd0.taintedPoints === 1 ? '' : 's'}: +${rd0.taintedPoints * 10} on the test, +${rd0.taintedPoints * 5} on the Psychic Phenomena roll.`);
+            await (await import('../combat/taint.mjs')).sheetChange(rd0.sourceActor, 'corruption', rd0.taintedPoints, 'Tainted Psyker');
+        }
         // Psychic Phenomena do not depend on the success of the test (rules/psychic-targeting.mjs)
         if (this.rollData.power && phenomenaTriggered({ available: this.rollData.availableRating(), pr: this.rollData.pr, rollTotal: this.rollData.roll.total })) {
-            this.addEffect('Psychic Phenomena', 'The Warp convulses!', null, 'phenomena', phenomenaModifier(!!this.rollData.conduitRoll), this.rollData.sourceActor?.uuid ?? null);
+            this.addEffect('Psychic Phenomena', 'The Warp convulses!', null, 'phenomena', phenomenaModifier(!!this.rollData.conduitRoll) + taintedPhenomena(this.rollData.taintedPoints), this.rollData.sourceActor?.uuid ?? null, this.rollData.power?.system?.discipline ?? null);
         }
     }
 
@@ -63,7 +71,7 @@ export class ActionData {
             const rd = this.rollData;
             const record = (r) => ({ roll: r.roll, success: r.success, dos: r.dos, dof: r.dof, ruleDos: r.ruleDos, ruleDof: r.ruleDof });
             const spec = {
-                kind: rd.power ? 'Psychic Power' : rd.isFeint ? 'Feint' : rd.isKnockDown ? 'Knock Down' : 'Opposed test',
+                kind: rd.power ? 'Psychic Power' : rd.isFeint ? 'Feint' : rd.isKnockDown ? 'Knock Down' : rd.isDisarm ? 'Disarm' : 'Opposed test',
                 title: rd.name ?? rd.power?.name ?? 'Opposed test',
                 subtitle: `${rd.sourceActor?.name ?? ''} → ${rd.targetActor.name}`,
                 // the power: general DH2 opposed rules; Feint and Knock Down keep the rule they always had (the target wins ties)
@@ -71,9 +79,18 @@ export class ActionData {
                 initiator: { uuid: rd.sourceActor?.uuid, name: rd.sourceActor?.name ?? 'Attacker', label: rd.baseChar || 'Test', target: rd.modifiedTarget, bonus: rd.baseBonus,
                     modifiers: Object.entries(rd.activeModifiers ?? {}).map(([k, v]) => `${k} ${v}`),
                     check: { total: rd.roll?.total, target: rd.modifiedTarget, success: !!rd.success, dos: rd.dos, dof: rd.dof, ruleDos: rd.ruleDos, ruleDof: rd.ruleDof, json: rd.roll?.toJSON?.() } },
-                opponent: { unnaturalKey: rd.opposedKey ?? null, uuid: rd.targetActor.uuid, name: rd.targetActor.name, label: rd.opposedChar || 'Test', target: rd.opposedTarget, bonus: rd.opposedBonus },
-                consequence: rd.power ? { win: 'The power takes effect.', lose: 'The target resists the power.' } : rd.isFeint ? { win: 'The feint succeeds.', lose: 'The feint fails.' } : null,
+                opponent: { unnaturalKey: rd.opposedKey ?? null, uuid: rd.targetActor.uuid, name: rd.targetActor.name, label: rd.opposedChar || 'Test', target: rd.opposedTarget, bonus: rd.opposedBonus,
+                    // Strong Minded: the defender of a psychic power may roll a failed resistance test again once
+                    talentReroll: rd.power ? strongMindedReroll(rd.targetActor.items) : null },
+                consequence: rd.power ? { win: 'The power takes effect.', lose: 'The target resists the power.' } : rd.isFeint ? { win: 'The feint succeeds.', lose: 'The feint fails.' } : rd.isDisarm ? { win: 'The foe drops the weapon.', lose: 'The foe keeps the weapon.' } : null,
             };
+            // Penitent Psyker: Fatigue of a Penitent Psyker for +10 per level on the resisting side of a psychic power
+            const support = rd.power ? await (await import('../combat/penitent.mjs')).offerPenitent(rd.targetActor) : null;
+            if (support) {
+                rd.opposedTarget = Number(rd.opposedTarget) + support.bonus;
+                spec.opponent.target = rd.opposedTarget;
+                spec.opponent.modifiers = [...(spec.opponent.modifiers ?? []), `Penitent Psyker +${support.bonus}`];
+            }
             let rollCheck = null;
             let verdict = null;
             // the player of the target rolls the opposed test on the card (roll button, Fate re-roll, confirmation); no active player: rolled at once
@@ -92,6 +109,7 @@ export class ActionData {
                 ex = applyRoll(ex, 'opponent', rollRecord({ ...rollCheck, total: rollCheck.roll.total }, { target: rd.opposedTarget }));
                 verdict = evaluate(applyConfirm(ex, 'opponent'));
             }
+            if (support) await (await import('../combat/penitent.mjs')).penitentAfter(support, rollCheck.roll?.total);
             rd.opposedRoll = rollCheck.roll;
             rd.opposedDos = rollCheck.dos;
             rd.opposedDof = rollCheck.dof;
@@ -119,6 +137,15 @@ export class ActionData {
                 } else {
                     this.addEffect('Feint', `Fooled, if the foe\'s Weapon Skill loses to yours: then your next melee blow this turn cannot be evaded.`);
                 }
+            }
+        }
+
+        if (this.rollData.isDisarm) {
+            if (this.rollData.targetActor) {
+                const d = disarmOutcome({ won: !!this.rollData.success, ownDegrees: this.rollData.ruleDos });
+                this.addEffect('Disarm', d.text);
+            } else {
+                this.addEffect('Disarm', 'Weapon Skill against Weapon Skill: if you win, the foe drops the weapon (3 or more degrees: you may take it).');
             }
         }
 
@@ -300,7 +327,7 @@ export class ActionData {
             this.rollData.ruleDof = toRuleDegrees(this.rollData.dof);
 
             if(this.rollData.isThrown) {
-                this.addEffect('Deviation', `The shot strays [[ 1d5 ]]m off course, ${scatterDirection()}.`);
+                this.addEffect('Deviation', `The shot strays [[ 1d5 ]]m off course, ${scatterDirection()}.${this.rollData.sourceActor?.hasTalent?.('Grenadier') ? ` Grenadier: reduce it by up to ${Math.floor((Number(this.rollData.sourceActor.characteristics?.ballisticSkill?.bonus) || 0) / 2)} m (half the Ballistic Skill Bonus).` : ''}`);
             }
 
             if (this.rollData.roll.total === 100) {
@@ -372,8 +399,9 @@ export class ActionData {
         }
     }
 
-    addEffect(name, effect, detail = null, action = null, modifier = 0, actorUuid = null) {
+    addEffect(name, effect, detail = null, action = null, modifier = 0, actorUuid = null, discipline = null) {
         this.effectOutput.push({
+            discipline: discipline,
             name: name,
             effect: effect,
             detail: detail,

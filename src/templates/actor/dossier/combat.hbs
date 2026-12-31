@@ -1,6 +1,6 @@
 <section class="tab dossier-tab dossier-tab--combat" data-tab="combat" data-group="primary">
     {{#if dossier.account.enabled}}<article class="panel action-account" data-account>{{> systems/dark-heresy-2nd/templates/actor/dossier/action-account.hbs acct=dossier.account}}</article>{{/if}}
-    <div data-pending>{{> systems/dark-heresy-2nd/templates/actor/dossier/pending-attack.hbs pending=dossier.pending}}</div>
+    <div data-pending>{{> systems/dark-heresy-2nd/templates/actor/dossier/pending-attack.hbs pending=dossier.pending followUps=dossier.followUps}}</div>
     <article class="panel panel--ornate panel--weapons">
         <h2 class="panel__title">{{localize 'DH2.Sheet.Common.EquippedWeapons'}}
             <button type="button" class="icon-btn item-create" data-type="weapon" data-tooltip="{{localize 'DH2.Sheet.Combat.NewWeapon'}}"><i class="fa-solid fa-plus"></i></button>

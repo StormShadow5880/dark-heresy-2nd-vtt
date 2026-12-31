@@ -130,7 +130,11 @@ export async function activateLocation(id, opts = {}) {
 export const clearLocation = () => change((s) => deactivate(s));
 export async function travelNow() {
     const next = await change((s) => startVisit(s, newId()));
-    if (next) Hooks.callAll('dhMarketVisitStarted');
+    if (next) {
+        Hooks.callAll('dhMarketVisitStarted');
+        // an explicit trip of the group: the GM may call it a change of the star system (Subtlety, ui/subtlety-panel.mjs)
+        Hooks.callAll('dhStarSystemTravel');
+    }
     return next;
 }
 

@@ -1,4 +1,5 @@
 import { canStore, isStore, spec, stowedIn } from '../../rules/containers.mjs';
+import { nextThresholds, trackOf } from '../../rules/corruption-track.mjs';
 import { isBraced, weaponSupport } from '../../combat/heavy-state.mjs';
 import { UNBRACED_PENALTY } from '../../rules/bracing.mjs';
 import { containerLoad } from '../../combat/container-state.mjs';
@@ -703,6 +704,7 @@ export async function buildTalentsAndTraits(actor) {
             id: item.id,
             name: item.name,
             level: item.system.level,
+            mindLock: !!game.user?.isGM && /^mind lock$/i.test(String(item.name ?? '').trim()),
             description: await enrich(item.system.description, item),
         });
     }
@@ -927,7 +929,12 @@ export function buildStatusTiles(actor) {
             maxPath: 'system.fate.max',
             tooltip: withMax(r.fate, 'Fate'),
         },
-        { id: 'corruption', label: st('Res.Corruption', 'Corruption'), path: 'system.corruption', value: r.corruption.value, max: null, tooltip: `Corruption ${r.corruption.value} · ${r.corruption.note}` },
+        (() => {
+            const track = trackOf(r.corruption.value);
+            const next = nextThresholds(r.corruption.value);
+            const open = (actor.getFlag?.(SYSTEM_ID, 'corruptionTrack')?.queue ?? []).length;
+            return { id: 'corruption', label: st('Res.Corruption', 'Corruption'), path: 'system.corruption', value: r.corruption.value, max: null, track: track.en, trackColor: track.color, openTests: open, tooltip: `Corruption ${r.corruption.value} · ${track.en}${track.malignancy === null ? '' : ` · Malignancy test ${track.malignancy >= 0 ? '+' : ''}${track.malignancy}`} · next Malignancy test at ${next.malignancy}, next Mutation test at ${next.mutation}${open ? ` · ${open} open test${open === 1 ? '' : 's'}` : ''} · ${r.corruption.note}` };
+        })(),
         {
             id: 'insanity',
             label: st('Res.Insanity', 'Insanity'),

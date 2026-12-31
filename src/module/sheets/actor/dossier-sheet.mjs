@@ -1,5 +1,7 @@
 import { VALIDATION_FLAG, threatView } from '../../tactica/threat-validation.mjs';
 import { discardPending, startSecondAttack } from '../../combat/two-weapon.mjs';
+import { pendingView } from '../../combat/two-weapon.mjs';
+import { discardFollowUp, followUpViews, startFollowUp } from '../../combat/follow-up.mjs';
 import { buildConditions } from '../../combat/condition-list.mjs';
 import { clearJam, coolWeapon } from '../../combat/weapon-state.mjs';
 import { AcolyteSheet } from './acolyte-sheet.mjs';
@@ -121,6 +123,8 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             toggleEquipped: AcolyteDossierSheet.#onToggleEquipped,
             startSecondAttack: AcolyteDossierSheet.#onStartSecondAttack,
             discardSecondAttack: AcolyteDossierSheet.#onDiscardSecondAttack,
+            startFollowUp: AcolyteDossierSheet.#onStartFollowUp,
+            discardFollowUp: AcolyteDossierSheet.#onDiscardFollowUp,
             reloadWeapon: AcolyteDossierSheet.#onReloadWeapon,
             weaponMods: AcolyteDossierSheet.#onWeaponMods,
             itemSpecial: AcolyteDossierSheet.#onItemSpecial,
@@ -155,6 +159,9 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             toggleOriginLock: AcolyteDossierSheet.#onToggleOriginLock,
             fateFatigue: AcolyteDossierSheet.#onFateFatigue,
             removeInsanity: AcolyteDossierSheet.#onRemoveInsanity,
+            taintLog: AcolyteDossierSheet.#onTaintLog,
+            corruptionStatus: AcolyteDossierSheet.#onCorruptionStatus,
+            mindLock: AcolyteDossierSheet.#onMindLock,
             eliteAction: AcolyteDossierSheet.#onEliteAction,
             refundAction: AcolyteDossierSheet.#onRefundAction,
             resetAccount: AcolyteDossierSheet.#onResetAccount,
@@ -234,6 +241,8 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             characteristics: buildCharacteristics(actor),
             resources: resources,
             account: accountViewFor(actor),
+            pending: pendingView(actor),
+            followUps: followUpViews(actor),
             fatigue: { ...fatigueStateOf(actor), wake: timerView(actor.getFlag(SYSTEM_ID, 'fatigueTimer'), game.time.worldTime) },
             isNpc: npc,
             statusTiles: buildStatusTiles(actor).filter((t) => !npc || !['corruption', 'insanity', 'fate'].includes(t.id)),
@@ -683,6 +692,14 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         await startSecondAttack(this.actor);
     }
 
+    static async #onStartFollowUp(event, target) {
+        await startFollowUp(this.actor, target.dataset.id);
+    }
+
+    static async #onDiscardFollowUp(event, target) {
+        await discardFollowUp(this.actor, target.dataset.id);
+    }
+
     static async #onDiscardSecondAttack() {
         await discardPending(this.actor);
     }
@@ -926,6 +943,12 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         const item = this.actor.items.get(target.dataset.itemId);
         if (!item?.usesAmmo) return;
         if (!(item.system.clip?.max ?? 0)) return ui.notifications.warn(`${item.name} has no magazine size yet.`);
+        // in a combat on the turn of the character the reload time is booked like in the action list (Rapid Reload halves it); outside of it nothing is booked
+        const { reloadCost } = await import('../../rules/action-offers.mjs');
+        const { hasTalent, talentsOf } = await import('../../rules/talent-query.mjs');
+        const { guardAction } = await import('../../combat/action-account.mjs');
+        const cost = reloadCost({ text: item.system.reload, rapid: hasTalent(talentsOf(this.actor.items), 'Rapid Reload') });
+        if (cost !== null && !(await guardAction(this.actor, { name: `Reload ${item.name}`, cost }))) return;
         await reloadWeapon(this.actor, item);
     }
 
@@ -939,7 +962,27 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         if (path === 'system.corruption' && sororitasOffer(this.actor.system.bio?.background, next - current)) {
             return this.#sororitasCorruption(current, next);
         }
+        // Corruption and Insanity: every change goes through the log (combat/taint.mjs); a gain of Corruption asks about Harden Soul
+        if (path === 'system.corruption' || path === 'system.insanity') {
+            const { sheetChange } = await import('../../combat/taint.mjs');
+            return sheetChange(this.actor, path === 'system.corruption' ? 'corruption' : 'insanity', next - current);
+        }
         await this.actor.update({ [path]: next });
+    }
+
+    /** Mind Lock (trait): the GM rolls the test for this creature */
+    static async #onMindLock() {
+        (await import('../../combat/mind-lock.mjs')).rollMindLock(this.actor);
+    }
+
+    /** The Corruption Track: state, open tests, Malignancies and Mutations */
+    static async #onCorruptionStatus() {
+        (await import('../../combat/corruption.mjs')).showCorruption(this.actor);
+    }
+
+    /** The personal log of Corruption and Insanity (the player sees his own) */
+    static async #onTaintLog() {
+        (await import('../../combat/taint.mjs')).showTaintLog(this.actor);
     }
 
     /**
@@ -965,11 +1008,11 @@ export class AcolyteDossierSheet extends AcolyteSheet {
         });
         if (!choice) return;
         if (choice === 'insanity') {
-            if (insanity > 0) await this.actor.update({ 'system.insanity': Number(this.actor.system.insanity ?? 0) + insanity });
+            if (insanity > 0) await (await import('../../combat/taint.mjs')).awardTaint(this.actor, { insanity, cause: 'Adepta Sororitas: Corruption replaced by Insanity' });
             ui.notifications.info(`Adepta Sororitas: ${gain} Corruption replaced by ${insanity} Insanity.`);
             return;
         }
-        await this.actor.update({ 'system.corruption': next });
+        await (await import('../../combat/taint.mjs')).awardTaint(this.actor, { corruption: gain, cause: 'Manual (sheet)' });
     }
 
     /** Garden World: asks how many points, then the GM decides (actions/origin-actions.mjs) */

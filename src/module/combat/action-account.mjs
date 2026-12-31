@@ -1,10 +1,23 @@
 import { recordStance } from './feint.mjs';
+import { noteMovementAction } from './defence-state.mjs';
+import { stepAsideReactions } from '../rules/defence-offers.mjs';
+import { talentsOf } from '../rules/talent-query.mjs';
 import { AIM_FLAG } from '../rules/hud-handling.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { accountKey, accountView, attackUsed, canAfford, chargeAccount, cappedCost, costFromActionText, costFromTypes, costLabel, lastPaidEntry, readAccount, refundLast, shortage } from '../rules/action-account.mjs';
 import { allCombatActions } from '../rules/combat-actions.mjs';
 import { alreadyBooked, chargeAction, checkAction, migrateLog } from '../rules/tactical/account-rules.mjs';
 import { hasWhirlwind } from './whirlwind.mjs';
+import { hasThunderCharge } from './thunder-charge.mjs';
+import { hasDisarm } from './disarm.mjs';
+import { hasCoverUp } from './cover-up.mjs';
+import { fearLevelOf } from './fear-request.mjs';
+import { isProne, standUpCostOf } from './stand-up.mjs';
+import { hasBanishment } from './banishment.mjs';
+import { flagellantOn, hasFlagellant } from './flagellant.mjs';
+import { frenzyCost } from '../rules/flagellant.mjs';
+import { fearOnScene, hasAssassinStrike, hasFlashOfInsight } from './probe-actions.mjs';
+import { hasNeverDie, hasProsanguine } from './talent-healing.mjs';
 import { hasFrenzy } from './frenzy.mjs';
 import { powersLocked } from './warp-lock.mjs';
 import { L, localisedDialog } from '../tactical/texts.mjs';
@@ -112,6 +125,7 @@ export async function guardAction(actor, { name, cost, variable = false, attack 
         await recordStance(actor);
     }
     if (name === 'All Out Attack') await giveUpReaction(actor);
+    await noteMovementAction(actor, name);
     if (variable) ui.notifications.info(`${name} takes a Half or a Full Action. A Half Action was noted; take the rest on the sheet if it needs more.`);
     return true;
 }
@@ -165,11 +179,26 @@ export async function resetAccount(actor) {
 export function actionChoices(actor = null) {
     const rows = allCombatActions()
         .map((a) => ({ name: a.name, subtypes: (a.subtype ?? []).filter((x) => x === 'Attack' || x === 'Concentration'), tactical: !!a.tactical, ...costFromTypes(a.type) }))
-        .filter((a) => !a.reaction);
+        .filter((a) => !a.reaction)
+        // Disarm has its own entry below (it starts the attack dialog); it is not a plain booking
+        .filter((a) => a.name !== 'Disarm');
     // the tactical actions (house rules): only those the actor may take; without an actor (old callers) only the world switches count
     const tactical = (actor ? tacticalFor(actor) : TACTICAL_ACTIONS.filter((a) => a.id !== 'screech' && tacticalOn(a.id))).map((a) => ({ name: a.name, subtypes: a.subtype, tactical: true, ...costFromTypes(a.type) }));
     // talent actions with their own flow (they start a dialog and book themselves)
-    if (actor && hasFrenzy(actor)) tactical.push({ name: 'Frenzy', subtypes: [], tactical: true, cost: 2 });
+    if (actor && hasCoverUp(actor)) tactical.push({ name: 'Cover-Up', subtypes: [], tactical: true, cost: 0 });
+    if (actor && isProne(actor)) tactical.push({ name: 'Stand Up', subtypes: [], tactical: true, cost: standUpCostOf(actor) });
+    if (actor) tactical.push({ name: 'Inspire', subtypes: [], tactical: true, cost: 2 });
+    if (actor && hasBanishment(actor)) tactical.push({ name: 'Rites of Banishment', subtypes: [], tactical: true, cost: 1 });
+    if (actor && hasFlagellant(actor)) tactical.push({ name: 'Flagellant', subtypes: [], tactical: true, cost: 2 });
+    if (actor && hasFrenzy(actor)) tactical.push({ name: 'Frenzy', subtypes: [], tactical: true, cost: frenzyCost({ flagellant: flagellantOn(actor) }) });
+    if (actor && hasFlashOfInsight(actor)) tactical.push({ name: 'Flash of Insight', subtypes: [], tactical: true, cost: 0 });
+    if (actor && hasAssassinStrike(actor)) tactical.push({ name: 'Assassin Strike', subtypes: [], tactical: true, cost: 0 });
+    if (actor && game.user?.isGM && fearLevelOf(actor) > 0) tactical.push({ name: 'Request Fear Test', subtypes: [], tactical: true, cost: 0 });
+    if (actor && fearOnScene()) tactical.push({ name: 'Fear Test', subtypes: [], tactical: true, cost: 0 });
+    if (actor && hasProsanguine(actor)) tactical.push({ name: 'Prosanguine', subtypes: [], tactical: true, cost: 0 });
+    if (actor && hasNeverDie(actor)) tactical.push({ name: 'Never Die', subtypes: [], tactical: true, cost: 0 });
+    if (actor && hasDisarm(actor)) tactical.push({ name: 'Disarm', subtypes: ['Attack'], tactical: true, cost: 2 });
+    if (actor && hasThunderCharge(actor)) tactical.push({ name: 'Thunder Charge', subtypes: [], tactical: true, cost: 0 });
     if (actor && hasWhirlwind(actor)) tactical.push({ name: 'Whirlwind of Death', subtypes: ['Attack'], tactical: true, cost: 1 });
     return [
         ...[...rows, ...tactical].map((a) => ({ value: a.name, label: `${a.name} (${costLabel(a.cost)}${a.variable ? ' or more' : ''})`, cost: a.cost, subtypes: a.subtypes, tactical: a.tactical })),
@@ -209,7 +238,8 @@ export async function refreshAccountViews() {
         const pendingBox = app.element.querySelector('[data-pending]');
         if (pendingBox) {
             const { pendingView } = await import('./two-weapon.mjs');
-            const html = await renderTemplate('systems/dark-heresy-2nd/templates/actor/dossier/pending-attack.hbs', { pending: pendingView(app.actor) });
+            const { followUpViews } = await import('./follow-up.mjs');
+            const html = await renderTemplate('systems/dark-heresy-2nd/templates/actor/dossier/pending-attack.hbs', { pending: pendingView(app.actor), followUps: followUpViews(app.actor) });
             if (pendingBox.dataset.html !== html) {
                 pendingBox.innerHTML = html;
                 pendingBox.dataset.html = html;
@@ -259,7 +289,13 @@ export function combatantOfActor(actor, combat = game.combat) {
     return combat.combatants.find((c) => !c.isDefeated && combatantIsActor(c, actor)) ?? null;
 }
 
-const reactionOf = (combatant, combat = game.combat) => readReaction(combatant.getFlag(SYSTEM_ID, REACTION_FLAG), combat.round);
+/** The Reaction state of the round. Step Aside adds one Reaction on reading; it is never stored (`bonus` is taken off again by `persist`) */
+const reactionOf = (combatant, combat = game.combat) => {
+    const state = readReaction(combatant.getFlag(SYSTEM_ID, REACTION_FLAG), combat.round);
+    const bonus = stepAsideReactions(talentsOf(combatant.actor?.items));
+    return bonus ? { ...state, extra: state.extra + bonus, bonus } : state;
+};
+const persist = ({ bonus = 0, ...state }) => ({ ...state, extra: state.extra - bonus });
 
 /** Data for the sheet: null outside of a combat */
 export function reactionViewFor(actor) {
@@ -287,7 +323,7 @@ export async function useReactionFor(actor, key, label = 'a reaction') {
         if (ok !== true) return false;
         result = forceReaction(reactionOf(combatant), key);
     }
-    if (result.used) await combatant.setFlag(SYSTEM_ID, REACTION_FLAG, result.state);
+    if (result.used) await combatant.setFlag(SYSTEM_ID, REACTION_FLAG, persist(result.state));
     // a Reaction ends the aim of an earlier Aim action
     if (actor.getFlag?.(SYSTEM_ID, AIM_FLAG)) await actor.unsetFlag(SYSTEM_ID, AIM_FLAG);
     return true;
@@ -296,7 +332,7 @@ export async function useReactionFor(actor, key, label = 'a reaction') {
 async function changeReaction(actor, fn) {
     const combatant = combatantOfActor(actor);
     if (!combatant) return false;
-    await combatant.setFlag(SYSTEM_ID, REACTION_FLAG, fn(reactionOf(combatant)));
+    await combatant.setFlag(SYSTEM_ID, REACTION_FLAG, persist(fn(reactionOf(combatant))));
     return true;
 }
 
@@ -321,6 +357,7 @@ export async function bookAction(combatant, { id, name, cost, subtypes, tactical
     const check = checkAction(account, { name, cost, subtypes, tactical });
     if (!check.ok && (check.hard || tactical)) return { ok: false, problems: check.problems.map((p) => p.text) };
     await store(combatant, chargeAction(account, { id, name, cost, subtypes, tactical }));
+    await noteMovementAction(combatant.actor, name);
     return { ok: true, problems: [] };
 }
 

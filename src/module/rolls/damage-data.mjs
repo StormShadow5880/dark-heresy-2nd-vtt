@@ -1,3 +1,5 @@
+import { brutalChargeBonus, hasWarpWeapons } from '../rules/trait-damage.mjs';
+import { forceBonus, isForceWeapon } from '../rules/force-weapon.mjs';
 import { daemonicNegated, hasTrait, isUndying } from '../rules/tactical/daemonic.mjs';
 import { tacticalModifier } from '../tactical/tactical-modifiers.mjs';
 import { damageBonus as qualityDamage } from '../rules/quality-effects.mjs';
@@ -113,6 +115,7 @@ export class Hit {
     _markDaemonic(attackData) {
         const rd = attackData.rollData;
         const item = rd.weapon ?? rd.power;
+        this.warpWeapon = hasWarpWeapons([...(rd.sourceActor?.items ?? [])].filter((i) => i.type === 'trait').map((i) => ({ name: i.name })));
         const traits = [...(rd.sourceActor?.items ?? [])].filter((i) => i.type === 'trait').map((i) => ({ name: i.name, level: i.system?.level }));
         const n = daemonicNegated({
             forceWeapon: String(rd.weapon?.system?.type ?? '').toLowerCase() === 'force',
@@ -216,8 +219,22 @@ export class Hit {
             }
         }
 
-        if (actionItem.isMelee) {
+        // Force quality: the wielder's BASE psy rating adds damage (rules/force-weapon.mjs); penetration and the Energy type follow below
+        if (actionItem.isWeapon) {
+            const force = forceBonus({ isForce: isForceWeapon({ hasQuality: attackData.rollData.hasAttackSpecial('Force'), type: actionItem.system?.type }), psyRating: sourceActor?.psy?.rating });
+            if (force) this.modifiers['force'] = force.damage;
+        }
+        // Luminen Shock / Blast: Willpower Bonus (twice for the Blast) instead of the Strength Bonus (rules/luminen.mjs)
+        if (actionItem.isLuminen) this.modifiers['luminen'] = Number(actionItem.getFlag('dark-heresy-2nd', 'luminen')?.bonus) || 0;
+        if (actionItem.isMelee && !actionItem.isLuminen) {
             this.modifiers['strength bonus'] = sourceActor.getCharacteristicFuzzy('Strength').bonus;
+
+            // Brutal Charge (X): +X damage per hit of a Charge
+            {
+                const traits = [...(sourceActor.items ?? [])].filter((i) => i.type === 'trait').map((i) => ({ name: i.name, level: i.system?.level }));
+                const brutal = brutalChargeBonus({ action: attackData.rollData.action, melee: true, traits });
+                if (brutal) this.modifiers['brutal charge'] = brutal;
+            }
 
             // Crushing Blow
             if (sourceActor.hasTalent('Crushing Blow')) {
@@ -321,6 +338,10 @@ export class Hit {
             }
         }
 
+        if (actionItem.isWeapon) {
+            const force = forceBonus({ isForce: isForceWeapon({ hasQuality: attackData.rollData.hasAttackSpecial('Force'), type: actionItem.system?.type }), psyRating: sourceActor?.psy?.rating });
+            if (force) this.penetrationModifiers['force'] = force.penetration;
+        }
         if (actionItem.isMelee) {
             if (this.penetration && attackData.rollData.hasAttackSpecial('Lance')) {
                 this.penetrationModifiers['lance'] = this.penetration * attackData.rollData.ruleDos;
@@ -367,6 +388,7 @@ export class Hit {
         const sourceActor = attackData.rollData.sourceActor;
 
         this.damageType = actionItem.system.damageType;
+        if (actionItem.isWeapon && forceBonus({ isForce: isForceWeapon({ hasQuality: attackData.rollData.hasAttackSpecial('Force'), type: actionItem.system?.type }), psyRating: sourceActor?.psy?.rating })) this.damageType = 'Energy';
 
         // Unarmed Attack: 1 Fatigue for damage of at least the Toughness Bonus (decided when the damage is applied, AssignDamageData)
         if (actionItem.isUnarmedAttack) {

@@ -30,7 +30,8 @@ export function weaponExemptionOptions(actor, weapon, { braced = false } = {}) {
     const mods = [...(weapon?.items ?? [])].filter((i) => i.type === 'weaponModification' && (i.system?.equipped || i.system?.enabled));
     return {
         braced: !!braced || isBraced(actor, weapon),
-        autoBraced: autoBracedBy(actor).length > 0,
+        // the trait Auto-stabilized: always counts as braced (NPCs and creatures); worn armour with the same effect is the line above
+        autoBraced: autoBracedBy(actor).length > 0 || [...(actor?.items ?? [])].some((i) => i.type === 'trait' && /^auto-?stabili[sz]ed$/i.test(String(i.name ?? '').trim())),
         suspensors: mods.some((m) => m.name === 'Suspensors'),
         bulgingBiceps: !!actor?.hasTalent?.('Bulging Biceps'),
     };

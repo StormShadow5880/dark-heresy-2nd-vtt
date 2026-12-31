@@ -70,6 +70,14 @@
                         <span class="dh-field__span">Location Armour</span>
                         <input class="dh-field__input" type="number" data-dtype="Number" name="armour" value="{{this.armour}}" />
                     </div>
+                    {{#if this.hit.warpWeapon}}
+                        <div class="dh-field__wrapper">
+                            <span class="dh-field__span">Warp Weapons: armour ignored <i class="fa-solid fa-circle-info dh-info" tabindex="0" data-tooltip="The attack ignores physical armour points. Warp-protected armour and force fields still work; the Toughness Bonus still counts."></i></span>
+                            <span class="dh-field__input check">
+                                <input data-dtype="Boolean" type="checkbox" name="warpProtected" {{checked this.warpProtected}} /> <small>armour is warp-protected</small>
+                            </span>
+                        </div>
+                    {{/if}}
                     <div class="dh-field__wrapper">
                         <span class="dh-field__span">Toughness Bonus</span>
                         <input class="dh-field__input" type="number" data-dtype="Number" name="tb" value="{{this.tb}}" />

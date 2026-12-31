@@ -135,6 +135,12 @@
                         </div>
                     {{/if}}
                     <div class="dh-field__wrapper">
+                        <span class="dh-field__span">Visibility{{#if this.sightNote}} <i class="fa-solid fa-circle-info dh-info" tabindex="0" data-tooltip="{{this.sightNote}}"></i>{{/if}}</span>
+                        <select class="dh-field__input" name="visibility" id="visibility">
+                            {{#each sightOptions as |o|}}<option value="{{o.value}}" {{#if (eq o.value @root.visibility)}}selected{{/if}}>{{o.label}}</option>{{/each}}
+                        </select>
+                    </div>
+                    <div class="dh-field__wrapper">
                         <span class="dh-field__span">{{localize "DH2.Stunned.Switch"}}</span>
                         <span class="dh-field__input check">
                             {{#if (eq this.stunned.source "auto")}}<input type="checkbox" checked disabled title="{{localize 'DH2.Stunned.Detected'}}" /> <small>{{localize "DH2.Stunned.Detected"}}</small>
@@ -167,7 +173,7 @@
                         <div class="dh-talents dh-twoweapon">
                             <label class="dh-talents__row">
                                 <input type="checkbox" data-dtype="Boolean" name="twoWeaponChoice.enabled" {{checked this.twoWeaponChoice.enabled}} />
-                                <span>Attack with both weapons? The second attack is rolled separately afterwards, as part of the same Half Action and Attack action</span>
+                                <span>Attack with both weapons <i class="fa-solid fa-circle-info dh-info" tabindex="0" data-tooltip="The second attack is rolled separately afterwards, as part of the same Half Action and Attack action."></i></span>
                             </label>
                             {{#if this.twoWeaponChoice.enabled}}
                                 <div class="dh-field__wrapper">
@@ -183,7 +189,7 @@
                                     </select>
                                 </div>
                                 {{#if this.twoWeaponPlan.allowed}}
-                                    <p class="hint">Both attack rolls: {{this.twoWeaponPlan.penalty}} ({{this.twoWeaponPlan.penaltyFrom}}). Charged once as one Half Action and as the Attack action of this turn. The second attack is prepared in the Combat tab (own target, roll, defence and damage) and expires at the end of the turn.</p>
+                                    <p class="hint">Both attack rolls: {{this.twoWeaponPlan.penalty}} ({{this.twoWeaponPlan.penaltyFrom}}) <i class="fa-solid fa-circle-info dh-info" tabindex="0" data-tooltip="Charged once as one Half Action and as the Attack action of this turn. The second attack is prepared in the Combat tab (own target, roll, defence and damage) and expires at the end of the turn."></i></p>
                                 {{else}}
                                     <p class="hint">Not possible: {{#each this.twoWeaponPlan.reasons as |r|}}{{r}}{{#unless @last}}; {{/unless}}{{/each}}</p>
                                 {{/if}}
@@ -196,13 +202,16 @@
                             {{#each this.talentOptions as |o|}}
                                 <label class="dh-talents__row" title="{{o.talent}} · {{o.source}}">
                                     <input type="checkbox" data-dtype="Boolean" name="talentSelected.{{o.tick}}" {{checked o.checked}} {{#if o.auto}}disabled{{/if}} {{#if o.disabled}}disabled{{/if}} />
-                                    <span>{{o.label}}{{#if o.auto}} <i>(certain: the target has the trait)</i>{{/if}}{{#if o.fate}} <i>· {{#if (eq o.fate "declare")}}Fate Point when the attack is made{{else}}Fate Point only after a success{{/if}}</i>{{/if}}{{#if o.disabled}} <i>· {{o.disabled}}</i>{{/if}}</span>
+                                    <span>{{#if o.name}}{{o.name}}{{else}}{{o.label}}{{/if}}{{#if o.tip}} <i class="fa-solid fa-circle-info dh-info" tabindex="0" data-tooltip="{{o.tip}}"></i>{{/if}}{{#if o.auto}} <i>(certain)</i>{{/if}}{{#if o.fate}} <i>· {{#if (eq o.fate "declare")}}Fate Point when the attack is made{{else}}Fate Point only after a success{{/if}}</i>{{/if}}{{#if o.disabled}} <i>· {{o.disabled}}</i>{{/if}}</span>
                                 </label>
                             {{/each}}
                         </div>
                     {{/if}}
                     {{#if this.haywireNote}}
                         <p class="hint dh-rule-line">{{this.haywireNote}}</p>
+                    {{/if}}
+                    {{#if this.vivisectionNote}}
+                        <p class="hint dh-rule-line">{{this.vivisectionNote}}</p>
                     {{/if}}
                     {{#if this.trainingNote}}
                         <p class="hint dh-rule-line">{{this.trainingNote}}</p>

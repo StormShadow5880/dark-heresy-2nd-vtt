@@ -14,6 +14,8 @@
 import { isExecutor } from './gm-executor.mjs';
 import { showDice } from '../rolls/dice-animation.mjs';
 import { evasionPenalty } from '../rules/talent-rules.mjs';
+import { sturdyDefence } from '../rules/defence-offers.mjs';
+import { traitSet } from '../rules/talent-query.mjs';
 import { keyOfShort } from '../rolls/roll-data.mjs';
 import { tacticalModifier, choiceNote } from '../tactical/tactical-modifiers.mjs';
 
@@ -34,6 +36,7 @@ import { meleeRulesMode } from '../melee-mode.mjs';
 import { consumeFeint, inStance } from '../combat/feint.mjs';
 import { defenceRequired, isLocked, toggleLock } from '../rules/opposed-melee.mjs';
 import { fighterOf } from '../rules/unarmed.mjs';
+import { parryOptions } from '../rules/opposed-melee.mjs';
 import { feintAttack } from '../rules/feint.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { damageLines, effectOfRoll, playBlast, playResolution } from '../vfx/vfx.mjs';
@@ -42,6 +45,9 @@ import { furtherTargetCheck, originSnapshot } from '../rules/psychic-targeting.m
 import { lineOfSight } from '../combat/psychic-targeting.mjs';
 import { rerolledHit } from '../rules/unarmed.mjs';
 import { dodgeDestination } from '../rules/blast-dodge.mjs';
+import { nowhereToHideNote } from '../rules/rule-gaps.mjs';
+import { talentsOf } from '../rules/talent-query.mjs';
+import { SPRAY_ANGLE, coneDirection, inCone, sprayAvoidOutcome } from '../rules/spray.mjs';
 import {
     SPREAD_RANGE_M,
     applyHits,
@@ -122,6 +128,17 @@ async function createAttackCard({ attacker, weaponName, label, template = null, 
         vfx,
         targets: targets.map((t) => newTargetEntry(t)),
     };
+    // Divine Protection: a Spray only affects enemies; the system cannot tell friends, so a note (and a guess from the token dispositions)
+    if (label === 'Spray') {
+        const { talentsOf } = await import('../rules/talent-query.mjs');
+        const { divineNotes } = await import('../rules/divine-protection.mjs');
+        const mine = attacker.getActiveTokens?.()[0]?.document?.disposition;
+        for (const entry of attack.targets) {
+            const token = canvas?.tokens?.placeables?.find((t) => t.actor?.uuid === entry.uuid);
+            const notes = divineNotes({ talents: talentsOf(attacker.items), spray: true, sameSide: mine !== undefined && token?.document?.disposition === mine });
+            if (notes.length) entry.notes = [...(entry.notes ?? []), ...notes];
+        }
+    }
     // every row has its own id: several tokens of one actor (linked tokens) share the actor's uuid but are separate rows
     const seen = new Map();
     for (const entry of attack.targets) {
@@ -135,6 +152,10 @@ async function createAttackCard({ attacker, weaponName, label, template = null, 
         style: CONST.CHAT_MESSAGE_STYLES.OTHER,
         flags: { [SYSTEM_ID]: { [ATTACK]: attack, ...extraFlags } },
     });
+    // Daemonic Disruption: an unstable creature that hits the owner of the talent has to test (a card with a button)
+    await (await import('../combat/warp-instability.mjs')).offerDisruption({ attacker, targets: attack.targets }).catch((e) => console.warn('Dark Heresy 2e | disruption', e));
+    // Force weapon of a psyker: after a hit the Focus Power button (Half Action, opposed Willpower)
+    await (await import('../combat/force-weapon.mjs')).offerForce({ attacker, weapon: attacker.items?.find((i) => i.type === 'weapon' && i.name === attack.weaponName), targets: attack.targets }).catch((e) => console.warn('Dark Heresy 2e | force weapon', e));
 }
 
 /* -------------------------------------------------------------------------- */
@@ -186,6 +207,7 @@ export function registerCombatSocket() {
         else if (data?.type === 'undo') enqueue(() => undoTarget(data.messageId, data.targetUuid, data.userId));
         else if (data?.type === 'undo-assign') enqueue(() => undoAssigned(data.messageId, data.userId));
         else if (data?.type === 'reroll') enqueue(() => rerollTarget(data.messageId, data.targetUuid, data.userId));
+        else if (data?.type === 'bodyguard') enqueue(() => bodyguardStep(data));
         else if (data?.type === 'resolveRequest') enqueue(() => resolveRequest(data));
     });
 }
@@ -219,6 +241,38 @@ async function undoTarget(messageId, targetUuid, userId) {
         await message.update({ content: await renderCard(attack), [`flags.${SYSTEM_ID}.${ATTACK}`]: attack });
         throw error;
     }
+}
+
+/** Bodyguard (GM client): the row gets the note that the hit goes against the guard (rules/bodyguard.mjs); nothing is moved or assigned */
+async function bodyguardStep({ messageId, targetUuid, guardUuid, userId }) {
+    const message = game.messages.get(messageId);
+    const attack = message?.getFlag(SYSTEM_ID, ATTACK);
+    const entry = attack?.targets.find((t) => rowOf(t) === targetUuid);
+    if (!entry) return;
+    const guard = await actorFromUuid(guardUuid);
+    const user = game.users.get(userId);
+    if (!guard || (!user?.isGM && !guard.testUserPermission(user, 'OWNER'))) return;
+    const { bodyguardStatus, bodyguardNote } = await import('../rules/bodyguard.mjs');
+    const { talentsOf } = await import('../rules/talent-query.mjs');
+    const status = bodyguardStatus({ talents: talentsOf(guard.items), guardUuid: guard.uuid, targetUuid: entry.uuid, attackerUuid: attack.attackerUuid, rowState: entry.state, alreadyGuarded: !!entry.bodyguard });
+    if (!status.ok) return userId === game.user.id ? ui.notifications.warn(`Bodyguard: ${status.reason}.`) : undefined;
+    entry.bodyguard = { uuid: guard.uuid, name: guard.name };
+    entry.notes = [...(entry.notes ?? []), bodyguardNote({ guard: guard.name, target: entry.name, melee: !!entry.melee })];
+    await message.update({ content: await renderCard(attack), [`flags.${SYSTEM_ID}.${ATTACK}`]: attack });
+}
+
+/** Sends the Bodyguard step to the executor (or handles it here) */
+export async function requestBodyguard(message, targetUuid, guardUuid) {
+    const data = { type: 'bodyguard', messageId: message.id, targetUuid, guardUuid, userId: game.user.id };
+    if (isExecutor()) return enqueue(() => bodyguardStep(data));
+    if (!game.users.activeGM) return ui.notifications.warn('No GM is here to note this on the card.');
+    game.socket.emit(SOCKET, data);
+}
+
+/** The open rows of an attack card (for the Bodyguard menu): [{ rowId, name, tokenUuid, uuid }] */
+export function openRowsOf(message) {
+    const attack = message?.getFlag(SYSTEM_ID, ATTACK);
+    return (attack?.targets ?? []).filter((t) => t.state === 'open' && !t.bodyguard).map((t) => ({ rowId: rowOf(t), name: t.name, tokenUuid: t.tokenUuid ?? null, uuid: t.uuid, attackerUuid: attack.attackerUuid }));
 }
 
 /** Unarmed Specialist: the attacker re-rolls the damage of the open row once (GM client). The new roll replaces the old one. */
@@ -292,7 +346,7 @@ export async function resolveRequest({ kind, messageId, userId, payload }) {
                 attacker,
                 weaponName: flags.powerName,
                 label: flags.attackType,
-                targets: groups.map((g) => ({ target: actors.get(g.targetId), hits: g.hits, melee: false, storm })),
+                targets: groups.map((g) => ({ target: actors.get(g.targetId), hits: g.hits, melee: false, storm, psychic: true })),
                 death: flags.death ?? null,
                 extraFlags: { [SPREAD_RESOLVES]: messageId, ...origin },
             });
@@ -304,7 +358,7 @@ export async function resolveRequest({ kind, messageId, userId, payload }) {
                 if (!actor) continue;
                 const distance = Number(payload.distances?.[uuid]) || 0;
                 const area = { ...blastDodge({ distanceFromCentre: distance, radius, agilityBonus: actor.characteristics?.agility?.bonus, blocked: (payload.blocked ?? []).includes(uuid) }), distance, tokenUuid: uuid };
-                targets.push({ target: actor, hits: [flags.hit], melee: false, area });
+                targets.push({ target: actor, hits: [flags.hit], melee: false, area, psychic: !!flags.psychic });
             }
             if (!targets.length) throw new Error('Nobody is hit.');
             await createAttackCard({ attacker, weaponName: flags.powerName, label: flags.label, template: payload?.template ?? flags.template ?? null, targets, death: flags.death ?? null, extraFlags: { [BLAST_RESOLVES]: messageId, ...origin } });
@@ -360,13 +414,25 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
     if (entry.mode === 'opposed' && isLocked(entry.locks, choice)) return ui.notifications.warn(entry.locks.reasons?.[choice] ?? 'This defence is locked for this attack.');
 
     // Take the Hit is settled here; a Dodge or Parry gets its outcome from the evasion test below
-    let outcome = choice === 'dodge' || choice === 'parry' ? null : resolveRow(entry, choice, null, null).outcome;
+    let outcome = choice === 'dodge' || choice === 'parry' || choice === 'avoid' || choice === 'witch' ? null : resolveRow(entry, choice, null, null).outcome;
     let evasion = null;
-    if (choice === 'dodge' || choice === 'parry') {
+    if (choice === 'avoid') {
+        // Spray: the free Agility test (Dodge with Leaping Dodge), no Reaction. Success: every hit is avoided. Failure: the row stays open, the usual Dodge (Reaction) follows.
+        const avoid = entry.choices.find((c) => c.id === 'avoid');
+        const check = await target.rollCheck(Number(avoid.target), { unnaturalKey: keyOfShort(target, 'agility') });
+        evasion = { label: 'Avoid Spray', roll: check.roll.total, target: Number(avoid.target), success: check.success, degrees: check.ruleDos, failedBy: check.ruleDof ?? 0 };
+        if (!check.success) {
+            entry.choices = entry.choices.filter((c) => c.id !== 'avoid');
+            entry.notes = [...(entry.notes ?? []), `Avoid Spray: rolled ${check.roll.total} against ${avoid.target}, failed. A Dodge (Reaction) is still possible.`];
+            await message.update({ content: await renderCard(attack), [`flags.${SYSTEM_ID}.${ATTACK}`]: attack });
+            return;
+        }
+        outcome = sprayAvoidOutcome(entry.hits.length);
+    } else if (choice === 'dodge' || choice === 'parry' || choice === 'witch') {
         if (!usesReaction({ mode: entry.mode, choice })) {
             // Opposed Melee: the defence is free (no Reaction used), but a character that gave up its Reaction (All Out Attack) cannot evade
             if (reactionForfeited(target)) return ui.notifications.warn(`${target.name} has given up the Reaction this round: no Evasion.`);
-        } else if (!(await useReactionFor(target, `${messageId}:${targetUuid}`, choice === 'dodge' ? 'a Dodge' : 'a Parry'))) {
+        } else if (!(await useReactionFor(target, `${messageId}:${targetUuid}`, choice === 'dodge' ? 'a Dodge' : choice === 'witch' ? 'Deny the Witch' : 'a Parry'))) {
             // a Dodge or Parry uses the Reaction of the round (once per attack and target: a repeated answer does not use a second one)
             return;
         }
@@ -374,15 +440,40 @@ async function resolveTarget(messageId, targetUuid, choice, userId, weaponId = n
         // optional mode: the choice is checked against the CURRENT state (weapon put away, Reaction given up meanwhile) and the number is the current one
         const current = freshChoice(target, entry, choice, weaponId, { forfeited: reactionForfeited(target) });
         if (!current) return ui.notifications.warn(`${target.name} can no longer ${choice}: things have changed.`);
-        const targetNumber = Number(current.target ?? target.skills?.[choice]?.current);
+        let targetNumber = Number(current.target ?? target.skills?.[choice]?.current);
         if (!Number.isFinite(targetNumber)) return ui.notifications.warn(`${target.name} has no skill for that.`);
-        const defSkill = target.skills?.[choice];
-        const check = await target.rollCheck(targetNumber, { unnaturalKey: keyOfShort(target, defSkill?.characteristic || defSkill?.characteristics?.[0]) });
+        // Penitent Psyker: a psychic power that is resisted or avoided may be helped with Fatigue of the Penitent Psyker (+10 per level)
+        const support = entry.psychic && (choice === 'dodge' || choice === 'witch') ? await (await import('../combat/penitent.mjs')).offerPenitent(target) : null;
+        if (support) targetNumber += support.bonus;
+        const defSkill = choice === 'witch' ? null : target.skills?.[choice];
+        let check = await target.rollCheck(targetNumber, { unnaturalKey: choice === 'witch' ? 'willpower' : keyOfShort(target, defSkill?.characteristic || defSkill?.characteristics?.[0]) });
+        if (support) await (await import('../combat/penitent.mjs')).penitentAfter(support, check.roll.total);
+        // Shield Wall: one failed Parry with a shield per round may be rolled again; the new roll replaces the first (asked on this client, before any hit is applied)
+        {
+            const { shieldWallOffer, shieldWallUsed } = await import('../rules/shield-wall.mjs');
+            const { talentsOf: talentsFor } = await import('../rules/talent-query.mjs');
+            const used = shieldWallUsed({ used: target.getFlag?.(SYSTEM_ID, 'shieldWall') ?? null, combatId: game.combat?.id ?? null, round: game.combat?.round ?? 0 });
+            if (shieldWallOffer({ talents: talentsFor(target.items ?? []), choice, weaponName: current.weaponName ?? '', success: check.success, used })
+                && (await foundry.applications.api.DialogV2.confirm({ classes: ['dh-ui', 'dh-dialog'], window: { title: 'Shield Wall' }, content: `<p>${foundry.utils.escapeHTML(`${target.name}'s Parry failed (${check.roll.total} against ${targetNumber}). Shield Wall: roll it again? The new roll replaces the first. Once per round.`)}</p>`, rejectClose: false, modal: false })) === true) {
+                if (game.combat?.started) await target.setFlag(SYSTEM_ID, 'shieldWall', { combatId: game.combat.id, round: game.combat.round });
+                const first = check.roll.total;
+                check = await target.rollCheck(targetNumber, { unnaturalKey: keyOfShort(target, defSkill?.characteristic || defSkill?.characteristics?.[0]) });
+                entry.notes = [...(entry.notes ?? []), `Shield Wall: the Parry (${first}) failed and was rolled again: ${check.roll.total} against ${targetNumber}, ${check.success ? 'passed' : 'failed'}.`];
+            }
+        }
         // the RULE degrees: a plain success is one degree and prevents one hit
         const resolved = resolveRow(entry, choice, check, targetNumber);
         outcome = resolved.outcome;
         if (resolved.compare) entry.compare = resolved.compare;
-        evasion = { label: choice === 'dodge' ? 'Dodge' : current.weaponName && entry.choices.filter((c) => c.id === 'parry').length > 1 ? `Parry (${current.weaponName})` : 'Parry', roll: check.roll.total, target: targetNumber, success: check.success, degrees: check.ruleDos, failedBy: check.ruleDof ?? 0 };
+        evasion = { label: choice === 'dodge' ? 'Dodge' : choice === 'witch' ? 'Deny the Witch' : current.weaponName && entry.choices.filter((c) => c.id === 'parry').length > 1 ? `Parry (${current.weaponName})` : 'Parry', roll: check.roll.total, target: targetNumber, success: check.success, degrees: check.ruleDos, failedBy: check.ruleDof ?? 0 };
+    }
+    // Counter Attack: a successful Parry opens one free Standard Attack on the attacker (stored on the defender, combat/follow-up.mjs)
+    if (choice === 'parry' && evasion?.success) {
+        try {
+            await offerCounterAttack({ target, attack, weaponId, messageId });
+        } catch (e) {
+            console.warn('Dark Heresy 2e | counter attack', e);
+        }
     }
     const result = outcome.missed || entry.stun ? null : await applyHits(target, outcome.remaining, {
         takedown: !!entry.takedown,
@@ -570,6 +661,7 @@ export async function requestDefence(actionData) {
     }
     // Spray (flame weapons) hits everybody in a cone: no cone targeting yet
     if (rd.weapon && rd.success && rd.hasAttackSpecial?.('Spray')) {
+        if (await requestSpray({ rd, hits })) return true;
         ui.notifications.info('A spray sweeps a whole cone. Use the hit buttons on the card.');
         return false;
     }
@@ -593,6 +685,7 @@ export async function requestDefence(actionData) {
             {
                 target: rd.targetActor,
                 tokenUuid: rd.targetTokenUuid ?? null,
+                psychic: !rd.weapon,
                 hits,
                 melee: kind.melee,
                 storm,
@@ -602,8 +695,8 @@ export async function requestDefence(actionData) {
                 // Stun Attack: the card asks only 'parried, dodged or struck'; the stun roll follows a blow that was not turned away
                 stun: rd.isStun ? { bonus: Number(rd.sourceActor?.getCharacteristicFuzzy?.('Strength')?.bonus) || 0 } : null,
                 // combat talents: Inescapable Attack (-10 per degree of a successful attack to every evasion), Killing Strike (cannot be avoided)
-                evasionPenalty: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }) + tacticalDefence(rd).penalty,
-                tacticalNote: tacticalDefence(rd).note,
+                evasionPenalty: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }) + tacticalDefence(rd).penalty - sturdyOf(rd).value,
+                tacticalNote: [tacticalDefence(rd).note, sturdyOf(rd).note, nowhereToHideNote({ talents: talentsOf(rd.sourceActor?.items), success: rd.success, degrees: rd.ruleDos, melee: kind.melee })].filter(Boolean).join(' '),
                 takedown: !!rd.talentPlan?.applied?.some((a) => a.id === 'takedown'),
                 inescapable: evasionPenalty({ perDegree: rd.talentPlan?.effects.evasionPenaltyPerDegree ?? 0, success: rd.success, degrees: rd.ruleDos }),
                 unavoidable: !!(rd.weapon?.isMelee && rd.talentPlan?.effects.unavoidable),
@@ -621,6 +714,82 @@ export async function requestDefence(actionData) {
     });
     return true;
 }
+
+/** The cone of a Spray as a template on the map (removed by the GM client when everybody answered, like the blast circle) */
+async function drawSprayCone({ origin, aim, length }) {
+    try {
+        const scene = canvas.scene;
+        const [created] = await scene.createEmbeddedDocuments('MeasuredTemplate', [
+            { t: 'cone', x: origin.x, y: origin.y, direction: coneDirection(origin, aim), angle: SPRAY_ANGLE, distance: length, fillColor: '#a02020', borderColor: '#d8b66a', author: game.user.id, flags: { [SYSTEM_ID]: { spray: true } } },
+        ]);
+        return created ? { sceneId: scene.id, id: created.id, kind: 'template', x: origin.x, y: origin.y } : null;
+    } catch (error) {
+        console.warn('Dark Heresy 2e | spray cone could not be drawn', error);
+        return null;
+    }
+}
+
+/**
+ * Spray: the cone is drawn from the attacker towards the target (range of the weapon), everybody inside is proposed, the attacker confirms
+ * (uncheck who is shielded), then ONE attack card with a row per target; each row has the free Avoid Spray test and the Dodge.
+ * Returns false when the map cannot be used (no attacker token, no aim): the caller falls back to the old message.
+ */
+async function requestSpray({ rd, hits }) {
+    const attackerToken = rd.sourceActor?.getActiveTokens?.()[0];
+    const aimToken = rd.targetActor?.token?.object ?? rd.targetActor?.getActiveTokens?.()[0];
+    const aim = aimToken?.center ?? rd.targetPoint ?? null;
+    const range = Number(rd.maxRange) || 0;
+    if (!attackerToken || !aim || !range || !canvas?.grid) return false;
+    const origin = attackerToken.center;
+    const gridSize = canvas.scene.grid.size;
+    const unit = Number(canvas.scene.grid.distance) || 1;
+    const length = range;
+    const lengthPx = (range * gridSize) / unit;
+    const cone = await drawSprayCone({ origin, aim, length });
+    const inside = canvas.tokens.placeables.filter((t) => t.actor && !t.document.hidden && t !== attackerToken && inCone({ origin, aim, point: t.center, length: lengthPx }));
+    // the aimed target is always in
+    if (aimToken && !inside.includes(aimToken)) inside.unshift(aimToken);
+    const esc = (t) => foundry.utils.escapeHTML(String(t));
+    const rows = inside
+        .map((t) => `<div class="form-group"><label><input type="checkbox" name="t" value="${esc(t.document.uuid)}" checked /> ${esc(t.name)}</label><span>${Math.round(((Math.hypot(t.center.x - origin.x, t.center.y - origin.y) / gridSize) * unit) * 10) / 10} m</span></div>`)
+        .join('');
+    const picked = await foundry.applications.api.DialogV2.prompt({
+        window: { title: `Spray: ${range} m cone` },
+        content: `<p>${inside.length} in the cone (angle ${SPRAY_ANGLE}°, length ${range} m). Uncheck anyone who is shielded. Each target may avoid it with a free Agility test.</p>${rows}`,
+        ok: { label: 'Confirm targets', callback: (event, button) => [...button.form.querySelectorAll('input[name=t]:checked')].map((i) => i.value) },
+        rejectClose: false,
+        modal: false,
+    });
+    if (!picked?.length) {
+        await removeBlastTemplate(cone);
+        return true;
+    }
+    const targets = [];
+    for (const uuid of picked) {
+        const token = inside.find((t) => t.document.uuid === uuid);
+        if (token?.actor) targets.push({ target: token.actor, tokenUuid: uuid, hits: [hits[0]], melee: false, spray: true });
+    }
+    await createAttackCard({ attacker: rd.sourceActor, weaponName: rd.name, label: 'Spray', template: cone, targets, death: deathInfoOf(rd, rd.weapon), vfx: effectOfRoll(rd) });
+    return true;
+}
+
+/** Counter Attack after a successful Parry: the weapon is the one that parried (or the wielded parry weapon), the enemy is the attacker */
+async function offerCounterAttack({ target, attack, weaponId }) {
+    const { counterOffer } = await import('../rules/follow-up.mjs');
+    const { addFollowUp, counterUsedKeys } = await import('../combat/follow-up.mjs');
+    const { currentKey } = await import('../combat/two-weapon.mjs');
+    const { talentsOf } = await import('../rules/talent-query.mjs');
+    const offer = counterOffer({ talents: talentsOf(target.items), choice: 'parry', success: true, usedKeys: counterUsedKeys(target), key: currentKey() });
+    if (!offer.ok || !attack.attackerUuid) return;
+    const weapon = weaponId ?? parryOptions(fighterOf(target)).options[0]?.weaponId;
+    if (!weapon) return;
+    const attacker = await actorFromUuid(attack.attackerUuid);
+    const entry = await addFollowUp(target, { kind: 'counter', weaponId: weapon, targetUuid: attack.attackerTokenUuid ?? attack.attackerUuid, targetName: attacker?.name ?? '' });
+    if (entry) ui.notifications.info(`${target.name}: Counter Attack ready in the Combat tab.`);
+}
+
+/** Sturdy of the target against Grapple, Knock Down and Takedown (rules/defence-offers.mjs) */
+const sturdyOf = (rd) => sturdyDefence({ traits: traitSet(rd.targetActor?.items), action: rd.action, takedown: !!rd.talentPlan?.applied?.some((a) => a.id === 'takedown') });
 
 /** When a card that answers a request arrives, the request card is drawn again (its button disappears on every client) */
 export function refreshAnsweredRequest(message) {
@@ -717,6 +886,7 @@ async function requestBlast({ rd, hits, radius, label }) {
         // a blast on a point of the map: the centre is stored with the card (reload, other clients)
         centrePoint: point ? { x: point.x, y: point.y } : null,
         powerName: rd.name,
+        psychic: !rd.weapon,
         label,
         radius,
         hit: serializeHit(hits[0]),

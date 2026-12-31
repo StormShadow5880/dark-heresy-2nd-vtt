@@ -32,7 +32,7 @@ export function defaultShort(skill) {
  * @param all [{ key, short, label, total }] every characteristic of the actor (total with fatigue and effects)
  * @returns {{ standard:string, default:string, override:string|null, options:{short,key,label,total,kind,selected}[] }}
  */
-export function characteristicChoices(skill, all) {
+export function characteristicChoices(skill, all, talentAlternatives = {}) {
     const standard = standardShort(skill);
     const override = overrideShort(skill);
     const def = defaultShort(skill);
@@ -40,18 +40,19 @@ export function characteristicChoices(skill, all) {
     const options = (all ?? []).map((c) => {
         let kind = 'other';
         if (c.short === standard) kind = 'standard';
+        else if (talentAlternatives[c.short]) kind = 'talent';
         else if (listed.has(c.short)) kind = 'listed';
-        return { ...c, kind, override: !!override && c.short === override, selected: c.short === def };
+        return { ...c, kind, talent: talentAlternatives[c.short] ?? '', override: !!override && c.short === override, selected: c.short === def };
     });
     // the standard first, then the listed alternatives in the order of the list, then the others
-    const rank = (o) => (o.kind === 'standard' ? 0 : o.kind === 'listed' ? 1 + (skill.characteristics ?? []).indexOf(o.short) : 100);
+    const rank = (o) => (o.kind === 'standard' ? 0 : o.kind === 'talent' ? 0.5 : o.kind === 'listed' ? 1 + (skill.characteristics ?? []).indexOf(o.short) : 100);
     options.sort((a, b) => rank(a) - rank(b));
     return { standard, default: def, override, options };
 }
 
 /** Text of an option in the dialog */
 export function optionText(o) {
-    const tag = o.override ? ' – GM override' : o.kind === 'standard' ? ' – standard' : o.kind === 'listed' ? ' – listed alternative' : ' – GM decision';
+    const tag = o.override ? ' – GM override' : o.kind === 'standard' ? ' – standard' : o.kind === 'talent' ? ` – ${o.talent}` : o.kind === 'listed' ? ' – listed alternative' : ' – GM decision';
     return `${o.label} (${o.total})${tag}`;
 }
 
@@ -71,5 +72,6 @@ export function choiceNote(choice, chosenShort) {
     const o = choice.options.find((x) => x.short === chosenShort);
     if (!o) return '';
     if (choice.override && chosenShort === choice.override) return `${o.label}: GM override (standard ${choice.standard})`;
+    if (o.kind === 'talent') return `${o.label}: ${o.talent}, this test only`;
     return o.kind === 'listed' ? `${o.label}: listed alternative, this test only` : `${o.label}: decision of the GM, this test only`;
 }

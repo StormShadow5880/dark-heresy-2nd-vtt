@@ -139,6 +139,9 @@ const PAIRS = [
     ['GM exception', 'SL-Ausnahme'], ['<label>Reason <input', '<label>Grund <input'], ['Not enough actions', 'Nicht genug Aktionen'], ['Do it anyway?', 'Trotzdem ausführen?'],
     // training
     ['Untrained weapon:', 'Waffe ohne Ausbildung:'], ['not found. The rules give −20 once on the attack (not −40). Nothing was applied; the GM or you decide.', 'nicht gefunden. Die Regeln geben einmalig −20 auf den Angriff (nicht −40). Nichts wurde angewendet; die SL oder du entscheidest.'],
+    ['Blind: a Ballistic Skill attack fails automatically.', 'Blind: Ein Angriff mit Ballistischer Fertigkeit misslingt automatisch.'], ['Blind: Weapon Skill −15 (Blind Fighting).', 'Blind: Kampfgeschick −15 (Blind Fighting).'], ['Blind: Weapon Skill −30.', 'Blind: Kampfgeschick −30.'],
+    ['Blind Fighting: no sight penalty in melee.', 'Blind Fighting: Im Nahkampf kein Sichtabzug.'], ['Dark-sight: no penalty for dim light or darkness.', 'Dark-sight: Kein Abzug bei schwachem Licht oder Dunkelheit.'],
+    ['Sturdy: +20 to the defence against Grapple, Knock Down and Takedown.', 'Sturdy: +20 auf die Abwehr gegen Ringen, Niederschlagen und Takedown.'],
     ['Killing Strike is active this round: the melee attack cannot be avoided (no further Fate Point)', 'Killing Strike ist in dieser Runde aktiv: Der Nahkampfangriff kann nicht vermieden werden (kein weiterer Schicksalspunkt)'],
 ];
 const SORTED = PAIRS.slice().sort((a, b) => b[0].length - a[0].length);

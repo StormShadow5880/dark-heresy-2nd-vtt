@@ -3,6 +3,8 @@
  * Clearing a jam is a Ballistic Skill test as a full action; with the action account on, the TRIED attempt costs the full action (success or
  * not). Opening or cancelling the question costs nothing.
  */
+import { jamClearCost } from '../rules/action-offers.mjs';
+import { talentsOf } from '../rules/talent-query.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { fireBlock, markState, overheatEnded, releaseState } from '../rules/weapon-trouble.mjs';
 import { clearJamFlow } from './weapon-clear-flow.mjs';
@@ -29,7 +31,7 @@ export function blockOf(weapon) {
 
 /** The weapon jams or overheats (once per event; `source` is the id of the attack). Returns whether this event set the state. */
 export async function markWeapon(weapon, kind, source = null) {
-    if (!weapon?.setFlag) return false;
+    if (!weapon?.setFlag || weapon.isLuminen) return false; // a virtual weapon has no document to carry the state
     const { state, set } = markState(stateOf(weapon), kind, { ...nowOf(), source });
     if (set) await weapon.setFlag(SYSTEM_ID, FLAG, state);
     return set;
@@ -66,7 +68,7 @@ export function clearJam(actor, weapon) {
         loseAmmo: () => weapon.update({ 'system.clip.value': 0 }),
         now: nowOf,
         confirm: confirmDialog,
-        charge: (name) => guardAction(actor, { name, cost: 2 }),
+        charge: (name) => guardAction(actor, { name, cost: jamClearCost(talentsOf(actor.items)) }),
         roll: async (target) => {
             const check = await actor.rollCheck(target);
             return { success: check.success, total: check.roll.total };

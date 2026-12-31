@@ -441,3 +441,11 @@ test('Armor-Monger: only covered zones, at most the Intelligence Bonus, only wit
     assert.ok(p.notes.length >= 2);
     assert.equal(armorMongerPlan({ requested: { head: 2 }, covered, intBonus: 4, careToday: false }).total, 0);
 });
+
+test('Weapon Intuition: the hint names −10 instead of −20', () => {
+    const las = { type: 'las', class: 'basic', name: 'Lasgun' };
+    const hint = trainingHint({ talents: have('Weapon Intuition'), weapon: las });
+    assert.equal(hint.intuition, true);
+    assert.match(hint.text, /−10 once on the attack/);
+    assert.match(trainingHint({ talents: have(), weapon: las }).text, /−20 once/);
+});

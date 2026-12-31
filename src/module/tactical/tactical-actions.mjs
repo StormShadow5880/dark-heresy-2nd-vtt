@@ -60,6 +60,19 @@ function askGm(payload) {
 
 export async function startTactical(actor, name) {
     if (name === 'Frenzy') return (await import('../combat/frenzy.mjs')).startFrenzy(actor);
+    if (name === 'Flash of Insight') return (await import('../combat/probe-actions.mjs')).startFlashOfInsight(actor);
+    if (name === 'Request Fear Test') return (await import('../combat/fear-request.mjs')).requestFearTest(actor);
+    if (name === 'Cover-Up') return (await import('../combat/cover-up.mjs')).startCoverUp(actor);
+    if (name === 'Stand Up') return (await import('../combat/stand-up.mjs')).startStandUp(actor);
+    if (name === 'Rites of Banishment') return (await import('../combat/banishment.mjs')).startBanishment(actor);
+    if (name === 'Inspire') return (await import('../combat/inspire.mjs')).startInspire(actor);
+    if (name === 'Flagellant') return (await import('../combat/flagellant.mjs')).startFlagellant(actor);
+    if (name === 'Assassin Strike') return (await import('../combat/probe-actions.mjs')).startAssassinStrike(actor);
+    if (name === 'Fear Test') return (await import('../combat/probe-actions.mjs')).startFearTest(actor);
+    if (name === 'Prosanguine') return (await import('../combat/talent-healing.mjs')).startProsanguine(actor);
+    if (name === 'Never Die') return (await import('../combat/talent-healing.mjs')).startNeverDie(actor);
+    if (name === 'Disarm') return (await import('../combat/disarm.mjs')).startDisarm(actor);
+    if (name === 'Thunder Charge') return (await import('../combat/thunder-charge.mjs')).startThunderCharge(actor);
     if (name === 'Whirlwind of Death') return (await import('../combat/whirlwind.mjs')).startWhirlwind(actor);
     const action = tacticalByName(name);
     if (!action) return false;
@@ -279,5 +292,15 @@ export function registerTactical() {
     });
     registerScreech({ isExecutor, runOnce });
     import('../combat/frenzy.mjs').then((m) => m.registerFrenzy());
+    import('../combat/talent-healing.mjs').then((m) => m.registerNeverDie());
+    import('../combat/flagellant.mjs').then((m) => m.registerFlagellant());
+    import('../combat/inspire.mjs').then((m) => m.registerInspire());
+    import('../combat/banishment.mjs').then((m) => m.registerBanishment());
+    import('../combat/corruption.mjs').then((m) => m.registerCorruption());
+    import('../combat/warp-instability.mjs').then((m) => m.registerWarpInstability());
+    import('../combat/force-weapon.mjs').then((m) => m.registerForceWeapon());
+    import('../combat/fear-request.mjs').then((m) => m.registerFearRequest());
+    import('../combat/cover-up.mjs').then((m) => m.registerCoverUp());
+    import('../ui/subtlety-panel.mjs').then((m) => m.registerSubtlety());
 }
 export { tacticalFor, tacticalById };

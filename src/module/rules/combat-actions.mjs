@@ -170,6 +170,18 @@ export function allCombatActions() {
                 'Attempt to avoid an attack by using Dodge (ranged or melee) or Parry (melee) skills. Evading an area of effect attack requires the character be able to escape the radius by moving no further than a Half Move.',
         },
         {
+            name: 'Disarm',
+            type: ['Full'],
+            subtype: ['Attack', 'Melee'],
+            description: 'Opposed WS test against an armed foe in melee reach. If you win, the foe drops the weapon; with 3 or more degrees of success you may take it.',
+        },
+        {
+            name: 'Hip Shooting',
+            type: ['Full'],
+            subtype: ['Attack', 'Ranged'],
+            description: 'Move up to your Full Move and make a single shot with a ranged weapon (one per weapon). The movement is made on the map by hand.',
+        },
+        {
             name: 'Feint',
             type: ['Half'],
             subtype: ['Attack', 'Melee'],

@@ -13,6 +13,8 @@ const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
  */
 export const ACTION_RULES = {
     'Swift Attack': { talent: 'Swift Attack', source: 'PG 131 CB', bannedSpecials: [] },
+    'Hip Shooting': { talent: 'Hip Shooting', source: 'GRW 128', bannedSpecials: [] },
+    Disarm: { talent: 'Disarm', source: 'GRW 125', bannedSpecials: [] },
     'Lightning Attack': { talent: 'Lightning Attack', source: 'PG 129 CB', bannedSpecials: ['Unbalanced', 'Unwieldy'] },
 };
 
@@ -67,7 +69,7 @@ export function unwieldyBlocksParry(weapons = []) {
  * ------------------------------------------------------------------------------------------------------------------------- */
 
 /** Half Action attacks that are a normal attack with the weapon (type Half, subtype Attack in the action data); Feint, Knock Down, Stun and Grapple have their own tests */
-export const TWO_WEAPON_ACTIONS = ['Standard Attack', 'Semi-Auto Burst', 'Full Auto Burst', 'Swift Attack', 'Lightning Attack'];
+export const TWO_WEAPON_ACTIONS = ['Standard Attack', 'Semi-Auto Burst', 'Full Auto Burst', 'Swift Attack', 'Lightning Attack', 'Hip Shooting'];
 
 export const TWO_WEAPON_PENALTY = -20;
 export const AMBIDEXTROUS_PENALTY = -10;

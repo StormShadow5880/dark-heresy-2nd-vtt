@@ -10,14 +10,17 @@
  */
 import { psychicOpposedWinner, reasonText } from './psychic-opposed.mjs';
 
+import { canTalentReroll } from './reroll-offers.mjs';
 export const SIDES = ['initiator', 'opponent'];
 export const TIMEOUT = Object.freeze({ roll: 90000, confirm: 30000 });
 export const VARIANT_TEXT = Object.freeze({ dh2: 'DH2 core rules, opposed test (p. 24)', action: 'Rule of the action (target wins ties)' });
 const other = (side) => (side === 'initiator' ? 'opponent' : 'initiator');
 
 /** A side. `check` (optional) is a roll that was made already (the test of the power, the feint): it is shown at once and confirmed. */
-export function makeSide({ uuid, name, label, target, bonus = 0, modifiers = [], check = null, unnaturalKey = null }) {
+export function makeSide({ uuid, name, label, target, bonus = 0, modifiers = [], check = null, unnaturalKey = null, talentReroll = null }) {
     const side = { unnaturalKey, uuid, name, label, target: Number(target) || 0, bonus: Number(bonus) || 0, modifiers: [...modifiers], rolls: [], confirmed: false, preset: false };
+    // a talent that allows one free re-roll of a failed roll (Strong Minded): { label }
+    if (talentReroll) side.talentReroll = { label: String(talentReroll.label ?? 'Talent'), used: false };
     if (check) {
         side.rolls.push(rollRecord(check, { round: 1, source: 'preset', target: side.target }));
         side.confirmed = true;
@@ -124,6 +127,10 @@ export function can(ex, { action, side, user, ownerIds = {}, fate = 0, decision 
     if (action === 'roll') return step?.side === side && step.what === 'roll' ? { ok: true } : { ok: false, reason: 'It is not this side\'s turn to roll.' };
     if (!validRoll(ex, side) || s.confirmed) return { ok: false, reason: 'Nothing left to decide here.' };
     if (action === 'confirm') return { ok: true };
+    if (action === 'talent') {
+        if (s.preset) return { ok: false, reason: 'That roll belongs to the action itself.' };
+        return canTalentReroll({ side: s, failed: !validRoll(ex, side)?.success }) ? { ok: true } : { ok: false, reason: 'The talent cannot be used now.' };
+    }
     if (action === 'fate') {
         if (s.preset) return { ok: false, reason: 'That roll belongs to the action itself: use its own re-roll.' };
         return fate >= 1 ? { ok: true } : { ok: false, reason: 'The Emperor\'s favour is spent: no Fate Point left.' };
@@ -139,6 +146,12 @@ export function applyRoll(ex, side, record, now = 0, source = 'roll') {
     next.sides[side].rolls.push({ ...record, round: ex.round, source });
     next.sides[side].confirmed = false;
     return bump(next, now);
+}
+/** The free re-roll of a talent: the new roll replaces the failed one, once */
+export function applyTalentReroll(ex, side, record, now = 0) {
+    const next = applyRoll(ex, side, record, now, 'talent');
+    next.sides[side].talentReroll = { ...next.sides[side].talentReroll, used: true };
+    return next;
 }
 export function applyConfirm(ex, side, now = 0) {
     const next = clone(ex);
@@ -195,10 +208,12 @@ export function exchangeView(ex) {
             target: s.target,
             bonus: s.bonus,
             valid: valid && { ...valid, text: rollText(valid), cls: valid.success ? 'is-success' : 'is-fail' },
-            earlier: s.rolls.filter((r) => r !== valid).map((r) => ({ ...r, text: `${r.total} vs ${r.target} – ${rollText(r)}`, cause: r.source === 'fate' ? 'Fate burned for a re-roll' : '', old: r.round < ex.round ? 'earlier round' : 'replaced' })),
+            earlier: s.rolls.filter((r) => r !== valid).map((r) => ({ ...r, text: `${r.total} vs ${r.target} – ${rollText(r)}`, cause: r.source === 'fate' ? 'Fate burned for a re-roll' : r.source === 'talent' ? 'Talent re-roll' : '', old: r.round < ex.round ? 'earlier round' : 'replaced' })),
             confirmed: s.confirmed,
             canRoll: !final && status !== 'awaiting-gm' && step?.side === key && step.what === 'roll',
             canDecide: !final && status === 'awaiting-decision' && !!valid && !s.confirmed,
+            canTalent: !final && status === 'awaiting-decision' && !!valid && !s.confirmed && !s.preset && canTalentReroll({ side: s, failed: !valid.success }),
+            talentLabel: s.talentReroll?.label ?? '',
             canFate: !final && status === 'awaiting-decision' && !!valid && !s.confirmed && !s.preset,
             winner: final && ev.winner === key,
             waiting: !final && step?.side === key,

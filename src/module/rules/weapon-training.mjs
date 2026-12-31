@@ -20,5 +20,8 @@ export function trainingHint({ talents, weapon }) {
     else if (!GROUPS[type]) return null;
     if (lc(weapon.class) === 'heavy' && !hasTalent(talents, 'Weapon Training', 'Heavy')) missing.push('Weapon Training (Heavy)');
     if (!missing.length) return null;
-    return { missing, text: `Untrained weapon: ${missing.join(', ')} not found. The rules give −20 once on the attack (not −40). Nothing was applied; the GM or you decide.` };
+    // Weapon Intuition (Enemies Beyond p. 63): the penalty for a weapon without the proper training is 10 less
+    const intuition = hasTalent(talents, 'Weapon Intuition');
+    const penalty = intuition ? '−10 once on the attack (−20 less 10 by Weapon Intuition, not −20 and not −40)' : '−20 once on the attack (not −40)';
+    return { missing, intuition, text: `Untrained weapon: ${missing.join(', ')} not found. The rules give ${penalty}. Nothing was applied; the GM or you decide.` };
 }

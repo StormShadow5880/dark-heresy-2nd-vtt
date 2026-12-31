@@ -26,11 +26,20 @@ import { AIM_FLAG, storedAim } from '../rules/hud-handling.mjs';
 import { TWO_WEAPON_ACTIONS, actionAvailability, twoWeaponPlan, twoWeaponStatus } from '../rules/combat-talents.mjs';
 import { talentGatingEnabled } from '../combat/talent-gating.mjs';
 import { evaluateTalentRules } from '../rules/talent-rules.mjs';
+import { doubleTapModifier } from '../rules/follow-up.mjs';
+import { hardTargetModifier } from '../rules/defence-offers.mjs';
+import { hardTargetOn } from '../combat/defence-state.mjs';
+import { SIGHT_OPTIONS, sightModifier } from '../rules/sight.mjs';
 import { hasTalent, talentsOf, traitSet } from '../rules/talent-query.mjs';
+import { taintedBonus, taintedOffered, taintedPoints } from '../rules/tainted-psyker.mjs';
+import { inspiredOn } from '../combat/inspire.mjs';
+import { daemonologistBonus, daemonologistOffered } from '../rules/reroll-offers.mjs';
 import { effectOnTest, techOf } from '../rules/tactical/haywire.mjs';
 import { haywireLevelFor } from '../tactical/haywire-lookup.mjs';
 import { L } from '../tactical/texts.mjs';
 import { trainingHint } from '../rules/weapon-training.mjs';
+import { vivisectionHint } from '../rules/action-offers.mjs';
+import { namedTalents } from '../rules/test-offers.mjs';
 import { killingStrikeState } from '../rules/tactical/killing-strike.mjs';
 import { accountOf } from '../combat/action-account.mjs';
 import { choiceNote, tacticalModifier } from '../tactical/tactical-modifiers.mjs';
@@ -246,6 +255,7 @@ export class WeaponRollData extends RollData {
     canAim = true;
     isKnockDown = false;
     isFeint = false;
+    isDisarm = false;
     isStun = false;
     isThrown = false;
     isSpray = false;
@@ -259,6 +269,10 @@ export class WeaponRollData extends RollData {
     stunned = { value: 0, source: null, text: '' };
     /** the shot goes into a melee (−20, unless Target Selection): chosen in the dialog */
     intoMelee = false;
+    /** how well the attacker sees the target (rules/sight.mjs): chosen in the dialog, never guessed */
+    visibility = 'none';
+    sightOptions = SIGHT_OPTIONS;
+    sightNote = '';
     /** Heavy (X): the weapon is braced (a choice of the dialog, only for a ranged weapon); the status as shown in the dialog */
     braced = false;
     heavy = null;
@@ -267,6 +281,7 @@ export class WeaponRollData extends RollData {
     talentPlan = null;
     tacticalKeys = [];
     trainingNote = '';
+    vivisectionNote = '';
     unnaturalKey = null;
     unnaturalBonus = 0;
     haywireNote = '';
@@ -315,6 +330,20 @@ export class WeaponRollData extends RollData {
         } else {
             delete this.modifiers['shooting into melee'];
         }
+        // Hard Target: after a Run or a Charge, ranged attacks against the target are -20 until its next turn (rules/defence-offers.mjs)
+        {
+            const m = this.targetActor ? hardTargetModifier({ talents: talentsOf(this.targetActor.items), melee: !!this.weapon.isMelee, ranged: !!this.weapon.isRanged, active: hardTargetOn(this.targetActor) }) : 0;
+            if (m) this.modifiers['hard target'] = m;
+            else delete this.modifiers['hard target'];
+        }
+        // Sight: darkness, smoke, the Blind trait; Blind Fighting and Dark-sight lift the penalty (rules/sight.mjs)
+        {
+            const sight = sightModifier({ choice: this.visibility, melee: !!this.weapon.isMelee, ranged: !!this.weapon.isRanged, talents: talentsOf(this.sourceActor?.items), traits: traitSet(this.sourceActor?.items) });
+            if (sight.value) this.modifiers['sight'] = sight.value;
+            else delete this.modifiers['sight'];
+            this.sightNote = L(sight.note);
+            this.sightBlocked = sight.blocked;
+        }
         // Target is stunned: +20 for Weapon Skill / Ballistic Skill attacks; one modifier, detected by the condition id of THIS attack's target
         {
             const attackChar = this.action === 'Knock Down' ? 'S' : this.weapon.isRanged ? 'BS' : 'WS';
@@ -352,17 +381,18 @@ export class WeaponRollData extends RollData {
         this.isStun = this.action === 'Stun';
         this.isFeint = this.action === 'Feint';
         this.isKnockDown = this.action === 'Knock Down';
+        this.isDisarm = this.action === 'Disarm';
 
         this.ignoreModifiers = this.isSpray;
         this.ignoreDegrees = this.isSpray;
         this.ignoreSuccess = this.isSpray;
-        this.ignoreControls = this.isFeint || this.isStun || this.isKnockDown;
-        this.ignoreDamage = this.isStun || this.isFeint || this.isKnockDown;
+        this.ignoreControls = this.isFeint || this.isStun || this.isKnockDown || this.isDisarm;
+        this.ignoreDamage = this.isStun || this.isFeint || this.isKnockDown || this.isDisarm;
         this.isThrown = this.weapon.isThrown;
 
-        this.isOpposed = this.isKnockDown || this.isFeint;
+        this.isOpposed = this.isKnockDown || this.isFeint || this.isDisarm;
         if(this.isOpposed && this.targetActor) {
-            if(this.isFeint) {
+            if(this.isFeint || this.isDisarm) {
                 this.opposedTarget = this.targetActor?.characteristics?.weaponSkill?.total ?? 0;
                 this.opposedChar = 'WS';
                 this.opposedKey = 'weaponSkill';
@@ -398,10 +428,20 @@ export class WeaponRollData extends RollData {
         this.twoWeaponOptions = [];
         // the second attack: only the penalty of the first one, no further choice
         if (this.secondAttack) {
+            if (this.secondAttack.followUp) {
+                // Counter Attack / Devastating Assault: its own line, the manual choices of the first attack carry over once (initialize)
+                delete this.modifiers[this.secondAttack.label.toLowerCase()];
+                if (this.secondAttack.penalty) this.modifiers[this.secondAttack.label.toLowerCase()] = this.secondAttack.penalty;
+                return;
+            }
             if (this.secondAttack.penalty) this.modifiers['two-weapon'] = this.secondAttack.penalty;
+            // Double Tap: the first ranged attack hit this same target
+            const tap = doubleTapModifier({ record: this.secondAttack.doubleTap, ranged: !!this.weapon?.isRanged, targetUuid: this.targetTokenUuid ?? null });
+            if (tap) this.modifiers['double tap'] = tap;
+            else delete this.modifiers['double tap'];
             return;
         }
-        if (!actor || !this.weapon || this.weapon.isUnarmedAttack || this.weapon.isWeaponButt) return;
+        if (!actor || !this.weapon || this.weapon.isUnarmedAttack || this.weapon.isWeaponButt || this.weapon.isLuminen) return;
         const talents = talentsOf(actor.items);
         if (!hasTalent(talents, 'Two-Weapon Wielder')) return;
         const describe = describeWeapon;
@@ -472,6 +512,7 @@ export class WeaponRollData extends RollData {
         this.applyKillingStrike(actor);
         this.trainingNote = trainingHint({ talents: talentsOf(actor.items), weapon: { type: this.weapon.system?.type, class: this.weapon.system?.class, name: this.weapon.name, unarmed: !!this.weapon.isUnarmedAttack } })?.text ?? '';
         this.trainingNote = L(this.trainingNote);
+        this.vivisectionNote = vivisectionHint({ named: namedTalents(actor.items), calledShot: !!this.isCalledShot, melee: !!this.weapon.isMelee, ranged: !!this.weapon.isRanged });
         this.talentOptions = this.talentPlan.options;
         for (const key of this.talentAttackKeys) delete this.modifiers[key];
         this.talentAttackKeys = [];
@@ -498,6 +539,7 @@ export class WeaponRollData extends RollData {
         this.tacticalKeys = [];
         if (!this.weapon || !this.sourceActor) return;
         this.evaluateHaywire();
+        if (inspiredOn(this.sourceActor)) { this.modifiers['inspired'] = 10; this.tacticalKeys.push('inspired'); }
         const m = tacticalModifier('attack', { actor: this.sourceActor, tokenUuid: this.sourceTokenUuid ?? null }, { actor: this.targetActor, tokenUuid: this.targetTokenUuid ?? null });
         const key = m.needsChoice ? `tactical: ${choiceNote(m)}` : m.applied ? `tactical: ${m.label}` : null;
         if (!key) return;
@@ -512,6 +554,8 @@ export class WeaponRollData extends RollData {
         // an Aim action taken before (HUD): its bonus is pre-filled and used up with the attack
         this.modifiers['aim'] = storedAim(this.sourceActor?.getFlag?.(SYSTEM_ID, AIM_FLAG));
         this.modifiers['modifier'] = 0;
+        // Devastating Assault: the manual choices of the first All Out Attack carry over
+        if (this.secondAttack?.manual) Object.assign(this.modifiers, this.secondAttack.manual);
 
         // Size Bonus should not change after initial targeting
         if(this.targetActor && this.targetActor.system.size) {
@@ -600,7 +644,13 @@ export class PsychicRollData extends RollData {
     /** Warp Conduit (rules/warp-conduit.mjs): the talent is there, the player wants it, the d5 that was rolled */
     hasConduit = false;
     useConduit = false;
+    /** Daemonologist (rules/reroll-offers.mjs): offered while the target is a Daemon; on by default */
+    offerDaemonologist = false;
+    useDaemonologist = true;
     conduitRoll = null;
+    /** Tainted Psyker (rules/tainted-psyker.mjs): the field is offered with the talent; the points give +10 each on the test and +5 each on the Phenomena roll */
+    offerTainted = false;
+    taintedPoints = 0;
     /** Pushing information for the dialog (rules/psychic-push.mjs) */
     push = null;
 
@@ -642,6 +692,14 @@ export class PsychicRollData extends RollData {
         // Warp Conduit: the d5 raises the rating that is USED (effect, push level, Phenomena) but is no extra difficulty: the penalty comes from the CHOSEN rating only
         this.modifiers['bonus'] = ratingBonus({ available: this.availableRating(), used: this.pr, d5: this.conduitRoll });
         this.modifiers['focus'] = this.hasFocus ? 10 : 0;
+        // Daemonologist: the first targeted token is a Daemon (the tick is shown only then)
+        const daemonTarget = [...(game.user?.targets ?? [])].some((t) => [...(t.actor?.items ?? [])].some((i) => i.type === 'trait' && /^daemonic\b/i.test(i.name)));
+        const talents = talentsOf(this.sourceActor.items ?? []);
+        this.offerDaemonologist = daemonologistOffered({ talents, daemonTarget });
+        this.modifiers['daemonologist'] = daemonologistBonus({ talents, daemonTarget, use: this.useDaemonologist });
+        this.offerTainted = taintedOffered({ talents });
+        this.taintedPoints = taintedPoints({ talents, points: this.taintedPoints, psyRating: psy.rating });
+        this.modifiers['tainted'] = taintedBonus(this.taintedPoints);
         this.modifiers['power'] = this.power.system.target.bonus ?? 0;
         this.hasDamage = this.power.system.subtype.includes('Attack') && !isUnconfirmed(this.power);
         await updateAttackSpecials(this);
