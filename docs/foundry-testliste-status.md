@@ -354,3 +354,8 @@ Gebaut nach dem Compendium-Text der Qualität „Force“ (`rules/force-weapon.m
 - Rückkehr zur alten Ansicht: Einstellung „Classic attack window“ (nur lokal).
 - Schnellleiste im Hauptbereich: Zielen (Segmente), Sicht (Auswahl), Talente (bis 6 alle, ab 7 fünf und +N, feste Reihenfolge). Sie sind nur Schalter für die Originalfelder, keine eigenen Werte. Panel-Reiter „Modifiers (N)“ (nur Anzeige), „Talents (N)“ (Status Active/Automatic/Available/Locked mit Grund, Filter; Aktive oben) und „Options“ (die Originalfelder).
 - Noch nicht umgesetzt: häufige Zustände als Schalter (z. B. Betäubt) in der Leiste, gespeicherte Panelbreite, Tooltips der Mod-Tags, Fernkampf-Waffenkarte mit Magazin/Entfernung getrennt. Nichts davon in Foundry geprüft.
+
+### Angriffsdialog, Fertigstellung (Stand 31.12.)
+- Schnellleiste mit Situationsschaltern, gespeicherter Panelzustand (je Benutzer), Platzierung rechts/links/Überlagerung, Escape-Reihenfolge mit Fokusrückgabe, Filter und Scroll bleiben, Waffen-Tags mit +N, Fernkampf-Karte vollständig, Animationen mit Reduced Motion.
+- Sicht außerhalb von Foundry: `node scripts/visual-attack.mjs --shots` (vorher `npm i --no-save handlebars sass`); Ergebnis in `docs/visual/`.
+- Tests: `test/attack-parity.test.mjs`, `test/attack-view.test.mjs`, `test/attack-template-fields.test.mjs`. Live-Tests in Foundry stehen aus (Checkliste).

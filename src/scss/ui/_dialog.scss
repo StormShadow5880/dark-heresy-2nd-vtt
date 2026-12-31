@@ -870,6 +870,12 @@
         }
         select {
             flex: 1;
+            min-height: 30px;
+            background: linear-gradient(#282625, #151414);
+            color: inherit;
+            border: 1px solid var(--dm-edge);
+            border-radius: 4px;
+            padding: 3px 6px;
         }
     }
     .dm-seg,
@@ -882,6 +888,7 @@
     .dm-seg button {
         flex: 1;
     }
+    .dm-toggle,
     .dm-aim,
     .dm-talent,
     .dm-tab,
@@ -915,6 +922,15 @@
         .dm-close {
             flex: 0 0 auto;
         }
+    }
+    .dm-filter {
+        min-height: 30px;
+        background: linear-gradient(#282625, #151414);
+        color: inherit;
+        border: 1px solid var(--dm-edge);
+        border-radius: 4px;
+        padding: 3px 8px;
+        margin-bottom: 4px;
     }
     .dm-list {
         display: none;
@@ -966,11 +982,111 @@
     .dm-status--locked {
         color: #ff857a;
     }
+
+    // the window never grows by itself: the middle part scrolls, the foot with the roll button stays
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 90px);
+    min-height: 0;
+    position: relative;
+    .dialog-content {
+        flex: 1 1 auto;
+        min-height: 0;
+        position: relative;
+    }
+    .dm-top {
+        overflow-y: auto;
+        max-height: 100%;
+    }
+    .dialog-buttons {
+        flex: 0 0 auto;
+    }
+    .dm-tags {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 4px;
+        margin-top: 2px;
+        overflow: hidden;
+    }
+    .dm-tag {
+        font-size: 0.7rem;
+        border: 1px solid #725738;
+        border-radius: 3px;
+        padding: 1px 5px;
+        max-width: 11em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        &:focus-visible {
+            outline: 2px solid #ffdb82;
+        }
+    }
+    .dm-tag--more {
+        color: var(--dm-brass);
+        cursor: help;
+    }
+    .dm-facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        margin: 0;
+        padding: 4px 8px;
+        border: 1px solid #554833;
+        border-radius: 4px;
+        background: rgba(14, 14, 14, 0.8);
+        > div {
+            display: flex;
+            gap: 5px;
+        }
+        dt {
+            color: var(--dm-brass);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        dd {
+            margin: 0;
+        }
+    }
+    // overlay: the panel covers the main part, nothing wider than the window
+    &[data-overlay='true'] .dh-dialog-body {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        max-height: none;
+        background: var(--ds-bg, #151414);
+        border-left: 0;
+    }
+    .dm-flash {
+        animation: dm-attack-flash 0.4s ease-out;
+    }
+    .dm-rolling i {
+        animation: dm-attack-tilt 0.32s ease-out;
+    }
+    .dm-mode,
+    .dm-talent,
+    .dm-toggle,
+    .dm-aim {
+        transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
+        &[aria-pressed='true'] {
+            box-shadow: 0 0 0 1px #f3be66, inset 0 0 8px rgba(255, 138, 44, 0.2);
+        }
+    }
     .dialog-buttons {
         .roll {
             font-weight: bold;
             letter-spacing: 0.04em;
         }
+    }
+}
+@keyframes dm-attack-flash {
+    from {
+        background: rgba(146, 99, 46, 0.45);
+    }
+}
+@keyframes dm-attack-tilt {
+    40% {
+        transform: rotate(-24deg) scale(1.12);
     }
 }
 @keyframes dm-attack-slide {

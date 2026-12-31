@@ -41,6 +41,7 @@ export class DarkHeresySettings {
         restEpoch: 'rest-epoch',
         vfx: 'vfx-enabled',
         classicAttackDialog: 'classic-attack-dialog',
+        attackPanel: 'attack-panel',
 
     }
 
@@ -82,6 +83,8 @@ export class DarkHeresySettings {
             default: false,
             type: Boolean,
         });
+        // Open state and last tab of the attack window's side panel (only this user, only this browser; never a roll value)
+        game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.attackPanel, { scope: 'client', config: false, default: { open: false, tab: 'options' }, type: Object });
         game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.rulebookMacro, {
             scope: 'world',
             config: false,

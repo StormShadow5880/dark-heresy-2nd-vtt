@@ -7,10 +7,10 @@ import { carryOver, devastatingOffer, doubleTapRecord } from '../rules/follow-up
 import { talentsOf } from '../rules/talent-query.mjs';
 import { claimWhirlwind } from '../combat/whirlwind.mjs';
 import { guardAction, guardCombatAction } from '../combat/action-account.mjs';
-import { blockOf } from '../combat/weapon-state.mjs';
+import { blockOf, troubleView } from '../combat/weapon-state.mjs';
 import { consumeInspired } from '../combat/inspire.mjs';
 import { forgetAttack, rememberAttack } from '../rolls/dialog-memory-store.mjs';
-import { aimSegments, attackTiles, dialFill, talentViews } from '../rules/attack-view.mjs';
+import { PanelState, aimIntent, aimSegments, attackTiles, dialFill, onceAtATime, panelPlacement, rangedFacts, sightIntent, situationToggles, talentIntent, talentViews, tileIntent, toggleIntent, weaponTags } from '../rules/attack-view.mjs';
 import { DarkHeresySettings } from '../dark-heresy-settings.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
 import { DHPromptApplication } from './dh-prompt-base.mjs';
@@ -36,46 +36,56 @@ export class WeaponAttackDialog extends DHPromptApplication {
         this.initialized = false;
     }
 
+    /** The one original field of the form (the quick controls only set it and let it say "change"; they hold no value of their own) */
+    _field(name) {
+        return [...this.element.querySelectorAll('input, select')].find((el) => el.name === name);
+    }
+
+    _drive({ field, value }) {
+        const el = this._field(field);
+        if (!el || el.disabled) return;
+        if (el.type === 'checkbox') el.checked = !!value;
+        else el.value = String(value);
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
     _activateListeners(html) {
-        // compact window: the tiles only choose the action in the one original field, the panel only shows the original fields
-        html.find('.dm-mode').click((ev) => {
-            ev.preventDefault();
-            const select = this.element.querySelector('select[name="action"]');
-            if (!select || ev.currentTarget.disabled) return;
-            select.value = ev.currentTarget.dataset.actionName;
-            select.dispatchEvent(new Event('change', { bubbles: true }));
-        });
-        // quick bar: buttons and an unnamed select drive the original fields, they hold no value of their own
-        const fire = (el) => el.dispatchEvent(new Event('change', { bubbles: true }));
-        html.find('.dm-aim').click((ev) => {
-            ev.preventDefault();
-            const el = this.element.querySelector('select[name="modifiers.aim"]');
-            if (el) { el.value = ev.currentTarget.dataset.value; fire(el); }
-        });
-        html.find('.dm-sight').change((ev) => {
-            const el = this.element.querySelector('select[name="visibility"]');
-            if (el) { el.value = ev.currentTarget.value; fire(el); }
-        });
+        const el = this.element;
+        html.find('.dm-mode').click((ev) => { ev.preventDefault(); if (!ev.currentTarget.disabled) this._drive(tileIntent(ev.currentTarget.dataset.actionName)); });
+        html.find('.dm-aim').click((ev) => { ev.preventDefault(); this._drive(aimIntent(ev.currentTarget.dataset.value)); });
+        html.find('.dm-sight').change((ev) => this._drive(sightIntent(ev.currentTarget.value)));
         html.find('.dm-talent').click((ev) => {
             ev.preventDefault();
-            const el = [...this.element.querySelectorAll('input[type="checkbox"]')].find((i) => i.name === `talentSelected.${ev.currentTarget.dataset.tick}`);
-            if (el && !el.disabled) { el.checked = !el.checked; fire(el); }
+            if (ev.currentTarget.getAttribute('aria-disabled') === 'true') return;
+            const box = this._field(`talentSelected.${ev.currentTarget.dataset.tick}`);
+            if (box) this._drive(talentIntent(ev.currentTarget.dataset.tick, !box.checked));
+        });
+        html.find('.dm-toggle').click((ev) => {
+            ev.preventDefault();
+            if (ev.currentTarget.getAttribute('aria-disabled') === 'true') return;
+            const box = this._field(ev.currentTarget.dataset.field);
+            if (box) this._drive(toggleIntent(ev.currentTarget.dataset.field, !box.checked));
         });
         html.find('.dm-tab').click((ev) => {
             ev.preventDefault();
-            this._panelTab = ev.currentTarget.dataset.tab;
-            this._setPanel(true);
-            this.element.querySelector('.dm-attack').dataset.tab = this._panelTab;
-            this.element.querySelectorAll('.dm-tab').forEach((b) => b.setAttribute('aria-pressed', String(b === ev.currentTarget)));
+            this._panel.setTab(ev.currentTarget.dataset.tab);
+            this._setPanel(true, ev.currentTarget);
         });
-        html.find('.dm-filter').on('input', (ev) => {
-            const q = ev.currentTarget.value.toLowerCase();
-            this.element.querySelectorAll('.dm-trow').forEach((r) => { r.hidden = !!q && !r.dataset.search.includes(q); });
-        });
+        html.find('.dm-filter').on('input', (ev) => { this._panel.filter = ev.currentTarget.value; this._applyFilter(); });
+        html.find('.dh-dialog-body').on('scroll', (ev) => { this._panel.scroll = ev.currentTarget.scrollTop; });
         html.find('[data-dm-panel]').click((ev) => {
             ev.preventDefault();
-            this._setPanel(ev.currentTarget.dataset.dmPanel === 'open' ? true : !this._panelOpen);
+            this._setPanel(ev.currentTarget.dataset.dmPanel === 'open' ? true : !this._panel.open, ev.currentTarget);
         });
+        // Escape closes the open panel first (the window stays), the focus goes back to what opened it
+        el.addEventListener('keydown', (ev) => {
+            if (ev.key !== 'Escape' || !this._panel.open || !this.data.ui?.compact) return;
+            ev.stopPropagation();
+            ev.preventDefault();
+            this._setPanel(false);
+        }, true);
+        // the dice tilt when the roll is really confirmed; nothing waits for it
+        html.find('#attack-roll').on('pointerdown', (ev) => ev.currentTarget.classList.add('dm-rolling'));
         html.find('.weapon-select').change(async (ev) => await this._updateWeapon(ev));
         html.find('#attack-roll').click(async (ev) => await this._rollAttack(ev));
         html.find('#attack-cancel').click(async (ev) => await this._cancelAttack(ev));
@@ -91,17 +101,74 @@ export class WeaponAttackDialog extends DHPromptApplication {
         });
     }
 
-    _setPanel(open) {
-        this._panelOpen = !!open;
+    get _panel() {
+        if (!this._panelState) {
+            let saved = {};
+            try { saved = game.settings.get(SYSTEM_ID, DarkHeresySettings.SETTINGS.attackPanel) ?? {}; } catch (e) { saved = {}; }
+            this._panelState = new PanelState(saved);
+        }
+        return this._panelState;
+    }
+
+    _applyFilter() {
+        const q = (this._panel.filter ?? '').toLowerCase();
+        this.element?.querySelectorAll('.dm-list--talents .dm-trow').forEach((r) => { r.hidden = !!q && !(r.dataset.search ?? '').includes(q); });
+    }
+
+    /** Opens or closes the panel: right of the window, the window moved left, or as an overlay (rules/attack-view.mjs panelPlacement) */
+    _setPanel(open, opener = null) {
+        const state = this._panel;
+        state.open = !!open;
+        if (state.open && opener) this._opener = opener;
+        try { game.settings.set(SYSTEM_ID, DarkHeresySettings.SETTINGS.attackPanel, state.toJSON()); } catch (e) { /* a preference only */ }
+        this._layout();
+        if (!state.open) (this._opener?.isConnected ? this._opener : this.element?.querySelector('[data-dm-panel="toggle"]'))?.focus?.();
+    }
+
+    _layout() {
         const root = this.element?.querySelector('.dm-attack');
-        if (root) root.dataset.open = String(this._panelOpen);
-        this.setPosition({ width: this._panelOpen ? 860 : 520 });
-        this.element?.querySelector('[data-dm-panel="toggle"]')?.setAttribute('aria-expanded', String(this._panelOpen));
+        if (!root) return;
+        const state = this._panel;
+        let place = { mode: 'right', width: 860, left: this.position.left };
+        if (state.open) {
+            const sidebar = document.getElementById('sidebar')?.getBoundingClientRect?.().width ?? 0;
+            let scale = 1;
+            try { scale = Number(game.settings.get('core', 'uiConfig')?.uiScale) || 1; } catch (e) { scale = 1; }
+            place = panelPlacement({ left: this.position.left ?? 0, viewport: window.innerWidth, sidebar, scale });
+        }
+        root.dataset.open = String(state.open);
+        root.dataset.tab = state.tab;
+        root.dataset.overlay = String(state.open && place.mode === 'overlay');
+        root.querySelectorAll('.dm-tab[data-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === state.tab)));
+        root.querySelector('[data-dm-panel="toggle"]')?.setAttribute('aria-expanded', String(state.open));
+        if (state.open) this.setPosition({ width: place.mode === 'overlay' ? 520 : place.width, left: place.left });
+        else this.setPosition({ width: 520 });
+        this._base = place;
     }
 
     async _onRender(context, options) {
         await super._onRender(context, options);
-        if (this.data.ui?.compact) this.setPosition({ width: this._panelOpen ? 860 : 520 });
+        if (!this.data.ui?.compact) return;
+        this._layout();
+        // a redraw keeps the filter and the scroll position of the panel
+        const input = this.element.querySelector('.dm-filter');
+        if (input) input.value = this._panel.filter;
+        this._applyFilter();
+        const body = this.element.querySelector('.dh-dialog-body');
+        if (body) body.scrollTop = this._panel.scroll;
+        // the dial runs from where it was; changed modifier rows light up once
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+        const arc = this.element.querySelector('.dm-arc');
+        if (arc && !reduce) requestAnimationFrame(() => arc.setAttribute('stroke-dasharray', `${arc.dataset.fill} 100`));
+        else arc?.setAttribute('stroke-dasharray', `${arc.dataset.fill} 100`);
+        this._prevFill = this.data.ui.fill;
+        const prev = this._prevLines;
+        const now = {};
+        this.element.querySelectorAll('.dm-list--modifiers .dm-trow[data-key]').forEach((row) => {
+            now[row.dataset.key] = row.dataset.text;
+            if (!reduce && prev && prev[row.dataset.key] !== row.dataset.text) row.classList.add('dm-flash');
+        });
+        this._prevLines = now;
     }
 
     async _updateWeapon(event) {
@@ -119,20 +186,27 @@ export class WeaponAttackDialog extends DHPromptApplication {
         const context = await super._prepareContext(options);
         const compact = !game.settings.get(SYSTEM_ID, DarkHeresySettings.SETTINGS.classicAttackDialog);
         const { tiles, more } = attackTiles(this.data.actionOptions ?? [], this.data.action, !!this.data.weapon?.isRanged);
+        const weapon = this.data.weapon;
+        const trouble = weapon?.isRanged ? troubleView(weapon) : null;
+        const status = trouble?.text || (weapon ? blockMessage(weapon) : '') || '';
         this.data.ui = {
             compact,
-            open: !!this._panelOpen || !!this.data.weaponSelect,
+            open: this._panel.open || !!this.data.weaponSelect,
+            tab: this._panel.tab,
             icons: `systems/${SYSTEM_ID}/icons/attack`,
             tiles,
             more,
             fill: dialFill(this.data.result?.target),
+            fillFrom: this._prevFill ?? 0,
             count: this.data.result?.lines?.length ?? 0,
-            tab: this._panelTab ?? 'options',
             aim: this.data.canAim ? aimSegments(this.data.aims, this.data.modifiers?.aim ?? 0) : [],
             talents: talentViews(this.data.talentOptions ?? []),
             sights: (this.data.sightOptions ?? []).map((o) => ({ ...o, selected: o.value === this.data.visibility })),
+            toggles: situationToggles(this.data),
+            tags: weaponTags(weapon?.items ?? []),
+            facts: rangedFacts({ weapon, ammoText: this.data.ammoText, distance: this.data.distance, rangeName: this.data.rangeName, rangeBonus: this.data.rangeBonus, status }),
         };
-        if (this.data.weaponSelect) this._panelOpen = true;
+        if (this.data.weaponSelect) this._panel.open = true;
         return context;
     }
 
@@ -140,16 +214,8 @@ export class WeaponAttackDialog extends DHPromptApplication {
         await this.close();
     }
 
-    async _rollAttack(event) {
-        // a second click while the attack is made must not make another one
-        if (this._busy) return;
-        this._busy = true;
-        try {
-            await this._performAttack();
-        } finally {
-            this._busy = false;
-        }
-    }
+    /** a second click (or Enter and click) while the attack is made does not make another one */
+    _rollAttack = onceAtATime(() => this._performAttack());
 
     /** Double Tap: what the first attack of a two-weapon ranged attack leaves for the second one (rules/follow-up.mjs) */
     /** Luminen Shock / Blast: after the attack a Toughness test, a failure is 1 Fatigue (rules/luminen.mjs) */

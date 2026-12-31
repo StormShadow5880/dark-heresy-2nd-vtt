@@ -7,9 +7,24 @@
                 <img class="dm-card__img" alt="" src="{{#if weapon.img}}{{weapon.img}}{{else}}{{ui.icons}}/{{#if weapon.isRanged}}range{{else}}standard{{/if}}.svg{{/if}}" />
                 <div class="dm-card__text">
                     <b class="dm-card__name" title="{{weapon.name}}">{{weapon.name}}</b>
-                    <span class="dm-card__line">{{weapon.system.damage}} {{weapon.system.damageType}} · PEN {{#if weapon.system.penetration}}{{weapon.system.penetration}}{{else}}0{{/if}}{{#if weapon.usesAmmo}} · {{ammoText}}{{/if}}</span>
+                    <span class="dm-card__line">{{weapon.system.damage}} {{weapon.system.damageType}} · PEN {{#if weapon.system.penetration}}{{weapon.system.penetration}}{{else}}0{{/if}}</span>
+                    {{#if ui.tags.shown.length}}
+                    <span class="dm-tags">
+                        {{#each ui.tags.shown as |t|}}<span class="dm-tag dm-tag--{{t.kind}}" tabindex="0" title="{{t.name}}">{{t.name}}</span>{{/each}}
+                        {{#if ui.tags.more}}<span class="dm-tag dm-tag--more" tabindex="0" title="{{ui.tags.moreTitle}}">+{{ui.tags.more}}</span>{{/if}}
+                    </span>
+                    {{/if}}
                 </div>
             </div>
+            {{#if ui.facts}}
+                <dl class="dm-facts">
+                    {{#if ui.facts.magazine}}<div><dt>Magazine</dt><dd>{{ui.facts.magazine}}</dd></div>{{/if}}
+                    {{#if ui.facts.ammo}}<div><dt>Ammunition</dt><dd>{{ui.facts.ammo}}</dd></div>{{/if}}
+                    {{#if ui.facts.status}}<div class="dh-warn"><dt>Status</dt><dd>{{ui.facts.status}}</dd></div>{{/if}}
+                    {{#if ui.facts.distance}}<div><dt>Distance</dt><dd>{{ui.facts.distance}}</dd></div>{{/if}}
+                    {{#if ui.facts.range}}<div><dt>Range</dt><dd>{{ui.facts.range}}</dd></div>{{/if}}
+                </dl>
+                {{/if}}
             {{#if weaponSelect}}<p class="hint dh-rule-line dh-warn">Choose the weapon in "Options" first.</p>{{/if}}
             <div class="dm-modes" role="group" aria-label="Attack type">
                 {{#each ui.tiles as |t|}}
@@ -19,6 +34,11 @@
                 {{/each}}
             </div>
             {{#if ui.more}}<button type="button" class="dm-link" data-dm-panel="open">More attack types ({{ui.more}}) ›</button>{{/if}}
+            {{#if ui.toggles.length}}
+            <div class="dm-quick"><small>Situation</small>
+                <div class="dm-chips">{{#each ui.toggles as |t|}}<button type="button" class="dm-toggle" data-field="{{t.field}}" aria-pressed="{{t.pressed}}" {{#if t.auto}}aria-disabled="true"{{/if}} title="{{t.hint}}">{{t.label}}{{#if t.auto}} <i>(auto)</i>{{/if}}</button>{{/each}}</div>
+            </div>
+            {{/if}}
             {{#if ui.aim.length}}
             <div class="dm-quick"><small>Aim</small>
                 <div class="dm-seg" role="group" aria-label="Aim">{{#each ui.aim as |a|}}<button type="button" class="dm-aim" data-value="{{a.value}}" aria-pressed="{{a.selected}}">{{a.label}}</button>{{/each}}</div>
@@ -38,7 +58,7 @@
             <div class="dm-dial">
                 <div class="dm-gauge">
                     <img alt="" class="dm-gauge__scale" src="{{ui.icons}}/dial.svg" />
-                    <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="77" fill="none" stroke="#382d23" stroke-width="9" /><circle class="dm-arc" cx="100" cy="100" r="77" pathLength="100" stroke-dasharray="{{ui.fill}} 100" transform="rotate(-90 100 100)" fill="none" stroke="#ffbb50" stroke-width="8" /></svg>
+                    <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="77" fill="none" stroke="#382d23" stroke-width="9" /><circle class="dm-arc" cx="100" cy="100" r="77" pathLength="100" stroke-dasharray="{{ui.fillFrom}} 100" data-fill="{{ui.fill}}" transform="rotate(-90 100 100)" fill="none" stroke="#ffbb50" stroke-width="8" /></svg>
                     <div class="dm-gauge__num"><strong>{{result.target}}</strong><small>Target number</small></div>
                 </div>
                 <div class="dm-sum">
@@ -64,7 +84,7 @@
             </div>
             <div class="dm-list dm-list--modifiers">
                 <div class="dm-trow"><span>Base ({{baseChar}})</span><b>{{result.base}}</b></div>
-                {{#each result.lines as |l|}}<div class="dm-trow"><span>{{l.label}}</span><b class="{{#if (gt l.value 0)}}dm-pos{{else}}dm-neg{{/if}}">{{l.text}}</b></div>{{else}}<p class="hint">No modifiers.</p>{{/each}}
+                {{#each result.lines as |l|}}<div class="dm-trow" data-key="{{l.label}}" data-text="{{l.text}}"><span>{{l.label}}</span><b class="{{#if (gt l.value 0)}}dm-pos{{else}}dm-neg{{/if}}">{{l.text}}</b></div>{{else}}<p class="hint">No modifiers.</p>{{/each}}
                 {{#if result.capped}}<div class="dm-trow dh-warn"><span>Limit ±60</span><b>{{signed result.applied}}</b></div>{{/if}}
                 <div class="dm-trow dm-total"><span>Target number</span><b>{{result.target}}</b></div>
                 <button type="button" class="dm-tab dm-link" data-tab="options">Change in Options ›</button>
@@ -405,7 +425,7 @@
     <div class="dialog-buttons">
         <button type="button" class="dialog-button roll default" data-button="roll" id="attack-roll">
             <i class="fa-solid fa-dice-d20"></i>
-            {{#if ui.compact}}Roll attack · {{result.target}}{{else}}Roll{{/if}}
+            {{#if ui.compact}}<span>Roll attack · {{result.target}}</span>{{else}}Roll{{/if}}
         </button>
         <button type="button" class="dialog-button cancel" data-button="cancel" id="attack-cancel">
             <i class="fa-solid fa-xmark"></i>

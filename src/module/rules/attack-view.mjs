@@ -44,3 +44,85 @@ export function talentViews(options = [], max = QUICK_TALENTS) {
 
 /** The aim segments of the original select: [{ value, label, selected }] */
 export const aimSegments = (aims = {}, current = 0) => Object.entries(aims).map(([value, label]) => ({ value: Number(value), label: String(label).replace(/\s*\(.*\)/, ''), selected: Number(value) === Number(current) }));
+
+/** What a quick control sets in the original form: the one place where the value lives. Tiles, segments, selects and chips only produce this. */
+export const tileIntent = (name) => ({ field: 'action', value: String(name) });
+export const aimIntent = (value) => ({ field: 'modifiers.aim', value: Number(value) });
+export const sightIntent = (value) => ({ field: 'visibility', value: String(value) });
+export const talentIntent = (tick, checked) => ({ field: `talentSelected.${tick}`, value: !!checked });
+export const toggleIntent = (field, checked) => ({ field, value: !!checked });
+
+/**
+ * The situational switches of the window (the checkboxes the form already has). A state that is detected by itself is shown as such and cannot be switched,
+ * so it is never counted twice.
+ * @param d the roll data (melee / ranged weapon, stunned, heavy, eye of vengeance, outnumbering ...)
+ */
+export function situationToggles(d = {}) {
+    const out = [];
+    const auto = d.stunned?.source === 'auto';
+    out.push(auto
+        ? { field: 'targetStunnedManual', label: 'Stunned', pressed: true, auto: true, hint: 'Detected on the target' }
+        : { field: 'targetStunnedManual', label: 'Stunned', pressed: !!d.targetStunnedManual, auto: false, hint: 'The target is stunned' });
+    if (d.weapon?.isMelee) out.push({ field: 'outnumbering', label: 'Outnumbering', pressed: !!d.outnumbering, auto: false, hint: 'More attackers than defenders (+10)' });
+    if (d.weapon?.isRanged) out.push({ field: 'intoMelee', label: 'Into melee', pressed: !!d.intoMelee, auto: false, hint: 'Shooting into a close combat (−20)' });
+    if (d.heavyText) out.push({ field: 'braced', label: 'Braced', pressed: !!d.braced, auto: false, hint: 'The heavy weapon is braced' });
+    if (d.hasEyeOfVengeanceAvailable) out.push({ field: 'eyeOfVengeance', label: 'Eye of Vengeance', pressed: !!d.eyeOfVengeance, auto: false, hint: 'Use Eye of Vengeance' });
+    return out;
+}
+
+/** Tags of the weapon (modifications, specials): `max` shown, the rest is "+N" with the names in the tooltip */
+export function weaponTags(items = [], max = 3) {
+    const tags = [...items].filter((i) => i && (i.isWeaponModification || i.isAttackSpecial || i.type === 'weaponModification' || i.type === 'attackSpecial')).map((i) => ({ name: String(i.name ?? ''), kind: i.isWeaponModification || i.type === 'weaponModification' ? 'mod' : 'special' }));
+    const shown = tags.slice(0, max);
+    const rest = tags.slice(max);
+    return { shown, more: rest.length, moreTitle: rest.map((t) => t.name).join(', ') };
+}
+
+/** The facts of the weapon card of a ranged weapon, only what the system already holds (no calculation) */
+export function rangedFacts({ weapon, ammoText = '', distance = 0, rangeName = '', rangeBonus = 0, status = '' } = {}) {
+    if (!weapon?.isRanged) return null;
+    const clip = weapon.system?.clip ?? {};
+    return {
+        magazine: weapon.usesAmmo ? `${clip.value ?? 0} / ${clip.max ?? 0}` : '',
+        ammo: ammoText || '',
+        status: status || '',
+        distance: Number(distance) > 0 ? `${Math.round(Number(distance) * 10) / 10} m` : '',
+        range: rangeName ? `${rangeName}${Number(rangeBonus) ? ` (${Number(rangeBonus) > 0 ? '+' : ''}${rangeBonus})` : ''}` : '',
+    };
+}
+
+/**
+ * Where the panel opens. Inputs in CSS pixels of the viewport; `sidebar` = the width the Foundry sidebar takes on the right; `scale` = the UI scale.
+ * 'right': the window grows to the right; 'shift': the window is moved left so that it fits; 'overlay': the panel covers the main part (no width change).
+ */
+export function panelPlacement({ left = 0, mainWidth = 520, panelWidth = 340, viewport = 1366, sidebar = 0, scale = 1, margin = 8 } = {}) {
+    const total = (mainWidth + panelWidth) * (Number(scale) || 1);
+    const usable = Math.max(0, viewport - sidebar - margin);
+    if (left + total <= usable) return { mode: 'right', width: mainWidth + panelWidth, left };
+    const shifted = usable - total;
+    if (shifted >= margin) return { mode: 'shift', width: mainWidth + panelWidth, left: Math.round(shifted) };
+    return { mode: 'overlay', width: mainWidth, left };
+}
+
+/** Per window state of the panel (every dialog its own): open, tab, filter, scroll; persisted without ticks, targets or numbers of a roll */
+export class PanelState {
+    static TABS = ['modifiers', 'talents', 'options'];
+    constructor(saved = {}) {
+        this.open = !!saved.open;
+        this.tab = PanelState.TABS.includes(saved.tab) ? saved.tab : 'options';
+        this.filter = '';
+        this.scroll = 0;
+    }
+    setTab(tab) { if (PanelState.TABS.includes(tab)) this.tab = tab; return this; }
+    toJSON() { return { open: this.open, tab: this.tab }; }
+}
+
+/** One run at a time: a second call while the first is still running does nothing (the double click guard of the roll button) */
+export function onceAtATime(fn) {
+    let busy = false;
+    return async (...args) => {
+        if (busy) return undefined;
+        busy = true;
+        try { return await fn(...args); } finally { busy = false; }
+    };
+}

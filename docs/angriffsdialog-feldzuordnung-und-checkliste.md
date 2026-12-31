@@ -88,10 +88,21 @@ Vorbereitung: Szene mit zwei Tokens (SC und NSC, Ziel mit T anvisiert), SC mit N
 36. Reduzierte Bewegung (Systemeinstellung): keine Animation.
 37. Rückkehr: Einstellung „Classic attack window“ an → alte Ansicht, gleiche Zielwerte.
 
-## 3. Bekannte Lücken (nicht umgesetzt)
-- Betäubt und weitere Zustände als Schalter in der Leiste.
-- Öffnungszustand/Panelbreite werden nicht gespeichert; keine Platzierung nach links oder Overlay bei knappem Viewport.
-- Escape schließt nur das Fenster; kein Fokus-Rückgabe aus dem Panel; keine `aria-controls`.
-- Waffen-Tags mit Tooltips und „+N“; Fernkampf-Karte ohne eigene Felder für Magazin, Status, Entfernung (Munition steht in der Schadenszeile).
-- Filter im Talent-Reiter wird beim Neuzeichnen zurückgesetzt.
-- Kein Vergleichstest „alt gegen neu“ mit echten Würfen (benötigt Foundry).
+## 3. Stand der Lücken
+
+Geschlossen (automatisiert geprüft, soweit ohne Foundry möglich; Live-Prüfung offen, siehe Checkliste):
+- Situationsschalter (Betäubt, Überzahl, In den Nahkampf schießen, Gestützt, Auge der Rache). Ein automatisch erkannter Zustand erscheint als „(auto)“ und ist nicht schaltbar, wird also nicht doppelt gezählt.
+- Öffnungszustand und letzter Reiter: Einstellung `attack-panel` (Scope client, also je Benutzer und Browser; nur `{open, tab}`).
+- Platzierung rechts, nach links versetzt oder Überlagerung: `panelPlacement` (Sidebar-Breite und UI-Skalierung gehen ein).
+- Escape schließt zuerst das Panel und gibt den Fokus an den Auslöser zurück; danach schließt Escape das Fenster.
+- Talentfilter und Scrollposition bleiben beim Neuzeichnen erhalten (Zustand je Fenster).
+- Waffen-Tags (3 sichtbar, dann „+N“ mit allen Namen im Tooltip).
+- Fernkampf-Karte: Magazin, Munitionsart, Waffenstatus, Entfernung, Reichweitenstufe (nur vorhandene Werte).
+- Animationen: Ring läuft vom alten Stand, Panel gleitet ein, geänderte Modifikatorzeile leuchtet einmal, Kacheln/Schalter blenden über, Würfelsymbol kippt beim Klick; `prefers-reduced-motion` schaltet alles ab. Nichts davon wartet der Wurf ab.
+
+Weiter offen / Abweichungen:
+- Das +N der Waffen-Tags richtet sich nach einer festen Zahl (3), nicht nach der gemessenen Breite.
+- „Aktive Kachel“-Animation ist ein Überblenden der Kontur (kein eigener Effekt).
+- Zweiwaffenkampf: die Auswahl steht unverändert in Options.
+- Kein Vergleichstest mit echten Würfen und Foundry-Ereignissen; die Vergleichstests prüfen die erzeugten Formularwerte, die Einmaligkeit des Wurf-Einstiegs und dass die Schnellzugriffe nichts außer dem Originalfeld anfassen.
+- Die Screenshots zeigen die echte Vorlage und das echte `ui.scss`; `dark-heresy-2nd.scss` ist im Harness nicht geladen (die eigenständige Sass-Kompilierung meldet dort einen alten, nicht von dieser Arbeit stammenden Selektorfehler; der Gulp-Build läuft).
