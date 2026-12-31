@@ -73,8 +73,10 @@ name: Bestial
 type: trait
 ---
 data:
-    description: Movement equals AB2. With more than four legs may gain this trait as
-        well, increasing their movement as indicated above but adding an additional 2
+    description: Movement equals twice the Agility Bonus. A creature with more than four
+        legs may take this trait as well, with the same movement but an additional 2
+        metres. The level of the trait is the number of legs (Quadruped (6) has six legs);
+        level 0 means four legs.
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Quadruped

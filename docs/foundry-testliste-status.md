@@ -228,7 +228,7 @@ Nicht in Foundry geprüft. Tests: `test/probe-offers.test.mjs`.
 | T116 | Superior Chirurgeon | ✅ Medicae +20 als Häkchen im Probendialog; bei Erste Hilfe automatisch +20, kein Abzug für Schwerverletzte, nur −10 bei kritischem Schaden |
 | M015 | From Beyond | 🟡 Der Fear-Test (Eintrag der Aktionsliste) wird für Wesen mit dem Trait übersprungen. **Pinning, Wahnsinnspunkte und geistige Psikräfte prüft das System nicht** |
 | M020 | Mind Lock | ⬜ Nichts umgesetzt (kein Auslöser „Situation außerhalb der Programmierung“; die SL würfelt die Probe von Hand) |
-| M026 | Quadruped | ⬜ Nichts umgesetzt: der Traittext im Compendium („Movement equals AB2 …“) ist für eine Rechenregel zu unklar; bitte den Originaltext oder die gewünschte Formel nennen |
+| M026 | Quadruped | ✅ siehe die Zeile unten (gebaut) |
 | M035 | Touched by the Fates | ✅ Trait (X) auf einem Charakter/NSC: Schicksalspunkte-Maximum X, die X Punkte werden einmal beim Hinzufügen des Traits gesetzt (keine Auffüllung später) |
 | M040 | Warp Instability | ⬜ Nichts umgesetzt (braucht die Verfolgung „bis Ende des nächsten Zuges kein Schaden verursacht“) |
 | T023 | Rapid Reload | ⬜ Nichts umgesetzt: Nachladen ist im System eine allgemeine Aktion ohne Zeit je Waffe |
@@ -311,7 +311,7 @@ Wichtig: Bei den A-Fällen (Testfall-Art „Anzeige“ oder „SL“) erwartet d
 | M019 | Mechanicus Implants | A | Testfall: nur als Voraussetzung erkennbar |  |
 | M020 | Mind Lock | 🟡 | ENTSCHIEDEN (Weg 3, Knopf am NSC-Bogen) und gebaut: In der Merkmalsliste des Bogens (Reiter Talente, auch NSC-Bogen) trägt die Zeile „Mind Lock“ für die SL einen Gehirn-Knopf. Er fragt, ob die Situation wirklich außerhalb der Programmierung liegt und kein Befehlsgeber da ist (die SL entscheidet), würfelt dann Intelligenz +20 (inklusive Unnatural-Grade) und setzt bei Fehlschlag die Bedingung „Stunned“ für 1 Runde; eine Chatkarte nennt Wurf und Folge. Spieler sehen den Knopf nicht. Nicht in Foundry geprüft. Test: `test/mind-lock.test.mjs` | |
 | M024 | Phase | A | Testfall: Incorporeal manuell setzen genügt |  |
-| M026 | Quadruped | C | Textformel „Movement equals AB2 … additional 2“ ist nicht lesbar; der Testfall nennt 8 (vier Beine) und 10 (sechs Beine) bei AgB 4 | Formel: Bewegung = 2 × AgB + 2 je Bein über vier? |
+| M026 | Quadruped | 🟡 | ENTSCHIEDEN (Weg 3, meine Formulierung) und gebaut: Hat ein Wesen das Merkmal, zählt die Halbbewegung 2 × AgB (Größe wie bisher), bei mehr als vier Beinen pauschal +2 m; Gehen/Rennen folgen als Vielfache. Die Beinzahl ist die Stufe des Merkmals (Quadruped (6) = sechs Beine, Stufe 0 = vier Beine). **Der Compendium-Text ist mein Wortlaut, nicht der des Buchs** (das Original bricht mitten im Satz ab); „+2“ ist pauschal und nicht je Bein, weil der Testfall bei AgB 4 vier Beine 8 und sechs Beine 10 nennt. Nicht in Foundry geprüft. Test: `test/quadruped.test.mjs` | |
 | M030 | Sonar Sense | A | Testfall: Textprüfung genügt (Objekte in 25 m, Awareness −10) |  |
 | M032 | Stampede | A | Testfall: SL-Abwicklung (gerade Bewegung, Treffer je Opfer, Kettenreaktion) |  |
 | M039 | Unnatural Senses | A | Testfall: SL-Prüfung genügt |  |

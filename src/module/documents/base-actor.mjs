@@ -1,4 +1,4 @@
-import { crawlerMovement } from '../rules/size.mjs';
+import { crawlerMovement, quadrupedMovement } from '../rules/size.mjs';
 import { prepareSimpleRoll } from '../prompts/simple-prompt.mjs';
 import { SimpleSkillData } from '../rolls/action-data.mjs';
 import { toCamelCase } from '../handlebars/handlebars-helpers.mjs';
@@ -97,10 +97,14 @@ export class DarkHeresyBaseActor extends Actor {
             charge: (agility.bonus + size - 4) * 3,
             run: (agility.bonus + size - 4) * 6,
         };
+        // Quadruped: twice the Agility Bonus, +2 for each leg beyond four (the level of the trait is the number of legs)
+        const quad = [...(this.items ?? [])].find((i) => i.type === 'trait' && /^quadruped\b/i.test(i.name));
+        const quadruped = quadrupedMovement({ agilityBonus: agility.bonus, size, level: quad?.system?.level, hasQuadruped: !!quad });
+        if (quadruped) { this.system.movement = quadruped.movement; this.system.movementNote = quadruped.note; }
         // Crawler: base movement halved (rules/size.mjs); the origin goes into the tooltip of the sheet
         const crawler = crawlerMovement(this.system.movement, [...(this.items ?? [])].some((i) => i.type === 'trait' && /^crawler\b/i.test(i.name)));
         this.system.movement = crawler.movement;
-        this.system.movementNote = crawler.note;
+        if (crawler.note || !quad) this.system.movementNote = crawler.note;
     }
 
     _findCharacteristic(short) {
