@@ -128,6 +128,17 @@ async function createAttackCard({ attacker, weaponName, label, template = null, 
         vfx,
         targets: targets.map((t) => newTargetEntry(t)),
     };
+    // Divine Protection: a Spray only affects enemies; the system cannot tell friends, so a note (and a guess from the token dispositions)
+    if (label === 'Spray') {
+        const { talentsOf } = await import('../rules/talent-query.mjs');
+        const { divineNotes } = await import('../rules/divine-protection.mjs');
+        const mine = attacker.getActiveTokens?.()[0]?.document?.disposition;
+        for (const entry of attack.targets) {
+            const token = canvas?.tokens?.placeables?.find((t) => t.actor?.uuid === entry.uuid);
+            const notes = divineNotes({ talents: talentsOf(attacker.items), spray: true, sameSide: mine !== undefined && token?.document?.disposition === mine });
+            if (notes.length) entry.notes = [...(entry.notes ?? []), ...notes];
+        }
+    }
     // every row has its own id: several tokens of one actor (linked tokens) share the actor's uuid but are separate rows
     const seen = new Map();
     for (const entry of attack.targets) {
