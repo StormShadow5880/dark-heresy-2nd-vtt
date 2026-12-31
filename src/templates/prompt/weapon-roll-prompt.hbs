@@ -1,9 +1,114 @@
 {{dhlog this}}
-<div class="dh-prompt-body">
+<div class="dh-prompt-body{{#if ui.compact}} dm-attack{{/if}}" {{#if ui.compact}}data-open="{{ui.open}}" data-tab="{{ui.tab}}"{{/if}}>
     <div class="dialog-content">
+        {{#if ui.compact}}
+        <div class="dm-top">
+            <div class="dm-card">
+                <img class="dm-card__img" alt="" src="{{#if weapon.img}}{{weapon.img}}{{else}}{{ui.icons}}/{{#if weapon.isRanged}}range{{else}}standard{{/if}}.svg{{/if}}" />
+                <div class="dm-card__text">
+                    {{#if ui.dual.on}}<span class="dm-hand">Main hand</span>{{/if}}
+                    <b class="dm-card__name" title="{{weapon.name}}">{{weapon.name}}</b>
+                    <span class="dm-card__line">{{weapon.system.damage}} {{weapon.system.damageType}} · PEN {{#if weapon.system.penetration}}{{weapon.system.penetration}}{{else}}0{{/if}}</span>
+                    {{#if ui.tags.all.length}}
+                    <span class="dm-tags" data-tags>
+                        <span class="dm-tags__row">
+                            {{#each ui.tags.all as |t|}}<span class="dm-tag dm-tag--{{t.kind}}" data-tag tabindex="0" title="{{t.name}}">{{t.name}}</span>{{/each}}
+                            <button type="button" class="dm-tag dm-tag--more" aria-expanded="false" aria-label="All weapon modifications" hidden>+<span></span></button>
+                        </span>
+                        <span class="dm-tags__detail" role="group" aria-label="Weapon modifications" hidden>{{#each ui.tags.all as |t|}}<span class="dm-tag dm-tag--{{t.kind}}">{{t.name}}</span>{{/each}}</span>
+                    </span>
+                    {{/if}}
+                </div>
+            </div>
+            {{#if ui.facts}}
+                <dl class="dm-facts">
+                    {{#if ui.facts.magazine}}<div><dt>Magazine</dt><dd>{{ui.facts.magazine}}</dd></div>{{/if}}
+                    {{#if ui.facts.ammo}}<div><dt>Ammunition</dt><dd>{{ui.facts.ammo}}</dd></div>{{/if}}
+                    {{#if ui.facts.status}}<div class="dh-warn"><dt>Status</dt><dd>{{ui.facts.status}}</dd></div>{{/if}}
+                    {{#if ui.facts.distance}}<div><dt>Distance</dt><dd>{{ui.facts.distance}}</dd></div>{{/if}}
+                    {{#if ui.facts.range}}<div><dt>Range</dt><dd>{{ui.facts.range}}</dd></div>{{/if}}
+                </dl>
+                {{/if}}
+            {{#if ui.dual.available}}<div class="dm-twoweapon-slot"></div>{{/if}}
+            {{#if weaponSelect}}<p class="hint dh-rule-line dh-warn">Choose the weapon in "Options" first.</p>{{/if}}
+            <div class="dm-modes" role="group" aria-label="Attack type">
+                {{#each ui.tiles as |t|}}
+                    <button type="button" class="dm-mode" data-action-name="{{t.name}}" aria-pressed="{{t.selected}}" {{#if t.disabled}}disabled title="{{t.reason}}"{{/if}}>
+                        <img alt="" src="{{@root.ui.icons}}/{{t.icon}}.svg" /><span>{{t.label}}</span>
+                    </button>
+                {{/each}}
+            </div>
+            {{#if ui.more}}<button type="button" class="dm-link" data-dm-panel="open">More attack types ({{ui.more}}) ›</button>{{/if}}
+            {{#if ui.toggles.length}}
+            <div class="dm-quick"><small>Situation</small>
+                <div class="dm-chips">{{#each ui.toggles as |t|}}<button type="button" class="dm-toggle" data-field="{{t.field}}" aria-pressed="{{t.pressed}}" {{#if t.auto}}aria-disabled="true"{{/if}} title="{{t.hint}}">{{t.label}}{{#if t.auto}} <i>(auto)</i>{{/if}}</button>{{/each}}</div>
+            </div>
+            {{/if}}
+            {{#if ui.aim.length}}
+            <div class="dm-quick"><small>Aim</small>
+                <div class="dm-seg" role="group" aria-label="Aim">{{#each ui.aim as |a|}}<button type="button" class="dm-aim" data-value="{{a.value}}" aria-pressed="{{a.selected}}">{{a.label}}</button>{{/each}}</div>
+            </div>
+            {{/if}}
+            <div class="dm-quick"><small>Visibility</small>
+                <select class="dm-sight" aria-label="Visibility">{{#each ui.sights as |o|}}<option value="{{o.value}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
+            </div>
+            {{#if ui.talents.count}}
+            <div class="dm-quick dm-quick--talents"><small>Talents</small>
+                <div class="dm-chips">
+                    {{#each ui.talents.quick as |t|}}<button type="button" class="dm-talent" data-tick="{{t.tick}}" aria-pressed="{{t.checked}}" {{#if t.locked}}aria-disabled="true"{{/if}} title="{{t.name}} · {{t.status}}{{#if t.tip}} · {{t.tip}}{{/if}}">{{t.name}}</button>{{/each}}
+                    {{#if ui.talents.more}}<button type="button" class="dm-tab dm-chip-more" data-tab="talents">+{{ui.talents.more}}</button>{{/if}}
+                </div>
+            </div>
+            {{/if}}
+            <div class="dm-dial">
+                <div class="dm-gauge">
+                    <img alt="" class="dm-gauge__scale" src="{{ui.icons}}/dial.svg" />
+                    <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="77" fill="none" stroke="#382d23" stroke-width="9" /><circle class="dm-arc" cx="100" cy="100" r="77" pathLength="100" stroke-dasharray="{{ui.fillFrom}} 100" data-fill="{{ui.fill}}" transform="rotate(-90 100 100)" fill="none" stroke="#ffbb50" stroke-width="8" /></svg>
+                    <div class="dm-gauge__num"><strong>{{result.target}}</strong><small>Target number</small></div>
+                </div>
+                <div class="dm-sum">
+                    <div class="dm-sum__row"><span>{{baseChar}}</span><b>{{result.base}}</b></div>
+                    <div class="dm-sum__row"><span>Modifiers</span><b>{{signed result.applied}}</b></div>
+                    <div class="dm-sum__row"><span>Target number</span><b>{{result.target}}</b></div>
+                    {{#if result.capped}}<div class="dm-sum__row dh-warn"><span>Limit ±60</span><b>{{signed result.applied}}</b></div>{{/if}}
+                    <button type="button" class="dm-link" data-dm-panel="toggle" aria-expanded="{{ui.open}}">{{ui.count}} modifiers, options {{#if ui.open}}‹{{else}}›{{/if}}</button>
+                </div>
+            </div>
+            {{#if this.trainingMissing}}<p class="hint dh-rule-line dh-warn">Weapon training: {{this.trainingMissing}} missing</p>{{/if}}
+            {{#if this.reachNote}}<p class="hint dh-rule-line dh-warn">{{this.reachNote}}</p>{{/if}}
+            {{#if this.sightNote}}<p class="hint dh-rule-line">{{this.sightNote}}</p>{{/if}}
+        </div>
+        {{/if}}
         <div class="dh-dialog-body">
+            {{#if ui.compact}}
+            <div class="dm-tabs" role="group" aria-label="Panel">
+                <button type="button" class="dm-tab" data-tab="modifiers" aria-pressed="{{#if (eq ui.tab 'modifiers')}}true{{else}}false{{/if}}">Modifiers ({{ui.count}})</button>
+                <button type="button" class="dm-tab" data-tab="talents" aria-pressed="{{#if (eq ui.tab 'talents')}}true{{else}}false{{/if}}">Talents ({{ui.talents.count}})</button>
+                <button type="button" class="dm-tab" data-tab="options" aria-pressed="{{#if (eq ui.tab 'options')}}true{{else}}false{{/if}}">Options</button>
+                <button type="button" class="dm-close" data-dm-panel="toggle-close" aria-label="Close">×</button>
+            </div>
+            <div class="dm-list dm-list--modifiers">
+                <div class="dm-trow"><span>Base ({{baseChar}})</span><b>{{result.base}}</b></div>
+                {{#each result.lines as |l|}}<div class="dm-trow" data-key="{{l.label}}" data-text="{{l.text}}"><span>{{l.label}}</span><b class="{{#if (gt l.value 0)}}dm-pos{{else}}dm-neg{{/if}}">{{l.text}}</b></div>{{else}}<p class="hint">No modifiers.</p>{{/each}}
+                {{#if result.capped}}<div class="dm-trow dh-warn"><span>Limit ±60</span><b>{{signed result.applied}}</b></div>{{/if}}
+                <div class="dm-trow dm-total"><span>Target number</span><b>{{result.target}}</b></div>
+                <button type="button" class="dm-tab dm-link" data-tab="options">Change in Options ›</button>
+            </div>
+            <div class="dm-list dm-list--talents">
+                <input type="search" class="dm-filter" placeholder="Filter by name" aria-label="Filter talents" />
+                {{#each ui.talents.panel as |t|}}
+                    <div class="dm-trow" data-search="{{lowercase t.name}} {{lowercase t.status}}">
+                        <button type="button" class="dm-talent" data-tick="{{t.tick}}" aria-pressed="{{t.checked}}" {{#if t.locked}}aria-disabled="true"{{/if}}>{{t.name}}</button>
+                        <span class="dm-status dm-status--{{lowercase t.status}}">{{t.status}}</span>
+                        {{#if t.tip}}<small class="dm-tip">{{t.tip}}</small>{{/if}}
+                        {{#if t.reason}}<small class="dm-tip dh-warn">{{t.reason}}</small>{{/if}}
+                    </div>
+                {{else}}<p class="hint">No talents apply to this attack.</p>{{/each}}
+            </div>
+            {{/if}}
             <div class="dh-attack">
                 <!-- Header -->
+                {{#unless ui.compact}}
                 <div class="dh-panel dh-grid-col-6">
                     <div class="dh-header">
                         <div class="dh-header__prompt dh-header__logo">
@@ -15,6 +120,7 @@
                     </div>
                 </div>
 
+                {{/unless}}
                 <!-- Weapon Select -->
                 {{#if weaponSelect}}
                     <div class="dh-panel dh-grid-col-6">
@@ -169,6 +275,15 @@
                             </span>
                         </div>
                     {{/if}}
+                    {{#if this.weapon.isMelee}}
+                        <div class="dh-field__wrapper">
+                            <span class="dh-field__span">Outnumbering the enemy (+10)</span>
+                            <span class="dh-field__input check">
+                                <input data-dtype="Boolean" type="checkbox" name="outnumbering" {{checked this.outnumbering}} title="Melee: more attackers than defenders on the target gives +10 Weapon Skill. Double Team adds to it (see Talents)." />
+                            </span>
+                        </div>
+                    {{/if}}
+                    {{#if this.reachNote}}<p class="hint dh-rule-line dh-warn">{{this.reachNote}}</p>{{/if}}
                     {{#if this.twoWeaponOptions.length}}
                         <div class="dh-talents dh-twoweapon">
                             <label class="dh-talents__row">
@@ -176,6 +291,18 @@
                                 <span>Attack with both weapons <i class="fa-solid fa-circle-info dh-info" tabindex="0" data-tooltip="The second attack is rolled separately afterwards, as part of the same Half Action and Attack action."></i></span>
                             </label>
                             {{#if this.twoWeaponChoice.enabled}}
+                                {{#if ui.compact}}{{#if ui.dual.second}}
+                                <div class="dm-card dm-card--off">
+                                    <img class="dm-card__img" alt="" src="{{#if ui.dual.second.img}}{{ui.dual.second.img}}{{else}}{{ui.icons}}/{{#if ui.dual.second.isRanged}}range{{else}}standard{{/if}}.svg{{/if}}" />
+                                    <div class="dm-card__text">
+                                        <span class="dm-hand">Off hand</span>
+                                        <b class="dm-card__name" title="{{ui.dual.second.name}}">{{ui.dual.second.name}}</b>
+                                        <span class="dm-card__line">{{ui.dual.second.damage}} {{ui.dual.second.damageType}} · PEN {{ui.dual.second.penetration}}{{#if ui.dual.second.magazine}} · Mag {{ui.dual.second.magazine}}{{/if}}</span>
+                                        <span class="dm-card__line">{{ui.dual.second.action}}{{#if ui.dual.second.penaltyFrom}} · {{signed ui.dual.second.penalty}} ({{ui.dual.second.penaltyFrom}}){{/if}}</span>
+                                        {{#if ui.dual.second.problem}}<span class="dm-card__line dh-warn">{{ui.dual.second.problem}}</span>{{/if}}
+                                    </div>
+                                </div>
+                                {{/if}}{{/if}}
                                 <div class="dh-field__wrapper">
                                     <span class="dh-field__span">Second weapon</span>
                                     <select class="dh-field__input" name="twoWeaponChoice.weaponId">
@@ -214,7 +341,10 @@
                         <p class="hint dh-rule-line">{{this.vivisectionNote}}</p>
                     {{/if}}
                     {{#if this.trainingNote}}
-                        <p class="hint dh-rule-line">{{this.trainingNote}}</p>
+                        <div class="dh-field__wrapper">
+                            <span class="dh-field__span">Weapon training <i class="fa-solid fa-circle-info dh-info" tabindex="0" data-tooltip="{{this.trainingNote}}"></i></span>
+                            <span class="dh-field__span dh-warn"><i class="fa-solid fa-triangle-exclamation"></i> {{this.trainingMissing}} missing</span>
+                        </div>
                     {{/if}}
                     {{#if this.talentPlan.applied.length}}
                         <div class="dh-field__wrapper">
@@ -237,6 +367,12 @@
                             </div>
                         </div>
                     </div>
+                    {{#if this.remembered}}
+                        <div class="dh-field__wrapper">
+                            <span class="dh-field__span dh-warn"><i class="fa-solid fa-clock-rotate-left"></i> Visibility, difficulty and modifier are taken over from your last attack</span>
+                            <button type="button" class="dh-btn" id="forget-memory">Reset</button>
+                        </div>
+                    {{/if}}
                     {{#with this.modifiers}}
                         <div class="dh-field__wrapper">
                             <span class="dh-field__span">Difficulty</span>
@@ -268,6 +404,36 @@
                         </div>
                     {{/if}}
                 </div>
+                <!-- Result: the calculation that is really rolled -->
+                <div class="dh-panel spacer dh-grid-col-6">
+                    <div class="dh-header">
+                        <div class="dh-header__info">
+                            <div class="dh-header__item-wrapper--span-4 dh-header__borderless">
+                                <span class="dh-header__subtitle">Result</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dh-field__wrapper">
+                        <span class="dh-field__span">Base ({{baseChar}})</span>
+                        <span class="dh-field__span">{{result.base}}</span>
+                    </div>
+                    {{#each result.lines as |line|}}
+                        <div class="dh-field__wrapper">
+                            <span class="dh-field__span">{{line.label}}</span>
+                            <span class="dh-field__span">{{line.text}}</span>
+                        </div>
+                    {{/each}}
+                    {{#if result.capped}}
+                        <div class="dh-field__wrapper">
+                            <span class="dh-field__span">Limit (±60)</span>
+                            <span class="dh-field__span">{{signed result.applied}} counts</span>
+                        </div>
+                    {{/if}}
+                    <div class="dh-field__wrapper dh-rollsum__total">
+                        <span class="dh-field__span"><b>Target number</b></span>
+                        <span class="dh-field__span"><b>{{result.target}}</b></span>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -276,7 +442,7 @@
     <div class="dialog-buttons">
         <button type="button" class="dialog-button roll default" data-button="roll" id="attack-roll">
             <i class="fa-solid fa-dice-d20"></i>
-            Roll
+            {{#if ui.compact}}<span>Roll attack · {{result.target}}</span>{{else}}Roll{{/if}}
         </button>
         <button type="button" class="dialog-button cancel" data-button="cancel" id="attack-cancel">
             <i class="fa-solid fa-xmark"></i>

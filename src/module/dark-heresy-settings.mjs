@@ -40,6 +40,8 @@ export class DarkHeresySettings {
         rulebookMacro: 'rulebook-macro-created',
         restEpoch: 'rest-epoch',
         vfx: 'vfx-enabled',
+        classicAttackDialog: 'classic-attack-dialog',
+        attackPanel: 'attack-panel',
 
     }
 
@@ -72,6 +74,17 @@ export class DarkHeresySettings {
             default: 'dh2',
             type: String,
         });
+        // Local switch back to the old attack window (the new one only presents the same form differently)
+        game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.classicAttackDialog, {
+            name: 'Classic attack window',
+            hint: 'Use the old, plain attack window instead of the compact one with the dial. Only for you; the attack itself is the same.',
+            scope: 'client',
+            config: true,
+            default: false,
+            type: Boolean,
+        });
+        // Open state and last tab of the attack window's side panel (only this user, only this browser; never a roll value)
+        game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.attackPanel, { scope: 'client', config: false, default: { open: false, tab: 'options' }, type: Object });
         game.settings.register(SYSTEM_ID, DarkHeresySettings.SETTINGS.rulebookMacro, {
             scope: 'world',
             config: false,

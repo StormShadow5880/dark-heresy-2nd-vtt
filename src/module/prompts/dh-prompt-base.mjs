@@ -1,6 +1,7 @@
 import { applyDataTypes } from '../sheets/dh-sheet-mixin.mjs';
 import { recursiveUpdate } from '../rolls/roll-helpers.mjs';
 import { markTooltips } from '../ui/tooltips.mjs';
+import { enhanceInfo } from '../ui/info-toggle.mjs';
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -34,6 +35,9 @@ export class DHPromptApplication extends HandlebarsApplicationMixin(ApplicationV
 
     async _onRender(context, options) {
         await super._onRender(context, options);
+        // the info symbols open as a text below the row (a click), the other tooltips stay
+        this._infoOpen ??= new Set();
+        enhanceInfo(this.element, this._infoOpen);
         markTooltips(this.element);
         this._activateListeners($(this.element));
     }

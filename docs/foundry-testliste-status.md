@@ -332,3 +332,31 @@ Gebaut nach dem Compendium-Text der Qualität „Force“ (`rules/force-weapon.m
 - **Focus-Power-Knopf:** Nach einem Angriff mit einer Force-Waffe eines Psykers erscheint je getroffenem Ziel eine Karte mit dem Knopf „Focus Power (Half Action)“. Er würfelt Willenskraft des Wirkers gegen Willenskraft des Ziels (vergleichend); bei Sieg gibt es je Netto-Grad 1W10 Energy-Schaden ohne Rüstung und Zähigkeitsbonus (Direktschaden), ohne Psychic Phenomena. Unentschieden oder zwei Fehlschläge: die SL entscheidet. Die Karte erscheint nach dem Angriffswurf, **bevor** der Schaden bestätigt ist; „nur nach Schaden“ prüft das System nicht.
 - **Anlegen der Qualitäten:** Beim Anlegen der Qualitäten aus der Waffenvorlage wurden Schlüssel wie `power-field` und `razor-sharp` nicht gefunden („Power-field“ statt „Power Field“); jetzt werden sie über eine Zuordnung gefunden (Power Field, Razor Sharp, Twin-Linked). Das betraf 16 Waffen mit Power Field und 3 mit Razor Sharp, darunter vier Force-Waffen.
 - **Nicht umgesetzt:** „zählt als Mono-Variante bester Qualität der entsprechenden Low-Tech-Waffe“ (bleibt Text); „von Power-Field-Waffen nicht zerstörbar“. Nicht in Foundry geprüft.
+
+## Würfeldialoge nach dem ersten Unittest (Rückmeldung vom 31.12.)
+
+- **Gesamtwert am Ende:** Der Angriffsdialog hat ein Feld „Result“ (Basis, jede Zeile, Grenze ±60, Zielwert; eine durch Waffenmodifikation verminderte Strafe erscheint als eigene Zeile). Der einfache Probendialog (Fertigkeit/Eigenschaft) zeigt am Ende „Target number“ und aktualisiert sie beim Ändern von Schwierigkeit, Modifikator, Eigenschaft und angekreuzten Boni. Der Psikraft-Dialog hatte das schon. Im einfachen Dialog zählen nur Werte, die vor dem Wurf bekannt sind.
+- **Info-Symbole:** In den Würfel- und Schadensdialogen öffnet ein Klick auf das Dreieck den Infotext unter der Zeile (kein Hover-Tooltip mehr); geöffnete Texte bleiben beim Neuzeichnen offen (`ui/info-toggle.mjs`).
+- **Fehlende Waffenausbildung:** eigene Zeile „Weapon training“ mit „<Gruppe> missing“; die Regelerklärung klappt per Dreieck aus.
+- **Übernommene Werte:** Sicht, Schwierigkeit und freier Modifikator des letzten Angriffs derselben Figur gelten im selben Kampf wieder (nur im Arbeitsspeicher, weg bei Neuladen und neuem Kampf; Knopf „Reset“). Ziel, Angriffsart, Zielen und Häkchen werden nie übernommen. Nur der Angriffsdialog, nicht der einfache Probendialog.
+
+## Fehlerbericht 2 (erste Unittests, 31.12.)
+
+- **T008 Double Team:** Neues Feld „Outnumbering the enemy (+10)“ im Nahkampf-Angriffsdialog; Double Team (+10) und der Verbündete (+10) kommen darauf.
+- **T001:** Nahkampf auf mehr als 3 m zeigt eine Warnung im Dialog (sperrt nicht). Der zweite Angriff erscheint wie geplant im Kampf-Reiter, wird nicht automatisch gewürfelt.
+- **T007 Disarm:** Knopf (Hand) in der Waffenzeile des Kampf-Reiters für Nahkampfwaffen, wenn das Talent vorhanden ist.
+- **T047 Devastating Assault:** Ohne Token-Ziel wird der Akteur gemerkt; fehlt beides, erscheint eine Meldung statt Stille. Ursache beim Test nicht sicher belegt.
+- **T002 Blind Fighting:** Regel und Test sind korrekt; Ursache im Spiel nicht gefunden, Rückfrage offen.
+
+## Neuer Angriffsdialog (kompakte Ansicht, erste Stufe)
+
+- Gleiches Formular, gleiche Felder und gleicher Wurf-Weg. Neu: Waffenkarte, Angriffsart-Kacheln (nur Auswahl im Originalfeld), Zifferblatt mit Zielwert (aus `result`), Knopf „Würfeln · Zielwert“, ausfahrbares Panel rechts mit allen Originalfeldern und der Ergebnisliste.
+- Rückkehr zur alten Ansicht: Einstellung „Classic attack window“ (nur lokal).
+- Schnellleiste im Hauptbereich: Zielen (Segmente), Sicht (Auswahl), Talente (bis 6 alle, ab 7 fünf und +N, feste Reihenfolge). Sie sind nur Schalter für die Originalfelder, keine eigenen Werte. Panel-Reiter „Modifiers (N)“ (nur Anzeige), „Talents (N)“ (Status Active/Automatic/Available/Locked mit Grund, Filter; Aktive oben) und „Options“ (die Originalfelder).
+- Noch nicht umgesetzt: häufige Zustände als Schalter (z. B. Betäubt) in der Leiste, gespeicherte Panelbreite, Tooltips der Mod-Tags, Fernkampf-Waffenkarte mit Magazin/Entfernung getrennt. Nichts davon in Foundry geprüft.
+
+### Angriffsdialog, Fertigstellung (Stand 31.12.)
+- Schnellleiste mit Situationsschaltern, gespeicherter Panelzustand (je Benutzer), Platzierung rechts/links/Überlagerung, Escape-Reihenfolge mit Fokusrückgabe, Filter und Scroll bleiben, Waffen-Tags mit +N, Fernkampf-Karte vollständig, Animationen mit Reduced Motion.
+- Sicht außerhalb von Foundry: `node scripts/visual-attack.mjs --shots` (vorher `npm i --no-save handlebars sass`); Ergebnis in `docs/visual/`.
+- Tests: `test/attack-parity.test.mjs`, `test/attack-view.test.mjs`, `test/attack-template-fields.test.mjs`. Live-Tests in Foundry stehen aus (Checkliste).
+- Waffen-Tags nach gemessener Breite (+N mit Detailliste) und Zweiwaffen-Schalter mit zweiter Karte unter der Waffenkarte; Vorschau-Seiten 11–15 in `docs/visual/`; Tests `test/attack-layout.test.mjs`.

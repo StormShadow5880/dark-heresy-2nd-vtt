@@ -72,6 +72,8 @@ async function calculatePsychicAbilityMaxRange(rollData) {
     rollData.maxRange = range;
 }
 
+export const MELEE_REACH = 3;
+
 /**
  * @param rollData {RollData}
  */
@@ -79,6 +81,9 @@ export function calculateRangeNameAndBonus(rollData) {
     if(rollData.weapon && rollData.weapon.isMelee) {
         rollData.rangeName = 'Melee';
         rollData.rangeBonus = 0;
+        // a melee blow needs the enemy within reach: more than 3 m is only a warning (the player judges the map)
+        const d = Number(rollData.distance) || 0;
+        rollData.reachNote = d > MELEE_REACH ? `The target is ${Math.round(d * 10) / 10} m away: a melee attack needs it within reach (about ${MELEE_REACH} m).` : '';
         return;
     }
 

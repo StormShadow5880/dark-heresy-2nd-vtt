@@ -593,6 +593,52 @@
     cursor: not-allowed;
 }
 
+// info toggle: a triangle that slides the explanation out below the row (src/module/ui/info-toggle.mjs)
+.dh-info-toggle {
+    background: none;
+    border: 0;
+    padding: 0 4px;
+    cursor: pointer;
+    color: inherit;
+    opacity: 0.6;
+    line-height: 1;
+    &:hover,
+    &:focus-visible {
+        opacity: 1;
+    }
+    i {
+        transition: transform 0.15s ease;
+    }
+    &[aria-expanded='true'] i {
+        transform: rotate(90deg);
+    }
+}
+.dh-info-text {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.2s ease;
+    > div {
+        overflow: hidden;
+        font-size: 0.85em;
+        opacity: 0.85;
+        padding: 0 8px;
+    }
+    &.is-open {
+        grid-template-rows: 1fr;
+        > div {
+            padding: 4px 8px 6px;
+            border-left: 2px solid var(--ds-gold, #b69a62);
+            margin: 2px 0 4px 6px;
+        }
+    }
+}
+
+// weapon training and remembered values: one row instead of a loose line of text
+.dh-warn {
+    color: #e0b04a;
+}
+
 // small info symbol: the long explanation sits in the tooltip instead of the dialog
 .dh-info {
     opacity: 0.55;
@@ -644,5 +690,467 @@
         .grow {
             flex: 1;
         }
+    }
+}
+
+// Compact attack window (template weapon-roll-prompt.hbs, only with .dm-attack; the old window is switched back in the settings).
+// One form: the tiles and the dial only show and set the original fields, the panel on the right holds the original fields.
+.dm-attack {
+    --dm-brass: #e9c68a;
+    --dm-edge: #79603d;
+    --dm-wine: linear-gradient(#852124, #420c10);
+
+    .dialog-content {
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+    }
+    .dm-top {
+        flex: 0 0 480px;
+        max-width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 4px 8px 4px 0;
+    }
+    .dh-dialog-body {
+        flex: 1 1 320px;
+        min-width: 0;
+        max-height: 640px;
+        overflow: auto;
+        border-left: 1px solid var(--dm-edge);
+    }
+    &[data-open='false'] .dh-dialog-body {
+        display: none;
+    }
+    &[data-open='true'] .dh-dialog-body {
+        animation: dm-attack-slide 0.2s ease-out;
+    }
+    .dm-card {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 8px;
+        background: rgba(14, 14, 14, 0.8);
+        border: 1px solid #554833;
+        border-radius: 4px;
+    }
+    .dm-card__img {
+        width: 46px;
+        height: 46px;
+        object-fit: contain;
+    }
+    .dm-card__text {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+    .dm-card__name {
+        font-size: 1.1rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .dm-card__line {
+        color: var(--dm-brass);
+        font-size: 0.85rem;
+    }
+    .dm-modes {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+    }
+    .dm-mode {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        padding: 6px 2px;
+        min-height: 58px;
+        background: linear-gradient(#282625, #151414);
+        border: 1px solid var(--dm-edge);
+        border-radius: 4px;
+        color: inherit;
+        cursor: pointer;
+        transition: border-color 0.12s;
+        img {
+            width: 28px;
+            height: 28px;
+        }
+        span {
+            font-size: 0.8rem;
+            text-align: center;
+            line-height: 1.1;
+        }
+        &[aria-pressed='true'] {
+            background: var(--dm-wine);
+            border-color: #f3be66;
+        }
+        &:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        &:focus-visible {
+            outline: 2px solid #ffdb82;
+            outline-offset: -3px;
+        }
+    }
+    .dm-link {
+        align-self: flex-start;
+        background: none;
+        border: 0;
+        color: var(--dm-brass);
+        cursor: pointer;
+        padding: 2px 0;
+        text-align: left;
+    }
+    .dm-dial {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 8px;
+        background: rgba(14, 14, 14, 0.8);
+        border: 1px solid #554833;
+        border-radius: 4px;
+    }
+    .dm-gauge {
+        position: relative;
+        width: 38%;
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+        > * {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+    }
+    .dm-arc {
+        transition: stroke-dasharray 0.3s ease-out;
+    }
+    .dm-gauge__num {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        strong {
+            font-size: 2.1rem;
+            color: #ffe1a0;
+        }
+        small {
+            color: var(--dm-brass);
+            font-size: 0.65rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+    }
+    .dm-sum {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    .dm-sum__row {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px dotted #564936;
+        padding: 3px 0;
+    }
+    .dm-quick {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        > small {
+            flex: 0 0 64px;
+            color: var(--dm-brass);
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            letter-spacing: 0.06em;
+        }
+        select {
+            flex: 1;
+            min-height: 30px;
+            background: linear-gradient(#282625, #151414);
+            color: inherit;
+            border: 1px solid var(--dm-edge);
+            border-radius: 4px;
+            padding: 3px 6px;
+        }
+    }
+    .dm-seg,
+    .dm-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        flex: 1;
+    }
+    .dm-seg button {
+        flex: 1;
+    }
+    .dm-toggle,
+    .dm-aim,
+    .dm-talent,
+    .dm-tab,
+    .dm-close {
+        background: linear-gradient(#282625, #151414);
+        border: 1px solid var(--dm-edge);
+        border-radius: 4px;
+        color: inherit;
+        cursor: pointer;
+        padding: 4px 8px;
+        &[aria-pressed='true'] {
+            background: var(--dm-wine);
+            border-color: #f3be66;
+        }
+        &[aria-disabled='true'] {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        &:focus-visible {
+            outline: 2px solid #ffdb82;
+            outline-offset: -3px;
+        }
+    }
+    .dm-tabs {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        .dm-tab {
+            flex: 1;
+        }
+        .dm-close {
+            flex: 0 0 auto;
+        }
+    }
+    .dm-filter {
+        min-height: 30px;
+        background: linear-gradient(#282625, #151414);
+        color: inherit;
+        border: 1px solid var(--dm-edge);
+        border-radius: 4px;
+        padding: 3px 8px;
+        margin-bottom: 4px;
+    }
+    .dm-list {
+        display: none;
+        padding: 6px;
+        flex-direction: column;
+        gap: 2px;
+    }
+    &[data-tab='modifiers'] .dm-list--modifiers,
+    &[data-tab='talents'] .dm-list--talents {
+        display: flex;
+    }
+    &[data-tab='modifiers'] .dh-attack,
+    &[data-tab='talents'] .dh-attack {
+        display: none;
+    }
+    .dm-trow {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 4px 8px;
+        padding: 5px 0;
+        border-bottom: 1px dotted #564936;
+        &[hidden] {
+            display: none;
+        }
+    }
+    .dm-total {
+        font-weight: bold;
+    }
+    .dm-pos {
+        color: #b4db8b;
+    }
+    .dm-neg {
+        color: #ff857a;
+    }
+    .dm-tip {
+        flex-basis: 100%;
+        color: var(--dm-brass);
+    }
+    .dm-status {
+        font-size: 0.75rem;
+        color: var(--dm-brass);
+    }
+    .dm-status--automatic,
+    .dm-status--active {
+        color: #b4db8b;
+    }
+    .dm-status--locked {
+        color: #ff857a;
+    }
+
+    // the window never grows by itself: the middle part scrolls, the foot with the roll button stays
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 90px);
+    min-height: 0;
+    position: relative;
+    .dialog-content {
+        flex: 1 1 auto;
+        min-height: 0;
+        position: relative;
+    }
+    .dm-top {
+        overflow-y: auto;
+        max-height: 100%;
+    }
+    .dialog-buttons {
+        flex: 0 0 auto;
+    }
+    .dm-tags {
+        display: block;
+        margin-top: 2px;
+        min-width: 0;
+    }
+    .dm-tags__row {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 4px;
+        overflow: hidden;
+        min-width: 0;
+    }
+    .dm-tag {
+        flex: none;
+        font-size: 0.7rem;
+        border: 1px solid #725738;
+        border-radius: 3px;
+        padding: 1px 5px;
+        white-space: nowrap;
+        background: transparent;
+        color: inherit;
+        &[hidden] {
+            display: none;
+        }
+        &:focus-visible {
+            outline: 2px solid #ffdb82;
+        }
+    }
+    .dm-tags__detail {
+        position: absolute;
+        left: 6px;
+        right: 6px;
+        top: calc(100% + 2px);
+        z-index: 4;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 6px;
+        background: #151414;
+        border: 1px solid var(--dm-edge);
+        border-radius: 4px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+        &[hidden] {
+            display: none;
+        }
+    }
+    .dm-card {
+        position: relative;
+    }
+    .dm-card__text {
+        flex: 1;
+    }
+    .dm-hand {
+        align-self: flex-start;
+        font-size: 0.65rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--dm-brass);
+        border: 1px solid var(--dm-edge);
+        border-radius: 3px;
+        padding: 0 5px;
+    }
+    .dm-card--off {
+        margin: 4px 0;
+        border-style: dashed;
+    }
+    .dm-twoweapon-slot {
+        display: flex;
+        flex-direction: column;
+        .dh-twoweapon {
+            margin: 0;
+        }
+    }
+    .dm-tag--more {
+        color: var(--dm-brass);
+        cursor: help;
+    }
+    .dm-facts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        margin: 0;
+        padding: 4px 8px;
+        border: 1px solid #554833;
+        border-radius: 4px;
+        background: rgba(14, 14, 14, 0.8);
+        > div {
+            display: flex;
+            gap: 5px;
+        }
+        dt {
+            color: var(--dm-brass);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        dd {
+            margin: 0;
+        }
+    }
+    // overlay: the panel covers the main part, nothing wider than the window
+    &[data-overlay='true'] .dh-dialog-body {
+        position: absolute;
+        inset: 0;
+        z-index: 3;
+        max-height: none;
+        background: var(--ds-bg, #151414);
+        border-left: 0;
+    }
+    .dm-flash {
+        animation: dm-attack-flash 0.4s ease-out;
+    }
+    .dm-rolling i {
+        animation: dm-attack-tilt 0.32s ease-out;
+    }
+    .dm-mode,
+    .dm-talent,
+    .dm-toggle,
+    .dm-aim {
+        transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
+        &[aria-pressed='true'] {
+            box-shadow: 0 0 0 1px #f3be66, inset 0 0 8px rgba(255, 138, 44, 0.2);
+        }
+    }
+    .dialog-buttons {
+        .roll {
+            font-weight: bold;
+            letter-spacing: 0.04em;
+        }
+    }
+}
+@keyframes dm-attack-flash {
+    from {
+        background: rgba(146, 99, 46, 0.45);
+    }
+}
+@keyframes dm-attack-tilt {
+    40% {
+        transform: rotate(-24deg) scale(1.12);
+    }
+}
+@keyframes dm-attack-slide {
+    from {
+        transform: translateX(15px);
+        opacity: 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .dm-attack * {
+        animation: none !important;
+        transition: none !important;
     }
 }

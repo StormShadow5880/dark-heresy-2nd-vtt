@@ -121,6 +121,8 @@ export async function prepareSimpleRoll(simpleSkillData) {
         const note = `<p class="dh-note">${foundry.utils.escapeHTML(`${r.itemName} · ${r.craftsmanship}: ${sign}`)}</p>`;
         content = content.replace(/<\/div>\s*$/, `${note}</div>`);
     }
+    // the target number that comes out, kept up to date while the dialog is open (what is known before the roll: base, difficulty, modifier, ticked bonuses)
+    content = content.replace(/<\/div>\s*$/, `<div class="dh-panel spacer"><div class="dh-field__wrapper dh-rollsum__total"><span class="dh-field__span"><b>Target number</b></span><span class="dh-field__span"><b id="roll-total"></b></span></div></div></div>`);
     let section = null;
     const dialog = await actionDialog({
         title: 'Roll Modifier',
@@ -239,6 +241,26 @@ export async function prepareSimpleRoll(simpleSkillData) {
             },
         },
     });
+    // the total at the end of the dialog: base + every modifier that is already known (limit ±60 as in the roll)
+    {
+        const el = dialog.element;
+        const fixed = Object.entries(simpleSkillData.rollData.modifiers).filter(([k]) => !['difficulty', 'modifier'].includes(k)).reduce((a, [, v]) => a + (Number.parseInt(v, 10) || 0), 0);
+        const refresh = () => {
+            const base = Number(el.querySelector('#roll-base')?.textContent) || 0;
+            const chosen = [...el.querySelectorAll('input[data-item-bonus]:checked')].map((e) => e.dataset.itemBonus);
+            const items = Object.values(itemBonusModifiers(chosen, itemBonuses)).reduce((a, b) => a + b, 0);
+            const origin = [...el.querySelectorAll('input[data-origin-bonus]:checked')].reduce((a, e) => {
+                const b = avail.modifiers.find((x) => String(x.id) === e.dataset.originBonus);
+                return a + (b && b.kind !== 'degree' ? Number(b.value) || 0 : 0);
+            }, 0);
+            const sum = fixed + items + origin + (Number.parseInt(el.querySelector('#difficulty')?.value, 10) || 0) + (Number.parseInt(el.querySelector('#modifier')?.value, 10) || 0);
+            const total = el.querySelector('#roll-total');
+            if (total) total.textContent = String(base + Math.max(-60, Math.min(60, sum)));
+        };
+        el.addEventListener('change', refresh);
+        el.addEventListener('input', refresh);
+        refresh();
+    }
     // the base shown in the dialog follows the chosen characteristic
     dialog.element?.querySelector('#roll-characteristic')?.addEventListener('change', (ev) => {
         const base = ev.target.selectedOptions[0]?.dataset.base;
