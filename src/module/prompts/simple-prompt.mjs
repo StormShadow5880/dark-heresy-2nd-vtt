@@ -14,6 +14,7 @@ import { applicableOriginBonuses, applyOriginResult, planOriginRoll } from '../r
 import { describeSpend } from '../rules/fate.mjs';
 import { getDefaults as itemEffectDefaults, testBonuses } from '../rules/item-effects.mjs';
 import { applicableItemBonuses, autoSuccess, itemBonusModifiers, itemNotes } from '../rules/item-bonuses.mjs';
+import { pushOffer, pushOutcome, pushUsedThisRound } from '../rules/push-limit.mjs';
 import { hotshotOffer } from '../rules/action-offers.mjs';
 import { ironResolveOffer } from '../rules/reroll-offers.mjs';
 import { flagellantOffer } from '../rules/flagellant.mjs';
@@ -108,6 +109,7 @@ export async function prepareSimpleRoll(simpleSkillData) {
         ...banefulOffers({ creatures: banefulCreaturesNear(actor), skillKey, charKey: simpleSkillData.charKey, immune: hasTalent(talentsOf(actor?.items), 'Iron Faith') }),
         ...(banishmentFor(actor, simpleSkillData.charKey) ? [{ id: 'talent:banishment', item: 'Rites of Banishment', modifier: -10, condition: 'A Daemon within the reach of the litanies.', preset: true, label: 'Rites of Banishment' }] : []),
         ...(inspiredOn(actor) ? [{ id: 'talent:inspired', item: 'Inspired', modifier: 10, condition: 'Inspire (Command): the next test only, then the bonus is used up.', preset: true, label: 'Inspired' }] : []),
+        ...pushOffer({ talents: talentsOf(actor?.items), skillKey, used: pushUsedThisRound({ used: actor?.getFlag?.(SYSTEM_ID, 'pushTheLimit') ?? null, combatId: game.combat?.id ?? null, round: game.combat?.round ?? 0 }) }),
         ...flagellantOffer({ active: flagellantOn(actor), skillKey, charKey: simpleSkillData.charKey }),
         ...jawsOfHellOffer({ talents: namedTalents(actor?.items), skillKey, charKey: simpleSkillData.charKey }),
         ...adamantiumOffer({ talents: namedTalents(actor?.items), skillKey, charKey: simpleSkillData.charKey }),
@@ -208,6 +210,14 @@ export async function prepareSimpleRoll(simpleSkillData) {
                     if (af.passes) Object.assign(rollData, { success: true, dof: 0, dos: 0, ruleDof: 0, ruleDos: 1 });
                     else if (af.text) rollData.ruleDof = af.ruleDof;
                     if (text) rollData.originNotes = [...(rollData.originNotes ?? []), text];
+                }
+                // Push the Limit: the tick was used (once per round), a bad failure names the Critical table
+                if (chosenIds.includes('talent:pushlimit')) {
+                    if (game.combat?.started) await actor.setFlag(SYSTEM_ID, 'pushTheLimit', { combatId: game.combat.id, round: game.combat.round });
+                    const failed = !rollData.success && (Number(rollData.ruleDof) || toRuleDegrees(Number(rollData.dof) || 0)) >= 4;
+                    const d5 = failed ? (await new Roll('1d5').evaluate()).total : 0;
+                    const note = pushOutcome({ ticked: true, success: !!rollData.success, ruleDof: Number(rollData.ruleDof) || toRuleDegrees(Number(rollData.dof) || 0), d5 });
+                    if (note) rollData.originNotes = [...(rollData.originNotes ?? []), note];
                 }
                 // Hotshot Pilot: after the roll the player may take 1 Fatigue for degrees (nothing happens unless he says yes)
                 {

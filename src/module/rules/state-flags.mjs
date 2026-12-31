@@ -28,6 +28,7 @@ export const STATE_FLAGS = [
     { key: 'corruptionEntry', on: 'item', label: 'Malignancy / Mutation entry', resettable: false, note: 'Which table entry the item came from, the rolls and the characteristic changes that were rolled once.' },
     { key: 'privateTables', on: 'journal', label: 'Private tables', resettable: false, note: 'The imported Tables 8-15 and 8-16 (GM only). Not part of the repository.' },
     { key: 'corruptionSource', on: 'effect', label: 'Corruption effect', resettable: false, note: 'The Active Effect of a Malignancy or Mutation (the id of its item).' },
+    { key: 'pushTheLimit', on: 'actor', label: 'Push the Limit used', resettable: true, note: 'The combat and round in which Push the Limit was used (once per round). It ends by itself with the round.' },
     { key: 'inspired', on: 'actor', label: 'Inspired (Command)', resettable: true, note: 'Inspire: +10 on the next skill or characteristic test, then it is used up. Reset it to take the bonus away.' },
     { key: 'fearShield', on: 'actor', label: 'Terrify protection', resettable: true, note: 'Sources of Fear this character ignores after a Terrify success, per combat. Ends with that combat; reset it to remove it.' },
     { key: 'flagellant', on: 'actor', label: 'Flagellant active', resettable: true, note: 'Until when (world time) and in which combat the +10 of Flagellant runs. It ends by itself; reset it to end it now.' },
