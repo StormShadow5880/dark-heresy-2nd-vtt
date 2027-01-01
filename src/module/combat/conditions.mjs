@@ -33,6 +33,8 @@ export async function addCondition(actor, { id, source, end }) {
     const made = newCondition({ id, source, end, now: { worldTime: worldTime() } });
     if (!made.ok) return made;
     if (id === 'bleeding' && conditionsOf(actor).some((c) => c.id === 'bleeding')) return { ok: false, error: 'stacks' };
+    // Stimm: the user cannot be Stunned while it lasts (rules/drug-rules.mjs)
+    if (id === 'stunned' && actor.drugMods?.stunImmune) return { ok: false, error: 'immune' };
     const [effect] = await actor.createEmbeddedDocuments('ActiveEffect', [{
         name: label(id),
         img: ICONS[id],

@@ -96,6 +96,21 @@ export async function endFrenzy(actor) {
     await chat({ speaker: ChatMessage.getSpeaker({ actor }), content: `<div class="dh-ui dh-card"><h3>${NAME}</h3><p>${esc(`Willpower test ${check.roll.total} against ${base}: passed. The frenzy ends. It cannot be used again for an hour of game time.`)}</p></div>` });
 }
 
+/** Frenzon: the frenzy is active at once (no preparation, no talent needed); false when the character is frenzied already */
+export async function activateFrenzy(actor) {
+    if (actor.getFlag(SYSTEM_ID, FLAG)) return false;
+    const round = game.combat?.started ? game.combat.round : 0;
+    await actor.setFlag(SYSTEM_ID, FLAG, { phase: 'active', since: round, last: round, n: 1 });
+    await applyEffect(actor, 1);
+    return true;
+}
+
+/** The end of a frenzy that was not ended by the Willpower test (the drug ran out): no test, no lock */
+export async function dropFrenzy(actor) {
+    await effectOf(actor)?.delete();
+    await actor.unsetFlag(SYSTEM_ID, FLAG);
+}
+
 export function registerFrenzy() {
     Hooks.on('renderChatMessageHTML', (message, html) => {
         html.querySelectorAll('button[data-frenzy-end]').forEach((b) => b.addEventListener('click', async () => {

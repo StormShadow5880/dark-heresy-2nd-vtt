@@ -3,6 +3,7 @@ import { discardPending, startSecondAttack } from '../../combat/two-weapon.mjs';
 import { pendingView } from '../../combat/two-weapon.mjs';
 import { discardFollowUp, followUpViews, startFollowUp } from '../../combat/follow-up.mjs';
 import { buildConditions } from '../../combat/condition-list.mjs';
+import { drugPanel } from '../../combat/drug-use.mjs';
 import { clearJam, coolWeapon } from '../../combat/weapon-state.mjs';
 import { AcolyteSheet } from './acolyte-sheet.mjs';
 import { prettifyDescription } from '../../rules/psy-text.mjs';
@@ -128,6 +129,8 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             useDrug: AcolyteDossierSheet.#onUseDrug,
             loadDrug: AcolyteDossierSheet.#onLoadDrug,
             unloadDrug: AcolyteDossierSheet.#onUnloadDrug,
+            invertRoll: AcolyteDossierSheet.#onInvertRoll,
+            attemptWithdrawal: AcolyteDossierSheet.#onAttemptWithdrawal,
             discardFollowUp: AcolyteDossierSheet.#onDiscardFollowUp,
             reloadWeapon: AcolyteDossierSheet.#onReloadWeapon,
             weaponMods: AcolyteDossierSheet.#onWeaponMods,
@@ -302,6 +305,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
               }
             : null;
         context.dossier.patronOptions = game.user.isGM ? patronDocs().map((d) => ({ id: d.id, name: d.name, selected: d.id === patronDoc?.id })) : [];
+        context.dossier.drugs = drugPanel(actor);
         context.dossier.conditions = buildConditions(actor, { worldTime: game.time?.worldTime, round: game.combat?.started ? game.combat.round : null, isGM: game.user.isGM });
         context.dossier.ov = buildOverview(actor, context.dossier, context.effects ?? []);
         const tabs = [
@@ -704,6 +708,14 @@ export class AcolyteDossierSheet extends AcolyteSheet {
     static async #onLoadDrug(event, target) {
         const item = this.actor.items.get(target.dataset.itemId);
         if (item) (await import('../../combat/drug-use.mjs')).loadDrug(this.actor, item);
+    }
+
+    static async #onInvertRoll(event, target) {
+        (await import('../../combat/drug-use.mjs')).invertRoll(this.actor, target.dataset.effectId);
+    }
+
+    static async #onAttemptWithdrawal(event, target) {
+        (await import('../../combat/drug-use.mjs')).attemptWithdrawal(this.actor, target.dataset.drugId);
     }
 
     static async #onUnloadDrug(event, target) {

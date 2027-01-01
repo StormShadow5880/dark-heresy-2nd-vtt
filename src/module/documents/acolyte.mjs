@@ -10,6 +10,7 @@ import { isUsable } from '../rules/loot/condition.mjs';
 import { showDice } from '../rolls/dice-animation.mjs';
 import { isDlc, sourceLabel } from '../rules/sources.mjs';
 import { applyFatigue, effectiveFatigue, fatigueMax, fatigueOrigin } from '../rules/fatigue.mjs';
+import { aggregateMods as drugMods } from '../rules/drug-rules.mjs';
 import { prettifyDescription } from '../rules/psy-text.mjs';
 import { homeworlds } from '../rules/homeworlds.mjs';
 import { backgrounds } from '../rules/backgrounds.mjs';
@@ -407,6 +408,10 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
 
     _computeCharacteristics() {
         const neverDie = neverDieOn(this);
+        // running drugs (rules/drug-rules.mjs): Slaught raises the BONUS, the crashes lower the TOTAL for tests, Stimm and Adrenaline ignore the penalties of fatigue.
+        // Only derived values change; the base values are never touched.
+        const drug = drugMods([...(this.effects ?? [])].map((e) => e.flags?.[SYSTEM_ID]?.drug).filter(Boolean));
+        this.drugMods = drug;
         for (const [name, characteristic] of Object.entries(this.characteristics)) {
             characteristic.total = characteristic.base + characteristic.advance * 5 + characteristic.modifier;
             characteristic.bonus = Math.floor(characteristic.total / 10) + characteristic.unnatural;
@@ -431,12 +436,20 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
             }
 
             // Never Die: the penalties of fatigue are ignored until the combat ends (the stored value stays, combat/talent-healing.mjs)
-            applyFatigue(characteristic, effectiveFatigue(this.fatigue.value, neverDie ? Infinity : fatigueOrigin(this.bio).ignoredLevels));
+            applyFatigue(characteristic, effectiveFatigue(this.fatigue.value, neverDie || drug.ignoreFatigue ? Infinity : fatigueOrigin(this.bio).ignoredLevels));
+            if (drug.bonus[name]) {
+                characteristic.drugBonus = drug.bonus[name];
+                characteristic.bonus += drug.bonus[name];
+            }
+            if (drug.testPenalty[name]) {
+                characteristic.drugPenalty = drug.testPenalty[name];
+                characteristic.total = Math.max(0, characteristic.total - drug.testPenalty[name]);
+            }
         }
 
         this.system.insanityBonus = Math.floor(this.insanity / 10);
         this.system.corruptionBonus = Math.floor(this.corruption / 10);
-        this.psy.currentRating = this.psy.rating - this.psy.sustained;
+        this.psy.currentRating = this.psy.rating - this.psy.sustained + (this.drugMods?.psyRating || 0);
         this.initiative.bonus = this.characteristics[this.initiative.characteristic].bonus;
         this._constantVigilance();
         // Touched by the Fates (X): the maximum of Fate Points of a creature (the points themselves are given once when the trait is added, combat/talent-healing.mjs)

@@ -192,6 +192,38 @@
             {{/each}}
         </ul>
     </article>
+    {{#if dossier.drugs.any}}
+    <article class="panel panel--drugs">
+        <h2 class="panel__title">{{localize 'DH2.Drugs.Panel.Title'}}</h2>
+        {{#if dossier.drugs.rows.length}}
+        <table class="drug-table">
+            <thead><tr><th>{{localize 'DH2.Drugs.Panel.Substance'}}</th><th>{{localize 'DH2.Drugs.Panel.Remaining'}}</th><th>{{localize 'DH2.Drugs.Panel.Doses'}}</th><th>{{localize 'DH2.Drugs.Panel.AddictionTest'}}</th><th></th></tr></thead>
+            <tbody>
+            {{#each dossier.drugs.rows as |r|}}
+                <tr>
+                    <td><strong>{{r.name}}</strong></td><td>{{r.remaining}}</td><td>{{r.doses}}</td><td>{{r.test}}</td>
+                    <td>{{#if r.canInvert}}<button type="button" class="icon-btn icon-btn--act" data-action="invertRoll" data-effect-id="{{r.effectId}}" data-tooltip="{{localize 'DH2.Drugs.Panel.Invert'}}" aria-label="{{localize 'DH2.Drugs.Panel.Invert'}}"><i class="fa-solid fa-shuffle"></i></button>{{/if}}</td>
+                </tr>
+            {{/each}}
+            </tbody>
+        </table>
+        {{/if}}
+        {{#if dossier.drugs.addictions.length}}
+        <h3 class="panel__subtitle">{{localize 'DH2.Drugs.Panel.Addictions'}}</h3>
+        <table class="drug-table">
+            <thead><tr><th>{{localize 'DH2.Drugs.Panel.Substance'}}</th><th>{{localize 'DH2.Drugs.Panel.Withdrawal'}}</th><th>{{localize 'DH2.Drugs.Panel.Next'}}</th><th></th></tr></thead>
+            <tbody>
+            {{#each dossier.drugs.addictions as |a|}}
+                <tr>
+                    <td><strong>{{a.name}}</strong></td><td>{{a.status}}</td><td>{{a.next}}</td>
+                    <td>{{#if a.canAttempt}}<button type="button" class="icon-btn icon-btn--act" data-action="attemptWithdrawal" data-drug-id="{{a.id}}" data-tooltip="{{localize 'DH2.Drugs.Panel.Attempt'}}" aria-label="{{localize 'DH2.Drugs.Panel.Attempt'}}"><i class="fa-solid fa-hand-holding-medical"></i> {{localize 'DH2.Drugs.Panel.Attempt'}}</button>{{/if}}</td>
+                </tr>
+            {{/each}}
+            </tbody>
+        </table>
+        {{/if}}
+    </article>
+    {{/if}}
     <article class="panel panel--conditions">
             <h2 class="panel__title">{{localize 'DH2.Sheet.Combat.ConditionsEffects'}}
                 <button type="button" class="icon-btn effect-create" data-tooltip="{{localize 'DH2.Sheet.Common.NewEffect'}}"><i class="fa-solid fa-plus"></i></button>
