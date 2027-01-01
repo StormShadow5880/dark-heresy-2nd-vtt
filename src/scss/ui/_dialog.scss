@@ -1160,7 +1160,30 @@
 .application.dh-dialog .dh-prompt-body.dm-attack {
     --dm-edge: #947143;
     --dm-wine: linear-gradient(165deg, #93272a, #4a1014 85%);
-    --dm-title: var(--ds-font-title);
+    --dm-title: var(--ds-font-title, Georgia, serif);
+    --dm-body: var(--ds-font, 'Segoe UI', sans-serif);
+    --dm-small: max(12px, .78rem);
+    --dm-text: max(13px, .87rem);
+    font: 400 var(--dm-text)/1.32 var(--dm-body);
+    font-variant-numeric: lining-nums tabular-nums;
+    .dm-facts dt, .dm-quick > small {
+        font: 600 max(11px, .72rem)/1.25 var(--dm-body);
+        text-transform: uppercase;
+        letter-spacing: .065em;
+        color: #d7b87f;
+    }
+    .dm-facts dd, .dm-card__line { font: 500 var(--dm-text)/1.3 var(--dm-body); }
+    .dm-status, .dm-tip, .dm-tag, .hint, .dm-hand { font-size: var(--dm-small); line-height: 1.35; }
+    .dm-link, .dm-filter, .dm-talent, .dm-sight, .dm-toggle, .dm-aim, .dm-chip-more {
+        font: 500 var(--dm-text)/1.25 var(--dm-body);
+        letter-spacing: normal;
+    }
+    .dm-talent, .dm-toggle, .dm-aim {
+        max-width: 100%; min-width: 0; height: auto; white-space: normal; overflow-wrap: anywhere;
+    }
+    .dm-tip, .dm-status { overflow-wrap: anywhere; }
+    .dm-list--talents .dm-trow { padding: 7px 0; row-gap: 4px; }
+    .dm-list--talents .dm-talent { text-align: left; }
     color: #f7ead1;
     .dm-top, .dh-dialog-body {
         scrollbar-width: thin;
@@ -1202,7 +1225,7 @@
         justify-content: center;
         background: linear-gradient(#302b25, #161514);
         img { border: 0; filter: drop-shadow(0 1px 2px #000); }
-        span { font: bold .88rem/1.1 var(--dm-title); font-variant: small-caps; overflow-wrap: anywhere; }
+        span { font: 600 var(--dm-text)/1.16 var(--dm-body); text-wrap: balance; overflow-wrap: anywhere; }
     }
     .dm-top button[aria-pressed='true'], .dm-tabs button[aria-pressed='true'] {
         border-color: #ffd28b;
@@ -1236,24 +1259,23 @@
     }
     .dm-gauge__num small { font: bold .57rem var(--dm-title); max-width: 60%; text-align: center; letter-spacing: .03em; }
     .dm-sum { border-left: 1px solid #72552f; padding-left: 14px; min-width: 0; }
-    .dm-sum__row, .dm-list--modifiers .dm-trow, .dm-quick > small {
-        font: bold .98rem/1.2 var(--dm-title);
-        font-variant: small-caps;
-        letter-spacing: .03em;
+    .dm-sum__row, .dm-list--modifiers .dm-trow {
+        font: 500 var(--dm-text)/1.3 var(--dm-body);
+        letter-spacing: normal;
         color: #ead4ac;
     }
     .dm-sum__row, .dm-list--modifiers .dm-trow {
         padding: 7px 0;
         gap: 6px;
         span { overflow-wrap: anywhere; }
-        b { margin-left: auto; font-size: 1.12rem; font-variant-numeric: tabular-nums; }
+        b { margin-left: auto; font: 700 max(15px, .96rem)/1.16 var(--dm-body); font-variant-numeric: lining-nums tabular-nums; }
     }
     .dm-sum__row b { color: #fff5e0; }
-    .dm-sum .dm-link { color: #ffcd78; font: bold .94rem var(--dm-title); white-space: normal; height: auto; }
+    .dm-sum .dm-link { color: #ffcd78; font: 600 var(--dm-small)/1.3 var(--dm-body); white-space: normal; height: auto; }
     .dm-quick {
-        > small { flex-basis: 84px; font-size: .84rem; text-transform: none; }
+        > small { flex-basis: 82px; }
         .dm-chips { flex-wrap: wrap; }
-        .dm-toggle, .dm-aim { font: bold .88rem var(--dm-title); min-height: 30px; }
+        .dm-toggle, .dm-aim { min-height: 30px; }
     }
     .dh-dialog-body { padding-inline: 8px; }
     .dm-tabs {
@@ -1262,7 +1284,7 @@
         z-index: 2;
         background: #191614;
         padding: 4px 0 8px;
-        .dm-tab { font: bold .88rem var(--dm-title); white-space: normal; height: auto; min-height: 34px; padding: 3px; }
+        .dm-tab { font: 600 var(--dm-small)/1.2 var(--dm-body); white-space: normal; overflow-wrap: anywhere; min-width: 0; height: auto; min-height: 34px; padding: 3px; }
     }
     .dm-list--modifiers {
         padding: 6px 12px 12px;
@@ -1287,8 +1309,8 @@
         grid-template-columns: minmax(0, 2fr) minmax(90px, 1fr);
         border-top: 1px solid #886d43;
         padding-top: 8px;
-        > button { height: 42px; font: bold 1rem var(--dm-title); font-variant: small-caps; letter-spacing: .06em; }
-        .roll { color: #fff3dc; background: var(--dm-wine); border: 1px solid #efbc70; box-shadow: inset 0 0 0 2px #3a0e10, inset 0 0 0 3px #ad663b; }
+        > button { height: 42px; font: 600 var(--dm-text)/1.2 var(--dm-body); letter-spacing: .025em; }
+        .roll { font: bold max(15px, 1rem)/1.2 var(--dm-title); letter-spacing: .055em; text-transform: uppercase; color: #fff3dc; background: var(--dm-wine); border: 1px solid #efbc70; box-shadow: inset 0 0 0 2px #3a0e10, inset 0 0 0 3px #ad663b; }
     }
     button:not(:disabled):hover { border-color: #ffd180; filter: brightness(1.14); }
     button:focus-visible { outline: 2px solid #ffdc92; outline-offset: -3px; }
@@ -1296,22 +1318,26 @@
     .dm-top { gap: 5px; padding-block: 0; }
     .dm-card { padding: 5px 8px; }
     .dm-card__img { width: 40px; height: 40px; }
-    .dm-card__name { font-size: 1.12rem; }
+    .dm-card__name { font-size: max(18px, 1.17rem); }
     .dm-facts { padding: 3px 7px; gap: 2px 10px; }
     .dm-mode {
         padding: 4px 2px;
         min-height: 48px;
         img { width: 21px; height: 21px; }
-        span { font-size: .82rem; }
     }
     .dm-dial { padding: 4px 9px; gap: 10px; }
     .dm-gauge { max-width: 122px; }
-    .dm-gauge__num strong { font-size: 2.15rem; }
-    .dm-gauge__num small { font-size: .54rem; }
+    .dm-gauge__num strong { font: 600 max(31px, 2rem)/1.08 var(--dm-body); font-variant-numeric: lining-nums tabular-nums; }
+    .dm-gauge__num small { font: 600 10px/1.05 var(--dm-body); letter-spacing: .045em; }
     .dm-sum { gap: 2px; padding-left: 10px; }
     .dm-sum__row { padding: 3px 0; }
-    .dm-sum__row, .dm-list--modifiers .dm-trow { font-size: .88rem; b { font-size: .97rem; } }
-    .dm-tabs .dm-tab { font-size: .8rem; min-height: 30px; }
+    .dm-sum__row:nth-child(3), .dm-list--modifiers .dm-total {
+        font: bold max(14px, .93rem)/1.2 var(--dm-title);
+        color: #ffe3af;
+        b { font-size: max(17px, 1.07rem); color: #ffda8b; }
+    }
+    .dm-sum__row.dh-warn, .dm-list--modifiers .dh-warn { font-size: var(--dm-small); color: #e6b874; }
+    .dm-tabs .dm-tab { min-height: 30px; }
     .dm-list--modifiers {
         padding: 5px 9px 8px;
         .dm-trow { padding: 6px 0; }
