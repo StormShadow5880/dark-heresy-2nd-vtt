@@ -1173,7 +1173,7 @@
 .application.dh-dialog .dh-prompt-body.dm-attack {
     --dm-edge: #947143;
     --dm-wine: linear-gradient(165deg, #93272a, #4a1014 85%);
-    --dm-serif: Georgia, 'Times New Roman', serif;
+    --dm-title: var(--ds-font-title);
     color: #f7ead1;
     .dm-top, .dh-dialog-body {
         scrollbar-width: thin;
@@ -1200,7 +1200,7 @@
         border: 1px solid #ae8b56;
         border-radius: 4px;
     }
-    .dm-card__name { font: bold 1.32rem/1.2 var(--dm-serif); color: #fff0cf; }
+    .dm-card__name { font: bold 1.32rem/1.2 var(--dm-title); color: #fff0cf; }
     .dm-card__line { font-size: .94rem; letter-spacing: .03em; }
     .dm-facts {
         background: #100f0f99;
@@ -1215,7 +1215,7 @@
         justify-content: center;
         background: linear-gradient(#302b25, #161514);
         img { border: 0; filter: drop-shadow(0 1px 2px #000); }
-        span { font: bold .88rem/1.1 var(--dm-serif); font-variant: small-caps; overflow-wrap: anywhere; }
+        span { font: bold .88rem/1.1 var(--dm-title); font-variant: small-caps; overflow-wrap: anywhere; }
     }
     .dm-top button[aria-pressed='true'], .dm-tabs button[aria-pressed='true'] {
         border-color: #ffd28b;
@@ -1244,13 +1244,13 @@
     .dm-arc { filter: drop-shadow(0 0 4px #ff9026); }
     .dm-gauge__num strong {
         color: #ffdf9a;
-        font: 3rem/1.1 var(--dm-serif);
+        font: 3rem/1.1 var(--dm-title);
         text-shadow: 0 0 14px #ffa72d88;
     }
-    .dm-gauge__num small { font: bold .57rem var(--dm-serif); max-width: 60%; text-align: center; letter-spacing: .03em; }
+    .dm-gauge__num small { font: bold .57rem var(--dm-title); max-width: 60%; text-align: center; letter-spacing: .03em; }
     .dm-sum { border-left: 1px solid #72552f; padding-left: 14px; min-width: 0; }
     .dm-sum__row, .dm-list--modifiers .dm-trow, .dm-quick > small {
-        font: bold .98rem/1.2 var(--dm-serif);
+        font: bold .98rem/1.2 var(--dm-title);
         font-variant: small-caps;
         letter-spacing: .03em;
         color: #ead4ac;
@@ -1262,11 +1262,11 @@
         b { margin-left: auto; font-size: 1.12rem; font-variant-numeric: tabular-nums; }
     }
     .dm-sum__row b { color: #fff5e0; }
-    .dm-sum .dm-link { color: #ffcd78; font: bold .94rem var(--dm-serif); white-space: normal; height: auto; }
+    .dm-sum .dm-link { color: #ffcd78; font: bold .94rem var(--dm-title); white-space: normal; height: auto; }
     .dm-quick {
         > small { flex-basis: 84px; font-size: .84rem; text-transform: none; }
         .dm-chips { flex-wrap: wrap; }
-        .dm-toggle, .dm-aim { font: bold .88rem var(--dm-serif); min-height: 30px; }
+        .dm-toggle, .dm-aim { font: bold .88rem var(--dm-title); min-height: 30px; }
     }
     .dh-dialog-body { padding-inline: 8px; }
     .dm-tabs {
@@ -1275,7 +1275,7 @@
         z-index: 2;
         background: #191614;
         padding: 4px 0 8px;
-        .dm-tab { font: bold .88rem var(--dm-serif); white-space: normal; height: auto; min-height: 34px; padding: 3px; }
+        .dm-tab { font: bold .88rem var(--dm-title); white-space: normal; height: auto; min-height: 34px; padding: 3px; }
     }
     .dm-list--modifiers {
         padding: 6px 12px 12px;
@@ -1300,7 +1300,7 @@
         grid-template-columns: minmax(0, 2fr) minmax(90px, 1fr);
         border-top: 1px solid #886d43;
         padding-top: 8px;
-        > button { height: 42px; font: bold 1rem var(--dm-serif); font-variant: small-caps; letter-spacing: .06em; }
+        > button { height: 42px; font: bold 1rem var(--dm-title); font-variant: small-caps; letter-spacing: .06em; }
         .roll { color: #fff3dc; background: var(--dm-wine); border: 1px solid #efbc70; box-shadow: inset 0 0 0 2px #3a0e10, inset 0 0 0 3px #ad663b; }
     }
     button:not(:disabled):hover { border-color: #ffd180; filter: brightness(1.14); }
