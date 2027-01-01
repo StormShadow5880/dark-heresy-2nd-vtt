@@ -706,7 +706,7 @@
         gap: 0;
     }
     .dm-top {
-        flex: 0 0 480px;
+        flex: 0 0 426px;
         max-width: 100%;
         display: flex;
         flex-direction: column;
@@ -723,9 +723,7 @@
     &[data-open='false'] .dh-dialog-body {
         display: none;
     }
-    &[data-open='true'] .dh-dialog-body {
-        animation: dm-attack-slide 0.2s ease-out;
-    }
+
     .dm-card {
         display: flex;
         gap: 10px;
@@ -1110,9 +1108,7 @@
         background: var(--ds-bg, #151414);
         border-left: 0;
     }
-    .dm-flash {
-        animation: dm-attack-flash 0.4s ease-out;
-    }
+
     .dm-rolling i {
         animation: dm-attack-tilt 0.32s ease-out;
     }
@@ -1132,22 +1128,13 @@
         }
     }
 }
-@keyframes dm-attack-flash {
-    from {
-        background: rgba(146, 99, 46, 0.45);
-    }
-}
+
 @keyframes dm-attack-tilt {
     40% {
         transform: rotate(-24deg) scale(1.12);
     }
 }
-@keyframes dm-attack-slide {
-    from {
-        transform: translateX(15px);
-        opacity: 0;
-    }
-}
+
 @media (prefers-reduced-motion: reduce) {
     .dm-attack * {
         animation: none !important;
@@ -1161,7 +1148,7 @@
     box-shadow: 0 0 0 2px #140f0b, inset 0 0 0 3px #100f0e, 0 14px 36px #000b;
     > .window-header {
         background: linear-gradient(100deg, #681c21, #390e12 60%, #210d10);
-        min-height: 38px;
+        min-height: 32px;
         .window-title {
             padding-left: 66px;
             background: url('../icons/attack/crest.svg') left center / 58px auto no-repeat;
@@ -1208,7 +1195,7 @@
         dd { color: #fff1d9; overflow-wrap: anywhere; }
         > div { align-items: baseline; min-width: 0; }
     }
-    .dm-modes { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px; }
+    .dm-modes { grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
     .dm-mode {
         height: auto;
         white-space: normal;
@@ -1305,10 +1292,30 @@
     }
     button:not(:disabled):hover { border-color: #ffd180; filter: brightness(1.14); }
     button:focus-visible { outline: 2px solid #ffdc92; outline-offset: -3px; }
-    @media (max-height: 820px) {
-        .dm-top { gap: 5px; }
-        .dm-gauge { max-width: 148px; }
-        .dm-sum__row { padding: 4px 0; }
-        .dm-card__img { width: 44px; height: 44px; }
+    // Reserve room for four modes and the panel without making the dialog grow on each change.
+    .dm-top { gap: 5px; padding-block: 0; }
+    .dm-card { padding: 5px 8px; }
+    .dm-card__img { width: 40px; height: 40px; }
+    .dm-card__name { font-size: 1.12rem; }
+    .dm-facts { padding: 3px 7px; gap: 2px 10px; }
+    .dm-mode {
+        padding: 4px 2px;
+        min-height: 48px;
+        img { width: 21px; height: 21px; }
+        span { font-size: .82rem; }
     }
+    .dm-dial { padding: 4px 9px; gap: 10px; }
+    .dm-gauge { max-width: 122px; }
+    .dm-gauge__num strong { font-size: 2.15rem; }
+    .dm-gauge__num small { font-size: .54rem; }
+    .dm-sum { gap: 2px; padding-left: 10px; }
+    .dm-sum__row { padding: 3px 0; }
+    .dm-sum__row, .dm-list--modifiers .dm-trow { font-size: .88rem; b { font-size: .97rem; } }
+    .dm-tabs .dm-tab { font-size: .8rem; min-height: 30px; }
+    .dm-list--modifiers {
+        padding: 5px 9px 8px;
+        .dm-trow { padding: 6px 0; }
+        &::after { height: 23px; margin: 10px auto 0; }
+    }
+    .dialog-buttons { padding-top: 5px; > button { height: 35px; } }
 }
