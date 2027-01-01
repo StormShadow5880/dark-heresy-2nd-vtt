@@ -97,9 +97,9 @@
             <div class="dm-list dm-list--talents">
                 <input type="search" class="dm-filter" placeholder="Filter by name" aria-label="Filter talents" />
                 {{#each ui.talents.panel as |t|}}
-                    <div class="dm-trow" data-search="{{lowercase t.name}} {{lowercase t.status}}">
+                    <div class="dm-trow" data-search="{{t.search}}">
                         <button type="button" class="dm-talent" data-tick="{{t.tick}}" aria-pressed="{{t.checked}}" {{#if t.locked}}aria-disabled="true"{{/if}}>{{t.name}}</button>
-                        <span class="dm-status dm-status--{{lowercase t.status}}">{{t.status}}</span>
+                        <span class="dm-status dm-status--{{t.statusKey}}">{{t.status}}</span>
                         {{#if t.tip}}<small class="dm-tip">{{t.tip}}</small>{{/if}}
                         {{#if t.reason}}<small class="dm-tip dh-warn">{{t.reason}}</small>{{/if}}
                     </div>
