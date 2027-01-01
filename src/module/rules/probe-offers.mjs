@@ -41,6 +41,6 @@ export function flashOfInsightStart({ hasTalent = false, fate = 0 } = {}) {
 }
 
 /** Jaded (Core Rulebook p. 128): the texts of the Fear dialog; the player answers, the GM decides, nothing is classified by the creature type */
-export const JADED_TEXT = 'Jaded – Ordinary horrors such as corpses, mutilation or bloodshed cause neither Fear tests nor Insanity Points. Supernatural horrors remain effective.';
+export const JADED_TEXT = 'Jaded – Mundane horrors (death, mutilation, bloodshed, and xenos abominations that count as mundane) cause neither Fear tests nor Insanity Points. Daemons, Warp manifestations and other supernatural horrors remain effective. Xenos are no general exception: the player says whether this horror is mundane, the Game Master decides.';
 export const JADED_SKIP = 'Ordinary horror – skip the test';
 export const JADED_TEST = 'Supernatural horror – make the test';

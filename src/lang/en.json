@@ -3469,7 +3469,8 @@
         "UnloadTip": "Take out of the Inhaler/Injector",
         "Unload": "Take out of the Inhaler/Injector",
         "UseTip": "Use (action, excessive use and effect are worked out)"
-      }
+      },
+      "InhalerFull": "All your Inhalers/Injectors already hold a dose."
     }
   },
   "TYPES": {

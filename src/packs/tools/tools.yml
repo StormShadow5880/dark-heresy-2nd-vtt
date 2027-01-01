@@ -173,7 +173,7 @@ type: tool
 data:
     availability: Common
     craftsmanship: Common
-    description: Holds drugs that can be administered as a Half Action.
+    description: "Holds one dose of a drug. Administer the loaded dose as a Half Action."
     weight: 0
 img: systems/dark-heresy-2nd/icons/talents/red/gr_08.png
 name: Inhaler/Injector

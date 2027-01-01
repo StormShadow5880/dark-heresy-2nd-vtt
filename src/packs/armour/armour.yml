@@ -417,10 +417,7 @@ data:
         rightLeg: 0
     availability: Near Unique
     craftsmanship: Common
-    description: When successfully blocks an attack, user jumps in a random direction.
-        Roll 3d10 for meters travelled. If all 3 numbers rolled are the same then user
-        dose not re-emerge for 1d5 rounds and gains 1 Corruption for each round.If activated
-        when unexpected, user can not act for one round.
+    description: "The field may also be activated manually. When it negates an attack, scatter 3d10 metres in a random direction (p. 230) to a suitable empty space with solid footing. On triples, return after 1d5 rounds and gain 1 Corruption point in total. Unexpected activation prevents acting for one round."
     maxAgility: 0
     type: Force Field
     weight: 2

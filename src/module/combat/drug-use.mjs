@@ -27,6 +27,11 @@ const enqueueState = line();
 const busy = new Set();
 
 export const inhalersOf = (actor) => [...(actor?.items ?? [])].filter(R.isInhaler);
+/** An Inhaler/Injector holds ONE dose (Core p. 176): the ones that do not hold a drug yet */
+export const freeInhalers = (actor) => {
+    const taken = new Set([...(actor?.items ?? [])].map((i) => i.getFlag?.(SYSTEM_ID, FLAG)).filter(Boolean));
+    return inhalersOf(actor).filter((i) => !taken.has(i.id));
+};
 export const drugIdOfItem = (item) => R.drugIdOf({ name: item?.name, flagId: item?.getFlag?.(SYSTEM_ID, 'drugId') });
 
 /** The inhaler/injector the drug sits in (null when none, or when that item is gone) */
@@ -87,7 +92,7 @@ export function drugView(actor, item) {
     if (!['drug', 'consumable'].includes(item.type)) return null;
     const owner = !!actor.isOwner;
     const loaded = item.type === 'drug' ? loadedInhaler(actor, item) : null;
-    return { canUse: owner, canLoad: owner && item.type === 'drug' && !loaded && inhalersOf(actor).length > 0, canUnload: owner && !!loaded, loadedIn: loaded?.name ?? '' };
+    return { canUse: owner, canLoad: owner && item.type === 'drug' && !loaded && freeInhalers(actor).length > 0, canUnload: owner && !!loaded, loadedIn: loaded?.name ?? '' };
 }
 
 const remainingText = (flag) => {
@@ -145,16 +150,31 @@ const pick = (inhalers) => {
 };
 
 export async function loadDrug(actor, drug) {
-    const inhalers = inhalersOf(actor);
-    if (!inhalers.length) return ui.notifications.warn(T('NeedInhaler'));
-    const target = await pick(inhalers);
-    if (!target) return;
-    await drug.setFlag(SYSTEM_ID, FLAG, target.id);
-    ui.notifications.info(T('Loaded', { drug: drug.name, inhaler: target.name }));
+    if (busy.has(drug.id)) return;
+    busy.add(drug.id);
+    try {
+        if (loadedInhaler(actor, drug)) return;
+        if (!inhalersOf(actor).length) return ui.notifications.warn(T('NeedInhaler'));
+        const free = freeInhalers(actor);
+        if (!free.length) return ui.notifications.warn(T('InhalerFull'));
+        const target = await pick(free);
+        // the choice took time: the inhaler may have been filled meanwhile
+        if (!target || !freeInhalers(actor).some((i) => i.id === target.id)) return;
+        await drug.setFlag(SYSTEM_ID, FLAG, target.id);
+        ui.notifications.info(T('Loaded', { drug: drug.name, inhaler: target.name }));
+    } finally {
+        busy.delete(drug.id);
+    }
 }
 
 export async function unloadDrug(actor, drug) {
-    if (drug.getFlag(SYSTEM_ID, FLAG)) await drug.unsetFlag(SYSTEM_ID, FLAG);
+    if (busy.has(drug.id) || !drug.getFlag(SYSTEM_ID, FLAG)) return;
+    busy.add(drug.id);
+    try {
+        await drug.unsetFlag(SYSTEM_ID, FLAG);
+    } finally {
+        busy.delete(drug.id);
+    }
 }
 
 /* ------------------------------ instant operations ------------------------------ */
@@ -291,6 +311,8 @@ async function use(actor, item) {
     }
     const left = Math.max(0, (Number(item.system?.quantity) || 0) - 1);
     if (left === 0) await item.delete(); else await item.update({ 'system.quantity': left });
+    // the loaded dose is gone: the rest of the stack is not loaded (the inhaler holds one dose)
+    if (loaded && left > 0) await item.unsetFlag(SYSTEM_ID, FLAG);
     if (!id) return chat(actor, T('Uses', { name: actor.name, drug: item.name }), [T(`Action.${how.key}`, { inhaler: loaded?.name ?? '' }), plain(item.system?.description)]);
     // the dose is consumed now, whatever comes of it
     await changeState(actor, (s) => R.addDose(s, id, t));

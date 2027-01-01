@@ -3469,7 +3469,8 @@
         "UnloadTip": "Aus dem Inhaler/Injektor nehmen",
         "Unload": "Aus dem Inhaler/Injektor nehmen",
         "UseTip": "Benutzen (Aktion, Übermaß und Wirkung werden berechnet)"
-      }
+      },
+      "InhalerFull": "Alle deine Inhaler/Injektoren halten bereits eine Dosis."
     }
   },
   "TYPES": {

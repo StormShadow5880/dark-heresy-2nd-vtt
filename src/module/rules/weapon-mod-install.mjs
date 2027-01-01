@@ -4,12 +4,20 @@
  */
 export const MOD_TYPE = 'weaponModification';
 
-/** Can this item be installed in this weapon? */
+/** The sights (Core p. 163-165): a weapon carries ONE of them, the Omni-Scope included (it combines three and takes the single slot) */
+export const SIGHTS = Object.freeze(['Omni-Scope', 'Photo Sight', 'Preysense Sight', 'Red-Dot Laser Sight', 'Telescopic Sight']);
+const isSight = (name) => SIGHTS.some((n) => n.toLowerCase() === String(name).toLowerCase());
+
+/** Can this item be installed in this weapon? (a sight that is already installed stays where it is: only NEW installs are refused) */
 export function canInstall({ weapon, mod, installedNames = [] } = {}) {
     if (!weapon || !mod) return { ok: false, reason: 'Nothing to install.' };
     if (mod.type !== MOD_TYPE) return { ok: false, reason: `${mod.name} is not a weapon modification.` };
     if (!(weapon.containerTypes ?? []).includes(MOD_TYPE)) return { ok: false, reason: `The ${weapon.name} takes no modifications.` };
     if (installedNames.some((n) => String(n).toLowerCase() === String(mod.name).toLowerCase())) return { ok: false, reason: `${mod.name} is already installed in the ${weapon.name}.` };
+    if (isSight(mod.name)) {
+        const have = installedNames.find(isSight);
+        if (have) return { ok: false, reason: `The ${weapon.name} carries one sight already (${have}): only one sight may be installed.` };
+    }
     return { ok: true, reason: '' };
 }
 

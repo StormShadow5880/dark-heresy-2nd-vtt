@@ -87,7 +87,7 @@ armour/Flare Shield:
 armour/Conversion Field:
   - { op: manual, verified: derived, text: "If it blocks more than 12 points of damage from one attack, it counts as a Photon Flash Grenade; the user is not affected." }
 armour/Displacer Field:
-  - { op: manual, verified: derived, text: "A blocked attack makes the user jump in a random direction (3d10 metres); three equal dice: the user stays away for 1d5 rounds and gains 1 Corruption per round." }
+  - { op: manual, verified: derived, text: "When it negates an attack, the user scatters 3d10 metres in a random direction to a suitable empty space with solid footing. On triples (three equal dice) the user returns after 1d5 rounds and gains 1 Corruption point in total (not per round). Unexpected activation: no action for one round. It may also be activated manually." }
 armour/Adepta Sororitas Power Armour:
   - { op: braced, equipped: true, verified: derived }
   - { op: manual, verified: derived, text: "Grants Unnatural Strength (1) and always counts as braced." }
