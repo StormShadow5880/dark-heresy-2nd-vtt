@@ -10,7 +10,7 @@ type: drug
 data:
   availability: Scarce
   craftsmanship: Common
-  description: 'A dose of lasts 1d10 rounds, and the user immediately suffers 1 Fatigue as his body spins wildly. A character under the effects of the drug can take advantage of the skewed perspective this gives him: once during this time, he may invert the result of any 1d100 roll, exchanging the tens digit for the ones digit (turning a 73 into a 37 or a 91 into a 19, etc.).'
+  description: "A dose lasts 1d10 rounds and immediately adds 1 Fatigue. Once during the effect, the user may swap the tens and units digits of any one d100 roll, for example 73 becomes 37."
   weight: 0
 img: systems/dark-heresy-2nd/icons/talents/green/g_13.PNG
 name: Desoleum Fungus

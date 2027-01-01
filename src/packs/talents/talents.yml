@@ -132,13 +132,7 @@ type: talent
 ---
 data:
     aptitudes: Strength, Offence
-    benefit: May spend one full round to enter Frenzy gaining +10 bonus to Weapon Skill,
-        Strength, Toughness, and Willpower, but suffering a 20 penalty to Ballistic Skill,
-        Intelligence, and Fellowship and is immune to Fear, Pinning, Stunning effects,
-        and the effects of Fatigue; he cannot Parry, retreat, or flee. He remains Frenzied
-        for the duration of the combat, and cannot  use psychic powers while Frenzied.
-        After combat ends can make a Willpower test to snap out and cannot Frenzy again
-        for at least an hour.
+    benefit: "Spend a full round building rage. From the next round gain +10 WS, Strength, Toughness and Willpower and -20 BS, Intelligence and Fellowship (minimum 1). Close with and attack the nearest enemy in melee if reasonably possible, avoiding obviously suicidal acts. Ignore Fear, Pinning, Stunning and Fatigue effects. No parrying, retreat, flight or psychic powers. When combat ends or eligible enemies run out, test Willpower to recover. Failure forces continued attacks, preferring NPCs to PCs. Retry each round with cumulative +10. After Frenzy, wait at least one hour before entering it again."
     cost: 0
     prerequisites: ''
     source: PG 127 CB
@@ -173,7 +167,7 @@ type: talent
 ---
 data:
     aptitudes: Willpower, Defence
-    benefit: 'Ordinary horrors (corpses, mutilation, bloodshed) cause neither Fear tests nor Insanity Points. Daemons, Warp manifestations and other supernatural horrors remain fully effective. At a Fear test the player says whether the horror is ordinary; the Game Master decides.'
+    benefit: "Mundane horrors, including death and even xenos abominations, cause neither Fear tests nor Insanity points. Daemons, Warp manifestations and other supernatural effects still apply normally."
     cost: 0
     prerequisites: 'Willpower 40'
     source: PG 128 CB
@@ -253,7 +247,7 @@ type: talent
 ---
 data:
     aptitudes: Agility, Finesse
-    benefit: Draw weapon as Free Action.
+    benefit: "As a Free Action draw and ready a Pistol, Basic weapon or one-handed melee weapon."
     cost: 0
     prerequisites: ''
     source: PG 131 CB
@@ -264,7 +258,7 @@ type: talent
 ---
 data:
     aptitudes: Agility, Fieldcraft
-    benefit: 'Reduce reload time by half: a Full Action becomes a Half Action, a Half Action becomes a Free Action, longer reloads are halved.'
+    benefit: "Halve reload times, rounding down. A Full Action becomes a Half Action and a Half Action becomes a Free Action."
     cost: 0
     prerequisites: ''
     source: PG 131 CB
@@ -911,8 +905,7 @@ type: talent
 ---
 data:
     aptitudes: Weapon Skill/Ballistic Skill, Finesse
-    benefit: Attacks with two weapons count as being part of the same Half Action, and
-        both tests made to attack with the weapons suffer a 20 penalty.
+    benefit: "Choose Melee or Ranged. With two one-handed weapons, follow a Half Action attack with one attack from the other hand as a Free Action. Both count as one Half Action and each attack takes -20. Eligible modes are single, Swift or Lightning attacks in melee and single shot, semi-auto or full auto at range. Mixed melee and ranged use requires both specialisations."
     cost: 0
     prerequisites: ''
     source: PG 132 CB
@@ -923,8 +916,7 @@ type: talent
 ---
 data:
     aptitudes: Strength, Offence
-    benefit: When fighting unarmed, attacks hit as Deadly Natural Weapons and user can
-        re-roll damage.
+    benefit: "Gain Deadly Natural Weapons and count as armed even when fighting barehanded. You may re-roll damage when fighting barehanded."
     cost: 0
     prerequisites: 'Agility 35, Ambidextrous, Weapon Skill 35'
     source: PG 132 CB
@@ -1383,8 +1375,7 @@ type: talent
 ---
 data:
     aptitudes: Intelligence, Fieldcraft
-    benefit: Gain +20 to Medicae tests, bonuses to first aid tests and only suffers
-        a 10 penalty for those suffering Critical damage.
+    benefit: "Gain +20 on all Medicae tests. For First Aid, ignore the Heavily Damaged penalty and use only -10 for Critical damage."
     cost: 0
     prerequisites: 'Rank 2 in the Medicae skill'
     source: PG 131 CB

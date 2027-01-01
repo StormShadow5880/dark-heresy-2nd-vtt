@@ -1,219 +1,173 @@
 data:
-    description: May increase or decrease its Size trait value by 1 as a Free Action.
-        Also has the Crawler trait.
+    description: "Gain Crawler. As a Free Action, change Size by one step up or down without changing movement."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Amorphous
 type: trait
 ---
 data:
-    description: Gain additional Armor points to all locations and stacks with worn
-        armour, but not with the Machine trait.
+    description: "Gain X armour points at every location. Stack with worn armour but not with Machine."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Natural Armor
 type: trait
 ---
 data:
-    description: Creature can breathe underwater.
+    description: "Breathe both air and water indefinitely. A creature native to another atmosphere can also breathe air."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Amphibious
 type: trait
 ---
 data:
-    description: Counts as being armed even when not wielding weapons, with attacks
-        deal 1d10 points of damage plus its SB. Can make attacks with its Natural Weapons
-        using its Weapon Skill, though it cannot Parry with its natural weapons, nor can
-        it be disarmed unless, of course, its limbs are hacked o. In general, creatures
-        with Natural Weapons are immune to the Power Field quality, as it is assumed they
-        have enough teeth, claws, or spines to ignore a few being removed. Natural weapons
-        have the Primitive (7) weapon quality unless stated otherwise in the prole.
+    description: "Count as armed. Use Weapon Skill and deal 1d10 + Strength bonus damage. Apply Primitive (7) unless the profile overrides it. These weapons cannot parry and cannot normally be disarmed. They are immune to destruction by Power Field."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Natural Weapons
 type: trait
 ---
 data:
-    description: Always counts as braced.
+    description: "Always count as braced when firing Heavy weapons, including semi-auto and full auto. No Brace action or unbraced penalty applies."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Auto-stabilized
 type: trait
 ---
 data:
-    description: Switch between incorporeal and corporeal as a Half Action.
+    description: "As a Half Action, gain or remove Incorporeal."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Phase
 type: trait
 ---
 data:
-    description: All suffer a 10 penalty to Willpower tests taken while within X metres
-        of the creature.
+    description: "All characters within X metres suffer -10 to Willpower tests."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Baneful Presence
 type: trait
 ---
 data:
-    description: Creature has a psy rating of 1 or more.
+    description: "Permits purchasing Psyniscience and psychic powers. The trait itself grants no other benefit. Use the psy rating specified for the character."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Psyker
 type: trait
 ---
 data:
-    description: Automatically passes Survival skill tests, test a Challenging (+0)
-        Willpower test when frightened, startled, or injured. If it fails, the creature
-        flees.
+    description: "Instinct governs behaviour regardless of Intelligence. No Survival test is required in the natural habitat. Unless starving or desperate, test Willpower (+0) when frightened, startled or injured. Failure causes flight."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Bestial
 type: trait
 ---
 data:
-    description: Movement equals twice the Agility Bonus. A creature with more than four
-        legs may take this trait as well, with the same movement but an additional 2
-        metres. The level of the trait is the number of legs (Quadruped (6) has six legs);
-        level 0 means four legs.
+    description: "Double normal movement. For each complete pair of legs beyond four, add 2 to movement after doubling."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Quadruped
 type: trait
 ---
 data:
-    description: Cannot see. The Blind Fighting talent reduces the penalty to Weapon
-        Skill tests as normal for Blind creatures, from 30 to 15.
+    description: "Automatically fail vision-based tests and all Ballistic Skill tests. Apply -30 to Weapon Skill and most other tests aided by sight. Blind Fighting reduces the WS penalty to -15. This trait assumes no equivalent substitute sense."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Blind
 type: trait
 ---
 data:
-    description: Each round, at the start of its turn, the creature can make a Toughness
-        test to remove an amount of damage indicated in the parentheses after the trait.
+    description: "At the start of each turn, the creature may test Toughness. Success removes X damage."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Regeneration
 type: trait
 ---
 data:
-    description: Deals an extra (X) points of damage on each hit it inicts that turn.
+    description: "When charging, add X damage to every hit inflicted that turn."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Brutal Charge
 type: trait
 ---
 data:
-    description: Avoid Corruption from Psyker elite advance; start at psy rating 2.
+    description: "On gaining the Psyker elite advance, skip its normal Corruption gain and start with psy rating 2 instead of 1."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Sanctioned
 type: trait
 ---
 data:
-    description: The number in parentheses (X) indicates its speed when burrowing. Can
-        burrow through soil, rock, sand. When burrows, it leaves behind a tunnel. Characters
-        with a Size trait value lower than the borrower can enter these areas without
-        impediment. At the end of each round after the borrower passes, roll 1d10; on
-        a result of 5 or lower, the tunnel collapses behind.
+    description: "Burrow at speed X through soil, sand or rock, and through metal only if the profile allows it. Smaller characters can use the tunnel freely. At the end of each round after passage, the tunnel collapses on 1-5 on 1d10."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Burrower
 type: trait
 ---
 data:
-    description: Determines creature size and benefits.
+    description: "Use Table 4-6 for hit, Stealth and movement modifiers. Apply the Size adjustment before other movement modifiers such as Quadruped. Minimum movement is 1."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Size
 type: trait
 ---
 data:
-    description: The base move for a creature with this trait is half its normal movement
-        rate (roundup) as determined by its Agility bonus, but it does not take penalties
-        for moving over difficult terrain.
+    description: "Halve normal base movement, rounding up. Ignore movement penalties for difficult terrain."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Crawler
 type: trait
 ---
 data:
-    description: Perceive surroundings flawlessly within 30 meters. Other within this
-        30 metre range that succeed on a Difficult (10) Awareness skill can detect the echoing.
+    description: "Locate solid objects within 30 metres by echolocation. Other creatures within that radius can notice the pulses with a Difficult (-10) Awareness test."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Sonar Sense
 type: trait
 ---
 data:
-    description: With this trait increase their Toughness bonus against all damage by
-        the number indicated in the parentheses (X), in the same manner as an Unnatural
-        Characteristic, and stack if the latter also increases Toughness. This increase
-        is negated by damage inicted from force weapons, psychic powers, holy attacks,
-        or other creatures with this trait. Daemonic creatures also have the Undying trait,
-        and gain benets when using psychic powers.
+    description: "Add X to Toughness bonus against damage, stacking with Unnatural Toughness. Ignore this extra protection against force weapons, psychic powers, holy attacks and damage from other Daemonic creatures. Gain Undying and use the psychic rules for daemons."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Daemonic
 type: trait
 ---
 data:
-    description: 'Bound to a particular group or creatures in exchange for certain benefits.
-        Upon becoming soul-bound, the psyker must choose one of the following effects: 3d10
-        Insanity points, the permanent loss of his sight, permanent loss of 1d10 points
-        from one characteristic, or a random mutation.'
+    description: "Choose the binding entity and remain indebted to it. On Perils of the Warp, roll an extra die and replace either percentile digit with it. When bound, choose 3d10 Insanity, permanent blindness, permanent loss of 1d10 from one characteristic, or a random mutation."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Soul Bound
 type: trait
 ---
 data:
-    description: Can see in darkness and never takes a penalty for fighting in areas of
-        dim or no lighting.
+    description: "See normally even in total darkness. Ignore combat penalties for dim or absent lighting."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Dark-sight
 type: trait
 ---
 data:
-    description: Failed Willpower test causes creature to flee, trampling anything in
-        its path. Anyone in the way suffers a single hit from the creatures Natural Weapons
-        (or 1d5+SB Impact damage if it does not have that trait). One stampeding creature
-        automatically causes all other creatures with the same trait within sight to stampede
-        as well. The stampede lasts until the source of danger is no longer visible or
-        for 1d10 minutes, whichever occurs last.
+    description: "A failed Willpower test forces a straight rush forward. Anyone overrun takes one Natural Weapons hit or, without that trait, 1d5 + SB Impact damage. Other creatures with Stampede in sight also stampede. Continue until both 1d10 minutes have elapsed and the danger is out of sight."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Stampede
 type: trait
 ---
 data:
-    description: Gains all the benets of the Natural Weapons trait, except that its
-        attacks no longer have the Primitive weapon quality.
+    description: "Apply Natural Weapons without the Primitive quality."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Deadly Natural Weapons
 type: trait
 ---
 data:
-    description: Become immune to most conditions that would harm normal creatures.
-        Count as having the Undying trait, and are completely immune to most environmental
-        hazards, Blood Loss, and Stunning. They also ignore any Critical Eect other than
-        one that would destroy them outright, unless it was caused by a psychic power,
-        force weapon, or holy attack.
+    description: "Gain Undying and immunity to most environmental hazards, Blood Loss and Stunning. Ignore non-lethal Critical Effects except those from psychic powers, force weapons or holy attacks."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Stuff of Nightmares
 type: trait
 ---
 data:
-    description: 'Always has an associated rating (14). This is indicated by the number
-        in parentheses (X). When a character encounters a creature with this trait, must
-        make a Willpower test with a penalty based on the creatures Fear rating. If he
-        succeeds, the character suffers no ill effects; if he fails, he must roll on Table
-        8-11: Shock, adding +10 to the roll for every degree of failure on the test.'
+    description: "On encountering this creature, test Willpower at +0, -10, -20 or -30 for Fear ratings 1, 2, 3 or 4 respectively. Success has no effect. On failure roll on Shock (Table 8-11), adding 10 per degree of failure."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Fear
@@ -227,42 +181,35 @@ name: Sturdy
 type: trait
 ---
 data:
-    description: Fly and enter any altitude. (X) indicates its speed when flying. This
-        number replaces the creatures Agility bonus for movement actions while airborne.
+    description: "Can fly at any altitude. Use X instead of Agility bonus for airborne movement actions."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Flyer
 type: trait
 ---
 data:
-    description: NPC has Fate points.
+    description: "The NPC has X Fate points and uses them like a player character. The GM may allow burning Fate to survive. Its attacks can trigger Righteous Fury."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Touched by the Fates
 type: trait
 ---
 data:
-    description: Their minds are beyond the petty frailties and precarious sanity of
-        a mortal mind. Such a creature is immune to Fear, Pinning, Insanity points, and
-        psychic powers used to cloud, control, or delude its mind.
+    description: "Immune to Fear, Pinning, Insanity points and psychic powers that cloud, control or deceive the mind."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: From Beyond
 type: trait
 ---
 data:
-    description: Gain poisonous attack. When damaged must make a Toughness test at the
-        end of his turn with a penalty equal to 10 times the number in parentheses (X),
-        or suffer 1d10 points of Energy damage not reduced by Armour or Toughness.
+    description: "Anyone who damages this creature in melee tests Toughness at the end of their turn with a penalty of 10 per point of X. Failure inflicts 1d10 Energy damage ignoring Armour and Toughness. Individual profiles can specify extra effects or higher damage."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Toxic
 type: trait
 ---
 data:
-    description: Fly and enter the hover altitude flying no higher than two metres. The
-        number in parentheses (X) indicates its speed when hovering; this number replaces
-        its Agility bonus for purposes of calculating Movement while airborne.
+    description: "Hover up to two metres above the ground. Use X instead of Agility bonus when calculating airborne movement."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Hoverer
@@ -277,31 +224,21 @@ name: Undying
 type: trait
 ---
 data:
-    description: Insubstantial and weightless, cannot be affected by mundane weaponry.
-        Gain the Hoverer (6) trait and a +30 bonus on Stealth tests due to their ability
-        to merge with objects and nearly silent movement. Also immune to normal weapons,
-        which simply pass ineffectually through its body. Daemons, psychic powers, Warp
-        creatures, other Incorporeal creatures, and opponents armed with force weapons
-        can all injure an Incorporeal creature normally. An Incorporeal creature cannot
-        usually aect the mortal world, and thus cannot damage normal opponents unless
-        it has a suitable special ability or talent.
+    description: "Pass through solid objects, gain Hoverer (6) and +30 Stealth. Ordinary weapons cannot injure this creature. Daemons, psychic powers, Warp creatures, other incorporeal beings and force weapons can. Harming ordinary foes normally requires a special ability or talent. Void shields and Gellar fields block passage."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Incorporeal
 type: trait
 ---
 data:
-    description: Increases one characteristic bonus.
+    description: "Add X to the relevant characteristic bonus. Successful tests using that characteristic gain extra degrees of success equal to half X. Each additional instance must affect a different characteristic."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Unnatural Characteristic
 type: trait
 ---
 data:
-    description: Machines do not breathe, are immune to vacuum, extremes of cold, and
-        mind-influencing psychic effects. Machines have a certain number of Armour points
-        (indicated by the number in parentheses). This armour stacks with worn armour,
-        but not with the Natural Armour trait, and can damage from Fire
+    description: "No breathing required. Immune to vacuum, extreme cold and mind-affecting psychic effects. Gain X armour points, stacking with worn armour but not Natural Armour. For Fire see p. 243."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Machine
@@ -335,31 +272,21 @@ name: Warp Instability
 type: trait
 ---
 data:
-    description: If faced with a situation outside of its programming and with no recognised
-        master to issue orders, the creature must pass a Routine (+20) Intelligence test
-        or be Stunned for 1 round.
+    description: "Outside programmed instructions and without a recognised master to give orders, test Intelligence (+20) or become Stunned for one round. The GM may grant immunity to opposed Social tests."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Mind Lock
 type: trait
 ---
 data:
-    description: Creature's attacks ignore armor, unless the armour is created from
-        psychoactive materials or is somehow warded against the Warp. Force fields still
-        work against these attacks normally.
+    description: "Attacks, including natural weapons, bypass physical armour except psychoactive or Warp-warded armour. Force fields still function normally."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Warp Weapons
 type: trait
 ---
 data:
-    description: exact number of arms is indicated in parentheses (X), so with Multiple
-        Arms (4) has four arms total. It gains a +10 bonus on Athletics tests involving
-        climbing and swimming. In addition, for each full pair of arms it has (the Multiple
-        Arms value divided by 2) it can make an additional attack as if wielding multiple
-        melee weapons. In this case, the creature must either have natural weapons or
-        actual melee weapons to wield for this to take effect. Note that a creature still
-        requires the Two-Weapon Wielder talent to make multiple attacks in the same turn.
+    description: "X counts all arms. Gain +10 Athletics for climbing and swimming. Each complete pair allows an extra attack under the multiple-weapon rules if natural or held melee weapons are available. Multiple attacks still require the appropriate Two-Weapon Wielder talent."
     level: 0
 img: systems/dark-heresy-2nd/icons/talents/blue/b_33.png
 name: Multiple Arms

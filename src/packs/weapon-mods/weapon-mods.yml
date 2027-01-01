@@ -1,9 +1,7 @@
 data:
     availability: Rare
     craftsmanship: Common
-    description: Canfire either the launcher or the weaponattached to, but not both.
-        Range of 45 meters with Damg and Pen ofthe loaded grenade, and can be fired Indirectly.
-        Cannot reload during combat.
+    description: "Add 2.5 kg. Fire either the host weapon or one grenade this turn. Range 45 m, grenade damage and penetration, Indirect fire permitted. Cannot reload in combat. Reacquire one round to reload without reinstalling."
     installed: false
     upgrades: Any Las, Solid Projectile, or Bolt weapons of the Basic class
     weight: 0
@@ -14,8 +12,7 @@ type: weaponModification
 data:
     availability: Scarce
     craftsmanship: Common
-    description: Increases the clip size of the weapon to five times its current clip
-        size, but it cannot be reloaded in combat.
+    description: "Multiply clip capacity by five. Reloading requires the ammunition and five minutes outside combat. A jam costs only one ordinary clip of ammunition and does not require reloading."
     installed: false
     upgrades: Any Bolt, Flame, Las, Melta, Plasma, and Solid Projectile weapon.
     weight: 0
@@ -26,8 +23,7 @@ type: weaponModification
 data:
     availability: Average
     craftsmanship: Common
-    description: Halves the weight, Clip size, and range and reduces damage by 1. 20
-        to attempt to find.
+    description: "Halve weight, clip capacity and range. Reduce damage by 1. Tests to find the concealed weapon take -20. Forced removal leaves the weapon smaller, halves range and clip capacity again and carries a damage reduction of 2."
     installed: false
     upgrades: Any Pistol or any Las, Solid Projectile, Flame, Bolt, or Plasma weapon
         of the Basic class.
@@ -39,7 +35,7 @@ type: weaponModification
 data:
     availability: Rare
     craftsmanship: Common
-    description: Grants +5 to any BS or WS for owner and -5 of all others.
+    description: "The intended user gains +5 WS or BS when wielding the weapon. Other wielders take -5."
     installed: false
     upgrades: Any weapon
     weight: 0
@@ -50,7 +46,7 @@ type: weaponModification
 data:
     availability: Rare
     craftsmanship: Common
-    description: May Ready another weapon or draw another item as part of the same action.
+    description: "When readying this weapon, ready a second weapon or draw another item in the same action. If the carrier fails a Movement skill test by at least four degrees, the weapon fires, activates or cuts itself loose."
     installed: false
     upgrades: Any weapon
     weight: 0
@@ -61,7 +57,7 @@ type: weaponModification
 data:
     availability: Scarce
     craftsmanship: Common
-    description: Increasesclip sizeby half (rounded up)
+    description: "Add half the current clip capacity, rounding the increase up. Filling the enlarged magazine requires ammunition or energy from multiple standard clips."
     installed: false
     upgrades: Ranged weapons
     weight: 0
@@ -72,8 +68,7 @@ type: weaponModification
 data:
     availability: Common
     craftsmanship: Common
-    description: Rather than firing the weapon as normal, can use as a half action.
-        Counts as a Standard Attack with a flamer
+    description: "Instead of normal fire, spend a Half Action to expend the single cartridge. Resolve a Standard Attack with a flamer."
     installed: false
     upgrades: Any weapon except Pistol or Thrown.
     weight: 0
@@ -84,7 +79,7 @@ type: weaponModification
 data:
     availability: Rare
     craftsmanship: Common
-    description: Swap ammotypes withoutreloading. Can hold 3 different ammo's
+    description: "Load up to three ammunition types within the normal total clip capacity. At the start of the turn, choose which ammunition to fire that round without reloading."
     installed: false
     upgrades: Any Bolt, Launcher, and Solid Projectile weapon of the Pistol or Basic
         class.
@@ -96,8 +91,7 @@ type: weaponModification
 data:
     availability: Rare
     craftsmanship: Common
-    description: When using Semi-Auto Burst, counts as scoring one additional DoS. Also
-        reload increased by Half Action.
+    description: "On a successful Semi-Auto Burst only, add one degree of success solely to count hits. Increase reload time by one Half Action."
     installed: false
     upgrades: Any ranged weapon capable of Semi-Automatic fore.
     weight: 0
@@ -108,7 +102,7 @@ type: weaponModification
 data:
     availability: Scarce
     craftsmanship: Common
-    description: Upgrade reduces range by 1/3.
+    description: "Mount one weapon on the arm, leaving both hands free. Reduce range by one third."
     installed: false
     upgrades: Any Las, Low-Tech, Solid Projectile, Bolt, or Melta of the Pistol class.
     weight: 0
@@ -119,7 +113,7 @@ type: weaponModification
 data:
     availability: Plentiful
     craftsmanship: Common
-    description: The ranged weapon counts as a spear when used in melee combat.
+    description: "Treat the ranged weapon as a spear in melee."
     installed: false
     upgrades: Any Basic ranged weapon.
     weight: 0
@@ -130,7 +124,7 @@ type: weaponModification
 data:
     availability: Scarce
     craftsmanship: Common
-    description: Gains +2 bonus on a Half Action or +4 bonus for a Full Action for aim.
+    description: "Add +2 for a Half Action Aim or +4 for a Full Action Aim. This combines with other devices modifying Aim."
     installed: false
     upgrades: Any Weapon
     weight: 0
@@ -141,8 +135,7 @@ type: weaponModification
 data:
     availability: Scarce
     craftsmanship: Common
-    description: Loses the Primitive quality (if it had it) and has its penetration
-        increased by 2. No effect when power field is active.
+    description: "Remove Primitive if present and add 2 penetration. Both benefits are inactive while a power field is operating and apply when it is off or lost. Blunt melee weapons are eligible too."
     installed: false
     upgrades: Any Low-Tech or Power Melee weapon.
     weight: 0
@@ -153,7 +146,7 @@ type: weaponModification
 data:
     availability: Very Rare
     craftsmanship: Common
-    description: Gains +10 BS to Semi-Auto Burst or Full Auto.
+    description: "Gain +10 BS for Semi-Auto Burst and Full Auto Burst actions."
     installed: false
     upgrades: Any Ranged weapon (except Low-Tech) Capable of Semi-Auto or Full Auto.
     weight: 0
@@ -164,8 +157,7 @@ type: weaponModification
 data:
     availability: Very Rare
     craftsmanship: Common
-    description: Combines the benefits of a preysense sight, red-dot laser sight, and
-        telescopic sight.
+    description: "Combines Preysense Sight, Red-Dot Laser Sight and Telescopic Sight, each with its usual conditions. Occupies the single sight slot."
     installed: false
     upgrades: Any ranged Las, Solid Projectile, Bolt, Low-Tech or Plasma weapon of the
         Basic class.
@@ -177,7 +169,7 @@ type: weaponModification
 data:
     availability: Very Rare
     craftsmanship: Common
-    description: No penalties due to darkness.
+    description: "Ignore darkness penalties. Only one sight may be installed."
     installed: false
     upgrades: Any ranged Las, Solid Projectile, Bolt, Low-Tech or Plasma weapon of the
         Basic class.
@@ -189,7 +181,7 @@ type: weaponModification
 data:
     availability: Rare
     craftsmanship: Common
-    description: Can be wielded in one hand without -20 penalty. Range is halved.
+    description: "Use the weapon one-handed without the usual -20 penalty. Halve range."
     installed: false
     upgrades: Any Basic ranged weapon.
     weight: 0
@@ -200,8 +192,7 @@ type: weaponModification
 data:
     availability: Very Rare
     craftsmanship: Common
-    description: Suffers no penalties due to darkness and gains a +20 bonus to vision-based
-        Perception tests in the dark.
+    description: "Ignore darkness penalties and gain +20 to vision-based Perception tests in darkness. Only one sight may be installed."
     installed: false
     upgrades: Any ranged Las, Solid Projectile, Bolt, Low-Tech or Plasma weapon of the
         Basic class.
@@ -213,7 +204,7 @@ type: weaponModification
 data:
     availability: Rare
     craftsmanship: Common
-    description: The weapon reduced by a Half Action,to a minimum of a Half Action.
+    description: "Reduce reload time by a Half Action, to a minimum of a Half Action."
     installed: false
     upgrades: Any ranged weapon.
     weight: 0
@@ -224,7 +215,7 @@ type: weaponModification
 data:
     availability: Scarce
     craftsmanship: Common
-    description: Gains +10 to BS when firing a single shot.
+    description: "Gain +10 BS when firing a single shot. Only one sight may be installed."
     installed: false
     upgrades: Any ranged Las, Solid Projectile, Bolt, Low-Tech or Plasma weapon of the
         Basic class.
@@ -236,9 +227,7 @@ type: weaponModification
 data:
     availability: Scarce
     craftsmanship: Common
-    description: Weapon weight increased by 20%. Ranged weapons receives +1 bonus to
-        damage when used as an improvised weapon. Only destroyed on a result of 41 or
-        higher when Parried by a weapon with the Power Field quality.
+    description: "Increase weight by 20%. A ranged weapon used as an improvised weapon deals +1 damage. A reinforced melee weapon is destroyed by a Power Field parry only on a roll of 41 or higher."
     installed: false
     upgrades: Any Weapon
     weight: 0
@@ -249,7 +238,7 @@ type: weaponModification
 data:
     availability: Scarce
     craftsmanship: Common
-    description: Gains a +10 bonus to Pinning tests.
+    description: "Possession of one or more weapons with this upgrade grants +10 to Pinning tests in total."
     installed: false
     upgrades: Any Weapon
     weight: 0
@@ -260,8 +249,7 @@ type: weaponModification
 data:
     availability: Plentiful
     craftsmanship: Common
-    description: Tests to hear shots made suffer -20 and can only attempt at half the
-        normal distance.
+    description: "Awareness tests to hear a shot take -20 and are possible only within half the usual listening distance."
     installed: false
     upgrades: Any Solid Projectile weapon of the Basic or Pistol class.
     weight: 0
@@ -272,8 +260,7 @@ type: weaponModification
 data:
     availability: Extremely Rare
     craftsmanship: Common
-    description: Counts as having the Auto-stabilized traitand so always counts as being
-        braced.
+    description: "Halve weapon weight. When firing it, count as Auto-stabilised and therefore braced."
     installed: false
     upgrades: Any Heavy Weapon
     weight: 0
@@ -284,8 +271,7 @@ type: weaponModification
 data:
     availability: Rare
     craftsmanship: Common
-    description: If there is a final penalty to a BS test when using a weapon with a
-        targeter, it is reduced by ten.
+    description: "Reduce the final penalty on a Ballistic Skill test with this weapon by 10. For example, -30 becomes -20."
     installed: false
     upgrades: Any Las, Solid Projectile, Bolt, or Heavy weapon.
     weight: 0
@@ -296,8 +282,7 @@ type: weaponModification
 data:
     availability: Average
     craftsmanship: Common
-    description: Ignores penalties for Long and Extreme range, as long as the shooter
-        is benefitting from a Full Action to Aim.
+    description: "After a Full Action Aim, ignore Long and Extreme range penalties. Only one sight may be installed."
     installed: false
     upgrades: Any ranged Las, Solid Projectile, Bolt, Low-Tech or Plasma weapon of the
         Basic class.
@@ -309,8 +294,7 @@ type: weaponModification
 data:
     availability: Rare
     craftsmanship: Common
-    description: Gain the Toxic (2) quality for one round. A tox dispenser can be used
-        10 times before requiring refilling.
+    description: "As a Free Action, spend one use to grant Toxic (2) for one round. Refill after ten uses. No Requisition test is needed where the ingredients are available."
     installed: false
     upgrades: Any Low-Tech or Chain Melee Weapon
     weight: 0
@@ -321,9 +305,7 @@ type: weaponModification
 data:
     availability: Average
     craftsmanship: Common
-    description: Bipods and tripods allow a weapon to be braced anywhere there is a
-        reasonably flat surface. A weapon braced on a bipod has a 90 fire arc, while one
-        on a tripod has a 180 arc.
+    description: "Brace on a reasonably flat surface. While braced, the firing arc is 90 degrees on a bipod or 180 degrees on a tripod."
     installed: false
     upgrades: Any Basic or Heavy weapon.
     weight: 0
@@ -361,8 +343,7 @@ type: weaponModification
 data:
     availability: Rare
     craftsmanship: Common
-    description: With spoken commands, the operator can fire his gun, switch firing
-        modes, and also change ammunition (should it be fitted with a fire selector).
+    description: "Use voice commands to fire or switch fire modes. Changing ammunition by voice requires a Fire Selector."
     installed: false
     upgrades: Any Pistol, Basic, Launcher, or Heavy weapon that is not of the Low-Tech
         type
