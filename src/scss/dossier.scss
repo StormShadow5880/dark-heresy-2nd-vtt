@@ -3846,3 +3846,26 @@ $boost-colour: #5fc47a;
         }
     }
 }
+
+// ------------------------------------------------ Drugs: active substances and dependencies
+.application.dossier .panel--drugs {
+    .drug-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+        th {
+            text-align: left;
+            font-weight: 600;
+            opacity: 0.75;
+            padding: 2px 6px;
+        }
+        td {
+            padding: 2px 6px;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+    }
+    .panel__subtitle {
+        margin: 8px 0 2px;
+        font-size: 0.9rem;
+    }
+}

@@ -1,6 +1,6 @@
 # Drogen im Kompendium: Text, jetziger Stand und Vorschlag
 
-Stand: nach Ticket 16. Quelle der Texte: `src/packs/consumables/consumables.yml` (Core) und `mrg.yml` (MRG), unverändert übernommen (auch offensichtliche Fehler im Text, zum Beispiel „A dose of lasts“ bei Desoleum Fungus).
+Stand: nach Ticket 16. **Überholt durch `docs/drogen-mechanik.md`** (die Vorschläge dort sind umgesetzt). Quelle der Texte: `src/packs/consumables/consumables.yml` (Core) und `mrg.yml` (MRG), unverändert übernommen (auch offensichtliche Fehler im Text, zum Beispiel „A dose of lasts“ bei Desoleum Fungus).
 
 **Was das System heute bei jeder Droge tut** (Use-Knopf im Gear-Reiter): Aktion buchen (geladen im Inhaler/Injector = Half Action, sonst Full Action), eine Dosis verbrauchen, die erste Dauer im Text würfeln und als Effekt am Charakter anlegen, Chatkarte mit vollem Text. Sofort angewendet werden nur Recaf, Desoleum Fungus (Fatigue) sowie Adrenaline Shot und Hyper-coagulant (Zustand beenden).
 
