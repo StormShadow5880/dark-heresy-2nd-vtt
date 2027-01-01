@@ -6,6 +6,7 @@ Stand: umgesetzt und automatisch getestet, **noch nicht in Foundry geprüft**. D
 
 **Einnahme** (Gear-Reiter, Knopf „Benutzen“):
 - Jeder Gegenstand wird über eine stabile `drugId` einer Droge zugeordnet. Die Core- und die MRG-Fassung derselben Droge haben dieselbe `drugId`, die Dosen zählen gemeinsam. Die Zuordnung läuft über den Namen (`De-Tox`, `De-tox (MRG)`, `Stimm`, `Stimm (MRG)` …) oder über das Item-Flag `drugId` (Überschreibung). Es werden keine Kompendiumseinträge gelöscht oder verändert, Preise und Herkunft bleiben.
+- Ein Inhaler/Injektor hält **eine** Dosis (Core S. 176): ein zweites Laden in denselben Inhaler wird abgelehnt; nach der Benutzung ist die geladene Dosis weg, der Rest des Stapels ist nicht geladen. Laden, Herausnehmen und Benutzen sind gegen Doppelklick gesichert.
 - Aktion: geladener Inhaler/Injektor = halbe Aktion, Einnahme von Hand = volle Aktion, Injektion (Stimm, Adrenaline Shot, Hyper-coagulant, Meta-regulant) ohne geladenen Inhaler/Injektor = nicht möglich. Außerhalb eines laufenden Kampfes wird keine Aktion gebucht. Die Aktion wird vor dem Verbrauch gebucht; lehnt die Aktionsbuchung ab, bleibt die Dosis erhalten.
 - Vorab wird im Bestätigungsdialog angezeigt: Aktion, Dosis-Nummer, Zähigkeitsprobe mit Zielwert, Sperre und der Modifikator der späteren Suchtprobe.
 

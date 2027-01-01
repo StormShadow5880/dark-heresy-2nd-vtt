@@ -43,6 +43,7 @@ const drugItem = (actor, name, { type = 'drug', quantity = 3, loaded = false } =
         id: `i${actor.items.length}`, name, type, img: 'x.png', system: { quantity, description: `<p>${name} text</p>` }, flags: {},
         getFlag(s, k) { return this.flags[s]?.[k]; },
         async setFlag(s, k, v) { (this.flags[s] ??= {})[k] = v; },
+        async unsetFlag(s, k) { delete this.flags[s]?.[k]; },
         async update(patch) { for (const [k, v] of Object.entries(patch)) setPath(this, k, v); },
         async delete() { actor.items.splice(actor.items.indexOf(item), 1); },
     };
@@ -309,4 +310,29 @@ test('old doses are cleared by the clock', async () => {
     assert.equal(state().log.length, 1);
     advance(8 * DAY); await processDrugs();
     assert.equal(state().log.length, 0);
+});
+
+test('an Inhaler/Injector holds ONE dose: a second drug cannot be loaded, the loaded dose is gone after use, a double click does nothing twice', async () => {
+    const { useDrug, loadDrug, unloadDrug, freeInhalers, drugView } = await load(); reset();
+    const inhaler = { id: 'inh', name: 'Inhaler/Injector', type: 'tool', getFlag: () => undefined };
+    actor.items.push(inhaler);
+    const a = drugItem(actor, 'Stimm', { quantity: 2 });
+    const b = drugItem(actor, 'Adrenaline Shot', { quantity: 1 });
+    await loadDrug(actor, a);
+    assert.equal(a.flags[SYSTEM_ID].loadedIn, 'inh');
+    assert.deepEqual(freeInhalers(actor), []);
+    assert.equal(drugView(actor, b).canLoad, false);
+    await loadDrug(actor, b);
+    assert.equal(b.flags[SYSTEM_ID]?.loadedIn, undefined);
+    assert.equal(warns.length, 1);
+    // using the loaded dose frees the inhaler; the rest of the stack is NOT loaded
+    dice = [5];
+    await Promise.all([useDrug(actor, a), useDrug(actor, a)]); // double click: one use
+    assert.equal(a.system.quantity, 1);
+    assert.equal(a.flags[SYSTEM_ID].loadedIn, undefined);
+    assert.equal(freeInhalers(actor).length, 1);
+    // unloading twice is harmless
+    await loadDrug(actor, b);
+    await Promise.all([unloadDrug(actor, b), unloadDrug(actor, b)]);
+    assert.equal(b.flags[SYSTEM_ID].loadedIn, undefined);
 });

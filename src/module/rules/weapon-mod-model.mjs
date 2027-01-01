@@ -13,7 +13,7 @@
  *   { op: 'special-add', name: 'Toxic', level?: 2, when? }                                      the attack gets this special
  *   { op: 'charges', max: 10, unit: 'activation' | 'round' }                                   uses of the modification (state: flag modState on the installed item)
  *   { op: 'manual', text, label? }                                                             no automation: shown as a note
- * when: { actions?: [..], ranged?: bool, aim?: [10, 20], aimed?: bool, active?: bool, targetTrait?: 'Daemonic' }   all given conditions must hold
+ * when: { actions?: [..], ranged?: bool, aim?: [10, 20], aimed?: bool, active?: bool, targetTrait?: 'Daemonic', lacksSpecial?: 'Power Field' }   all given conditions must hold
  *   active: only while the modification is switched to "active" (flag modState.active, set in the modification dialog); targetTrait: only against a target with that trait
  * Every effect may carry `verified` ('derived' = from the compendium data, 'code' = from the former hard-coded rule, 'text' = only the printed text).
  *
@@ -51,6 +51,8 @@ export function matches(when, ctx = {}) {
     if (when.aim !== undefined && !listed(when.aim, Number(ctx.aim) || 0)) return false;
     if (when.targetTrait !== undefined && !(ctx.targetTraits ?? []).map((t) => String(t).toLowerCase()).includes(String(when.targetTrait).toLowerCase())) return false;
     if (when.aimed !== undefined && (Number(ctx.aim) > 0) !== !!when.aimed) return false;
+    // lacksSpecial: only while the attack does NOT have this special (Mono: nothing while a Power Field is on)
+    if (when.lacksSpecial !== undefined && typeof ctx.hasSpecial === 'function' && ctx.hasSpecial(when.lacksSpecial)) return false;
     return true;
 }
 
@@ -72,9 +74,13 @@ export function bonuses(effects, target, ctx = {}) {
 export function scaled(effects, target, base, ctx = {}) {
     let v = num(base);
     for (const e of effects) {
-        if (e.op !== 'mul' || e.target !== target || !matches(e.when, ctx)) continue;
-        v *= num(e.value);
-        if (ROUND[e.round]) v = ROUND[e.round](v);
+        if (e.target !== target || !matches(e.when, ctx)) continue;
+        if (e.op === 'mul') {
+            v *= num(e.value);
+            if (ROUND[e.round]) v = ROUND[e.round](v);
+        } else if (e.op === 'add' && target === 'weight') {
+            v += num(e.value); // a fixed weight (Auxiliary Grenade Launcher: +2.5 kg)
+        }
     }
     return v;
 }
@@ -92,7 +98,7 @@ export const addedSpecials = (effects, ctx = {}) => effects.filter((e) => e.op =
 /** The charges definition of an effect list, or null */
 export const chargesOf = (effects) => { const c = effects.find((e) => e.op === 'charges'); return c ? { max: num(c.max), unit: c.unit === 'round' ? 'round' : 'activation' } : null; };
 
-export const removedSpecials = (effects) => effects.filter((e) => e.op === 'special-remove').map((e) => e.name);
+export const removedSpecials = (effects, ctx = {}) => effects.filter((e) => e.op === 'special-remove' && matches(e.when, ctx)).map((e) => e.name);
 export const notesOf = (effects) => effects.filter((e) => e.op === 'manual').map((e) => ({ mod: e.mod, label: e.label ?? e.mod, text: e.text ?? '' }));
 
 /** One effect as a short text for the dialog (what the sheet does, or the note) */
@@ -111,7 +117,7 @@ export function describe(e) {
 /** Checks one effect of the data file: returns a list of problems (empty = valid) */
 export function validate(e) {
     const bad = [];
-    const t = { add: ['damage', 'penetration', 'attack', 'dos'], mul: ['range', 'clip', 'weight'] };
+    const t = { add: ['damage', 'penetration', 'attack', 'dos', 'weight'], mul: ['range', 'clip', 'weight'] };
     if (e.op === 'add' || e.op === 'mul') {
         if (!t[e.op].includes(e.target)) bad.push(`${e.op}: unknown target ${e.target}`);
         if (!Number.isFinite(Number(e.value))) bad.push(`${e.op}: value is not a number`);

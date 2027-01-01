@@ -17,11 +17,12 @@
 # ----------------------------------------------------------------------------------------------
 
 Auxiliary Grenade Launcher:
-  - { op: manual, verified: derived, text: "Fire either the launcher or the weapon, not both. Range 45 m with Damage and Penetration of the loaded grenade, can be fired indirectly. Cannot reload during combat." }
+  - { op: add, target: weight, value: 2.5, verified: book }   # core p. 162
+  - { op: manual, verified: derived, text: "Fire either the host weapon or one grenade in a turn (one shot). Range 45 m with Damage and Penetration of the loaded grenade, can be fired indirectly. Cannot be reloaded in combat." }
 
 Backpack Ammo Supply:
   - { op: mul, target: clip, value: 5, verified: derived }
-  - { op: manual, verified: derived, text: "Cannot be reloaded in combat." }
+  - { op: manual, verified: derived, text: "Reloading needs the ammunition and five minutes outside combat. A jam costs one ordinary clip of ammunition and needs no reload." }
 
 Compact:
   - { op: add, target: damage, value: -1, label: compact, verified: book }   # core p. 162; penetration unchanged
@@ -35,7 +36,7 @@ Custom Grip:
   - { op: manual, verified: derived, text: "-5 to all other wielders." }
 
 Deactivated Safety Features:
-  - { op: manual, verified: derived, text: "May Ready another weapon or draw another item as part of the same action." }
+  - { op: manual, verified: derived, text: "When readying this weapon, ready a second weapon or draw another item in the same action. A failed Movement test by four or more degrees fires, activates or cuts the weapon loose." }
 
 Expanded Magazine:
   - { op: mul, target: clip, value: 1.5, round: ceil, verified: derived }
@@ -44,7 +45,7 @@ Exterminator:
   - { op: manual, verified: derived, text: "Instead of firing as normal, use as a Half Action; counts as a Standard Attack with a flamer." }
 
 Fire Selector:
-  - { op: manual, verified: derived, text: "Swap ammunition types without reloading; holds 3 different ammunitions." }
+  - { op: manual, verified: derived, text: "Up to three ammunition types within the normal total clip capacity; choose which to fire at the start of the turn." }
 
 Fluid Action:
   - { op: add, target: dos, value: 1, label: Fluid Action, when: { actions: [Semi-Auto Burst], ranged: true }, verified: book }
@@ -61,9 +62,9 @@ Modified Stock:
   - { op: add, target: attack, value: 4, label: Modified-Stock, when: { aim: [20] }, verified: code }
 
 Mono:
-  - { op: add, target: penetration, value: 2, label: mono, verified: code }
-  - { op: special-remove, name: Primitive, verified: code }
-  - { op: manual, verified: derived, text: "No effect while the power field is active." }
+  - { op: add, target: penetration, value: 2, label: mono, when: { lacksSpecial: Power Field }, verified: book }   # core p. 163; nothing while a Power Field is on
+  - { op: special-remove, name: Primitive, when: { lacksSpecial: Power Field }, verified: book }
+  - { op: manual, verified: derived, text: "Both benefits are inactive while a Power Field is operating and apply when it is off or lost." }
 
 Motion Predictor:
   - { op: add, target: attack, value: 10, label: Motion-Predictor, when: { actions: [Full Auto Burst, Semi-Auto Burst] }, verified: code }
@@ -91,16 +92,17 @@ Red-Dot Laser Sight:
 
 Reinforced:
   - { op: mul, target: weight, value: 1.2, verified: derived }
-  - { op: manual, verified: derived, text: "Ranged weapons get +1 damage when used as an improvised weapon. Only destroyed on a result of 41 or higher." }
+  - { op: manual, verified: derived, text: "A ranged weapon used as an improvised weapon deals +1 damage. A reinforced MELEE weapon is destroyed by a Power Field parry only on a roll of 41 or higher." }
 
 Sacred Inscriptions:
-  - { op: manual, verified: derived, text: "+10 to Pinning tests." }
+  - { op: manual, verified: derived, text: "+10 to Pinning tests in total, however many weapons with this upgrade are carried." }
 
 Silencer:
   - { op: manual, verified: derived, text: "Tests to hear the shots suffer -20 and can only be made at half the normal distance." }
 
 Suspensors:
-  - { op: manual, verified: derived, text: "Counts as having the Auto-stabilized trait: always counts as braced." }
+  - { op: mul, target: weight, value: 0.5, verified: book }   # core p. 164
+  - { op: manual, verified: derived, text: "When firing it, counts as Auto-stabilised and therefore braced." }
 
 Targeter:
   - { op: penalty-reduce, value: 10, when: { ranged: true }, verified: derived }
@@ -111,7 +113,7 @@ Telescopic Sight:
 Tox Dispenser:
   - { op: charges, max: 10, unit: activation, verified: derived }
   - { op: special-add, name: Toxic, level: 2, when: { active: true }, verified: derived }
-  - { op: manual, verified: derived, text: "Toxic (2) lasts one round per use: switch it off by hand when the round ends. 10 uses, then it needs refilling." }
+  - { op: manual, verified: derived, text: "Activating it is a Free Action: one use gives Toxic (2) for one round; switch it off by hand when the round ends. 10 uses, then refill it (no Requisition test where the ingredients are at hand)." }
 
 Tripod/Bipod:
   - { op: manual, verified: derived, text: "The weapon can be braced anywhere with a reasonably flat surface; 90 degree fire arc on a bipod." }

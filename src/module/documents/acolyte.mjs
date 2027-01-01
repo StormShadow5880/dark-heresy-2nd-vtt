@@ -11,6 +11,7 @@ import { showDice } from '../rolls/dice-animation.mjs';
 import { isDlc, sourceLabel } from '../rules/sources.mjs';
 import { applyFatigue, effectiveFatigue, fatigueMax, fatigueOrigin } from '../rules/fatigue.mjs';
 import { aggregateMods as drugMods } from '../rules/drug-rules.mjs';
+import { traitArmour } from '../rules/trait-armour.mjs';
 import { prettifyDescription } from '../rules/psy-text.mjs';
 import { homeworlds } from '../rules/homeworlds.mjs';
 import { backgrounds } from '../rules/backgrounds.mjs';
@@ -542,24 +543,8 @@ export class DarkHeresyAcolyte extends DarkHeresyBaseActor {
             'rightLeg'
         ]
         let toughness = this.characteristics.toughness;
-        let traitBonus = 0;
-
-        // Compute Top Trait Bonus
-        const traits = this.items.filter((item) => item.type === 'trait');
-        for (const trait of traits) {
-            switch(trait.name) {
-                case 'Machine':
-                    if(trait.system.level > traitBonus) {
-                        traitBonus = trait.system.level;
-                    }
-                    break;
-                case 'Natural Armor':
-                    if(trait.system.level > traitBonus) {
-                        traitBonus = trait.system.level;
-                    }
-                    break;
-            }
-        }
+        // Machine and Natural Armour (either spelling) do not stack: the higher counts (rules/trait-armour.mjs)
+        const traitBonus = traitArmour(this.items.filter((item) => item.type === 'trait').map((item) => ({ name: item.name, level: item.system.level })));
 
         // Create Basic Armour Point Object
         this.system.armour = locations.reduce(

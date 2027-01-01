@@ -22,7 +22,7 @@ const effectsOfAction = (rollData) => {
     const item = rollData.weapon ?? rollData.power;
     return item ? effectsOfWeapon(item) : [];
 };
-const situation = (rollData, item) => ({ action: rollData.action, ranged: !!item?.isRanged, aim: Number(rollData.modifiers?.aim) || 0 });
+const situation = (rollData, item) => ({ action: rollData.action, ranged: !!item?.isRanged, aim: Number(rollData.modifiers?.aim) || 0, hasSpecial: (name) => !!rollData.hasAttackSpecial?.(name) });
 
 export async function calculateWeaponModifiersDamageBonuses(actionData, hit) {
     const effects = effectsOfAction(actionData.rollData);
@@ -38,7 +38,9 @@ export async function calculateWeaponModifiersPenetrationBonuses(actionData, hit
 
 export async function calculateWeaponModifiersAttackSpecials(rollData) {
     const effects = effectsOfAction(rollData);
-    for (const name of removedSpecials(effects)) rollData.attackSpecials.findSplice((i) => i.name === name);
+    // decided on the specials as they are BEFORE anything is removed (Mono does nothing while a Power Field is on)
+    const removed = removedSpecials(effects, { hasSpecial: (name) => rollData.attackSpecials.some((i) => i.name === name) });
+    for (const name of removed) rollData.attackSpecials.findSplice((i) => i.name === name);
     // specials of active modifications (Tox Dispenser: Toxic; Warpleech Canister: Crippling against Daemonic)
     const targetTraits = [...(rollData.targetActor?.items ?? [])].filter((i) => i.type === 'trait').map((i) => i.name);
     for (const sp of addedSpecials(effects, { targetTraits })) {

@@ -3,6 +3,7 @@ import { disarmOutcome } from '../rules/action-offers.mjs';
 import { effectiveSpecials } from '../rules/quality-effects.mjs';
 import { meleeCap } from '../rules/multi-hit.mjs';
 import { bonuses, effectsOfWeapon } from '../rules/weapon-mod-model.mjs';
+import { additionalBurstHits } from '../rules/burst-hits.mjs';
 import { meleeRulesMode } from '../melee-mode.mjs';
 import { recordFeint } from '../combat/feint.mjs';
 import { playPowerEffect, playShot } from '../vfx/vfx.mjs';
@@ -281,13 +282,11 @@ export class ActionData {
                     this.rollData.action === 'Suppressing Fire - Full') {
                     // modifications (Fluid Action): extra degrees of success of the burst; data: src/data/weapon-mod-effects.yml
                     const extraDos = Object.values(bonuses(effectsOfWeapon(actionItem), 'dos', { action: this.rollData.action, ranged: !!actionItem.isRanged })).reduce((n, v) => n + v, 0);
-                    if (extraDos) {
-                        this.rollData.dos += extraDos;
-                        this.rollData.ruleDos += extraDos;
-                    }
+                    // the extra degree counts for the NUMBER OF HITS only: the degrees of the test itself stay as rolled (rules/burst-hits.mjs)
+                    if (extraDos) this.addEffect('Fluid Action', `+${extraDos} degree of success, counted for the number of hits only.`);
 
                     // Possible Semi Rate
-                    this.damageData.additionalHits += Math.floor((this.rollData.ruleDos - 1) / 2);
+                    this.damageData.additionalHits += additionalBurstHits(this.rollData.ruleDos, extraDos);
 
                     // Storm
                     if (this.rollData.hasAttackSpecial('Storm')) {
