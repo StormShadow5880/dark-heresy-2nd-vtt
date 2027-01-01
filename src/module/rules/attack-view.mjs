@@ -35,7 +35,7 @@ export function talentStatus(o = {}) {
  * The panel list shows the active ones first. 0 talents: no bar; up to 6 all of them; from 7 five and "+N".
  */
 export function talentViews(options = [], max = QUICK_TALENTS) {
-    const rows = options.map((o) => ({ tick: o.tick, name: o.name || o.label, label: o.label, tip: o.tip || '', source: o.source ?? '', status: talentStatus(o), reason: typeof o.disabled === 'string' ? o.disabled : '', checked: !!o.checked, locked: !!o.auto || !!o.disabled }));
+    const rows = options.map((o) => ({ tick: o.tick, name: o.name || o.label, label: o.label, tip: o.tip || '', source: o.source ?? '', status: talentStatus(o), statusKey: talentStatus(o).toLowerCase(), search: `${o.name || o.label || ''} ${talentStatus(o)}`.toLowerCase(), reason: typeof o.disabled === 'string' ? o.disabled : '', checked: !!o.checked, locked: !!o.auto || !!o.disabled }));
     const quick = rows.length > 6 ? rows.slice(0, max) : rows;
     const rank = { Active: 0, Automatic: 1, Available: 2, Locked: 3 };
     const panel = [...rows].sort((a, b) => rank[a.status] - rank[b.status]);

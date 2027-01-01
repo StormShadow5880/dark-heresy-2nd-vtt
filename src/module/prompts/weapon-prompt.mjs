@@ -192,6 +192,8 @@ export class WeaponAttackDialog extends DHPromptApplication {
             this.initialized = true;
         }
         const context = await super._prepareContext(options);
+        // the total of the modifiers is worked out live for the window (the same numeric formula the roll uses; it rolls no dice)
+        await this.data.calculateTotalModifiers();
         const compact = !game.settings.get(SYSTEM_ID, DarkHeresySettings.SETTINGS.classicAttackDialog);
         const { tiles, more } = attackTiles(this.data.actionOptions ?? [], this.data.action, !!this.data.weapon?.isRanged);
         const weapon = this.data.weapon;

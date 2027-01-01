@@ -114,3 +114,9 @@ test('talent bar for 0, 1, 5, 6, 7, 12 and 25 talents', () => {
     const shape = (n) => { const v = talentViews(mk(n)); return [v.count, v.quick.length, v.more]; };
     assert.deepEqual([0, 1, 5, 6, 7, 12, 25].map(shape), [[0, 0, 0], [1, 1, 0], [5, 5, 0], [6, 6, 0], [7, 5, 2], [12, 5, 7], [25, 5, 20]]);
 });
+
+test('the window works out the modifier total before it draws (else the result panel shows a false "adjustment")', () => {
+    const src = readFileSync(new URL('../src/module/prompts/weapon-prompt.mjs', import.meta.url), 'utf8');
+    const prepare = src.slice(src.indexOf('async _prepareContext'), src.indexOf('this.data.ui = {'));
+    assert.match(prepare, /await this\.data\.calculateTotalModifiers\(\)/);
+});

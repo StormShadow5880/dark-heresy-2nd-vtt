@@ -25,7 +25,7 @@ const lookup = (key) => key.split('.').reduce((o, k) => (o && typeof o === 'obje
 
 const H = Handlebars.create();
 H.registerHelper({
-    dhlog: () => '', eq: (a, b) => a === b, gt: (a, b) => a > b, lowercase: (s) => String(s ?? '').toLowerCase(),
+    dhlog: () => '', eq: (a, b) => a === b, gt: (a, b) => a > b,
     signed: (v) => { const n = Math.trunc(Number(v)) || 0; return n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0'; },
     localize: (k) => lookup(k), checked: (v) => (v ? 'checked' : ''),
     arrayToObject: (a) => Object.fromEntries((a ?? []).map((x) => [x, x])),
