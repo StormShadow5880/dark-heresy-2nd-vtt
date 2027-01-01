@@ -120,10 +120,15 @@ export class WeaponAttackDialog extends DHPromptApplication {
     /** Opens or closes the panel: right of the window, the window moved left, or as an overlay (rules/attack-view.mjs panelPlacement) */
     _setPanel(open, opener = null) {
         const state = this._panel;
+        const entering = open && !state.open;
         state.open = !!open;
         if (state.open && opener) this._opener = opener;
         try { game.settings.set(SYSTEM_ID, DarkHeresySettings.SETTINGS.attackPanel, state.toJSON()); } catch (e) { /* a preference only */ }
         this._layout();
+        if (entering && !window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
+            this.element.querySelector('.dh-dialog-body')?.animate?.(
+                [{ transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 135, easing: 'ease-out' });
+        }
         if (!state.open) (this._opener?.isConnected ? this._opener : this.element?.querySelector('[data-dm-panel="toggle"]'))?.focus?.();
     }
 
@@ -131,20 +136,22 @@ export class WeaponAttackDialog extends DHPromptApplication {
         const root = this.element?.querySelector('.dm-attack');
         if (!root) return;
         const state = this._panel;
-        let place = { mode: 'right', width: 860, left: this.position.left };
+        let place = { mode: 'right', width: 776, left: this.position.left };
         if (state.open) {
             const sidebar = document.getElementById('sidebar')?.getBoundingClientRect?.().width ?? 0;
             let scale = 1;
             try { scale = Number(game.settings.get('core', 'uiConfig')?.uiScale) || 1; } catch (e) { scale = 1; }
-            place = panelPlacement({ left: this.position.left ?? 0, viewport: window.innerWidth, sidebar, scale });
+            place = panelPlacement({ mainWidth: 466, panelWidth: 310, left: this.position.left ?? 0, viewport: window.innerWidth, sidebar, scale });
         }
         root.dataset.open = String(state.open);
         root.dataset.tab = state.tab;
         root.dataset.overlay = String(state.open && place.mode === 'overlay');
         root.querySelectorAll('.dm-tab[data-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === state.tab)));
         root.querySelector('[data-dm-panel="toggle"]')?.setAttribute('aria-expanded', String(state.open));
-        if (state.open) this.setPosition({ width: place.mode === 'overlay' ? 520 : place.width, left: place.left });
-        else this.setPosition({ width: 520 });
+        const width = state.open && place.mode !== 'overlay' ? place.width : 466;
+        if (this.position.width !== width || (state.open && this.position.left !== place.left)) {
+            this.setPosition(state.open ? { width, left: place.left } : { width });
+        }
         this._base = place;
         fitTags(this.element);
     }
@@ -164,19 +171,12 @@ export class WeaponAttackDialog extends DHPromptApplication {
         this._applyFilter();
         const body = this.element.querySelector('.dh-dialog-body');
         if (body) body.scrollTop = this._panel.scroll;
-        // the dial runs from where it was; changed modifier rows light up once
+        // Animate only the dial; never replay a panel transition when the form updates.
         const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
         const arc = this.element.querySelector('.dm-arc');
         if (arc && !reduce) requestAnimationFrame(() => arc.setAttribute('stroke-dasharray', `${arc.dataset.fill} 100`));
         else arc?.setAttribute('stroke-dasharray', `${arc.dataset.fill} 100`);
         this._prevFill = this.data.ui.fill;
-        const prev = this._prevLines;
-        const now = {};
-        this.element.querySelectorAll('.dm-list--modifiers .dm-trow[data-key]').forEach((row) => {
-            now[row.dataset.key] = row.dataset.text;
-            if (!reduce && prev && prev[row.dataset.key] !== row.dataset.text) row.classList.add('dm-flash');
-        });
-        this._prevLines = now;
     }
 
     async _updateWeapon(event) {
@@ -192,8 +192,7 @@ export class WeaponAttackDialog extends DHPromptApplication {
             this.initialized = true;
         }
         const context = await super._prepareContext(options);
-        // the total of the modifiers is worked out live for the window (the same numeric formula the roll uses; it rolls no dice)
-        await this.data.calculateTotalModifiers();
+        const preview = await this.data.attackPreview();
         const compact = !game.settings.get(SYSTEM_ID, DarkHeresySettings.SETTINGS.classicAttackDialog);
         const { tiles, more } = attackTiles(this.data.actionOptions ?? [], this.data.action, !!this.data.weapon?.isRanged);
         const weapon = this.data.weapon;
@@ -206,19 +205,21 @@ export class WeaponAttackDialog extends DHPromptApplication {
             icons: `systems/${SYSTEM_ID}/icons/attack`,
             tiles,
             more,
-            fill: dialFill(this.data.result?.target),
+            fill: dialFill(preview.result.target),
             fillFrom: this._prevFill ?? 0,
-            count: this.data.result?.lines?.length ?? 0,
+            count: preview.result.lines.length,
             aim: this.data.canAim ? aimSegments(this.data.aims, this.data.modifiers?.aim ?? 0) : [],
             talents: talentViews(this.data.talentOptions ?? []),
             sights: (this.data.sightOptions ?? []).map((o) => ({ ...o, selected: o.value === this.data.visibility })),
             toggles: situationToggles(this.data),
             tags: weaponTags(weapon?.items ?? []),
             dual: dualView({ options: this.data.twoWeaponOptions ?? [], choice: this.data.twoWeaponChoice, plan: this.data.twoWeaponPlan, lookup: (id) => this.data.sourceActor?.items?.get?.(id) }),
-            facts: rangedFacts({ weapon, ammoText: this.data.ammoText, distance: this.data.distance, rangeName: this.data.rangeName, rangeBonus: this.data.rangeBonus, status }),
+            facts: rangedFacts({ weapon, ammoText: this.data.ammoText, distance: this.data.distance, rangeName: this.data.rangeName, rangeBonus: preview.modifiers.range ?? 0, status }),
         };
         if (this.data.weaponSelect) this._panel.open = true;
-        return context;
+        // Keep the original form inputs even for suppressing fire. Only project the result.
+        return Object.defineProperty(Object.assign(Object.create(Object.getPrototypeOf(context)), context),
+            'result', { value: preview.result, enumerable: true });
     }
 
     async _cancelAttack(event) {

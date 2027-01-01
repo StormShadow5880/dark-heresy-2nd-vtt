@@ -46,3 +46,9 @@ export function resultSummary(base, modifiers = {}, modifierTotal = null) {
     const target = b + applied;
     return { base: b, lines, applied, capped: s.capped, target, text: `${[`${b}`, ...lines.map((l) => `${l.text} ${l.label}`)].join(' ')} = ${target}` };
 }
+
+/** Build the weapon modifier snapshot without mutating remembered form values. */
+export function attackModifiers({ action, modifiers, specialModifiers, weaponModifiers, rangeBonus }) {
+    if (String(action).includes('Suppressing Fire')) return { attack: -20 };
+    return { ...modifiers, ...specialModifiers, ...weaponModifiers, range: rangeBonus };
+}
