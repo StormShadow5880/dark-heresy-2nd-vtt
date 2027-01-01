@@ -360,3 +360,9 @@ Gebaut nach dem Compendium-Text der Qualität „Force“ (`rules/force-weapon.m
 - Sicht außerhalb von Foundry: `node scripts/visual-attack.mjs --shots` (vorher `npm i --no-save handlebars sass`); Ergebnis in `docs/visual/`.
 - Tests: `test/attack-parity.test.mjs`, `test/attack-view.test.mjs`, `test/attack-template-fields.test.mjs`. Live-Tests in Foundry stehen aus (Checkliste).
 - Waffen-Tags nach gemessener Breite (+N mit Detailliste) und Zweiwaffen-Schalter mit zweiter Karte unter der Waffenkarte; Vorschau-Seiten 11–15 in `docs/visual/`; Tests `test/attack-layout.test.mjs`.
+
+## Ticket 16: Drogen und Verbrauchsgüter (erste Stufe)
+- Gear-Reiter, Gruppe „Consumables“: Knopf **Use** (Spritze) bei Drogen und Verbrauchsgütern, **Load** (Fläschchen) lädt eine Droge in einen Inhaler/Injector (Werkzeug mit „Inhaler“ oder „Injector“ im Namen), **Eject** nimmt sie heraus. Eine geladene Droge zeigt den Namen des Inhalers.
+- Benutzen: geladene Droge = Half Action, nicht geladen = Full Action (Annahme, aus dem Ticket abgeleitet; über die Aktionsbuchung, Ablehnung verbraucht nichts). Verbrauchsgüter (Essen) buchen keine Aktion. Bestätigungsdialog mit Text, Aktionskosten und Dauer.
+- Wirkung: die Dauer wird aus dem Text gelesen und gewürfelt (z. B. 1d10 Runden) und als Effekt am Charakter angelegt. Sofort angewendet wird nur, was der Text eindeutig sagt: Recaf −1 Fatigue, Desoleum Fungus +1 Fatigue, Adrenaline Shot beendet Stunned, Hyper-coagulant beendet Bleeding. Alles andere steht auf der Chatkarte und wird von Hand angewendet (Attributsboni, Proben, Talente).
+- Nicht umgesetzt: strukturierte Wirkungen für die übrigen Drogen (Frenzon, Slaught, Stimm, …), Kapazität des Inhalers, Sucht. Nicht in Foundry geprüft. Tests: `test/drug-use.test.mjs`.

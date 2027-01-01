@@ -125,6 +125,9 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             discardSecondAttack: AcolyteDossierSheet.#onDiscardSecondAttack,
             startFollowUp: AcolyteDossierSheet.#onStartFollowUp,
             startDisarm: AcolyteDossierSheet.#onStartDisarm,
+            useDrug: AcolyteDossierSheet.#onUseDrug,
+            loadDrug: AcolyteDossierSheet.#onLoadDrug,
+            unloadDrug: AcolyteDossierSheet.#onUnloadDrug,
             discardFollowUp: AcolyteDossierSheet.#onDiscardFollowUp,
             reloadWeapon: AcolyteDossierSheet.#onReloadWeapon,
             weaponMods: AcolyteDossierSheet.#onWeaponMods,
@@ -691,6 +694,21 @@ export class AcolyteDossierSheet extends AcolyteSheet {
 
     static async #onStartSecondAttack() {
         await startSecondAttack(this.actor);
+    }
+
+    static async #onUseDrug(event, target) {
+        const item = this.actor.items.get(target.dataset.itemId);
+        if (item) (await import('../../combat/drug-use.mjs')).useDrug(this.actor, item);
+    }
+
+    static async #onLoadDrug(event, target) {
+        const item = this.actor.items.get(target.dataset.itemId);
+        if (item) (await import('../../combat/drug-use.mjs')).loadDrug(this.actor, item);
+    }
+
+    static async #onUnloadDrug(event, target) {
+        const item = this.actor.items.get(target.dataset.itemId);
+        if (item) (await import('../../combat/drug-use.mjs')).unloadDrug(this.actor, item);
     }
 
     static async #onStartDisarm() {

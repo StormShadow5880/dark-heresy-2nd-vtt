@@ -464,6 +464,7 @@ export function buildEquippedArmour(actor) {
 import { solarView } from '../../actions/transfers-view.mjs';
 import { tr } from '../../i18n.mjs';
 import { hasDisarm } from '../../combat/disarm.mjs';
+import { drugView } from '../../combat/drug-use.mjs';
 import { conditionOf } from '../../rules/loot/condition.mjs';
 import { TRANSFERABLE, quantityOf } from '../../rules/item-transfer.mjs';
 
@@ -642,6 +643,7 @@ export function buildGear(actor) {
                 heavy: heavyView(actor, item),
                 brace: braceView(actor, item),
                 inBackpack: item.isInBackpack,
+                drug: drugView(actor, item),
                 device: deviceView(item),
                 special: specialView(item),
                 craftsmanship: item.system.craftsmanship,
