@@ -1154,3 +1154,161 @@
         transition: none !important;
     }
 }
+
+// Compact attack view only. Keep the existing form, panel state and roll handlers.
+.application.dh-dialog:has(.dh-prompt-body.dm-attack) {
+    background: radial-gradient(ellipse at top left, #302820, #171514 54%, #100f10);
+    box-shadow: 0 0 0 2px #140f0b, inset 0 0 0 3px #100f0e, 0 14px 36px #000b;
+    > .window-header {
+        background: linear-gradient(100deg, #681c21, #390e12 60%, #210d10);
+        min-height: 38px;
+        .window-title {
+            padding-left: 66px;
+            background: url('../icons/attack/crest.svg') left center / 58px auto no-repeat;
+            line-height: 28px;
+            color: #fff1d2;
+        }
+    }
+}
+.application.dh-dialog .dh-prompt-body.dm-attack {
+    --dm-edge: #947143;
+    --dm-wine: linear-gradient(165deg, #93272a, #4a1014 85%);
+    --dm-serif: Georgia, 'Times New Roman', serif;
+    color: #f7ead1;
+    .dm-top, .dh-dialog-body {
+        scrollbar-width: thin;
+        scrollbar-color: #b28a50 #141211;
+    }
+    .dm-top {
+        gap: 7px;
+        padding-right: 10px;
+        > * { flex-shrink: 0; }
+        > .dm-quick { order: 2; }
+        > .dm-link { line-height: 1.2; min-height: 20px; height: auto; }
+    }
+    .dm-card, .dm-dial, .dm-list--modifiers {
+        border: 1px solid #876b43;
+        border-radius: 5px;
+        background: linear-gradient(115deg, #211e1a, #100f10 78%);
+        box-shadow: inset 0 0 0 2px #110f0d, 0 2px 4px #0006;
+    }
+    .dm-card__img {
+        width: 56px;
+        height: 56px;
+        padding: 3px;
+        background: radial-gradient(#44392c,#0d0d0e);
+        border: 1px solid #ae8b56;
+        border-radius: 4px;
+    }
+    .dm-card__name { font: bold 1.32rem/1.2 var(--dm-serif); color: #fff0cf; }
+    .dm-card__line { font-size: .94rem; letter-spacing: .03em; }
+    .dm-facts {
+        background: #100f0f99;
+        align-items: baseline;
+        dd { color: #fff1d9; overflow-wrap: anywhere; }
+        > div { align-items: baseline; min-width: 0; }
+    }
+    .dm-modes { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px; }
+    .dm-mode {
+        height: auto;
+        white-space: normal;
+        justify-content: center;
+        background: linear-gradient(#302b25, #161514);
+        img { border: 0; filter: drop-shadow(0 1px 2px #000); }
+        span { font: bold .88rem/1.1 var(--dm-serif); font-variant: small-caps; overflow-wrap: anywhere; }
+    }
+    .dm-top button[aria-pressed='true'], .dm-tabs button[aria-pressed='true'] {
+        border-color: #ffd28b;
+        background: var(--dm-wine);
+        color: #fff4dc;
+        box-shadow: inset 0 0 9px #ff9a3438, 0 0 6px #ff8c2330;
+    }
+    .dm-dial {
+        gap: 14px;
+        padding: 7px 12px;
+        background: radial-gradient(circle at 21% 50%, #3b2619, #100f10 38%, #1c1916);
+    }
+    .dm-gauge {
+        width: 39%;
+        max-width: 180px;
+        background: radial-gradient(#261c13, #0d0c0b 64%, transparent 65%);
+        &::after {
+            content: '';
+            position: absolute;
+            inset: -2% 42% 85%;
+            background: url('../icons/attack/skull.svg') center / contain no-repeat;
+            pointer-events: none;
+        }
+    }
+    .dm-gauge__scale { border: none; }
+    .dm-arc { filter: drop-shadow(0 0 4px #ff9026); }
+    .dm-gauge__num strong {
+        color: #ffdf9a;
+        font: 3rem/1.1 var(--dm-serif);
+        text-shadow: 0 0 14px #ffa72d88;
+    }
+    .dm-gauge__num small { font: bold .57rem var(--dm-serif); max-width: 60%; text-align: center; letter-spacing: .03em; }
+    .dm-sum { border-left: 1px solid #72552f; padding-left: 14px; min-width: 0; }
+    .dm-sum__row, .dm-list--modifiers .dm-trow, .dm-quick > small {
+        font: bold .98rem/1.2 var(--dm-serif);
+        font-variant: small-caps;
+        letter-spacing: .03em;
+        color: #ead4ac;
+    }
+    .dm-sum__row, .dm-list--modifiers .dm-trow {
+        padding: 7px 0;
+        gap: 6px;
+        span { overflow-wrap: anywhere; }
+        b { margin-left: auto; font-size: 1.12rem; font-variant-numeric: tabular-nums; }
+    }
+    .dm-sum__row b { color: #fff5e0; }
+    .dm-sum .dm-link { color: #ffcd78; font: bold .94rem var(--dm-serif); white-space: normal; height: auto; }
+    .dm-quick {
+        > small { flex-basis: 84px; font-size: .84rem; text-transform: none; }
+        .dm-chips { flex-wrap: wrap; }
+        .dm-toggle, .dm-aim { font: bold .88rem var(--dm-serif); min-height: 30px; }
+    }
+    .dh-dialog-body { padding-inline: 8px; }
+    .dm-tabs {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: #191614;
+        padding: 4px 0 8px;
+        .dm-tab { font: bold .88rem var(--dm-serif); white-space: normal; height: auto; min-height: 34px; padding: 3px; }
+    }
+    .dm-list--modifiers {
+        padding: 6px 12px 12px;
+        .dm-trow { flex-wrap: nowrap; align-items: center; padding: 11px 0; border-bottom: 1px solid #66503477; }
+        .dm-trow[data-key]::before { content: '◆'; font-size: .65rem; color: #c6a066; }
+        .dm-trow b { flex-shrink: 0; }
+        .dm-trow span { min-width: 0; }
+        .dm-pos { color: #b5e38a; }
+        .dm-neg { color: #ff8774; }
+        .dm-total { border-block: 1px solid #bc965c; color: #ffe2aa; margin-bottom: 8px; }
+        &::after {
+            content: '';
+            display: block;
+            height: 34px;
+            margin: 18px auto 4px;
+            background: url('../icons/attack/crest.svg') center / contain no-repeat;
+            opacity: .7;
+        }
+    }
+    .dialog-buttons {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(90px, 1fr);
+        border-top: 1px solid #886d43;
+        padding-top: 8px;
+        > button { height: 42px; font: bold 1rem var(--dm-serif); font-variant: small-caps; letter-spacing: .06em; }
+        .roll { color: #fff3dc; background: var(--dm-wine); border: 1px solid #efbc70; box-shadow: inset 0 0 0 2px #3a0e10, inset 0 0 0 3px #ad663b; }
+    }
+    button:not(:disabled):hover { border-color: #ffd180; filter: brightness(1.14); }
+    button:focus-visible { outline: 2px solid #ffdc92; outline-offset: -3px; }
+    @media (max-height: 820px) {
+        .dm-top { gap: 5px; }
+        .dm-gauge { max-width: 148px; }
+        .dm-sum__row { padding: 4px 0; }
+        .dm-card__img { width: 44px; height: 44px; }
+    }
+}
