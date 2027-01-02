@@ -302,18 +302,16 @@ test('Hrax home world bonus "A Keen Blade" (ticket #6): an option of the attack 
     assert.match(read('src/module/rolls/roll-data.mjs'), /homeworldAttackOptions\(\{ bio: actor\.system\?\.bio/);
 });
 
-test('Recoil Glove (ticket #7, Core pp. 170-171): a Rare 0.5 kg tool in the tools pack, listed in the market, with the rule as a note (the one-handed penalty itself is not calculated)', () => {
+test('Recoil Glove (ticket #7, Core pp. 170-171): a Rare 0.5 kg tool in the tools pack, listed in the market, with the book text and the rule as a note (the one-handed penalty itself is not calculated)', () => {
     const tool = packs('tools/tools.yml').find((d) => d.name === 'Recoil Glove');
     assert.ok(tool);
     assert.equal(tool.type, 'tool');
     assert.equal(tool.data.availability, 'Rare');
     assert.equal(tool.data.weight, 0.5);
-    assert.match(tool.data.description, /Basic weapon with one hand/);
-    assert.match(tool.data.description, /Weapon Training/);
-    assert.match(tool.data.description, /Heavy weapons are not affected/);
-    assert.match(tool.data.description, /two weapons stay/);
-    // no verbatim book text in the repository (short editorial wording)
-    assert.doesNotMatch(tool.data.description, /interlocking plates laced with memory wire/);
+    // the text of the Core Rulebook p. 171 as given by the user (three sentences, unchanged)
+    assert.match(tool.data.description, /^This heavy gauntlet uses interlocking plates laced with memory wire to stiffen in a protective grip, absorbing the shock from powerful hand weapons\./);
+    assert.match(tool.data.description, /can fire a Basic weapon with one hand without the normal -20 penalty, and can wield pistol weapons that normally require two hands in one hand without penalty\./);
+    assert.match(tool.data.description, /specialised weapon training is still required to use the weapon properly, without which the Untrained penalty of -20 still applies\.$/);
     const list = JSON.parse(read('src/data/market-list.json'));
     const entry = Object.values(list.items.tools).find((e) => e.name === 'Recoil Glove');
     assert.deepEqual([entry.stage, entry.access], ['rare', 'regular']);
