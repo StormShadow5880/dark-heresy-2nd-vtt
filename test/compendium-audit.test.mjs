@@ -301,3 +301,22 @@ test('Hrax home world bonus "A Keen Blade" (ticket #6): an option of the attack 
     // wired into the attack evaluation
     assert.match(read('src/module/rolls/roll-data.mjs'), /homeworldAttackOptions\(\{ bio: actor\.system\?\.bio/);
 });
+
+test('Recoil Glove (ticket #7, Core pp. 170-171): a Rare 0.5 kg tool in the tools pack, listed in the market, with the rule as a note (the one-handed penalty itself is not calculated)', () => {
+    const tool = packs('tools/tools.yml').find((d) => d.name === 'Recoil Glove');
+    assert.ok(tool);
+    assert.equal(tool.type, 'tool');
+    assert.equal(tool.data.availability, 'Rare');
+    assert.equal(tool.data.weight, 0.5);
+    assert.match(tool.data.description, /Basic weapon with one hand/);
+    assert.match(tool.data.description, /Weapon Training/);
+    assert.match(tool.data.description, /Heavy weapons are not affected/);
+    assert.match(tool.data.description, /two weapons stay/);
+    // no verbatim book text in the repository (short editorial wording)
+    assert.doesNotMatch(tool.data.description, /interlocking plates laced with memory wire/);
+    const list = JSON.parse(read('src/data/market-list.json'));
+    const entry = Object.values(list.items.tools).find((e) => e.name === 'Recoil Glove');
+    assert.deepEqual([entry.stage, entry.access], ['rare', 'regular']);
+    assert.match(read('src/data/item-prices.yml'), /"Recoil Glove": \{ price: \d+, status: "Vorschlag – prüfen" \}/);
+    assert.match(read('src/data/item-effects.yml'), /tools\/Recoil Glove:/);
+});

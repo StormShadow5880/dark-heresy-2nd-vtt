@@ -420,3 +420,13 @@ data:
 img: systems/dark-heresy-2nd/icons/talents/red/gr_08.png
 name: Stablight
 type: tool
+---
+data:
+    availability: Rare
+    craftsmanship: Common
+    description: A heavy gauntlet of interlocking plates and memory wire that stiffens into a protective grip and absorbs the recoil of powerful hand weapons. With a recoil glove a character can fire a Basic weapon with one hand without the usual -20 penalty, and can use a pistol that normally needs two hands with one hand without penalty. It compensates only for the one-handed penalty. The weapon still needs the proper Weapon Training (otherwise the Untrained penalty of -20 applies), Heavy weapons are not affected, and the penalties for fighting with two weapons stay.
+    weight: 0.5
+    source: Core Rulebook pp. 170-171 (editorial wording, not the book text; the price is not recorded yet)
+img: systems/dark-heresy-2nd/icons/talents/red/gr_08.png
+name: Recoil Glove
+type: tool

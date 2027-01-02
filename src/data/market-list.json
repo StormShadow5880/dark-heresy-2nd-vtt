@@ -1,7 +1,7 @@
 {
  "schema": "dark-maledictum-market-list/1",
  "source": "Manufactorum_377.xlsx, sheet Marktliste",
- "count": 384,
+ "count": 385,
  "items": {
   "ammo": {
    "0mjfEcVNJ9iPDyFo": {
@@ -1740,6 +1740,14 @@
      "tools"
     ],
     "hint": "Imperium Maledictum S. 148"
+   },
+   "KRjbPlhg3ILd0Q7X": {
+    "name": "Recoil Glove",
+    "stage": "rare",
+    "access": "regular",
+    "tags": [
+     "tools"
+    ]
    }
   },
   "weapon-mods": {

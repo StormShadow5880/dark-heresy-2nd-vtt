@@ -11,6 +11,8 @@
 
 tools/Auspex/Scanner:
   - { op: test-bonus, value: 20, skills: [awareness], condition: "when the auspex is used", verified: derived }
+tools/Recoil Glove:
+  - { op: manual, verified: derived, text: "Fire a Basic weapon with one hand without the -20 penalty; a pistol that normally needs two hands can be used with one hand without penalty. Weapon Training is still required (else -20), Heavy weapons and the two-weapon penalties are not affected. Not automated: the one-handed penalty is not calculated by the system." }
 tools/Clip/Drop Harness:
   - { op: test-bonus, value: 30, skills: [athletics], condition: "Climb tests", verified: derived }
 tools/Disguise Kit:
