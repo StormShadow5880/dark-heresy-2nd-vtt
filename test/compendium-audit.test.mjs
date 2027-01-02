@@ -338,3 +338,20 @@ test('T002 Blind Fighting: the rule lifts the sight penalty in melee only (rules
         assert.notEqual(sightModifier({ choice, ranged: true, talents }).value, 0);
     }
 });
+
+test('T055 Hatred: a group that fits the target is ticked by itself, another target keeps the manual box', async () => {
+    const { hatredMatches } = await import('../src/module/rules/hatred.mjs');
+    const { evaluateTalentRules } = await import('../src/module/rules/talent-rules.mjs');
+    assert.equal(hatredMatches('Mutants', ['Mutant Brute']), true);
+    assert.equal(hatredMatches('Daemons', ['Bloodletter', 'Daemonic']), true);
+    assert.equal(hatredMatches('Heretics', ['Cultist', 'Guard Captain']), false);
+    assert.equal(hatredMatches('', ['Mutant']), false);
+    const base = { talents: [{ base: 'hatred', specs: ['mutants'] }], weapon: { isMelee: true, isRanged: false }, action: 'Standard Attack', bonuses: {}, selected: {}, fate: 0 };
+    const hit = evaluateTalentRules({ ...base, target: { traits: new Set(), labels: ['Mutant Brute'] } });
+    assert.equal(hit.effects.attack['Hatred (mutants)'], 10);
+    assert.equal(hit.options.find((o) => o.tick === 'hatred-group:mutants').auto, true);
+    const miss = evaluateTalentRules({ ...base, target: { traits: new Set(), labels: ['Guard Captain'] } });
+    assert.equal(miss.effects.attack['Hatred (mutants)'], undefined);
+    assert.equal(miss.options.find((o) => o.tick === 'hatred-group:mutants').auto, false);
+    assert.equal(evaluateTalentRules({ ...base, selected: { 'hatred-group:mutants': true }, target: { traits: new Set(), labels: ['Guard Captain'] } }).effects.attack['Hatred (mutants)'], 10);
+});

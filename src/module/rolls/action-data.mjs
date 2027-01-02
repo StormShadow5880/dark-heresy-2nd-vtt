@@ -144,7 +144,11 @@ export class ActionData {
         if (this.rollData.isDisarm) {
             if (this.rollData.targetActor) {
                 const d = disarmOutcome({ won: !!this.rollData.success, ownDegrees: this.rollData.ruleDos });
-                this.addEffect('Disarm', d.text);
+                // the weapon really falls: the GM client moves it into a container on the map (combat/disarm-drop.mjs); the card then offers the take-over
+                if (d.drops) {
+                    import('../combat/disarm-drop.mjs').then((m) => m.requestDisarmDrop({ attacker: this.rollData.sourceActor, target: this.rollData.targetActor, targetTokenUuid: this.rollData.targetTokenUuid ?? null, degrees: this.rollData.ruleDos }));
+                    this.addEffect('Disarm', 'The foe drops the weapon: it is moved to the ground (a marker next to the foe). A second card tells where it lies.');
+                } else this.addEffect('Disarm', d.text);
             } else {
                 this.addEffect('Disarm', 'Weapon Skill against Weapon Skill: if you win, the foe drops the weapon (3 or more degrees: you may take it).');
             }
