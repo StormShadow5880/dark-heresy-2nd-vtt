@@ -39,3 +39,11 @@ test('ticket comments: Edit and Delete stay on ONE line next to the date (no ext
     assert.match(cact, /flex-wrap: nowrap/);
     assert.match(cact, /white-space: nowrap/);
 });
+
+test('item sheet description tab: the effect list and the GM note go under the text area, not into its row', () => {
+    const css = readFileSync(new URL('../src/scss/components/_header.scss', import.meta.url), 'utf8');
+    const block = css.slice(css.indexOf('&--text-area {'), css.indexOf('&--text-area {') + 900);
+    assert.match(block, /flex-flow: row wrap/);
+    for (const sel of ['.dh-codex__effects', '.dh-note', '.dh-gmnote', '.dh-codex__heading', '.dh-codex__divider']) assert.ok(block.includes(sel), sel);
+    assert.match(block, /flex: 0 0 100%/);
+});

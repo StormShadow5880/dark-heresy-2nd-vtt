@@ -91,6 +91,15 @@
             grid-row: span 2;
             min-height: 150px;
             border-bottom: 0;
+            // the description field is followed by the effect list and the GM note: they go UNDER the field, each on a line of its own
+            // (in a single no-wrap row they were squeezed next to the text area and cut off)
+            flex-flow: row wrap;
+            > .dh-header__textarea { flex: 1 1 0; min-width: 0; }
+            > .dh-codex__divider,
+            > .dh-codex__heading,
+            > .dh-codex__effects,
+            > .dh-note,
+            > .dh-gmnote { flex: 0 0 100%; box-sizing: border-box; }
         }
     }
 
