@@ -339,19 +339,38 @@ test('T002 Blind Fighting: the rule lifts the sight penalty in melee only (rules
     }
 });
 
-test('T055 Hatred: a group that fits the target is ticked by itself, another target keeps the manual box', async () => {
-    const { hatredMatches } = await import('../src/module/rules/hatred.mjs');
+test('T055 Hatred: ONLY the group of the target decides (exact match); no group leaves the box manual', async () => {
+    const { hatredMatches, hatredGroupOptions } = await import('../src/module/rules/hatred.mjs');
     const { evaluateTalentRules } = await import('../src/module/rules/talent-rules.mjs');
-    assert.equal(hatredMatches('Mutants', ['Mutant Brute']), true);
-    assert.equal(hatredMatches('Daemons', ['Bloodletter', 'Daemonic']), true);
-    assert.equal(hatredMatches('Heretics', ['Cultist', 'Guard Captain']), false);
-    assert.equal(hatredMatches('', ['Mutant']), false);
+    assert.equal(hatredMatches('Mutants', 'Mutants'), true);
+    assert.equal(hatredMatches('mutants', ' Mutants '), true);
+    assert.equal(hatredMatches('Heretics', 'Mutants'), false);
+    assert.equal(hatredMatches('Xenos', 'Orks'), false); // no guessing from related words
+    assert.equal(hatredMatches('Mutants', ''), false);
+    assert.equal(hatredMatches('', ''), false);
+    assert.equal(hatredGroupOptions('Mutants').find((o) => o.value === 'Mutants').selected, true);
+    assert.equal(hatredGroupOptions('Lizardmen').at(-1).value, 'Lizardmen'); // a value outside the list is kept
     const base = { talents: [{ base: 'hatred', specs: ['mutants'] }], weapon: { isMelee: true, isRanged: false }, action: 'Standard Attack', bonuses: {}, selected: {}, fate: 0 };
-    const hit = evaluateTalentRules({ ...base, target: { traits: new Set(), labels: ['Mutant Brute'] } });
+    const hit = evaluateTalentRules({ ...base, target: { traits: new Set(), group: 'Mutants' } });
     assert.equal(hit.effects.attack['Hatred (mutants)'], 10);
     assert.equal(hit.options.find((o) => o.tick === 'hatred-group:mutants').auto, true);
-    const miss = evaluateTalentRules({ ...base, target: { traits: new Set(), labels: ['Guard Captain'] } });
-    assert.equal(miss.effects.attack['Hatred (mutants)'], undefined);
-    assert.equal(miss.options.find((o) => o.tick === 'hatred-group:mutants').auto, false);
-    assert.equal(evaluateTalentRules({ ...base, selected: { 'hatred-group:mutants': true }, target: { traits: new Set(), labels: ['Guard Captain'] } }).effects.attack['Hatred (mutants)'], 10);
+    for (const group of ['Heretics', '']) {
+        const miss = evaluateTalentRules({ ...base, target: { traits: new Set(), group } });
+        assert.equal(miss.effects.attack['Hatred (mutants)'], undefined);
+        assert.equal(miss.options.find((o) => o.tick === 'hatred-group:mutants').auto, false);
+    }
+    assert.equal(evaluateTalentRules({ ...base, selected: { 'hatred-group:mutants': true }, target: { traits: new Set(), group: '' } }).effects.attack['Hatred (mutants)'], 10);
+    // the NPC sheet carries the field
+    assert.match(readFileSync(new URL('../src/template.json', import.meta.url), 'utf8'), /"hatredGroup": ""/);
+    assert.match(readFileSync(new URL('../src/templates/actor/dossier/header.hbs', import.meta.url), 'utf8'), /name="system\.hatredGroup"/);
+});
+
+test('Hatred is bought from a list of groups, in advancement and in the creator (no free text)', async () => {
+    const { HATRED_GROUPS } = await import('../src/module/rules/hatred.mjs');
+    const { TALENT_SPECIALISATIONS } = await import('../src/module/rules/advancement-data.mjs');
+    assert.deepEqual(TALENT_SPECIALISATIONS.Hatred, HATRED_GROUPS);
+    for (const g of ['Daemons', 'Heretics', 'Mutants']) assert.ok(HATRED_GROUPS.includes(g), g);
+    const c = readFileSync(new URL('../src/module/creator/character.mjs', import.meta.url), 'utf8');
+    assert.match(c, /picked\.talent === 'Hatred'/);
+    assert.match(c, /name === 'Hatred' \? HATRED_GROUPS/);
 });

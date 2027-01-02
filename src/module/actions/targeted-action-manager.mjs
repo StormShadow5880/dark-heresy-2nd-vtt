@@ -1,3 +1,4 @@
+import { tokensAdjacent } from '../rules/range.mjs';
 import { isUsable } from '../rules/loot/condition.mjs';
 import { prepareWeaponRoll } from '../prompts/weapon-prompt.mjs';
 import { preparePsychicPowerRoll } from '../prompts/psychic-power-prompt.mjs';
@@ -138,9 +139,14 @@ export class TargetedActionManager {
         // Distance
         const targetDistance = sourceToken && targetToken ? this.tokenDistance(sourceToken, targetToken) : 0;
 
+        // Melee: adjacent squares (rules/range.mjs tokensAdjacent); null when the tokens cannot be compared
+        const box = (t) => (t?.document ? { x: t.document.x, y: t.document.y, w: (t.document.width ?? 1) * (canvas.grid?.size ?? 100), h: (t.document.height ?? 1) * (canvas.grid?.size ?? 100) } : null);
+        const adjacent = sourceToken && targetToken ? tokensAdjacent(box(sourceToken), box(targetToken), canvas.grid?.size ?? 100) : null;
+
         return {
             actor: sourceActorData,
             target: targetActorData,
+            adjacent,
             targetTokenUuid: targetToken?.document?.uuid ?? null,
             distance: targetDistance,
         };
@@ -182,6 +188,7 @@ export class TargetedActionManager {
         weaponRollData.targetActor = rollData.target;
         weaponRollData.targetTokenUuid = rollData.targetTokenUuid;
         weaponRollData.distance = rollData.distance;
+        weaponRollData.adjacent = rollData.adjacent ?? null;
         // the second attack of a Two-Weapon Attack: its weapon, action and penalty are fixed, no action is charged
         weaponRollData.secondAttack = secondAttack;
         // an action chosen in the action list (Disarm): the dialog starts with it, and only melee weapons are offered

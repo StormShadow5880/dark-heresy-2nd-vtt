@@ -32,9 +32,6 @@ import { hardTargetModifier } from '../rules/defence-offers.mjs';
 import { hardTargetOn } from '../combat/defence-state.mjs';
 import { SIGHT_OPTIONS, sightModifier } from '../rules/sight.mjs';
 import { hasTalent, talentsOf, traitSet } from '../rules/talent-query.mjs';
-
-/** What is known about a target, for the automatic Hatred group (name, trait names, text fields of the bio) */
-const targetLabels = (actor) => [actor?.name, ...[...(actor?.items ?? [])].filter((i) => i.type === 'trait').map((i) => i.name), ...Object.values(actor?.system?.bio ?? {}).filter((v) => typeof v === 'string')].filter(Boolean);
 import { taintedBonus, taintedOffered, taintedPoints } from '../rules/tainted-psyker.mjs';
 import { inspiredOn } from '../combat/inspire.mjs';
 import { daemonologistBonus, daemonologistOffered } from '../rules/reroll-offers.mjs';
@@ -286,6 +283,8 @@ export class WeaponRollData extends RollData {
     /** Ganging Up (p. 229): 2:1 grants +10 WS, 3:1 or more grants +20; Double Team comes on top of it */
     outnumbering = false;
     reachNote = '';
+    /** melee: the target stands on an adjacent square (true / false), null when unknown */
+    adjacent = null;
     combatMasterNote = '';
     /** how well the attacker sees the target (rules/sight.mjs): chosen in the dialog, never guessed */
     visibility = 'none';
@@ -529,7 +528,7 @@ export class WeaponRollData extends RollData {
             talents: talentsOf(actor.items),
             weapon: { isMelee: !!this.weapon.isMelee, isRanged: !!this.weapon.isRanged, type: this.weapon.system?.type },
             action: this.action,
-            target: this.targetActor && !isSuppressing(this.action) ? { traits: traitSet(this.targetActor.items), labels: targetLabels(this.targetActor) } : null,
+            target: this.targetActor && !isSuppressing(this.action) ? { traits: traitSet(this.targetActor.items), group: this.targetActor.system?.hatredGroup ?? '' } : null,
             targetCombatMaster: !!this.targetActor && hasTalent(talentsOf(this.targetActor.items), 'Combat Master'),
             bonuses: { weaponSkill: bonusOf('weaponSkill'), intelligence: bonusOf('intelligence'), willpower: bonusOf('willpower') },
             selected: this.talentSelected,

@@ -904,6 +904,7 @@
                 "faction": "",
                 "subfaction": "",
                 "type": "",
+                "hatredGroup": "",
                 "threatLevel": 0,
                 "lootTypes": [],
                 "notes": ""

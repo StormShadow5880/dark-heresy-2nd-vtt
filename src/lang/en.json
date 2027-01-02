@@ -2118,6 +2118,8 @@
       },
       "Header": {
         "Subfaction": "Subfaction",
+        "HatredGroup": "Group (Hatred)",
+        "HatredGroupTip": "The group this creature belongs to. A fighter with Hatred for exactly this group gets the bonus ticked automatically.",
         "Threat": "Threat",
         "Serious": "Serious",
         "Critical": "Critical",

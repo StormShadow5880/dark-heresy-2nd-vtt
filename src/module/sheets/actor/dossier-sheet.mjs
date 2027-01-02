@@ -1,3 +1,4 @@
+import { hatredGroupOptions } from '../../rules/hatred.mjs';
 import { VALIDATION_FLAG, threatView } from '../../tactica/threat-validation.mjs';
 import { discardPending, startSecondAttack } from '../../combat/two-weapon.mjs';
 import { pendingView } from '../../combat/two-weapon.mjs';
@@ -275,7 +276,7 @@ export class AcolyteDossierSheet extends AcolyteSheet {
             relations: buildRelations(actor),
             favorites: getFavoriteSkills(actor),
             bioFields: npc ? [] : ['homeWorld', 'background', 'role', 'elite', 'divination'].map((key) => bioField(actor, key)),
-            npcFields: npc ? { faction: actor.system.faction ?? '', subfaction: actor.system.subfaction ?? '', type: actor.system.type ?? '', critNote: critNoteOf(actor), threat: threatView(actor.system, actor.getFlag(SYSTEM_ID, VALIDATION_FLAG)), loot: lootView(actor) } : null,
+            npcFields: npc ? { faction: actor.system.faction ?? '', subfaction: actor.system.subfaction ?? '', type: actor.system.type ?? '', groups: hatredGroupOptions(actor.system.hatredGroup), critNote: critNoteOf(actor), threat: threatView(actor.system, actor.getFlag(SYSTEM_ID, VALIDATION_FLAG)), loot: lootView(actor) } : null,
             characteristicAdvanceLevels: CHARACTERISTIC_ADVANCE_LEVELS,
             trainingLevels: TRAINING_LEVELS,
             skillUi: this._skillUi,

@@ -1,3 +1,4 @@
+import { HATRED_GROUPS } from './hatred.mjs';
 /**
  * Dark Heresy 2E advancement rules as structured data: aptitude assignments and XP cost tables.
  * Nothing in here calculates anything, see advancement.mjs. Keys are stable ids (the keys of the actor data),
@@ -113,7 +114,7 @@ export const MULTIPLE_TALENTS = ['Weapon Training', 'Exotic Weapon Training', 'P
  * Talents whose specialisations are a fixed list (the choice must be one of them). Two-Weapon Wielder: Melee and Ranged are bought
  * separately (core rulebook p. 132); Field Vivisection and Inescapable Attack likewise.
  */
-export const TALENT_SPECIALISATIONS = { 'Two-Weapon Wielder': ['Melee', 'Ranged'], 'Two-Weapon Master': ['Melee', 'Ranged'], 'Inescapable Attack': ['Melee', 'Ranged'], 'Field Vivisection': ['Melee', 'Ranged'] };
+export const TALENT_SPECIALISATIONS = { Hatred: HATRED_GROUPS, 'Two-Weapon Wielder': ['Melee', 'Ranged'], 'Two-Weapon Master': ['Melee', 'Ranged'], 'Inescapable Attack': ['Melee', 'Ranged'], 'Field Vivisection': ['Melee', 'Ranged'] };
 
 /**
  * Talents that the extracted text says cannot be bought with XP in the normal way (the GM hands them out). A purchase is blocked and
