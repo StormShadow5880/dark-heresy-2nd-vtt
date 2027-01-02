@@ -31,3 +31,11 @@ test('creator: refused and dropped purchases have texts in both languages', () =
         for (const k of ['PurchaseRefused', 'PurchaseDropped']) assert.match(c[k], /\{name\}.*\{reason\}/);
     }
 });
+
+test('ticket comments: Edit and Delete stay on ONE line next to the date (no extra header row)', () => {
+    const css = readFileSync(new URL('../src/scss/ui/_tickets.scss', import.meta.url), 'utf8');
+    const cact = css.slice(css.indexOf('.tk-cact {'), css.indexOf('.tk-cact {') + 260);
+    assert.match(cact, /display: inline-flex/);
+    assert.match(cact, /flex-wrap: nowrap/);
+    assert.match(cact, /white-space: nowrap/);
+});
