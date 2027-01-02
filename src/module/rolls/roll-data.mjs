@@ -283,6 +283,7 @@ export class WeaponRollData extends RollData {
     /** Ganging Up (p. 229): 2:1 grants +10 WS, 3:1 or more grants +20; Double Team comes on top of it */
     outnumbering = false;
     reachNote = '';
+    combatMasterNote = '';
     /** how well the attacker sees the target (rules/sight.mjs): chosen in the dialog, never guessed */
     visibility = 'none';
     sightOptions = SIGHT_OPTIONS;
@@ -338,7 +339,9 @@ export class WeaponRollData extends RollData {
         } else {
             delete this.modifiers['unarmed vs armed'];
         }
-        const advantage = this.weapon.isMelee ? gangingUp(this.outnumbering) : 0;
+        // Combat Master (target): no outnumbering bonus against it (the chosen value stays in the dialog, it just counts for nothing)
+        this.combatMasterNote = this.weapon.isMelee && this.targetActor && hasTalent(talentsOf(this.targetActor.items), 'Combat Master') ? 'The target has Combat Master: no outnumbering bonus, Double Team adds nothing.' : '';
+        const advantage = this.weapon.isMelee && !this.combatMasterNote ? gangingUp(this.outnumbering) : 0;
         if (advantage) this.modifiers['outnumbering'] = advantage;
         else delete this.modifiers['outnumbering'];
         // Shooting into a melee: −20 (Target Selection removes it). A choice of the dialog, never guessed.
@@ -524,6 +527,7 @@ export class WeaponRollData extends RollData {
             weapon: { isMelee: !!this.weapon.isMelee, isRanged: !!this.weapon.isRanged, type: this.weapon.system?.type },
             action: this.action,
             target: this.targetActor && !isSuppressing(this.action) ? { traits: traitSet(this.targetActor.items) } : null,
+            targetCombatMaster: !!this.targetActor && hasTalent(talentsOf(this.targetActor.items), 'Combat Master'),
             bonuses: { weaponSkill: bonusOf('weaponSkill'), intelligence: bonusOf('intelligence'), willpower: bonusOf('willpower') },
             selected: this.talentSelected,
             fate: Number(actor.system?.fate?.value ?? 0),

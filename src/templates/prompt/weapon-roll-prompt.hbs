@@ -96,7 +96,7 @@
                 </div>
             </div>
             {{#if this.trainingMissing}}<p class="hint dh-rule-line dh-warn">Weapon training: {{this.trainingMissing}} missing{{#if this.suppressionTraining}} ({{this.suppressionTraining}} included){{/if}}</p>{{/if}}
-            {{#if this.reachNote}}<p class="hint dh-rule-line dh-warn">{{this.reachNote}}</p>{{/if}}
+            {{#if this.reachNote}}<p class="hint dh-rule-line dh-warn">{{this.reachNote}}</p>{{/if}}{{#if this.combatMasterNote}}<p class="hint dh-rule-line dh-warn">{{this.combatMasterNote}}</p>{{/if}}
             {{#if this.sightNote}}<p class="hint dh-rule-line">{{this.sightNote}}</p>{{/if}}
         </div>
         {{/if}}
@@ -310,7 +310,7 @@
                             </select>
                         </div>
                     {{/if}}
-                    {{#if this.reachNote}}<p class="hint dh-rule-line dh-warn">{{this.reachNote}}</p>{{/if}}
+                    {{#if this.reachNote}}<p class="hint dh-rule-line dh-warn">{{this.reachNote}}</p>{{/if}}{{#if this.combatMasterNote}}<p class="hint dh-rule-line dh-warn">{{this.combatMasterNote}}</p>{{/if}}
                     {{#if this.twoWeaponOptions.length}}
                         <div class="dh-talents dh-twoweapon">
                             <label class="dh-talents__row">

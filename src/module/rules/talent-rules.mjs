@@ -69,6 +69,8 @@ export function evaluateTalentRules(ctx) {
 
     for (const rule of TALENT_RULES) {
         if (!hasTalent(ctx.talents, rule.talent) || !conditionMet(rule, ctx)) continue;
+        // Combat Master (target): no outnumbering bonus against it, and Double Team adds none either (GRW 124)
+        if (ctx.targetCombatMaster && rule.talent === 'Double Team') continue;
         // the specialisation has to fit the weapon (Inescapable Attack (Melee) / (Ranged)); a talent without it does not apply
         if (rule.spec) {
             const specs = specsOf(ctx.talents, rule.talent);
