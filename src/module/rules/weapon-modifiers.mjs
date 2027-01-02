@@ -58,5 +58,7 @@ export async function calculateWeaponModifiersAttackBonuses(rollData) {
     rollData.weaponModifiers = {};
     const item = rollData.weapon ?? rollData.power;
     if (!item) return;
-    Object.assign(rollData.weaponModifiers, bonuses(effectsOfAction(rollData), 'attack', situation(rollData, item)));
+    // Preserve the installed item's name (e.g. Omni-Scope, not its internal Red-Dot label).
+    const effects = effectsOfAction(rollData).map((e) => ({ ...e, label: e.mod || e.label }));
+    Object.assign(rollData.weaponModifiers, bonuses(effects, 'attack', situation(rollData, item)));
 }

@@ -49,3 +49,23 @@ test('talent status and the aim segments', () => {
     const a = aimSegments({ 0: 'None', 10: 'Half (+10)', 20: 'Full (+20)' }, 10);
     assert.deepEqual(a.map((x) => [x.value, x.label, x.selected]), [[0, 'None', false], [10, 'Half', true], [20, 'Full', false]]);
 });
+
+import { openingPosition } from '../src/module/rules/attack-view.mjs';
+test('first opening centres the measured window, allowing for the sidebar', () => {
+    assert.deepEqual(openingPosition({width: 466, height: 500}, 1920, 1080, 300), {left: 727, top: 290});
+    assert.deepEqual(openingPosition({width: 776, height: 600}, 1366, 768, 310), {left: 272, top: 84});
+    assert.deepEqual(openingPosition({width: 900, height: 780}, 800, 700), {left: 0, top: 0});
+});
+
+import { gangingUp } from '../src/module/rules/roll-summary.mjs';
+
+test('Ganging Up accepts old checkboxes and only the two legal numeric bonuses', () => {
+    assert.deepEqual([false, true, '0', '10', '20', 20, 30, undefined].map(gangingUp), [0, 10, 0, 10, 20, 20, 0, 0]);
+});
+
+test('short labels keep the original action for the roll', () => {
+    const { tiles } = attackTiles(opt('Semi-Auto Burst', 'Suppressing Fire - Semi', 'Suppressing Fire - Full'), '', true);
+    assert.equal(tiles[0].name, 'Semi-Auto Burst');
+    assert.equal(tiles[0].label, 'Semi-auto');
+    assert.notEqual(tiles[1].label, tiles[2].label);
+});

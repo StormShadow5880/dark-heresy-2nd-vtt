@@ -33,12 +33,33 @@
             {{#if weaponSelect}}<p class="hint dh-rule-line dh-warn">Choose the weapon in "Options" first.</p>{{/if}}
             <div class="dm-modes" role="group" aria-label="Attack type">
                 {{#each ui.tiles as |t|}}
-                    <button type="button" class="dm-mode" data-action-name="{{t.name}}" aria-pressed="{{t.selected}}" {{#if t.disabled}}disabled title="{{t.reason}}"{{/if}}>
+                    <button type="button" class="dm-mode" data-action-name="{{t.name}}" aria-pressed="{{t.selected}}" aria-label="{{t.name}}" title="{{t.name}}{{#if t.reason}} — {{t.reason}}{{/if}}" {{#if t.disabled}}disabled{{/if}}>
                         <img alt="" src="{{@root.ui.icons}}/{{t.icon}}.svg" /><span>{{t.label}}</span>
                     </button>
                 {{/each}}
             </div>
-            {{#if ui.more}}<button type="button" class="dm-link" data-dm-panel="open">More attack types ({{ui.more}}) ›</button>{{/if}}
+            {{#if ui.more}}
+            <select class="dm-other" aria-label="More attack types">
+                <option value="">More attacks ({{ui.more}})</option>
+                {{#each ui.other as |o|}}<option value="{{o.name}}" {{#if o.disabled}}disabled{{/if}}>{{o.name}}{{#if o.reason}} — {{o.reason}}{{/if}}</option>{{/each}}
+            </select>
+            {{/if}}
+            {{#if ui.las.length}}
+            <div class="dm-quick dm-primary"><small>Las mode</small>
+                <div class="dm-seg" role="group" aria-label="Las firing mode">
+                    {{#each ui.las as |l|}}<button type="button" class="dm-choice" data-field="lasMode" data-value="{{l.mode}}" aria-pressed="{{l.active}}">{{l.mode}}</button>{{/each}}
+                </div>
+            </div>
+            {{/if}}
+            {{#if weapon.isMelee}}
+            <div class="dm-quick dm-primary"><small>Outnumber</small>
+                <div class="dm-seg" role="group" aria-label="Outnumbering the enemy">
+                    <button type="button" class="dm-choice" data-field="outnumbering" data-value="0" aria-pressed="{{eq ui.advantage 0}}">None</button>
+                    <button type="button" class="dm-choice" data-field="outnumbering" data-value="10" aria-pressed="{{eq ui.advantage 10}}">2:1 (+10)</button>
+                    <button type="button" class="dm-choice" data-field="outnumbering" data-value="20" aria-pressed="{{eq ui.advantage 20}}" title="Three or more against one">3:1+ (+20)</button>
+                </div>
+            </div>
+            {{/if}}
             {{#if ui.toggles.length}}
             <div class="dm-quick"><small>Situation</small>
                 <div class="dm-chips">{{#each ui.toggles as |t|}}<button type="button" class="dm-toggle" data-field="{{t.field}}" aria-pressed="{{t.pressed}}" {{#if t.auto}}aria-disabled="true"{{/if}} title="{{t.hint}}">{{t.label}}{{#if t.auto}} <i>(auto)</i>{{/if}}</button>{{/each}}</div>
@@ -74,7 +95,7 @@
                     <button type="button" class="dm-link" data-dm-panel="toggle" aria-expanded="{{ui.open}}">{{ui.count}} modifiers, options {{#if ui.open}}‹{{else}}›{{/if}}</button>
                 </div>
             </div>
-            {{#if this.trainingMissing}}<p class="hint dh-rule-line dh-warn">Weapon training: {{this.trainingMissing}} missing</p>{{/if}}
+            {{#if this.trainingMissing}}<p class="hint dh-rule-line dh-warn">Weapon training: {{this.trainingMissing}} missing{{#if this.suppressionTraining}} ({{this.suppressionTraining}} included){{/if}}</p>{{/if}}
             {{#if this.reachNote}}<p class="hint dh-rule-line dh-warn">{{this.reachNote}}</p>{{/if}}
             {{#if this.sightNote}}<p class="hint dh-rule-line">{{this.sightNote}}</p>{{/if}}
         </div>
@@ -246,6 +267,7 @@
                             {{#each sightOptions as |o|}}<option value="{{o.value}}" {{#if (eq o.value @root.visibility)}}selected{{/if}}>{{o.label}}</option>{{/each}}
                         </select>
                     </div>
+                    {{#unless ui.suppressing}}
                     <div class="dh-field__wrapper">
                         <span class="dh-field__span">{{localize "DH2.Stunned.Switch"}}</span>
                         <span class="dh-field__input check">
@@ -253,6 +275,7 @@
                             {{else}}<input data-dtype="Boolean" type="checkbox" name="targetStunnedManual" {{checked this.targetStunnedManual}} title="{{localize 'DH2.Stunned.SwitchHint'}}" />{{/if}}
                         </span>
                     </div>
+                    {{/unless}}
                     {{#if this.heavyText}}
                         <div class="dh-field__wrapper">
                             <span class="dh-field__span">{{localize "DH2.Heavy.Label"}}</span>
@@ -268,19 +291,23 @@
                             </span>
                         </div>
                         {{/if}}
+                        {{#unless ui.suppressing}}
                         <div class="dh-field__wrapper">
                             <span class="dh-field__span">Shooting into a melee (−20)</span>
                             <span class="dh-field__input check">
                                 <input data-dtype="Boolean" type="checkbox" name="intoMelee" {{checked this.intoMelee}} title="A shot into a close combat costs −20. The talent Target Selection removes the penalty." />
                             </span>
                         </div>
+                        {{/unless}}
                     {{/if}}
                     {{#if this.weapon.isMelee}}
                         <div class="dh-field__wrapper">
-                            <span class="dh-field__span">Outnumbering the enemy (+10)</span>
-                            <span class="dh-field__input check">
-                                <input data-dtype="Boolean" type="checkbox" name="outnumbering" {{checked this.outnumbering}} title="Melee: more attackers than defenders on the target gives +10 Weapon Skill. Double Team adds to it (see Talents)." />
-                            </span>
+                            <label class="dh-field__span" for="outnumbering">Outnumbering</label>
+                            <select class="dh-field__input" data-dtype="Number" id="outnumbering" name="outnumbering">
+                                <option value="0">None</option>
+                                <option value="10" {{#if (eq ui.advantage 10)}}selected{{/if}}>2:1 (+10)</option>
+                                <option value="20" {{#if (eq ui.advantage 20)}}selected{{/if}}>3:1 or more (+20)</option>
+                            </select>
                         </div>
                     {{/if}}
                     {{#if this.reachNote}}<p class="hint dh-rule-line dh-warn">{{this.reachNote}}</p>{{/if}}

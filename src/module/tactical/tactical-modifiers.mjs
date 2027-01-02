@@ -24,7 +24,12 @@ export function tacticalModifier(kind, roller, opponent, combat = game.combat) {
     if (!state.effects.length) return none;
     const a = ref(combatantOfToken(combat, roller.tokenUuid) ?? combatantOfActor(combat, roller.actor));
     const b = ref(combatantOfToken(combat, opponent.tokenUuid) ?? combatantOfActor(combat, opponent.actor));
-    if (!a || !b) return none;
+    if (!a || (!b && !opponent.area)) return none;
+    // Area fire can still be hindered, but has no single opponent for Analysis.
+    if (opponent.area) {
+        const r = resolveModifier(state.effects, { kind, roller: a, opponent: {} }, null);
+        return { ...r, label: r.applied ? `${r.applied.effect} (level ${r.applied.tier})` : '' };
+    }
     const chosen = state.choices?.[`${kind}:${a.combatantId}:${b.combatantId}`] ?? null;
     const r = resolveModifier(state.effects, { kind, roller: a, opponent: b }, chosen);
     const name = (id) => EFFECTS[id] ? id : id;

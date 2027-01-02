@@ -1,7 +1,7 @@
 import { hitModifierAgainst } from '../rules/size.mjs';
 import { recallAttack } from './dialog-memory-store.mjs';
 import { weaponSkillModifier } from '../rules/quality-effects.mjs';
-import { effectsOfWeapon, reducePenalty } from '../rules/weapon-mod-model.mjs';
+import { effectsOfWeapon, penaltyBreakdown } from '../rules/weapon-mod-model.mjs';
 import { hasTalent as hasConduitTalent, ratingBonus } from '../rules/warp-conduit.mjs';
 import { isUnconfirmed } from '../rules/source-status.mjs';
 import { ownsPsyFocus } from '../rules/item-bonuses.mjs';
@@ -48,7 +48,7 @@ import { choiceNote, tacticalModifier } from '../tactical/tactical-modifiers.mjs
 import { meleeRulesMode } from '../melee-mode.mjs';
 import { armedStateText, fighterOf, targetArmedState, unarmedAttackMalus } from '../rules/unarmed.mjs';
 import { toFormula } from '../rules/formula.mjs';
-import { attackModifiers, resultSummary, summariseModifiers } from '../rules/roll-summary.mjs';
+import { gangingUp, isSuppressing, attackModifiers, resultSummary, summariseModifiers } from '../rules/roll-summary.mjs';
 
 /** The key of a characteristic from its short name or key ("Per", "weaponSkill") */
 export function keyOfShort(actor, short) {
@@ -170,7 +170,7 @@ export class RollData {
 
     /** The calculation at the end of the dialog: base, every modifier and the target number that is really rolled against */
     get result() {
-        return resultSummary(this.baseTarget, this.modifiers, this.modifierTotal);
+        return resultSummary(this.baseTarget, this.modifiers, this.modifierTotal, this.penaltyLines, this.weaponModifiers);
     }
 
     get modifiedTarget() {
@@ -257,8 +257,10 @@ export class WeaponRollData extends RollData {
     async calculateTotalModifiers() {
         // Modifier labels (e.g. "target stunned", "Twin-Linked") are not Roll variables.
         // Use the same numeric sum and cap as the breakdown, including when chat recalculates.
-        this.modifierTotal = this.summary.applied;
-        if (this.weapon) this.modifierTotal = reducePenalty(this.modifierTotal, effectsOfWeapon(this.weapon), { ranged: !!this.weapon.isRanged, action: this.action });
+        const result = penaltyBreakdown(this.summary.applied, this.weapon ? effectsOfWeapon(this.weapon) : [],
+            { ranged: !!this.weapon?.isRanged, action: this.action, aim: Number(this.modifiers.aim) || 0 });
+        this.modifierTotal = result.total;
+        this.penaltyLines = result.lines;
     }
 
     canAim = true;
@@ -278,7 +280,7 @@ export class WeaponRollData extends RollData {
     stunned = { value: 0, source: null, text: '' };
     /** the shot goes into a melee (−20, unless Target Selection): chosen in the dialog */
     intoMelee = false;
-    /** melee: more attackers than defenders (+10 Weapon Skill); Double Team comes on top of it */
+    /** Ganging Up (p. 229): 2:1 grants +10 WS, 3:1 or more grants +20; Double Team comes on top of it */
     outnumbering = false;
     reachNote = '';
     /** how well the attacker sees the target (rules/sight.mjs): chosen in the dialog, never guessed */
@@ -336,7 +338,8 @@ export class WeaponRollData extends RollData {
         } else {
             delete this.modifiers['unarmed vs armed'];
         }
-        if (this.weapon.isMelee && this.outnumbering) this.modifiers['outnumbering'] = 10;
+        const advantage = this.weapon.isMelee ? gangingUp(this.outnumbering) : 0;
+        if (advantage) this.modifiers['outnumbering'] = advantage;
         else delete this.modifiers['outnumbering'];
         // Shooting into a melee: −20 (Target Selection removes it). A choice of the dialog, never guessed.
         if (this.weapon.isRanged && this.intoMelee) {
@@ -520,14 +523,17 @@ export class WeaponRollData extends RollData {
             talents: talentsOf(actor.items),
             weapon: { isMelee: !!this.weapon.isMelee, isRanged: !!this.weapon.isRanged, type: this.weapon.system?.type },
             action: this.action,
-            target: this.targetActor ? { traits: traitSet(this.targetActor.items) } : null,
+            target: this.targetActor && !isSuppressing(this.action) ? { traits: traitSet(this.targetActor.items) } : null,
             bonuses: { weaponSkill: bonusOf('weaponSkill'), intelligence: bonusOf('intelligence'), willpower: bonusOf('willpower') },
             selected: this.talentSelected,
             fate: Number(actor.system?.fate?.value ?? 0),
         });
         this.applyKillingStrike(actor);
         const training = trainingHint({ talents: talentsOf(actor.items), weapon: { type: this.weapon.system?.type, class: this.weapon.system?.class, name: this.weapon.name, unarmed: !!this.weapon.isUnarmedAttack } });
-        this.trainingNote = L(training?.text ?? '');
+        this.suppressionTraining = isSuppressing(this.action) && training?.missing?.length ? (training.intuition ? -10 : -20) : 0;
+        this.trainingNote = this.suppressionTraining
+            ? `Weapon Training: ${this.suppressionTraining} included once in Suppressing Fire.`
+            : L(training?.text ?? '');
         this.trainingMissing = (training?.missing ?? []).map((m) => m.replace(/^(Exotic )?Weapon Training \(|\)$/g, '')).join(', ');
         this.vivisectionNote = vivisectionHint({ named: namedTalents(actor.items), calledShot: !!this.isCalledShot, melee: !!this.weapon.isMelee, ranged: !!this.weapon.isRanged });
         // home world bonus of the attack (Hrax: A Keen Blade): an option the player ticks, listed with the talents
@@ -561,7 +567,7 @@ export class WeaponRollData extends RollData {
         if (!this.weapon || !this.sourceActor) return;
         this.evaluateHaywire();
         if (inspiredOn(this.sourceActor)) { this.modifiers['inspired'] = 10; this.tacticalKeys.push('inspired'); }
-        const m = tacticalModifier('attack', { actor: this.sourceActor, tokenUuid: this.sourceTokenUuid ?? null }, { actor: this.targetActor, tokenUuid: this.targetTokenUuid ?? null });
+        const m = tacticalModifier('attack', { actor: this.sourceActor, tokenUuid: this.sourceTokenUuid ?? null }, { actor: this.targetActor, tokenUuid: this.targetTokenUuid ?? null, area: isSuppressing(this.action) });
         const key = m.needsChoice ? `tactical: ${choiceNote(m)}` : m.applied ? `tactical: ${m.label}` : null;
         if (!key) return;
         this.modifiers[key] = m.value;
@@ -628,7 +634,7 @@ export class WeaponRollData extends RollData {
         if (view.action === 'All Out Attack') view.modifiers.aim = 0;
         // Attack specials reset specialModifiers. Add ammunition afterwards so it survives.
         await calculateAttackSpecialAttackBonuses(view);
-        await calculateAmmoAttackBonuses(view);
+        await calculateAmmoAttackBonuses(isSuppressing(view.action) ? { ...view, targetActor: null } : view);
         await calculateWeaponModifiersAttackBonuses(view);
         view.modifiers = attackModifiers(view);
         await view.calculateTotalModifiers();
@@ -642,6 +648,7 @@ export class WeaponRollData extends RollData {
         this.specialModifiers = view.specialModifiers;
         this.weaponModifiers = view.weaponModifiers;
         this.modifierTotal = view.modifierTotal;
+        this.penaltyLines = view.penaltyLines;
         this.weapon.isSelected = false;
     }
 }
