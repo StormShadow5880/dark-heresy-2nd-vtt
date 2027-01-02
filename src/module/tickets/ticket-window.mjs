@@ -4,7 +4,7 @@
  */
 import { SYSTEM_ID } from '../system-id.mjs';
 import { tr } from '../i18n.mjs';
-import { listTickets, labelsUsed } from '../rules/tickets/view.mjs';
+import { defaultStatus, listTickets, labelsUsed } from '../rules/tickets/view.mjs';
 import * as H from './ticket-html.mjs';
 import { TICKETS, currentState, markSeen, pendingWishes, seenNow, ticketContext, ticketOp, withdrawWish } from './ticket-service.mjs';
 
@@ -14,10 +14,12 @@ const REGIONS = ['header', 'bar', 'list', 'detail'];
 
 export class TicketWindow extends ApplicationV2 {
     static DEFAULT_OPTIONS = { id: 'dh-tickets', classes: ['dh-ui', 'dh-tickets-window'], position: { width: 1100, height: 740 }, window: { title: 'DH2.Tickets.Title', icon: 'fa-solid fa-ticket', resizable: true, contentClasses: ['dh-tickets-content'] } };
-    #filter = { scope: game.user.isGM ? 'all' : 'mine', status: 'active', type: '', label: '', q: '' };
+    #filter = { scope: game.user.isGM ? 'all' : 'mine', status: game.user.isGM ? 'active' : 'any', type: '', label: '', q: '' };
+    #statusChosen = false; // once the user picks a status himself, the tabs stop changing it
     #selected = null;
     #mode = 'view';
     #editComment = null;
+    #historyOpen = false;
     #drafts = new Map();
     #cache = {};
     #hooks = [];
@@ -36,7 +38,7 @@ export class TicketWindow extends ApplicationV2 {
         const users = game.users.map((u) => ({ id: u.id, name: u.name }));
         const name = (id) => users.find((u) => u.id === id)?.name ?? '?';
         return {
-            me: { userId: game.user.id, isGM: game.user.isGM }, filter: this.#filter, seen: seenNow(), selected: this.#selected, mode: this.#mode, editComment: this.#editComment,
+            me: { userId: game.user.id, isGM: game.user.isGM }, filter: this.#filter, seen: seenNow(), selected: this.#selected, mode: this.#mode, editComment: this.#editComment, historyOpen: this.#historyOpen,
             pending: pendingWishes(), users, userName: name, labels: labelsUsed(currentState()), fmt: (ts) => (ts ? new Date(ts).toLocaleString(game.i18n?.lang, { dateStyle: 'short', timeStyle: 'short' }) : '–'),
         };
     }
@@ -74,6 +76,8 @@ export class TicketWindow extends ApplicationV2 {
     }
 
     #bind(content) {
+        // the folded history keeps its state over a redraw
+        content.addEventListener('toggle', (ev) => { if (ev.target.matches?.('details.tk-history')) this.#historyOpen = ev.target.open; }, true);
         content.addEventListener('click', (ev) => { const el = ev.target.closest('[data-act]'); if (el) this.#act(el.dataset.act, el, content); });
         content.addEventListener('input', (ev) => {
             const t = ev.target;
@@ -82,7 +86,7 @@ export class TicketWindow extends ApplicationV2 {
         });
         content.addEventListener('change', (ev) => {
             const t = ev.target;
-            if (t.dataset.filter && t.dataset.filter !== 'q') { this.#filter[t.dataset.filter] = t.type === 'checkbox' ? t.checked : t.value; this.render(); }
+            if (t.dataset.filter && t.dataset.filter !== 'q') { if (t.dataset.filter === 'status') this.#statusChosen = true; this.#filter[t.dataset.filter] = t.type === 'checkbox' ? t.checked : t.value; this.render(); }
             else if (t.dataset.set && this.#selected) ticketOp('update', { id: this.#selected, patch: { [t.dataset.set]: t.value } });
         });
         content.addEventListener('submit', (ev) => { ev.preventDefault(); this.#save(ev.target); });
@@ -109,7 +113,7 @@ export class TicketWindow extends ApplicationV2 {
     async #act(act, el, content) {
         const id = this.#selected;
         switch (act) {
-            case 'scope': this.#filter.scope = el.dataset.scope; return this.render();
+            case 'scope': this.#filter.scope = el.dataset.scope; if (!this.#statusChosen) this.#filter.status = defaultStatus(el.dataset.scope); return this.render();
             case 'select': this.select(el.dataset.id); return this.render();
             case 'goto': { const n = Number(el.dataset.id); if (currentState().tickets.some((t) => t.id === n)) { this.#filter = { ...this.#filter, q: '', status: 'any', scope: 'all', archived: false }; this.select(n); this.render(); } return; }
             case 'withdraw': await withdrawWish(el.dataset.op); return this.render();

@@ -61,3 +61,34 @@ test('unread marker in the list, own change is not unread, forms for new and edi
     assert.doesNotMatch(H.formHtml(null, ctx('p1', false), T), /name="priority"/);
     assert.match(H.formHtml(null, ctx('gm', true), T), /name="priority"/);
 });
+
+test('ticket view: the comments come first and the history (created, status, assignment) is folded away in a closed details row', () => {
+    let s = state();
+    s = op(s, 'status', { id: 1, status: 'progress' }, 'gm', true);
+    const t = s.tickets.find((x) => x.id === 1);
+    const html = H.detailHtml(t, ctx('gm', true), T);
+    const [beforeDetails, history] = html.split('<details class="tk-history"');
+    assert.ok(history, 'history details row exists');
+    assert.doesNotMatch(history.split('>')[0], /\bopen\b/); // closed by default
+    assert.match(beforeDetails, /Bei mir auch/); // the comment is outside the fold
+    assert.doesNotMatch(beforeDetails, /class="tk-ev"/); // no history events outside
+    assert.match(history, /class="tk-ev"/); // created / status events inside
+    assert.doesNotMatch(history, /class="tk-comment"/);
+    // the open state survives a redraw
+    assert.match(H.detailHtml(t, ctx('gm', true, { historyOpen: true }), T), /<details class="tk-history"[^>]* open/);
+});
+
+test('tickets: the Mine tab starts with every status (a finished ticket stays visible to its author), the other tabs hide finished ones', async () => {
+    const V = await import('../src/module/rules/tickets/view.mjs');
+    assert.equal(V.defaultStatus('mine'), 'any');
+    assert.equal(V.defaultStatus('all'), 'active');
+    assert.equal(V.defaultStatus('unread'), 'active');
+    let s = state();
+    s = op(s, 'status', { id: 1, status: 'done' }, 'gm', true);
+    const me = { userId: 'p1', isGM: false };
+    assert.deepEqual(V.listTickets(s, { scope: 'mine', status: V.defaultStatus('mine') }, me, {}).map((t) => t.id), [1]);
+    assert.deepEqual(V.listTickets(s, { scope: 'mine', status: 'active' }, me, {}).map((t) => t.id), []);
+    const src = fs.readFileSync(new URL('../src/module/tickets/ticket-window.mjs', import.meta.url), 'utf8');
+    assert.match(src, /status: game\.user\.isGM \? 'active' : 'any'/);
+    assert.match(src, /#statusChosen/);
+});
