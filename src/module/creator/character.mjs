@@ -5,6 +5,7 @@
  * env = { startingXp, systemDefaults }   systemDefaults: the default system data of an agent
  *                                         (game.model.Actor.acolyte at runtime) - used for the skill list
  */
+import { HATRED_GROUPS } from '../rules/hatred.mjs';
 import { lookupRoll, tableEntries } from '../rules/private-tables.mjs';
 import { aptitudeId, aptitudeName, num } from '../rules/advancement.mjs';
 import { purchaseAdvancement } from '../rules/experience.mjs';
@@ -292,10 +293,14 @@ export function computeCharacter(draft, env) {
         if (c.resolved) {
             const picked = opts[Number(c.value)];
             if (picked.needsSpec) {
-                const sc = addChoice({ id: 'role-talent-spec', step: 'role', label: picked.needsSpec, text: true, options: [], textValue: draft.choices['role-talent-spec'] });
-                const text = String(draft.choices['role-talent-spec'] ?? '').trim();
-                sc.resolved = !!text;
-                sc.value = text || null;
+                // Hatred is chosen from the list of groups (free text could not be recognised in the attack dialog)
+                const listed = picked.talent === 'Hatred';
+                const sc = addChoice({ id: 'role-talent-spec', step: 'role', label: picked.needsSpec, text: !listed, options: listed ? HATRED_GROUPS.map((g) => option(g, g)) : [], textValue: listed ? undefined : draft.choices['role-talent-spec'] });
+                const text = listed ? String(sc.value ?? '').trim() : String(draft.choices['role-talent-spec'] ?? '').trim();
+                if (!listed) {
+                    sc.resolved = !!text;
+                    sc.value = text || null;
+                }
                 if (text) out.talents.push({ name: `${picked.talent} (${text})`, source: role.name });
             } else out.talents.push({ name: talentName(picked), source: role.name });
         }
@@ -392,7 +397,7 @@ export function computeCharacter(draft, env) {
             let name = effect.talent.name;
             let ok = true;
             if (effect.talent.choose) {
-                const choices = Array.isArray(effect.talent.choose) ? effect.talent.choose : null;
+                const choices = Array.isArray(effect.talent.choose) ? effect.talent.choose : name === 'Hatred' ? HATRED_GROUPS : null;
                 const c = addChoice({ id: 'div-talent', step: 'vitals', label: `Omen: ${name}`, text: !choices, options: choices ? choices.map((n) => option(n, n, { type: 'talent', name: n })) : [] });
                 const text = choices ? c.value : String(draft.choices['div-talent'] ?? '').trim();
                 if (!choices) {

@@ -344,7 +344,9 @@ test('T055 Hatred: a group that fits the target is ticked by itself, another tar
     const { evaluateTalentRules } = await import('../src/module/rules/talent-rules.mjs');
     assert.equal(hatredMatches('Mutants', ['Mutant Brute']), true);
     assert.equal(hatredMatches('Daemons', ['Bloodletter', 'Daemonic']), true);
-    assert.equal(hatredMatches('Heretics', ['Cultist', 'Guard Captain']), false);
+    assert.equal(hatredMatches('Heretics', ['Guard Captain', 'Lasgun Trooper']), false);
+    assert.equal(hatredMatches('Heretics', ['Cultist']), true);
+    assert.equal(hatredMatches('Xenos', ['Ork Boy']), true);
     assert.equal(hatredMatches('', ['Mutant']), false);
     const base = { talents: [{ base: 'hatred', specs: ['mutants'] }], weapon: { isMelee: true, isRanged: false }, action: 'Standard Attack', bonuses: {}, selected: {}, fate: 0 };
     const hit = evaluateTalentRules({ ...base, target: { traits: new Set(), labels: ['Mutant Brute'] } });
@@ -354,4 +356,14 @@ test('T055 Hatred: a group that fits the target is ticked by itself, another tar
     assert.equal(miss.effects.attack['Hatred (mutants)'], undefined);
     assert.equal(miss.options.find((o) => o.tick === 'hatred-group:mutants').auto, false);
     assert.equal(evaluateTalentRules({ ...base, selected: { 'hatred-group:mutants': true }, target: { traits: new Set(), labels: ['Guard Captain'] } }).effects.attack['Hatred (mutants)'], 10);
+});
+
+test('Hatred is bought from a list of groups, in advancement and in the creator (no free text)', async () => {
+    const { HATRED_GROUPS } = await import('../src/module/rules/hatred.mjs');
+    const { TALENT_SPECIALISATIONS } = await import('../src/module/rules/advancement-data.mjs');
+    assert.deepEqual(TALENT_SPECIALISATIONS.Hatred, HATRED_GROUPS);
+    for (const g of ['Daemons', 'Heretics', 'Mutants']) assert.ok(HATRED_GROUPS.includes(g), g);
+    const c = readFileSync(new URL('../src/module/creator/character.mjs', import.meta.url), 'utf8');
+    assert.match(c, /picked\.talent === 'Hatred'/);
+    assert.match(c, /name === 'Hatred' \? HATRED_GROUPS/);
 });
