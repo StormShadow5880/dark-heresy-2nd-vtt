@@ -49,3 +49,10 @@ test('talent status and the aim segments', () => {
     const a = aimSegments({ 0: 'None', 10: 'Half (+10)', 20: 'Full (+20)' }, 10);
     assert.deepEqual(a.map((x) => [x.value, x.label, x.selected]), [[0, 'None', false], [10, 'Half', true], [20, 'Full', false]]);
 });
+
+import { openingPosition } from '../src/module/rules/attack-view.mjs';
+test('first opening centres the measured window, allowing for the sidebar', () => {
+    assert.deepEqual(openingPosition({width: 466, height: 500}, 1920, 1080, 300), {left: 727, top: 290});
+    assert.deepEqual(openingPosition({width: 776, height: 600}, 1366, 768, 310), {left: 272, top: 84});
+    assert.deepEqual(openingPosition({width: 900, height: 780}, 800, 700), {left: 0, top: 0});
+});

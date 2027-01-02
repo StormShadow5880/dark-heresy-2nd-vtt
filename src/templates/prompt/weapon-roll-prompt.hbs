@@ -74,7 +74,7 @@
                     <button type="button" class="dm-link" data-dm-panel="toggle" aria-expanded="{{ui.open}}">{{ui.count}} modifiers, options {{#if ui.open}}‹{{else}}›{{/if}}</button>
                 </div>
             </div>
-            {{#if this.trainingMissing}}<p class="hint dh-rule-line dh-warn">Weapon training: {{this.trainingMissing}} missing</p>{{/if}}
+            {{#if this.trainingMissing}}<p class="hint dh-rule-line dh-warn">Weapon training: {{this.trainingMissing}} missing{{#if this.suppressionTraining}} ({{this.suppressionTraining}} included){{/if}}</p>{{/if}}
             {{#if this.reachNote}}<p class="hint dh-rule-line dh-warn">{{this.reachNote}}</p>{{/if}}
             {{#if this.sightNote}}<p class="hint dh-rule-line">{{this.sightNote}}</p>{{/if}}
         </div>
@@ -246,6 +246,7 @@
                             {{#each sightOptions as |o|}}<option value="{{o.value}}" {{#if (eq o.value @root.visibility)}}selected{{/if}}>{{o.label}}</option>{{/each}}
                         </select>
                     </div>
+                    {{#unless ui.suppressing}}
                     <div class="dh-field__wrapper">
                         <span class="dh-field__span">{{localize "DH2.Stunned.Switch"}}</span>
                         <span class="dh-field__input check">
@@ -253,6 +254,7 @@
                             {{else}}<input data-dtype="Boolean" type="checkbox" name="targetStunnedManual" {{checked this.targetStunnedManual}} title="{{localize 'DH2.Stunned.SwitchHint'}}" />{{/if}}
                         </span>
                     </div>
+                    {{/unless}}
                     {{#if this.heavyText}}
                         <div class="dh-field__wrapper">
                             <span class="dh-field__span">{{localize "DH2.Heavy.Label"}}</span>
@@ -268,12 +270,14 @@
                             </span>
                         </div>
                         {{/if}}
+                        {{#unless ui.suppressing}}
                         <div class="dh-field__wrapper">
                             <span class="dh-field__span">Shooting into a melee (−20)</span>
                             <span class="dh-field__input check">
                                 <input data-dtype="Boolean" type="checkbox" name="intoMelee" {{checked this.intoMelee}} title="A shot into a close combat costs −20. The talent Target Selection removes the penalty." />
                             </span>
                         </div>
+                        {{/unless}}
                     {{/if}}
                     {{#if this.weapon.isMelee}}
                         <div class="dh-field__wrapper">

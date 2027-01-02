@@ -27,7 +27,7 @@ test('no modifiers: just the base; junk values are ignored', () => {
     assert.equal(summariseModifiers(40, { x: 'abc', y: null }).target, 40);
 });
 
-import { reducePenalty } from '../src/module/rules/weapon-mod-model.mjs';
+import { reducePenalty, penaltyBreakdown, effectsOfWeapon } from '../src/module/rules/weapon-mod-model.mjs';
 
 test('Laspistol at 1m: the card and the roll count labels with spaces, then cap once', () => {
     const data = { action: 'Standard Attack', modifiers: { aim: '10', attack: 10, 'target stunned': 20 }, rangeBonus: 30 };
@@ -35,8 +35,8 @@ test('Laspistol at 1m: the card and the roll count labels with spaces, then cap 
     const { sum, applied } = summariseModifiers(27, mods);
     const result = resultSummary(27, mods, reducePenalty(applied, []));
     assert.deepEqual([sum, applied, result.target, result.lines.length], [70, 60, 87, 4]);
-    assert.deepEqual(attackModifiers({ ...data, action: 'Suppressing Fire - Semi' }), { attack: -20 });
-    assert.equal(summariseModifiers(27, attackModifiers({ ...data, action: 'Suppressing Fire - Full' })).target, 7);
+    assert.deepEqual(attackModifiers({ ...data, action: 'Suppressing Fire - Semi' }), { aim: '10', attack: -20, range: 30 });
+    assert.equal(summariseModifiers(27, attackModifiers({ ...data, action: 'Suppressing Fire - Full' })).target, 47);
     assert.deepEqual(data.modifiers, { aim: '10', attack: 10, 'target stunned': 20 });
 });
 
@@ -48,4 +48,29 @@ test('named bonuses, range and real penalty reduction stay distinct', () => {
     assert.equal(sum, -15);
     const total = reducePenalty(sum, [{ op: 'penalty-reduce', value: 10 }]);
     assert.equal(resultSummary(42, mods, total).target, 37);
+});
+
+test('area fire preserves shooter, weapon and range; ignores the selected victim', () => {
+    const modifiers = { attack: 10, 'target size': 20, 'target stunned': 20, 'hard target': -20,
+        'shooting into melee': -20, 'double tap': 5, sight: -10, fatigue: -10, modifier: 5 };
+    for (const action of ['Suppressing Fire - Semi', 'Suppressing Fire - Full']) {
+        const mods = attackModifiers({ action, modifiers, rangeBonus: 30, suppressionTraining: -20,
+            weaponModifiers: { 'Custom Grip': 5 }, specialModifiers: { 'Twin-Linked': 20 } });
+        assert.deepEqual(mods, { attack: -20, range: 30, sight: -10, fatigue: -10, modifier: 5,
+            'weapon training missing': -20, 'Custom Grip': 5, 'Twin-Linked': 20 });
+    }
+    assert.equal(modifiers.attack, 10);
+});
+
+test('actual installed names, capped contributions, no phantom Targeter', () => {
+    const mod = (name, enabled) => ({ name, type: 'weaponModification', system: { enabled,
+        effects: [{ op: 'penalty-reduce', value: 10, when: { ranged: true } }] } });
+    const effects = effectsOfWeapon({ items: [mod('Disabled', false), mod('Targeter', true), mod('Optic B', true)] });
+    const { total, lines } = penaltyBreakdown(-15, effects, { ranged: true });
+    assert.equal(total, 0);
+    const result = resultSummary(27, { attack: -20, modifier: 5 }, total, lines);
+    assert.deepEqual(result.lines.slice(-2).map(l => [l.label, l.value]), [['Targeter', 10], ['Optic B', 5]]);
+    for (const [value, list, ranged] of [[10, effects, true], [-20, [], true], [-20, effects, false]]) {
+        assert.deepEqual(penaltyBreakdown(value, list, { ranged }), { total: value, lines: [] });
+    }
 });

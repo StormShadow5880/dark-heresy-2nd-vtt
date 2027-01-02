@@ -86,10 +86,21 @@ export function scaled(effects, target, base, ctx = {}) {
 }
 
 /** A final negative modifier reduced by the effects (Targeter): -30 with a reduction of 10 gives -20, -5 gives 0, +10 stays +10 */
+export function penaltyBreakdown(total, effects, ctx = {}) {
+    const lines = [];
+    for (const effect of effects) {
+        if (total >= 0) break;
+        if (effect.op !== 'penalty-reduce' || !matches(effect.when, ctx)) continue;
+        const value = Math.min(-total, num(effect.value));
+        if (value <= 0) continue;
+        lines.push({ label: effect.mod || effect.label || 'Penalty reduction', value });
+        total += value;
+    }
+    return { total, lines };
+}
+
 export function reducePenalty(total, effects, ctx = {}) {
-    if (!(total < 0)) return total;
-    const by = effects.filter((e) => e.op === 'penalty-reduce' && matches(e.when, ctx)).reduce((n, e) => n + num(e.value), 0);
-    return Math.min(0, total + by);
+    return penaltyBreakdown(total, effects, ctx).total;
 }
 
 export const hasFlag = (effects, name, ctx = {}) => effects.some((e) => e.op === 'flag' && e.name === name && matches(e.when, ctx));

@@ -152,3 +152,13 @@ export function dualView({ options = [], choice = {}, plan = null, lookup = () =
     const second = on && item ? { ...weaponSummary(item), action: choice.action ?? '', penalty: plan?.allowed ? plan.penalty : null, penaltyFrom: plan?.allowed ? plan.penaltyFrom : '', problem: plan && !plan.allowed ? (plan.reasons ?? []).join('; ') : '' } : null;
     return { available: true, on, second };
 }
+
+/** Centre on the viewport, shifting only if the sidebar or a screen edge would cover it. */
+export function openingPosition({ width, height }, viewportWidth, viewportHeight, sidebar = 0) {
+    const right = viewportWidth - sidebar - width - 8;
+    const x = Math.round((viewportWidth - width) / 2);
+    return {
+        left: Math.max(0, right < 0 ? x : Math.min(right, x)),
+        top: Math.max(0, Math.round((viewportHeight - height) / 2)),
+    };
+}
