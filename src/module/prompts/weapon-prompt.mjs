@@ -1,4 +1,5 @@
 import { blockMessage } from '../combat/item-condition.mjs';
+import { meleeReachProblem } from '../rules/range.mjs';
 import { runTwoWeaponSequence } from '../rules/combat-talents.mjs';
 import { luminenStrain } from '../rules/luminen.mjs';
 import { checkPending, claimPending, secondTargetProblem, storePending } from '../combat/two-weapon.mjs';
@@ -303,6 +304,9 @@ export class WeaponAttackDialog extends DHPromptApplication {
         // a damaged or destroyed weapon cannot attack (house rule): checked here, where every attack ends
         const damaged = blockMessage(this.data.weapon);
         if (damaged) return ui.notifications.warn(damaged);
+        // a melee blow needs the enemy within reach (a Charge starts from a distance)
+        const tooFar = meleeReachProblem(this.data);
+        if (tooFar) return ui.notifications.warn(tooFar);
         // a jammed or overheated ranged weapon does not fire (melee profiles of the same weapon, e.g. Weapon Butt, are no shots)
         if (this.data.weapon?.isRanged && !this.data.weapon.isWeaponButt) {
             const block = blockOf(this.data.weapon);

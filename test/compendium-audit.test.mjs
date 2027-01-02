@@ -318,3 +318,40 @@ test('Recoil Glove (ticket #7, Core pp. 170-171): a Rare 0.5 kg tool in the tool
     assert.match(read('src/data/item-prices.yml'), /"Recoil Glove": \{ price: \d+, status: "Vorschlag – prüfen" \}/);
     assert.match(read('src/data/item-effects.yml'), /tools\/Recoil Glove:/);
 });
+
+test('T038 Combat Master (target): Double Team adds nothing, the talent rules of the attacker skip it', async () => {
+    const { evaluateTalentRules } = await import('../src/module/rules/talent-rules.mjs');
+    const base = { talents: [{ base: 'doubleteam', specs: [] }], weapon: { isMelee: true, isRanged: false }, action: 'Standard Attack', bonuses: {}, selected: { 'double-team': true }, fate: 0 };
+    assert.equal(evaluateTalentRules({ ...base }).effects.attack['Double Team'], 10);
+    const vs = evaluateTalentRules({ ...base, targetCombatMaster: true });
+    assert.equal(vs.effects.attack['Double Team'], undefined);
+    assert.equal(vs.options.some((o) => o.name === 'Double Team'), false);
+    const src = readFileSync(new URL('../src/module/rolls/roll-data.mjs', import.meta.url), 'utf8');
+    assert.match(src, /this\.weapon\.isMelee && !this\.combatMasterNote \? gangingUp/);
+});
+
+test('T002 Blind Fighting: the rule lifts the sight penalty in melee only (rules side; the ranged attack keeps it)', async () => {
+    const { sightModifier } = await import('../src/module/rules/sight.mjs');
+    const talents = [{ base: 'blindfighting', specs: [] }];
+    for (const choice of ['dim', 'dark', 'smoke']) {
+        assert.equal(sightModifier({ choice, melee: true, talents }).value, 0);
+        assert.notEqual(sightModifier({ choice, ranged: true, talents }).value, 0);
+    }
+});
+
+test('T055 Hatred: a group that fits the target is ticked by itself, another target keeps the manual box', async () => {
+    const { hatredMatches } = await import('../src/module/rules/hatred.mjs');
+    const { evaluateTalentRules } = await import('../src/module/rules/talent-rules.mjs');
+    assert.equal(hatredMatches('Mutants', ['Mutant Brute']), true);
+    assert.equal(hatredMatches('Daemons', ['Bloodletter', 'Daemonic']), true);
+    assert.equal(hatredMatches('Heretics', ['Cultist', 'Guard Captain']), false);
+    assert.equal(hatredMatches('', ['Mutant']), false);
+    const base = { talents: [{ base: 'hatred', specs: ['mutants'] }], weapon: { isMelee: true, isRanged: false }, action: 'Standard Attack', bonuses: {}, selected: {}, fate: 0 };
+    const hit = evaluateTalentRules({ ...base, target: { traits: new Set(), labels: ['Mutant Brute'] } });
+    assert.equal(hit.effects.attack['Hatred (mutants)'], 10);
+    assert.equal(hit.options.find((o) => o.tick === 'hatred-group:mutants').auto, true);
+    const miss = evaluateTalentRules({ ...base, target: { traits: new Set(), labels: ['Guard Captain'] } });
+    assert.equal(miss.effects.attack['Hatred (mutants)'], undefined);
+    assert.equal(miss.options.find((o) => o.tick === 'hatred-group:mutants').auto, false);
+    assert.equal(evaluateTalentRules({ ...base, selected: { 'hatred-group:mutants': true }, target: { traits: new Set(), labels: ['Guard Captain'] } }).effects.attack['Hatred (mutants)'], 10);
+});

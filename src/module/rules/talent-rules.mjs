@@ -13,6 +13,7 @@
  *   fate          'declare' (spent when the attack is made, hit or miss) | 'on-success' (spent only if the attack test succeeded): one Fate Point per chosen use
  * Nothing here is a general bonus box: every rule belongs to a talent the character really has.
  */
+import { hatredMatches } from './hatred.mjs';
 import { hasTalent, specsOf } from './talent-query.mjs';
 
 const norm = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -64,11 +65,17 @@ export function evaluateTalentRules(ctx) {
         ticks.set('daemon-target', { checked, auto });
         options.push({ tick: 'daemon-target', label: 'Target is a Daemon', name: 'Target is a Daemon', tip: 'Daemonhunter / Instrument of His Will', talent: 'Daemonhunter / Instrument of His Will', source: 'PG 60 / 61 EB', checked, auto, fate: null, disabled: '' });
     }
+    // Hatred: a group that fits what is known about the target is ticked by itself (rules/hatred.mjs); otherwise the box stays manual
+    if (ctx.target?.labels?.length) {
+        for (const group of specsOf(ctx.talents, 'Hatred')) if (hatredMatches(group, ctx.target.labels)) ticks.set(`hatred-group:${group}`, { checked: true, auto: true });
+    }
     const tickOf = (rule, group = '') => `${rule.tick ?? rule.id}${group ? `:${group}` : ''}`;
     const isChecked = (tick) => ticks.get(tick)?.checked ?? !!selected[tick];
 
     for (const rule of TALENT_RULES) {
         if (!hasTalent(ctx.talents, rule.talent) || !conditionMet(rule, ctx)) continue;
+        // Combat Master (target): no outnumbering bonus against it, and Double Team adds none either (GRW 124)
+        if (ctx.targetCombatMaster && rule.talent === 'Double Team') continue;
         // the specialisation has to fit the weapon (Inescapable Attack (Melee) / (Ranged)); a talent without it does not apply
         if (rule.spec) {
             const specs = specsOf(ctx.talents, rule.talent);

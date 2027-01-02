@@ -74,6 +74,20 @@ async function calculatePsychicAbilityMaxRange(rollData) {
 
 export const MELEE_REACH = 3;
 
+/** A Charge starts from a distance (the move comes first); every other melee attack needs the enemy in reach */
+const REACH_EXEMPT_ACTIONS = ['Charge'];
+
+/**
+ * Is this melee attack out of reach? '' when it is fine, otherwise the reason. No target (distance 0) and ranged weapons are never blocked here.
+ * @param d { weapon: { isMelee }, distance, action }
+ */
+export function meleeReachProblem(d = {}) {
+    if (!d.weapon?.isMelee) return '';
+    const dist = Number(d.distance) || 0;
+    if (dist <= MELEE_REACH || REACH_EXEMPT_ACTIONS.includes(d.action)) return '';
+    return `The target is ${Math.round(dist * 10) / 10} m away: a melee attack needs it within reach (${MELEE_REACH} m). Close in first.`;
+}
+
 /**
  * @param rollData {RollData}
  */

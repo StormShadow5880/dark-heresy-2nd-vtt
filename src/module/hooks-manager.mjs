@@ -63,6 +63,7 @@ import { isExecutor, registerExecutor, registerExecutorSetting } from './actions
 import { registerShocking } from './actions/shocking.mjs';
 import { registerCriticalEffects } from './actions/critical-effects.mjs';
 import { registerTransfers } from './actions/transfers.mjs';
+import { registerDisarmDrop } from './combat/disarm-drop.mjs';
 import { registerConditions, stampConditionIds } from './combat/conditions.mjs';
 import { registerDrugs } from './combat/drug-use.mjs';
 import { registerTactical } from './tactical/tactical-actions.mjs';
@@ -258,6 +259,7 @@ Enable Debug with: game.dh.debug = true
         registerDrugs();
         registerTactical();
         registerTransfers();
+        registerDisarmDrop();
         if (moduleOn('market')) {
             registerAvailability();
             registerOrders();
