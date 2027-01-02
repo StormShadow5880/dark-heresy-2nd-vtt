@@ -64,3 +64,7 @@ data, so the GM enters the amounts; once they are supplied they can be calculate
 1. Target a token → First Aid; without target → warning, no roll. 2. Heavily/Critically damaged patient: check modifiers on the card.
 3. First Aid twice on one patient without a rest between → refused (GM can override); finish a "24 h rest" with full rest, then it works again. 4. Fate: Heal with 0 fate / with critical damage.
 5. Cast Endurance / Invigourate with tokens inside/outside the range. 5a. Seal Wounds on a critically hurt, bleeding target (critical first, Bleeding gone, attempt shown on the Combat tab); a second cast on the same target is refused. 5b. Shape Flesh with "Restore a body part": pass and fail the Toughness test (fail: unconscious banner, wakes with Fatigue Threshold − Toughness Bonus). 6. Press "Apply now" twice → second does nothing.
+
+## Cauterise (Pyromancy)
+
+Half Action, touch, Willpower +20. After a successful manifestation a card removes the **Bleeding** (Blood Loss) effect from the psyker or from a character he can touch (a choice when both are possible; in a running combat within 1.5 m). Nothing else is healed. No Psy Rating is needed for the effect, there is no attempt limit and no fatigue. A target without Blood Loss gets a notice and nothing is booked. Staunch Bleeding (a different power) is not automated.

@@ -229,7 +229,7 @@ test('Seal Wounds: effective psy rating + rule degrees, critical damage first, t
 test('Seal Wounds does NOT stop Blood Loss (Cauterise does): no stopBleeding on its card, no "bleeding only" treatment, the compendium text says so', async () => {
     const { readFileSync } = await import('node:fs');
     const src = readFileSync(new URL('../src/module/actions/healing-manager.mjs', import.meta.url), 'utf8');
-    const card = src.slice(src.indexOf('async function sealWoundsCard'), src.indexOf('async function shapeFleshRestore'));
+    const card = src.slice(src.indexOf('async function sealWoundsCard'), src.indexOf('async function cauteriseCard'));
     assert.doesNotMatch(card, /stopBleeding/);
     assert.doesNotMatch(card, /'bleeding'/);
     assert.match(card, /Blood Loss is not stopped/);
@@ -238,5 +238,29 @@ test('Seal Wounds does NOT stop Blood Loss (Cauterise does): no stopBleeding on 
     assert.match(text, /does not stop Blood Loss \(see Cauterise\)/);
     assert.doesNotMatch(text, /Blood Loss stops/);
     // First Aid keeps stopping Blood Loss
-    assert.match(src, /if \(op\.stopBleeding\)/);
+    assert.match(src, /op\.stopBleeding/);
+});
+
+test('Cauterise (Pyromancy, touch): recognised by name, ends Blood Loss only - nothing is healed, no Psy Rating needed, no attempt limit', async () => {
+    assert.equal(healingPowerKind({ name: 'Cauterise' }), 'cauterise');
+    assert.equal(healingPowerKind({ name: 'Staunch Bleeding' }), null); // a different power, not automated here
+    const view = healingCardView({ state: 'done', entries: [
+        { uuid: 'a', name: 'Bob', op: { type: 'bleeding' }, state: 'done', result: { bleedingStopped: true } },
+        { uuid: 'b', name: 'Eve', op: { type: 'bleeding' }, state: 'done', result: { bleedingStopped: false } },
+    ] });
+    assert.equal(view.entries[0].line, 'Blood Loss stopped');
+    assert.equal(view.entries[1].line, 'no Blood Loss');
+    assert.equal(view.entries[0].woundsLine, undefined);
+    assert.equal(view.totalHealed, 0);
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(new URL('../src/module/actions/healing-manager.mjs', import.meta.url), 'utf8');
+    const card = src.slice(src.indexOf('async function cauteriseCard'), src.indexOf('async function shapeFleshRestore'));
+    assert.match(card, /c\.id === 'bleeding'/); // only a bleeding target is treated
+    assert.match(card, /type: 'bleeding'/); // no heal operation
+    assert.doesNotMatch(card, /recordAttempt|attemptAllows|allowCritical|amount/);
+    // the dispatch comes BEFORE the Psy Rating check
+    assert.ok(src.indexOf("kind === 'cauterise'") < src.indexOf('if (pr < 1) return false;'));
+    // the apply step skips the wound healing for this operation and removes the Bleeding effect
+    assert.match(src, /else if \(op\.type !== 'bleeding'\)/);
+    assert.match(src, /op\.stopBleeding \|\| op\.type === 'bleeding'/);
 });

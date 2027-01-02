@@ -225,7 +225,7 @@ async function resolveCard(messageId, userId) {
             const r = computeFatigueRemoval(actor.system.fatigue?.value, op.amount);
             await actor.update({ 'system.fatigue.value': r.after });
             entry.result = { ...r, removed: r.removed };
-        } else {
+        } else if (op.type !== 'bleeding') {
             const w = actor.system.wounds;
             const before = actorInjury(actor);
             const r = computeHealing({ value: w.value, max: w.max, critical: w.critical }, op.amount, { allowCritical: op.allowCritical !== false });
@@ -233,7 +233,7 @@ async function resolveCard(messageId, userId) {
             const after = actorInjury(actor);
             entry.result = { ...r, max: w.max, stateBefore: before.state, stateAfter: after.state, pinning: !!op.pinning };
         }
-        if (op.stopBleeding) {
+        if (op.stopBleeding || op.type === 'bleeding') {
             const bleeding = conditionsOf(actor).filter((c) => c.id === 'bleeding');
             if (bleeding.length) await actor.deleteEmbeddedDocuments('ActiveEffect', bleeding.map((c) => c.effectId));
             entry.result = { ...entry.result, bleedingStopped: bleeding.length > 0 };
@@ -414,6 +414,8 @@ export async function requestHealingPower(actionData) {
         }
         return false;
     }
+    // Cauterise needs no Psy Rating of its own: the manifestation is enough
+    if (kind === 'cauterise') return cauteriseCard(psyker);
     if (pr < 1) return false;
     if (kind === 'endurance') return enduranceCard(psyker, pr);
     if (kind === 'invigourate') return invigourateCard(psyker, pr);
@@ -489,6 +491,34 @@ async function sealWoundsCard(psyker, pr, rd) {
         entries: [{ uuid: patient.uuid, name: patient.name, op: { type: 'heal', amount, allowCritical: true } }],
     });
     await recordAttempt(patient, 'sealWounds', { success: true, amount, healer: psyker.name, self: patient === psyker });
+    return true;
+}
+
+/**
+ * Cauterise (Pyromancy, Half Action, touch): the target, the psyker himself or a character he can touch, loses Blood Loss. Nothing else is
+ * healed. No attempt limit and no fatigue.
+ */
+async function cauteriseCard(psyker) {
+    const patient = await choosePatient(psyker, 'Cauterise');
+    if (!patient) return true;
+    const problem = touchProblem(psyker, patient);
+    if (problem) {
+        ui.notifications.warn(`${problem} The flames find no way to the wound.`);
+        return true;
+    }
+    if (!conditionsOf(patient).some((c) => c.id === 'bleeding')) {
+        ui.notifications.info(`${patient.name} is not suffering from Blood Loss.`);
+        return true;
+    }
+    await createAndApply({
+        kind: 'cauterise',
+        title: 'Cauterise',
+        healerName: psyker.name,
+        healerUuid: psyker.uuid,
+        subtitle: `Patient: ${patient.name}`,
+        info: ['The wound is seared shut: Blood Loss ends. Nothing else is healed.'],
+        entries: [{ uuid: patient.uuid, name: patient.name, op: { type: 'bleeding' } }],
+    });
     return true;
 }
 

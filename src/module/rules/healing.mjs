@@ -233,6 +233,7 @@ export function healingPowerKind(power) {
     if (name === 'invigourate') return 'invigourate';
     if (name === 'seal wounds') return 'sealWounds';
     if (name === 'shape flesh') return 'shapeFlesh';
+    if (name === 'cauterise') return 'cauterise';
     return null;
 }
 
@@ -256,6 +257,10 @@ export function healingCardView(card) {
             view.wastedLine = r.wasted > 0 ? `${r.wasted} point${r.wasted > 1 ? 's' : ''} could not be used` : '';
             view.after = `${r.after.value} / ${r.max} wounds${r.after.critical ? `, ${r.after.critical} critical` : ''}`;
             view.stateLine = r.stateBefore !== r.stateAfter ? `${STATE_LABELS[r.stateBefore]} → ${STATE_LABELS[r.stateAfter]}` : STATE_LABELS[r.stateAfter];
+        }
+        if (r && e.op?.type === 'bleeding') {
+            view.line = r.bleedingStopped ? 'Blood Loss stopped' : 'no Blood Loss';
+            view.after = '';
         }
         if (r && e.op?.type === 'fatigue') {
             view.line = r.removed > 0 ? `${r.removed} fatigue level${r.removed > 1 ? 's' : ''} removed` : 'no fatigue removed';
