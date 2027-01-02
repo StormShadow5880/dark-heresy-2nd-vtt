@@ -282,3 +282,22 @@ test('Sights (p. 163-165): only one sight per weapon, the Omni-Scope included; o
     assert.equal(can('Targeter', ['Telescopic Sight']), true);
     assert.equal(can('Modified Stock', ['Omni-Scope']), true);
 });
+
+test('Hrax home world bonus "A Keen Blade" (ticket #6): an option of the attack dialog for melee weapons, +10 Weapon Skill only when ticked', async () => {
+    const { homeworldAttackOptions } = await import('../src/module/rules/homeworld-attack.mjs');
+    const hrax = { homeWorld: 'Hrax' };
+    const off = homeworldAttackOptions({ bio: hrax, weapon: { isMelee: true }, selected: {} });
+    assert.equal(off.options.length, 1);
+    assert.equal(off.options[0].tick, 'keen-blade');
+    assert.equal(off.options[0].checked, false);
+    assert.deepEqual(off.attack, {}); // nothing is on by default
+    const on = homeworldAttackOptions({ bio: hrax, weapon: { isMelee: true }, selected: { 'keen-blade': true } });
+    assert.deepEqual(on.attack, { 'A Keen Blade (Hrax)': 10 });
+    assert.equal(on.options[0].checked, true);
+    // not for another home world, and not for a ranged weapon
+    assert.deepEqual(homeworldAttackOptions({ bio: { homeWorld: 'Kalto' }, weapon: { isMelee: true } }).options, []);
+    assert.deepEqual(homeworldAttackOptions({ bio: hrax, weapon: { isMelee: false } }).options, []);
+    assert.deepEqual(homeworldAttackOptions(), { options: [], attack: {} });
+    // wired into the attack evaluation
+    assert.match(read('src/module/rolls/roll-data.mjs'), /homeworldAttackOptions\(\{ bio: actor\.system\?\.bio/);
+});
