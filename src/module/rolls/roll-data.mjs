@@ -48,7 +48,7 @@ import { choiceNote, tacticalModifier } from '../tactical/tactical-modifiers.mjs
 import { meleeRulesMode } from '../melee-mode.mjs';
 import { armedStateText, fighterOf, targetArmedState, unarmedAttackMalus } from '../rules/unarmed.mjs';
 import { toFormula } from '../rules/formula.mjs';
-import { isSuppressing, attackModifiers, resultSummary, summariseModifiers } from '../rules/roll-summary.mjs';
+import { gangingUp, isSuppressing, attackModifiers, resultSummary, summariseModifiers } from '../rules/roll-summary.mjs';
 
 /** The key of a characteristic from its short name or key ("Per", "weaponSkill") */
 export function keyOfShort(actor, short) {
@@ -280,7 +280,7 @@ export class WeaponRollData extends RollData {
     stunned = { value: 0, source: null, text: '' };
     /** the shot goes into a melee (−20, unless Target Selection): chosen in the dialog */
     intoMelee = false;
-    /** melee: more attackers than defenders (+10 Weapon Skill); Double Team comes on top of it */
+    /** Ganging Up (p. 229): 2:1 grants +10 WS, 3:1 or more grants +20; Double Team comes on top of it */
     outnumbering = false;
     reachNote = '';
     /** how well the attacker sees the target (rules/sight.mjs): chosen in the dialog, never guessed */
@@ -338,7 +338,8 @@ export class WeaponRollData extends RollData {
         } else {
             delete this.modifiers['unarmed vs armed'];
         }
-        if (this.weapon.isMelee && this.outnumbering) this.modifiers['outnumbering'] = 10;
+        const advantage = this.weapon.isMelee ? gangingUp(this.outnumbering) : 0;
+        if (advantage) this.modifiers['outnumbering'] = advantage;
         else delete this.modifiers['outnumbering'];
         // Shooting into a melee: −20 (Target Selection removes it). A choice of the dialog, never guessed.
         if (this.weapon.isRanged && this.intoMelee) {

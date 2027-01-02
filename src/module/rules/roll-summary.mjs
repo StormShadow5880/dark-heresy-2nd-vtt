@@ -65,3 +65,9 @@ export function attackModifiers({ action, modifiers, specialModifiers, weaponMod
     if (suppressionTraining) result['weapon training missing'] = suppressionTraining;
     return result;
 }
+
+// DH2 p. 229, Ganging Up. Older forms saved a checkbox.
+export function gangingUp(value) {
+    if (value === true || Number(value) === 10) return 10;
+    return Number(value) === 20 ? 20 : 0;
+}

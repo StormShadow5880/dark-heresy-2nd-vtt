@@ -56,3 +56,16 @@ test('first opening centres the measured window, allowing for the sidebar', () =
     assert.deepEqual(openingPosition({width: 776, height: 600}, 1366, 768, 310), {left: 272, top: 84});
     assert.deepEqual(openingPosition({width: 900, height: 780}, 800, 700), {left: 0, top: 0});
 });
+
+import { gangingUp } from '../src/module/rules/roll-summary.mjs';
+
+test('Ganging Up accepts old checkboxes and only the two legal numeric bonuses', () => {
+    assert.deepEqual([false, true, '0', '10', '20', 20, 30, undefined].map(gangingUp), [0, 10, 0, 10, 20, 20, 0, 0]);
+});
+
+test('short labels keep the original action for the roll', () => {
+    const { tiles } = attackTiles(opt('Semi-Auto Burst', 'Suppressing Fire - Semi', 'Suppressing Fire - Full'), '', true);
+    assert.equal(tiles[0].name, 'Semi-Auto Burst');
+    assert.equal(tiles[0].label, 'Semi-auto');
+    assert.notEqual(tiles[1].label, tiles[2].label);
+});

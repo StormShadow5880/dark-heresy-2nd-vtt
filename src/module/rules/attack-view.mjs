@@ -7,9 +7,14 @@ export const RANGED_ICONS = { 'Standard Attack': 'single', 'Semi-Auto Burst': 'b
 export const MAX_TILES = 4;
 
 /** Up to four tiles; the chosen action is always among them, the rest is "more" (the original list in the panel) */
+const SHORT_ATTACK = {
+    'Standard Attack': 'Standard', 'Semi-Auto Burst': 'Semi-auto', 'Full Auto Burst': 'Full auto',
+    'Suppressing Fire - Semi': 'Suppress · S', 'Suppressing Fire - Full': 'Suppress · F',
+    'Swift Attack': 'Swift', 'Lightning Attack': 'Lightning', 'All Out Attack': 'All out',
+};
 export function attackTiles(options = [], selected = '', ranged = false) {
     const icons = ranged ? RANGED_ICONS : MELEE_ICONS;
-    const all = options.map((o) => ({ name: o.name, label: o.name, disabled: !!o.disabled, reason: o.reason ?? '', icon: icons[o.name] ?? (ranged ? 'single' : 'standard'), selected: o.name === selected }));
+    const all = options.map((o) => ({ name: o.name, label: SHORT_ATTACK[o.name] ?? o.name, disabled: !!o.disabled, reason: o.reason ?? '', icon: icons[o.name] ?? (ranged ? 'single' : 'standard'), selected: o.name === selected }));
     const known = all.filter((t) => icons[t.name]);
     const pool = known.length ? known : all;
     let shown = pool.slice(0, MAX_TILES);
@@ -63,7 +68,6 @@ export function situationToggles(d = {}) {
     out.push(auto
         ? { field: 'targetStunnedManual', label: 'Stunned', pressed: true, auto: true, hint: 'Detected on the target' }
         : { field: 'targetStunnedManual', label: 'Stunned', pressed: !!d.targetStunnedManual, auto: false, hint: 'The target is stunned' });
-    if (d.weapon?.isMelee) out.push({ field: 'outnumbering', label: 'Outnumbering', pressed: !!d.outnumbering, auto: false, hint: 'More attackers than defenders (+10)' });
     if (d.weapon?.isRanged) out.push({ field: 'intoMelee', label: 'Into melee', pressed: !!d.intoMelee, auto: false, hint: 'Shooting into a close combat (−20)' });
     if (d.heavyText) out.push({ field: 'braced', label: 'Braced', pressed: !!d.braced, auto: false, hint: 'The heavy weapon is braced' });
     if (d.hasEyeOfVengeanceAvailable) out.push({ field: 'eyeOfVengeance', label: 'Eye of Vengeance', pressed: !!d.eyeOfVengeance, auto: false, hint: 'Use Eye of Vengeance' });

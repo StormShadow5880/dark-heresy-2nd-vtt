@@ -11,7 +11,7 @@ import { blockOf, troubleView } from '../combat/weapon-state.mjs';
 import { consumeInspired } from '../combat/inspire.mjs';
 import { forgetAttack, rememberAttack } from '../rolls/dialog-memory-store.mjs';
 import { fitTags, observeTags, placeTwoWeapon, toggleTagDetail } from '../ui/attack-layout.mjs';
-import { isSuppressing } from '../rules/roll-summary.mjs';
+import { isSuppressing, gangingUp } from '../rules/roll-summary.mjs';
 import { openingPosition, PanelState, dualView, aimIntent, aimSegments, attackTiles, dialFill, onceAtATime, panelPlacement, rangedFacts, sightIntent, situationToggles, talentIntent, talentViews, tileIntent, toggleIntent, weaponTags } from '../rules/attack-view.mjs';
 import { DarkHeresySettings } from '../dark-heresy-settings.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
@@ -54,6 +54,14 @@ export class WeaponAttackDialog extends DHPromptApplication {
     _activateListeners(html) {
         const el = this.element;
         html.find('.dm-mode').click((ev) => { ev.preventDefault(); if (!ev.currentTarget.disabled) this._drive(tileIntent(ev.currentTarget.dataset.actionName)); });
+        html.find('.dm-choice').click((ev) => {
+            ev.preventDefault();
+            const { field, value } = ev.currentTarget.dataset;
+            this._drive({ field, value });
+        });
+        html.find('.dm-other').change((ev) => {
+            if (ev.currentTarget.value) this._drive(tileIntent(ev.currentTarget.value));
+        });
         html.find('.dm-aim').click((ev) => { ev.preventDefault(); this._drive(aimIntent(ev.currentTarget.dataset.value)); });
         html.find('.dm-sight').change((ev) => this._drive(sightIntent(ev.currentTarget.value)));
         html.find('.dm-talent').click((ev) => {
@@ -216,6 +224,9 @@ export class WeaponAttackDialog extends DHPromptApplication {
             icons: `systems/${SYSTEM_ID}/icons/attack`,
             tiles,
             more,
+            other: (this.data.actionOptions ?? []).filter((o) => !tiles.some((t) => t.name === o.name)),
+            las: this.data.isLasWeapon ? this.data.lasModes.map((mode) => ({ mode, active: mode === this.data.lasMode })) : [],
+            advantage: gangingUp(this.data.outnumbering),
             fill: dialFill(preview.result.target),
             fillFrom: this._prevFill ?? 0,
             count: preview.result.lines.length,
