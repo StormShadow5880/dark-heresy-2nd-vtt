@@ -2118,6 +2118,8 @@
       },
       "Header": {
         "Subfaction": "Unterfraktion",
+        "HatredGroup": "Gruppe (Hatred)",
+        "HatredGroupTip": "Die Gruppe, zu der dieses Wesen gehört. Wer Hatred genau für diese Gruppe hat, bekommt den Bonus automatisch angehakt.",
         "Threat": "Bedrohung",
         "Serious": "Schwer",
         "Critical": "Kritisch",

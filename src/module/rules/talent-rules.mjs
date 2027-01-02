@@ -66,8 +66,8 @@ export function evaluateTalentRules(ctx) {
         options.push({ tick: 'daemon-target', label: 'Target is a Daemon', name: 'Target is a Daemon', tip: 'Daemonhunter / Instrument of His Will', talent: 'Daemonhunter / Instrument of His Will', source: 'PG 60 / 61 EB', checked, auto, fate: null, disabled: '' });
     }
     // Hatred: a group that fits what is known about the target is ticked by itself (rules/hatred.mjs); otherwise the box stays manual
-    if (ctx.target?.labels?.length) {
-        for (const group of specsOf(ctx.talents, 'Hatred')) if (hatredMatches(group, ctx.target.labels)) ticks.set(`hatred-group:${group}`, { checked: true, auto: true });
+    if (ctx.target?.group) {
+        for (const group of specsOf(ctx.talents, 'Hatred')) if (hatredMatches(group, ctx.target.group)) ticks.set(`hatred-group:${group}`, { checked: true, auto: true });
     }
     const tickOf = (rule, group = '') => `${rule.tick ?? rule.id}${group ? `:${group}` : ''}`;
     const isChecked = (tick) => ticks.get(tick)?.checked ?? !!selected[tick];
