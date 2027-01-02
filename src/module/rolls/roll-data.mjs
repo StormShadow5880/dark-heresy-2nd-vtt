@@ -47,7 +47,7 @@ import { choiceNote, tacticalModifier } from '../tactical/tactical-modifiers.mjs
 import { meleeRulesMode } from '../melee-mode.mjs';
 import { armedStateText, fighterOf, targetArmedState, unarmedAttackMalus } from '../rules/unarmed.mjs';
 import { toFormula } from '../rules/formula.mjs';
-import { resultSummary, summariseModifiers } from '../rules/roll-summary.mjs';
+import { attackModifiers, resultSummary, summariseModifiers } from '../rules/roll-summary.mjs';
 
 /** The key of a characteristic from its short name or key ("Per", "weaponSkill") */
 export function keyOfShort(actor, short) {
@@ -254,7 +254,9 @@ export class WeaponRollData extends RollData {
 
     /** Targeter: a final penalty of the test is reduced (data: src/data/weapon-mod-effects.yml) */
     async calculateTotalModifiers() {
-        await super.calculateTotalModifiers();
+        // Modifier labels (e.g. "target stunned", "Twin-Linked") are not Roll variables.
+        // Use the same numeric sum and cap as the breakdown, including when chat recalculates.
+        this.modifierTotal = this.summary.applied;
         if (this.weapon) this.modifierTotal = reducePenalty(this.modifierTotal, effectsOfWeapon(this.weapon), { ranged: !!this.weapon.isRanged, action: this.action });
     }
 
@@ -579,15 +581,7 @@ export class WeaponRollData extends RollData {
         // Devastating Assault: the manual choices of the first All Out Attack carry over
         if (this.secondAttack?.manual) Object.assign(this.modifiers, this.secondAttack.manual);
 
-        // Size Bonus should not change after initial targeting
-        if(this.targetActor && this.targetActor.system.size) {
-            try {
-                const size = Number.parseInt(this.targetActor.system.size);
-                this.modifiers['target-size'] = (size - 4) * 10;
-            } catch (error) {
-                ui.notifications.warn('The target\'s size is unclear. Ignored.');
-            }
-        }
+        // update() already derives target size via hitModifierAgainst. Never add a second key.
 
         // Talents
         if(this.sourceActor.hasTalent('Eye of Vengeance') && this.sourceActor.system.fate.value > 0) {
@@ -621,35 +615,29 @@ export class WeaponRollData extends RollData {
         }
     }
 
+    /** Project one attack without changing form fields, spending Aim or selecting a weapon. */
+    async attackPreview() {
+        const view = Object.assign(Object.create(Object.getPrototypeOf(this)), this, {
+            modifiers: { ...this.modifiers }, specialModifiers: {}, weaponModifiers: {},
+        });
+        if (view.action === 'All Out Attack') view.modifiers.aim = 0;
+        // Attack specials reset specialModifiers. Add ammunition afterwards so it survives.
+        await calculateAttackSpecialAttackBonuses(view);
+        await calculateAmmoAttackBonuses(view);
+        await calculateWeaponModifiersAttackBonuses(view);
+        view.modifiers = attackModifiers(view);
+        await view.calculateTotalModifiers();
+        return view;
+    }
+
     async finalize() {
+        const view = await this.attackPreview();
         if (this.sourceActor?.getFlag?.(SYSTEM_ID, AIM_FLAG)) await this.sourceActor.unsetFlag(SYSTEM_ID, AIM_FLAG);
-        // Remove Aim Modifier for All out attack in the case
-        // where aim was selected and then the attack changed
-        if(this.action === 'All Out Attack') {
-            this.modifiers['aim'] = 0;
-        }
-
-        await calculateAmmoAttackBonuses(this);
-        await calculateAttackSpecialAttackBonuses(this);
-        await calculateWeaponModifiersAttackBonuses(this);
-        this.modifiers = {
-            ...this.modifiers,
-            ...this.specialModifiers,
-            ...this.weaponModifiers,
-            range: this.rangeBonus,
-        };
-
-        // Unselect Weapon -- UI issues if it's selected on start
+        this.modifiers = view.modifiers;
+        this.specialModifiers = view.specialModifiers;
+        this.weaponModifiers = view.weaponModifiers;
+        this.modifierTotal = view.modifierTotal;
         this.weapon.isSelected = false;
-
-        // Suppressing Fire ignores other modifiers
-        if (this.action.includes('Suppressing Fire')) {
-            this.modifiers = {
-                'attack': -20
-            }
-        }
-
-        await this.calculateTotalModifiers();
     }
 }
 
