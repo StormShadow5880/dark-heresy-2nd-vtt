@@ -282,3 +282,39 @@ test('Sights (p. 163-165): only one sight per weapon, the Omni-Scope included; o
     assert.equal(can('Targeter', ['Telescopic Sight']), true);
     assert.equal(can('Modified Stock', ['Omni-Scope']), true);
 });
+
+test('Hrax home world bonus "A Keen Blade" (ticket #6): an option of the attack dialog for melee weapons, +10 Weapon Skill only when ticked', async () => {
+    const { homeworldAttackOptions } = await import('../src/module/rules/homeworld-attack.mjs');
+    const hrax = { homeWorld: 'Hrax' };
+    const off = homeworldAttackOptions({ bio: hrax, weapon: { isMelee: true }, selected: {} });
+    assert.equal(off.options.length, 1);
+    assert.equal(off.options[0].tick, 'keen-blade');
+    assert.equal(off.options[0].checked, false);
+    assert.deepEqual(off.attack, {}); // nothing is on by default
+    const on = homeworldAttackOptions({ bio: hrax, weapon: { isMelee: true }, selected: { 'keen-blade': true } });
+    assert.deepEqual(on.attack, { 'A Keen Blade (Hrax)': 10 });
+    assert.equal(on.options[0].checked, true);
+    // not for another home world, and not for a ranged weapon
+    assert.deepEqual(homeworldAttackOptions({ bio: { homeWorld: 'Kalto' }, weapon: { isMelee: true } }).options, []);
+    assert.deepEqual(homeworldAttackOptions({ bio: hrax, weapon: { isMelee: false } }).options, []);
+    assert.deepEqual(homeworldAttackOptions(), { options: [], attack: {} });
+    // wired into the attack evaluation
+    assert.match(read('src/module/rolls/roll-data.mjs'), /homeworldAttackOptions\(\{ bio: actor\.system\?\.bio/);
+});
+
+test('Recoil Glove (ticket #7, Core pp. 170-171): a Rare 0.5 kg tool in the tools pack, listed in the market, with the book text and the rule as a note (the one-handed penalty itself is not calculated)', () => {
+    const tool = packs('tools/tools.yml').find((d) => d.name === 'Recoil Glove');
+    assert.ok(tool);
+    assert.equal(tool.type, 'tool');
+    assert.equal(tool.data.availability, 'Rare');
+    assert.equal(tool.data.weight, 0.5);
+    // the text of the Core Rulebook p. 171 as given by the user (three sentences, unchanged)
+    assert.match(tool.data.description, /^This heavy gauntlet uses interlocking plates laced with memory wire to stiffen in a protective grip, absorbing the shock from powerful hand weapons\./);
+    assert.match(tool.data.description, /can fire a Basic weapon with one hand without the normal -20 penalty, and can wield pistol weapons that normally require two hands in one hand without penalty\./);
+    assert.match(tool.data.description, /specialised weapon training is still required to use the weapon properly, without which the Untrained penalty of -20 still applies\.$/);
+    const list = JSON.parse(read('src/data/market-list.json'));
+    const entry = Object.values(list.items.tools).find((e) => e.name === 'Recoil Glove');
+    assert.deepEqual([entry.stage, entry.access], ['rare', 'regular']);
+    assert.match(read('src/data/item-prices.yml'), /"Recoil Glove": \{ price: \d+, status: "Vorschlag – prüfen" \}/);
+    assert.match(read('src/data/item-effects.yml'), /tools\/Recoil Glove:/);
+});

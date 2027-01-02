@@ -40,6 +40,7 @@ import { haywireLevelFor } from '../tactical/haywire-lookup.mjs';
 import { L } from '../tactical/texts.mjs';
 import { trainingHint } from '../rules/weapon-training.mjs';
 import { vivisectionHint } from '../rules/action-offers.mjs';
+import { homeworldAttackOptions } from '../rules/homeworld-attack.mjs';
 import { namedTalents } from '../rules/test-offers.mjs';
 import { killingStrikeState } from '../rules/tactical/killing-strike.mjs';
 import { accountOf } from '../combat/action-account.mjs';
@@ -529,6 +530,10 @@ export class WeaponRollData extends RollData {
         this.trainingNote = L(training?.text ?? '');
         this.trainingMissing = (training?.missing ?? []).map((m) => m.replace(/^(Exotic )?Weapon Training \(|\)$/g, '')).join(', ');
         this.vivisectionNote = vivisectionHint({ named: namedTalents(actor.items), calledShot: !!this.isCalledShot, melee: !!this.weapon.isMelee, ranged: !!this.weapon.isRanged });
+        // home world bonus of the attack (Hrax: A Keen Blade): an option the player ticks, listed with the talents
+        const origin = homeworldAttackOptions({ bio: actor.system?.bio, weapon: { isMelee: !!this.weapon.isMelee }, selected: this.talentSelected });
+        this.talentPlan.options.push(...origin.options);
+        Object.assign(this.talentPlan.effects.attack, origin.attack);
         this.talentOptions = this.talentPlan.options;
         for (const key of this.talentAttackKeys) delete this.modifiers[key];
         this.talentAttackKeys = [];

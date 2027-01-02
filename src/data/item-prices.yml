@@ -383,6 +383,7 @@ tools:
   "Chrono": { price: 20, status: "IM-Tabellenpreis" }
   "Combat Vest": { price: 100, status: "Hausregel – abgeleitet" }
   "Glow-Globe": { price: 30, status: "IM-Tabellenpreis" }
+  "Recoil Glove": { price: 300, status: "Vorschlag – prüfen" }
   "Stablight": { price: 30, status: "IM-Tabellenpreis" }
   "Rebreather": { price: 200, status: "IM-Tabellenpreis" }
   "Entrenching Tool": { price: 20, status: "IM-Tabellenpreis" }

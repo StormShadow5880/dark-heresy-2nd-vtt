@@ -604,7 +604,7 @@ system:
     description: 'The psyker touches himself or an organic target and knits its wounds
         together. The target is healed of wounds equal to [[@pr]] plus one for every
         degree of success on the Focus Power Test; critical damage is healed first, then
-        normal damage, and Blood Loss stops. Seal Wounds does not remove maiming injuries
+        normal damage. Seal Wounds does not stop Blood Loss (see Cauterise) and does not remove maiming injuries
         and does not restore lost body parts (see Shape Flesh). Each target can be
         treated by Seal Wounds only once between two long rests, whether the attempt
         succeeds or not; First Aid has the same limit, kept separately. Seal Wounds

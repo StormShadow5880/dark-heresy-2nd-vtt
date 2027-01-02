@@ -118,5 +118,9 @@ test('talent bar for 0, 1, 5, 6, 7, 12 and 25 talents', () => {
 test('the window works out the modifier total before it draws (else the result panel shows a false "adjustment")', () => {
     const src = readFileSync(new URL('../src/module/prompts/weapon-prompt.mjs', import.meta.url), 'utf8');
     const prepare = src.slice(src.indexOf('async _prepareContext'), src.indexOf('this.data.ui = {'));
-    assert.match(prepare, /await this\.data\.calculateTotalModifiers\(\)/);
+    // since the shared projection: the window draws from attackPreview(), which works out the total itself (on a view, the form is not touched)
+    assert.match(prepare, /await this\.data\.attackPreview\(\)/);
+    const rd = readFileSync(new URL('../src/module/rolls/roll-data.mjs', import.meta.url), 'utf8');
+    const preview = rd.slice(rd.indexOf('async attackPreview()'), rd.indexOf('async finalize()'));
+    assert.match(preview, /await view\.calculateTotalModifiers\(\)/);
 });

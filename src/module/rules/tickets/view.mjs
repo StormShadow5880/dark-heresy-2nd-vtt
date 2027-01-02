@@ -77,3 +77,9 @@ export function diffForUser(prev, next, userId, isGM = false) {
 export function unreadFor(state, { userId, isGM = false }, seen) {
     return state.tickets.filter((t) => !t.archived && (isGM || isMine(t, userId)) && isUnread(t, seen, userId)).sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
 }
+
+/**
+ * The status filter a tab starts with: "Mine" shows EVERY status (a player keeps seeing his ticket when it is set to done and can filter himself),
+ * the other tabs hide what is finished.
+ */
+export const defaultStatus = (scope) => (scope === 'mine' ? 'any' : 'active');
