@@ -34,3 +34,14 @@ test('HUD wounds are the DAMAGE track of the sheet: 0 when unharmed, up to max, 
     assert.equal(woundsForHud({ value: 20, max: 12 }).damage, 0); // never negative
     assert.deepEqual(woundsForHud(), { damage: 0, max: 0, remaining: 0, critical: 0, dead: false });
 });
+
+test('the HUD API (version 7) offers what the Argon module calls: wounds, substances, pending attacks, conditions, Fate and First Aid', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(new URL('../src/module/api/hud-api.mjs', import.meta.url), 'utf8');
+    assert.match(src, /version: 7,/);
+    for (const name of ['wounds', 'substances', 'useDrug', 'loadDrug', 'unloadDrug', 'attemptWithdrawal', 'conditions', 'activeSubstances', 'pendingAttacks', 'startSecondAttack', 'discardSecondAttack', 'startFollowUp', 'discardFollowUp', 'fateHeal', 'fateFatigue', 'firstAidSelf', 'braceWeapon']) {
+        assert.match(src, new RegExp(`^    (async )?${name}[(:]`, 'm'), name);
+    }
+    // a player can only act for an actor he owns
+    for (const name of ['useDrug', 'startSecondAttack', 'startFollowUp', 'fateHeal']) assert.match(src.slice(src.indexOf(`async ${name}(`)).split('\n').slice(0, 4).join('\n'), /isOwner/, name);
+});
