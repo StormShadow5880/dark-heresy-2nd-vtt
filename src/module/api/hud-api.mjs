@@ -18,13 +18,14 @@ import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
 import { costFromActionText } from '../rules/action-account.mjs';
 import { reloadCost } from '../rules/action-offers.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
-import { groupActions } from '../rules/hud-actions.mjs';
+import { groupActions, woundsForHud } from '../rules/hud-actions.mjs';
 import { effectiveMovement } from '../tactical/servo.mjs';
 import { moduleOn } from '../modules.mjs';
 import { tr } from '../i18n.mjs';
 import { armourStatus, isBraced, statusText, weaponStatus, weaponSupport } from '../combat/heavy-state.mjs';
 import { blocksAction, UNBRACED_PENALTY } from '../rules/bracing.mjs';
 import { braceWeapon } from '../actions/brace.mjs';
+import { attemptWithdrawal, hudSubstances, loadDrug, unloadDrug, useDrug } from '../combat/drug-use.mjs';
 
 const heavyOf = (actor, weapon) => {
     const st = weaponStatus(actor, weapon);
@@ -51,7 +52,36 @@ async function announce(actor, key, data = {}) {
 }
 
 export const hudApi = {
-    version: 5,
+    version: 6,
+    /** Wounds as the sheet shows them (since version 6): damage taken counts from 0 up to max, then the critical damage: { damage, max, remaining, critical, dead } */
+    wounds: (actor) => woundsForHud({ value: actor?.system?.wounds?.value, max: actor?.system?.wounds?.max, critical: actor?.system?.wounds?.critical }),
+    /** Substances (since version 6, synchronous): { drugs: [{ id, name, img, quantity, loadedIn, canUse, canLoad, canUnload, cost }], withdrawals: [{ id, name }] } */
+    substances: (actor) => hudSubstances(actor),
+    /** Use a drug or consumable like the button of the sheet (books the action, asks what it needs) */
+    async useDrug(actor, itemId) {
+        const item = actor?.items.get(itemId);
+        if (!item || !actor.isOwner) return false;
+        await useDrug(actor, item);
+        return true;
+    },
+    async loadDrug(actor, itemId) {
+        const item = actor?.items.get(itemId);
+        if (!item || !actor.isOwner) return false;
+        await loadDrug(actor, item);
+        return true;
+    },
+    async unloadDrug(actor, itemId) {
+        const item = actor?.items.get(itemId);
+        if (!item || !actor.isOwner) return false;
+        await unloadDrug(actor, item);
+        return true;
+    },
+    /** The daily withdrawal attempt of a dependency */
+    async attemptWithdrawal(actor, drugId) {
+        if (!actor?.isOwner) return false;
+        await attemptWithdrawal(actor, drugId);
+        return true;
+    },
     /** A flavour line in the chat for an action the module handles itself (e.g. 'endTurn') */
     announce,
     /** Distances in metres: { half, full, charge, run } or null */
