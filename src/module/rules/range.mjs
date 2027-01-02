@@ -74,6 +74,20 @@ async function calculatePsychicAbilityMaxRange(rollData) {
 
 export const MELEE_REACH = 3;
 
+/**
+ * Are two tokens in adjacent squares (diagonals count)? Their rectangles touch: no free square between them. Large tokens are measured by
+ * their edges, not their centres. Boxes: { x, y, w, h } in pixels; `size` = pixels of one square.
+ * @returns {boolean|null} null when a box or the size is unknown
+ */
+export function tokensAdjacent(a, b, size) {
+    const n = Number(size);
+    if (!a || !b || !(n > 0)) return null;
+    const gap = (p, ps, q, qs) => Math.max(0, p - (q + qs), q - (p + ps));
+    const gx = gap(a.x, a.w, b.x, b.w) / n;
+    const gy = gap(a.y, a.h, b.y, b.h) / n;
+    return Math.max(gx, gy) < 0.5; // touching edges or corners; a free square between them is a gap of 1
+}
+
 /** A Charge starts from a distance (the move comes first); every other melee attack needs the enemy in reach */
 const REACH_EXEMPT_ACTIONS = ['Charge'];
 
@@ -83,9 +97,13 @@ const REACH_EXEMPT_ACTIONS = ['Charge'];
  */
 export function meleeReachProblem(d = {}) {
     if (!d.weapon?.isMelee) return '';
+    if (REACH_EXEMPT_ACTIONS.includes(d.action)) return '';
+    // the squares decide: the enemy stands on an adjacent square (diagonal too); the metres are only a fallback when the tokens could not be compared
+    if (d.adjacent === true) return '';
+    if (d.adjacent === false) return 'The target is not on an adjacent square: a melee attack needs it right next to you. Close in first.';
     const dist = Number(d.distance) || 0;
-    if (dist <= MELEE_REACH || REACH_EXEMPT_ACTIONS.includes(d.action)) return '';
-    return `The target is ${Math.round(dist * 10) / 10} m away: a melee attack needs it within reach (${MELEE_REACH} m). Close in first.`;
+    if (dist <= MELEE_REACH) return '';
+    return `The target is ${Math.round(dist * 10) / 10} m away: a melee attack needs it right next to you. Close in first.`;
 }
 
 /**
@@ -97,7 +115,8 @@ export function calculateRangeNameAndBonus(rollData) {
         rollData.rangeBonus = 0;
         // a melee blow needs the enemy within reach: more than 3 m is only a warning (the player judges the map)
         const d = Number(rollData.distance) || 0;
-        rollData.reachNote = d > MELEE_REACH ? `The target is ${Math.round(d * 10) / 10} m away: a melee attack needs it within reach (about ${MELEE_REACH} m).` : '';
+        const far = rollData.adjacent === false || (rollData.adjacent == null && d > MELEE_REACH);
+        rollData.reachNote = far ? 'The target is not on an adjacent square: a melee attack needs it right next to you.' : '';
         return;
     }
 

@@ -283,6 +283,8 @@ export class WeaponRollData extends RollData {
     /** Ganging Up (p. 229): 2:1 grants +10 WS, 3:1 or more grants +20; Double Team comes on top of it */
     outnumbering = false;
     reachNote = '';
+    /** melee: the target stands on an adjacent square (true / false), null when unknown */
+    adjacent = null;
     combatMasterNote = '';
     /** how well the attacker sees the target (rules/sight.mjs): chosen in the dialog, never guessed */
     visibility = 'none';
