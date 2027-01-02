@@ -225,3 +225,18 @@ test('Seal Wounds: effective psy rating + rule degrees, critical damage first, t
     assert.equal(healingPowerKind({ name: 'Seal Wounds' }), 'sealWounds');
     assert.equal(healingPowerKind({ name: 'Shape Flesh' }), 'shapeFlesh');
 });
+
+test('Seal Wounds does NOT stop Blood Loss (Cauterise does): no stopBleeding on its card, no "bleeding only" treatment, the compendium text says so', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(new URL('../src/module/actions/healing-manager.mjs', import.meta.url), 'utf8');
+    const card = src.slice(src.indexOf('async function sealWoundsCard'), src.indexOf('async function shapeFleshRestore'));
+    assert.doesNotMatch(card, /stopBleeding/);
+    assert.doesNotMatch(card, /'bleeding'/);
+    assert.match(card, /Blood Loss is not stopped/);
+    const pack = readFileSync(new URL('../src/packs/psychic-powers/psychic-powers.yml', import.meta.url), 'utf8');
+    const text = pack.slice(pack.indexOf('knits its wounds'), pack.indexOf('Seal Wounds\n        causes no Fatigue') + 40);
+    assert.match(text, /does not stop Blood Loss \(see Cauterise\)/);
+    assert.doesNotMatch(text, /Blood Loss stops/);
+    // First Aid keeps stopping Blood Loss
+    assert.match(src, /if \(op\.stopBleeding\)/);
+});

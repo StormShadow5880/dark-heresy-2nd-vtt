@@ -38,8 +38,7 @@ The GM client spends exactly one Fate Point, rolls 1d5 and heals **normal damage
 - GM decision: the 12 h recovery is stored **per recipient** (not per psyker). Tell us if the rulebook means it per psyker.
 
 - **Seal Wounds** (after a successful manifestation, effective Psy Rating = the PR of that manifestation): touch, the patient is the targeted token or the psyker
-  (a choice if both are possible; in an active combat within 1.5 m). Heals **PR + degrees of success** (rule count), critical damage first, **Blood Loss stops** (all Bleeding
-  Active Effects are removed by the GM client). Maiming injuries and lost body parts are not touched, no fatigue. Needs a wounded or bleeding patient. One attempt per patient
+  (a choice if both are possible; in an active combat within 1.5 m). Heals **PR + degrees of success** (rule count), critical damage first. It does **not** stop Blood Loss (that is Cauterise; the Bleeding effect stays). Maiming injuries and lost body parts are not touched, no fatigue. Needs a wounded patient (Blood Loss alone is no reason). One attempt per patient
   until the next long rest, kept apart from First Aid. A **failed** manifestation uses the attempt only if the target was chosen before the roll (`targetActor`).
 - **Shape Flesh** (after a successful manifestation): a dialog asks whether a lost body part is restored. If yes, the patient (target or psyker) rolls Toughness (+0). Failed:
   the patient collapses from the pain, the part is restored anyway. Fatigue goes just over the limit (normal unconscious state and timer, 10 − Toughness Bonus minutes), the

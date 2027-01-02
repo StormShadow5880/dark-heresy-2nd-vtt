@@ -24,7 +24,7 @@ specified and are proposals: please confirm or correct them.
 
 The psyker touches himself or an organic target and knits its wounds together. The target is healed of wounds equal to the psyker's Psy
 Rating (the effective Psy Rating of this manifestation, i.e. the rating put into the power) plus one for every degree of success on the Focus Power Test (confirmed). Critical damage is healed first, then normal
-damage, and Blood Loss stops.
+damage. Seal Wounds does not stop Blood Loss (that is the job of Cauterise).
 
 Seal Wounds does not remove maiming injuries and does not restore lost body parts (see Shape Flesh).
 
@@ -63,7 +63,7 @@ He wakes up as described for Exhaustion; afterwards his Fatigue equals his Fatig
   Seal Wounds attempt (flag `healingAttempts`); an attempt is free again when the counter has moved on. The 24 h world-time limit of First Aid and its world setting are removed.
 - **Character sheet:** Combat tab, Healing panel: "First Aid / Seal Wounds: free" or "tended, N healed" with a line of flavour text, e.g. *"Flesh knit shut by Ines's will. The skin
   still tingles with the Warp, and no second touch will take until the next rest."* (Review the flavour texts: `attemptFlavour` in `rules/healing.mjs`.)
-- **Seal Wounds:** after a successful manifestation a healing card (critical first, Blood Loss stops, Bleeding effect removed). A failed cast on a target chosen before the roll
+- **Seal Wounds:** after a successful manifestation a healing card (critical first; Blood Loss is NOT stopped). A failed cast on a target chosen before the roll
   still uses the attempt.
 - **Shape Flesh:** dialog "Restore a body part / Appearance only"; Toughness test (+0); a failure starts the normal unconscious timer, fatigue just over the limit, and the
   waking value Fatigue Threshold − Toughness Bonus.

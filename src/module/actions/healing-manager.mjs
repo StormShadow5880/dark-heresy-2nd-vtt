@@ -7,7 +7,7 @@
  *   Fate: Heal 1d5      the GM client spends the point, rolls 1d5, heals normal damage only
  *   Endurance           after a successful manifestation: allies within 3 m x PR -> card
  *   Invigourate         after a successful manifestation: fatigue levels for allies within 1 m -> card
- *   Seal Wounds         after a successful manifestation: touch, critical damage first, Blood Loss stops -> card
+ *   Seal Wounds         after a successful manifestation: touch, critical damage first (no Blood Loss effect) -> card
  *   Shape Flesh         after a successful manifestation: optional restoring of a body part (Toughness test, pain faint)
  *   24 h rest           GM dialog (finishRest); it is the long rest that frees First Aid / Seal Wounds again
  *
@@ -452,7 +452,7 @@ function touchProblem(psyker, patient) {
 }
 
 /**
- * Seal Wounds: the effective Psy Rating + degrees of success heal critical damage first, then wounds; Blood Loss stops. Maiming injuries and
+ * Seal Wounds: the effective Psy Rating + degrees of success heal critical damage first, then wounds; it does NOT stop Blood Loss (that is Cauterise). Maiming injuries and
  * lost body parts are not touched. One attempt per patient until the next long rest; no fatigue.
  */
 async function sealWoundsCard(psyker, pr, rd) {
@@ -468,8 +468,8 @@ async function sealWoundsCard(psyker, pr, rd) {
         return true;
     }
     const injury = actorInjury(patient);
-    const bleeding = conditionsOf(patient).some((c) => c.id === 'bleeding');
-    if (injury.state === 'none' && !bleeding) {
+    // Blood Loss alone is no reason: Seal Wounds does not stop it
+    if (injury.state === 'none') {
         ui.notifications.info(`${patient.name} is unharmed.`);
         return true;
     }
@@ -482,11 +482,11 @@ async function sealWoundsCard(psyker, pr, rd) {
         healerUuid: psyker.uuid,
         subtitle: `Patient: ${patient.name} · Psy Rating ${pr}`,
         info: [
-            `${amount} healed (Psy Rating ${pr} + ${degrees} degree${degrees === 1 ? '' : 's'} of success), critical damage first. Blood Loss stops.`,
+            `${amount} healed (Psy Rating ${pr} + ${degrees} degree${degrees === 1 ? '' : 's'} of success), critical damage first. Blood Loss is not stopped by this power.`,
             'Maiming injuries and lost body parts are not touched. No fatigue.',
             'One attempt per patient until the next long rest.',
         ],
-        entries: [{ uuid: patient.uuid, name: patient.name, op: { type: 'heal', amount, allowCritical: true, stopBleeding: true } }],
+        entries: [{ uuid: patient.uuid, name: patient.name, op: { type: 'heal', amount, allowCritical: true } }],
     });
     await recordAttempt(patient, 'sealWounds', { success: true, amount, healer: psyker.name, self: patient === psyker });
     return true;
