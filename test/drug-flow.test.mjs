@@ -336,3 +336,31 @@ test('an Inhaler/Injector holds ONE dose: a second drug cannot be loaded, the lo
     await Promise.all([unloadDrug(actor, b), unloadDrug(actor, b)]);
     assert.equal(b.flags[SYSTEM_ID].loadedIn, undefined);
 });
+
+test('HUD substances: drugs and consumables with what the HUD may offer; empty stacks are left out; a due withdrawal attempt is listed', async () => {
+    const { hudSubstances } = await load(); reset();
+    const inhaler = { id: 'inh', name: 'Inhaler/Injector', type: 'tool', getFlag: () => undefined };
+    actor.items.push(inhaler);
+    const a = drugItem(actor, 'Slaught', { quantity: 2 });
+    drugItem(actor, 'Stimm', { quantity: 0 });
+    let v = hudSubstances(actor);
+    assert.deepEqual(v.drugs.map((d) => d.name), [a.name]);
+    assert.equal(v.drugs[0].canUse, true);
+    assert.equal(v.drugs[0].canLoad, true);
+    assert.equal(v.drugs[0].cost, 'full'); // oral: a Full Action
+    assert.deepEqual(v.withdrawals, []);
+    await a.setFlag(SYSTEM_ID, 'loadedIn', 'inh');
+    v = hudSubstances(actor);
+    assert.equal(v.drugs[0].cost, 'half'); // loaded in an inhaler: a Half Action
+    assert.equal(v.drugs[0].canUnload, true);
+    assert.equal(v.drugs[0].canLoad, false);
+});
+
+test('HUD substances: an injected drug cannot be used without an injector, but it can once loaded', async () => {
+    const { hudSubstances } = await load(); reset();
+    actor.items.push({ id: 'inh', name: 'Inhaler/Injector', type: 'tool', getFlag: () => undefined });
+    const s = drugItem(actor, 'Stimm', { quantity: 1 });
+    assert.equal(hudSubstances(actor).drugs[0].canUse, false);
+    await s.setFlag(SYSTEM_ID, 'loadedIn', 'inh');
+    assert.equal(hudSubstances(actor).drugs[0].canUse, true);
+});

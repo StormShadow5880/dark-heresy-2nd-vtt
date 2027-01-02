@@ -18,13 +18,17 @@ import { hasTalent, talentsOf } from '../rules/talent-query.mjs';
 import { costFromActionText } from '../rules/action-account.mjs';
 import { reloadCost } from '../rules/action-offers.mjs';
 import { SYSTEM_ID } from '../system-id.mjs';
-import { groupActions } from '../rules/hud-actions.mjs';
+import { groupActions, woundsForHud } from '../rules/hud-actions.mjs';
 import { effectiveMovement } from '../tactical/servo.mjs';
 import { moduleOn } from '../modules.mjs';
 import { tr } from '../i18n.mjs';
 import { armourStatus, isBraced, statusText, weaponStatus, weaponSupport } from '../combat/heavy-state.mjs';
 import { blocksAction, UNBRACED_PENALTY } from '../rules/bracing.mjs';
 import { braceWeapon } from '../actions/brace.mjs';
+import { discardPending, pendingView, startSecondAttack } from '../combat/two-weapon.mjs';
+import { discardFollowUp, followUpViews, startFollowUp } from '../combat/follow-up.mjs';
+import { buildConditions } from '../combat/condition-list.mjs';
+import { attemptWithdrawal, drugPanel, hudSubstances, loadDrug, unloadDrug, useDrug } from '../combat/drug-use.mjs';
 
 const heavyOf = (actor, weapon) => {
     const st = weaponStatus(actor, weapon);
@@ -51,7 +55,83 @@ async function announce(actor, key, data = {}) {
 }
 
 export const hudApi = {
-    version: 5,
+    version: 7,
+    /** Wounds as the sheet shows them (since version 6): damage taken counts from 0 up to max, then the critical damage: { damage, max, remaining, critical, dead } */
+    wounds: (actor) => woundsForHud({ value: actor?.system?.wounds?.value, max: actor?.system?.wounds?.max, critical: actor?.system?.wounds?.critical }),
+    /** Substances (since version 6, synchronous): { drugs: [{ id, name, img, quantity, loadedIn, canUse, canLoad, canUnload, cost }], withdrawals: [{ id, name }] } */
+    substances: (actor) => hudSubstances(actor),
+    /** Use a drug or consumable like the button of the sheet (books the action, asks what it needs) */
+    async useDrug(actor, itemId) {
+        const item = actor?.items.get(itemId);
+        if (!item || !actor.isOwner) return false;
+        await useDrug(actor, item);
+        return true;
+    },
+    async loadDrug(actor, itemId) {
+        const item = actor?.items.get(itemId);
+        if (!item || !actor.isOwner) return false;
+        await loadDrug(actor, item);
+        return true;
+    },
+    async unloadDrug(actor, itemId) {
+        const item = actor?.items.get(itemId);
+        if (!item || !actor.isOwner) return false;
+        await unloadDrug(actor, item);
+        return true;
+    },
+    /** The daily withdrawal attempt of a dependency */
+    async attemptWithdrawal(actor, drugId) {
+        if (!actor?.isOwner) return false;
+        await attemptWithdrawal(actor, drugId);
+        return true;
+    },
+    /** Conditions in force (since version 7): [{ id, label, hint }] */
+    conditions: (actor) => buildConditions(actor, { worldTime: game.time?.worldTime ?? null, round: game.combat?.round ?? null, isGM: !!game.user?.isGM }).map((c) => ({ id: c.id, label: c.label, hint: c.hint, ending: c.ending })),
+    /** Active substances with their remaining time (since version 7): [{ name, remaining }] */
+    activeSubstances: (actor) => drugPanel(actor).rows.filter((r) => r.effectId).map((r) => ({ name: r.name, remaining: r.remaining })),
+    /**
+     * Free attacks waiting for this turn (since version 7): the second blow of a Two-Weapon Attack and the follow-ups (Counter Attack, Devastating Assault).
+     * { secondAttack: { weapon, action, penalty, ok, reasons } | null, followUps: [{ id, label, weapon, action, target, ok, reasons }] }
+     */
+    pendingAttacks: (actor) => ({ secondAttack: pendingView(actor), followUps: followUpViews(actor) }),
+    async startSecondAttack(actor) {
+        if (!actor?.isOwner) return false;
+        await startSecondAttack(actor);
+        return true;
+    },
+    async discardSecondAttack(actor) {
+        if (!actor?.isOwner) return false;
+        await discardPending(actor);
+        return true;
+    },
+    async startFollowUp(actor, id) {
+        if (!actor?.isOwner) return false;
+        await startFollowUp(actor, id);
+        return true;
+    },
+    async discardFollowUp(actor, id) {
+        if (!actor?.isOwner) return false;
+        await discardFollowUp(actor, id);
+        return true;
+    },
+    /** Spend a Fate point to heal (the flow of the sheet asks for what it needs), since version 7 */
+    async fateHeal(actor) {
+        if (!actor?.isOwner) return false;
+        await (await import('../actions/healing-manager.mjs')).startFateHeal(actor);
+        return true;
+    },
+    /** Spend a Fate point to remove Fatigue (since version 7) */
+    async fateFatigue(actor) {
+        if (!actor?.isOwner) return false;
+        await (await import('../actions/fatigue-manager.mjs')).fateRemovesFatigue(actor);
+        return true;
+    },
+    /** First Aid on yourself (since version 7) */
+    async firstAidSelf(actor) {
+        if (!actor?.isOwner) return false;
+        await startFirstAid(actor, { self: true });
+        return true;
+    },
     /** A flavour line in the chat for an action the module handles itself (e.g. 'endTurn') */
     announce,
     /** Distances in metres: { half, full, charge, run } or null */

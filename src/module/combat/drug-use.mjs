@@ -101,6 +101,21 @@ const remainingText = (flag) => {
     return r.unit === 'rounds' ? T('Rounds', { n: r.value }) : R.formatSeconds(r.value);
 };
 
+/**
+ * The substances for the HUD (Argon): every drug and consumable the actor carries, with what the HUD may offer, plus the dependencies whose
+ * daily withdrawal attempt is due. The actions themselves are the ones of the sheet (useDrug, loadDrug, unloadDrug, attemptWithdrawal).
+ */
+export function hudSubstances(actor) {
+    const items = [...(actor?.items ?? [])].filter((i) => ['drug', 'consumable'].includes(i.type) && (Number(i.system?.quantity) || 0) > 0);
+    const drugs = items.map((item) => {
+        const v = drugView(actor, item);
+        const adm = item.type === 'drug' ? R.administration({ id: drugIdOfItem(item), type: 'drug', loadedIn: v.loadedIn, inCombat: true }) : { ok: true, key: 'none' };
+        return { id: item.id, name: item.name, img: item.img, quantity: Number(item.system.quantity) || 0, loadedIn: v.loadedIn, canUse: v.canUse && adm.ok, canLoad: v.canLoad, canUnload: v.canUnload, cost: adm.key };
+    });
+    const withdrawals = drugPanel(actor).addictions.filter((a) => a.canAttempt).map((a) => ({ id: a.id, name: a.name }));
+    return { drugs, withdrawals };
+}
+
 /** The panel "Active substances / Dependencies" of the sheet */
 export function drugPanel(actor) {
     const t = now();
