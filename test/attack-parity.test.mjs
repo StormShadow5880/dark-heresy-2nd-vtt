@@ -95,7 +95,10 @@ test('situation switches: a state found by itself is shown as automatic and cann
     const manual = situationToggles({ stunned: { source: 'manual' }, targetStunnedManual: true, weapon: { isRanged: true }, heavyText: 'x', intoMelee: true });
     assert.deepEqual(manual.map((t) => t.field), ['targetStunnedManual', 'intoMelee', 'braced']);
     assert.equal(new Set(manual.map((t) => t.field)).size, manual.length);
-    assert.deepEqual(situationToggles({ weapon: { isMelee: true } }).map((t) => t.field), ['targetStunnedManual', 'outnumbering']);
+    // Outnumbering is no switch any more: the compact dialog has its own 0 / +10 / +20 control (2:1, 3:1+)
+    assert.deepEqual(situationToggles({ weapon: { isMelee: true } }).map((t) => t.field), ['targetStunnedManual']);
+    const tpl = readFileSync(new URL('../src/templates/prompt/weapon-roll-prompt.hbs', import.meta.url), 'utf8');
+    for (const v of ['0', '10', '20']) assert.match(tpl, new RegExp(`data-field="outnumbering" data-value="${v}"`));
 });
 
 test('weapon tags: three shown, the rest as +N with the names; ranged facts hold only what the system has', () => {
